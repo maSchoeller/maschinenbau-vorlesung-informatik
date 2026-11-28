@@ -518,7 +518,11 @@ Belegt heißt: im Code gelesen oder gerechnet. Nicht ausprobiert ist ausdrückli
 
 ---
 
-# Offene Fragen an den Dozenten
+# Entscheidungen des Dozenten (2026-11-28)
+
+Alle drei Fragen unten sind mit der Empfehlung beantwortet: (1) die Raute über eine Liste heißt `p in punkte?` (wie im Code, auch in Termin 13 und in der Klausur); (2) Beispielwelt für „nächster Nachbar“ ist die Playlist (Tempo und Lautstärke, Klassen „Lernen“ und „Sport“); (3) die Testhilfe `mit_liste` wird gebaut (gilt für Termin 12 und 13), mit der Regel „Die Zeile mit der Liste nicht ändern“.
+
+# Offene Fragen an den Dozenten (beantwortet, siehe oben)
 
 1. **Wie wird die Schleife über eine Liste im Plan beschriftet?** Der Plan-Editor zeigt die Raute heute als `p in punkte?` (unverändert, Technische Voraussetzung 3); die Zählschleife heißt `i von 1 bis 5?`. Empfehlung: `p in punkte?` (deckt sich mit dem Code, kein Umbau, gilt auch in Termin 13). Alternative: „für jedes p aus punkte?“ (nur Sprache, Editor-Zusatz ca. 1 Stunde, aber die Klausur müsste dieselbe Form verlangen).
 2. **Ist die Playlist die richtige Beispielwelt für „nächster Nachbar“?** Tempo und Lautstärke (beide von 0 bis 10, Klassen „Lernen“ und „Sport“, ausgedachte Daten) sind aus dem Alltag und brauchen keine Skalen-Umrechnung. Alternative: Spielfiguren („Tank“ oder „Magier“ nach Lebenspunkten und Tempo); gleiche Technik, der Baustein ändert nur Texte und Daten (nach der Wahl muss die Datentabelle in Festlegung 4 neu gerechnet werden).

@@ -524,7 +524,11 @@ Belegt heißt: im Code gelesen oder gerechnet. Nicht ausprobiert ist ausdrückli
 
 ---
 
-# Offene Fragen an den Dozenten
+# Entscheidungen des Dozenten (2026-11-28)
+
+Alle fünf Fragen unten sind mit der Empfehlung beantwortet: (1) die Falle „die Funktion ändert die Liste des Aufrufers“ kommt als Baustein und Selbstcheck-Frage; (2) die Welle wird mit `teile = []`, `teile.append(…)` und `meine_welle = vereinige(teile)` verbunden; (3) der Text sagt „ein Anbieter in den USA“ und verweist auf die Kontoseite, dazu der Satz „Den Tutor nutzt du mit einem Konto“; (4) `mittelwert` bei leerer Liste bleibt unbehandelt, Aufgaben haben mindestens ein Element; (5) eine Liste als Rückgabewert nur in der freiwilligen Knobelaufgabe kn-2.
+
+# Offene Fragen an den Dozenten (beantwortet, siehe oben)
 
 1. **Soll die Falle „die Funktion ändert die Liste des Aufrufers“ in den Termin?** Sie steht als Baustein 3 und in Selbstcheck 6 (Festlegung 6). Empfehlung: ja, weil sie jede und jeden trifft, der in einer Funktion Elemente ändert, und das Thema „Liste als Parameter“ sonst ohne diese Erklärung bleibt. Alternative: Funktionen lesen Listen nur (kein Ändern in Funktionen); der Baustein wird dann ein anderer (zum Beispiel „Die Welle ändert sich mit der Liste“ als Drehvorschau), Selbstcheck 6 und Station 5 entfallen oder ändern sich, die Falle bleibt im Raum.
 2. **Wie wird die Welle verbunden?** Empfehlung: `teile = []`, `teile.append(…)`, `meine_welle = vereinige(teile)` (Festlegung 8: ein Muster für alle Stufen, nutzt `append` aus Termin 12). Alternative wie in der Säulenreihe von Termin 06: Die erste Stufe als Startkörper, dann `for i in range(1, len(durchmesser)):` mit `welle = vereinige(welle, verschiebe(…))` (kein neues Wort, aber ein Sonderfall für das erste Element und `range(1, …)` in einem 24-Minuten-Block).

@@ -555,7 +555,11 @@ Belegt heißt: im Code gelesen oder gerechnet. Nicht ausprobiert ist ausdrückli
 
 ---
 
-# Offene Fragen an den Dozenten
+# Entscheidungen des Dozenten (2026-11-28)
+
+Alle sechs Fragen unten sind mit der Empfehlung beantwortet: (1) `for` kommt über Warm-up, Vorhersage „Drei Runden“ und Training 2 wieder, nicht als Pflichtstation; (2) eine verlorene Runde zählt mit 7 Versuchen, eine Bedingung `if anzahl < bestwert:`; (3) Wertebereich nur Byte ohne Vorzeichen; (4) kein eigenes T7-Video; (5) `punkte[len(punkte) - 1]` bleibt auf Karte 3 und im Selbstcheck, im Termin nur kurz gezeigt; (6) Station 2 Zeile 4 wird „Wie ist NICHT A UND B bei A gleich 1 und B gleich 0?“ (Lösung 1), die ganze Tabelle bleibt in Training 1. Die Überschrift oben („Entwurf zur Bestätigung“) und alle „zu bestätigen“ gelten damit als erledigt.
+
+# Offene Fragen an den Dozenten (beantwortet, siehe oben)
 
 1. **Soll `for` im Zahlenraten selbst vorkommen?** Konzept-Entscheidung 2 nennt `for` unter dem, was im Auffrischer wiederkommt. Das Zahlenraten hat von sich aus keine `for`-Schleife. **Empfehlung:** `for` kommt über das Warm-up (Papier), die Vorhersage „Drei Runden“ in Abschnitt 3 und Training 2 (Bestzeit mit `for`) wieder vor, aber nicht als Pflichtstation im Termin. Das hält Block 3 bei 28 Minuten. **Alternative:** Station 7 bekommt eine zweite Hälfte „Drei Runden statt Noch einmal“ mit `for runde in range(1, 4):`; das kostet etwa 6 Minuten, und Block 3 läuft dann über 28 Minuten, wenn nicht das Beispiel „Rekord“ oder der Baustein „Bestwert merken“ entfällt.
 2. **Verlorene Runde und Bestwert.** Mit dem Limit von 7 Versuchen kann eine Runde verloren gehen. **Empfehlung:** Eine verlorene Runde zählt mit 7 Versuchen (`spiel()` gibt `versuche` zurück, `if anzahl < bestwert:` bleibt eine einzige Bedingung); in der ersten Runde kann sie den Bestwert setzen, bei später gewonnenen Runden wird er ersetzt (Festlegung 6). **Alternative:** Nur gewonnene Runden zählen; dafür gibt `spiel()` bei einer Niederlage 100 oder 0 zurück und das Hauptprogramm braucht eine zweite Bedingung (`anzahl > 0 and anzahl < bestwert`), was im Auffrischer-Block 3 nicht mehr zu schaffen ist.
