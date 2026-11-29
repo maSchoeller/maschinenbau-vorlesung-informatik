@@ -39,7 +39,7 @@ Reine Standardbibliothek, läuft in Pyodide und normalem Python (`site/assets/py
 | `welle(absaetze)` | Gestufte Welle aus `[(Durchmesser, Länge), ...]` |
 | `flansch(d_aussen, d_innen, dicke, lochkreis, n_bohrungen, d_bohrung)` | Flansch mit echten Bohrungen (`lochkreis` = Lochkreisdurchmesser) |
 | `verschiebe(mesh, dx, dy, dz)` | Kopie, verschoben |
-| `vereinige(mesh1, mesh2, ..., name=)` | Meshes zusammenhängen (keine boolesche Vereinigung) |
+| `vereinige(mesh1, mesh2, ..., name=)` oder `vereinige(liste, name=)` | Meshes zusammenhängen (keine boolesche Vereinigung); auch eine Liste von Meshes ist erlaubt |
 | `volumen(mesh)`, `abmessungen(mesh)` | Volumen in mm³, Bounding Box (x, y, z) |
 | `zeige(mesh, name=None)` | Sendet das Mesh per `kursausgabe.zeige('3d', json)` an die Vorschau; ohne Modul `kursausgabe` nur ein Hinweis mit den Maßen |
 

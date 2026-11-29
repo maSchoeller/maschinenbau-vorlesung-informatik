@@ -1,0 +1,524 @@
+---
+titel: "Termin 11 · Programmierlabor · Informatik Maschinenbau"
+beschreibung: "Programmierlabor zu Termin 11: Auffrischer auf Papier, dein Zahlenraten laden, mit begrenzten Versuchen und Bestwert ausbauen, die erste Liste lesen und ändern. Mit Training für die Praxisphase und zwei Knobelaufgaben."
+body:
+  data-lesson: V11
+  data-page: labor
+stile:
+  - ../assets/css/dhbw-base.css
+  - ../assets/css/kurs.css
+  - ../assets/css/aufgaben.css
+  - ../assets/css/editor.css
+  - ../assets/css/labor.css
+  - ../assets/css/v05.css
+  - ../assets/css/pap-editor.css
+skripte:
+  - ../assets/js/speicher.js
+  - ../assets/js/icons.js
+  - src: ../assets/js/editor.js
+    defer: true
+  - ../assets/js/pap-engine.js
+  - ../assets/js/kurs.js
+  - ../assets/js/aufgaben.js
+  - ../assets/js/pap-editor.js
+  - ../assets/js/labor.js
+---
+
+<Labor nr="V11" zuhause="45" name="Termin 11" lerneinheit="v11-auffrischer-und-listen.html">
+
+<Station id="a-werkzeugkasten" titel="Werkzeugkasten" teil="A" min="5">
+
+<p class="l-task__intro">Vier Karten. Zu Hause sind 45 Minuten Pflicht: Werkzeugkasten (5), Selbstcheck (7) und Training (33). Alles aus Termin 02 bis 10 gilt weiter. Karte 1 bis 3 zeigen etwas Neues, Karte 4 setzt zwei bekannte Werkzeuge zusammen. Jeder Codeblock läuft: Ändere etwas und führ ihn aus. Den Werkzeugkasten erreichst du von jeder Aufgabe aus in der Befehls-Bibliothek oben rechts.</p>
+
+<Video name="v11-python" titel="Python-Werkzeugkasten: Eine Variable, viele Werte" fehlt="Video folgt. Bis dahin: Lies die Karten und probier jeden Codeblock aus.">
+
+Python-Werkzeugkasten: Eine Variable, viele Werte (ca. 2 Min). Karte 4 kommt im Video nicht vor. Untertitel sind eingeschaltet (Deutsch).
+
+</Video>
+
+<Werkzeugkasten>
+
+<Syntaxkarte id="sk-liste" nr="1" titel="Liste anlegen und ausgeben">
+
+```python
+punkte = [7, 3, 9]
+print(punkte)
+print(len(punkte))
+```
+
+- Ausgabe: `[7, 3, 9]` und `3`.
+- Eckige Klammern, ein Komma zwischen den Elementen.
+- `len` zählt die Elemente.
+
+</Syntaxkarte>
+
+<Syntaxkarte id="sk-element" nr="2" titel="Element lesen und ändern">
+
+```python
+punkte = [7, 3, 9]
+print(punkte[0])
+punkte[1] = 5
+print(punkte)
+```
+
+- Ausgabe: `7` und `[7, 5, 9]`.
+- Wie die Nummern zählen, siehst du in der Lerneinheit, Abschnitt 4.
+- Links vom `=` steht, wohin der Wert kommt.
+
+</Syntaxkarte>
+
+<Syntaxkarte id="sk-letztes" nr="3" titel="Das letzte Element und der Fehler">
+
+```python
+punkte = [7, 3, 9]
+print(punkte[len(punkte) - 1])
+print(punkte[3])
+```
+
+- Ausgabe: `9`, dann die Meldung `IndexError: list index out of range`.
+- Das letzte Element hat die Nummer `len(punkte) - 1`.
+- Die Meldung bedeutet: Diese Nummer gibt es nicht. Der zweite Aufruf steht nur da, damit du die Meldung einmal liest.
+
+</Syntaxkarte>
+
+<Syntaxkarte id="sk-bestwert" nr="4" titel="while mit and">
+
+```python
+versuche = 0
+geraten = 0
+while geraten != 57 and versuche < 3:
+    geraten = int(input("Tipp: "))
+    versuche = versuche + 1
+print(versuche)
+```
+
+- Die Eingaben 10, 20, 30 ergeben `3`: Die Schleife endet nach 3 Tipps. Die Eingaben 10 und 57 ergeben `2`.
+- `and`: Beide Teile müssen stimmen, damit die Schleife weiterläuft.
+
+</Syntaxkarte>
+
+</Werkzeugkasten>
+
+</Station>
+
+<Station id="a-papier" titel="Auffrischer auf Papier" teil="A" sterne="1" min="8">
+
+<p class="l-task__intro">Rechne auf Papier. Dann trag die Antwort ein, ohne Anführungszeichen. Bei Bytes geht es mit oder ohne Leerzeichen in der Mitte. Ein Fehler ist hier kein Problem: Die Aufgabe zeigt dir, was noch sitzt und was du wiederholen solltest.</p>
+
+<Aufgabe art="trace" id="w-papier" titel="Auffrischer auf Papier">
+
+<Daten datei="labor/w-papier.daten.json" />
+
+</Aufgabe>
+
+</Station>
+
+<Station id="a-laden" titel="Dein Spiel laden" teil="A" sterne="1" min="4">
+
+<p class="l-task__intro">Dein Zahlenraten aus Termin 10 wartet. Mit „Meinen Code laden“ holst du es in den Editor. Dein Code liegt nur in diesem Browser. Hast du ihn nicht, nimm die Vorlage: Sie ist das fertige Spiel.</p>
+
+<Aufgabe art="code" id="w-laden" titel="Dein Spiel laden" data-mode="programm" data-start-aus="V10:w-stufe4" data-vorlage-fertig="ja">
+
+<div class="a-task__text">
+
+Hol dein Spiel und starte es. Spiel eine Runde und lies dabei die Zeilen mit: Wer ruft hier wen auf? Wenn alle Tests grün sind, läuft es wie in Termin 10.
+
+</div>
+
+<Editor datei="labor/w-laden.vorlage.py" aria-label="Python-Code: Dein Spiel laden" />
+
+<Python rolle="tests" datei="labor/w-laden.tests.py" />
+
+<Python rolle="solution" datei="labor/w-laden.solution.py" />
+
+<Tipps>
+
+1. Klick auf „Meinen Code laden“. Kein Code da? Dann steht die Vorlage schon im Editor.
+2. Starte mit „Ausführen“ und tipp eine Zahl.
+3. Fehlt etwas im geladenen Code? „Zurücksetzen“ stellt die Vorlage wieder her.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="a-ablauf" titel="Ablauf verfolgen: Dein Spiel" teil="A" sterne="2" min="7">
+
+<p class="l-task__intro">Das ist dein Spiel. Die Funktion `hinweis` kennst du:</p>
+
+```python data-run="no"
+import random
+
+def hinweis(geraten, geheim):
+    if geraten < geheim:
+        return "Zu klein"
+    elif geraten > geheim:
+        return "Zu groß"
+    else:
+        return "Richtig!"
+```
+
+<p class="l-task__intro">Das Spiel und das Hauptprogramm:</p>
+
+```python data-run="no"
+def spiel():
+    geheim = random.randint(1, 100)
+    geraten = 0
+    versuche = 0
+    while geraten != geheim:
+        geraten = int(input("Dein Tipp (1 bis 100): "))
+        versuche = versuche + 1
+        print(hinweis(geraten, geheim))
+    return versuche
+
+anzahl = spiel()
+print(f"Versuche: {anzahl}")
+```
+
+<p class="l-task__intro">Angenommen, `random.randint(1, 100)` liefert 37. Du tippst nacheinander 50, 25, 40 und 37. Trag nach jedem Tipp `geraten` und `versuche` ein und dazu die Ausgabe dieses Tipps. Die letzte Zeile `Versuche: 4` trägst du nicht ein.</p>
+
+<Aufgabe art="trace" id="w-ablauf" titel="Dein Spiel verfolgen">
+
+<Daten datei="labor/w-ablauf.daten.json" />
+
+</Aufgabe>
+
+</Station>
+
+<Station id="a-grenze" titel="Begrenzte Versuche" teil="A" sterne="2" min="9">
+
+<p class="l-task__intro">Jetzt bekommt dein Spiel eine Grenze. Mit „Meinen Code laden“ holst du deinen Code aus Station 3 in den Editor.</p>
+
+<Aufgabe art="code" id="w-grenze" titel="Begrenzte Versuche" data-mode="programm" data-start-aus="w-laden" data-loesung-nach-tipps="ja">
+
+<div class="a-task__text">
+
+Nach 7 Versuchen ist Schluss. Hat der Spieler die Zahl gefunden, zeigt `spiel()` als letzte Zeile zum Beispiel `Gewonnen! Versuche: 4`, sonst `Verloren, die Zahl war 57` mit der gesuchten Zahl. `spiel()` gibt weiter `versuche` zurück. Das Hauptprogramm ruft nur noch `spiel()` auf, die Zeile `Versuche: …` darunter entfällt.
+
+</div>
+
+<Editor datei="labor/w-grenze.vorlage.py" aria-label="Python-Code: Begrenzte Versuche" />
+
+<Python rolle="tests" datei="labor/w-grenze.tests.py" />
+
+<Python rolle="solution" datei="labor/w-grenze.solution.py" />
+
+<Tipps>
+
+1. Die Schleife soll in zwei Fällen enden: Der Tipp stimmt, oder 7 Versuche sind vorbei.
+2. Karte 4 und die Vorhersage „Zwei Gründe aufzuhören“ in der Lerneinheit zeigen eine Schleife mit `and`.
+3. Nach der Schleife entscheidet ein `if`, ob der letzte Tipp stimmte. Dahinter steht `return versuche`.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="a-plan" titel="Plan zeichnen: Noch einmal und Bestwert" teil="A" sterne="2" min="8">
+
+<p class="l-task__intro">Das Spiel ist fertig und steckt in der Funktion `spiel()`. Jetzt planst du das Hauptprogramm. Die zwei Funktionen und die Zeile `import random` stehen schon im Editor. „Prüfen“ führt deinen Plan mit Beispielwerten aus.</p>
+
+<Aufgabe art="pap-zeichnen" id="w-plan" titel="Noch einmal und Bestwert" data-timeout="8000" data-erlaubt="in,out,op,while,if,call" data-ohne-code>
+
+Die Funktion `spiel()` zeigt selbst `Gewonnen!` oder `Verloren` und gibt die Zahl der Versuche zurück. Das Hauptprogramm soll das Spiel so oft wiederholen, wie der Spieler `ja` sagt. Nach jedem Spiel zeigt es den Bestwert, zum Beispiel `Bestwert: 2`: die wenigsten Versuche in einer Runde. Zeichne den übrigen Hauptplan. Bei der Eingabe von `weiter` wählst du den Datentyp **Text**.
+
+<Python rolle="tests" datei="labor/w-plan.tests.py" />
+
+<Daten datei="labor/w-plan.start.json" rolle="start" />
+
+<Daten datei="labor/w-plan.solution.json" rolle="solution" />
+
+<Tipps>
+
+1. Was passiert einmal vorher, was in jeder Runde?
+2. Der Bestwert wird nur ersetzt, wenn die neue Zahl kleiner ist. Das ist eine Entscheidung mit nur einem Weg.
+3. `weiter` ist ein Text, keine Zahl: Wähle bei der Eingabe den Datentyp Text, sonst bricht der Test bei `ja` ab.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="a-haupt" titel="Code zum Plan" teil="A" sterne="2" min="9">
+
+<p class="l-task__intro">Übertrag deinen Plan in Code. Mit „Meinen Code laden“ holst du dein Spiel aus Station 5 in den Editor. Das Gerüst unten sagt dir, was das Hauptprogramm tun soll.</p>
+
+<Aufgabe art="code" id="w-haupt" titel="Noch einmal und Bestwert" data-mode="programm" data-start-aus="w-grenze" data-loesung-nach-tipps="ja" data-erfolg="Dein Spiel hat jetzt Grenze, Noch einmal und Bestwert.">
+
+<div class="a-task__text">
+
+Lade zuerst dein Spiel aus Station 5. Ersetze dann die letzte Zeile `spiel()` durch das Hauptprogramm. Es zeigt nach jedem Spiel den Bestwert, zum Beispiel `Bestwert: 2`, und fragt `Noch einmal? (ja/nein)`.
+
+```text
+# bestwert startet bei 1000, weiter startet bei "ja".
+# Solange weiter gleich "ja" ist:
+#     spiel() aufrufen, die Zahl der Versuche in anzahl speichern
+#     ist anzahl kleiner als bestwert, wird anzahl der neue bestwert
+#     zeig den Bestwert
+#     frag "Noch einmal? (ja/nein) " und speichere die Antwort in weiter
+```
+
+</div>
+
+<Editor datei="labor/w-haupt.vorlage.py" aria-label="Python-Code: Noch einmal und Bestwert" />
+
+<Python rolle="tests" datei="labor/w-haupt.tests.py" />
+
+<Python rolle="solution" datei="labor/w-haupt.solution.py" />
+
+<Tipps>
+
+1. Plan lesen: Erst zwei Startwerte, dann die Schleife.
+2. Der Plan zeigt die Reihenfolge im Rumpf: Spiel, Vergleich, Ausgabe, Frage.
+3. `if anzahl < bestwert:` hat keinen `else`-Zweig.
+
+</Tipps>
+
+</Aufgabe>
+
+<Video name="v11-beispiel" titel="Noch einmal und Bestwert Schritt für Schritt" fehlt="Video folgt. Bis dahin: Lies die Musterlösung Zeile für Zeile.">
+
+Noch einmal und Bestwert Schritt für Schritt (ca. 2 Min). Schau das Video erst an, wenn du Station 6 und 7 selbst versucht hast. Untertitel sind eingeschaltet (Deutsch).
+
+</Video>
+
+</Station>
+
+<Station id="a-lesen" titel="Liste lesen" teil="A" sterne="1" min="5">
+
+<p class="l-task__intro">Jetzt etwas Neues: eine Liste mit Punktzahlen. Die Liste steht schon im Editor.</p>
+
+<Aufgabe art="code" id="w-lesen" titel="Liste lesen" data-mode="programm" data-inputs="2">
+
+<div class="a-task__text">
+
+Die Liste `punkte = [8, 5, 12, 6]` steht schon im Editor. Zeig zuerst mit `len`, wie viele Punktzahlen darin stehen: `Anzahl: 4`. Lies dann einen Index ein und zeig die Punktzahl an diesem Index, zum Beispiel `Punkte: 12`. Die Zeile mit der Liste nicht ändern.
+
+</div>
+
+<Editor datei="labor/w-lesen.vorlage.py" aria-label="Python-Code: Liste lesen" />
+
+<Python rolle="tests" datei="labor/w-lesen.tests.py" />
+
+<Python rolle="solution" datei="labor/w-lesen.solution.py" />
+
+<Tipps>
+
+1. Ein Index ist eine ganze Zahl: `int(input(…))`.
+2. In eckigen Klammern steht der Index: `punkte[nr]`.
+3. Wie viele Elemente hat die Liste? Dafür gibt es `len`. Der letzte Index ist eins weniger.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="a-aendern" titel="Liste ändern" teil="A" sterne="2" min="5">
+
+<p class="l-task__intro">Jetzt änderst du ein Element der Liste.</p>
+
+<Aufgabe art="code" id="w-aendern" titel="Liste ändern" data-mode="programm" data-inputs="1|3">
+
+<div class="a-task__text">
+
+Die Liste `punkte = [8, 5, 12, 6]` steht im Editor. Das Programm liest zwei Zahlen ein: den Index eines Spielers und die Punkte, die er dazubekommt. Danach zeigt es die ganze Liste. Die Zeile mit der Liste nicht ändern.
+
+</div>
+
+<Editor datei="labor/w-aendern.vorlage.py" aria-label="Python-Code: Liste ändern" />
+
+<Python rolle="tests" datei="labor/w-aendern.tests.py" />
+
+<Python rolle="solution" datei="labor/w-aendern.solution.py" />
+
+<Tipps>
+
+1. Zwei Eingaben: erst der Index, dann die Punkte.
+2. Rechts vom `=` steht der alte Wert plus die Punkte: `punkte[nr] + plus`.
+3. Links vom `=` steht, wohin das Ergebnis kommt: `punkte[nr] = …`.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="t-1" titel="Wahrheitstabelle ausfüllen" teil="B" sterne="1" min="9">
+
+<p class="l-task__intro">Das Training ist Pflicht, etwa 33 Minuten. Es geht um alles, was in diesem Termin vorkam. Die erste Aufgabe: Rechne zuerst auf Papier, dann prüf hier. Das Y ist `(A UND B) ODER NICHT C`. Trag in jeder Zeile die drei Spalten ein, je 0 oder 1.</p>
+
+<Aufgabe art="trace" id="tr-1" titel="Wahrheitstabelle ausfüllen">
+
+<Daten datei="labor/tr-1.daten.json" />
+
+</Aufgabe>
+
+</Station>
+
+<Station id="t-2" titel="Plan in Code übertragen: Bestzeit mit for" teil="B" sterne="2" min="10">
+
+<p class="l-task__intro">Klausurform „Plan in Code übertragen“: Schreib das Programm wie auf Papier, ohne Ausführen und ohne Vorschläge des Editors. Dann abgeben und mit der Lösung vergleichen.</p>
+
+<Aufgabe art="klausur" id="tr-2" titel="Bestzeit mit for" data-mode="programm" data-minutes="10">
+
+<div class="a-task__text">
+
+Übertrage den Plan in ein Python-Programm. Drei Läufe: Nach jedem Lauf wird die Zeit in ganzen Sekunden eingelesen. Am Ende zeigt das Programm die kleinste Zeit, zum Beispiel `Bestzeit: 52`.
+
+<Plan titel="Bestzeit mit for">
+
+```text
+bestzeit = 1000
+Schleife: lauf in range(1, 4)
+  Eingabe: zeit
+  Entscheidung: zeit < bestzeit?
+    ja:
+      bestzeit = zeit
+Ausgabe: "Bestzeit:", bestzeit
+```
+
+</Plan>
+
+</div>
+
+<Editor data-assist="off" aria-label="Python-Code von Hand schreiben, ohne Ausführen" />
+
+<Python rolle="tests" datei="labor/tr-2.tests.py" />
+
+<Python rolle="solution" datei="labor/tr-2.solution.py" />
+
+<Daten datei="labor/tr-2.scheme.json" rolle="scheme" />
+
+<Tipps>
+
+1. Lies im Plan zuerst die Schleife: Wie oft läuft sie?
+2. Karte 4 und der Bestwert in der Lerneinheit zeigen die Form.
+3. Die Ausgabe steht nach der Schleife.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="t-3" titel="Code lesen: Liste verfolgen" teil="B" sterne="1" min="7">
+
+<p class="l-task__intro">Lies das Programm. Die Liste hat vier Elemente, das Programm ändert zwei davon.</p>
+
+```python data-run="no"
+punkte = [4, 9, 2, 6]
+punkte[0] = punkte[1] + 1
+punkte[3] = punkte[2] * 4
+print(punkte)
+print(len(punkte))
+print(punkte[len(punkte) - 1])
+```
+
+<p class="l-task__intro">Beantworte die Fragen zu dem, was nach den beiden Änderungen gilt. Rechne auf Papier und trag die Zahl ein.</p>
+
+<Aufgabe art="trace" id="tr-3" titel="Liste verfolgen">
+
+<Daten datei="labor/tr-3.daten.json" />
+
+</Aufgabe>
+
+<details>
+<summary>Selbstkontrolle: Was zeigt print(punkte)?</summary>
+
+Vermute zuerst, dann klapp auf: `[10, 9, 2, 8]`. Vergleiche mit deinen Antworten in der Tabelle.
+
+</details>
+
+</Station>
+
+<Station id="t-4" titel="Fehler finden: erste und letzte Note" teil="B" sterne="2" min="7">
+
+<p class="l-task__intro">In diesem Programm stecken zwei Fehler: einer, den Python meldet, und einer, den du nur an der Ausgabe findest.</p>
+
+<Aufgabe art="code" id="tr-4" titel="Erste und letzte Note" data-mode="programm">
+
+<div class="a-task__text">
+
+Das Programm soll die erste und die letzte Note zeigen: `Erste Note: 2` und `Letzte Note: 4`. Behebe beide Fehler. Die Zeile mit der Liste nicht ändern.
+
+</div>
+
+<Editor datei="labor/tr-4.vorlage.py" aria-label="Python-Code: Erste und letzte Note" />
+
+<Python rolle="tests" datei="labor/tr-4.tests.py" />
+
+<Python rolle="solution" datei="labor/tr-4.solution.py" />
+
+<Tipps>
+
+1. Führ das Programm aus und lies die Meldung von unten: In welcher Zeile?
+2. Läuft es, vergleiche `Erste Note: 1` mit der Liste: Welche Note steht an erster Stelle, und welche Nummer hat sie?
+3. Die Nummern beginnen bei 0 und enden bei `len(noten) - 1`.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Knobel id="kn-1" titel="Einsen zählen">
+
+<Aufgabe art="code" id="k-1" data-mode="code">
+
+<div class="a-task__text">
+
+Schreib die Funktion `einsen(n)`: Sie gibt zurück, wie viele Einsen die Zahl `n` (0 bis 255) im Zweiersystem hat. Zum Beispiel hat 13, also `1101`, drei Einsen. Die Stellen holst du dir mit `%` und `int`.
+
+</div>
+
+<Editor datei="labor/k-1.vorlage.py" aria-label="Python-Code: Einsen zählen" />
+
+<Python rolle="tests" datei="labor/k-1.tests.py" />
+
+<Python rolle="solution" datei="labor/k-1.solution.py" />
+
+<Tipps>
+
+1. Wie bekommst du bei 13 die letzte Stelle? Bei 13 ist es 1.
+2. `n % 2` ist die letzte Stelle, `int(n / 2)` schneidet sie ab.
+3. Die Schleife läuft, solange `n` größer als 0 ist.
+
+</Tipps>
+
+</Aufgabe>
+
+</Knobel>
+
+<Knobel id="kn-2" titel="Der Schnitt des Computers">
+
+<Aufgabe art="code" id="k-2" data-mode="code">
+
+<div class="a-task__text">
+
+Der Computer rät deine Zahl mit der Mitte. Die Funktion `computer_raet(geheim)` steht schon da und gibt die Zahl der Versuche zurück. Schreib die Funktion `schnitt()`: Sie probiert `computer_raet` für alle Zahlen von 1 bis 100 aus und gibt zurück, wie viele Versuche der Computer im Schnitt braucht, auf zwei Stellen gerundet. Schreib dazu die Funktion `anzahl_sieben()`: Sie gibt zurück, wie viele der Zahlen von 1 bis 100 genau 7 Versuche brauchen.
+
+</div>
+
+<Editor datei="labor/k-2.vorlage.py" aria-label="Python-Code: Der Schnitt des Computers" />
+
+<Python rolle="tests" datei="labor/k-2.tests.py" />
+
+<Python rolle="solution" datei="labor/k-2.solution.py" />
+
+<Tipps>
+
+1. Du brauchst eine Schleife über die Zahlen von 1 bis 100.
+2. Summe aller Versuche, dann geteilt durch 100.
+3. `range(1, 101)` zählt bis 100. Für `anzahl_sieben()` zählst du nur die Zahlen mit genau 7 Versuchen.
+
+</Tipps>
+
+</Aufgabe>
+
+</Knobel>
+
+</Labor>

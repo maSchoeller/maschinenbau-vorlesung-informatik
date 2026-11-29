@@ -1,0 +1,68 @@
+{
+ "sprache": "tabelle",
+ "leerzeichen": false,
+ "gross": false,
+ "ausgabe": false,
+ "typhinweis": false,
+ "code": [
+  "Frage = Was steht danach in punkte[0]?",
+  "Frage = Was steht danach in punkte[1]?",
+  "Frage = Was steht danach in punkte[2]?",
+  "Frage = Was gibt print(len(punkte)) aus?",
+  "Frage = Was gibt print(punkte[len(punkte) - 1]) aus?",
+  "Frage = Wie viel ist die Summe aller vier Elemente am Ende?"
+ ],
+ "vars": [
+  "Antwort"
+ ],
+ "steps": [
+  {
+   "line": 1,
+   "set": {
+    "Antwort": "10"
+   },
+   "frage": "Frage 1: Was steht danach in punkte[0]? Trag die Zahl ein.",
+   "hint": "Die Zeile punkte[0] = punkte[1] + 1 rechnet 9 plus 1 und legt das Ergebnis in das erste Element."
+  },
+  {
+   "line": 2,
+   "set": {
+    "Antwort": "9"
+   },
+   "frage": "Frage 2: Was steht danach in punkte[1]? Trag die Zahl ein.",
+   "hint": "Das Element mit der Nummer 1 wurde nie geändert."
+  },
+  {
+   "line": 3,
+   "set": {
+    "Antwort": "2"
+   },
+   "frage": "Frage 3: Was steht danach in punkte[2]? Trag die Zahl ein.",
+   "hint": "Das Element mit der Nummer 2 wurde nie geändert."
+  },
+  {
+   "line": 4,
+   "set": {
+    "Antwort": "4"
+   },
+   "frage": "Frage 4: Was gibt print(len(punkte)) aus? Trag die Zahl ein.",
+   "hint": "len zählt die Elemente. Ändern ersetzt ein Element, es kommt keines dazu."
+  },
+  {
+   "line": 5,
+   "set": {
+    "Antwort": "8"
+   },
+   "frage": "Frage 5: Was gibt print(punkte[len(punkte) - 1]) aus? Trag die Zahl ein.",
+   "hint": "Zuerst wird punkte[2] * 4 gerechnet, 2 mal 4. Das Ergebnis ersetzt das alte Element 6, und das ist das letzte."
+  },
+  {
+   "line": 6,
+   "set": {
+    "Antwort": "29"
+   },
+   "frage": "Frage 6: Wie viel ist die Summe aller vier Elemente am Ende? Trag die Zahl ein.",
+   "hint": "Zähl die Elemente der Liste am Ende zusammen, nicht die vom Anfang."
+  }
+ ]
+}

@@ -322,13 +322,39 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
         finally:
             random.randint = echt
         return zeilen(text), aufrufe
+    def mit_liste(name, werte, eingaben=()):
+        # Ersetzt im Quelltext des Studierenden die Anweisung "<name> = [...]" (oberste Ebene, auch über mehrere Zeilen)
+        # durch die Liste werte und führt das Programm aus. Gibt (ausgabe, ns) zurück: die Ausgabe als Text (wie
+        # run_program) und den Namensraum nach dem Lauf. So besteht keine Aufgabe mit fest eingetragener Ausgabe.
+        import ast
+        fehlt = "Die Zeile %s = [...] fehlt, sie darf nicht gelöscht werden." % name
+        try:
+            baum = ast.parse(src)
+        except SyntaxError:
+            raise AssertionError(fehlt)
+        ziel = None
+        for k in baum.body:
+            if isinstance(k, ast.Assign) and len(k.targets) == 1 and isinstance(k.targets[0], ast.Name) and k.targets[0].id == name and isinstance(k.value, ast.List):
+                ziel = k
+                break
+        if ziel is None:
+            raise AssertionError(fehlt)
+        zl = src.split("\n")
+        neu = "\n".join(zl[:ziel.lineno - 1] + ["%s = %s" % (name, repr(list(werte)))] + zl[ziel.end_lineno:])
+        n2, out, err = _run_user(neu, [str(e) for e in eingaben], True, False)
+        if err and err[0] == _ENDLOS:
+            raise AssertionError(_ENDLOS)
+        if err:
+            raise AssertionError("Dein Programm bricht mit %s = %s ab:\n%s%s" % (name, repr(list(werte)), err[0], ("\nHinweis: " + err[1]) if err[1] else ""))
+        return out, n2
     # Hilfsfunktionen für Tests: immer unter _zeilen/_zahlen/_run_program; die kurzen Namen nur,
     # wenn der Studierendencode sie nicht selbst belegt (sonst würde z. B. eine Liste "zahlen" überschrieben)
-    ns.update(_run_program=run_program, _zeilen=zeilen, _zahlen=zahlen, _ausgabe_text=ausgabe_text, _mit_zufall=mit_zufall)
+    ns.update(_run_program=run_program, _zeilen=zeilen, _zahlen=zahlen, _ausgabe_text=ausgabe_text, _mit_zufall=mit_zufall, _mit_liste=mit_liste)
     ns.setdefault("run_program", run_program)
     ns.setdefault("zeilen", zeilen)
     ns.setdefault("zahlen", zahlen)
     ns.setdefault("mit_zufall", mit_zufall)
+    ns.setdefault("mit_liste", mit_liste)
     ns.setdefault("ausgabe_text", ausgabe_text)
     ns.setdefault("math", math)
     before = set(ns)
@@ -807,7 +833,12 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
         var vor = $$('[data-a][data-id]').filter(function (n) { return n.getAttribute('data-id') === startSpec.id; })[0];
         if (vor && startSpec.lektion === lessonId()) lsg = readScript(vor, 'solution');
         var w = Startcode.waehle(stand, lsg);
-        if (!w) { ui.status.textContent = 'Zu dieser Aufgabe gibt es noch keinen Code.'; return; }
+        if (!w) {
+          ui.status.textContent = startSpec.lektion !== lessonId()
+            ? 'In diesem Browser ist kein Code aus Termin ' + String(startSpec.lektion).replace(/^V0*/, '') + ' gespeichert. Die Vorlage im Editor ist das fertige Spiel. Mach damit weiter.'
+            : 'Zu dieser Aufgabe gibt es noch keinen Code.';
+          return;
+        }
         if (!ladeNachfrage && codeText() !== original && codeText() !== w.code) {
           ladeNachfrage = true; ladeBtn.textContent = 'Wirklich ersetzen?';
           ui.status.textContent = 'Dein Code hier wird ersetzt.';

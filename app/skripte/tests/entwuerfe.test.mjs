@@ -45,11 +45,13 @@ test('Entwürfe: nicht im Precache des Service Workers', { skip: OHNE }, () => {
 });
 
 test('Entwürfe: jedes Video hat entweder Datei und Spieler oder den Platzhalter, nie beides', { skip: OHNE }, () => {
-  let anzahl = 0;
+  const NUR_ZWEI = new Set(['V11']);
+  const je = {};
   for (const d of dateien) {
+    const nr = entwuerfe.find((l) => l.lerneinheit === d || l.labor === d).nr;
     const html = lies('lektionen/' + d);
     for (const m of html.matchAll(/<figure class="k-video"[\s\S]*?<\/figure>/g)) {
-      anzahl++;
+      je[nr] = (je[nr] || 0) + 1;
       const name = /data-video="([\w-]+)"/.exec(m[0])[1];
       /* Maßgeblich ist die Quelle site/assets/video (danach entscheidet der Baustein <Video>). Im Ausgabeordner
          fehlen die .mp4, wenn mit VIDEO_BASIS gebaut wird: Dann kommen die Videos aus dem Storage. */
@@ -67,5 +69,9 @@ test('Entwürfe: jedes Video hat entweder Datei und Spieler oder den Platzhalter
       }
     }
   }
-  assert.ok(anzahl >= 3 * entwuerfe.length, `je Entwurf drei Videoplätze (Theorie, Python, Beispiel): ${anzahl} bei ${entwuerfe.length} Entwürfen`);
+  /* Termin 11 hat kein Theorie-Video (Zuschnitt, Frage 4): zwei statt drei */
+  for (const l of entwuerfe) {
+    const soll = NUR_ZWEI.has(l.nr) ? 2 : 3;
+    assert.equal(je[l.nr] || 0, soll, `${l.nr}: ${soll} Videoplätze (Theorie, Python, Beispiel; Termin 11 nur Python und Beispiel), gefunden ${je[l.nr] || 0}`);
+  }
 });

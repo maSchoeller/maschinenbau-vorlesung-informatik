@@ -1,0 +1,1 @@
+{"baum": [{"k": "op", "v": "wuerfe = [2, 5, 2, 6, 1, 2, 5]"}, {"k": "op", "v": "haeufigkeit = [0, 0, 0, 0, 0, 0]"}, {"k": "for", "v": "w in wuerfe", "body": [{"k": "op", "v": "haeufigkeit[w - 1] = haeufigkeit[w - 1] + 1"}]}, {"k": "for", "v": "i in range(len(haeufigkeit))", "body": [{"k": "out", "v": "f\"{i + 1}: {haeufigkeit[i]} mal\""}]}]}

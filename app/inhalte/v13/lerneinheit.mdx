@@ -1,0 +1,475 @@
+---
+titel: "Termin 13 · Wem glaubst du? KI prüfen, Listen zählen, eine Welle bauen · Lerneinheit · Informatik Maschinenbau"
+beschreibung: "Warum die Daten das Ergebnis eines lernenden Verfahrens mitbestimmen, wie du ein Ergebnis prüfst und was nicht in eine Anfrage an einen KI-Dienst gehört. Dazu Listen: mit Index durchgehen, Würfe zählen, Listen an Funktionen geben, sum, min und max und eine gestufte Welle in 3D. Mit Daten und Ergebnis, Zählliste und Dieselbe Liste zum Ausprobieren."
+body:
+  data-lesson: V13
+  data-page: lerneinheit
+stile:
+  - ../assets/css/dhbw-base.css
+  - ../assets/css/kurs.css
+  - ../assets/css/aufgaben.css
+  - ../assets/css/editor.css
+  - ../assets/css/v05.css
+  - ../assets/css/v13.css
+skripte:
+  - ../assets/js/speicher.js
+  - ../assets/js/icons.js
+  - src: ../assets/js/editor.js
+    defer: true
+  - ../assets/js/pap-engine.js
+  - ../assets/js/explorables-v13.js
+  - ../assets/js/kurs.js
+  - ../assets/js/aufgaben.js
+---
+
+<Lerneinheit nr="V13" name="Termin 13" labor="v13-labor.html">
+
+<Kopf marke="Termin 13 · 2. Semester · Lerneinheit" titel="Wem glaubst du? KI prüfen, Listen zählen, eine Welle bauen">
+
+Ein lernendes Verfahren liefert eine Antwort, auch wenn kein Beispiel in der Nähe liegt, und ein Sprachmodell kann flüssig antworten und trotzdem falsch liegen. Du siehst, warum die Daten das Ergebnis mitbestimmen und wie du ein Ergebnis prüfst. Danach lernst du die Liste von innen kennen: Elemente ändern, Würfe zählen, Listen an Funktionen geben. Zum Schluss baust du aus einer Liste von Durchmessern eine gestufte Welle in 3D.
+
+- erklären, warum die Beispiele das Ergebnis eines lernenden Verfahrens mitbestimmen und warum das Verfahren im Baustein auch dort antwortet, wo es kein Beispiel hat
+- ein Ergebnis einer KI prüfen und sagen, was nicht in eine Anfrage an einen KI-Dienst gehört
+- eine Liste mit `for i in range(len(liste))` durchgehen, Elemente ändern und Würfe in einer Zählliste zählen
+- eine Funktion schreiben, die eine Liste bekommt, und vorhersagen, was mit der Liste draußen passiert, wenn die Funktion sie ändert
+- `sum`, `min` und `max` anwenden und eine gestufte Welle aus einer Liste bauen
+
+Alles aus Termin 02 bis 12 gilt weiter: Schleifen, Funktionen, Listen mit `for p in punkte:` und `append`. Geübt wird im [Programmierlabor](v13-labor.html).
+
+</Kopf>
+
+<Abschnitt id="pruefen" nr="1" titel="Wie funktioniert KI? Teil 3: Verantwortlich nutzen">
+
+In Termin 12 hast du gesehen: Ein Verfahren ordnet ein neues Lied nach den Beispielen ein, die es kennt. Ein falsch eingeordnetes Beispiel zieht seine Nachbarschaft mit. Heute fragen wir: Wie gut ist so ein Verfahren überhaupt, und woher weißt du das?
+
+**Testdaten.** Du prüfst ein Verfahren mit Beispielen, die es **nicht** gelernt hat. Das sind die <Begriff e="Beispiele, mit denen man prüft, wie gut ein Verfahren ist. Es hat sie nicht gelernt.">Testdaten</Begriff>. Hier sind es acht Testlieder, die ein Mensch schon eingeordnet hat. Das Verfahren ordnet sie ebenfalls ein, und du zählst, wie oft beide übereinstimmen. Das Ergebnis zählt die Treffer, zum Beispiel „Treffer: 6 von 8“. Die Beispiele, aus denen das Verfahren lernt, sind wie in Termin 12 die <Begriff e="Die Beispiele, aus denen ein Rechner lernt.">Trainingsdaten</Begriff>.
+
+<Explorable name="daten" titel="Daten und Ergebnis">
+
+Drei Datensätze mit ausgedachten Liedern, ein Nachbar, nur Tempo und Lautstärke. Daneben steht die Tabelle der acht Testlieder mit der richtigen Playlist. Wähle einen Datensatz und klick auf „Testlieder prüfen“. Vermute zuerst, bevor du klickst: Datensatz 2 hat fast doppelt so viele Beispiele wie Datensatz 1. Wie viele der 8 Testlieder ordnet er im Vergleich richtig ein? Mehr, gleich viele oder weniger?
+
+<Ohne>
+
+Für den Baustein wird JavaScript benötigt. Er zeigt drei Datensätze mit ausgedachten Liedern als Punkte in einem Feld und eine Tabelle mit acht Testliedern und der richtigen Playlist. Nach dem Prüfen steht bei jedem Testlied der Vorschlag des Verfahrens mit Haken oder Kreuz, darunter „Treffer: n von 8“.
+
+</Ohne>
+
+</Explorable>
+
+**Was der Baustein zeigt.** Datensatz 1 trifft 8 von 8. Datensatz 2 trifft nur 5 von 8: Von seinen 18 Beispielen sind 16 „Lernen“. Die zwei „Sport“-Beispiele liegen ganz oben rechts. Alle drei Fehler sind Sportlieder, die als „Lernen“ eingeordnet wurden. Wo kein Sport-Beispiel liegt, ist das nächste Beispiel immer ein Lernlied. Datensatz 3 trifft 7 von 8. Es ist der Datensatz aus Termin 12 mit dem falsch eingeordneten Lied, und der eine Fehler liegt in dessen Nähe.
+
+Mehr Beispiele helfen also nur, wenn sie das ganze Feld abdecken und richtig eingeordnet sind. Wer die Beispiele auswählt und einordnet, bestimmt das Ergebnis mit. Das gilt auch bei echten Systemen. Hier sind die Daten ausgedacht.
+
+**Das Verfahren antwortet immer.** Stell dir ein Lied mit Tempo 10 und Lautstärke 0 vor. Mit Datensatz 1 liegt das nächste Beispiel 5,63 entfernt. Bei den Testliedern waren es höchstens 3,42. Das Lied liegt also weit weg von allen Beispielen. Das Verfahren antwortet trotzdem: „Lernen“. Es zeigt keinen Warnhinweis und nicht, wie sicher es ist. Ob die Antwort stimmt, kann das Verfahren nicht sagen. In dieser Ecke hat es kein Beispiel, an dem es sich messen könnte. Hier stimmt „Lernen“ sogar. Es geht nicht um einen Fehler, sondern darum, dass das Verfahren genauso bestimmt antwortet, ob es Beispiele in der Nähe hat oder nicht.
+
+Bei einem Sprachmodell ist es ähnlich: Es formuliert flüssig, auch wenn die Antwort nicht stimmt (Termin 12). Wie sicher ein Ergebnis klingt, sagt nichts darüber, ob es stimmt. Das System will dich nicht täuschen. So arbeitet dieses Verfahren. Manche Systeme geben an, wie sicher sie sind, oder lehnen eine Antwort ab. Darum gilt: Du prüfst das Ergebnis.
+
+**Ergebnis prüfen.** Dafür hast du schon drei Wege:
+
+1. Selbst ausführen, mit einem eigenen Beispiel.
+2. Den Grenzfall probieren, wie in jeder Aufgabe hier.
+3. Von Hand nachrechnen oder eine zweite Quelle fragen.
+
+<div class="k-try">
+
+### Vorhersage: Stimmt die Antwort?
+
+```python data-run="no"
+punkte = [7, 3, 9, 4]
+```
+
+<Vorhersage>
+
+Jemand fragt eine KI: „Welcher Wert steht in `punkte[3]`?“ Die Antwort lautet: „`punkte[3]` ist das dritte Element, also 9.“ Die Antwort ist ausgedacht. Stimmt das?
+
+- Ja, `punkte[3]` ist 9
+- [x] Nein, `punkte[3]` ist 4, das vierte Element
+- Nein, es gibt einen `IndexError`
+- Das hängt von der Python-Version ab
+
+Der Index beginnt bei 0. `punkte[3]` ist das vierte Element, also 4. Die Antwort klang sicher und war falsch. Du hättest es gemerkt, wenn du `print(punkte[3])` ausgeführt hättest: Das ist Weg 1.
+
+</Vorhersage>
+
+</div>
+
+**Der Tutor der App.** Der Tutor in dieser App ist ein Sprachmodell. Du stellst Fragen und bekommst Hinweise, aber keine fertigen Lösungen. Er kann sich irren wie jedes Sprachmodell. So nutzt du ihn gut:
+
+- Versuch es erst selbst. Dann fragst du.
+- Frag „warum?“, nicht „gib mir den Code“.
+- Führ die Antwort mit einem eigenen Beispiel aus.
+- Gib sie in eigenen Worten wieder.
+
+Deine Fragen gehen an einen Anbieter in den USA, zusammen mit dem bisherigen Gespräch. Wenn du es zulässt, gehen auch dein Code, die letzte Ausgabe und die Aufgabe mit. Was genau, steht auf der Kontoseite unter Datenschutz. Den Tutor nutzt du mit einem Konto. In eine Anfrage gehören keine Passwörter und keine persönlichen Daten, keine Daten anderer und nichts, was nicht an einen Dienst im Ausland gehen soll. Code, den du nur kopierst, fehlt dir in der Klausur im Kopf.
+
+<Hinweis art="merke">
+
+Die Beispiele bestimmen das Ergebnis eines lernenden Verfahrens mit. Das Verfahren im Baustein antwortet immer und zeigt nicht, wie sicher es ist. Ein Sprachmodell kann flüssig und falsch antworten. Darum prüfst du jedes Ergebnis: ausführen, Grenzfall, nachrechnen, eine zweite Quelle. Passwörter und persönliche Daten gehören in keine Anfrage.
+
+</Hinweis>
+
+### Erklärvideo (ca. 2 Min)
+
+<Video name="v13-theorie" id="video-theorie" titel="Erklärvideo: Wem glaubst du?" fehlt="Video folgt. Bis dahin: Der Baustein Daten und Ergebnis oben zeigt dasselbe.">
+
+Erklärvideo: Wem glaubst du? (ca. 2 Min). Untertitel sind eingeschaltet (Deutsch).
+
+</Video>
+
+</Abschnitt>
+
+<Abschnitt id="index" nr="2" titel="Listen, Teil 4: Index-Schleife und Zählliste">
+
+Aus Termin 12 kennst du `for p in punkte:`: Du bekommst die Werte. Manchmal brauchst du den <Begriff e="Die Nummer eines Elements. Sie beginnt bei 0.">Index</Begriff>. Dann läuft `i` durch die Indizes. `range(len(noten))` liefert 0 bis zur Länge minus 1, denn der Stoppwert gehört nicht dazu (Termin 05). Der Plan:
+
+<Plan titel="Noten mit Index ausgeben">
+
+```text
+noten = [2, 4, 1, 3]
+Schleife: i in range(len(noten))?
+  Ausgabe: i, noten[i]
+```
+
+</Plan>
+
+Der Code. Es erscheinen `0 2`, `1 4`, `2 1` und `3 3` untereinander:
+
+```python
+noten = [2, 4, 1, 3]
+for i in range(len(noten)):
+    print(i, noten[i])
+```
+
+<p class="k-small k-muted">Führ das Programm aus und geh es mit „Schritt für Schritt“ durch. `i` ist der Index, `noten[i]` der Wert dazu.</p>
+
+<div class="k-try">
+
+### Vorhersage: Die Liste nach der Schleife
+
+```python data-run="no"
+punkte = [7, 3, 9, 4]
+for p in punkte:
+    p = p + 1
+print(punkte)
+```
+
+<Vorhersage>
+
+Was gibt das Programm aus?
+
+- `[8, 4, 10, 5]`
+- [x] `[7, 3, 9, 4]`
+- `[8, 3, 9, 4]`
+- eine Fehlermeldung
+
+`p` ist ein eigener Name für den Wert. `p = p + 1` ändert nur `p`, nicht die Liste. Die Liste bleibt `[7, 3, 9, 4]`. Elemente änderst du über den Index: `punkte[i] = punkte[i] + 1`. Mit `for i in range(len(punkte)):` ergibt das `[8, 4, 10, 5]`.
+
+</Vorhersage>
+
+</div>
+
+**Eine Zählliste.** Wie oft fällt jede Augenzahl bei vielen Würfen? Du brauchst sechs Zähler, einen je Augenzahl. Statt `zaehler1` bis `zaehler6` nimmst du eine Liste mit sechs Nullen: `haeufigkeit = [0, 0, 0, 0, 0, 0]`. Ein Platz je Augenzahl. Eine solche Liste heißt <Begriff e="Eine Liste, in der jeder Platz zählt, wie oft etwas vorgekommen ist.">Zählliste</Begriff>.
+
+<Explorable name="zaehlliste" titel="Die Zählliste">
+
+Du gibst Würfe ein, mit den Knöpfen 1 bis 6. Oben steht die Liste der Würfe, darunter die Zählliste mit den Plätzen 0 bis 5. Du siehst, welcher Platz sich ändert. „Von vorn“ beginnt neu. Vermute zuerst, bevor du einen Knopf drückst: Du gibst die Würfe 4, 4 und 1 ein. Was steht danach an Platz 3? 0, 1, 2 oder 3?
+
+<Ohne>
+
+Für den Baustein wird JavaScript benötigt. Er zeigt eine Liste mit sechs Nullen und den Plätzen 0 bis 5. Mit den Knöpfen 1 bis 6 gibst du einen Wurf ein, und der Baustein zeigt die Zeile, die einen Platz um 1 erhöht, und die Wurfliste darüber.
+
+</Ohne>
+
+</Explorable>
+
+**Was der Baustein zeigt.** Die Augenzahl 4 zählt an Platz 3, weil die Liste bei 0 beginnt. Platz 0 zählt die Einsen, Platz 5 die Sechsen. Ein Wurf `w` erhöht den Platz `w - 1`. Nach den Würfen 4, 4 und 1 ist die Liste `[1, 0, 0, 2, 0, 0]`, an Platz 3 steht also eine 2.
+
+Das Muster als Code. Es erscheinen `1: 1 mal`, `2: 0 mal`, `3: 3 mal`, `4: 0 mal`, `5: 0 mal` und `6: 2 mal` untereinander:
+
+```python
+wuerfe = [3, 6, 3, 1, 3, 6]
+haeufigkeit = [0, 0, 0, 0, 0, 0]
+for w in wuerfe:
+    haeufigkeit[w - 1] = haeufigkeit[w - 1] + 1
+for i in range(len(haeufigkeit)):
+    print(f"{i + 1}: {haeufigkeit[i]} mal")
+```
+
+<p class="k-small k-muted">Führ das Programm aus und geh es mit „Schritt für Schritt“ durch. Es sind zwei Schleifen: erst zählen, dann ausgeben.</p>
+
+Die Falle: Mit `haeufigkeit[w]` ergäbe eine 6 den Platz 6. Den gibt es nicht, Python meldet `IndexError: list index out of range`. Im Training 4 suchst du diesen Fehler selbst. Den Plan zeichnest du im Labor in Station 2, den Code schreibst du in Station 3.
+
+<Hinweis art="merke">
+
+`for i in range(len(liste)):` geht die Indizes durch. Elemente änderst du nur über den Index: `liste[i] = liste[i] + 1`. Bei `for p in liste:` ist `p` ein eigener Name für den Wert. Eine Zählliste hat einen Platz je Möglichkeit. Die Augenzahl `w` zählt am Platz `w - 1`.
+
+</Hinweis>
+
+</Abschnitt>
+
+<Abschnitt id="funktionen" nr="3" titel="Listen, Teil 5: Listen in Funktionen">
+
+Eine Funktion kann eine Liste bekommen. Das Aufsummieren aus Termin 12 wird so zu einer Funktion, die den Mittelwert zurückgibt. Zwei Pläne, wie in Termin 09: das Hauptprogramm ruft auf, die Funktion rechnet.
+
+<Plan titel="Hauptprogramm der Noten">
+
+```text
+noten = [2, 1, 3, 2, 4]
+Unterprogramm: schnitt = mittelwert(noten)
+Ausgabe: f"Durchschnitt: {schnitt:.2f}"
+```
+
+</Plan>
+
+<Plan titel="Funktion mittelwert">
+
+```text
+Funktion: mittelwert(werte)
+summe = 0
+Schleife: w in werte?
+  summe = summe + w
+Rückgabe: summe / len(werte)
+```
+
+</Plan>
+
+Der Code. Es erscheint `Durchschnitt: 2.40`:
+
+```python
+def mittelwert(werte):
+    summe = 0
+    for w in werte:
+        summe = summe + w
+    return summe / len(werte)
+
+noten = [2, 1, 3, 2, 4]
+schnitt = mittelwert(noten)
+print(f"Durchschnitt: {schnitt:.2f}")
+```
+
+<p class="k-small k-muted">Führ das Programm aus und geh es mit „Schritt für Schritt“ durch. Die Funktion gibt zurück, sie schreibt nichts auf den Bildschirm (Termin 07).</p>
+
+Was passiert mit einer Liste, wenn eine Funktion sie ändert? Das siehst du im Baustein.
+
+<Explorable name="listefunktion" titel="Dieselbe Liste">
+
+Links steht das Hauptprogramm, rechts die Funktion. Wähle „Funktion mit einer Zahl“ oder „Funktion mit einer Liste“ und klick auf „Aufrufen“. Die Funktion läuft Zeile für Zeile, danach zeigt `print` im Hauptprogramm den Wert. In der Variante mit der Liste ersetzt `verdopple(werte)` jedes Element durch sein Doppeltes. Vermute zuerst, bevor du aufrufst: Nach `verdopple(punkte)` mit `punkte = [5, 1, 4]`: Was zeigt `print(punkte)`? `[5, 1, 4]`, `[10, 2, 8]`, `[10, 1, 4]` oder eine Fehlermeldung?
+
+<Ohne>
+
+Für den Baustein wird JavaScript benötigt. Er zeigt zwei kleine Programme, eines mit einer Zahl und eines mit einer Liste. Nach „Aufrufen“ läuft die Funktion Zeile für Zeile, und `print` im Hauptprogramm zeigt, was draußen angekommen ist.
+
+</Ohne>
+
+</Explorable>
+
+**Was der Baustein zeigt.** Bei der Zahl bleibt `zahl` 5: Der Name in der Funktion ist ein eigener (Termin 08). Bei der Liste ist die Liste draußen geändert: `punkte` ist danach `[10, 2, 8]`. Die Funktion bekommt **dieselbe Liste**, keine Kopie. Ändert sie Elemente, ändert sie die Liste des Aufrufers. Das gilt für Listen, nicht für Zahlen. Darum steht im Aufgabentext, wenn eine Funktion die Liste nicht ändern darf.
+
+**Eine Abkürzung.** Summe, Minimum und Maximum hast du in Termin 12 selbst gebaut. Es gibt sie fertig. Mit `punkte = [7, 3, 9, 4]` erscheinen 23, 3, 9 und 5.75 untereinander:
+
+```python
+punkte = [7, 3, 9, 4]
+print(sum(punkte))
+print(min(punkte))
+print(max(punkte))
+print(sum(punkte) / len(punkte))
+```
+
+<p class="k-small k-muted">Führ das Programm aus. `sum(punkte) / len(punkte)` ist der Mittelwert.</p>
+
+Wenn du weißt, wie es geht, ist die Abkürzung kein Zauber. Bei einer leeren Liste melden `min` und `max` einen Fehler. Die Summe einer leeren Liste ist 0, und der Mittelwert teilt dann durch 0: ebenfalls ein Fehler. Darum haben die Aufgaben mindestens ein Element. Die Funktion mit der Liste schreibst du im Labor in Station 4, die Abkürzung übst du in Station 6.
+
+<Hinweis art="merke">
+
+Eine Funktion bekommt **dieselbe Liste** wie der Aufrufer, keine Kopie. Ändert sie Elemente, ist die Liste draußen geändert. Eine Zahl hat keine Elemente: `x = x + 1` gibt nur dem Namen `x` in der Funktion einen neuen Wert. `sum(liste)`, `min(liste)` und `max(liste)` gibt es fertig, die Liste braucht mindestens ein Element.
+
+</Hinweis>
+
+</Abschnitt>
+
+<Abschnitt id="welle" nr="4" titel="Listen, Teil 6: Eine Welle aus einer Liste">
+
+Die Säulenreihe aus Termin 06 war eine Schleife mit `verschiebe`. Jetzt kommen die Maße aus einer Liste. Du brauchst zwei Listen:
+
+- `durchmesser = [30, 24, 18, 12]` hat den Durchmesser jeder Stufe in Millimetern.
+- `teile = []` sammelt die fertigen Stufen. Du füllst sie mit `append`, wie in Termin 12.
+
+Jede Stufe ist 20 mm lang, dafür steht `laenge = 20`. Für jede Zahl der Liste entsteht eine Stufe:
+
+1. Ein Zylinder mit `durchmesser[i]` und der Länge `laenge`.
+2. Er wird um `i * laenge` nach oben geschoben, damit die Stufen übereinander liegen.
+3. Er wird an `teile` angehängt.
+
+Am Ende verbindet `vereinige(teile)` alle Stufen zu einem Körper. Das Ergebnis heißt `meine_welle`, nicht `welle`, denn `welle` ist schon eine Funktion aus `bauteil3d`. Die Welle mit den vier Durchmessern misst 30 mal 30 mal 80 mm.
+
+Die Vorlage im Labor, Station 7, ist ein Gerüst aus Kommentaren. Lies zuerst, was jede Zeile tun soll, dann schreibst du sie. Mit „Ausführen“ erscheint die Welle in der 3D-Vorschau, du kannst sie drehen. Danach änderst du die Liste: Mit `[20]` hat die Welle eine Stufe, mit `[40, 10, 40]` ist sie breit, schmal und wieder breit. Die Länge 20 bleibt fest.
+
+<Hinweis art="merke">
+
+Eine Schleife über die Indizes liest `durchmesser[i]` und verschiebt jede Stufe um `i * laenge`. Die Stufen werden mit `append` in einer zweiten Liste gesammelt und am Ende mit `vereinige(teile)` verbunden. Mit einer anderen Liste entsteht eine andere Welle, ohne dass sich die Schleife ändert.
+
+</Hinweis>
+
+Listen sind das Werkzeug für alles, was kommt. In Termin 14 stehen Messwerte in einer Datei. Du liest sie in eine Liste und wertest sie mit dem aus, was du heute gelernt hast.
+
+</Abschnitt>
+
+<Abschnitt id="selbstcheck" nr="5" titel="Selbstcheck">
+
+Sechs Fragen in den Formen der Klausur: KI prüfen und Code lesen. Die Reihenfolge der Fragen und Antworten ist bei jedem Aufruf anders. Rechne im Kopf oder auf Papier, nicht im Editor.
+
+<Quiz id="v13">
+
+<Frage id="einseitige-beispiele" typ="mc" punkte="3" titel="Einseitige Beispiele">
+
+Ein lernendes Verfahren hat fast nur Beispiele einer Klasse gesehen, und die andere Klasse nur an einer Stelle. Was ist zu erwarten?
+
+- [x] Es schlägt für neue Lieder oft die häufige Klasse vor, auch wenn sie falsch ist
+- Es schlägt immer die seltene Klasse vor
+- Es sagt, dass es sich nicht auskennt
+- Es wird mit mehr Beispielen automatisch richtig
+
+<Erklaerung>
+
+Das Verfahren kennt nur seine Beispiele. Es liefert trotzdem eine Antwort.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="ein-ergebnis-pruefen" typ="mc" punkte="3" titel="Ein Ergebnis prüfen">
+
+Der Tutor erklärt dir, was ein Stück deines Programms tut. Wie gehst du vor?
+
+- [x] Ich führe das Programm mit einem eigenen Beispiel aus und vergleiche
+- Ich glaube es, weil die Erklärung flüssig klingt
+- Ich frage denselben Tutor noch einmal und glaube die zweite Antwort
+- Ich kopiere seinen Code in mein Programm
+
+<Erklaerung>
+
+Ein Sprachmodell kann sich irren. Das Ausführen zeigt, was wirklich passiert.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="was-nicht-in-eine-anfrage-gehoert" typ="mc" punkte="3" titel="Was nicht in eine Anfrage gehört">
+
+Was schreibst du nicht in eine Anfrage an einen KI-Dienst im Internet?
+
+- [x] Passwörter und persönliche Daten
+- eine Fehlermeldung deines Programms
+- eine Frage zu einem Begriff aus der Vorlesung
+- ein Beispiel aus dem Lernstoff
+
+<Erklaerung>
+
+Was du schreibst, geht an einen Anbieter. Passwörter und persönliche Daten bleiben bei dir.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="elemente-aendern" typ="num" punkte="4" antwort="14" tol="0" titel="Elemente ändern">
+
+Was gibt das Programm aus?
+
+```python data-run="no"
+werte = [3, 1, 4]
+for i in range(len(werte)):
+    werte[i] = werte[i] * 2
+print(werte[0] + werte[2])
+```
+
+<Erklaerung>
+
+Danach ist die Liste `[6, 2, 8]`, und 6 plus 8 ergibt 14.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="zaehlliste" typ="num" punkte="4" antwort="3" tol="0" titel="Zählliste">
+
+Was gibt das Programm aus?
+
+```python data-run="no"
+wuerfe = [2, 3, 3, 1, 3]
+zaehler = [0, 0, 0]
+for w in wuerfe:
+    zaehler[w - 1] = zaehler[w - 1] + 1
+print(zaehler[2])
+```
+
+<Erklaerung>
+
+Platz 2 zählt die Dreien, und es sind drei.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="liste-in-einer-funktion" typ="mc" punkte="3" titel="Liste in einer Funktion">
+
+Was zeigt das Programm?
+
+```python data-run="no"
+def erhoehe_alle(werte):
+    for i in range(len(werte)):
+        werte[i] = werte[i] + 10
+
+punkte = [1, 2, 3]
+erhoehe_alle(punkte)
+print(punkte)
+```
+
+- [x] `[11, 12, 13]`
+- `[1, 2, 3]`
+- `[10, 10, 10]`
+- eine Fehlermeldung
+
+<Erklaerung>
+
+Die Funktion arbeitet mit derselben Liste, also ist `punkte` danach geändert.
+
+</Erklaerung>
+
+</Frage>
+
+</Quiz>
+
+</Abschnitt>
+
+<Weiter ziel="v13-labor.html">
+
+Jetzt bist du dran. Im Labor zeichnest du den Plan für die Würfelstatistik und schreibst ihn als Code. Dazu schreibst du eine Funktion, die eine Liste bekommt, und baust am Ende eine gestufte Welle in 3D. Zwei weitere Videos findest du dort an der passenden Station: der Python-Werkzeugkasten und das Beispiel „Würfelstatistik Schritt für Schritt“. Zu Hause sind 47 Minuten Pflicht: Ablauf verfolgen (5), Abkürzung (5), Selbstcheck (7) und Training (30).
+
+</Weiter>
+
+<Dozent titel="Für Dozierende: Ablauf des Termins (125 Minuten)">
+
+<p class="k-small k-muted">Vier Blöcke: einer Theorie (T8 Wie funktioniert KI?, Teil 3 von 3) und drei Programmieren (P7 Listen, Teil 4 bis 6 von 6). Die Theorie steht am Anfang, die Listen füllen die drei folgenden Blöcke: So endet der Termin mit einem sichtbaren Ergebnis, der Welle. Jeder Block à 30 Minuten verplant höchstens 28 Minuten, der letzte (25 Minuten) höchstens 24; die Minuten eines Abschnitts enthalten das Zeigen der genannten Karte. Die Lerneinheit ist zum Zeigen und Nachlesen, geübt wird im <a href="v13-labor.html">Programmierlabor</a>. Die Videos laufen nicht im Termin. Alle Daten der KI-Bausteine sind ausgedacht.</p>
+
+<div class="k-tablewrap">
+<table class="k-plan">
+<thead><tr><th scope="col">Minuten</th><th scope="col">Wo</th><th scope="col">Was zu tun ist</th></tr></thead>
+<tbody>
+<tr><td>0–10</td><td>Papier, Beamer</td><td><strong>Warm-up.</strong> Training Termin 12, Aufgabe 1 „Liste durchgehen von Hand“ auf Papier (5). Auflösung: Der Wert von <code>w</code> im 3. Durchlauf ist 2, die Summe nach dem 2. Durchlauf ist 13, am Ende 21, der Rumpf läuft 4-mal, der Mittelwert ist 5.25, und <code>werte[3]</code> ist 6 (2). Brücke in die Runde: Letztes Mal hat der Mini-Rechner den Satz „Rom ist die Hauptstadt von Deutschland“ gebildet. Woran hättest du gemerkt, dass er falsch ist? Und wenn du die Antwort nicht gewusst hättest? Die Auflösung kommt in der Theorie: Man prüft, und man kennt die Grenzen (3).</td></tr>
+<tr><td>10–40</td><td>Lerneinheit 1</td><td><strong>Theorie: verantwortlich nutzen.</strong> Rückgriff Termin 12 (2). Baustein „Daten und Ergebnis“ mit Vermutung und Beobachtung (10). Das Verfahren antwortet immer, am Beamer (3). Vorhersage „Stimmt die Antwort?“ und Ausführen am Beamer (6). Der Tutor der App und was nicht in eine Anfrage gehört (5). Verplant: 26.</td></tr>
+<tr><td>40–70</td><td>Lerneinheit 2, Labor 1 (Karte 1 und 2), 2, 3</td><td><strong>Programmieren 1: Index-Schleife und Zählliste.</strong> Index-Schleife am Beamer, nur lesen (3). Vorhersage „Die Liste nach der Schleife“ mit Auflösung, dort steht das Ändern (3). Baustein „Die Zählliste“ mit Vermutung (6). Plan zeichnen, Station 2 (7). Code zum Plan, Station 3 (8). Verplant: 27.</td></tr>
+<tr><td>70–100</td><td>Lerneinheit 3, Labor 1 (Karte 3 und 4), 4</td><td><strong>Programmieren 2: Listen in Funktionen.</strong> Liste als Parameter, <code>mittelwert</code> am Beamer (4). Baustein „Dieselbe Liste“ mit Vermutung (7). Abkürzung <code>sum</code>, <code>min</code>, <code>max</code> (3). Station 4 selbst (9). Läufe und Grenzfälle am Beamer (4). Verplant: 27.</td></tr>
+<tr><td>100–125</td><td>Lerneinheit 4, Labor 7</td><td><strong>Programmieren 3: eine Welle aus einer Liste.</strong> Rückgriff und Aufbau am Beamer (4). Gerüst lesen (3). Station 7 selbst (12). Liste ändern, Grenzfall am Beamer (2). Rückblick Listen und Ausblick auf Termin 14 (1). Auftrag für zu Hause, Pflicht, zusammen 47 Minuten: Ablauf verfolgen (5), Abkürzung (5), Selbstcheck (7), Training (30) (2). Termin 14 beginnt mit Training 1 „Funktion mit einer Liste von Hand“ auf Papier. Verplant: 24.</td></tr>
+</tbody>
+</table>
+</div>
+
+<p class="k-small k-muted">Wenn die Zeit knapp wird: Im Block 10–40 entfällt zuerst „Das Verfahren antwortet immer“ am Beamer (es steht in der Lerneinheit), dann die Vorhersage am Beamer (sie läuft in der Lerneinheit). Der Baustein und der Tutor-Abschnitt bleiben. Im Block 40–70 hat der Code zum Plan (Station 3) Vorrang vor dem Plan: Der Plan wird dann nur gelesen. Im Block 70–100 entfällt zuerst die Abkürzung (sie kommt in Station 6 zu Hause), Station 4 hat Vorrang. Im letzten Block gilt: Wer Station 7 nicht schafft, baut sie zu Hause nach, die Musterlösung gibt es erst nach allen Tipps und einem Versuch. Die Pflicht wächst dann von 47 auf 59 Minuten. Deshalb entfällt in diesem Fall Station 6 als Pflicht, es bleiben rund 54 Minuten. Das wird ausdrücklich gesagt. Der Ausblick bleibt immer im Termin.</p>
+
+<p class="k-small k-muted">Die drei Klausurformen im Termin: Plan zeichnen (Station 2), Plan in Code übertragen (Station 3; Station 4 schreibt die Funktion aus dem Text, ohne Plan), Code lesen (Vorhersagen in Block 1 und 2, Vermutung im Baustein „Dieselbe Liste“, Station 5 zu Hause, Selbstcheck Elemente ändern, Zählliste und Liste in einer Funktion). Zu Hause kommen dazu: Plan in Code im Klausurmodus (Training 2), Ablauf verfolgen (Training 3) und Fehler finden (Training 4).</p>
+
+<p class="k-small k-muted">Wie weit die Gruppe im Training ist und an welcher Aufgabe sie hängt, zeigt vor dem nächsten Termin die Kursübersicht (Konto, „Kursübersicht für Dozierende“). Gezählt wird dort nur, wer mit Konto lernt. Die Knobelaufgaben am Ende des Labors sind freiwillig und zählen dort nicht mit.</p>
+
+</Dozent>
+
+</Lerneinheit>

@@ -1,0 +1,56 @@
+{
+ "sprache": "tabelle",
+ "typhinweis": false,
+ "code": [
+  "Tipp = 1",
+  "Tipp = 2",
+  "Tipp = 3",
+  "Tipp = 4"
+ ],
+ "vars": [
+  "geraten",
+  "versuche"
+ ],
+ "steps": [
+  {
+   "line": 1,
+   "set": {
+    "geraten": "50",
+    "versuche": "1"
+   },
+   "out": "Zu groß",
+   "frage": "Tipp 1 mit dem Wert 50: Trag geraten und versuche nach diesem Tipp ein, dazu die Ausgabe dieses Tipps.",
+   "hint": "50 ist größer als 37: hinweis gibt Zu groß zurück, versuche wächst von 0 auf 1."
+  },
+  {
+   "line": 2,
+   "set": {
+    "geraten": "25",
+    "versuche": "2"
+   },
+   "out": "Zu klein",
+   "frage": "Tipp 2 mit dem Wert 25: Trag geraten und versuche nach diesem Tipp ein, dazu die Ausgabe dieses Tipps.",
+   "hint": "25 ist kleiner als 37: hinweis gibt Zu klein zurück, versuche wächst von 1 auf 2."
+  },
+  {
+   "line": 3,
+   "set": {
+    "geraten": "40",
+    "versuche": "3"
+   },
+   "out": "Zu groß",
+   "frage": "Tipp 3 mit dem Wert 40: Trag geraten und versuche nach diesem Tipp ein, dazu die Ausgabe dieses Tipps.",
+   "hint": "40 ist größer als 37: hinweis gibt Zu groß zurück, versuche wächst von 2 auf 3."
+  },
+  {
+   "line": 4,
+   "set": {
+    "geraten": "37",
+    "versuche": "4"
+   },
+   "out": "Richtig!",
+   "frage": "Tipp 4 mit dem Wert 37: Trag geraten und versuche nach diesem Tipp ein, dazu die Ausgabe dieses Tipps.",
+   "hint": "Der Tipp stimmt, die Schleife endet. spiel() gibt 4 zurück, das Hauptprogramm zeigt Versuche: 4."
+  }
+ ]
+}

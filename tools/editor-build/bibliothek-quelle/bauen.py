@@ -9,7 +9,7 @@ from pathlib import Path
 HIER = Path(__file__).resolve().parent
 sys.path.insert(0, str(HIER))
 import helfer  # noqa: E402
-import teil1, teil2, teil3, teil4_v16, teil5_v20, teil6_v09_10  # noqa: E402,F401
+import teil1, teil2, teil3, teil4_v16, teil5_v20, teil6_v09_10, teil7_v11_13  # noqa: E402,F401
 
 ZIEL = HIER.parents[2] / "site" / "assets" / "data" / "bibliothek.json"
 PROBLEME = []
@@ -75,6 +75,9 @@ NEUE_TERMINE = {
     "V08": ["str-text", "modulo", "lokale-variablen"],
     "V09": ["import-random", "random-randint"],
     "V10": ["ord-chr"],
+    "V11": ["liste", "index", "len"],
+    "V12": ["for-liste", "append"],
+    "V13": ["sum-min-max", "range-len"],
 }
 for _v, _ids in NEUE_TERMINE.items():
     for _e in helfer.EINTRAEGE:

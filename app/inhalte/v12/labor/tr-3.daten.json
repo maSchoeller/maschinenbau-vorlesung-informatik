@@ -1,0 +1,67 @@
+{
+ "sprache": "tabelle",
+ "gross": false,
+ "ausgabe": false,
+ "typhinweis": false,
+ "code": [
+  "Frage = Wie oft folgt auf „Hund“ das Wort „schläft“?",
+  "Frage = Wie oft steht Hund im Text?",
+  "Frage = In wie viel Prozent der Fälle folgt auf „im“ das Wort „Park“?",
+  "Frage = Wie oft folgt auf „schläft“ das Wort „im“?",
+  "Frage = Welches Wort folgt auf „Katze“ immer?",
+  "Frage = Wie viele Sätze, die nicht im Text stehen, kann das Modell ab „der“ bilden?"
+ ],
+ "vars": [
+  "Antwort"
+ ],
+ "steps": [
+  {
+   "line": 1,
+   "set": {
+    "Antwort": "2"
+   },
+   "frage": "Zeile 1: Wie oft folgt auf „Hund“ das Wort „schläft“? Trag die Zahl ein.",
+   "hint": "Such „Hund“ in allen vier Sätzen und schau auf das Wort danach."
+  },
+  {
+   "line": 2,
+   "set": {
+    "Antwort": "3"
+   },
+   "frage": "Zeile 2: Wie oft steht „Hund“ im Text? Auf „Hund“ folgt immer ein Wort. Trag die Zahl ein.",
+   "hint": "Zähl die Sätze, in denen „Hund“ vorkommt."
+  },
+  {
+   "line": 3,
+   "set": {
+    "Antwort": "50"
+   },
+   "frage": "Zeile 3: In wie viel Prozent der Fälle folgt auf „im“ das Wort „Park“? Trag nur die Zahl ein, ohne %.",
+   "hint": "Zähl, wie oft „im“ im Text steht und wie oft danach „Park“ kommt. Dann teilst du."
+  },
+  {
+   "line": 4,
+   "set": {
+    "Antwort": "3"
+   },
+   "frage": "Zeile 4: Wie oft folgt auf „schläft“ das Wort „im“? Trag die Zahl ein.",
+   "hint": "Such „schläft“ in allen vier Sätzen."
+  },
+  {
+   "line": 5,
+   "set": {
+    "Antwort": "schläft"
+   },
+   "frage": "Zeile 5: Welches Wort folgt auf „Katze“ immer? Trag das Wort ein.",
+   "hint": "„Katze“ steht nur in einem Satz."
+  },
+  {
+   "line": 6,
+   "set": {
+    "Antwort": "1"
+   },
+   "frage": "Zeile 6: Wie viele Sätze, die nicht im Text stehen, kann das Modell ab „der“ bilden? Trag die Zahl ein.",
+   "hint": "Ab „der“ kommt immer „Hund“, dann „läuft“ oder „schläft“, dann „im“, dann „Park“ oder „Haus“: 4 Sätze, einer steht nicht im Text, nämlich „der Hund läuft im Haus .“ Der Satz ist nicht falsch, er ist neu."
+  }
+ ]
+}

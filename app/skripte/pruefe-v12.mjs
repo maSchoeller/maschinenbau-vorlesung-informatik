@@ -1,0 +1,180 @@
+/* =============================================================
+   pruefe-v12.mjs – Bedienung der Bausteine nachbar, merker und wort im Browser (Termin 12)
+   Aufruf:  node skripte/pruefe-v12.mjs [Ausgabeordner, Standard: dist]   (erst bauen)
+   Startet einen kleinen statischen Server, kein Emulator nötig. Chromium, 1440×900.
+   Die Lerneinheit wird im Ordner lektionen/ gesucht (Datei beginnt mit v12-, ist nicht das Labor).
+   Der Zufall der Seite folgt einer festen Folge (Math.random): Beim Startwort Rom kommt der Satz
+   „Rom ist die Hauptstadt von Deutschland .“, danach „Rom ist eine große Stadt .“.
+   Geprüft: nächster Nachbar (Ausgangszustand ohne Punkt, Vorschlag und Linien; Regler und Klick ins Feld; 3, 6 gibt Sport bei einem und
+   Lernen bei drei Nachbarn; Abstand 0,41; Beschriftung; Tastatur), Merker (Ausgangszustand leer, Zähler 0, kein Ergebnis; gemischt 2-mal,
+   aufsteigend 0-mal, absteigend 5-mal, mit Doppeltem 2-mal; von vorn), nächstes Wort (Ausgangszustand ohne Startwort, Balken, Zähler und
+   Urteil; Prozente nach von; Satzzähler; von vorn), kein Gedankenstrich, keine Skriptfehler.
+   ============================================================= */
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+
+const HIER = path.dirname(fileURLToPath(import.meta.url));
+const WURZEL = path.resolve(HIER, '..', process.argv[2] || 'dist');
+if (!fs.existsSync(WURZEL)) { console.error('Ausgabeordner fehlt: ' + WURZEL); process.exit(2); }
+const SEITEN = path.join(WURZEL, 'lektionen');
+const seite = fs.existsSync(SEITEN) ? fs.readdirSync(SEITEN).find((n) => /^v12-.*\.html$/.test(n) && !/labor/.test(n)) : null;
+if (!seite) { console.error('Lerneinheit von Termin 12 nicht gefunden in ' + SEITEN); process.exit(2); }
+const TYPEN = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' };
+const server = http.createServer((req, res) => {
+  let p = decodeURIComponent(req.url.split('?')[0]);
+  if (p.endsWith('/')) p += 'index.html';
+  const f = path.join(WURZEL, p);
+  if (!f.startsWith(WURZEL) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+  res.writeHead(200, { 'content-type': TYPEN[path.extname(f)] || 'application/octet-stream' });
+  fs.createReadStream(f).pipe(res);
+});
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const BASIS = 'http://127.0.0.1:' + server.address().port;
+
+const ok = [], fehler = [];
+function pruefe(b, text, info) {
+  const z = text + (info !== undefined ? ' – ' + JSON.stringify(info) : '');
+  (b ? ok : fehler).push(z);
+  console.log((b ? '  ok      ' : '  FEHLER  ') + z);
+}
+const browser = await chromium.launch();
+try {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'de-DE', serviceWorkers: 'block', reducedMotion: 'no-preference' });
+  const p = await ctx.newPage();
+  const probleme = [];
+  p.on('pageerror', (e) => probleme.push(String(e.message || e)));
+  await p.addInitScript(() => {
+    const folge = [0.9, 0.1, 0.9, 0.9, 0.5, 0.9, 0.9, 0.7, 0.9, 0.9, 0.9];
+    window.__zi = 0;
+    Math.random = () => folge[window.__zi++ % folge.length];
+  });
+  await p.goto(BASIS + '/lektionen/' + seite);
+  await p.locator('[data-explorable="nachbar"] svg').first().waitFor({ timeout: 30000 });
+  const text = async (l) => (await l.innerText()).trim();
+
+  console.log('\n== nachbar');
+  const n = p.locator('[data-explorable="nachbar"]');
+  const regler = n.locator('input[type="range"]');
+  const ergebnis = n.locator('.v12-ergebnis');
+  const feld = n.locator('svg.v12-feld');
+  const ein = n.getByRole('button', { name: '1 Nachbar', exact: true });
+  const drei = n.getByRole('button', { name: '3 Nachbarn', exact: true });
+  pruefe(await feld.locator('circle.v12-m--lernen').count() === 5 && await feld.locator('rect.v12-m--sport').count() === 5, 'im Ausgangszustand stehen zehn Beispiele da: fünf Kreise, fünf Quadrate');
+  pruefe(await feld.locator('polygon').count() === 0 && await feld.locator('.v12-linie').count() === 0, 'im Ausgangszustand gibt es keinen neuen Punkt und keine Linien');
+  pruefe(await ergebnis.isHidden() && !/Vorschlag/.test(await n.innerText()), 'im Ausgangszustand gibt es keinen Vorschlag');
+  pruefe(await ein.getAttribute('aria-pressed') === 'true' && await drei.getAttribute('aria-pressed') === 'false', '„1 Nachbar“ ist eingestellt');
+  pruefe((await n.locator('output').allInnerTexts()).join('|') === '–|–', 'die Regler zeigen noch keine Zahl', await n.locator('output').allInnerTexts());
+  pruefe(/ausgedacht/i.test(await n.innerText()), 'der Hinweis auf ausgedachte Lieder steht da');
+  await regler.nth(0).fill('3');
+  pruefe(await feld.locator('polygon').count() === 1, 'nach dem Einstellen steht der neue Punkt als Raute da');
+  await regler.nth(1).fill('6');
+  pruefe(await text(ergebnis) === 'Vorschlag: Sport', 'Tempo 3, Lautstärke 6, 1 Nachbar: Vorschlag Sport', await text(ergebnis));
+  pruefe(await feld.locator('.v12-linie').count() === 1 && /0,41/.test(await text(n.locator('.v12-nachbarn'))), 'eine Linie zum nächsten Beispiel, Abstand 0,41', await text(n.locator('.v12-nachbarn')));
+  await drei.click();
+  pruefe(await text(ergebnis) === 'Vorschlag: Lernen' && await feld.locator('.v12-linie').count() === 3, 'mit 3 Nachbarn: Vorschlag Lernen, drei Linien');
+  pruefe(await drei.getAttribute('aria-pressed') === 'true', '„3 Nachbarn“ ist markiert');
+  /* Klick ins Feld: Tempo 7, Lautstärke 6 */
+  let box = await feld.boundingBox();
+  const sk = box.width / 440, R = 36, F = 440;
+  const px = (x) => box.x + (R + (x / 10) * (F - 2 * R)) * sk, py = (y) => box.y + (F - R - (y / 10) * (F - 2 * R)) * sk;
+  await p.mouse.click(px(7), py(6));
+  pruefe(await regler.nth(0).inputValue() === '7' && await regler.nth(1).inputValue() === '6', 'ein Klick ins Feld setzt beide Regler', [await regler.nth(0).inputValue(), await regler.nth(1).inputValue()]);
+  pruefe(await text(ergebnis) === 'Vorschlag: Sport', '7, 6 mit 3 Nachbarn: Sport');
+  await ein.click();
+  await feld.scrollIntoViewIfNeeded();
+  box = await feld.boundingBox();
+  await p.mouse.click(px(10), py(0));
+  pruefe(await text(ergebnis) === 'Vorschlag: Lernen', '10, 0 mit 1 Nachbar: Lernen (Abstand 5,63)', await text(n.locator('.v12-nachbarn')));
+  await regler.nth(0).focus();
+  await p.keyboard.press('ArrowLeft');
+  pruefe(await regler.nth(0).inputValue() === '9', 'die Regler gehen mit der Tastatur');
+  pruefe((await n.locator('[role="status"]').innerText()).length > 0, 'die Live-Ansage hat einen Text');
+
+  console.log('\n== merker');
+  const m = p.locator('[data-explorable="merker"]');
+  const weiter = m.getByRole('button', { name: 'Nächstes Element' });
+  const vonVorn = m.getByRole('button', { name: 'Von vorn' });
+  const wahl = m.locator('select');
+  const zaehler = m.locator('.v12-zaehler');
+  const merkerWert = m.locator('.v12-merker__wert');
+  pruefe(await text(merkerWert) === 'leer' && /0-mal neu gesetzt/.test(await text(zaehler)), 'im Ausgangszustand: Merker leer, Zähler 0');
+  pruefe(await m.locator('.v12-ergebnis').isHidden() && !/kleinste Zahl/.test(await m.innerText()), 'im Ausgangszustand fehlt das Ergebnis');
+  pruefe(await m.locator('.v12-kasten.is-jetzt').count() === 0, 'im Ausgangszustand ist kein Element hervorgehoben');
+  pruefe((await m.locator('.v12-kasten__wert').allInnerTexts()).join(',') === '5,3,8,1,9,2', 'die gemischte Liste ist eingestellt');
+  const lauf = async (schluessel) => {
+    await wahl.selectOption(schluessel);
+    for (let i = 0; i < 6; i++) await weiter.click();
+    return { z: await text(zaehler), erg: await text(m.locator('.v12-ergebnis')) };
+  };
+  await weiter.click();
+  pruefe(await text(merkerWert) === '5' && /0-mal/.test(await text(zaehler)), 'das erste Element wird der Merker und zählt nicht');
+  pruefe(await m.locator('.v12-kasten.is-jetzt .v12-kasten__wert').innerText() === '5', 'das aktuelle Element ist hervorgehoben');
+  await weiter.click();
+  pruefe(await text(merkerWert) === '3' && /1-mal/.test(await text(zaehler)), 'die 3 ist kleiner: Merker 3, 1-mal');
+  for (let i = 0; i < 4; i++) await weiter.click();
+  pruefe(/2-mal neu gesetzt/.test(await text(zaehler)) && /kleinste Zahl ist 1/.test(await text(m.locator('.v12-ergebnis'))), 'gemischt: 2-mal, kleinste Zahl 1', await text(zaehler));
+  pruefe(await weiter.getAttribute('aria-disabled') === 'true', 'am Ende ist „Nächstes Element“ gesperrt');
+  await vonVorn.click();
+  pruefe(await text(merkerWert) === 'leer' && /0-mal/.test(await text(zaehler)) && await m.locator('.v12-ergebnis').isHidden(), '„Von vorn“ setzt alles zurück');
+  let r = await lauf('aufsteigend');
+  pruefe(/0-mal/.test(r.z) && /kleinste Zahl ist 1/.test(r.erg), 'aufsteigend: 0-mal', r.z);
+  r = await lauf('absteigend');
+  pruefe(/5-mal/.test(r.z) && /kleinste Zahl ist 1/.test(r.erg), 'absteigend: 5-mal', r.z);
+  r = await lauf('doppelt');
+  pruefe(/2-mal/.test(r.z) && /kleinste Zahl ist 1/.test(r.erg), 'mit Doppeltem: 2-mal', r.z);
+  await wahl.selectOption('doppelt');
+  await weiter.click(); await weiter.click(); await weiter.click(); await weiter.click();
+  pruefe(/Der Merker bleibt/.test(await text(m.locator('.v12-jetzt'))) && /1-mal/.test(await text(zaehler)) && await text(merkerWert) === '3', 'die zweite 3 setzt den Merker nicht neu', await text(m.locator('.v12-jetzt')));
+  pruefe((await m.locator('[role="status"]').innerText()).length > 0, 'die Live-Ansage hat einen Text');
+
+  console.log('\n== wort');
+  await p.evaluate(() => { window.__zi = 0; }); /* feste Folge ab hier, egal wie viel Zufall die Bausteine davor verbraucht haben */
+  const w = p.locator('[data-explorable="wort"]');
+  const ziehWort = w.getByRole('button', { name: 'Nächstes Wort ziehen' });
+  const ziehGanz = w.getByRole('button', { name: 'Ganzen Satz ziehen' });
+  const wVonVorn = w.getByRole('button', { name: 'Von vorn' });
+  const satz = w.locator('.v12-satz');
+  const balken = w.locator('.v12-balken__zeile');
+  pruefe(await w.locator('.v12-trainingstext li').count() === 6, 'der Trainingstext mit sechs Sätzen steht immer da');
+  pruefe(await balken.count() === 0 && await w.locator('.v12-zaehler').isHidden(), 'im Ausgangszustand gibt es keine Balken und keinen Zähler');
+  pruefe(/Noch kein Startwort/.test(await text(satz)), 'im Ausgangszustand ist kein Startwort gewählt');
+  pruefe(await w.locator('button.v12-wahl[aria-pressed="true"]').count() === 0, 'kein Startwort ist markiert');
+  pruefe(await ziehWort.getAttribute('aria-disabled') === 'true' && await ziehGanz.getAttribute('aria-disabled') === 'true', 'ohne Startwort ist das Ziehen gesperrt');
+  pruefe(!/genauso oft|gleich oft|gleich wahrscheinlich/.test(await w.innerText()), 'die Antwort auf die Vermutung steht nicht da');
+  await w.getByRole('button', { name: 'Rom', exact: true }).click();
+  pruefe(await text(satz) === 'Rom' && await balken.count() === 1 && /Wie geht es nach Rom weiter\?/.test(await w.innerText()), 'Startwort Rom: ein Balken zu „ist“', await text(satz));
+  pruefe(/2 von 2 \(100 %\)/.test(await text(balken.first())), 'nach Rom folgt ist (2 von 2, 100 %)');
+  await ziehWort.click();
+  await ziehWort.click();
+  pruefe(await text(satz) === 'Rom ist die', 'zweites Wort: die (Zufall 0,1)', await text(satz));
+  pruefe((await balken.allInnerTexts()).join('|').replace(/\s+/g, ' ') === 'Hauptstadt 3 von 3 (100 %)', 'nach die folgt Hauptstadt', await balken.allInnerTexts());
+  await ziehWort.click(); await ziehWort.click();
+  pruefe(await text(satz) === 'Rom ist die Hauptstadt von', 'der Satz ist bei von angekommen');
+  const nachVon = (await balken.allInnerTexts()).map((x) => x.replace(/\s+/g, ' ').trim());
+  pruefe(nachVon.length === 3 && nachVon.every((x) => /1 von 3 \(33 %\)/.test(x)), 'nach von: Frankreich, Deutschland, Italien je 1 von 3 (33 %)', nachVon);
+  pruefe(await w.locator('.v12-zaehler').isHidden() && !/stimmt/.test(await text(w.locator('.v12-gezogen'))), 'vor dem Ende des Satzes steht noch kein Urteil und kein Zähler');
+  await ziehWort.click(); await ziehWort.click();
+  pruefe(await text(satz) === 'Rom ist die Hauptstadt von Deutschland .', 'der Satz ist zu Ende: Deutschland (Zufall 0,5)', await text(satz));
+  pruefe(/stimmt nicht/.test(await text(w.locator('.v12-gezogen'))) && /Sätze: 1, davon falsch: 1/.test(await text(w.locator('.v12-zaehler'))), 'der Satz stimmt nicht, Zähler „Sätze: 1, davon falsch: 1“');
+  pruefe(await ziehWort.getAttribute('aria-disabled') === 'false', 'nach dem Satz geht das Ziehen weiter (neuer Satz ab Rom)');
+  await ziehGanz.click();
+  pruefe(/Sätze: 2, davon falsch: 1/.test(await text(w.locator('.v12-zaehler'))) && await text(satz) === 'Rom ist eine große Stadt .', 'ganzer Satz: Rom ist eine große Stadt, Sätze 2, falsch 1', await text(satz));
+  pruefe(await w.locator('.v12-gezogen li').count() === 2 && !/stimmt/.test(await text(w.locator('.v12-gezogen li').first())), 'ein Satz über eine große Stadt bekommt kein Urteil');
+  await w.getByRole('button', { name: 'Paris', exact: true }).click();
+  pruefe(await text(satz) === 'Paris' && /Sätze: 2/.test(await text(w.locator('.v12-zaehler'))), 'ein anderes Startwort beginnt einen neuen Satz, der Zähler bleibt');
+  await wVonVorn.click();
+  pruefe(/Noch kein Startwort/.test(await text(satz)) && await balken.count() === 0 && await w.locator('.v12-zaehler').isHidden() && await w.locator('.v12-gezogen li').count() === 0, '„Von vorn“ setzt alles zurück');
+  pruefe((await w.locator('[role="status"]').innerText()).length > 0, 'die Live-Ansage hat einen Text');
+
+  console.log('\n== alle');
+  for (const [name, l] of [['nachbar', n], ['merker', m], ['wort', w]]) {
+    const t = (await l.innerText()).replace(/^–$/gm, '');
+    pruefe(!/[—]|\s–\s/.test(t), 'kein Gedankenstrich im Baustein ' + name);
+  }
+  pruefe(probleme.length === 0, 'keine Skriptfehler', probleme.slice(0, 3));
+} finally { await browser.close(); server.close(); }
+console.log(fehler.length ? `\n${fehler.length} von ${ok.length + fehler.length} Prüfungen fehlgeschlagen.` : `\n${ok.length} von ${ok.length} Prüfungen bestanden.`);
+process.exit(fehler.length ? 1 : 0);

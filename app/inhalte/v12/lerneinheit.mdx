@@ -1,0 +1,410 @@
+---
+titel: "Termin 12 · Wie lernt ein Rechner? Beispiele, Wörter und Listen durchgehen · Lerneinheit · Informatik Maschinenbau"
+beschreibung: "Wie ein Rechner aus Beispielen lernt (nächster Nachbar), wie ein Sprachmodell das nächste Wort bestimmt und warum es sich irren kann. Dazu Listen: alle Elemente durchgehen, Werte sammeln, den kleinsten und größten Wert mit einem Merker finden. Mit Nachbar, Merker und nächstem Wort zum Ausprobieren."
+body:
+  data-lesson: V12
+  data-page: lerneinheit
+stile:
+  - ../assets/css/dhbw-base.css
+  - ../assets/css/kurs.css
+  - ../assets/css/aufgaben.css
+  - ../assets/css/editor.css
+  - ../assets/css/v05.css
+  - ../assets/css/v12.css
+skripte:
+  - ../assets/js/speicher.js
+  - ../assets/js/icons.js
+  - src: ../assets/js/editor.js
+    defer: true
+  - ../assets/js/pap-engine.js
+  - ../assets/js/explorables-v12.js
+  - ../assets/js/kurs.js
+  - ../assets/js/aufgaben.js
+---
+
+<Lerneinheit nr="V12" name="Termin 12" labor="v12-labor.html">
+
+<Kopf marke="Termin 12 · 2. Semester · Lerneinheit" titel="Wie lernt ein Rechner? Beispiele, Wörter und Listen durchgehen">
+
+Ein Rechner kann aus Beispielen lernen, statt dass jemand die Regeln schreibt. Du probierst zwei einfache Verfahren aus: Er ordnet ein Lied der Playlist zu, und er rät das nächste Wort. Dazwischen lernst du, alle Werte einer Liste durchzugehen, Werte in eine Liste zu sammeln und den kleinsten und größten Wert zu finden.
+
+- erklären, was „aus Beispielen lernen“ heißt, und das Verfahren „nächster Nachbar“ an einem Beispiel anwenden
+- erklären, wie stark die Beispiele das Ergebnis des Verfahrens bestimmen und was mehrere Nachbarn ändern
+- erklären, wie ein Sprachmodell das nächste Wort bestimmt und warum es sich irren kann
+- alle Elemente einer Liste mit `for p in punkte:` durchgehen, aufsummieren und den Mittelwert ausgeben
+- eine Liste mit `append` füllen und den kleinsten und größten Wert mit einem Merker suchen
+
+Alles aus Termin 02 bis 11 gilt weiter: Schleifen, Bedingungen, Funktionen und die Liste mit `punkte[0]` und `len`. Geübt wird im [Programmierlabor](v12-labor.html).
+
+</Kopf>
+
+<Abschnitt id="beispiele" nr="1" titel="Wie funktioniert KI? Teil 1: Aus Beispielen lernen">
+
+Eine Playlist-App soll Lieder sortieren: zum Lernen oder für den Sport. Du kannst eine Regel von Hand schreiben, mit Code aus Termin 03:
+
+```python data-run="no"
+if tempo > 6 and laut > 6:
+    print("Sport")
+```
+
+Die Regel passt oft, aber nicht immer. Ein Lied mit Tempo 5,9 und Lautstärke 9,4 ist ein Sportlied, aber die Regel erkennt es nicht, weil 5,9 nicht größer als 6 ist. Auch ein Lied mit Tempo 7 und Lautstärke 6 erkennt sie nicht, weil 6 nicht größer als 6 ist. Bei zwei Zahlen kannst du nachbessern. Bei vielen Merkmalen wird das mühsam, und bei einem Foto weißt du gar nicht, wie die Regel lauten soll. Wer schreibt die Regel für „das ist eine Katze“?
+
+Es gibt einen zweiten Weg. Man zeigt dem Rechner viele Lieder, die ein Mensch schon eingeordnet hat, und er entscheidet neue Lieder nach diesen Beispielen. Das ist die Grundidee vieler Verfahren der <Begriff e="Künstliche Intelligenz: Sammelname für Programme, die Aufgaben lösen, für die niemand jeden Schritt als feste Regel geschrieben hat. Viele davon lernen aus Beispielen.">künstlichen Intelligenz (KI)</Begriff>: **aus Beispielen lernen**. Nicht jede KI arbeitet so. Für die Verfahren in diesem Termin gilt: Der Rechner findet Muster in Beispielen.
+
+Dazu brauchst du drei Wörter. Die Beispiele sind die <Begriff e="Die Beispiele, aus denen ein Rechner lernt.">Trainingsdaten</Begriff>. Jedes Beispiel hat <Begriff e="Eine Eigenschaft eines Beispiels, zum Beispiel Tempo oder Lautstärke.">Merkmale</Begriff>, hier Tempo und Lautstärke, und eine <Begriff e="Die Gruppe, in die ein Beispiel gehört, zum Beispiel Sport.">Klasse</Begriff>, hier „Lernen“ oder „Sport“. Für ein neues Lied soll der Rechner die Klasse vorhersagen.
+
+**Nächster Nachbar.** Jedes Lied ist ein Punkt im Feld: Tempo nach rechts, Lautstärke nach oben, beide von 0 bis 10. Ein neues Lied bekommt die Klasse des Beispiels, das ihm am nächsten liegt. „Am nächsten“ heißt: kleinster <Begriff e="Wie weit zwei Punkte auseinanderliegen, die Luftlinie.">Abstand</Begriff>, also die Luftlinie. Liegen zwei Punkte 3 nach rechts und 4 nach oben auseinander, ist der Abstand 5 (das 3-4-5-Dreieck aus der Schule). Alles andere rechnet der Baustein.
+
+Ein Beispiel: Ein neues Lied hat Tempo 7 und Lautstärke 6. Sein nächstes Beispiel liegt 0,91 entfernt und ist ein Sportlied. Das Verfahren schlägt also „Sport“ vor.
+
+Die Lieder im Baustein sind ausgedachte Beispiele. Probier es selbst.
+
+<Explorable name="nachbar" titel="Nächster Nachbar">
+
+Zehn Lieder sind schon eingeordnet: Ein Kreis ist „Lernen“, ein Quadrat ist „Sport“. Stell mit den Reglern Tempo und Lautstärke eines neuen Lieds ein, oder klick ins Feld. Der Umschalter wählt, ob der Rechner einen Nachbarn fragt oder drei. Vermute zuerst, bevor du einen Regler anfasst: Ein neues Lied hat Tempo 3 und Lautstärke 6. Mit einem Nachbarn: Welche Playlist schlägt der Rechner vor? Lernen, Sport, beide gleich, oder er kann es nicht sagen?
+
+<Ohne>
+
+Für den Baustein wird JavaScript benötigt. Er zeigt zehn eingeordnete Lieder als Punkte in einem Feld. Du stellst Tempo und Lautstärke eines neuen Lieds ein, und der Baustein zeigt den Vorschlag des Rechners und die Linien zu den gefragten Nachbarn mit ihrem Abstand.
+
+</Ohne>
+
+</Explorable>
+
+**Was der Baustein zeigt.** Das nächste Beispiel zum Lied mit Tempo 3 und Lautstärke 6 ist ein langsames Lied, das bei „Sport“ gelandet ist. Es ist falsch eingeordnet, ein Tippfehler in der Liste. Es zieht das neue Lied zu „Sport“. Schaltest du auf drei Nachbarn, kippt der Vorschlag auf „Lernen“: Zwei der drei nächsten Beispiele sind Lernlieder, die Mehrheit zählt.
+
+Das Ergebnis ist also nur so gut wie die Beispiele. Ein falsches Beispiel macht neue Lieder in seiner Nähe falsch. Mehrere Nachbarn gleichen einzelne Fehler aus, aber nicht immer. Echte Systeme nutzen sehr viele Beispiele und viele Merkmale statt zwei. Das Prinzip ist dasselbe.
+
+<Hinweis art="merke">
+
+Viele KI-Verfahren bekommen keine Regel, sondern Beispiele. Beim nächsten Nachbarn übernimmt ein neues Lied die Klasse des ähnlichsten Beispiels. Falsche Beispiele führen zu falschen Ergebnissen. Drei Nachbarn können einzelne Fehler ausgleichen, aber nicht immer.
+
+</Hinweis>
+
+</Abschnitt>
+
+<Abschnitt id="durchgehen" nr="2" titel="Listen, Teil 2: Alle Elemente durchgehen">
+
+Aus Termin 11 kennst du die Liste: `punkte = [7, 3, 9, 4]`, `punkte[0]` ist 7, `len(punkte)` ist 4. Wie addierst du alle vier Punkte, ohne vier Zeilen zu schreiben? Die Schleife mit `range` kennst du. Neu: Die Schleife läuft **über die Liste selbst**. Man liest `for p in punkte:` als „für jedes p in punkte“.
+
+Das Aufsummieren aus Termin 05 geht damit genauso. Der Plan:
+
+<Plan titel="Durchschnitt der Punkte">
+
+```text
+punkte = [7, 3, 9, 4]
+summe = 0
+Schleife: p in punkte?
+  summe = summe + p
+schnitt = summe / len(punkte)
+Ausgabe: "Summe:", summe
+Ausgabe: "Durchschnitt:", schnitt
+```
+
+</Plan>
+
+Der Code. Es erscheinen `Summe: 23` und `Durchschnitt: 5.75`:
+
+```python
+punkte = [7, 3, 9, 4]
+summe = 0
+for p in punkte:
+    summe = summe + p
+schnitt = summe / len(punkte)
+print(f"Summe: {summe}")
+print(f"Durchschnitt: {schnitt:.2f}")
+```
+
+<p class="k-small k-muted">Führ das Programm aus und geh es mit „Schritt für Schritt“ durch. Achte darauf, welchen Wert `p` in jedem Durchlauf hat.</p>
+
+Bei einer Liste mit einem einzigen Element läuft die Schleife genau einmal. Bei einer leeren Liste läuft der Rumpf nie, und `len` ist 0: Dann meldet Python `ZeroDivisionError`, wie du es aus Termin 05 kennst. Darum hat jede Liste in den Aufgaben mindestens ein Element.
+
+<div class="k-try">
+
+### Vorhersage: Wert oder Index?
+
+```python data-run="no"
+tore = [2, 0, 3, 1]
+for t in tore:
+    print(t * 2)
+```
+
+<Vorhersage>
+
+Was gibt das Programm aus?
+
+- `0`, `2`, `4`, `6` untereinander
+- [x] `4`, `0`, `6`, `2` untereinander
+- `2`, `0`, `3`, `1` untereinander
+- `8`
+
+`t` ist der Wert, nicht der Index (die Nummer in der Liste): nacheinander 2, 0, 3 und 1, jeweils mal 2. Das ergibt 4, 0, 6 und 2. Die Indizes wären 0, 1, 2 und 3. Beim Beispiel oben gilt dasselbe: die Summe wächst auf 7, 10, 19 und 23. Anders als bei `range` bekommst du hier die Werte selbst.
+
+</Vorhersage>
+
+</div>
+
+<Hinweis art="merke">
+
+`for p in punkte:` nimmt `p` nacheinander als jedes Element der Liste. `p` ist der Wert, nicht der Index. Aufsummieren geht wie in Termin 05, der Mittelwert ist `summe / len(punkte)`.
+
+</Hinweis>
+
+</Abschnitt>
+
+<Abschnitt id="sammeln" nr="3" titel="Listen, Teil 3: Sammeln, kleinster und größter Wert">
+
+Bisher stand die Liste fest im Programm. Du kannst sie auch füllen. `zahlen = []` ist eine leere Liste. `zahlen.append(5)` hängt eine 5 hinten an (der Punkt verbindet wie bei `random.randint`: vorn die Liste, dahinter der Befehl). Mit drei Eingaben, hier 4, 8 und 1, entsteht `[4, 8, 1]`:
+
+```python data-stdin="4\n8\n1"
+zahlen = []
+for i in range(3):
+    zahl = int(input("Zahl: "))
+    zahlen.append(zahl)
+print(zahlen)
+```
+
+<p class="k-small k-muted">Führ das Programm aus. Die Eingabe steht vorgegeben, du kannst sie ändern.</p>
+
+Würfe sammelst du genauso: Statt `input` steht dort `random.randint(1, 6)`. Das machst du im Labor in Station 5.
+
+Jetzt der kleinste Wert einer Liste. Wer ihn sucht, merkt sich den bisher kleinsten Wert und ersetzt ihn, wenn ein kleinerer kommt. Sieh dir das an.
+
+<Explorable name="merker" titel="Der Merker">
+
+Wähle eine Liste und klick auf „Nächstes Element“. Du siehst, welches Element gerade dran ist und was sich der Merker `kleinste` gemerkt hat. Darunter steht, wie oft der Merker neu gesetzt wurde. Vermute zuerst, bevor du klickst: Die Liste ist `[5, 3, 8, 1, 9, 2]`. Der Merker beginnt mit dem ersten Element, der 5. Das zählt nicht mit. Wie oft wird er danach neu gesetzt? Einmal, zweimal, dreimal oder sechsmal?
+
+<Ohne>
+
+Für den Baustein wird JavaScript benötigt. Er zeigt eine Liste als Kästchen und geht sie Element für Element durch. Ein eigenes Kästchen zeigt den Merker `kleinste`, darunter steht, wie oft er neu gesetzt wurde.
+
+</Ohne>
+
+</Explorable>
+
+**Was der Baustein zeigt.** Der Merker wird nur neu gesetzt, wenn ein Wert kleiner ist als er. Bei der gemischten Liste passiert das zweimal, bei 3 und bei 1. Bei der aufsteigenden Liste nie, bei der absteigenden fünfmal. Bei der Liste mit Doppeltem bleibt der Merker bei der zweiten 3 stehen: Sie ist nicht kleiner als der Merker, und genau das prüft `<`.
+
+Das Muster als Code. Es erscheint `1`:
+
+```python
+werte = [5, 3, 8, 1, 9, 2]
+kleinste = werte[0]
+for w in werte:
+    if w < kleinste:
+        kleinste = w
+print(kleinste)
+```
+
+<p class="k-small k-muted">Führ das Programm aus und geh es mit „Schritt für Schritt“ durch. Ändere die Liste und beobachte den Merker.</p>
+
+Der Merker beginnt mit dem **ersten Element** der Liste, nicht mit 0. Mit `kleinste = 0` bliebe der Merker bei lauter positiven Werten bei 0 stehen. Das Maximum geht gespiegelt mit `>`. Mit `groesste = 0` bliebe der Merker bei lauter negativen Werten bei 0 stehen, obwohl 0 gar nicht in der Liste ist. Im Labor begegnet dir das wieder. Dass es für beides fertige Befehle gibt, zeigt Termin 13.
+
+<Hinweis art="merke">
+
+Eine leere Liste füllt man mit `append`, ein Wert pro Aufruf, hinten an. Den kleinsten Wert findet man mit einem Merker: Er beginnt mit dem ersten Element und wird nur ersetzt, wenn ein Wert kleiner ist. Das Maximum geht mit `>`.
+
+</Hinweis>
+
+</Abschnitt>
+
+<Abschnitt id="wort" nr="4" titel="Wie funktioniert KI? Teil 2: Das nächste Wort">
+
+Die Tastatur am Handy schlägt dir das nächste Wort vor. Ein <Begriff e="Ein Programm, das aus Texten gelernt hat, welches Wort als Nächstes wahrscheinlich ist.">Sprachmodell</Begriff> macht im Kern dasselbe, nur viel besser: Es bekommt Text und sagt voraus, welches Wort als Nächstes kommt. Mit dem gewählten Wort wiederholt es das, so entsteht Wort für Wort ein Satz.
+
+Auch hier sind die Beispiele die Regel, nur sind es Texte statt Lieder. Unser Mini-Modell schaut dabei nur auf das letzte Wort. Echte Sprachmodelle schauen auf sehr viel Text davor.
+
+**Wie die Wahrscheinlichkeit entsteht.** Man zählt. Das Mini-Modell hat sechs kurze Sätze gelesen. Der Satzpunkt zählt dabei als eigenes Wort:
+
+1. Paris ist die Hauptstadt von Frankreich .
+2. Berlin ist die Hauptstadt von Deutschland .
+3. Rom ist die Hauptstadt von Italien .
+4. Paris ist eine große Stadt .
+5. Berlin ist eine große Stadt .
+6. Rom ist eine große Stadt .
+
+Auf `ist` folgt dreimal `die` und dreimal `eine`. Das sind 3 von 6, also 50 % für `die` und 50 % für `eine`. Die <Begriff e="Wie oft etwas vorkommt, im Verhältnis zu allen Möglichkeiten.">Wahrscheinlichkeit</Begriff> ist Anzahl durch Summe. Das nächste Wort wird dann gezogen wie beim Würfeln, aber mit diesen Anteilen.
+
+<Explorable name="wort" titel="Das nächste Wort">
+
+Wähle ein Startwort. Mit „Nächstes Wort ziehen“ zieht das Modell ein Wort nach den Anteilen darunter, mit „Ganzen Satz ziehen“ zieht es bis zum Punkt. „Von vorn“ beginnt neu. Der Mini-Text steht immer sichtbar da. Vermute zuerst, bevor du ein Startwort wählst: Der Rechner hat nur wahre Sätze gelesen. Startet man bei `Rom`: Kann am Ende `Rom ist die Hauptstadt von Deutschland .` herauskommen? Wähle eine der vier Möglichkeiten: (a) Nein, den Satz hat er nie gelesen. (b) Ja, aber viel seltener als der richtige Satz. (c) Ja, genauso oft wie der richtige Satz. (d) Nein, er prüft ja, ob der Satz stimmt.
+
+<Ohne>
+
+Für den Baustein wird JavaScript benötigt. Er zeigt den Mini-Text mit sechs Sätzen. Nach einem Startwort zieht er Wort für Wort das nächste Wort nach den Anteilen aus dem Text und zeigt die Anteile als Balken. Nach einem ganzen Satz zeigt er, wie viele der gezogenen Sätze falsch sind.
+
+</Ohne>
+
+</Explorable>
+
+**Was der Baustein zeigt.** Nach `von` sind `Frankreich`, `Deutschland` und `Italien` gleich wahrscheinlich, je 1 von 3. Das Modell kennt nur das letzte Wort, nicht die Stadt davor. Darum kann bei `Rom` der Satz `Rom ist die Hauptstadt von Deutschland .` herauskommen: flüssig, aber falsch. Von den drei Hauptstadt-Sätzen sind zwei falsch. Ein Fehler im Text ist das nicht, alle sechs Sätze stimmen. Es liegt am Verfahren. Ob ein gezogener Satz stimmt, schreibt der Baustein dazu, denn er kennt die drei Paare aus Hauptstadt und Land. Das Modell selbst weiß es nicht.
+
+Das nennt man <Begriff e="Ein flüssiger Text, der nicht stimmt.">Halluzination</Begriff>. Der Grund ist weder Bosheit noch ein Rechenfehler. Das Modell wählt ein wahrscheinliches nächstes Wort und **prüft nicht, ob der Satz stimmt**. Echte Sprachmodelle lernen aus riesigen Textmengen und schauen auf viel mehr Text zurück. Sie irren sich deshalb seltener, aber nicht nie: Wahrscheinlich ist nicht wahr.
+
+Was heißt das für dich? Sprachmodelle sind gut im Formulieren und können sich irren. Was sie sagen, prüfst du. Termin 13 zeigt, wie.
+
+<Hinweis art="merke">
+
+Ein Sprachmodell sagt das nächste Wort voraus, nach Wahrscheinlichkeiten, die es in Texten gezählt hat: Anzahl durch Summe. Wahrscheinlich ist nicht wahr. Ein flüssiger Satz kann falsch sein, das heißt Halluzination.
+
+</Hinweis>
+
+### Erklärvideo (ca. 3 Min)
+
+<Video name="v12-theorie" id="video-theorie" titel="Erklärvideo: Beispiele sind die Regel" fehlt="Video folgt. Bis dahin: Die Bausteine Nächster Nachbar und Das nächste Wort oben zeigen dasselbe.">
+
+Erklärvideo: Beispiele sind die Regel (ca. 3 Min). Untertitel sind eingeschaltet (Deutsch).
+
+</Video>
+
+</Abschnitt>
+
+<Abschnitt id="selbstcheck" nr="5" titel="Selbstcheck">
+
+Sechs Fragen in den Formen der Klausur: Verständnis von KI und Code lesen. Die Reihenfolge der Fragen und Antworten ist bei jedem Aufruf anders. Rechne im Kopf oder auf Papier, nicht im Editor.
+
+<Quiz id="v12">
+
+<Frage id="beispiele-statt-regel" typ="mc" punkte="3" titel="Beispiele statt Regel">
+
+Ein Verfahren ordnet ein neues Lied der Playlist zu, indem es das ähnlichste Lied sucht, das schon eingeordnet ist. Woher kommt die Entscheidung?
+
+- [x] Aus den Beispielen, die schon eingeordnet sind
+- Aus einer Regel, die für jedes Lied einzeln geschrieben wird
+- Aus dem Zufall
+- Aus dem Namen des Lieds
+
+<Erklaerung>
+
+Das Verfahren hat keine eigene Regel, die Beispiele sind die Regel.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="ein-falsches-beispiel" typ="mc" punkte="3" titel="Ein falsches Beispiel">
+
+In den Beispielen ist ein einziges Lied falsch eingeordnet. Was kann beim Verfahren „ein Nachbar“ passieren?
+
+- [x] Neue Lieder in der Nähe dieses Lieds werden falsch eingeordnet
+- Das Verfahren bricht ab
+- Alle neuen Lieder werden falsch eingeordnet
+- Nichts, ein Fehler gleicht sich immer aus
+
+<Erklaerung>
+
+Das falsche Beispiel zieht seine Nachbarschaft mit. Drei Nachbarn können es ausgleichen, aber nicht immer.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="wahrscheinlichkeit-des-naechsten-worts" typ="mc" punkte="3" titel="Wahrscheinlichkeit des nächsten Worts">
+
+Wie kommt ein einfaches Sprachmodell zu den Wahrscheinlichkeiten für das nächste Wort?
+
+- [x] Es zählt in seinen Texten, welche Wörter auf ein Wort folgten
+- Es schlägt im Wörterbuch nach
+- Es fragt einen Menschen
+- Es würfelt gleichmäßig über alle Wörter
+
+<Erklaerung>
+
+Anzahl durch Summe, gezählt in den Texten, aus denen das Modell gelernt hat.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="fluessig-aber-falsch" typ="mc" punkte="3" titel="Flüssig, aber falsch">
+
+Warum kann ein Sprachmodell einen flüssigen, aber falschen Satz erzeugen?
+
+- [x] Es wählt ein wahrscheinliches nächstes Wort und prüft nicht, ob der Satz stimmt
+- Es hat zu wenig Speicher
+- Es verändert die Wahrheit mit Absicht
+- Es rechnet in der Schleife falsch
+
+<Erklaerung>
+
+Wahrscheinlich ist nicht wahr. Das Modell prüft den Satz nicht.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="mittelwert-aus-einer-liste" typ="output" punkte="4" antwort="5.5" titel="Mittelwert aus einer Liste">
+
+Was gibt das Programm aus?
+
+```python data-run="no"
+werte = [4, 9, 3, 6]
+summe = 0
+for w in werte:
+    summe = summe + w
+print(summe / len(werte))
+```
+
+<Erklaerung>
+
+Die Summe ist 22, geteilt durch 4 Elemente ergibt 5.5.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="der-merker" typ="num" punkte="4" antwort="1" tol="0" titel="Der Merker">
+
+Wie oft wird die Zeile `kleinste = w` ausgeführt?
+
+```python data-run="no"
+werte = [6, 2, 8, 2, 5]
+kleinste = werte[0]
+for w in werte:
+    if w < kleinste:
+        kleinste = w
+```
+
+<Erklaerung>
+
+Nur beim ersten 2, denn 2 ist kleiner als 6. Das zweite 2 ist nicht kleiner als der Merker 2, also bleibt er stehen.
+
+</Erklaerung>
+
+</Frage>
+
+</Quiz>
+
+</Abschnitt>
+
+<Weiter ziel="v12-labor.html">
+
+Jetzt bist du dran. Im Labor zeichnest du den Plan für den Durchschnitt von Noten, schreibst ihn als Code, sammelst Würfe und suchst die kleinste und größte Temperatur. Zwei weitere Videos findest du dort an der passenden Station: der Python-Werkzeugkasten und das Beispiel „Durchschnitt Schritt für Schritt“. Zu Hause sind 44 Minuten Pflicht: Ablauf verfolgen: Summe über eine Liste (4), Fehler finden: Das größte Element (5), Selbstcheck (7) und Training (28).
+
+</Weiter>
+
+<Dozent titel="Für Dozierende: Ablauf des Termins (125 Minuten)">
+
+<p class="k-small k-muted">Vier Blöcke: zwei Theorie (T8 Wie funktioniert KI?, Teil 1 und 2 von 3) und zwei Programmieren (P7 Listen, Teil 2 und 3 von 6). Die Theorie steht am Anfang und am Ende, die Programmierblöcke in der Mitte. Jeder Block à 30 Minuten verplant höchstens 28 Minuten, der letzte (25 Minuten) höchstens 24; die Minuten eines Abschnitts enthalten das Zeigen der genannten Karte. Die Lerneinheit ist zum Zeigen und Nachlesen, geübt wird im <a href="v12-labor.html">Programmierlabor</a>. Die Videos laufen nicht im Termin. Alle Daten der KI-Bausteine sind ausgedacht.</p>
+
+<div class="k-tablewrap">
+<table class="k-plan">
+<thead><tr><th scope="col">Minuten</th><th scope="col">Wo</th><th scope="col">Was zu tun ist</th></tr></thead>
+<tbody>
+<tr><td>0–10</td><td>Papier, Beamer</td><td><strong>Warm-up.</strong> Training Termin 11, Aufgabe 3 „Liste verfolgen“ auf Papier (5). Auflösung: <code>punkte[0]</code> ist 10, <code>punkte[1]</code> ist 9, <code>punkte[2]</code> ist 2, <code>len(punkte)</code> ist 4, die letzte Zeile gibt 8 aus, die Summe ist 29; <code>print(punkte)</code> zeigt <code>[10, 9, 2, 8]</code> (2). Brücke in die Runde: Du hast eine Liste mit 1000 Liedern, jedes mit vielen Merkmalen. Der Rechner soll jedes einer Playlist zuordnen. Wer schreibt die Regeln dafür, und was machst du bei Fotos? Die Auflösung kommt in der Theorie: Der Rechner lernt aus Liedern, die schon eingeordnet sind (3).</td></tr>
+<tr><td>10–40</td><td>Lerneinheit 1</td><td><strong>Theorie: aus Beispielen lernen.</strong> Regel von Hand gegen Beispiele (5). Die Wörter Trainingsdaten, Merkmal, Klasse (3). Nächster Nachbar und Abstand am Beamer (4). Baustein „Nächster Nachbar“ mit Vermutung (9). Falsches Beispiel, drei Nachbarn (3). Echte Systeme in einem Satz (1). Verplant: 25.</td></tr>
+<tr><td>40–70</td><td>Lerneinheit 2, Labor 1 (Karte 1 und 2), 3, 4</td><td><strong>Programmieren 1: for über die Liste.</strong> Rückgriff Termin 11 und die Frage nach den vier Zeilen (3). Muster und „Schritt für Schritt“ am Beamer (6). Vorhersage „Wert oder Index?“ (2), Karte 1 erst nach der Vorhersage zeigen. Plan zeichnen, Station 3 (7). Code zum Plan mit Gerüst, Station 4 (8). Läufe und Grenzfall am Beamer (1). Verplant: 27.</td></tr>
+<tr><td>70–100</td><td>Lerneinheit 3, Labor 1 (Karte 3 und 4), 5, 6</td><td><strong>Programmieren 2: sammeln und Merker.</strong> Leere Liste und <code>append</code> am Beamer (4). Lückencode „Würfe sammeln“, Station 5 (5). Baustein „Der Merker“ mit Vermutung (7). Muster <code>kleinste</code> am Beamer (2). Station 6 selbst (9). Läufe und Grenzfälle am Beamer (1). Verplant: 28.</td></tr>
+<tr><td>100–125</td><td>Lerneinheit 4</td><td><strong>Theorie: das nächste Wort.</strong> Aufgabe des Modells, Handy-Vorschlag (3). Wahrscheinlichkeit durch Zählen am Beamer (4). Baustein „Das nächste Wort“ mit Vermutung (8). Halluzination und was es für dich heißt (4). Auftrag für zu Hause, Pflicht, zusammen 44 Minuten: Ablauf verfolgen: Summe über eine Liste (4), Fehler finden: Das größte Element (5), Selbstcheck (7), Training (28) (2). Termin 13 beginnt mit Training 1 „Liste durchgehen von Hand“ auf Papier (1). Verplant: 22.</td></tr>
+</tbody>
+</table>
+</div>
+
+<p class="k-small k-muted">Wenn die Zeit knapp wird: Im Block 10–40 entfällt zuerst das Beamer-Beispiel für den Abstand (der Baustein zeigt ihn), dann die Regel von Hand. Im Block 40–70 hat der Code zum Plan (Station 4) Vorrang vor dem Plan: Der Plan wird dann nur gelesen. Im Block 70–100 entfällt zuerst „Muster am Beamer“, dann der Lückencode (Station 5, wird zu Hause gemacht, die Pflicht wächst dann auf 49 Minuten, das wird ausdrücklich gesagt). Station 6 hat Vorrang. Im letzten Block bleibt der Baustein mit der Vermutung, die Halluzination wird dann in einem Satz gesagt.</p>
+
+<p class="k-small k-muted">Die drei Klausurformen im Termin: Plan zeichnen (Station 3), Plan in Code übertragen (Station 4; Station 5 ist ein Lückencode und zählt nicht zu den drei Formen), Code lesen (Vorhersage in Block 2, Station 2 zu Hause, Selbstcheck „Mittelwert aus einer Liste“ und „Der Merker“). Zu Hause kommen dazu: Plan in Code im Klausurmodus (Training 2) und Fehler finden (Station 7, Training 4).</p>
+
+<p class="k-small k-muted">Wie weit die Gruppe im Training ist und an welcher Aufgabe sie hängt, zeigt vor dem nächsten Termin die Kursübersicht (Konto, „Kursübersicht für Dozierende“). Gezählt wird dort nur, wer mit Konto lernt. Die Knobelaufgaben am Ende des Labors sind freiwillig und zählen dort nicht mit.</p>
+
+</Dozent>
+
+</Lerneinheit>
