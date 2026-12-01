@@ -1,1 +1,0 @@
-{"baum": [{"k": "op", "v": "import random"}, {"k": "def", "v": "wuerfel()", "body": [{"k": "op", "v": "zahl = random.randint(1, 6)"}], "ret": "zahl"}, {"k": "def", "v": "ist_pasch(a, b)", "body": [{"k": "if", "v": "a == b", "yes": [{"k": "op", "v": "ergebnis = True"}], "no": [{"k": "op", "v": "ergebnis = False"}]}], "ret": "ergebnis"}]}

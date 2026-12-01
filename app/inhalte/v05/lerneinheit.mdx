@@ -1,6 +1,6 @@
 ---
 titel: "Termin 05 · Genau so oft: Zweiersystem und Zählschleifen · Lerneinheit · Informatik Maschinenbau"
-beschreibung: "Das Zweiersystem mit der Stellenwerttabelle in beide Richtungen, Bit und Byte, die Zählschleife for mit range, Aufsummieren mit Mittelwert und if ohne else im Rumpf. Mit Schaltern, range von Hand und einer Summe Schritt für Schritt zum Ausprobieren. Dazu eine Vertiefung: Bilder sind Bits."
+beschreibung: "Das Zweiersystem mit der Stellenwerttabelle in beide Richtungen, Bit und Byte, die Zählschleife for mit range, Aufsummieren mit Mittelwert und if ohne else im Rumpf. Mit Schaltern, range von Hand und einer Summe Schritt für Schritt zum Ausprobieren. Dazu gehört die Vertiefung „Bilder sind Bits“: dieselben Bits als Zahl und als Pixelzeile, Speicherbedarf eines Bildes."
 body:
   data-lesson: V05
   data-page: lerneinheit
@@ -129,17 +129,110 @@ Zweiersystem: nur 0 und 1, jede Stelle doppelt so viel wert wie die rechts daneb
 
 </Hinweis>
 
-### Erklärvideo (ca. 3 Min)
+### Erklärvideo
 
 <Video name="v05-theorie" id="video-theorie" titel="Erklärvideo: Die Stellenwerttabelle: binär und dezimal" fehlt="Video folgt. Bis dahin: Die Tabellen oben und der Baustein zeigen dasselbe.">
 
-Erklärvideo: Die Stellenwerttabelle: binär und dezimal (ca. 3 Min). Untertitel sind eingeschaltet (Deutsch).
+Erklärvideo: Die Stellenwerttabelle: binär und dezimal. Untertitel sind eingeschaltet (Deutsch).
 
 </Video>
 
 </Abschnitt>
 
-<Abschnitt id="for-range" nr="2" titel="Genau so oft: for und range">
+<Abschnitt id="bilder" nr="2" titel="Bilder sind Bits" zusatz="Vertiefung">
+
+Acht Schalter sind ein Byte. Was das Byte bedeutet, steht aber nicht im Byte, sondern im **Format**: Dieselben acht Bits können eine Zahl sein, eine Pixelzeile oder etwas ganz anderes.
+
+Ein Schwarz-Weiß-Bild ist ein Raster aus Punkten, den Pixeln. Wir legen fest: schwarz ist 1, weiß ist 0. Dann ist eine Zeile aus acht Pixeln genau ein Byte, und ein Bild aus 8 × 8 Pixeln sind acht Byte.
+
+<Explorable name="byte" titel="Dieselben Schalter, eine Pixelzeile">
+
+Stell die Schalter so ein, dass die Pixelzeile `..####..` entsteht (ein Schalter an ist ein schwarzes Pixel, `.` ist weiß). Welche Zahl liest du ab? Vermute zuerst.
+
+<Ohne>
+
+Für die Schalter wird JavaScript benötigt. Die Pixelzeile `..####..` ist `0011 1100`, also 32 + 16 + 8 + 4 = 60.
+
+</Ohne>
+
+</Explorable>
+
+Es ist die **60**. Die Zeile und die Zahl sind dasselbe Byte, nur anders gelesen. Das gilt für jedes Byte, hier `0100 0001`:
+
+<div class="k-tablewrap">
+<table class="k-types">
+<thead><tr><th scope="col">Format</th><th scope="col">Bedeutung von <code>0100 0001</code></th></tr></thead>
+<tbody>
+<tr><th scope="row">Zahl</th><td>65</td></tr>
+<tr><th scope="row">Pixelzeile (schwarz = 1)</th><td><code>.#.....#</code></td></tr>
+<tr><th scope="row">Helligkeit eines Pixels (0 schwarz, 255 weiß)</th><td>ein dunkles Grau</td></tr>
+<tr><th scope="row">Buchstabe (siehst du in Termin 10)</th><td>A</td></tr>
+</tbody>
+</table>
+</div>
+
+**Mehr als schwarz und weiß.** Mit n Bit je Pixel gibt es 2ⁿ Helligkeitsstufen: 1 Bit zwei Stufen, 2 Bit vier Stufen, 8 Bit **256 Graustufen**. Der Speicher wächst mit: Breite mal Höhe mal Bit je Pixel ergibt die Bit, geteilt durch 8 die Byte. Ein Bild mit 8 × 8 Pixeln braucht schwarz-weiß 8 · 8 · 1 = 64 Bit, also 8 Byte, und mit 256 Graustufen 8 · 8 · 8 = 512 Bit, also 64 Byte.
+
+<div class="k-try">
+
+### Vorhersage: Wie viel Speicher?
+
+<Vorhersage>
+
+Eine Spielfigur ist ein Bild aus 16 × 16 Pixeln, jedes Pixel hat 256 Graustufen. Wie viele Byte braucht sie?
+
+- 32
+- [x] 256
+- 2048
+- 16
+
+Jedes Pixel braucht 8 Bit, also genau ein Byte. 16 · 16 = 256 Pixel sind damit 256 Byte. Die 32 Byte gelten für dasselbe Bild in Schwarz-Weiß (256 Bit), die 2048 sind die Zahl der Bit, nicht der Byte.
+
+</Vorhersage>
+
+</div>
+
+<div class="k-try">
+
+### Übung: Zahlen werden zum Bild
+
+Die oberen vier Zeilen eines Bildes mit 8 × 8 Pixeln sind die Zahlen 60, 66, 165 und 129. Wandle jede Zahl in acht Bit um und male das Muster auf Karopapier, jede 1 ist ein schwarzes Kästchen. Dann prüf mit der Auflösung.
+
+<details class="k-deep">
+<summary>Auflösung</summary>
+
+```text
+60  = 0011 1100 = ..####..
+66  = 0100 0010 = .#....#.
+165 = 1010 0101 = #.#..#.#
+129 = 1000 0001 = #......#
+```
+
+Das sind Stirn, Augen und die Wangen eines Gesichts.
+
+</details>
+
+Jetzt der Weg zurück: Die unteren Zeilen sind als Muster gegeben. Rechne sie in Bit und Zahl um und bestimm am Ende den Speicherbedarf des Bildes mit 256 Graustufen. Erst auf Papier, dann hier prüfen.
+
+<Aufgabe art="trace" id="bildzeilen" titel="Bildzeilen und Speicherbedarf">
+
+<Daten datei="lerneinheit/bild.daten.json" />
+
+</Aufgabe>
+
+Das ganze Bild sind diese acht Byte: 60, 66, 165, 129, 195, 189, 66, 60. Ein Smiley, schwarz-weiß in 8 Byte.
+
+</div>
+
+<Hinweis art="merke">
+
+Ein Byte bedeutet nur etwas zusammen mit seinem Format: Zahl, Pixelzeile oder Helligkeit. n Bit je Pixel ergeben 2ⁿ Stufen. Speicherbedarf: Breite mal Höhe mal Bit je Pixel, geteilt durch 8 ergibt Byte.
+
+</Hinweis>
+
+</Abschnitt>
+
+<Abschnitt id="for-range" nr="3" titel="Genau so oft: for und range">
 
 Steht vorher fest, wie oft etwas laufen soll, nimmst du eine <Begriff e="Eine Schleife, bei der vorher feststeht, wie oft sie läuft. In Python: for.">Zählschleife</Begriff>. `for i in range(start, stopp)` zählt `i` von `start` bis `stopp − 1`. Der Stoppwert gehört nicht dazu.
 
@@ -243,7 +336,7 @@ for i in range(4):
 
 </Abschnitt>
 
-<Abschnitt id="aufsummieren" nr="3" titel="Aufsummieren und Mittelwert">
+<Abschnitt id="aufsummieren" nr="4" titel="Aufsummieren und Mittelwert">
 
 Jede Zeile eines Schleifenprogramms hat ihren Platz. Vor der Schleife steht, was einmal am Anfang gilt: der Startwert. Im Rumpf steht, was mit jedem Wert passiert. Nach der Schleife steht, was einmal mit dem Ergebnis passiert.
 
@@ -323,7 +416,7 @@ Drei typische Fehler, jeder an einer falschen Stelle. Du findest alle drei im Ba
 
 </Abschnitt>
 
-<Abschnitt id="auswaehlen" nr="4" titel="Auswählen im Rumpf: if ohne else">
+<Abschnitt id="auswaehlen" nr="5" titel="Auswählen im Rumpf: if ohne else">
 
 Ein `if` im Rumpf prüft jeden Wert einzeln. Ohne `else` passiert bei „nein“ nichts, und die Schleife geht weiter. So zählst du, wie viele Werte eine Grenze erreichen.
 
@@ -408,87 +501,9 @@ Der Aufbau eines Schleifenprogramms: vor der Schleife die Startwerte, im Rumpf e
 
 </Abschnitt>
 
-<Abschnitt id="vertiefung-theorie" nr="5" titel="Bilder sind Bits" zusatz="Vertiefung, etwa 20 Minuten">
-
-Diese Vertiefung ist nicht klausurrelevant und zählt nicht im Fortschritt. Sie zeigt, was die Stellenwerttabelle noch kann: Auch ein Bild besteht am Ende aus Nullen und Einsen.
-
-Ein Schwarz-Weiß-Bild ist ein Raster aus Punkten, den Pixeln. Jedes Pixel ist schwarz oder weiß, das sind zwei Zustände, also ein Bit. Wir legen fest: schwarz ist 1, weiß ist 0. In einem Raster mit acht Pixeln je Zeile gehören acht Bit zu einer Zeile, und das ist genau ein Byte. Ein Bild aus 8 × 8 Pixeln sind acht solche Zeilen, also acht Byte.
-
-Eine Zeile als Beispiel, `.` ist weiß, `#` ist schwarz:
-
-<div class="k-tablewrap">
-<table class="k-types">
-<thead><tr><th scope="col">Stellenwert</th><th scope="col">128</th><th scope="col">64</th><th scope="col">32</th><th scope="col">16</th><th scope="col">8</th><th scope="col">4</th><th scope="col">2</th><th scope="col">1</th></tr></thead>
-<tbody>
-<tr><th scope="row">Pixel</th><td>.</td><td>.</td><td>#</td><td>#</td><td>#</td><td>#</td><td>.</td><td>.</td></tr>
-<tr><th scope="row">Bit</th><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
-</tbody>
-</table>
-</div>
-
-Die Zeile `..####..` ist das Byte `0011 1100`, also 32 + 16 + 8 + 4 = **60**. Rückwärts geht es genauso: Aus der 60 wird `0011 1100`, und daraus werden vier schwarze Kästchen in der Mitte. Ein Bild speichern heißt also: pro Zeile eine Zahl von 0 bis 255 aufschreiben.
-
-Mit mehr Bit je Pixel gibt es mehr als schwarz und weiß. 2 Bit ergeben 2² = 4 Helligkeitsstufen, 8 Bit ergeben 2⁸ = **256 Graustufen**, von 0 (schwarz) bis 255 (weiß). Dieselbe Rechnung wie beim Byte: n Bit ergeben 2ⁿ Werte.
-
-Wie viel Speicher ein Bild braucht, rechnest du so: Breite mal Höhe mal Bit je Pixel ergibt die Zahl der Bit, geteilt durch 8 ergibt die Byte.
-
-<div class="k-tablewrap">
-<table class="k-types">
-<thead><tr><th scope="col">Bild</th><th scope="col">Rechnung</th><th scope="col">Bit</th><th scope="col">Byte</th></tr></thead>
-<tbody>
-<tr><th scope="row">8 × 8, schwarz-weiß</th><td>8 · 8 · 1</td><td>64</td><td>8</td></tr>
-<tr><th scope="row">8 × 8, 256 Graustufen</th><td>8 · 8 · 8</td><td>512</td><td>64</td></tr>
-<tr><th scope="row">10 × 10, 256 Graustufen</th><td>10 · 10 · 8</td><td>800</td><td>100</td></tr>
-</tbody>
-</table>
-</div>
-
-<div class="k-try">
-
-### Vorhersage: Wie viel Speicher?
-
-<Vorhersage>
-
-Ein Schwarz-Weiß-Bild hat 16 × 16 Pixel, ein Bit je Pixel. Wie viele Byte braucht es?
-
-- 16
-- [x] 32
-- 256
-- 2048
-
-16 · 16 = 256 Pixel mit je einem Bit sind 256 Bit. Geteilt durch 8 sind das **32 Byte**. Die 256 ist die Zahl der Pixel, nicht der Byte. Die 2048 wäre die Zahl der Bit bei 8 Bit je Pixel (Graustufen).
-
-</Vorhersage>
-
-</div>
-
-<div class="k-try">
-
-### Übung: Ein Bild in acht Zahlen
-
-Unten stehen die acht Zeilen eines Bildes mit 8 × 8 Pixeln. Rechne jede Zeile um: erst die acht Bit, dann die Zahl. Trag beides ohne Anführungszeichen ein. Erst auf Papier, dann hier prüfen. Wenn du die acht Zeilen untereinander ansiehst, erkennst du ein Gesicht.
-
-<Aufgabe art="trace" id="bildzeilen" titel="Acht Zeilen, acht Byte" data-count="0">
-
-<Daten datei="lerneinheit/bild.daten.json" />
-
-</Aufgabe>
-
-Das ganze Bild sind diese acht Zahlen, acht Byte. Mehr muss der Rechner nicht speichern. Zum Gegenprobieren malst du ein Raster von 8 × 8 Kästchen auf Karopapier, schreibst die acht Zahlen als Bit neben die Zeilen und schwärzt jedes Kästchen mit einer 1.
-
-</div>
-
-<Hinweis art="merke">
-
-Ein Bild ist ein Raster aus Pixeln. Bei einem Bit je Pixel gehört zu jeder Achterzeile ein Byte. n Bit je Pixel ergeben 2ⁿ Helligkeitsstufen. Speicherbedarf: Breite mal Höhe mal Bit je Pixel, geteilt durch 8 ergibt Byte.
-
-</Hinweis>
-
-</Abschnitt>
-
 <Abschnitt id="selbstcheck" nr="6" titel="Selbstcheck">
 
-Sechs Fragen in den Formen der Klausur: umrechnen, Werte zählen, Durchläufe zählen, Ausgabe bestimmen, `for` oder `while`. Die Reihenfolge der Fragen und Antworten ist bei jedem Aufruf anders. Rechne im Kopf oder auf Papier, nicht im Editor.
+Acht Fragen in den Formen der Klausur: umrechnen, Werte zählen, Bildspeicher berechnen, Durchläufe zählen, Ausgabe bestimmen, Schritt für Schritt abkühlen, `for` oder `while`. Die Reihenfolge der Fragen und Antworten ist bei jedem Aufruf anders. Rechne im Kopf oder auf Papier, nicht im Editor.
 
 <Quiz id="v05">
 
@@ -533,6 +548,18 @@ Jedes Bit verdoppelt die Zahl der Werte: 2¹⁰ = 1024. Sie reichen von 0 bis 10
 
 </Frage>
 
+<Frage id="bildspeicher" typ="num" punkte="3" antwort="25" tol="0" titel="Speicher eines Bildes">
+
+Ein Bild hat 10 × 10 Pixel, jedes Pixel hat vier Helligkeitsstufen. Wie viele Byte braucht das Bild mindestens?
+
+<Erklaerung>
+
+Vier Stufen sind 2 Bit je Pixel, denn 2² = 4. 10 · 10 · 2 = 200 Bit, geteilt durch 8 sind das 25 Byte.
+
+</Erklaerung>
+
+</Frage>
+
 <Frage id="durchlaeufe" typ="num" punkte="3" antwort="7" tol="0" titel="Durchläufe zählen">
 
 Wie oft läuft der Rumpf von `for i in range(2, 9):`?
@@ -560,6 +587,25 @@ print(summe)
 <Erklaerung>
 
 `i` läuft von 1 bis 5. Nur bei 4 und 5 stimmt `i >= 4`: 4 + 5 = 9. `print` steht nach der Schleife und läuft einmal.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="abkuehlen-schritte" typ="output" punkte="4" antwort="30.0" titel="Ausgabe bestimmen: Abkühlen in Schritten">
+
+Was gibt das Programm aus?
+
+```python class="k-code" data-run="nach-antwort"
+t = 100
+for i in range(1, 4):
+    t = t - 0.5 * (t - 20)
+print(t)
+```
+
+<Erklaerung>
+
+In jeder Runde halbiert sich der Abstand zu 20 Grad: `t` ist erst 60.0, dann 40.0, am Ende 30.0. `print` steht nach der Schleife und läuft einmal.
 
 </Erklaerung>
 
@@ -594,26 +640,24 @@ Jetzt bist du dran. Im Labor zeichnest du die Einmaleins-Reihe als Plan mit Zäh
 
 <Dozent titel="Für Dozierende: Ablauf des Termins (125 Minuten) und Training">
 
-<p class="k-small k-muted">Vier Blöcke: einer Theorie (T3 Zahlensysteme, Teil 1 von 2), drei Programmieren (P3 Schleifen, Teil 3, 4 und 5 von 7). Jeder Block à 30 Minuten verplant höchstens 28 Minuten; die Minuten eines Abschnitts enthalten das Zeigen der genannten Karte. Die Lerneinheit ist zum Zeigen und Nachlesen, geübt wird im <a href="v05-labor.html">Programmierlabor</a>. Die Videos laufen nicht im Termin. Block 3 und 4 bauen dasselbe Beispiel weiter, die Punkte der Übungsblätter.</p>
+<p class="k-small k-muted">Vier Blöcke: einer Theorie (T3 Zahlensysteme, Teil 1 von 2, mit der Vertiefung „Bilder sind Bits“), drei Programmieren (P3 Schleifen, Teil 3, 4 und 5 von 7, dabei im zweiten die Vertiefung „Abkühlender Kaffee“). Jeder Block à 30 Minuten verplant höchstens 28 Minuten; die Minuten eines Abschnitts enthalten das Zeigen der genannten Karte. Die Lerneinheit ist zum Zeigen und Nachlesen, geübt wird im <a href="v05-labor.html">Programmierlabor</a>. Die Videos laufen nicht im Termin. Block 3 und 4 bauen dasselbe Beispiel weiter, die Punkte der Übungsblätter.</p>
 
 <div class="k-tablewrap">
 <table class="k-plan">
 <thead><tr><th scope="col">Minuten</th><th scope="col">Wo</th><th scope="col">Was zu tun ist</th></tr></thead>
 <tbody>
 <tr><td>0–10</td><td>Papier, Beamer</td><td><strong>Warm-up.</strong> Training Termin 04, „Wahrheitstabelle ausfüllen“: Y = (A ODER B) UND (C ODER D) auf Papier (5). Auflösung mit beiden Hilfsspalten: A ODER B <code>0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1</code>, C ODER D <code>0 1 1 1 0 1 1 1 0 1 1 1 0 1 1 1</code>, Ergebnis <code>0 0 0 0 0 1 1 1 0 1 1 1 0 1 1 1</code>, neun Einsen (2). Brücke in die Runde: Die erste Zeile ist 0000, die letzte 1111. Wenn die Zeilen zählen, welche Zahl ist 1111? (3)</td></tr>
-<tr><td>10–40</td><td>Lerneinheit 1</td><td><strong>Theorie: das Zweiersystem.</strong> Brücke aus dem Warm-up: Die Zeilen zählen (2). Stellenwert bei 345, dann Zweiersystem, Bit und Byte (5). Binär in dezimal: 1011 und 0010 1101 an der Tafel, 1010 0110 per Zuruf (5). Baustein „Acht Schalter, ein Byte“ mit Vermutung (4). Dezimal in binär: die Stellenwerttabelle für 45 an der Tafel (5). Alle rechnen 200 auf Papier, Prüfen in der Übung (5). 2ⁿ Werte, Vorhersage „Größte Zahl mit 4 Bit“ (2). Verplant: 28.</td></tr>
-<tr><td>40–70</td><td>Lerneinheit 2, Labor 1 (Karte 1), 4</td><td><strong>Programmieren 1: genau so oft.</strong> Fünf Runden mit <code>while</code>, die drei Teile markieren (3). Dieselbe Schleife mit <code>for</code>, Karte 1, beide Pläne nebeneinander (5). <code>range</code> lesen, <code>range(1, n + 1)</code>, Vorhersage „Wo fängt range an?“ (4). Baustein „range von Hand“ mit Vermutung (4). Faustregel an zwei Paaren (2). Alle zeichnen „Einmaleins“ (10). Verplant: 28.</td></tr>
-<tr><td>70–100</td><td>Lerneinheit 3, Labor 2, 6</td><td><strong>Programmieren 2: aufsummieren.</strong> Rückgriff Einkauf: Jetzt steht die Zahl fest (1). Punkte von vier Blättern: Plan, Code, die drei Stellen, Mittelwert (6). Baustein „Summe Schritt für Schritt“ mit Vermutung (5). Vorhersage „Startwert im Rumpf“ (2). Pendelzeit am Beamer, Plan und Code, Probe, Versuch mit 0 Tagen (5). „Wochenschritte“ als Lückentext (8). Verplant: 27. Station 3 läuft nicht einzeln.</td></tr>
-<tr><td>100–125</td><td>Lerneinheit 4, Labor 1 (Karte 2), 7, 8</td><td><strong>Programmieren 3: auswählen im Rumpf.</strong> Plan mit Raute im Rumpf, <code>if</code> ohne <code>else</code>, Karte 2 (4). <code>anzahl</code> im Code, Vorhersage „Ein Zeichen anders“ (3). Baustein „Summe Schritt für Schritt“ mit dem Schalter „mitzählen“ (2). Alle übertragen „Sechsen zählen“ (8). „Sommertage“ gemeinsam am Beamer (5). Auftrag für zu Hause, Pflicht, zusammen 48 Minuten: Stationen 3 und 5 (9), Selbstcheck (7), Training (32) (2). Termin 06 beginnt mit dem Umrechnen aus dem Training. Verplant: 24.</td></tr>
+<tr><td>10–40</td><td>Lerneinheit 1 und 2</td><td><strong>Theorie: das Zweiersystem und Bilder sind Bits.</strong> Brücke aus dem Warm-up: Die Zeilen zählen (1). Stellenwert bei 345, dann Zweiersystem, Bit und Byte (3). Binär in dezimal: 1011 und 0010 1101 an der Tafel, 1010 0110 per Zuruf (3). Baustein „Acht Schalter, ein Byte“ mit Vermutung (3). Dezimal in binär: 45 an der Tafel, 200 per Zuruf (3). 2ⁿ Werte, Vorhersage „Größte Zahl mit 4 Bit“ (1). Vertiefung „Bilder sind Bits“ (Abschnitt 2): Pixelzeile <code>..####..</code> mit dem zweiten Baustein einstellen, Zahl 60 (3). Tabelle „dieselben Bits, andere Bedeutung“ und Graustufen (2). Vorhersage „Wie viel Speicher?“ (2). Zahlen zu Bild auf Papier, Auflösung (3). Übung „Bildzeilen und Speicherbedarf“ (4). Die Übung „Stellenwerttabelle“ prüfen alle zu Hause. Verplant: 28.</td></tr>
+<tr><td>40–70</td><td>Lerneinheit 3, Labor 1 (Karte 1), 4</td><td><strong>Programmieren 1: genau so oft.</strong> Fünf Runden mit <code>while</code>, die drei Teile markieren (3). Dieselbe Schleife mit <code>for</code>, Karte 1, beide Pläne nebeneinander (5). <code>range</code> lesen, <code>range(1, n + 1)</code>, Vorhersage „Wo fängt range an?“ (4). Baustein „range von Hand“ mit Vermutung (4). Faustregel an zwei Paaren (2). Alle zeichnen „Einmaleins“ (10). Verplant: 28.</td></tr>
+<tr><td>70–100</td><td>Lerneinheit 4, Labor 2, 6, 7</td><td><strong>Programmieren 2: aufsummieren und in Schritten rechnen.</strong> Rückgriff Einkauf: Jetzt steht die Zahl fest (1). Punkte von vier Blättern: Plan, Code, die drei Stellen, Mittelwert (4). Baustein „Summe Schritt für Schritt“ mit Vermutung (3). Vorhersage „Startwert im Rumpf“ (1). Pendelzeit am Beamer, Plan und Code, Probe (4). „Wochenschritte“ als Lückentext gemeinsam am Beamer (2). Vertiefung „Abkühlender Kaffee in Schritten“ (Station 7): Vorhersage „Kleinere Schritte“ (3), Plan lesen und das Programm schreiben, 10 Schritte zu 1 Minute (7), dann 20 zu 0.5 und 40 zu 0.25 vergleichen: 44.4, 45.1, 45.4 Grad (3). Verplant: 28. Station 3 läuft nicht einzeln.</td></tr>
+<tr><td>100–125</td><td>Lerneinheit 5, Labor 1 (Karte 2), 8, 9</td><td><strong>Programmieren 3: auswählen im Rumpf.</strong> Plan mit Raute im Rumpf, <code>if</code> ohne <code>else</code>, Karte 2 (4). <code>anzahl</code> im Code, Vorhersage „Ein Zeichen anders“ (3). Baustein „Summe Schritt für Schritt“ mit dem Schalter „mitzählen“ (2). Alle übertragen „Sechsen zählen“ (8). „Sommertage“ gemeinsam am Beamer (5). Auftrag für zu Hause, Pflicht, zusammen 50 Minuten: Stationen 3 und 5 (9), Selbstcheck (9), Training (32), dazu nebenbei die Übung „Stellenwerttabelle“ prüfen (2). Termin 06 beginnt mit dem Umrechnen aus dem Training. Verplant: 24.</td></tr>
 </tbody>
 </table>
 </div>
 
-<p class="k-small k-muted"><strong>Vertiefungen (je etwa 20 Minuten, wenn die Gruppe zügig ist).</strong> Zuerst die Theorie „Bilder sind Bits“ (Abschnitt 5 der Lerneinheit), gleich nach dem Block 10–40, solange die Stellenwerttabelle frisch ist: Zeile und Graustufen erklären, Tabelle zum Speicher, Vorhersage, dann die Übung „Ein Bild in acht Zahlen“ auf Papier und hier prüfen. Dafür das Warm-up auf 6 Minuten kürzen (nur die Tabelle, ohne die Auflösung der Hilfsspalten) und im Block 10–40 die Übung „Stellenwerttabelle“ nur an der Tafel auflösen. Danach die Praxis im letzten Block, nach „Sechsen zählen“ und vor dem Auftrag für zu Hause: Station „Sparen mit Zinsen“ (10) und, wenn die Zeit reicht, „Abkühlender Kaffee“ (10), mit der Kernfrage „for oder while?“ zum Schluss. „Sommertage“ und der Baustein „Summe Schritt für Schritt“ werden dafür Hausaufgabe. Bei knapper Zeit entfällt zuerst die Station „Abkühlender Kaffee“, dann die ganze Praxis; die Theorie läuft nur, wenn der Block 10–40 spätestens bei Minute 36 fertig ist, sonst bleibt der Abschnitt zum Nachlesen. Beides ist nicht klausurrelevant und zählt nicht im Fortschritt. Der Auftrag für zu Hause (48 Minuten) und das Training bleiben unverändert.</p>
+<p class="k-small k-muted">Wenn die Zeit knapp wird: Im Block 10–40 entfällt zuerst die Zuruf-Rechnung 1010 0110, dann die Vermutung beim ersten Baustein; die 200 wird nur an der Tafel gerechnet. Im Block 40–70 wird „Einmaleins“ gemeinsam am Beamer gezeichnet statt einzeln. Im Block 70–100 wird die Pendelzeit nur gezeigt (ein Lauf), der Versuch mit 0 Tagen bleibt Selbsterklärung zu Hause, und „Wochenschritte“ werden nur kurz gezeigt. Im letzten Block entfällt zuerst „Sommertage“ (Hausaufgabe), dann der Baustein; „Sechsen zählen“ hat Vorrang, weil es die Klausurform „Plan in Code übertragen“ im Termin ist.</p>
 
-<p class="k-small k-muted">Wenn die Zeit knapp wird: Im Block 10–40 entfällt zuerst das Prüfen in der Übung (Hausaufgabe), die 200 wird nur auf Papier gerechnet und an der Tafel aufgelöst. Im Block 40–70 wird „Einmaleins“ gemeinsam am Beamer gezeichnet statt einzeln. Im Block 70–100 wird die Pendelzeit nur gezeigt (ein Lauf), der Versuch mit 0 Tagen bleibt Selbsterklärung zu Hause. Im letzten Block entfällt zuerst „Sommertage“ (Hausaufgabe), dann der Baustein; „Sechsen zählen“ hat Vorrang, weil es die Klausurform „Plan in Code übertragen“ im Termin ist.</p>
-
-<p class="k-small k-muted">Die drei Klausurformen im Termin: Plan zeichnen (Station 4, Block 2), Plan in Code übertragen (Station 7, Block 4), Code lesen (Vorhersagen in jedem Block, Station 8). Zu Hause kommen dazu: Ablauf verfolgen (Station 3), Plan in Code im Klausurmodus (Training 2) und Fehler finden (Training 3).</p>
+<p class="k-small k-muted">Die drei Klausurformen im Termin: Plan zeichnen (Station 4, Block 2), Plan in Code übertragen (Station 7 in Block 3, Station 8 in Block 4), Code lesen (Vorhersagen in jedem Block, Station 9). Zu Hause kommen dazu: Ablauf verfolgen (Station 3), Plan in Code im Klausurmodus (Training 2) und Fehler finden (Training 3).</p>
 
 <p class="k-small k-muted">Wie weit die Gruppe im Training ist und an welcher Aufgabe sie hängt, zeigt vor dem nächsten Termin die Kursübersicht (Konto, „Kursübersicht für Dozierende“). Gezählt wird dort nur, wer mit Konto lernt. Die Knobelaufgaben am Ende des Labors sind freiwillig und zählen dort nicht mit.</p>
 

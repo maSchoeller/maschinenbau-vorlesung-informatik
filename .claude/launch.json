@@ -12,6 +12,12 @@
       "runtimeExecutable": "pwsh",
       "runtimeArgs": ["-NoProfile", "-File", ".werkzeuge/app-starten.ps1"],
       "port": 4300
+    },
+    {
+      "name": "dist-statisch",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8766", "--directory", "app/dist"],
+      "port": 8766
     }
   ]
 }

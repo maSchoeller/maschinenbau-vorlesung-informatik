@@ -258,7 +258,7 @@ Auflösung: `8 > 8` ist falsch, beide Achten fallen heraus. Nur die 10 zählt. M
 
 Abschnitt 4 nutzt den dritten Baustein und „Schritt für Schritt“ am Codeblock; einen vierten Baustein gibt es nicht.
 
-## E. Selbstcheck (6 Fragen, 20 Punkte)
+## E. Selbstcheck (8 Fragen, 27 Punkte; die letzten zwei gehören zu den Vertiefungen)
 
 1. **Binär in dezimal**, Zahl, 3 Punkte, Antwort 101. Welche Dezimalzahl ist `0110 0101`? Erklärung: Einsen unter 64, 32, 4 und 1: 64 + 32 + 4 + 1 = 101.
 2. **Dezimal in binär**, Auswahl, 3 Punkte. Welches Byte ist 77? [x] `0100 1101` · `0100 1011` · `1011 0010` · `0111 0111`. Erklärung: 64 passt (Rest 13), 32 und 16 nicht, 8 passt (Rest 5), 4 passt (Rest 1), 2 nicht, 1 passt. `0100 1011` ist 75, `1011 0010` ist 178 (die Bits in umgekehrter Reihenfolge), `0111 0111` ist 119.
@@ -617,18 +617,17 @@ Alle drei Fragen unten sind mit der Empfehlung beantwortet: (1) vorwärts zähle
 
 ---
 
-# Vertiefungen (2026-12-01)
+# Vertiefungen (2026-12-01, Fassung 2)
 
-Anlass und Regeln: `briefing/vertiefung-semester-1.md`. Zwei Vertiefungen von je etwa 20 Minuten, nicht klausurrelevant, zählen nicht im Fortschritt (`data-count="0"`, `extra="freiwillig"`), kein neues Python. Das Pflichtpensum zu Hause (48 Minuten) bleibt.
+Anlass und Regeln: `briefing/vertiefung-semester-1.md`. Zwei Vertiefungen von je etwa 15 Minuten, **Pflicht, klausurrelevant und gezählt im Fortschritt**, eingebaut an dem Kerninhalt, den sie vertiefen. Kein neues Python. Der Auftrag für zu Hause steigt von 48 auf 50 Minuten (Selbstcheck 9 statt 7 Minuten, zwei zusätzliche Fragen).
 
-## Theorie: Bilder sind Bits (Lerneinheit, Abschnitt 5, `vertiefung-theorie`, 20 Min)
+## Theorie: Bilder sind Bits (Lerneinheit, Abschnitt 2 `bilder`, direkt nach „Das Zweiersystem“, etwa 14 Min im Termin)
 
-Der Selbstcheck rückt auf Abschnitt 6.
+Die Abschnitte danach rücken auf 3 bis 5, der Selbstcheck bleibt Abschnitt 6 (der alte Abschnitt `vertiefung-theorie` entfällt).
 
-- **Inhalt:** Ein Schwarz-Weiß-Bild ist ein Raster aus Pixeln, schwarz = 1, weiß = 0. Eine Zeile aus 8 Pixeln ist ein Byte, ein Bild aus 8 × 8 Pixeln sind 8 Byte. Beispielzeile `..####..` = `0011 1100` = 60 mit Stellenwerttabelle, auch rückwärts. Graustufen: n Bit je Pixel ergeben 2ⁿ Stufen, 8 Bit = 256 Graustufen (0 bis 255). Speicherbedarf = Breite × Höhe × Bit je Pixel, geteilt durch 8 ergibt Byte (Tabelle: 8 × 8 s/w = 8 Byte, 8 × 8 mit 256 Graustufen = 64 Byte, 10 × 10 mit 256 Graustufen = 100 Byte). Kein KB/MB, kein Farbbild (RGB und Hex kommen erst in Termin 06).
-- **Vorhersage:** 16 × 16 Pixel schwarz-weiß: wie viele Byte? Antwort 32 (256 Bit geteilt durch 8). Falsche Wege: 256 (Pixel), 2048 (8 Bit je Pixel), 16.
-- **Übung (`trace`, `lerneinheit/bild.daten.json`, id `bildzeilen`, `data-count="0"`):** Acht Zeilen eines Bildes, je Zeile die acht Bit und die Zahl eintragen (Schalter `leerzeichen: false`, `ausgabe: false`).
-- **Das Pixelbild (Smiley), acht Bytes für Termin 10:**
+- **Einsicht:** Ein Byte bedeutet erst mit seinem **Format** etwas. Dieselben acht Bit sind eine Zahl, eine Pixelzeile (schwarz = 1), eine Helligkeit oder, als Andeutung für Termin 10, ein Buchstabe (`0100 0001` = 65 = `.#.....#` = dunkles Grau = A). Mit n Bit je Pixel gibt es 2ⁿ Stufen (8 Bit = 256 Graustufen). Speicherbedarf = Breite × Höhe × Bit je Pixel, geteilt durch 8 ergibt Byte (8 × 8 s/w: 8 Byte; 8 × 8 mit 256 Graustufen: 64 Byte). Kein KB/MB, kein Farbbild.
+- **Form:** zweiter Baustein „Acht Schalter, ein Byte“ (kein neuer JS-Baustein): Die Pixelzeile `..####..` einstellen, die 60 ablesen. Tabelle „Dieselben Bits, andere Bedeutung“. `<Vorhersage>` „Wie viel Speicher?“: 16 × 16 Pixel mit 256 Graustufen, Antwort 256 Byte (falsche Wege: 32 = Schwarz-Weiß, 2048 = Bit, 16). Papier-Übung „Zahlen werden zum Bild“: 60, 66, 165, 129 in Bit und Muster umsetzen, Auflösung in `<details class="k-deep">`. Geprüft über `art="trace"` (`lerneinheit/bild.daten.json`, id `bildzeilen`, mit `frage` je Schritt): drei Zeilen kodieren (`##....##` = 195, `#.####.#` = 189, `.#....#.` = 66) und der Speicherbedarf des 8 × 8-Bildes mit 256 Graustufen (64 Byte). Zählt im Fortschritt, kein `data-count="0"`.
+- **Das Pixelbild (Smiley), acht Bytes für Termin 10** (steht am Ende des Abschnitts im Text):
 
 | Zeile | Muster | Bits | Byte |
 |---|---|---|---|
@@ -641,14 +640,19 @@ Der Selbstcheck rückt auf Abschnitt 6.
 | 7 | `.#....#.` | 0100 0010 | 66 |
 | 8 | `..####..` | 0011 1100 | 60 |
 
-  Also **60, 66, 165, 129, 195, 189, 66, 60**; schwarz = `#` = 1, weiß = `.` = 0. Termin 10 greift dieses Bild für die Lauflängen-Kodierung wieder auf (zeilenweise, Zeile 1 etwa „2 weiß, 4 schwarz, 2 weiß“).
-- **Dozentenplan:** Theorie gleich nach Block 10–40 (Warm-up auf 6 Minuten, Übung „Stellenwerttabelle“ nur an der Tafel); Praxis im letzten Block statt „Sommertage“ und Baustein „Summe“; bei Zeitmangel zuerst „Abkühlender Kaffee“ weg, dann die ganze Praxis; Theorie nur, wenn Block 10–40 bis Minute 36 fertig ist.
+  Also **60, 66, 165, 129, 195, 189, 66, 60**; schwarz = `#` = 1, weiß = `.` = 0. Termin 10 greift dieses Bild für die Lauflängen-Kodierung wieder auf.
+- **Selbstcheck (neu, 3 Punkte):** `bildspeicher`, Zahl: 10 × 10 Pixel, vier Helligkeitsstufen, wie viele Byte mindestens? Antwort 25 (2 Bit je Pixel, 200 Bit).
 
-## Praxis: Rechnen in Schritten (Labor, Teil A nach „Sommertage“, vor Teil B, 2 × 10 Min)
+## Praxis: Abkühlender Kaffee in Schritten (Labor, Teil A, Station 7 `a-kaffee`, direkt nach „Lücken füllen: Wochenschritte“, etwa 12 Min)
 
-Beide Stationen `extra="freiwillig"`, erster Satz nennt die Vertiefung und dass sie nicht im Fortschritt zählt.
+Stationszeile `extra="Vertiefung"`, ★★, Aufgabe `w-kaffee` (zählt im Fortschritt). Die bisherigen Stationen „Sparen mit Zinsen“ und „Abkühlender Kaffee“ (zehn Minuten fest) entfallen, ebenso ihre Dateien (`w-vertiefung-*`). „Sommertage“ rückt auf Station 9, „Sechsen zählen“ auf 8.
 
-- **Station „Sparen mit Zinsen“** (`a-vertiefung-sparen`, ★★, 10 Min, Aufgabe `w-vertiefung-sparen`): Eingelesen werden Startbetrag und Zinssatz in Prozent (ganze Zahlen, Zins mindestens 1). `while geld < 1000: geld = geld * (1 + zins / 100)`, Jahre zählen. Ausgabe `Jahre: 5, Stand: 1021.03 Euro` (`:.2f`). Plan steht in der Aufgabe. Lösung `labor/w-vertiefung-sparen.solution.py`, Tests prüfen Jahre und Stand: 800/5 → 5 Jahre; 900/10 → 2; 999/1 → 1; Grenzfall 1000 → 0 Jahre; 500/20 → 4; 200/50 → 4.
-- **Station „Abkühlender Kaffee“** (`a-vertiefung-kaffee`, ★★, 10 Min, Aufgabe `w-vertiefung-kaffee`): Eingelesen wird die Starttemperatur (ganze Zahl). `for i in range(1, 11): t = t - 0.1 * (t - 20)`, je Minute `Minute 1: 83.0 Grad` (`:.1f`). Tests: 90, 100, 50 und Grenzfall 20 (bleibt 20.0), je zehn Zeilen mit Toleranz 0,06. Danach die Kernfrage „Welche Schleife passt wohin?“ mit aufklappbarer Auflösung: Sparen `while` (Ende hängt vom Kontostand ab), Kaffee `for` (zehn Minuten stehen vorher fest).
-- **Vorgriff:** Kleine Schritte, immer vom letzten Stand aus: so rechnen Simulationen.
-- **Prüfung:** Beide Musterlösungen bestehen ihre Tests, beide Vorlagen (nur Kommentar) nicht.
+- **Einsicht:** Die **Schrittweite ändert das Ergebnis.** Kaffee 90 Grad, Raum 20 Grad, `t = t - 0.1 * schritt * (t - 20)`. Nach 10 Minuten: 10 Schritte zu 1 Minute ergeben 44.4 Grad, 20 zu 0.5 ergeben 45.1, 40 zu 0.25 ergeben 45.4; der Grenzwert bei immer kleineren Schritten ist 20 + 70 · e⁻¹ = 45.8 Grad. Kleinere Schritte rechnen genauer, kosten aber mehr Durchläufe.
+- **Form:** `<Vorhersage>` „Kleinere Schritte“ (wärmer als 44.4, falsche Wege: genau gleich, kälter, schon Raumtemperatur), dann Plan und `art="code"` (`labor/w-kaffee.*`): Starttemperatur, Zahl der Schritte und Schrittweite einlesen (`float(input())`), `for i in range(1, n + 1)`, Ausgabe `Nach 10.0 Minuten: 44.4 Grad`. Tests: 90/10/1, 90/20/0.5, 90/40/0.25, 100/10/1, Grenzfall 20 Grad und 0 Schritte (Toleranz 0,06). Aufklappbare Auflösung zum Vergleich der drei Läufe.
+- **Selbstcheck (neu, 4 Punkte, Code lesen):** `abkuehlen-schritte`, Ausgabe bestimmen: `t = 100`, drei Runden `t = t - 0.5 * (t - 20)`, `print(t)`: 30.0 (60.0, 40.0, 30.0).
+- **Prüfung:** Musterlösung besteht die Tests, die Vorlage (nur Einlesen) nicht.
+
+## Dozentenplan und Selbstcheck
+
+- Selbstcheck: 8 Fragen, 27 Punkte (vorher 6 Fragen, 20 Punkte); Auftrag für zu Hause: Stationen 3 und 5 (9), Selbstcheck (9), Training (32) = 50 Minuten; dazu prüfen alle nebenbei die Übung „Stellenwerttabelle“ zu Hause (im Auftrag genannt, ohne eigene Minuten).
+- Block 10–40: Kernteil auf 14 Minuten gestrafft (die Übung „Stellenwerttabelle“ wird an der Tafel gerechnet, das Prüfen ist zu Hause), Vertiefung Theorie 14, zusammen 28. Block 70–100: Aufsummieren auf 15 gestrafft („Wochenschritte“ nur die Lücken am Beamer), Vertiefung Praxis 13, zusammen 28. Blöcke 40–70 und 100–125 bleiben. Die Kürzungsregeln nennen die Vertiefungen nicht.

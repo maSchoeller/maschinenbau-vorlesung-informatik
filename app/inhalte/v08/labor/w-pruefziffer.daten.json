@@ -1,0 +1,14 @@
+{
+ "solution": [
+  "def pruefziffer(a, b, c, d):",
+  "    summe = a + 3 * b + c + 3 * d",
+  "    return (10 - summe % 10) % 10"
+ ],
+ "distractors": [
+  "    summe = 3 * a + b + 3 * c + d",
+  "    return 10 - summe % 10",
+  "    print((10 - summe % 10) % 10)"
+ ],
+ "alts": [],
+ "ok": "Die Gewichte laufen von links 1, 3, 1, 3: Die Ziffer direkt vor der Prüfziffer zählt dreifach. Der Rest durch 10 sagt, wie weit die Summe vom nächsten Zehner entfernt ist, und das äußere % 10 macht aus einer 10 eine 0. return gibt die Prüfziffer zurück, damit andere Funktionen sie weiterverwenden können."
+}

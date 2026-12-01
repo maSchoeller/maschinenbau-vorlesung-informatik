@@ -234,7 +234,7 @@ test('Termin 11, Ablaufplan: vier Blöcke mit höchstens 28 verplanten Minuten, 
   assert.deepEqual(summen, [10, 27, 27, 27, 24], 'Minuten je Zeile stimmen mit „Verplant“ überein');
   assert.equal(5 + 2 + 3, 10, 'Warm-up');
   assert.equal(5 + 7 + 33, 45, 'Pflicht zu Hause: Werkzeugkasten, Selbstcheck, Training');
-  assert.match(lerneinheit, /Zu Hause sind 45 Minuten Pflicht: Werkzeugkasten \(5\), Selbstcheck \(7\) und Training \(33\)/);
+  assert.match(lerneinheit, /Pflicht zu Hause: Werkzeugkasten, Selbstcheck und Training\./);
   assert.match(dozent, /45 Minuten Pflicht, und Ausblick auf Termin 12 \(2\)/);
   assert.equal(45 + 10, 55, 'Pflicht wächst auf 55 Minuten, wenn Station 7 nach Hause geht');
   assert.match(dozent, /Pflicht zu Hause wächst dann auf 55 Minuten/);

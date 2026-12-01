@@ -1,6 +1,6 @@
 ---
 titel: "Termin 03 · Und, oder: mehr als zwei Wege · Lerneinheit · Informatik Maschinenbau"
-beschreibung: "Aussagen mit UND und ODER verknüpfen, einen Ausdruck mit drei Variablen per Wahrheitstabelle auflösen, Pläne mit zwei Rauten und elif, zwei Vergleiche mit and und or. Mit Schaltern und Ampel zum Ausprobieren und einer Vertiefung zu Logikgattern und Schaltsymbolen."
+beschreibung: "Aussagen mit UND und ODER verknüpfen, einen Ausdruck mit drei Variablen per Wahrheitstabelle auflösen, Pläne mit zwei Rauten und elif, zwei Vergleiche mit and und or. Mit Schaltern und Ampel zum Ausprobieren und dazu Logik als Schaltung: eine Regel als Schaltung entwerfen und ein einziger Gattertyp, der genügt."
 body:
   data-lesson: V03
   data-page: lerneinheit
@@ -77,11 +77,11 @@ Für die Schalter wird JavaScript benötigt. Beispiel: Schalter A ist an (1), Sc
 
 </Explorable>
 
-### Erklärvideo (ca. 2 Min)
+### Erklärvideo
 
 <Video name="v03-theorie" id="video-theorie" titel="Erklärvideo: Und, oder: die Wahrheitstabelle" fehlt="Video folgt. Bis dahin: Die Tabelle oben und die Schalter zeigen dasselbe.">
 
-Erklärvideo: Und, oder: die Wahrheitstabelle (ca. 2 Min). Untertitel sind eingeschaltet (Deutsch).
+Erklärvideo: Und, oder: die Wahrheitstabelle. Untertitel sind eingeschaltet (Deutsch).
 
 </Video>
 
@@ -349,11 +349,9 @@ In der Klausur gehört eine Wahrheitstabelle zum Theorieteil. Und jede Bedingung
 
 </Abschnitt>
 
-<Abschnitt id="vertiefung-theorie" nr="5" titel="Vertiefung: Logikgatter" zusatz="Vertiefung, etwa 20 Minuten">
+<Abschnitt id="gatter" nr="5" titel="Logik als Schaltung" zusatz="Vertiefung">
 
-<p class="k-small k-muted">Diese Vertiefung ist nicht klausurrelevant und zählt nicht im Fortschritt. Sie zeigt, wie UND, ODER und NICHT in der Technik aussehen.</p>
-
-In der Technik schreibt niemand „A UND B“ in einen Plan. Man zeichnet ein Schaltsymbol: ein Rechteck, in dem steht, was es tut. Ein solcher Baustein heißt <Begriff e="Ein Logikgatter ist ein Baustein mit einem oder mehreren Eingängen und einem Ausgang. Der Ausgang ist 0 oder 1, je nachdem, was an den Eingängen anliegt. Es verhält sich wie eine Zeile der Wahrheitstabelle.">Logikgatter</Begriff>. Die Eingänge liegen links, der Ausgang rechts. Die Symbole sind genormt (DIN EN 60617), damit jede Technikerin und jeder Techniker sie gleich liest.
+In der Technik schreibt niemand „A UND B“ in einen Plan. Man zeichnet ein Schaltsymbol: ein Rechteck, in dem steht, was es tut. Ein solcher Baustein heißt <Begriff e="Ein Logikgatter ist ein Baustein mit einem oder mehreren Eingängen und einem Ausgang. Der Ausgang ist 0 oder 1, je nachdem, was an den Eingängen anliegt. Es verhält sich wie eine Zeile der Wahrheitstabelle.">Logikgatter</Begriff>. Die Eingänge liegen links, der Ausgang rechts. Die Tabellen kennst du schon, neu ist nur das Bild:
 
 <div class="k-tablewrap">
 <table class="k-types">
@@ -361,64 +359,116 @@ In der Technik schreibt niemand „A UND B“ in einen Plan. Man zeichnet ein Sc
 <tbody>
 <tr><td><img src="../assets/img/v03-gatter-und.svg" width="190" alt="Rechteck mit dem Und-Zeichen, zwei Eingänge A und B links, Ausgang Y rechts" /></td><td>UND</td><td>beide Eingänge 1 sind (das Zeichen &amp; heißt „und“)</td></tr>
 <tr><td><img src="../assets/img/v03-gatter-oder.svg" width="190" alt="Rechteck mit dem Zeichen größer gleich 1, zwei Eingänge A und B links, Ausgang Y rechts" /></td><td>ODER</td><td>mindestens ein Eingang 1 ist (≥1 heißt: die Summe der Eingänge ist mindestens 1)</td></tr>
-<tr><td><img src="../assets/img/v03-gatter-nicht.svg" width="190" alt="Rechteck mit der Ziffer 1, ein Eingang A links, ein Kreis am Ausgang Y rechts" /></td><td>NICHT</td><td>der Eingang 0 ist (die 1 reicht den Wert durch, der Kreis am Ausgang dreht ihn um)</td></tr>
+<tr><td><img src="../assets/img/v03-gatter-nicht.svg" width="190" alt="Rechteck mit der Ziffer 1, ein Eingang A links, ein Kreis am Ausgang Y rechts" /></td><td>NICHT</td><td>der Eingang 0 ist (der Kreis am Ausgang dreht den Wert um)</td></tr>
 </tbody>
 </table>
 </div>
 
-**Eine Schaltung lesen.** Gatter lassen sich hintereinander schalten: Der Ausgang des einen wird Eingang des nächsten. Du liest von links nach rechts, so wie du eine Klammer von innen nach außen auflöst. Hier steckt der Ausdruck aus Abschnitt 4:
-
-<p><img src="../assets/img/v03-schaltung-beispiel.svg" width="470" alt="Schaltung aus drei Gattern: A und B gehen in ein UND-Gatter, C geht in ein NICHT-Gatter, beide Ausgänge gehen in ein ODER-Gatter mit dem Ausgang Y" /></p>
-
-Das obere Gatter rechnet A UND B, das untere NICHT C, das letzte verknüpft beide mit ODER: Y = (A UND B) ODER (NICHT C). Die Wahrheitstabelle dazu hast du in Abschnitt 4 schon. Du kannst jede Zeile ablesen, indem du an jedem Gatter die 0 oder 1 weiterreichst.
-
-**Einen Ausdruck zeichnen** geht rückwärts: Die innerste Klammer wird das erste Gatter. Für Y = A UND (B ODER C) ist das ODER-Gatter mit B und C die innere Klammer. Sein Ausgang und A gehen in ein UND-Gatter. Zeichne die Schaltung auf Papier und vergleich dann.
+**Eine Regel als Schaltung entwerfen.** Bisher war der Ausdruck gegeben. Jetzt ist es eine Regel in Worten, und du baust die Schaltung dazu: „Der Alarm ertönt, wenn die Anlage scharf geschaltet ist UND (die Tür offen ist ODER das Fenster offen ist).“ Das sind drei Eingänge und ein Ausgang. Geh wie beim Auflösen vor, nur rückwärts: Die Klammer wird das erste Gatter, sein Ausgang und „scharf“ gehen in das zweite. Zeichne es auf Papier, dann vergleiche.
 
 <details class="k-deep">
-<summary>Die Schaltung zu Y = A UND (B ODER C)</summary>
+<summary>Die Schaltung der Alarmanlage</summary>
 
-<p><img src="../assets/img/v03-schaltung-loesung.svg" width="430" alt="Schaltung: B und C gehen in ein ODER-Gatter, dessen Ausgang und A gehen in ein UND-Gatter mit dem Ausgang Y" /></p>
+<p><img src="../assets/img/v03-schaltung-alarm.svg" width="520" alt="Schaltung: Tür offen und Fenster offen gehen in ein ODER-Gatter, dessen Ausgang und scharf gehen in ein UND-Gatter mit dem Ausgang Alarm" /></p>
 
 </details>
 
 <div class="k-try">
 
-### Vorhersage: Welcher Ausdruck?
-
-<p><img src="../assets/img/v03-schaltung-uebung.svg" width="400" alt="Schaltung: A geht in ein NICHT-Gatter, dessen Ausgang und B gehen in ein UND-Gatter mit dem Ausgang Z" /></p>
+### Vorhersage: Nicht scharf
 
 <Vorhersage>
 
-Welcher Ausdruck gehört zu dieser Schaltung mit dem Ausgang Z?
+Die Anlage ist nicht scharf geschaltet, die Tür steht offen, das Fenster ist zu. Ertönt der Alarm?
 
-- [x] (NICHT A) UND B
-- NICHT (A UND B)
-- (NICHT A) ODER B
-- A UND (NICHT B)
+- [x] Nein, das UND-Gatter bekommt von „scharf“ eine 0.
+- Ja, die Tür ist offen, das ODER-Gatter liefert 1.
+- Das hängt vom Fenster ab.
 
-Das NICHT-Gatter sitzt nur an A, und sein Ausgang geht zusammen mit B in ein UND-Gatter: (NICHT A) UND B. Bei NICHT (A UND B) säße das NICHT hinter dem UND-Gatter.
+Nein. Das ODER-Gatter liefert zwar 1, aber das UND-Gatter braucht beide Eingänge auf 1. Bei „scharf“ = 0 bleibt der Alarm aus.
 
 </Vorhersage>
 
 </div>
 
+**Ein einziger Gattertyp genügt.** Du hast drei Gattertypen benutzt. Es geht mit einem. Das <Begriff e="NAND steht für „nicht und“. Das Gatter rechnet erst A UND B und dreht das Ergebnis um: NICHT (A UND B). Im Schaltsymbol ist es ein UND-Gatter mit einem Kreis am Ausgang.">NAND-Gatter</Begriff> rechnet NICHT (A UND B): ein UND-Gatter mit dem Kreis des NICHT am Ausgang.
+
+<div class="k-tablewrap">
+<table class="k-types">
+<thead><tr><th scope="col">Symbol</th><th scope="col">A</th><th scope="col">B</th><th scope="col">A UND B</th><th scope="col">NAND</th></tr></thead>
+<tbody>
+<tr><td rowspan="4"><img src="../assets/img/v03-gatter-nand.svg" width="190" alt="Rechteck mit dem Und-Zeichen, zwei Eingänge A und B links, ein Kreis am Ausgang Y rechts" /></td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>1</td><td>1</td><td>1</td><td>0</td></tr>
+</tbody>
+</table>
+</div>
+
+Daraus lässt sich NICHT bauen: Schalte beide Eingänge des NAND-Gatters an dieselbe Leitung A.
+
+<p><img src="../assets/img/v03-nand-nicht.svg" width="250" alt="A geht auf beide Eingänge eines NAND-Gatters, der Ausgang Y ist NICHT A" /></p>
+
 <div class="k-try">
 
-### Übung: Schaltung, Ausdruck, Tabelle
+### Vorhersage: Beide Eingänge an A
 
-Füll die Tabelle für Z = (NICHT A) UND B auf Papier aus, dann prüf sie hier Zeile für Zeile. Die Hilfsspalte ist der Ausgang des NICHT-Gatters. Trag in jedes Feld 0 oder 1 ein, ohne Anführungszeichen.
+<Vorhersage>
 
-<Aufgabe art="trace" id="gatter" titel="Z = (NICHT A) UND B">
+An A liegt eine 1 an, und sie geht auf beide Eingänge des NAND-Gatters. Welchen Wert hat der Ausgang?
 
-<Daten datei="lerneinheit/gatter.daten.json" />
+- [x] 0
+- 1
+- Das hängt von B ab.
+
+0. Beide Eingänge sind 1, also ist A UND A gleich 1, und das NAND dreht es um. Bei A = 0 käme 1 heraus: Der Ausgang ist immer das Gegenteil von A, genau wie bei NICHT.
+
+</Vorhersage>
+
+</div>
+
+Mit NICHT als Baustein folgt der Rest: Ein NAND, dahinter ein NAND als NICHT, ergibt UND, denn die zweite Umkehrung hebt die erste auf. Prüf das an drei Eingaben.
+
+<p><img src="../assets/img/v03-nand-und.svg" width="400" alt="A und B gehen in ein NAND-Gatter mit dem Ausgang X, X geht auf beide Eingänge eines zweiten NAND-Gatters mit dem Ausgang Y" /></p>
+
+<div class="k-try">
+
+### Übung: UND aus zwei NAND
+
+Rechne die drei Eingaben zuerst auf Papier, dann prüf sie hier Zeile für Zeile. Trag in jedes Feld 0 oder 1 ein, ohne Anführungszeichen.
+
+<Aufgabe art="trace" id="nand" titel="UND aus zwei NAND-Gattern">
+
+<Daten datei="lerneinheit/nand.daten.json" />
 
 </Aufgabe>
 
 </div>
 
-<Hinweis art="warum">
+Y stimmt in allen drei Zeilen mit A UND B überein. Auch ODER geht nur mit NAND, mit drei Gattern. Versuch es auf Papier: ODER ist 1, wenn nicht beide Eingänge 0 sind.
 
-Anlagen werden von einer speicherprogrammierbaren Steuerung (SPS) gesteuert: Sie liest Taster und Sensoren und schaltet Motoren und Ventile. Ihre Programme verknüpfen die Signale genau so, mit UND, ODER und NICHT. Eine übliche Darstellung ist ein Schaltplan wie oben, mit Rechtecken, in denen &amp; und ≥1 stehen. Das lernst du später in der Steuerungstechnik. Heute genügt: Du erkennst das Muster wieder.
+<details class="k-deep">
+<summary>ODER nur aus NAND-Gattern</summary>
+
+NICHT A und NICHT B bekommst du mit je einem NAND, dessen Eingänge beide an der Leitung liegen. Beide Ergebnisse gehen in ein drittes NAND. Es ist nur 0, wenn beide Eingänge 1 sind, also wenn A und B beide 0 sind. Genau das ist ODER.
+
+<div class="k-tablewrap">
+<table class="k-types">
+<thead><tr><th scope="col">A</th><th scope="col">B</th><th scope="col">NICHT A</th><th scope="col">NICHT B</th><th scope="col">NAND der beiden</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td></tr>
+<tr><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+</tbody>
+</table>
+</div>
+
+</details>
+
+<Hinweis art="merke">
+
+NICHT, UND und ODER lassen sich alle aus NAND-Gattern bauen. Ein Chip kann deshalb aus einem einzigen Gattertyp bestehen, den man beliebig oft vervielfältigt.
 
 </Hinweis>
 
@@ -426,7 +476,7 @@ Anlagen werden von einer speicherprogrammierbaren Steuerung (SPS) gesteuert: Sie
 
 <Abschnitt id="selbstcheck" nr="6" titel="Selbstcheck">
 
-Sechs Fragen in den Formen der Klausur: Tabelle ausfüllen, Ausgabe bestimmen, Plan lesen, Fehler finden. Die Reihenfolge der Fragen und Antworten ist bei jedem Aufruf anders. Rechne im Kopf oder auf Papier, nicht im Editor.
+Acht Fragen in den Formen der Klausur: Tabelle ausfüllen, Ausgabe bestimmen, Plan lesen, Fehler finden, Schaltung und Grenzwert. Die Reihenfolge der Fragen und Antworten ist bei jedem Aufruf anders. Rechne im Kopf oder auf Papier, nicht im Editor.
 
 <Quiz id="v03">
 
@@ -564,6 +614,40 @@ else punkte < 50:
 
 </Frage>
 
+<Frage id="nand" typ="num" punkte="3" antwort="0" tol="0" titel="Zwei NAND-Gatter hintereinander">
+
+Ein NAND-Gatter rechnet NICHT (A UND B). Das erste NAND hat die Eingänge A und B, sein Ausgang heißt X. Das zweite NAND hat die Eingänge A und X, sein Ausgang ist Y. Es liegen A = 1 und B = 0 an. Welchen Wert hat Y?
+
+<Erklaerung>
+
+Das erste NAND rechnet 1 UND 0 gleich 0 und dreht um: X ist 1. Das zweite NAND bekommt A = 1 und X = 1, rechnet 1 UND 1 gleich 1 und dreht um: Y ist 0.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="grenzwert" typ="output" punkte="3" antwort="Erwachsen" titel="Code lesen: Grenzwert">
+
+Ab 65 Jahren soll „Senior“ ausgegeben werden. Was gibt das Programm aus?
+
+```python class="k-code" data-run="nach-antwort"
+alter = 65
+if alter > 65:
+    print("Senior")
+elif alter >= 18:
+    print("Erwachsen")
+else:
+    print("Jugend")
+```
+
+<Erklaerung>
+
+65 > 65 ist falsch, 65 >= 18 ist wahr: Es erscheint `Erwachsen`. Das Programm hat `>` statt `>=`. Fehler sitzen an den Grenzen, deshalb gehört der Grenzwert 65 selbst zu den Testfällen.
+
+</Erklaerung>
+
+</Frage>
+
 </Quiz>
 
 </Abschnitt>
@@ -574,7 +658,7 @@ Jetzt bist du dran. Im Labor zeichnest du einen Plan mit zwei Rauten, ordnest Ze
 
 </Weiter>
 
-<Dozent titel="Für Dozierende: Ablauf des Termins (135 Minuten) und Training">
+<Dozent titel="Für Dozierende: Ablauf des Termins (125 Minuten) und Training">
 
 <p class="k-small k-muted">Vier Blöcke à 30 Minuten: zwei Theorie (T2 Boolesche Logik, Teil 2 und 3 von 5), zwei Programmieren (P2 Verzweigungen, Teil 2 von 2). Jeder Block verplant höchstens 28 Minuten; die Minuten eines Abschnitts enthalten das Zeigen der genannten Karte. Die Lerneinheit ist zum Zeigen und Nachlesen, geübt wird im <a href="v03-labor.html">Programmierlabor</a>. Die Videos laufen nicht im Termin.</p>
 
@@ -584,17 +668,14 @@ Jetzt bist du dran. Im Labor zeichnest du einen Plan mit zwei Rauten, ordnest Ze
 <tbody>
 <tr><td>0–10</td><td>Papier, Beamer</td><td><strong>Warm-up.</strong> Training Termin 02, „Ablauf verfolgen: Gutschein“: alle verfolgen das Programm auf Papier (4). Auflösung: Ausgabe <code>25 5</code>. Frage in die Runde: Welche Zeile wurde übersprungen, und warum? (Zeile 6, weil 30 >= 25 wahr ist.) Rückblick: eine Frage, zwei Wege, Doppelpunkt, Einrückung.</td></tr>
 <tr><td>10–40</td><td>Lerneinheit 1</td><td><strong>Theorie 1: und, oder.</strong> Automat (UND) und Museum (ODER), 1 und 0 als Schreibweise. Baustein „Zwei Schalter, zwei Lampen“ mit Vermutung. Alle schreiben beide Tabellen einmal aus dem Kopf auf Papier, der Nachbar vergleicht. Vorhersage „Beides stimmt“.</td></tr>
-<tr><td>40–70</td><td>Lerneinheit 2, Labor 1 (Karte 1), 2, 4</td><td><strong>Programmieren 1: drei Wege, Plan zuerst.</strong> Ampel-Plan mit zwei Rauten, Baustein „Welche Fragen werden gestellt?“, daneben <code>elif</code> mit Karte 1, Vorhersage (13). Automat mit drei Wegen am Beamer: Plan und Code nebeneinander, je Weg ein Wert (5). Alle zeichnen „Freibad mit drei Preisen“ (10). Verplant: 28. Station 3 läuft nicht einzeln: gemeinsam per Zuruf, wenn die Reserve übrig ist (2 bis 3 Minuten, nur die Schritte in Zeile 4 und 6), sonst zu Hause.</td></tr>
-<tr><td>70–80</td><td>–</td><td><strong>Pause.</strong></td></tr>
-<tr><td>80–110</td><td>Lerneinheit 3, Labor 1 (Karte 2), 5, 6, 7</td><td><strong>Programmieren 2: and und or.</strong> Achterbahn mit Rückgriff auf die Tabellen aus dem Theorie-Block, Karte 2, Vorhersage „Ein Wort anders“ (8). Zeilen ordnen (4). Schere-Stein-Papier als Lückentext (8; die Runde zu zweit nur, wenn Zeit bleibt, sie ist nicht eingerechnet). Eigene Aufgabe (8). Rundgang: unvollständiger Vergleich hinter <code>and</code>, <code>and</code> und <code>or</code> verwechselt. Verplant: 28.</td></tr>
-<tr><td>110–135</td><td>Lerneinheit 4, Labor 8</td><td><strong>Theorie 2: Einen Ausdruck auflösen.</strong> Vier Schritte, Tabelle für Y = (A UND B) ODER (NICHT C) an der Tafel vorrechnen (6). Baustein „Drei Schalter“ mit Vermutung, alle drei Ausdrücke einmal (4). Alle füllen Y = A UND (B ODER C) auf Papier aus und prüfen in der Übung (7). Vorhersage „Mehr Variablen“, Ausblick auf Termin 04 (1). „Freibad-Kasse“ gemeinsam, den Fehler mit der Tabelle begründen (6). Auftrag für zu Hause, Pflicht, zusammen 47 Minuten: Selbstcheck (7) und Training (40). Termin 04 beginnt mit der Tabelle aus dem Training.</td></tr>
+<tr><td>40–70</td><td>Lerneinheit 2, Labor 1 (Karte 1), 2, 3, 4</td><td><strong>Programmieren 1: drei Wege, Plan zuerst.</strong> Ampel-Plan mit zwei Rauten, Baustein „Welche Fragen werden gestellt?“, daneben <code>elif</code> mit Karte 1, Vorhersage (13). Automat mit drei Wegen am Beamer: Plan und Code nebeneinander, je Weg ein Wert (5). „Ablauf verfolgen: drei Wege“ gemeinsam per Zuruf (5). „Freibad mit drei Preisen“: alle skizzieren den Plan auf Papier, eine Person zeichnet ihn an der Tafel, dann vergleichen (5). Verplant: 28.</td></tr>
+<tr><td>70–100</td><td>Lerneinheit 3, Labor 1 (Karte 2), 5, 6, 8, 9</td><td><strong>Programmieren 2: and und or, Grenzen testen.</strong> Achterbahn mit Rückgriff auf die Tabellen aus dem Theorie-Block, Karte 2, Vorhersage „Ein Wort anders“; typische Fehler: unvollständiger Vergleich hinter <code>and</code>, <code>and</code> und <code>or</code> verwechselt (5). Zeilen ordnen per Zuruf (2). Schere-Stein-Papier als Lückentext gemeinsam am Beamer (4). „Freibad-Kasse“ gemeinsam, den Fehler mit der Tabelle begründen (4). <strong>Vertiefung „Grenzen testen“</strong> (Station 9): Vorhersage, welche drei Eingaben den Fehler aufdecken, dann „Tageszeit“ reparieren (13). Verplant: 28. Die eigene Aufgabe (Station 7) ist zu Hause.</td></tr>
+<tr><td>100–125</td><td>Lerneinheit 4, 5</td><td><strong>Theorie 2: Einen Ausdruck auflösen, Logik als Schaltung.</strong> Vier Schritte, Tabelle für Y = (A UND B) ODER (NICHT C) an der Tafel vorrechnen (3). Baustein „Drei Schalter“ mit Vermutung (2). Alle füllen Y = A UND (B ODER C) auf Papier aus und prüfen in der Übung (4). Vorhersage „Mehr Variablen“, Ausblick auf Termin 04 (1). <strong>Vertiefung „Logik als Schaltung“</strong> (Abschnitt 5): Gatter-Symbole kurz zeigen, die Alarmanlage auf Papier entwerfen, Auflösung, Vorhersage (6); NAND als NICHT, UND aus zwei NAND mit der Übung (8). Verplant: 24. Auftrag für zu Hause, Pflicht, zusammen 57 Minuten: eigene Aufgabe Pizza-Lieferung (8), Selbstcheck (9) und Training (40). Termin 04 beginnt mit der Tabelle aus dem Training.</td></tr>
 </tbody>
 </table>
 </div>
 
-<p class="k-small k-muted"><strong>Vertiefungen (je etwa 20 Minuten, wenn die Gruppe zügig ist).</strong> Reihenfolge: erst die Praxis, dann die Theorie. Die Praxis-Vertiefung „Jeden Weg einmal: Testfälle und Reihenfolge“ steht im Labor in Teil A hinter „Fehler finden: Freibad-Kasse“ und läuft am Ende des Blocks 80–110, sobald die Gruppe mit der eigenen Aufgabe (Pizza-Lieferung) fertig ist und mindestens 15 Minuten Vorsprung hat; sie baut auf <code>elif</code> und der Reihenfolge der Fragen aus Block 40–70 auf. Die Theorie-Vertiefung „Logikgatter“ (Lerneinheit, Abschnitt 5) läuft im letzten Block hinter der Übung zu Y = A UND (B ODER C), denn die Schaltung im Beispiel ist der Ausdruck aus Abschnitt 4. Dafür wird in diesem Block die Tabelle an der Tafel nur zur Hälfte vorgerechnet (3 statt 6 Minuten) und der Baustein „Drei Schalter“ nur einmal gezeigt (2 statt 4 Minuten). Bei knapper Zeit entfallen zuerst die Theorie-Vertiefung, dann die Praxis-Vertiefung; beide stehen dann zum Nachlesen auf der Seite. Sie sind nicht klausurrelevant und zählen nicht im Fortschritt, das Pflichttraining bleibt unverändert (zusammen mit dem Selbstcheck 47 Minuten).</p>
-
-<p class="k-small k-muted">Wenn die Zeit trotzdem knapp wird: Im Block 40–70 wird Station 2 nur gezeigt (Plan und Code auf der Seite, ein Lauf mit 2); der Plan wird gezeichnet. Im Block 80–110 gibt es das Spiel zu zweit nur mit Restzeit; ist die knapp, wird Station 7 die erste Trainingsaufgabe. Im letzten Block hat die Tabelle Vorrang vor Station 8. Wurde Station 3 nicht gemeinsam verfolgt, kommt sie zu Hause dazu (5 Minuten, zusammen dann 52).</p>
+<p class="k-small k-muted">Wenn die Zeit trotzdem knapp wird: Im Block 40–70 wird „Ablauf verfolgen“ zu Hause gemacht (5 Minuten, zusammen dann 62). Im Block 70–100 wird der Lückentext zu Schere-Stein-Papier nur gezeigt, die Lücken füllen alle zu Hause. Im letzten Block hat die Tabelle Vorrang vor dem Baustein „Drei Schalter“.</p>
 
 <p class="k-small k-muted">Wie weit die Gruppe im Training ist und an welcher Aufgabe sie hängt, zeigt vor dem nächsten Termin die Kursübersicht (Konto, „Kursübersicht für Dozierende“). Gezählt wird dort nur, wer mit Konto lernt. Die Knobelaufgaben am Ende des Labors sind freiwillig und zählen dort nicht mit.</p>
 

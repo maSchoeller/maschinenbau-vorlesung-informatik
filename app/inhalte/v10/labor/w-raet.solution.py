@@ -1,0 +1,13 @@
+unten = 1
+oben = 100
+versuche = 0
+antwort = ""
+while antwort != "richtig":
+    tipp = int((unten + oben) / 2)
+    versuche = versuche + 1
+    antwort = input(f"Ist es {tipp}? (größer / kleiner / richtig) ")
+    if antwort == "größer":
+        unten = tipp + 1
+    elif antwort == "kleiner":
+        oben = tipp - 1
+print(f"Gefunden nach {versuche} Versuchen")
