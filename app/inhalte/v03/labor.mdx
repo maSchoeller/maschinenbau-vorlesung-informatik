@@ -1,6 +1,6 @@
 ---
 titel: "Termin 03 · Programmierlabor · Informatik Maschinenbau"
-beschreibung: "Programmierlabor zu Termin 03: drei Wege mit elif, Plan mit zwei Rauten zeichnen, zwei Vergleiche mit and und or, Schere-Stein-Papier, Wahrheitstabellen. Mit Training für zu Hause und einer freiwilligen Vertiefung zu Testfällen und der Reihenfolge der Fragen."
+beschreibung: "Programmierlabor zu Termin 03: drei Wege mit elif, Plan mit zwei Rauten zeichnen, zwei Vergleiche mit and und or, Schere-Stein-Papier, Wahrheitstabellen. Dazu Grenzen testen: Testwerte mit System und die Reihenfolge der Fragen. Mit Training für zu Hause."
 body:
   data-lesson: V03
   data-page: labor
@@ -24,7 +24,7 @@ skripte:
   - ../assets/js/labor.js
 ---
 
-<Labor nr="V03" zuhause="47" name="Termin 03" lerneinheit="v03-und-oder-drei-wege.html">
+<Labor nr="V03" zuhause="57" name="Termin 03" lerneinheit="v03-und-oder-drei-wege.html">
 
 <Station id="a-werkzeugkasten" titel="Werkzeugkasten" teil="A" min="3">
 
@@ -32,7 +32,7 @@ skripte:
 
 <Video name="v03-python" titel="Python-Werkzeugkasten: elif, and, or" fehlt="Video folgt. Bis dahin: Lies die beiden Karten und probier jeden Codeblock aus.">
 
-Python-Werkzeugkasten: elif, and, or (ca. 2 Min). Untertitel sind eingeschaltet (Deutsch).
+Python-Werkzeugkasten: elif, and, or. Untertitel sind eingeschaltet (Deutsch).
 
 </Video>
 
@@ -81,7 +81,7 @@ print(groesse >= 140 or alter >= 10)
 
 <Video name="v03-beispiel" titel="Vorgerechnet: Getränkeautomat mit drei Wegen" fehlt="Video folgt. Bis dahin: Lies den Plan und den Code Zeile für Zeile und probier das Programm mit 1, 2 und 1.5 aus.">
 
-Vorgerechnet: Getränkeautomat mit drei Wegen (ca. 2 Min). Untertitel sind eingeschaltet (Deutsch).
+Vorgerechnet: Getränkeautomat mit drei Wegen. Untertitel sind eingeschaltet (Deutsch).
 
 </Video>
 
@@ -362,58 +362,46 @@ Probe: 70, 65 und 4 ergeben `Eintritt frei`, 6 und 12 ergeben `3 Euro`, 18 und 3
 
 </Station>
 
-<Station id="a-vertiefung-testfaelle" titel="Vertiefung: Jeden Weg einmal testen" teil="A" sterne="1" min="8" extra="freiwillig">
+<Station id="a-grenzen" titel="Grenzen testen" teil="A" sterne="3" min="13" extra="Vertiefung">
 
-<p class="l-task__intro">Diese Station gehört zur Vertiefung im Termin und zählt nicht in deinem Fortschritt. Eine `elif`-Kette hat mehrere Wege. Ein Test ist erst gut, wenn jeder Weg einmal läuft, und zwar auch an den Grenzen: mit dem letzten Wert vor einer Grenze und dem ersten dahinter.</p>
+<p class="l-task__intro">Ein Test, der nur Werte aus der Mitte jedes Wegs probiert, übersieht die typischen Fehler. Die sitzen an den Grenzen (`>` statt `>=`) und in der Reihenfolge der Fragen. Du lernst, Testwerte mit System zu wählen: je Weg ein Wert aus der Mitte und die Grenzwerte selbst.</p>
 
-Eine Akku-Anzeige gibt `Voll` ab 80 Prozent aus, `Okay` ab 20 Prozent, `Niedrig` ab 5 Prozent und sonst `Kritisch`. Das Programm ist richtig. Probier es mit ein paar Werten aus, bevor du weiterliest.
+Eine Bewertung soll `Sehr gut` ab 90 Punkten ausgeben, `Gut` ab 75 Punkten und sonst `Bestanden`. Dieses Programm enthält einen Fehler.
 
-```python data-stdin="50"
-prozent = int(input("Akku in Prozent: "))
-if prozent >= 80:
-    print("Voll")
-elif prozent >= 20:
-    print("Okay")
-elif prozent >= 5:
-    print("Niedrig")
+```python data-stdin="95"
+punkte = int(input("Punkte: "))
+if punkte > 90:
+    print("Sehr gut")
+elif punkte > 75:
+    print("Gut")
 else:
-    print("Kritisch")
+    print("Bestanden")
 ```
 
 <div class="k-try">
 
-### Vorhersage: Die besten Testwerte
+### Vorhersage: Drei Testeingaben
 
 <Vorhersage>
 
-Du hast Platz für sechs Testwerte. Welche prüfen jeden der vier Wege und jede der drei Grenzen von beiden Seiten?
+Du hast Platz für drei Testeingaben. Welche decken den Fehler auf?
 
-- [x] 4, 5, 19, 20, 79, 80
-- 0, 10, 50, 90
-- 5, 20, 80
-- 0, 4, 100
+- [x] 90, 75 und 50
+- 95, 80 und 50
+- 100, 85 und 60
+- 91, 76 und 10
 
-Die Grenzen sind 5, 20 und 80, und es gibt vier Wege. Je Grenze brauchst du beide Seiten: 4 und 5, 19 und 20, 79 und 80. Mit 5, 20 und 80 allein läuft der Weg `Kritisch` nie. Mit 0, 10, 50 und 90 läuft zwar jeder Weg, aber ein falsch geschriebenes `>` statt `>=` fiele nicht auf.
+Der Fehler steckt in den Grenzen: Bei 90 gibt das Programm `Gut` statt `Sehr gut` aus, bei 75 `Bestanden` statt `Gut`. Mit 95, 80 und 50 läuft jeder Weg einmal, und alles sieht richtig aus. Mit 91 und 76 ebenso: Erst der Grenzwert selbst zeigt das `>`. Gute Tests haben je Weg einen Wert aus der Mitte und die Grenzwerte.
 
 </Vorhersage>
 
+<p class="k-small k-muted">Wähl erst deinen Tipp, dann probier die drei Werte im Programm oben aus.</p>
+
 </div>
 
-Jetzt spiel die sechs Testfälle durch: Welches Wort gibt das Programm aus? Danach siehst du: Jeder Weg ist mindestens einmal dran.
+Die zweite typische Fehlerquelle ist die Reihenfolge der Fragen. Python meldet auch hier nichts, das Programm läuft. Nur zwei Wege kommen nie dran.
 
-<Aufgabe art="trace" id="w-vertiefung-testfaelle" titel="Sechs Testfälle" data-count="0">
-
-<Daten datei="labor/w-vertiefung-testfaelle.daten.json" />
-
-</Aufgabe>
-
-</Station>
-
-<Station id="a-vertiefung-reihenfolge" titel="Vertiefung: Ein Weg wird nie erreicht" teil="A" sterne="2" min="10" extra="freiwillig">
-
-<p class="l-task__intro">Diese Station gehört zur Vertiefung im Termin und zählt nicht in deinem Fortschritt. Python meldet hier keinen Fehler, das Programm läuft. Nur zwei Wege kommen nie dran. So einen Fehler findest du mit Testfällen an den Grenzen, wie in der Station davor.</p>
-
-<Aufgabe art="code" id="w-vertiefung-reihenfolge" titel="Tageszeit" data-count="0" data-mode="programm" data-inputs="14">
+<Aufgabe art="code" id="w-grenzen" titel="Tageszeit" data-mode="programm" data-inputs="14">
 
 <div class="a-task__text">
 
@@ -421,11 +409,11 @@ Das Programm liest die Stunde (ganze Zahl von 0 bis 23) ein und gibt die Tagesze
 
 </div>
 
-<Editor datei="labor/w-vertiefung-reihenfolge.vorlage.py" aria-label="Python-Code: Tageszeit" />
+<Editor datei="labor/w-grenzen.vorlage.py" aria-label="Python-Code: Tageszeit" />
 
-<Python rolle="tests" datei="labor/w-vertiefung-reihenfolge.tests.py" />
+<Python rolle="tests" datei="labor/w-grenzen.tests.py" />
 
-<Python rolle="solution" datei="labor/w-vertiefung-reihenfolge.solution.py" />
+<Python rolle="solution" datei="labor/w-grenzen.solution.py" />
 
 <Tipps>
 
@@ -437,13 +425,13 @@ Das Programm liest die Stunde (ganze Zahl von 0 bis 23) ein und gibt die Tagesze
 
 </Aufgabe>
 
-<p class="k-small k-muted">Merke: Die engste Frage steht oben, die weiteste unten. Sonst fängt eine frühe Frage alles ab, und spätere Wege laufen nie.</p>
+<p class="k-small k-muted">Merke: Bei Stufen mit `>=` steht die höchste Grenze oben, die niedrigste unten. Sonst fängt eine frühe Frage alles ab, und spätere Wege laufen nie.</p>
 
 </Station>
 
 <Station id="t-1" titel="Wahrheitstabelle ausfüllen" teil="B" sterne="1" min="8">
 
-<p class="l-task__intro">Das Training gehört zum Termin: zusammen mit dem Selbstcheck etwa 47 Minuten, bis zum nächsten Mal. Termin 04 beginnt mit dieser Tabelle. Füll sie für Y = (A ODER B) UND (NICHT C) zuerst auf Papier aus, dann prüf sie hier. Die Tabelle hat 8 Zeilen, von 000 bis 111. Die Hilfsspalten sind A ODER B und NICHT C. Trag in jedes Feld 0 oder 1 ein, ohne Anführungszeichen.</p>
+<p class="l-task__intro">Das Training gehört zum Termin: Mach es zusammen mit dem Selbstcheck und der Pizza-Lieferung bis zum nächsten Mal. Termin 04 beginnt mit dieser Tabelle. Füll sie für Y = (A ODER B) UND (NICHT C) zuerst auf Papier aus, dann prüf sie hier. Die Tabelle hat 8 Zeilen, von 000 bis 111. Die Hilfsspalten sind A ODER B und NICHT C. Trag in jedes Feld 0 oder 1 ein, ohne Anführungszeichen.</p>
 
 <Aufgabe art="trace" id="tr-1" titel="(A ODER B) UND (NICHT C)">
 

@@ -1,6 +1,6 @@
 ---
 titel: "Termin 07 · Was im Speicher steht: Datentypen und eigene Funktionen · Lerneinheit · Informatik Maschinenbau"
-beschreibung: "Datentyp und Wertebereich, Überlauf und Vorzeichen, eigene Funktionen mit def und return, und warum 0.1 + 0.2 nicht genau 0.3 ist. Mit Zahlenkreis, Funktionsmaschine und Kommazahl-Lupe zum Ausprobieren. Dazu eine freiwillige Vertiefung zu berühmten Pannen (Überlauf, Rundung, Jahr 2038)."
+beschreibung: "Datentyp und Wertebereich, Überlauf und Vorzeichen, eigene Funktionen mit def und return, und warum 0.1 + 0.2 nicht genau 0.3 ist. Dazu gehört die Vertiefung: Rechenfehler, die sich aufsummieren, mit einem Experiment in Python, dem Patriot-Fall von 1991 und der Uhr, die 2038 überläuft. Mit Zahlenkreis, Funktionsmaschine und Kommazahl-Lupe zum Ausprobieren."
 body:
   data-lesson: V07
   data-page: lerneinheit
@@ -32,6 +32,7 @@ Ein Byte kann genau 256 verschiedene Zahlen zeigen. Was passiert, wenn man darü
 - eine eigene Funktion mit `def` schreiben, mit und ohne Parameter aufrufen, im Plan als Unterprogramm lesen und den Plan einer Funktion zeichnen
 - mit `return` einen Wert zurückgeben und den Unterschied zu `print` erklären
 - erklären, warum ein Vergleich mit Kommazahlen schiefgehen kann, und Kommazahlen mit `round(x, 2)` vergleichen
+- erklären, warum sich kleine Rechenfehler über viele Schritte aufsummieren, und deshalb mit ganzen Zahlen zählen
 
 Alles aus Termin 02 bis 06 gilt weiter: `if`, Schleifen mit `while` und `for`, das Zweiersystem und Hexzahlen. Geübt wird im [Programmierlabor](v07-labor.html).
 
@@ -54,7 +55,7 @@ Aus Termin 05 weißt du: n Bit haben 2ⁿ Werte. In Python schreibt man 2ⁿ als
 </table>
 </div>
 
-<Explorable name="kreis" titel="Zahlenkreis">
+<Explorable name="kreis" titel="Zahlenkreis" id="zahlenkreis">
 
 Der Zahlenkreis ist ein Zähler mit 4 oder 8 Bit. Zähl mit „+1“ und „−1“ weiter und sieh dir die Bits an. Lass den Schalter „Mit Vorzeichen lesen“ vorerst aus. Vermute zuerst: Was zeigt der 8-Bit-Zähler, wenn er auf 255 steht und um 1 weiterzählt?
 
@@ -147,11 +148,11 @@ Ein Datentyp sagt, wie die Bits gelesen werden. n Bit haben 2ⁿ Werte. Ist der 
 
 </Hinweis>
 
-### Erklärvideo (ca. 3 Min)
+### Erklärvideo
 
 <Video name="v07-theorie" id="video-theorie" titel="Erklärvideo: Ein Byte, zwei Lesarten" fehlt="Video folgt. Bis dahin: Der Zahlenkreis oben zeigt dasselbe.">
 
-Erklärvideo: Ein Byte, zwei Lesarten (ca. 3 Min). Untertitel sind eingeschaltet (Deutsch).
+Erklärvideo: Ein Byte, zwei Lesarten. Untertitel sind eingeschaltet (Deutsch).
 
 </Video>
 
@@ -424,22 +425,54 @@ Nach zehn Schritten steht in `x` nicht `1.0`, sondern `0.9999999999999999`, dann
 
 </Abschnitt>
 
-<Abschnitt id="vertiefung-theorie" nr="5" titel="Berühmte Pannen: Wenn die Zahl nicht passt" zusatz="Vertiefung, etwa 20 Minuten">
+<Abschnitt id="aufsummieren" nr="5" titel="Rechenfehler, die sich aufsummieren" zusatz="Vertiefung">
 
-Diese Vertiefung gehört zum Termin, ist aber nicht klausurrelevant und zählt nicht im Fortschritt. Sie zeigt, dass Überlauf und Kommazahlen keine Spielerei sind: Drei bekannte Fälle haben genau die Ursache, die du heute kennengelernt hast. Zu jedem Fall lohnt sich die Frage: Welcher Stoff von heute steckt dahinter?
+Der Rest von 0.1 aus Abschnitt 4 ist winzig, fast nicht zu sehen. Was passiert, wenn er nicht einmal vorkommt, sondern tausendfach? Eine Uhr zählt in Zehntelsekunden: Alle 0.1 Sekunden addiert sie 0.1 zur Zeit. Eine Stunde sind 3600 Sekunden, also 36 000 Schritte.
 
-<div class="k-tablewrap">
-<table class="k-types">
-<thead><tr><th scope="col">Fall</th><th scope="col">Was passierte</th><th scope="col">Stoff von heute</th></tr></thead>
-<tbody>
-<tr><th scope="row">YouTube-Zähler, 2014</th><td>Der Zähler für die Aufrufe war eine 32-Bit-Zahl mit Vorzeichen. Ihr größter Wert ist 2 147 483 647. „Gangnam Style“ kam dieser Grenze so nahe, dass YouTube den Zähler kurz vorher auf 64 Bit umstellte. Sonst wäre er übergelaufen.</td><td>Überlauf und Vorzeichen (Abschnitt 1)</td></tr>
-<tr><th scope="row">Ariane 5, Flug 501, 4. Juni 1996</th><td>Die Steuerung wandelte eine Kommazahl mit 64 Bit in eine Ganzzahl mit 16 Bit und Vorzeichen um. Die Zahl war größer als 32 767. Es kam zum Überlauf, die Rechner meldeten einen Fehler, die Rakete kam vom Kurs ab und wurde nach rund 40 Sekunden zerstört. Die Software stammte von der Ariane 4, wo die Werte kleiner blieben.</td><td>Wertebereich, Überlauf, <code>int</code> gegen <code>float</code> (Abschnitt 1 und 4)</td></tr>
-<tr><th scope="row">Patriot-Abwehr, Dhahran, 1991</th><td>Die Uhr zählte in Zehntelsekunden. Die Zahl 0,1 ist im Zweiersystem unendlich lang und wurde im 24-Bit-Register abgeschnitten. Bei jedem Schritt fehlte ein winziger Rest. Nach rund 100 Stunden Dauerbetrieb waren es etwa 0,34 Sekunden. Die Abwehr suchte die anfliegende Rakete an der falschen Stelle und verfehlte sie.</td><td>Kommazahlen sind nicht genau (Abschnitt 4)</td></tr>
-</tbody>
-</table>
+<div class="k-try">
+
+### Vorhersage: Eine Stunde in Zehntelsekunden
+
+<Vorhersage>
+
+Das Programm addiert 36 000-mal 0.1 und vergleicht mit 3600. Was erscheint?
+
+- `3600.0` und `True`
+- [x] Eine Zahl knapp unter 3600 und `False`
+- Eine Zahl knapp über 3600 und `False`
+- Eine Fehlermeldung
+
+Es erscheint `3599.9999999978213` und `False`. Jeder Schritt bringt seinen winzigen Rest mit, und 36 000 Reste summieren sich: Es fehlen rund 0.0000000022 Sekunden. Die Zahl ist klein, aber der Vergleich mit `==` fällt durch.
+
+</Vorhersage>
+
+```python data-run="nach-antwort"
+zeit = 0.0
+for i in range(36000):
+    zeit = zeit + 0.1
+print(zeit)
+print(zeit == 3600)
+```
+
+<p class="k-small k-muted">Wähl erst deinen Tipp, dann führ das Programm aus. Ändere danach 36000 in 360000, das sind zehn Stunden: Es kommt `35999.99999975663` heraus, die Abweichung ist größer geworden.</p>
+
 </div>
 
-Und ein Fall, der noch bevorsteht. Viele Computeruhren zählen die Sekunden seit dem 1. Januar 1970. Bei manchen steht dieser Zähler in 32 Bit mit Vorzeichen.
+Der Fehler wächst mit jedem Schritt, und er bleibt nicht klein, wenn die Uhr lange läuft. Das Gegenmittel kennst du aus Abschnitt 4: Zähl mit ganzen Zahlen. Die Uhr zählt ganze Zehntel, das sind `int`, und teilt erst am Ende durch 10:
+
+```python
+zehntel = 0
+for i in range(36000):
+    zehntel = zehntel + 1
+print(zehntel / 10)
+print(zehntel / 10 == 3600)
+```
+
+<p class="k-small k-muted">Führ das Programm aus. Es erscheint `3600.0` und `True`. Ganze Zahlen zählen genau, und geteilt wird nur einmal.</p>
+
+**Patriot, 1991.** Die Uhr eines Patriot-Systems zählte die Zehntelsekunden als ganze Zahl. Der Fehler entstand beim Umrechnen in Sekunden, ungefähr wie `zehntel * 0.1`: Die Zahl 0,1 stand im Register mit 24 Bit nur abgeschnitten, je Schritt fehlten rund 0,000000095 Sekunden. Nach etwa 100 Stunden Dauerbetrieb, das sind 3 600 000 Schritte, summierte sich das zu rund 0,34 Sekunden. In dieser Zeit legt eine anfliegende Rakete mehrere hundert Meter zurück. Die Abwehr suchte sie an der falschen Stelle und startete nicht, beim Einschlag in Dhahran starben 28 Soldaten.
+
+Ein zweiter Fall hat mit dem Überlauf aus Abschnitt 1 zu tun. Viele Computeruhren zählen die Sekunden seit dem 1. Januar 1970, bei manchen in 32 Bit mit Vorzeichen. Der Zahlenkreis oben zeigt das Prinzip mit 8 Bit: Nach 127 kommt −128.
 
 <div class="k-try">
 
@@ -454,42 +487,41 @@ Der größte Wert eines 32-Bit-Zählers mit Vorzeichen ist 2 147 483 647. Ein Ja
 - 2070
 - 2106
 
-2 147 483 647 geteilt durch 31,5 Millionen ergibt etwa 68 Jahre, also 1970 plus 68 gleich 2038. Genau ist es der 19. Januar 2038. Danach springt der Zähler auf −2 147 483 648, und die Uhr zeigt ein Datum im Jahr 1901. Ohne Vorzeichen hätte der Zähler doppelt so viele Werte und würde bis 2106 reichen. Systeme mit 64 Bit sind nicht betroffen.
+2 147 483 647 geteilt durch 31,5 Millionen ergibt etwa 68 Jahre, also 1970 plus 68 gleich 2038. Genau ist es der 19. Januar 2038. Danach springt der Zähler auf −2 147 483 648, und die Uhr zeigt ein Datum im Jahr 1901. Wer die Sekunden in 64 Bit zählt, hat das Problem nicht.
 
 </Vorhersage>
 
 </div>
 
-<div class="k-try">
+Jetzt baust du die Uhr richtig. Die Funktion `zeit(zehntel)` soll die Zeit in Sekunden zurückgeben. In der Vorlage zählt sie in Kommazahlen und liegt daneben. Baue sie so um, dass sie mit den ganzen Zehnteln rechnet und erst am Ende teilt.
 
-### Übung: Was zeigt der Zähler danach?
+<Aufgabe art="code" id="zeit" titel="Zeit in Sekunden" data-mode="code">
 
-Mit Vorzeichen reicht jeder Zähler von der negativen bis zur positiven Grenze, ohne Vorzeichen von 0 aufwärts:
+<div class="a-task__text">
 
-<div class="k-tablewrap">
-<table class="k-types">
-<thead><tr><th scope="col">Bit</th><th scope="col">mit Vorzeichen</th><th scope="col">ohne Vorzeichen</th></tr></thead>
-<tbody>
-<tr><td>8</td><td>−128 bis 127</td><td>0 bis 255</td></tr>
-<tr><td>16</td><td>−32 768 bis 32 767</td><td>0 bis 65 535</td></tr>
-<tr><td>32</td><td>−2 147 483 648 bis 2 147 483 647</td><td>0 bis 4 294 967 295</td></tr>
-</tbody>
-</table>
+`zeit(36000)` soll genau `3600.0` ergeben, `zeit(25)` genau `2.5`. Die Funktion gibt das Ergebnis mit `return` zurück. Führ die Vorlage zuerst aus und sieh, was sie ausgibt.
+
 </div>
 
-Jeder Zähler steht auf seinem größten Wert und zählt um 1 weiter. Trag ein, was er danach zeigt. Erst auf Papier, dann hier prüfen.
+<Editor datei="lerneinheit/zeit.vorlage.py" aria-label="Python-Code: Zeit in Sekunden" />
 
-<Aufgabe art="trace" id="vertiefung-pannen" titel="Was zeigt der Zähler danach?" data-count="0">
+<Python rolle="tests" datei="lerneinheit/zeit.tests.py" />
 
-<Daten datei="lerneinheit/pannen.daten.json" />
+<Python rolle="solution" datei="lerneinheit/zeit.solution.py" />
+
+<Tipps>
+
+1. Die Schleife in der Vorlage addiert 0.1 und sammelt dabei Reste. Wie viele Zehntel sind es, wenn `zehntel` schon die Zahl der Zehntel ist?
+2. Du brauchst keine Schleife: Die Zahl der Zehntel ist schon da. Teile sie durch 10.
+3. `zehntel * 0.1` ist keine Lösung: Auch das bringt einen Rest mit, zum Beispiel bei 7. Teile durch 10.
+
+</Tipps>
 
 </Aufgabe>
 
-</div>
-
 <Hinweis art="merke">
 
-Dahinter steckt immer dasselbe: Ein Datentyp hat nur begrenzt viel Platz. Passt eine ganze Zahl nicht hinein, läuft sie über. Eine Kommazahl hat nur endlich viele Stellen, und der kleine Rest summiert sich. In Python gibt es den Überlauf bei `int` nicht, in Steuerungen und Sensoren schon.
+Ein winziger Fehler je Schritt wird über viele Schritte groß: Die Reste summieren sich. Zähl deshalb in ganzen Zahlen und teile erst am Ende, oder runde vor dem Vergleich. In Steuerungen kommt der Überlauf dazu: Auch ein 32-Bit-Zähler stößt irgendwann an seine Grenze.
 
 </Hinweis>
 
@@ -497,7 +529,7 @@ Dahinter steckt immer dasselbe: Ein Datentyp hat nur begrenzt viel Platz. Passt 
 
 <Abschnitt id="selbstcheck" nr="6" titel="Selbstcheck">
 
-Sechs Fragen in den Formen der Klausur: Zahl bestimmen, Überlauf verstehen, Ausgabe bestimmen, Funktionen und Kommazahlen. Die Reihenfolge der Fragen und Antworten ist bei jedem Aufruf anders. Rechne im Kopf oder auf Papier, nicht im Editor.
+Acht Fragen in den Formen der Klausur: Zahl bestimmen, Überlauf verstehen, Ausgabe bestimmen, Funktionen, Kommazahlen und Rechenfehler, die sich aufsummieren. Die Reihenfolge der Fragen und Antworten ist bei jedem Aufruf anders. Rechne im Kopf oder auf Papier, nicht im Editor.
 
 <Quiz id="v07">
 
@@ -597,6 +629,45 @@ Halbe und Viertel gehen im Zweiersystem genau auf, Zehntel nicht. `0.1 + 0.7` er
 
 </Frage>
 
+<Frage id="reste-summieren" typ="mc" punkte="4" titel="Reste summieren sich">
+
+Eine Uhr addiert in jedem Schritt 0.1 Sekunden zu einer Kommazahl. Nach 36 000 Schritten ist das Ergebnis nicht genau 3600. Was ist der Grund, und was hilft?
+
+- [x] Jeder Schritt bringt den winzigen Rest von 0.1 mit, und die Reste summieren sich. Es hilft, ganze Zehntel zu zählen und erst am Ende durch 10 zu teilen.
+- Der Zähler läuft über, weil 36 000 nicht in ein Byte passt. Es hilft, mehr Bit zu nehmen.
+- `for` rechnet mit Kommazahlen immer falsch. Es hilft, eine `while`-Schleife zu nehmen.
+- Python rundet bei jedem Schritt ab. Es hilft, `int` statt `float` zu schreiben.
+
+<Erklaerung>
+
+0.1 ist im Zweiersystem unendlich lang und wird abgeschnitten. Der Rest ist winzig, aber er kommt in jedem Schritt dazu. Ganze Zahlen zählen genau: 36 000 Zehntel, dann `/ 10`. Überlauf gibt es bei `int` in Python nicht.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="hin-und-zurueck" typ="output" punkte="4" antwort="True" titel="Hin und zurück">
+
+Was gibt das Programm aus?
+
+```python class="k-code" data-run="nach-antwort"
+def fahrenheit(c):
+    return c * 9 / 5 + 32
+
+def celsius(f):
+    return (f - 32) * 5 / 9
+
+print(round(celsius(fahrenheit(18.4)), 2) == 18.4)
+```
+
+<Erklaerung>
+
+`celsius(fahrenheit(18.4))` ist `18.400000000000002`: Hin und zurück bringt einen winzigen Rest mit. Nach `round(…, 2)` ist es genau `18.4`, der Vergleich ergibt `True`. Ohne `round` stünde hier `False`.
+
+</Erklaerung>
+
+</Frage>
+
 </Quiz>
 
 </Abschnitt>
@@ -619,18 +690,16 @@ Jetzt bist du dran. Im Labor schreibst du eigene Funktionen, zeichnest den Plan 
 <tr><td>10–40</td><td>Lerneinheit 1</td><td><strong>Theorie: ganze Zahlen im Speicher.</strong> Wertebereich als Rückgriff auf Termin 05, nur 8 Bit, dazu Karte 1 mit <code>2 ** 8</code> zum Lesen (2). Baustein „Zahlenkreis“ ohne Vorzeichen mit Vermutung, Kilometerzähler, Beispiel Zähler einer Anlage (8). Vorzeichen als Idee: Vorhersage 127 plus 1, Tabelle und Baustein mit Schalter (9). Python läuft nicht über, <code>2 ** 64 + 1</code>, Vorhersage (4). Verplant: 23.</td></tr>
 <tr><td>40–70</td><td>Lerneinheit 2, Labor 1 (Karte 2), 7</td><td><strong>Programmieren 1: def und Aufruf.</strong> Trennlinie, <code>def</code> und Aufruf (5). Vorhersage „Aufruf vor der Definition“ (2). <code>begruessen(name)</code>, Karte 2, „Schritt für Schritt“ (5). Baustein „Funktionsmaschine“ mit Vermutung (4). Unterprogramm im Plan (3). „Spielstand“ als Lückentext (8). Verplant: 27. Station 6 läuft nicht einzeln.</td></tr>
 <tr><td>70–100</td><td>Lerneinheit 3, Labor 1 (Karte 3), 2, 5, 8</td><td><strong>Programmieren 2: return.</strong> Rückgriff <code>input</code> (1). <code>quadrat</code> mit <code>return</code>, Karte 3 und „Schritt für Schritt“ (4). <code>print</code> gegen <code>return</code>, Vorhersage und Baustein mit Schalter (5). Fahrenheit am Beamer: Plan der Funktion nur ansehen, Code, Probe (3). Alle zeichnen den Funktionsplan „km/h in m/s“ (7). „Rabatt“ übertragen (8). Verplant: 28.</td></tr>
-<tr><td>100–125</td><td>Lerneinheit 4, Labor 1 (Karte 4), 4</td><td><strong>Theorie: Kommazahlen.</strong> <code>int</code> gegen <code>float</code>, <code>type</code> mit einer ganzen Zahl und mit <code>7 / 2</code>, Karte 4 (3). Vorhersage „Welcher Vergleich stimmt?“, Baustein „Kommazahl unter der Lupe“ mit Vermutung, Grund mit 1/3 und 0,1 im Zweiersystem und 52 Bit (7). <code>round(x, 2)</code> vor dem Vergleich (3). Endlosschleife nur als Satz mit der Regel „mit ganzen Zahlen zählen“ (1). Alle zeichnen „Summe prüfen“ (8). Auftrag für zu Hause, Pflicht, zusammen 47 Minuten: Stationen 3 und 6 (9), Fahrenheit Schritte 6 und 7 (1), Selbstcheck (7), Training (30) (2). Termin 08 beginnt mit dem Wertebereich aus dem Training. Verplant: 24.</td></tr>
+<tr><td>100–125</td><td>Lerneinheit 4 und 5, Labor 1 (Karte 4), 9</td><td><strong>Theorie: Kommazahlen, dann die Vertiefungen.</strong> <code>int</code> gegen <code>float</code>, <code>type</code> mit einer ganzen Zahl und mit <code>7 / 2</code>, Karte 4 (2). Vorhersage „Welcher Vergleich stimmt?“, Baustein „Kommazahl unter der Lupe“ mit Vermutung, Grund mit 1/3 und 0,1 im Zweiersystem (3). <code>round(x, 2)</code> vor dem Vergleich (2). <strong>Vertiefung Theorie „Rechenfehler, die sich aufsummieren“</strong> (Abschnitt 5): Vorhersage mit den 36 000 Schritten und Lauf (2 Minuten), ganze Zehntel zählen und Patriot als ein Absatz (1 Minute), Vorhersage „Wann läuft die Uhr über?“ (2 Minuten), Aufgabe „Zeit in Sekunden“ (2 Minuten) (7). <strong>Vertiefung Praxis „Hin und zurück“</strong> (Station 9): Vorhersage zum Probeaufruf (2 Minuten), <code>celsius(f)</code> und die Probe mit <code>round</code> schreiben (6 Minuten) (8). Auftrag für zu Hause, Pflicht, zusammen 57 Minuten: Stationen 3 und 6 (9), Station 4 „Summe prüfen“ (8), Fahrenheit Schritte 6 und 7 (1), Selbstcheck (9), Training (30) (2). Termin 08 beginnt mit dem Wertebereich aus dem Training. Verplant: 24.</td></tr>
 </tbody>
 </table>
 </div>
 
-<p class="k-small k-muted"><strong>Vertiefungen (je etwa 20 Minuten, wenn die Gruppe zügig ist).</strong> Die Theorie ist Abschnitt 5 der Lerneinheit („Berühmte Pannen“), die Praxis steht im Labor als Stationen „Vertiefung: Umrechnungstabelle“ und „Vertiefung: Probeaufruf und Fehler“ (je 10 Minuten, hinter „Rabatt“, vor Teil B). Beide sind nicht klausurrelevant und zählen nicht im Fortschritt. Das Pflichttraining bleibt bei 47 Minuten, es wird nicht länger. Die Planzeiten in der Tabelle sind Höchstwerte. Die Praxis-Vertiefung läuft in Block 70–100 direkt nach „Rabatt“, die Theorie-Vertiefung am Ende des letzten Blocks vor dem Auftrag für zu Hause, denn erst dann sind Überlauf (Block 1) und Rundung (Block 4) beide bekannt. Zeit schaffen: Im Warm-up entfällt die Brücke in die Runde (3), im Block 10–40 die Vorhersage „Python zählt weiter“ (4), im Block 40–70 wird der Lückentext gemeinsam am Beamer gefüllt (4), und „Fahrenheit“ läuft mit 2 statt 3 Minuten (1). Das ergibt zusammen etwa 12 Minuten; für beide Vertiefungen braucht die Gruppe darüber hinaus noch etwa 10 Minuten Vorsprung aus den Blöcken. Reicht die Zeit nicht für beide, hat die Praxis Vorrang, weil sie den Kernstoff „Funktion in der Schleife“ festigt: Zuerst entfällt die Theorie, danach die zweite Praxisstation. Was im Termin nicht läuft, ist freiwillig zum Nachlesen und Ausprobieren; es geht nie in die Hausaufgabe.</p>
-
 <p class="k-small k-muted">Zum Vorzeichen, mündlich und nur hier: Der Fachbegriff ist Zweierkomplement. Der Dozent begründet einmal mündlich an <code>1111 1111</code> und <code>1000 0000</code>, warum das oberste Bit −128 zählt. Tabelle und Baustein zeigen nur die Ergebnisse. Es gibt keine Regel zum Umrechnen, keine Rechenaufgabe und im Selbstcheck keine Rechenfrage. Erlaubt ist nur der eine Schritt am Zahlenkreis: 127 plus 1 wird −128.</p>
 
-<p class="k-small k-muted">Wenn die Zeit knapp wird: Im Block 10–40 entfällt zuerst die Vorhersage „Python zählt weiter“ (sie steht in der Lerneinheit). Im Block 40–70 wird der Lückentext gemeinsam am Beamer gefüllt statt einzeln. Der Block 70–100 ist mit 28 Minuten voll. Wird es eng, wird zuerst „Fahrenheit“ am Beamer gekürzt (nur Code und ein Lauf, 2 statt 3 Minuten). Danach geht „Funktionsplan zeichnen“ (7) nach Hause, das wird ausdrücklich gesagt, die Hausaufgabe wächst dann auf 54 Minuten. „Rabatt“ hat Vorrang, weil es die Klausurform „Plan in Code übertragen“ ist. Im letzten Block entfällt zuerst die Endlosschleife (Lupe Teil 2), dann wird die Vorhersage zusammen mit der <code>round</code>-Erklärung verkürzt. „Summe prüfen“ (Klausurform „Plan zeichnen“) geht erst zuletzt nach Hause, und das wird dann ausdrücklich gesagt.</p>
+<p class="k-small k-muted">Der letzte Block ist voll: Er enthält beide Vertiefungen, deshalb läuft „Summe prüfen“ (Plan zeichnen, eine Form, die die Gruppe schon kennt) zu Hause, und das wird ausdrücklich gesagt. Wenn die Zeit knapp wird: Im Block 10–40 entfällt zuerst die Vorhersage „Python zählt weiter“ (sie steht in der Lerneinheit). Im Block 40–70 wird der Lückentext gemeinsam am Beamer gefüllt statt einzeln. Der Block 70–100 ist mit 28 Minuten voll. Wird es eng, wird zuerst „Fahrenheit“ am Beamer gekürzt (nur Code und ein Lauf, 2 statt 3 Minuten). Danach geht „Funktionsplan zeichnen“ (7) nach Hause, das wird ausdrücklich gesagt, die Hausaufgabe wächst dann auf 64 Minuten. „Rabatt“ hat Vorrang, weil es die Klausurform „Plan in Code übertragen“ ist. Im letzten Block werden zuerst die Lupe (Teil 2) und die Vorhersage „Welcher Vergleich stimmt?“ verkürzt. Die Vertiefungen bleiben im Plan, sie sind Teil des Termins; was in der Station nicht fertig wird (zum Beispiel die Probe in „Hin und zurück“), geht ausdrücklich nach Hause und wird im Auftrag genannt.</p>
 
-<p class="k-small k-muted">Die drei Klausurformen im Termin: Plan zeichnen (Station 5 mit Funktionsblock in Block 3, Station 4 in Block 4), Plan in Code übertragen (Station 8, Block 3), Code lesen (Vorhersagen in jedem Block, Station 7). Zu Hause kommen dazu: Ablauf verfolgen (Station 3), Plan in Code im Klausurmodus (Training 2) und Fehler finden (Training 3).</p>
+<p class="k-small k-muted">Die drei Klausurformen im Termin: Plan zeichnen (Station 5 mit Funktionsblock in Block 3, Station 4 zu Hause), Plan in Code übertragen (Station 8, Block 3), Code lesen (Vorhersagen in jedem Block, Station 7, die Vertiefung „Hin und zurück“). Zu Hause kommen dazu: Ablauf verfolgen (Station 3), Plan in Code im Klausurmodus (Training 2) und Fehler finden (Training 3).</p>
 
 <p class="k-small k-muted">Wie weit die Gruppe im Training ist und an welcher Aufgabe sie hängt, zeigt vor dem nächsten Termin die Kursübersicht (Konto, „Kursübersicht für Dozierende“). Gezählt wird dort nur, wer mit Konto lernt. Die Knobelaufgaben am Ende des Labors sind freiwillig und zählen dort nicht mit.</p>
 

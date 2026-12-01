@@ -1,6 +1,6 @@
 ---
 titel: "Termin 06 · Vier Bits, eine Ziffer: Hexadezimal, XOR und Schleifen in Schleifen · Lerneinheit · Informatik Maschinenbau"
-beschreibung: "Das Hexadezimalsystem mit Vierergruppen und Farbcodes, die Schrittweite von range mit Countdown, Schleife in Schleife mit Würfelpaaren und XOR als Geheimschrift. Mit Farbmischer, Schleifenraster und XOR-Baustein zum Ausprobieren. Dazu eine Vertiefung: Fehler erkennen mit dem Paritätsbit."
+beschreibung: "Das Hexadezimalsystem mit Vierergruppen und Farbcodes, die Schrittweite von range mit Countdown, Schleife in Schleife mit Würfelpaaren und XOR als Geheimschrift. Mit Farbmischer, Schleifenraster und XOR-Baustein zum Ausprobieren. Dazu gehört die Vertiefung „Parität in zwei Richtungen“: Prüfbits für Zeilen und Spalten finden und korrigieren einen Fehler."
 body:
   data-lesson: V06
   data-page: lerneinheit
@@ -128,11 +128,11 @@ Hexadezimal: 16 Ziffern, 0 bis 9 und A bis F. Eine Hex-Ziffer ist eine Vierergru
 
 </Hinweis>
 
-### Erklärvideo (ca. 3 Min)
+### Erklärvideo
 
 <Video name="v06-theorie" id="video-theorie" titel="Erklärvideo: Vierergruppen und Hex-Ziffern" fehlt="Video folgt. Bis dahin: Die Tabellen oben und der Farbmischer zeigen dasselbe.">
 
-Erklärvideo: Vierergruppen und Hex-Ziffern (ca. 3 Min). Untertitel sind eingeschaltet (Deutsch).
+Erklärvideo: Vierergruppen und Hex-Ziffern. Untertitel sind eingeschaltet (Deutsch).
 
 </Video>
 
@@ -465,43 +465,30 @@ XOR ist wahr, wenn genau eine Seite wahr ist. Zwei Bytes verknüpfst du bitweise
 
 </Abschnitt>
 
-<Abschnitt id="vertiefung-theorie" nr="5" titel="Fehler erkennen mit dem Paritätsbit" zusatz="Vertiefung, etwa 20 Minuten">
+<Abschnitt id="paritaet" nr="5" titel="Fehler finden und reparieren: Parität in zwei Richtungen" zusatz="Vertiefung">
 
-Diese Vertiefung ist nicht klausurrelevant und zählt nicht im Fortschritt. Sie zeigt, wozu XOR in der Praxis dient: Bei einer Übertragung kann ein Bit kippen, und man will es merken.
+Bei einer Übertragung kann ein Bit kippen: Aus 0 wird 1, ohne dass jemand es will. Der Sender hängt deshalb ein <Begriff e="Ein zusätzliches Bit, das aus den Datenbits berechnet wird, damit der Empfänger einen Fehler bemerken kann.">Prüfbit</Begriff> an. Bei <Begriff e="Das Prüfbit wird so gewählt, dass die Zahl der Einsen gerade ist.">gerader Parität</Begriff> macht es die Zahl der Einsen gerade, und es ist nichts anderes als das XOR aller Datenbits. Für `0110100` ist 0 XOR 1 XOR 1 XOR 0 XOR 1 XOR 0 XOR 0 = 1, gesendet wird `0110 1001`. Kippt ein Bit, ist die Zahl der Einsen ungerade, und der Empfänger merkt es. Er weiß aber nicht, **welches** Bit es war.
 
-Daten gehen durch ein Kabel oder per Funk, oder sie liegen auf einem Speicher. Dabei kann ein Bit kippen: Aus 0 wird 1, ohne dass jemand es will. Der Empfänger sieht nur die Bits, nicht, was gesendet wurde. Eine einfache Idee: Der Sender hängt ein <Begriff e="Ein zusätzliches Bit, das aus den Datenbits berechnet wird, damit der Empfänger einen Fehler bemerken kann.">Prüfbit</Begriff> an.
+Mit zwei Richtungen geht mehr. Leg 16 Datenbits in ein Feld aus 4 × 4 und gib jeder Zeile und jeder Spalte ein Prüfbit:
 
-Bei <Begriff e="Das Prüfbit wird so gewählt, dass die Zahl der Einsen im ganzen Byte gerade ist.">gerader Parität</Begriff> wählt der Sender das Prüfbit so, dass die Zahl der Einsen im ganzen Byte gerade ist. Sieben Datenbits plus ein Prüfbit sind ein Byte. Ein Beispiel mit den Daten `0110100`: Es sind drei Einsen, also ungerade. Das Prüfbit muss 1 sein, dann sind es vier.
+<p><img src="../assets/img/v06-paritaet-feld.svg" width="330" alt="Feld aus 4 mal 4 Datenbits, rechts je Zeile ein Prüfbit und unten je Spalte ein Prüfbit, rot hinterlegt. Zeile 1: 1 0 1 1, Prüfbit 1. Zeile 2: 0 1 1 0, Prüfbit 0. Zeile 3: 1 1 0 0, Prüfbit 0. Zeile 4: 0 0 1 0, Prüfbit 1. Prüfbits der Spalten: 0 0 1 1." /></p>
 
-Das Prüfbit ist nichts anderes als XOR über alle Datenbits. Von links nach rechts mit `0110100`: 0 XOR 1 = 1, dann 1 XOR 1 = 0, dann 0 XOR 0 = 0, dann 0 XOR 1 = 1, dann 1 XOR 0 = 1, dann 1 XOR 0 = 1. Das Ergebnis ist 1, genau das Prüfbit. Bei einer ungeraden Zahl von Einsen kommt 1 heraus, bei einer geraden 0.
-
-<div class="k-tablewrap">
-<table class="k-types">
-<thead><tr><th scope="col">Datenbits</th><th scope="col">Einsen</th><th scope="col">Prüfbit</th><th scope="col">Gesendetes Byte</th></tr></thead>
-<tbody>
-<tr><td>0110100</td><td>3</td><td>1</td><td>0110 1001</td></tr>
-<tr><td>1100110</td><td>4</td><td>0</td><td>1100 1100</td></tr>
-<tr><td>0000000</td><td>0</td><td>0</td><td>0000 0000</td></tr>
-</tbody>
-</table>
-</div>
-
-Der Empfänger zählt die Einsen im ganzen Byte, auch im Prüfbit. Ist die Zahl gerade, sieht alles gut aus. Ist sie ungerade, ist unterwegs etwas gekippt. Kippt genau ein Bit, wird aus gerade ungerade, und der Fehler fällt auf. Welches Bit gekippt ist, weiß der Empfänger nicht.
+Jede Zeile und jede Spalte hat mit ihrem Prüfbit eine gerade Zahl von Einsen: Zeile 1 hat 1, 0, 1, 1 und das Prüfbit 1, das sind vier Einsen. Jetzt kippt ein Bit. Dann melden **genau eine Zeile und genau eine Spalte** „ungerade“, und das gekippte Bit steht in ihrer Kreuzung. Du siehst den Fehler nicht nur, du **korrigierst** ihn: Das Bit wird einfach umgedreht.
 
 <div class="k-try">
 
-### Vorhersage: Zwei Bits kippen
+### Vorhersage: Zwei Bits in einer Zeile
 
 <Vorhersage>
 
-Ein Byte mit gerader Parität wurde gesendet. Unterwegs kippen zwei Bits. Merkt der Empfänger es mit dem Paritätsbit?
+Zwei Bits in derselben Zeile kippen. Was melden die Prüfbits?
 
-- Ja, die Zahl der Einsen ist dann ungerade.
-- [x] Nein, die Zahl der Einsen bleibt gerade.
-- Ja, aber nur, wenn die beiden Bits nebeneinander liegen.
-- Nein, aber nur, wenn beide Bits 0 waren.
+- Alle Prüfbits melden „gerade“, der Fehler fällt nicht auf.
+- Eine Zeile und eine Spalte melden „ungerade“, wie bei einem Fehler.
+- [x] Keine Zeile, aber zwei Spalten melden „ungerade“.
+- Zwei Zeilen und zwei Spalten melden „ungerade“.
 
-Jedes gekippte Bit ändert die Zahl der Einsen um 1: mal plus, mal minus. Zwei Änderungen zusammen ergeben plus 2, minus 2 oder 0, also bleibt die Zahl gerade. Das Prüfbit findet einen Fehler, aber nicht zwei.
+Die Zeile bekommt zwei Änderungen und bleibt gerade, denn plus 2, minus 2 oder 0 ändern die Parität nicht. Jede der beiden Spalten bekommt eine Änderung und wird ungerade. Der Fehler fällt also auf, aber die Zeile kennst du nicht: Das Feld lässt sich nicht korrigieren. Ein Fehler wird korrigiert, zwei werden nur erkannt.
 
 </Vorhersage>
 
@@ -509,23 +496,45 @@ Jedes gekippte Bit ändert die Zahl der Einsen um 1: mal plus, mal minus. Zwei �
 
 <div class="k-try">
 
-### Übung: Prüfbit bestimmen und Übertragung prüfen
+### Rätsel: Welches Bit ist gekippt?
 
-In den ersten drei Zeilen stehen sieben Datenbits. Zähl die Einsen und bestimm das Prüfbit für gerade Parität. In den letzten drei Zeilen steht ein empfangenes Byte, das Prüfbit ist das letzte Bit. Zähl alle Einsen und urteile: ok oder Fehler. Trag alles ohne Anführungszeichen ein. Erst auf Papier, dann hier prüfen.
+Dieses Feld kam mit einem gekippten Bit an. Zähl in jeder Zeile und in jeder Spalte die Einsen, mit dem Prüfbit. Welche Zeile und welche Spalte sind ungerade? Welches Bit ist gekippt, und welchen Wert hat es richtig? Rechne erst auf Papier, dann sieh in die Auflösung.
 
-<Aufgabe art="trace" id="paritaet" titel="Prüfbit und Übertragung" data-count="0">
+<div class="k-tablewrap">
+<table class="k-types">
+<thead><tr><th scope="col"></th><th scope="col">Spalte 1</th><th scope="col">Spalte 2</th><th scope="col">Spalte 3</th><th scope="col">Spalte 4</th><th scope="col">Prüfbit</th></tr></thead>
+<tbody>
+<tr><th scope="row">Zeile 1</th><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">Zeile 2</th><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><th scope="row">Zeile 3</th><td>1</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+<tr><th scope="row">Zeile 4</th><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+<tr><th scope="row">Prüfbit</th><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+</tbody>
+</table>
+</div>
 
-<Daten datei="lerneinheit/paritaet.daten.json" />
+<details class="k-deep">
+<summary>Auflösung</summary>
+
+Zeile 2 hat 1, 0, 1, 1 und das Prüfbit 0: drei Einsen, ungerade. Spalte 3 hat 1, 1, 1, 1 und das Prüfbit 1: fünf Einsen, ungerade. Alle anderen Zeilen und Spalten sind gerade. In der Kreuzung steht eine 1, gesendet wurde eine 0.
+
+<p><img src="../assets/img/v06-paritaet-fehler.svg" width="450" alt="Dasselbe Feld mit Prüfbits. Zeile 2 und Spalte 3 sind rot hinterlegt, beide sind ungerade. Das Bit in ihrer Kreuzung, eine 1, trägt einen roten Rahmen: Es ist gekippt, gesendet wurde 0." /></p>
+
+</details>
+
+Jetzt zwei weitere Felder. In der Tabelle sind `Z1` bis `Z4` die Zeilen, jeweils die vier Datenbits und das Prüfbit dahinter. `P` ist die Zeile der Spalten-Prüfbits, mit der Ecke ganz rechts, dem Prüfbit der Prüfbits. Finde Zeile, Spalte und den richtigen Wert. Erst auf Papier, dann hier prüfen.
+
+<Aufgabe art="trace" id="feld-fehler" titel="Fehler im Feld finden">
+
+<Daten datei="lerneinheit/feld.daten.json" />
 
 </Aufgabe>
-
-Die letzte Zeile ist „ok“, aber nur, soweit die Parität es sehen kann: Hätten dort zwei Bits gekippt, stünde auch „ok“ da. Echte Verfahren prüfen deshalb mehr als nur die Zahl der Einsen. Wie Netzwerke das machen, kommt im 2. Semester.
 
 </div>
 
 <Hinweis art="merke">
 
-Gerade Parität: Das Prüfbit macht die Zahl der Einsen im ganzen Byte gerade, es ist das XOR aller Datenbits. Ein gekipptes Bit fällt auf, zwei nicht. Gefunden ist der Fehler, aber nicht seine Stelle.
+Ein Prüfbit je Zeile und je Spalte: Kippt ein Bit, melden genau eine Zeile und eine Spalte „ungerade“, und in der Kreuzung steht das gekippte Bit. Ein Fehler lässt sich so korrigieren, zwei werden nur erkannt.
 
 </Hinweis>
 
@@ -533,7 +542,7 @@ Gerade Parität: Das Prüfbit macht die Zahl der Einsen im ganzen Byte gerade, e
 
 <Abschnitt id="selbstcheck" nr="6" titel="Selbstcheck">
 
-Sechs Fragen in den Formen der Klausur: umrechnen, Farbe lesen, Durchläufe zählen, Ausgabe bestimmen, XOR verstehen. Die Reihenfolge der Fragen und Antworten ist bei jedem Aufruf anders. Rechne im Kopf oder auf Papier, nicht im Editor.
+Acht Fragen in den Formen der Klausur: umrechnen, Farbe lesen, Durchläufe zählen, Ausgabe bestimmen, XOR verstehen, Fehler im Prüffeld finden, Durchläufe einer abhängigen Schleife zählen. Die Reihenfolge der Fragen und Antworten ist bei jedem Aufruf anders. Rechne im Kopf oder auf Papier, nicht im Editor.
 
 <Quiz id="v06">
 
@@ -616,6 +625,43 @@ print(anzahl)
 
 </Frage>
 
+<Frage id="fehler-im-feld" typ="mc" punkte="3" titel="Fehler im Prüffeld">
+
+Ein Feld aus Datenbits hat Prüfbits für jede Zeile und jede Spalte (gerade Parität). Nach der Übertragung melden nur die dritte Zeile und die zweite Spalte eine ungerade Zahl von Einsen. Was ist passiert?
+
+- [x] Das Bit in der dritten Zeile und zweiten Spalte ist gekippt.
+- Das Bit in der zweiten Zeile und dritten Spalte ist gekippt.
+- Das Prüfbit der dritten Zeile ist gekippt.
+- Zwei Bits sind gekippt, es lässt sich nicht sagen, welche.
+
+<Erklaerung>
+
+Ein gekipptes Datenbit macht genau seine Zeile und genau seine Spalte ungerade, es steht in der Kreuzung. Bei vertauschten Nummern wäre es ein anderes Bit. Wäre nur das Prüfbit der Zeile gekippt, meldete keine Spalte einen Fehler. Bei zwei Fehlern melden meist mehr Zeilen oder Spalten.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="abhaengige-schleife" typ="output" punkte="4" antwort="10" titel="Ausgabe bestimmen: abhängige innere Schleife">
+
+Was gibt das Programm aus?
+
+```python class="k-code" data-run="nach-antwort"
+anzahl = 0
+for a in range(0, 4):
+    for b in range(a, 4):
+        anzahl = anzahl + 1
+print(anzahl)
+```
+
+<Erklaerung>
+
+Die innere Schleife beginnt bei `a`. Bei `a = 0` läuft der Rumpf 4-mal, bei 1 dreimal, bei 2 zweimal, bei 3 einmal: 4 + 3 + 2 + 1 = 10. `print` steht nach beiden Schleifen und läuft einmal.
+
+</Erklaerung>
+
+</Frage>
+
 <Frage id="xor-verstehen" typ="mc" punkte="4" titel="XOR verstehen (mehrere richtig)">
 
 Welche Aussagen stimmen? Kreuze alle richtigen an.
@@ -645,26 +691,24 @@ Jetzt bist du dran. Im Labor zeichnest du die Einmaleins-Tafel als Plan mit zwei
 
 <Dozent titel="Für Dozierende: Ablauf des Termins (125 Minuten) und Training">
 
-<p class="k-small k-muted">Vier Blöcke: zwei Theorie (T3 Zahlensysteme, Teil 2 von 2, und T4 Bitoperationen und XOR), zwei Programmieren (P3 Schleifen, Teil 6 und 7 von 7). Jeder Block à 30 Minuten verplant höchstens 28 Minuten, der letzte (25 Minuten) höchstens 24; die Minuten eines Abschnitts enthalten das Zeigen der genannten Karte. Die Lerneinheit ist zum Zeigen und Nachlesen, geübt wird im <a href="v06-labor.html">Programmierlabor</a>. Die Videos laufen nicht im Termin. XOR steht am Ende, weil es nichts Neues in Python braucht.</p>
+<p class="k-small k-muted">Vier Blöcke: zwei Theorie (T3 Zahlensysteme, Teil 2 von 2, und T4 Bitoperationen und XOR mit der Vertiefung „Parität in zwei Richtungen“), zwei Programmieren (P3 Schleifen, Teil 6 und 7 von 7, dabei im zweiten die Vertiefung „Wie oft läuft der innere Rumpf?“). Jeder Block à 30 Minuten verplant höchstens 28 Minuten, der letzte (25 Minuten) höchstens 24; die Minuten eines Abschnitts enthalten das Zeigen der genannten Karte. Die Lerneinheit ist zum Zeigen und Nachlesen, geübt wird im <a href="v06-labor.html">Programmierlabor</a>. Die Videos laufen nicht im Termin. XOR steht am Ende, weil es nichts Neues in Python braucht.</p>
 
 <div class="k-tablewrap">
 <table class="k-plan">
 <thead><tr><th scope="col">Minuten</th><th scope="col">Wo</th><th scope="col">Was zu tun ist</th></tr></thead>
 <tbody>
 <tr><td>0–10</td><td>Papier, Beamer</td><td><strong>Warm-up.</strong> Training Termin 05, „Umrechnen“: acht Zeilen auf Papier (5). Auflösung: 26, 85, 129, 254 sowie 0010 0101, 0110 0100, 1000 0000, 1111 1111 (2). Brücke in die Runde: Wenn jede Vierergruppe eine Ziffer wäre, wie lang wäre Zeile 5? Die Gruppen 0010 und 0101 sind 2 und 5, also <code>25</code>, und das ist nicht fünfundzwanzig, sondern 37 (3).</td></tr>
-<tr><td>10–40</td><td>Lerneinheit 1</td><td><strong>Theorie: das Hexadezimalsystem.</strong> Brücke: 16 Werte, Buchstaben A bis F, Tabelle der Vierergruppen, Vorhersage „Wie viele Bit hat eine Hex-Ziffer?“ (4). Binär in hex: <code>1110 0010</code> an der Tafel, <code>0011 1100</code> per Zuruf, hex in binär <code>A7</code> (5). Hex in dezimal: <code>E2</code> mit 16 und 1 (4). Dezimal in hex über binär: 200 (3). Baustein „Hex-Farbmischer“ mit Vermutung, das DHBW-Rot (5). Alle rechnen die Übung „Hexzahlen umrechnen“ auf Papier, Prüfen in der Übung (5). Verplant: 26. Die Karte zum Nachprüfen kommt erst im letzten Block.</td></tr>
-<tr><td>40–70</td><td>Lerneinheit 2, Labor 1 (Karte 1), 5</td><td><strong>Programmieren 1: Schrittweite.</strong> Rückgriff Raketenstart mit <code>while</code> (2). Countdown mit <code>for</code> und <code>range(5, 0, -1)</code>, Plan mit der Schrittweite, Karte 1 (5). Vorhersage „Wo endet der Countdown?“ (3). Sprünge vorwärts: Hausnummern, alle 5 Minuten, Lochreihe an der Tafel (4). Vorhersage „Den Schritt vergessen“ (3). Alle lösen den Plan in Code von Station 5 (10). Verplant: 27.</td></tr>
-<tr><td>70–100</td><td>Lerneinheit 3, Labor 1 (Karte 2), 4</td><td><strong>Programmieren 2: Schleife in Schleife.</strong> Sitzplan an der Tafel: Plan und Code, „Schritt für Schritt“, Karte 2 (5). Baustein „Schleife in Schleife“ mit Vermutung 12 (4). Vorhersage „Wer läuft schneller?“ (2). Würfelpaare, Summe 7: Plan und Code, 6-mal (5). Vorhersage „Zähler im äußeren Rumpf“ (2). Alle zeichnen die „Einmaleins-Tafel“ (10). Verplant: 28. Stationen 2 und 3 laufen nicht einzeln.</td></tr>
-<tr><td>100–125</td><td>Lerneinheit 4, Labor 1 (Karte 3), 6</td><td><strong>Theorie: XOR.</strong> Logik-XOR, Wahrheitstabelle neben UND und ODER, Treppenhauslicht, Vorhersage „Wann ist XOR wahr?“ (6). Bitweise: erst 4 Bit an der Tafel, dann ein Byte (4). Alle lösen „Bits verknüpfen“ (5). Baustein „XOR-Geheimschrift“ mit Vermutung, <code>HALLO</code> und <code>ELAAB</code> (6). Karte 3: So prüfst du nach (1). Auftrag für zu Hause, Pflicht, zusammen 47 Minuten: Stationen 2 und 3 (12), Selbstcheck (7), Training (28) (2). Termin 07 beginnt mit dem Umrechnen aus dem Training. Verplant: 24.</td></tr>
+<tr><td>10–40</td><td>Lerneinheit 1</td><td><strong>Theorie: das Hexadezimalsystem.</strong> Brücke: 16 Werte, Buchstaben A bis F, Tabelle der Vierergruppen, Vorhersage „Wie viele Bit hat eine Hex-Ziffer?“ (4). Binär in hex: <code>1110 0010</code> an der Tafel, <code>0011 1100</code> per Zuruf, hex in binär <code>A7</code> (5). Hex in dezimal: <code>E2</code> mit 16 und 1 (4). Dezimal in hex über binär: 200 (3). Baustein „Hex-Farbmischer“ mit Vermutung, das DHBW-Rot (5). Alle rechnen die Übung „Hexzahlen umrechnen“ auf Papier, Prüfen in der Übung (5). Verplant: 26. Die Karte 3 zum Nachprüfen liest jeder zu Hause.</td></tr>
+<tr><td>40–70</td><td>Lerneinheit 2, Labor 1 (Karte 1), 6</td><td><strong>Programmieren 1: Schrittweite.</strong> Rückgriff Raketenstart mit <code>while</code> (2). Countdown mit <code>for</code> und <code>range(5, 0, -1)</code>, Plan mit der Schrittweite, Karte 1 (5). Vorhersage „Wo endet der Countdown?“ (3). Sprünge vorwärts: Hausnummern, alle 5 Minuten, Lochreihe an der Tafel (4). Vorhersage „Den Schritt vergessen“ (3). Alle lösen den Plan in Code von Station 6 (10). Verplant: 27.</td></tr>
+<tr><td>70–100</td><td>Lerneinheit 3, Labor 1 (Karte 2), 4, 5</td><td><strong>Programmieren 2: Schleife in Schleife und Aufwand zählen.</strong> Sitzplan an der Tafel: Plan und Code, „Schritt für Schritt“, Karte 2 (4). Baustein „Schleife in Schleife“ mit Vermutung 12 (3). Vorhersage „Wer läuft schneller?“ (1). Würfelpaare, Summe 7: nur der Plan, 6-mal (2). Vorhersage „Zähler im äußeren Rumpf“ (1). „Einmaleins-Tafel“ gemeinsam am Beamer zeichnen (3). Vertiefung „Wie oft läuft der innere Rumpf?“ (Station 5): die drei Vorhersagen mit 49, 28 und 5050 (4), dann alle schreiben das Programm, das beide Fassungen zählt, und probieren n = 7 und n = 100 (10). Verplant: 28. Stationen 2 und 3 laufen nicht einzeln.</td></tr>
+<tr><td>100–125</td><td>Lerneinheit 4 und 5, Labor 7</td><td><strong>Theorie: XOR und Parität.</strong> Logik-XOR, Wahrheitstabelle neben UND und ODER, Treppenhauslicht, Vorhersage „Wann ist XOR wahr?“ (3). Bitweise: erst 4 Bit an der Tafel, dann ein Byte (2). „Bits verknüpfen“ gemeinsam am Beamer (2). Baustein „XOR-Geheimschrift“ mit Vermutung, <code>HALLO</code> und <code>ELAAB</code> (3). Vertiefung „Parität in zwei Richtungen“ (Abschnitt 5): Prüfbit als XOR-Kette, ein gekipptes Bit fällt auf (2). Das 4 × 4-Feld am Schaubild, Kreuzung als Fundort (2). Rätsel auf Papier, Auflösung (3). Vorhersage „Zwei Bits in einer Zeile“ (2). Übung „Fehler im Feld finden“ (3). Auftrag für zu Hause, Pflicht, zusammen 49 Minuten: Stationen 2 und 3 (12), Selbstcheck (9), Training (28), dazu nebenbei die Karte 3 zum Nachprüfen lesen (2). Termin 07 beginnt mit dem Umrechnen aus dem Training. Verplant: 24.</td></tr>
 </tbody>
 </table>
 </div>
 
-<p class="k-small k-muted"><strong>Vertiefungen (je etwa 20 Minuten, wenn die Gruppe zügig ist).</strong> Die Theorie „Fehler erkennen mit dem Paritätsbit“ (Abschnitt 5 der Lerneinheit) schließt den letzten Block an das XOR an: Sie läuft nach dem Baustein „XOR-Geheimschrift“, solange „zweimal kippen heißt zurück“ frisch ist. Ablauf: Idee und Beispiel `0110100` mit der XOR-Kette an der Tafel, Vorhersage „Zwei Bits kippen“, dann die Übung auf Papier und hier prüfen. Dafür wird „Bits verknüpfen“ Hausaufgabe, Karte 3 entfällt, und das Warm-up auf 6 Minuten gekürzt. Die Praxis läuft im Block 70–100, direkt nach der „Einmaleins-Tafel“, solange die Schleife in Schleife frisch ist: erst die Station „Dominosteine, Ablauf verfolgen“ (8), dann „Dominosteine mit Augensumme“ (12), die erst die 28 Steine zeigt und dann umbaut. Das Zeichnen der „Einmaleins-Tafel“ geschieht dafür gemeinsam am Beamer. Bei knapper Zeit entfällt zuerst die zweite Station (sie bleibt freiwillig zu Hause), dann die erste; die Theorie läuft nur, wenn bis zum letzten Block mindestens 12 Minuten gewonnen sind, sonst bleibt der Abschnitt zum Nachlesen. Beides ist nicht klausurrelevant und zählt nicht im Fortschritt. Der Auftrag für zu Hause (47 Minuten) und das Training bleiben unverändert.</p>
+<p class="k-small k-muted">Wenn die Zeit knapp wird: Im Block 10–40 entfällt zuerst das Prüfen in der Übung (Hausaufgabe), die Hexzahlen werden nur auf Papier gerechnet und an der Tafel aufgelöst. Im Block 40–70 wird der Plan in Code gemeinsam am Beamer geschrieben statt einzeln (der Plan an die Tafel, die Schleife Zeile für Zeile). Im Block 70–100 entfallen zuerst der Würfelpaar-Plan und das Zeichnen der „Einmaleins-Tafel“ (nur an der Tafel skizziert). Im letzten Block wird „Bits verknüpfen“ nur an einer Zeile gezeigt, der Rest ist Hausaufgabe; der Baustein hat Vorrang, weil er das Verschlüsseln zeigt. Karte 3 („So prüfst du nach“) liest jeder zu Hause.</p>
 
-<p class="k-small k-muted">Wenn die Zeit knapp wird: Im Block 10–40 entfällt zuerst das Prüfen in der Übung (Hausaufgabe), die Hexzahlen werden nur auf Papier gerechnet und an der Tafel aufgelöst. Im Block 40–70 wird der Plan in Code gemeinsam am Beamer geschrieben statt einzeln (der Plan an die Tafel, die Schleife Zeile für Zeile). Im Block 70–100 wird die „Einmaleins-Tafel“ gemeinsam am Beamer gezeichnet statt einzeln. Im letzten Block entfällt zuerst „Bits verknüpfen“ (Hausaufgabe, sie ist die Hälfte der Papierübung des Blocks), dann Karte 3; der Baustein hat Vorrang, weil er das Verschlüsseln zeigt.</p>
-
-<p class="k-small k-muted">Die drei Klausurformen im Termin: Plan zeichnen (Station 4, Block 3), Plan in Code übertragen (Station 5, Block 2), Code lesen (Vorhersagen in jedem Block). Zu Hause kommen dazu: Ablauf verfolgen (Station 3), Plan in Code im Klausurmodus (Training 2) und Fehler finden (Training 3).</p>
+<p class="k-small k-muted">Die drei Klausurformen im Termin: Plan zeichnen (Station 4, Block 3), Plan in Code übertragen (Station 6, Block 2), Code lesen (Vorhersagen in jedem Block, Station 5). Zu Hause kommen dazu: Ablauf verfolgen (Station 3), Plan in Code im Klausurmodus (Training 2) und Fehler finden (Training 3).</p>
 
 <p class="k-small k-muted">Wie weit die Gruppe im Training ist und an welcher Aufgabe sie hängt, zeigt vor dem nächsten Termin die Kursübersicht (Konto, „Kursübersicht für Dozierende“). Gezählt wird dort nur, wer mit Konto lernt. Die Knobelaufgaben am Ende des Labors sind freiwillig und zählen dort nicht mit.</p>
 

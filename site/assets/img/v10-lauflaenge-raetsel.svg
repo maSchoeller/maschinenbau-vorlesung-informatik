@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 322" width="600" height="322" role="img" aria-labelledby="t d">
+<title id="t">Lauflängen-Rätsel: leeres Raster aus 8 mal 8 Feldern</title>
+<desc id="d">Ein leeres Raster aus 8 mal 8 weißen Feldern. Rechts steht je Zeile die Lauflängen-Folge: Zeile 1: 1 2 2 2 1; Zeile 2: 0 8; Zeile 3: 0 8; Zeile 4: 0 8; Zeile 5: 1 6 1; Zeile 6: 2 4 2; Zeile 7: 3 2 3; Zeile 8: 8.</desc>
+<rect width="600" height="322" fill="#FFFFFF"/>
+<text x="50" y="32" font-family="Source Sans 3, Arial, Helvetica, sans-serif" font-size="16" font-weight="600" fill="#1A1A1A">Bild</text>
+<text x="330" y="32" font-family="Source Sans 3, Arial, Helvetica, sans-serif" font-size="16" font-weight="600" fill="#1A1A1A">Lauflängen je Zeile</text>
+<text x="20" y="73" font-family="Source Sans 3, Arial, Helvetica, sans-serif" font-size="14" fill="#6B7280">1</text>
+<rect x="50" y="52" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="80" y="52" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="110" y="52" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="140" y="52" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="170" y="52" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="200" y="52" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="230" y="52" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="260" y="52" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<text x="330" y="73" font-family="Fira Code, Consolas, monospace" font-size="18" font-weight="600" fill="#1A1A1A">1 2 2 2 1</text>
+<text x="20" y="103" font-family="Source Sans 3, Arial, Helvetica, sans-serif" font-size="14" fill="#6B7280">2</text>
+<rect x="50" y="82" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="80" y="82" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="110" y="82" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="140" y="82" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="170" y="82" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="200" y="82" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="230" y="82" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="260" y="82" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<text x="330" y="103" font-family="Fira Code, Consolas, monospace" font-size="18" font-weight="600" fill="#1A1A1A">0 8</text>
+<text x="20" y="133" font-family="Source Sans 3, Arial, Helvetica, sans-serif" font-size="14" fill="#6B7280">3</text>
+<rect x="50" y="112" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="80" y="112" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="110" y="112" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="140" y="112" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="170" y="112" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="200" y="112" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="230" y="112" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="260" y="112" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<text x="330" y="133" font-family="Fira Code, Consolas, monospace" font-size="18" font-weight="600" fill="#1A1A1A">0 8</text>
+<text x="20" y="163" font-family="Source Sans 3, Arial, Helvetica, sans-serif" font-size="14" fill="#6B7280">4</text>
+<rect x="50" y="142" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="80" y="142" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="110" y="142" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="140" y="142" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="170" y="142" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="200" y="142" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="230" y="142" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="260" y="142" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<text x="330" y="163" font-family="Fira Code, Consolas, monospace" font-size="18" font-weight="600" fill="#1A1A1A">0 8</text>
+<text x="20" y="193" font-family="Source Sans 3, Arial, Helvetica, sans-serif" font-size="14" fill="#6B7280">5</text>
+<rect x="50" y="172" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="80" y="172" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="110" y="172" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="140" y="172" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="170" y="172" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="200" y="172" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="230" y="172" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="260" y="172" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<text x="330" y="193" font-family="Fira Code, Consolas, monospace" font-size="18" font-weight="600" fill="#1A1A1A">1 6 1</text>
+<text x="20" y="223" font-family="Source Sans 3, Arial, Helvetica, sans-serif" font-size="14" fill="#6B7280">6</text>
+<rect x="50" y="202" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="80" y="202" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="110" y="202" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="140" y="202" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="170" y="202" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="200" y="202" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="230" y="202" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="260" y="202" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<text x="330" y="223" font-family="Fira Code, Consolas, monospace" font-size="18" font-weight="600" fill="#1A1A1A">2 4 2</text>
+<text x="20" y="253" font-family="Source Sans 3, Arial, Helvetica, sans-serif" font-size="14" fill="#6B7280">7</text>
+<rect x="50" y="232" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="80" y="232" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="110" y="232" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="140" y="232" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="170" y="232" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="200" y="232" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="230" y="232" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="260" y="232" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<text x="330" y="253" font-family="Fira Code, Consolas, monospace" font-size="18" font-weight="600" fill="#1A1A1A">3 2 3</text>
+<text x="20" y="283" font-family="Source Sans 3, Arial, Helvetica, sans-serif" font-size="14" fill="#6B7280">8</text>
+<rect x="50" y="262" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="80" y="262" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="110" y="262" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="140" y="262" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="170" y="262" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="200" y="262" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="230" y="262" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<rect x="260" y="262" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+<text x="330" y="283" font-family="Fira Code, Consolas, monospace" font-size="18" font-weight="600" fill="#1A1A1A">8</text>
+<text x="20" y="312" font-family="Source Sans 3, Arial, Helvetica, sans-serif" font-size="13" fill="#6B7280">schwarz = 1, weiß = 0. Die Lauflängen zählen im Wechsel weiß, schwarz, weiß ... Eine Zeile mit Schwarz am Anfang beginnt mit 0.</text>
+</svg>

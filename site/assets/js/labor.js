@@ -47,7 +47,9 @@
   function istKnobel(sec) { return sec.hasAttribute('data-knobel'); }
   function stars(n) { n = parseInt(n, 10) || 0; if (!n) return null; return window.KStars(n, 4); }
   function setMark(node, s) { node.textContent = ''; node.appendChild(window.KIcon(MARK[s])); }
-  function minText(m) { if (!m) return ''; return /^\d+$/.test(m) ? 'ca. ' + m + ' Min' : m; }
+  /* Zeitangaben werden nicht mehr angezeigt (Festlegung des Dozenten, 2026-12-01: nur der Fortschritt zählt).
+     data-min und data-zuhause dürfen in den Seiten stehen bleiben, die Oberfläche zeigt sie nicht. */
+  function minText() { return ''; }
   function starLabel(n) { n = parseInt(n, 10) || 0; return n ? 'Schwierigkeit ' + n + ' von 4' : ''; }
 
   function statusOf(sec) {
@@ -72,7 +74,7 @@
     var inPart = tasks.filter(function (t) { return t.getAttribute('data-part') === part; });
     if (!inPart.length) return;
     var kn = part === 'K';
-    var h = el('h2', { class: 'lab__group' + (kn ? ' lab__group--knobel' : ''), text: kn ? partName.K : partName[part] + (part === 'A' ? ' (im Termin)' : ' (' + (function () { var z = lab.getAttribute('data-zuhause') || '', min = /^\d+$/.test(z) ? z + ' Min' : ''; if (lab.getAttribute('data-training') === 'freiwillig') { /* zuhause nennt die Pflichtminuten (Teil A); hier zählt die Dauer des Trainings selbst */ var tm = inPart.reduce(function (s, t) { var m = t.getAttribute('data-min') || ''; return s + (/^\d+$/.test(m) ? parseInt(m, 10) : 0); }, 0); return 'freiwillig' + (tm ? ', ' + tm + ' Min' : ''); } return (min ? min + ', ' : '') + 'Pflicht'; })() + ')') });
+    var h = el('h2', { class: 'lab__group' + (kn ? ' lab__group--knobel' : ''), text: kn ? partName.K : partName[part] + (part === 'A' ? ' (im Termin)' : (lab.getAttribute('data-training') === 'freiwillig' ? ' (freiwillig)' : ' (Pflicht)')) });
     var ol = el('ol', { class: 'lab__items' + (kn ? ' lab__items--knobel' : '') });
     var og = el('optgroup', { label: partName[part] });
     inPart.forEach(function (t) {

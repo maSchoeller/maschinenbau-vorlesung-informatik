@@ -1,6 +1,6 @@
 ---
 titel: "Termin 07 · Programmierlabor · Informatik Maschinenbau"
-beschreibung: "Programmierlabor zu Termin 07: eigene Funktionen mit def und return, ein Funktionsplan im Editor, Kommazahlen vor dem Vergleich runden, Wertebereich und Überlauf. Mit zwei freiwilligen Vertiefungen (Funktion in der Schleife, Probeaufrufe) und Training zu Zählern, Blättern, Preisen und einem Zylinder für zu Hause."
+beschreibung: "Programmierlabor zu Termin 07: eigene Funktionen mit def und return, ein Funktionsplan im Editor, Kommazahlen vor dem Vergleich runden, Wertebereich und Überlauf. Dazu gehört die Vertiefung „Hin und zurück“ (Umkehrfunktion und Probe mit round), dazu Training zu Zählern, Blättern, Preisen und einem Zylinder für zu Hause."
 body:
   data-lesson: V07
   data-page: labor
@@ -24,7 +24,7 @@ skripte:
   - ../assets/js/labor.js
 ---
 
-<Labor nr="V07" zuhause="47" name="Termin 07" lerneinheit="v07-datentypen-und-funktionen.html">
+<Labor nr="V07" zuhause="57" name="Termin 07" lerneinheit="v07-datentypen-und-funktionen.html">
 
 <Station id="a-werkzeugkasten" titel="Werkzeugkasten" teil="A" min="5">
 
@@ -32,7 +32,7 @@ skripte:
 
 <Video name="v07-python" titel="Python-Werkzeugkasten: hoch lesen, def, return, type und round" fehlt="Video folgt. Bis dahin: Lies die vier Karten und probier jeden Codeblock aus.">
 
-Python-Werkzeugkasten: hoch lesen, def, return, type und round (ca. 3 Min). Untertitel sind eingeschaltet (Deutsch).
+Python-Werkzeugkasten: hoch lesen, def, return, type und round. Untertitel sind eingeschaltet (Deutsch).
 
 </Video>
 
@@ -108,7 +108,7 @@ print(round(0.1 + 0.2, 2) == 0.3)
 
 <Video name="v07-beispiel" titel="Vorgerechnet: Fahrenheit" fehlt="Video folgt. Bis dahin: Lies die Pläne und den Code Zeile für Zeile und probier das Programm mit 20, 37, 0 und -10 aus.">
 
-Vorgerechnet: Fahrenheit (ca. 3 Min). Untertitel sind eingeschaltet (Deutsch).
+Vorgerechnet: Fahrenheit. Untertitel sind eingeschaltet (Deutsch).
 
 </Video>
 
@@ -363,71 +363,80 @@ Rückgabe: betrag - rabatt
 
 </Station>
 
-<Station id="a-vertiefung-tabelle" titel="Vertiefung: Umrechnungstabelle" teil="A" sterne="2" min="10" extra="freiwillig">
+<Station id="a-hin-zurueck" titel="Hin und zurück: Funktionen prüfen sich gegenseitig" teil="A" sterne="3" min="12" extra="Vertiefung">
 
-<p class="l-task__intro">Diese Station gehört zur Vertiefung im Termin und zählt nicht in deinem Fortschritt. Du rufst die Funktion `fahrenheit` aus dem vorgerechneten Beispiel nicht nur einmal auf, sondern in einer Schleife.</p>
+<p class="l-task__intro">Zu `fahrenheit(c)` gehört eine Umkehrung: `celsius(f)`. Rechnest du erst hin und dann zurück, musst du wieder bei deinem Wert landen. Diese Probe prüft, ob die beiden Funktionen zusammenpassen, nicht ob sie richtig sind. Ob sie richtig sind, zeigt ein bekannter Wert: 0 Grad Celsius sind 32 Grad Fahrenheit, 100 Grad Celsius sind 212 Grad Fahrenheit. Zuerst eine Vermutung, dann schreibst du die Umkehrung.</p>
 
-<Aufgabe art="code" id="w-vertiefung-tabelle" titel="Umrechnungstabelle" data-count="0" data-mode="programm">
+<div class="k-try">
 
-<div class="a-task__text">
+### Vorhersage: Hin und gleich wieder zurück
 
-Das Programm soll eine Tabelle von -20 bis 40 Grad Celsius in 10er-Schritten ausgeben, je Temperatur eine Zeile, zum Beispiel `20 Grad Celsius = 68.0 Grad Fahrenheit`. Die Funktion `fahrenheit(c)` steht schon in der Vorlage. Du schreibst die Schleife darunter: Sie zählt mit `range` die Temperaturen durch, ruft die Funktion auf und gibt die Zeile aus. Sieben Zeilen entstehen: -20, -10, 0, 10, 20, 30 und 40 Grad.
+<Vorhersage>
+
+Du rechnest 18.4 Grad Celsius nach Fahrenheit und sofort zurück. Kommt genau 18.4 an? Was gibt das Programm aus?
+
+- `True`
+- [x] `False`
+- `18.4`
+- Eine Fehlermeldung
+
+Es erscheint `False`. `celsius(fahrenheit(18.4))` ist `18.400000000000002`: Hin und zurück bringt einen winzigen Rest mit, wie bei `0.1 + 0.2`. Bei 20 Grad käme genau 20.0 an, aber das siehst du nicht vorher. Deshalb vergleichst du die Probe nach `round(…, 2)`.
+
+</Vorhersage>
+
+```python data-run="nach-antwort"
+def fahrenheit(c):
+    return c * 9 / 5 + 32
+
+def celsius(f):
+    return (f - 32) * 5 / 9
+
+x = 18.4
+print(celsius(fahrenheit(x)) == x)
+```
+
+<p class="k-small k-muted">Wähl erst deinen Tipp, dann führ das Programm aus.</p>
 
 </div>
 
-<Editor datei="labor/w-vertiefung-tabelle.vorlage.py" aria-label="Python-Code: Umrechnungstabelle" />
+<Aufgabe art="code" id="w-hin-zurueck" titel="Hin und zurück" data-mode="programm" data-inputs="18.4">
 
-<Python rolle="tests" datei="labor/w-vertiefung-tabelle.tests.py" />
+<div class="a-task__text">
 
-<Python rolle="solution" datei="labor/w-vertiefung-tabelle.solution.py" />
+Das Programm liest eine Temperatur in Grad Celsius ein, rechnet mit `fahrenheit` hin und mit `celsius` wieder zurück. Ausgegeben werden die drei Zeilen `Hin: 65.1 Grad Fahrenheit`, `Zurück: 18.4 Grad Celsius` und `Probe: stimmt`, hier für 18.4. Die Funktion `fahrenheit` steht schon in der Vorlage, das Hauptprogramm auch. Du schreibst die Umkehrung `celsius(f)` und die Probe: Sie vergleicht `zurueck` mit `x`, **nach dem Runden** auf 2 Nachkommastellen, und gibt `Probe: stimmt` oder `Probe: stimmt nicht` aus.
+
+</div>
+
+<Editor datei="labor/w-hin-zurueck.vorlage.py" aria-label="Python-Code: Hin und zurück" />
+
+<Python rolle="tests" datei="labor/w-hin-zurueck.tests.py" />
+
+<Python rolle="solution" datei="labor/w-hin-zurueck.solution.py" />
 
 <Tipps>
 
-1. Die Schleife aus Termin 06: `range(start, stopp, schritt)`. Der Stoppwert gehört nie dazu. Wie lautet er, damit die 40 noch dabei ist?
-2. In der Schleife steht in `c` jeweils die Temperatur. Ruf `fahrenheit(c)` auf und speichere das Ergebnis in einer Variablen.
-3. Die Ausgabe ist ein f-String mit `{c}` und `{f:.1f}`. Aufruf und Ausgabe stehen eingerückt unter `for`.
+1. Die Umkehrung macht die Schritte von `fahrenheit` rückwärts: erst 32 abziehen, dann mal 5 durch 9. Die Klammer gehört um `f - 32`.
+2. Die Funktion gibt das Ergebnis mit `return` zurück, sie zeigt nichts an. Sonst steht in `zurueck` das Wort `None`.
+3. Die Probe ist ein `if` mit `round(zurueck, 2) == round(x, 2)`. Ohne `round` fällt sie bei 18.4 und bei 1 durch, obwohl alles stimmt.
 
 </Tipps>
 
 </Aufgabe>
 
-<p class="k-small k-muted">Für Schnelle: Gib die Tabelle in Schritten von 5 Grad aus oder zähl rückwärts von 40 nach -20 (Schritt -10).</p>
+<p class="k-small k-muted">Für Schnelle: Warum hilft die Probe nicht, wenn beide Funktionen 5/9 und 9/5 vertauscht haben, und was hilft stattdessen?</p>
 
-</Station>
+<details class="k-deep">
+<summary>Auflösung</summary>
 
-<Station id="a-vertiefung-probe" titel="Vertiefung: Probeaufruf und Fehler" teil="A" sterne="2" min="10" extra="freiwillig">
+Die Funktionen wären dann gegenseitig noch immer Umkehrungen: Was die eine verdreht, dreht die andere zurück, und die Probe besteht. Sie prüft nur, ob die beiden zusammenpassen. Hilfreich ist ein bekannter Wert: `fahrenheit(100)` muss 212 ergeben, `fahrenheit(0)` muss 32 ergeben.
 
-<p class="l-task__intro">Diese Station gehört zur Vertiefung im Termin und zählt nicht in deinem Fortschritt. Eine Funktion testest du, bevor du ihr traust: mit einem Probeaufruf, dessen Ergebnis du kennst.</p>
-
-<Aufgabe art="code" id="w-vertiefung-probe" titel="Probeaufruf und Fehler" data-count="0" data-mode="programm">
-
-<div class="a-task__text">
-
-Bekannt ist: 0 Grad Celsius sind 32 Grad Fahrenheit und 100 Grad sind 212. Ein Probeaufruf vergleicht, was du **erwartest**, mit dem, was du **bekommst**. In der Vorlage stehen zwei solche Probeaufrufe und eine Tabelle für 0, 50 und 100 Grad. Führ das Programm aus und lies, was erwartet wird und was herauskommt. Zwei Fehler stecken darin. Den einen findest du an der Zeile `None`, den anderen nur, weil der Probeaufruf `32.0` erwartet. Behebe beide, bis die Tabelle zum Beispiel `0 Grad Celsius = 32.0 Grad Fahrenheit`, `50 Grad Celsius = 122.0 Grad Fahrenheit` und `100 Grad Celsius = 212.0 Grad Fahrenheit` zeigt. Geprüft werden die Zahlen in jeder Zeile, nicht der genaue Wortlaut.
-
-</div>
-
-<Editor datei="labor/w-vertiefung-probe.vorlage.py" aria-label="Python-Code: Probeaufruf und Fehler" />
-
-<Python rolle="tests" datei="labor/w-vertiefung-probe.tests.py" />
-
-<Python rolle="solution" datei="labor/w-vertiefung-probe.solution.py" />
-
-<Tipps>
-
-1. Vergleich erwartet und bekommen: Beim Probeaufruf `fahrenheit(0)` wird 32.0 erwartet. Was steht links vor dem Wort „erwartet“, und welche Zahl erscheint schon eine Zeile davor?
-2. Steht `None` da, gibt die Funktion nichts zurück. Sie zeigt mit `print` nur an. Erinnere dich an Abschnitt 3 der Lerneinheit.
-3. Läuft `None` nicht mehr, aber bei 0 Grad erscheint nicht 32.0, stimmt die Formel nicht. Vergleich sie mit der Formel aus dem vorgerechneten Beispiel: Wo steht die Klammer?
-
-</Tipps>
-
-</Aufgabe>
+</details>
 
 </Station>
 
 <Station id="t-1" titel="Wertebereich und Überlauf" teil="B" sterne="1" min="6">
 
-<p class="l-task__intro">Das Training gehört zum Termin: Mit dem Selbstcheck und den Stationen 3 und 6 sind es etwa 47 Minuten bis zum nächsten Mal. Termin 08 beginnt mit dieser Aufgabe. Rechne zuerst auf Papier, dann prüf hier. Trag die Zahl ein, ohne Leerzeichen und ohne Anführungszeichen. Negative Zahlen schreibst du mit einem Minuszeichen. Zeichne dir bei den Zählern den Zahlenkreis auf.</p>
+<p class="l-task__intro">Das Training gehört zum Termin: Mach es zusammen mit dem Selbstcheck und den Stationen 3, 4 und 6 bis zum nächsten Mal. Termin 08 beginnt mit dieser Aufgabe. Rechne zuerst auf Papier, dann prüf hier. Trag die Zahl ein, ohne Leerzeichen und ohne Anführungszeichen. Negative Zahlen schreibst du mit einem Minuszeichen. Zeichne dir bei den Zählern den Zahlenkreis auf.</p>
 
 <Aufgabe art="trace" id="tr-1" titel="Wertebereich und Überlauf">
 

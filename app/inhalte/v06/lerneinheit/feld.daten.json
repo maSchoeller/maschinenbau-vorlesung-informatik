@@ -1,0 +1,28 @@
+{
+ "sprache": "tabelle",
+ "code": [
+  "Feld = B, Z1 = 1100 0, Z2 = 0101 0, Z3 = 1000 1, Z4 = 0011 1, P = 0110 0",
+  "Feld = C, Z1 = 0000 1, Z2 = 1110 1, Z3 = 0100 1, Z4 = 1011 1, P = 0000 0"
+ ],
+ "vars": [
+  "Zeile",
+  "Spalte",
+  "Wert"
+ ],
+ "ausgabe": false,
+ "typhinweis": false,
+ "steps": [
+  {
+   "line": 1,
+   "set": { "Zeile": "4", "Spalte": "2", "Wert": "1" },
+   "frage": "Feld B: Welche Zeile und welche Spalte haben eine ungerade Zahl von Einsen? Trag beide Nummern ein und dazu den richtigen Wert des gekippten Bits (0 oder 1), ohne Anführungszeichen.",
+   "hint": "Zähl in jeder Zeile die Einsen mit dem Prüfbit hinter den vier Datenbits, dann in jeder Spalte mit dem Prüfbit in der Zeile P. Das gekippte Bit steht in der Kreuzung, der richtige Wert ist das Gegenteil des angekommenen."
+  },
+  {
+   "line": 2,
+   "set": { "Zeile": "1", "Spalte": "4", "Wert": "1" },
+   "frage": "Feld C: Welche Zeile und welche Spalte haben eine ungerade Zahl von Einsen? Trag beide Nummern ein und dazu den richtigen Wert des gekippten Bits (0 oder 1), ohne Anführungszeichen.",
+   "hint": "Zähl in jeder Zeile die Einsen mit dem Prüfbit hinter den vier Datenbits, dann in jeder Spalte mit dem Prüfbit in der Zeile P. Das gekippte Bit steht in der Kreuzung, der richtige Wert ist das Gegenteil des angekommenen."
+  }
+ ]
+}

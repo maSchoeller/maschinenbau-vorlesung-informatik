@@ -262,7 +262,7 @@ zeige(vereinige(buchse(30, 20), verschiebe(buchse(20, 40), 40, 0, 0)))
 
 Alle Rechenkerne ohne DOM oben in der Datei. Einen vierten Baustein gibt es nicht; Abschnitt 4 hat die Vorschau.
 
-## E. Selbstcheck (6 Fragen, 20 Punkte)
+## E. Selbstcheck (8 Fragen, 28 Punkte; die letzten zwei gehören zu den Vertiefungen)
 
 Titel ohne Nummern, Antworten ohne Bezug auf die Reihenfolge, damit sich Fragen und Antworten mischen lassen.
 
@@ -303,6 +303,8 @@ Titel ohne Nummern, Antworten ohne Bezug auf die Reihenfolge, damit sich Fragen 
    print(meldung(9))
    ```
    Erklärung: `ist_gerade(9)` rechnet `9 % 2`: Der Rest ist 1, nicht 0, also `False`. Also gibt `meldung` den Text `ungerade` zurück.
+7. **Prüfziffer rechnen**, Zahl, 4 Punkte (Vertiefung Theorie), Antwort `9`. Die ersten sieben Ziffern einer EAN-8 sind 4 0 7 1 2 6 5, Gewichte von links 3, 1, 3, 1, 3, 1, 3. Erklärung: Produkte 12, 0, 21, 1, 6, 6, 15, Summe 61, Rest 1, Prüfziffer 9.
+8. **Prüfziffer als Funktion**, Ausgabe, 4 Punkte (Vertiefung Praxis), Antwort `True`. `pruefziffer(a, b, c, d)` mit `summe = a + 3 * b + c + 3 * d` und `return (10 - summe % 10) % 10`, `ist_gueltig(a, b, c, d, p)` mit `return pruefziffer(a, b, c, d) == p`, Ausgabe von `print(ist_gueltig(7, 2, 1, 4, 4))`. Erklärung: Summe 7 + 6 + 1 + 12 = 26, Prüfziffer 4, `4 == 4` ergibt `True`; die Ziffern 2 und 7 unterscheiden sich um 5, der Dreher fällt nicht auf.
 
 ## F. Labor Teil A (7 Stationen, auf der Seite 44 Minuten; im Termin laufen 3 und 5 nicht einzeln)
 
@@ -776,20 +778,26 @@ Belegt heißt: im Code gelesen oder gerechnet. Nicht ausprobiert ist ausdrückli
 
 ---
 
-# Vertiefungen (2026-12-01)
+# Vertiefungen (2026-12-01, Fassung 2)
 
-Grundlage: `briefing/vertiefung-semester-1.md`. Zwei Vertiefungen von je etwa 20 Minuten, nicht klausurrelevant, ohne neuen Stoff, zählen nicht im Fortschritt (`data-count="0"`, `extra="freiwillig"`). Das Pflichttraining bleibt bei 47 Minuten.
+Grundlage: `briefing/vertiefung-semester-1.md`. Beide Vertiefungen sind Pflicht, klausurrelevant und zählen im Fortschritt (kein `data-count="0"`, Station mit `extra="Vertiefung"`). Sie stehen direkt nach dem Kerninhalt, den sie vertiefen. Kein neues Python über Termin 08 hinaus (`%` ist seit diesem Termin da).
 
-**Theorie: Suchen ohne Rechner, Karten halbieren (Lerneinheit, Abschnitt 5, der Selbstcheck wird Abschnitt 6).**
-- Inhalt: 16 sortierte Karten (4, 9, 13, 18, 22, 27, 31, 36, 40, 45, 51, 58, 63, 70, 77, 85), gesucht ist die 58. Zwei Wege: von vorn (höchstens 16 Schritte) oder halbieren (vier Halbierungen, 2⁴ = 16). Regel: Man sieht die letzte Karte der linken Hälfte an; ist die gesuchte Zahl nicht größer, geht es links weiter, sonst rechts. So bleiben genau 16, 8, 4, 2, 1 Karten, und Teilen mit Rest ist nicht nötig. Rückgriff auf 2ⁿ aus Termin 05. Schaubild `site/assets/img/v08-karten-halbieren.svg` (Suchbereich als Balken, angesehene Karte dunkel). Tabelle Karten gegen Schritte: 16 (16 gegen 4), 1000 (1000 gegen 10, 2¹⁰ = 1024), 1 000 000 (1 000 000 gegen 20, 2²⁰ = 1 048 576). Ein Satz zum Zahlenraten in Termin 10 (nur angedeutet, die Strategie wird dort ausgeführt).
-- Vorhersage „1000 Karten“: 10 (richtig), 100, 500, 1000. Auflösung: 1000, 500, 250, 125, 63, 32, 16, 8, 4, 2, 1 sind zehn Halbierungen.
-- Übung `vertiefung-karten` (`lerneinheit/karten.daten.json`, `art="trace"`, Tabelle): die 27 in denselben Karten. Lösungen je Schritt (Karte, Richtung, Karten übrig): 8 links 8; 4 rechts 4; 6 links 2; 5 rechts 1. Ergebnis: Karte 6 zeigt 27. Die Kartenzahlen stehen als Tabelle über der Übung.
-- Zeit: Text und Schaubild 6, Vorhersage 4, Tabelle 2, Übung 8.
-- Folge für den Test `app/skripte/tests/termin08.test.mjs`: Die Zahl der Vorhersagen in der Lerneinheit steigt von 4 auf 5.
+**Theorie: Prüfziffern, Tippfehler erkennen mit dem Rest (Lerneinheit, Abschnitt 4 `pruefziffer`, direkt nach Abschnitt 3 „Rest, True und False“; Abschnitt „Parameter formen ein Bauteil“ wird 5, der Selbstcheck bleibt 6).** Planzeit 12 Minuten im Termin.
+- Einsicht: Die Prüfziffer ergänzt die gewichtete Summe zum nächsten Vielfachen von 10, `(10 - Summe % 10) % 10`. Warum die Gewichte 3 und 1: Mit lauter Gewichten 1 (wie beim Paritätsbit aus Termin 06) ändert ein Dreher die Summe nie. Mit 3 und 1 ändert ein Dreher zweier Nachbarn `a` und `b` die Summe um `2 · (a - b)` bis aufs Vorzeichen. Das ist nur dann ein Vielfaches von 10, wenn sich die Ziffern um 5 unterscheiden (0 und 5, 1 und 6, 2 und 7, 3 und 8, 4 und 9).
+- Beispiel von Hand: erfundener Code EAN-8 mit den ersten sieben Ziffern 2 3 8 1 7 4 6, Gewichte 3 1 3 1 3 1 3, Produkte 6 3 24 1 21 4 18, Summe 77, Prüfziffer 3, ganzer Code `23817463`; die Prüfung rechnet alle acht Stellen mit 3 1 3 1 3 1 3 1 und kommt auf 80. Keine echte Marke. Regel und Beispielcode sind mit Python nachgerechnet.
+- Vorhersage „Welcher Dreher fällt nicht auf?“: Dreher 2 und 3 (Summe 82), 3 und 8 (Summe 70, richtig), 8 und 1 (66), 4 und 6 (76). Auflösung und Regel stehen erst danach im Text.
+- Brute-Force mit Python: In allen Codes (Dreher an jeder Stelle, auch zwischen siebter Ziffer und Prüfziffer) bleibt ein Dreher genau dann unbemerkt, wenn die Ziffern sich um 5 unterscheiden.
+- Übung `pruefziffer-dreher` (`lerneinheit/pruefziffer.daten.json`, `art="trace"`, Tabelle, Spalten Summe, Prüfziffer, Rest, Fällt auf?, mit `frage` je Schritt): Code 5 0 4 2 9 1 6. Lösungen: Summe 75, Prüfziffer 5; alle acht Stellen Summe 80, Rest 0; Dreher 4 und 2: Summe 76, Rest 6, ja; Dreher 9 und 1: 64, 4, ja; Dreher 1 und 6: 70, 0, nein.
+- Entfallen: Abschnitt „Suchen ohne Rechner: Karten halbieren“ (gehört zu Termin 10, Baustein „Immer die Mitte“), `lerneinheit/karten.daten.json`, `site/assets/img/v08-karten-halbieren.svg`.
+- Selbstcheck-Frage `pruefziffer-rechnen` (num, 4 Punkte): Prüfziffer zu 4 0 7 1 2 6 5. Summe 61, Prüfziffer 9.
 
-**Praxis: Zählspiel „Buzz“ (Labor, Teil A nach „Fehler finden“, vor Teil B).**
-- Station `a-vertiefung-buzz` „Vertiefung: Zählspiel Buzz“ (2 Sterne, 12 Minuten): Hauptplan (Schleife, Raute mit `ist_teilbar(zahl, 3) or ist_teilbar(zahl, 5)`, Zähler im Zweig `ja`) steht da, der Plan von `ist_teilbar(zahl, teiler)` fehlt mit Absicht (Anschluss an `ist_gerade`). Eingelesen wird die Grenze; Ausgabe je Zahl die Zahl oder `Buzz`, zuletzt `Buzz: 9` bei 20. Bei 100 ergibt sich 47 (33 + 20 − 6). Tests mit den Grenzen 20, 100, 15, 2 und 3. Dateien `labor/w-vertiefung-buzz.*`. Gewählt wurde die Ausgabe jeder Zahl statt nur der Anzahl, damit die Aufgabe sich vom Training „Gerade Zahlen zählen“ (t-2: nur eine Anzahl) abhebt.
-- Station `a-vertiefung-namen` „Vertiefung: Welcher Name gilt wo?“ (2 Sterne, 8 Minuten): Ablauf verfolgen (`art="trace"`, `labor/w-vertiefung-namen.daten.json`) über `ist_teilbar` und `buzz` mit `zahl = 10`: drei verschiedene Plätze für `zahl` (draußen, in `buzz`, in `ist_teilbar`), `teiler` und die Rückgaben False, True, `Buzz`; Namen einer fertigen Funktion werden als `weg` eingetragen, wie in Station 3. Ausgabe `Buzz`.
-- Doppelung geprüft: Das Training „Schaltjahr“ (t-4) definiert `ist_teilbar(zahl, teiler)` selbst in seiner Aufgabenstellung. Sie baut nicht auf der Vertiefung auf (die Vertiefung ist freiwillig und kann entfallen); wer Buzz gemacht hat, kennt die Funktion schon. Das Training bleibt unverändert.
+**Praxis: Prüfziffer als Funktion (Labor, Teil A, Station `a-pruefziffer`, direkt nach „Erste eigene Aufgabe: Schraube“).** Station mit 2 Sternen, 12 Minuten, Planzeit im Termin 9 Minuten.
+- Einsicht: Funktionen bauen aufeinander auf und antworten mit `True` oder `False`. Verkleinerte Fassung mit vier Ziffern `a b c d` und den Gewichten 1, 3, 1, 3, damit wie bei der EAN die Ziffer direkt vor der Prüfziffer das Gewicht 3 hat und ein Dreher von `d` und `p` auffällt; das ist im Stationstext erklärt (die echte EAN-8 hat sieben Ziffern plus Prüfziffer). Beispiel 1 2 3 4: Summe 22, Prüfziffer 8.
+- Zeilen ordnen `w-pruefziffer` (`art="parsons"`, `labor/w-pruefziffer.daten.json`): `pruefziffer(a, b, c, d)` mit `summe = a + 3 * b + c + 3 * d` und `return (10 - summe % 10) % 10`; Ablenker mit vertauschten Gewichten, ohne äußeres `% 10` und mit `print` statt `return`.
+- Kurzer Plan von `ist_gueltig(a, b, c, d, p)` (eine Raute, ein Ende), dann Aufgabe `w-ist-gueltig` (`art="code"`, `data-mode="code"`, Dateien `labor/w-ist-gueltig.*`): `pruefziffer` steht in der Vorlage, `ist_gueltig` ruft sie auf und gibt `True` oder `False` zurück. Tests: 1 2 3 4 mit 8 gültig; Dreher 2 1 3 4 mit 8 ungültig; Dreher von Ziffer und Prüfziffer 1 2 3 8 mit 4 ungültig; falsche Prüfziffer; 0 0 0 0 mit 0; 5 5 5 5 (Summe 40) mit 0; Aufruf von `pruefziffer` per Austausch geprüft.
+- Entfallen: `a-vertiefung-buzz` und `a-vertiefung-namen` samt `w-vertiefung-*`.
+- Selbstcheck-Frage `pruefziffer-funktion` (Ausgabe bestimmen, 4 Punkte): `print(ist_gueltig(7, 2, 1, 4, 4))` gibt `True` aus (Summe 26, Prüfziffer 4; die Ziffern 2 und 7 unterscheiden sich um 5, der Dreher fällt nicht auf).
 
-**Dozentenplan:** Theorie nach Block 10–40, nur wenn er bis Minute 35 fertig ist; Praxis nach Block 70–100, vor „Programmieren 3“ (sie braucht `%` und `ist_gerade`); gestrafft werden Brücke im Warm-up (3), Vorhersage „input und plus“ (2), Programm B nur lesen (4), Fingerspiel am Beamer (1); bei knapper Zeit entfällt zuerst die Theorie, dann die zweite Praxisstation.
+**Selbstcheck:** jetzt 8 Fragen, 28 Punkte (zwei neue Fragen mit je 4 Punkten); die Zeit dafür steigt von 7 auf 9 Minuten.
+
+**Dozentenplan:** Theorie-Vertiefung im Block 70–100 nach Rest, `ist_gerade` und Aufrufkette (12 Minuten), Praxis-Vertiefung im letzten Block nach „Schraube“ (9 Minuten). Dafür läuft der Funktionsplan „Sieger“ (Station 4, eine Form, die die Gruppe schon kennt) zu Hause, und der Block 70–100 und der letzte Block werden gestrafft (Aufrufkette, Fingerspiel am Beamer, Beispiel „buchse“). Der Auftrag für zu Hause steigt von 47 auf 57 Minuten (Stationen 3 und 5 mit 9, Station 4 mit 8, Vorgerechnet Schritt 6 mit 1, Selbstcheck 9, Training 30). `Labor zuhause="57"`. Die Station „Fehler finden“ rückt auf die Nummer 8.

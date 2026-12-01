@@ -1,0 +1,68 @@
+{
+ "sprache": "tabelle",
+ "code": [
+  "Daten 5 0 4 2 9 1 6, Gewichte 3 1 3 1 3 1 3",
+  "Code 5 0 4 2 9 1 6 5, alle acht Stellen, Gewichte 3 1 3 1 3 1 3 1",
+  "Dreher: Code 5 0 2 4 9 1 6 5",
+  "Dreher: Code 5 0 4 2 1 9 6 5",
+  "Dreher: Code 5 0 4 2 9 6 1 5"
+ ],
+ "vars": [
+  "Summe",
+  "Prüfziffer",
+  "Rest",
+  "Fällt auf?"
+ ],
+ "ausgabe": false,
+ "typhinweis": false,
+ "steps": [
+  {
+   "line": 1,
+   "set": {
+    "Summe": "75",
+    "Prüfziffer": "5"
+   },
+   "frage": "Zeile 1: Multipliziere die sieben Ziffern mit ihren Gewichten und addiere. Trag die Summe ein und die Prüfziffer, ohne Anführungszeichen.",
+   "hint": "5 mal 3, 0 mal 1, 4 mal 3, 2 mal 1, 9 mal 3, 1 mal 1 und 6 mal 3 ergeben 15, 0, 12, 2, 27, 1 und 18. Die Prüfziffer ergänzt die Summe zum nächsten Zehner."
+  },
+  {
+   "line": 2,
+   "set": {
+    "Summe": "80",
+    "Rest": "0"
+   },
+   "frage": "Zeile 2: Jetzt zählt auch die Prüfziffer mit, sie hat das Gewicht 1. Trag die Summe aller acht Stellen ein und den Rest beim Teilen durch 10, ohne Anführungszeichen.",
+   "hint": "Zur Summe 75 kommt 5 mal 1. Ein Code ist gültig, wenn der Rest 0 ist."
+  },
+  {
+   "line": 3,
+   "set": {
+    "Summe": "76",
+    "Rest": "6",
+    "Fällt auf?": "ja"
+   },
+   "frage": "Zeile 3: Die Ziffern 4 und 2 sind vertauscht. Rechne mit den Gewichten 3 1 3 1 3 1 3 1 neu. Trag die Summe ein, den Rest beim Teilen durch 10 und ob der Dreher auffällt (ja oder nein), ohne Anführungszeichen.",
+   "hint": "Der Dreher fällt auf, wenn der Rest nicht 0 ist. Rechne alle acht Stellen neu."
+  },
+  {
+   "line": 4,
+   "set": {
+    "Summe": "64",
+    "Rest": "4",
+    "Fällt auf?": "ja"
+   },
+   "frage": "Zeile 4: Die Ziffern 9 und 1 sind vertauscht. Trag die Summe ein, den Rest beim Teilen durch 10 und ob der Dreher auffällt (ja oder nein), ohne Anführungszeichen.",
+   "hint": "Rechne alle acht Stellen mit den Gewichten 3 1 3 1 3 1 3 1 neu. Der Dreher fällt auf, wenn der Rest nicht 0 ist."
+  },
+  {
+   "line": 5,
+   "set": {
+    "Summe": "70",
+    "Rest": "0",
+    "Fällt auf?": "nein"
+   },
+   "frage": "Zeile 5: Die Ziffern 1 und 6 sind vertauscht. Trag die Summe ein, den Rest beim Teilen durch 10 und ob der Dreher auffällt (ja oder nein), ohne Anführungszeichen.",
+   "hint": "Rechne alle acht Stellen neu. 1 und 6 unterscheiden sich um 5: Die Summe ändert sich um ein Vielfaches von 10."
+  }
+ ]
+}

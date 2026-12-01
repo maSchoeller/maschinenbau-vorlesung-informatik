@@ -276,7 +276,7 @@ Die Python-Zeichen (`0x`, `0b`, `hex()`, `bin()`, `int("E2", 16)`, `&`, `|`, `^`
 
 Abschnitt 2 hat keinen Baustein; „Schritt für Schritt“ am Codeblock genügt (Technische Voraussetzung 4).
 
-## E. Selbstcheck (6 Fragen, 20 Punkte)
+## E. Selbstcheck (8 Fragen, 27 Punkte; die letzten zwei gehören zu den Vertiefungen)
 
 Die Reihenfolge der Fragen und Antworten ist bei jedem Aufruf anders. Titel ohne Nummern, keine Antwort „alle oben“, keine Verweise auf die Reihenfolge.
 
@@ -635,23 +635,28 @@ Alle sechs Fragen unten sind mit der Empfehlung beantwortet: (1) Säulenreihe in
 
 ---
 
-# Vertiefungen (2026-12-01)
+# Vertiefungen (2026-12-01, Fassung 2)
 
-Anlass und Regeln: `briefing/vertiefung-semester-1.md`. Zwei Vertiefungen von je etwa 20 Minuten, nicht klausurrelevant, zählen nicht im Fortschritt (`data-count="0"`, `extra="freiwillig"`), kein neues Python. Das Pflichtpensum zu Hause (47 Minuten) bleibt.
+Anlass und Regeln: `briefing/vertiefung-semester-1.md`. Zwei Vertiefungen von je etwa 15 Minuten, **Pflicht, klausurrelevant und gezählt im Fortschritt**, eingebaut an dem Kerninhalt, den sie vertiefen. Kein neues Python. Der Auftrag für zu Hause steigt von 47 auf 49 Minuten (Selbstcheck 9 statt 7 Minuten, zwei zusätzliche Fragen).
 
-## Theorie: Fehler erkennen mit dem Paritätsbit (Lerneinheit, Abschnitt 5, `vertiefung-theorie`, 20 Min)
+## Theorie: Fehler finden und reparieren, Parität in zwei Richtungen (Lerneinheit, Abschnitt 5 `paritaet`, direkt nach „Bitoperationen und XOR“, etwa 12 Min im Termin)
 
-Der Selbstcheck rückt auf Abschnitt 6.
+Der Selbstcheck bleibt Abschnitt 6 (der alte Abschnitt `vertiefung-theorie` entfällt).
 
-- **Inhalt:** Ein Bit kippt bei der Übertragung. Gerade Parität: Das Prüfbit macht die Zahl der Einsen im ganzen Byte gerade, sieben Datenbits plus Prüfbit sind ein Byte. Das Prüfbit ist XOR über alle Datenbits (Kette für `0110100`: 0 XOR 1 = 1, XOR 1 = 0, XOR 0 = 0, XOR 1 = 1, XOR 0 = 1, XOR 0 = 1, also Prüfbit 1, gesendet `0110 1001`). Tabelle mit drei Beispielen (0110100 → 1, 1100110 → 0, 0000000 → 0). Ein gekipptes Bit fällt auf, zwei nicht; die Stelle des Fehlers kennt der Empfänger nicht. Ausblick: Netzwerke im 2. Semester.
-- **Vorhersage:** Zwei Bits kippen: Merkt der Empfänger es? Antwort: Nein, die Zahl der Einsen bleibt gerade.
-- **Übung (`trace`, `lerneinheit/paritaet.daten.json`, id `paritaet`, `data-count="0"`):** Zeile 1 bis 3: Einsen zählen und Prüfbit bestimmen (1011001 → 4 Einsen, Prüfbit 0; 0000111 → 3, Prüfbit 1; 1111111 → 7, Prüfbit 1). Zeile 4 bis 6: empfangenes Byte prüfen (01101001 → 4 Einsen, ok; 10111001 → 5, Fehler; 11110011 → 6, ok, kann aber ein Doppelfehler sein).
-- **Dozentenplan:** Theorie im letzten Block nach dem Baustein „XOR-Geheimschrift“ (Warm-up auf 6 Minuten, „Bits verknüpfen“ wird Hausaufgabe, Karte 3 entfällt); nur wenn bis dahin mindestens 12 Minuten gewonnen sind, sonst zum Nachlesen.
+- **Einsicht:** Kurz der Anfang: Paritätsbit = XOR über alle Datenbits (`0110100` ergibt 1, gesendet `0110 1001`), ein gekipptes Bit fällt auf, seine Stelle kennt der Empfänger nicht. Tiefer: **Prüfbits für Zeilen und Spalten** eines 4 × 4-Feldes. Kippt ein Bit, melden genau eine Zeile und eine Spalte „ungerade“, ihr Kreuzungspunkt ist das gekippte Bit: Der Fehler wird **korrigiert**, nicht nur erkannt. Zwei Fehler werden erkannt, aber nicht korrigiert.
+- **Form:** Schaubild als statisches SVG (`site/assets/img/v06-paritaet-feld.svg`: Feld mit Zeilen- und Spalten-Prüfbits in DHBW-Rot-Tönung, mit `title`, `desc` und `alt`). `<Vorhersage>` „Zwei Bits in einer Zeile“ (richtig: keine Zeile, aber zwei Spalten melden „ungerade“). Rätsel auf Papier (empfangenes Feld mit Prüfbits, Antwort: Zeile 2, Spalte 3, angekommen 1, gesendet 0), Auflösung in `<details class="k-deep">` mit zweitem SVG (`v06-paritaet-fehler.svg`, ungerade Zeile und Spalte rot, Kreuzung gerahmt). Geprüft über `art="trace"` (`lerneinheit/feld.daten.json`, id `feld-fehler`, mit `frage` je Schritt) an zwei weiteren Feldern: Feld B (Zeile 4, Spalte 2, richtig 1), Feld C (Zeile 1, Spalte 4, richtig 1). Je Feld die drei Eingaben Zeile, Spalte, Wert. Zählt im Fortschritt, kein `data-count="0"`.
+- **Selbstcheck (neu, 3 Punkte):** `fehler-im-feld`, Mehrfachauswahl mit einer richtigen Antwort: Nur die dritte Zeile und die zweite Spalte melden ungerade, Bit in Zeile 3 und Spalte 2 gekippt (Gegenantworten: vertauschte Nummern, Prüfbit gekippt, zwei Fehler).
 
-## Praxis: Dominosteine (Labor, Teil A nach „Bits verknüpfen“, vor Teil B, 8 + 12 Min)
+## Praxis: Wie oft läuft der innere Rumpf? (Labor, Teil A, Station 5 `a-aufwand`, direkt nach „Plan zeichnen: Einmaleins-Tafel“, etwa 14 Min)
 
-Beide Stationen `extra="freiwillig"`, erster Satz nennt die Vertiefung und dass sie nicht im Fortschritt zählt.
+Stationszeile `extra="Vertiefung"`, ★★, Aufgabe `w-aufwand` (zählt im Fortschritt). Die zwei Domino-Stationen entfallen samt Dateien (`w-domino.*`). „Plan in Code: Säulenreihe“ rückt auf Station 6, „Bits verknüpfen“ auf Station 7.
 
-- **Station „Dominosteine, Ablauf verfolgen“** (`a-vertiefung-domino-ablauf`, 8 Min, Aufgabe `w-domino-ablauf`, `labor/w-domino.daten.json`): `for a in range(0, 2)` und darin `for b in range(a, 2)` mit `print(f"{a}-{b}")`. Mini-Domino mit den Augenzahlen 0 und 1, elf Schritte; Ausgabe 0-0, 0-1, 1-1. Kernpunkt: Bei `a = 1` beginnt `b` bei 1, nicht bei 0, weil 3-5 und 5-3 derselbe Stein sind.
-- **Station „Dominosteine mit Augensumme“** (`a-vertiefung-domino`, ★★, 12 Min, Aufgabe `w-domino`): Die Vorlage zählt alle Steine von 0-0 bis 6-6 (28, die Vorlage gibt aber `Steine mit Augensumme 6: 28` aus). Aufgabe: Augensumme einlesen und nur Steine mit `a + b == summe` zählen, Ausgabe `Steine mit Augensumme 6: 4` (0-6, 1-5, 2-4, 3-3). Weitere Tests: Summe 7 → 3, 0 → 1, 12 → 1, 13 → 0, 1 → 1. Python: nur verschachtelte `for`, `if` ohne `else`, f-String.
-- **Prüfung:** Musterlösung besteht die Tests, die Vorlage nicht.
+- **Einsicht:** **Aufwand zählen.** Beide Schleifen fest, `range(0, n)`: n · n Durchläufe (Domino mit den Augenzahlen 0 bis 6: 49). Innere Schleife abhängig, `range(a, n)`: n · (n + 1) / 2 (28, so viele Steine hat das Spiel). Bei n = 100: 10000 gegen 5050. Doppelt so viele Augenzahlen heißen etwa viermal so viel Arbeit (n = 200: 40000 und 20100).
+- **Form:** `<Vorhersage>`-Kette mit Zahlen (49, 28, 5050, je mit ausführbarem Codeblock nach der Antwort), dann `art="code"` (`labor/w-aufwand.*`): `n` einlesen, beide Fassungen in zwei Doppelschleifen zählen, zuletzt `fest: 49, abhängig: 28` ausgeben. Die Vorlage enthält die feste Fassung, die abhängige und die Ausgabe sind zu ergänzen. Tests: n = 7, 3, 10, 100 und Grenzfälle 1 und 0. Aufklappbare Auflösung zum Verdoppeln von n.
+- **Selbstcheck (neu, 4 Punkte, Code lesen):** `abhaengige-schleife`, Ausgabe bestimmen: `for a in range(0, 4)`, innen `range(a, 4)`, Zähler: 10 (4 + 3 + 2 + 1).
+- **Prüfung:** Musterlösung besteht die Tests, die Vorlage (nur feste Fassung) nicht.
+
+## Dozentenplan und Selbstcheck
+
+- Selbstcheck: 8 Fragen, 27 Punkte (vorher 6 Fragen, 20 Punkte); Auftrag für zu Hause: Stationen 2 und 3 (12), Selbstcheck (9), Training (28) = 49 Minuten; dazu liest jeder nebenbei die Karte 3 zum Nachprüfen zu Hause (im Auftrag genannt, ohne eigene Minuten).
+- Block 70–100: Würfelpaare nur als Plan, „Einmaleins-Tafel“ gemeinsam am Beamer, damit die Praxis-Vertiefung (14 Minuten) hineinpasst, zusammen 28. Block 100–125: XOR-Kern auf 10 Minuten gestrafft („Bits verknüpfen“ gemeinsam am Beamer, Karte 3 wird zu Hause gelesen), Theorie-Vertiefung 12, zusammen 22 plus 2 für den Auftrag. Die Blöcke 0–10, 10–40 und 40–70 bleiben (Stationsnummer im Block 40–70: Säulenreihe ist jetzt Station 6). Die Kürzungsregeln nennen die Vertiefungen nicht.

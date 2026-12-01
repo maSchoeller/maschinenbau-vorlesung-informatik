@@ -1,6 +1,6 @@
 ---
 titel: "Termin 10 · Programmierlabor · Informatik Maschinenbau"
-beschreibung: "Programmierlabor zu Termin 10: Zahlenraten in drei Stufen, vom Plan über die Schleife mit Hinweis bis zum Spiel mit Zähler und Funktionen. Mit Ausbau für die Schnellen, freiwilligem Training für die Praxisphase, einer freiwilligen Vertiefung zum Beurteilen fremden Codes und der Knobelaufgabe „Der Computer rät“."
+beschreibung: "Programmierlabor zu Termin 10: Zahlenraten in drei Stufen, vom Plan über die Schleife mit Hinweis bis zum Spiel mit Zähler und Funktionen. Mit Ausbau für die Schnellen, freiwilligem Training für die Praxisphase, der Station „Der Rechner rät“, in der die Rollen tauschen, und der Knobelaufgabe „Der Computer rät“."
 body:
   data-lesson: V10
   data-page: labor
@@ -24,15 +24,15 @@ skripte:
   - ../assets/js/labor.js
 ---
 
-<Labor nr="V10" zuhause="15" training="freiwillig" name="Termin 10" lerneinheit="v10-speicher-und-zahlenraten.html">
+<Labor nr="V10" zuhause="31" training="freiwillig" name="Termin 10" lerneinheit="v10-speicher-und-zahlenraten.html">
 
 <Station id="a-werkzeugkasten" titel="Werkzeugkasten" teil="A" min="5">
 
-<p class="l-task__intro">Vier Karten. Zu Hause sind 15 Minuten Pflicht: Werkzeugkasten (5), Selbstcheck (7) und Spiel sichern (3). Alles aus Termin 02 bis 09 gilt weiter. Karte 1 bis 3 sind bekannte Werkzeuge mit neuer Anwendung, Karte 4 ist nur zum Lesen. Jeder Codeblock läuft: Ändere etwas und führ ihn aus. Den Werkzeugkasten erreichst du von jeder Aufgabe aus in der Befehls-Bibliothek oben rechts.</p>
+<p class="l-task__intro">Vier Karten. Pflicht zu Hause: Werkzeugkasten, die Übung zu den Lauflängen in der Lerneinheit, Selbstcheck, Spiel sichern und die Station „Der Rechner rät“. Alles aus Termin 02 bis 09 gilt weiter. Karte 1 bis 3 sind bekannte Werkzeuge mit neuer Anwendung, Karte 4 ist nur zum Lesen. Jeder Codeblock läuft: Ändere etwas und führ ihn aus. Den Werkzeugkasten erreichst du von jeder Aufgabe aus in der Befehls-Bibliothek oben rechts.</p>
 
 <Video name="v10-python" titel="Python-Werkzeugkasten: Mehr als ein Grund zum Aufhören" fehlt="Video folgt. Bis dahin: Lies die Karten und probier jeden Codeblock aus.">
 
-Python-Werkzeugkasten: Mehr als ein Grund zum Aufhören (ca. 2 Min). Karte 4 kommt im Video nicht vor. Untertitel sind eingeschaltet (Deutsch).
+Python-Werkzeugkasten: Mehr als ein Grund zum Aufhören. Karte 4 kommt im Video nicht vor. Untertitel sind eingeschaltet (Deutsch).
 
 </Video>
 
@@ -221,11 +221,73 @@ Gliedere dein Spiel. Die Funktion `hinweis(geraten, geheim)` gibt den Hinweis zu
 
 <Video name="v10-beispiel" titel="Dein Spiel Schritt für Schritt" fehlt="Video folgt. Bis dahin: Lies die Musterlösung Zeile für Zeile.">
 
-Dein Spiel Schritt für Schritt (ca. 2 Min). Schau das Video erst an, wenn du die Stufe 4 selbst versucht hast. Untertitel sind eingeschaltet (Deutsch).
+Dein Spiel Schritt für Schritt. Schau das Video erst an, wenn du die Stufe 4 selbst versucht hast. Untertitel sind eingeschaltet (Deutsch).
 
 </Video>
 
-<p class="k-small k-muted"><strong>Spiel sichern (3 Minuten, zu Hause).</strong> Die App merkt sich deinen Stand nur in diesem Browser. Klick am Editor auf „Kopieren“ und füge den Code in eine eigene Datei ein, zum Beispiel `zahlenraten.py`, oder schick ihn dir per Mail. So hast du dein Spiel auch in der Praxisphase.</p>
+<p class="k-small k-muted"><strong>Spiel sichern (zu Hause).</strong> Die App merkt sich deinen Stand nur in diesem Browser. Klick am Editor auf „Kopieren“ und füge den Code in eine eigene Datei ein, zum Beispiel `zahlenraten.py`, oder schick ihn dir per Mail. So hast du dein Spiel auch in der Praxisphase.</p>
+
+</Station>
+
+<Station id="a-raet" titel="Der Rechner rät" teil="A" sterne="4" min="12" extra="Vertiefung">
+
+<p class="l-task__intro">Rollen tauschen: Jetzt rät der Rechner. Du denkst dir eine Zahl von 1 bis 100, der Rechner tippt immer die Mitte (Baustein „Immer die Mitte“ aus der Lerneinheit), und du antwortest mit `größer`, `kleiner` oder `richtig`. `größer` heißt: Deine Zahl ist größer als der Tipp. Lies erst den Plan, dann überträgst du ihn in Code.</p>
+
+<Plan titel="Der Rechner rät">
+
+```text
+unten = 1
+oben = 100
+versuche = 0
+antwort = ""
+Schleife: antwort != "richtig"?
+  tipp = int((unten + oben) / 2)
+  versuche = versuche + 1
+  Eingabe: antwort
+  Entscheidung: antwort == "größer"?
+    ja:
+      unten = tipp + 1
+    nein:
+      Entscheidung: antwort == "kleiner"?
+        ja:
+          oben = tipp - 1
+Ausgabe: "Gefunden nach", versuche, "Versuchen"
+```
+
+</Plan>
+
+<Aufgabe art="code" id="w-raet" titel="Der Rechner rät" data-mode="programm" data-inputs="größer|größer|kleiner|kleiner|größer|größer|richtig">
+
+<div class="a-task__text">
+
+Übertrage den Plan in Code. Vor der Eingabe fragt der Rechner zum Beispiel `Ist es 50? (größer / kleiner / richtig)`. Die letzte Zeile heißt zum Beispiel `Gefunden nach 7 Versuchen`. Die vorbelegten Antworten gelten für die Zahl 80.
+
+</div>
+
+<Editor datei="labor/w-raet.vorlage.py" aria-label="Python-Code: Der Rechner rät" />
+
+<Python rolle="tests" datei="labor/w-raet.tests.py" />
+
+<Python rolle="solution" datei="labor/w-raet.solution.py" />
+
+<Tipps>
+
+1. Die Schleife fragt `antwort != "richtig"`. Im Rumpf stehen der Tipp, der Zähler und die Eingabe.
+2. Der Tipp ist `int((unten + oben) / 2)`. Die Frage an dich kannst du als Text in `input(...)` schreiben, mit dem Tipp darin.
+3. Bei `größer` wird `unten` zu `tipp + 1`, bei `kleiner` wird `oben` zu `tipp - 1`, bei `richtig` ändert sich nichts.
+
+</Tipps>
+
+</Aufgabe>
+
+<p>Denk dir die 100 aus und rechne nach: Wie viele Versuche braucht der Rechner? Vermute dann, wie viele es bei Zahlen von 1 bis 1000 höchstens wären, bevor du die Auflösung öffnest.</p>
+
+<details class="k-deep">
+<summary>Auflösung</summary>
+
+Bei der 100 sind es 7 Versuche, mehr braucht der Rechner bei keiner Zahl von 1 bis 100. Jeder Tipp halbiert die Zahl der Möglichkeiten: 100, 50, 25, 12, 6, 3, 1. Mit 7 Tipps kommst du durch 2⁷ − 1 = 127 Zahlen (1 + 2 + 4 + … + 64), das reicht für 100. Mit 6 Tipps wären es nur 2⁶ − 1 = 63. Für 1 bis 1000 sind es höchstens 10 Versuche, denn 2¹⁰ − 1 = 1023 reicht für 1000, 2⁹ − 1 = 511 reicht nicht.
+
+</details>
 
 </Station>
 
@@ -261,7 +323,7 @@ Nach 7 Versuchen ist Schluss. Hast du die Zahl gefunden, erscheint als letzte Ze
 
 <Station id="a-ausbau-b" titel="Ausbau B: Noch einmal?" teil="A" sterne="3" min="8" extra="freiwillig">
 
-<p class="l-task__intro">Für die Schnellen, freiwillig. Mit „Meinen Code laden“ holst du deinen Code aus Station 6. Diese Aufgabe zählt nicht in deinem Fortschritt.</p>
+<p class="l-task__intro">Für die Schnellen, freiwillig. Mit „Meinen Code laden“ holst du deinen Code aus Station 7. Diese Aufgabe zählt nicht in deinem Fortschritt.</p>
 
 <Aufgabe art="code" id="w-ausbau-b" titel="Noch einmal?" data-count="0" data-mode="programm" data-start-aus="w-ausbau-a">
 
@@ -289,153 +351,9 @@ Nach jedem Spiel fragt das Programm `Noch einmal? (ja/nein)`. Bei `ja` beginnt e
 
 </Station>
 
-<Station id="a-vertiefung-fassungen" titel="Vertiefung: Drei Fassungen von Zahlenraten" teil="A" sterne="2" min="10" extra="freiwillig">
-
-<p class="l-task__intro">Diese Station gehört zur Vertiefung im Termin und zählt nicht in deinem Fortschritt. Du beurteilst Programme, die du nicht selbst geschrieben hast, ohne sie auszuführen: Was erscheint, und ist die Fassung gut?</p>
-
-Drei Fassungen sollen dasselbe tun wie dein Spiel, nur mit festem `geheim = 42`. Die Tipps sind nacheinander 60, 10 und 42. Erwartet wird diese Ausgabe:
-
-```text data-run="no"
-Zu groß
-Zu klein
-Richtig!
-Versuche: 3
-```
-
-Die Funktion `hinweis` kennst du. In den Fassungen A und B steht sie oben im Programm und ist hier weggelassen. Vermute zuerst auf Papier, dann klick die Antwort an.
-
-<div class="k-try">
-
-### Fassung A
-
-```python data-run="no"
-geheim = 42
-geraten = 0
-versuche = 1
-while geraten != geheim:
-    geraten = int(input("Dein Tipp: "))
-    print(hinweis(geraten, geheim))
-    versuche = versuche + 1
-print(f"Versuche: {versuche}")
-```
-
-<Vorhersage>
-
-Was gibt Fassung A bei den Tipps 60, 10 und 42 aus, und wie beurteilst du sie?
-
-- Sie gibt genau die erwartete Ausgabe aus und ist richtig
-- [x] Die Hinweise stimmen, aber die letzte Zeile lautet `Versuche: 4` statt `Versuche: 3`
-- Python meldet einen Fehler, weil `versuche` in der Schleife benutzt wird
-- Sie läuft nie zu Ende
-
-Der Zähler startet bei 1 statt bei 0, also zeigt er am Ende einen Versuch zu viel. Das Programm läuft ohne Meldung und sieht auf den ersten Blick richtig aus. Solche Fehler findest du nur, wenn du vorher weißt, was herauskommen muss.
-
-</Vorhersage>
-
-</div>
-
-<div class="k-try">
-
-### Fassung B
-
-```python data-run="no"
-geheim = 42
-geraten = int(input("Dein Tipp: "))
-versuche = 1
-while geraten != geheim:
-    print(hinweis(geraten, geheim))
-    versuche = versuche + 1
-print("Richtig!")
-print(f"Versuche: {versuche}")
-```
-
-<Vorhersage>
-
-Was gibt Fassung B bei den Tipps 60, 10 und 42 aus, und wie beurteilst du sie?
-
-- Sie gibt genau die erwartete Ausgabe aus und ist richtig
-- [x] `Zu groß` erscheint immer wieder, das Programm endet nie
-- `Zu groß` erscheint einmal, danach steht `Versuche: 2` da
-- Python meldet `NameError`, weil `geraten` nicht in der Schleife steht
-
-Der Tipp wird nur einmal gelesen, vor der Schleife. In der Schleife ändert sich weder `geraten` noch `geheim`, die Bedingung bleibt für immer wahr: eine Endlosschleife. Die Tipps 10 und 42 werden nie gelesen. Frag dich bei jeder Schleife: Was in der Bedingung ändert sich im Rumpf?
-
-</Vorhersage>
-
-</div>
-
-<div class="k-try">
-
-### Fassung C
-
-```python data-run="no"
-geheim = 42
-versuche = 0
-fertig = False
-while fertig == False:
-    geraten = int(input("Dein Tipp: "))
-    versuche = versuche + 1
-    if geraten == geheim:
-        print("Richtig!")
-        fertig = True
-    else:
-        if geraten < geheim:
-            print("Zu klein")
-        else:
-            print("Zu groß")
-print("Versuche: " + str(versuche))
-```
-
-<Vorhersage>
-
-Was gibt Fassung C bei den Tipps 60, 10 und 42 aus, und wie beurteilst du sie?
-
-- [x] Sie gibt die erwartete Ausgabe aus und ist richtig, aber umständlicher als nötig
-- Sie gibt die erwartete Ausgabe aus, ist aber falsch, weil `hinweis` fehlt
-- Sie gibt `Versuche: 2` aus, weil der Treffer nicht mitzählt
-- Python meldet einen Fehler bei `fertig == False`
-
-Die Ausgabe ist die erwartete, die Fassung ist richtig. Sie ist nur länger, als sie sein müsste: Die Hinweise stehen ein zweites Mal als `if` im Programm, obwohl es dafür `hinweis` gibt, und die Schleife braucht keine Hilfsvariable `fertig`, wenn sie mit `geraten != geheim` laufen kann. Richtig, aber umständlich ist kein Fehler.
-
-</Vorhersage>
-
-</div>
-
-</Station>
-
-<Station id="a-vertiefung-reparatur" titel="Vertiefung: Fassung B reparieren" teil="A" sterne="2" min="8" extra="freiwillig">
-
-<p class="l-task__intro">Diese Station gehört zur Vertiefung im Termin und zählt nicht in deinem Fortschritt. Du reparierst Fassung B aus der vorigen Station, jetzt mit einer echten Zufallszahl.</p>
-
-<Aufgabe art="code" id="w-fassung-b" titel="Fassung B reparieren" data-count="0" data-mode="programm">
-
-<div class="a-task__text">
-
-Das Programm in der Vorlage ist Fassung B: Es zieht eine Zahl von 1 bis 100, liest einen Tipp, zeigt Hinweise und am Ende `Richtig!` und die Zahl der Versuche. Es läuft aber nicht zu Ende. Repariere es so, dass bei der Zahl 42 und den Tipps 60, 10 und 42 zum Beispiel diese vier Zeilen erscheinen: `Zu groß`, `Zu klein`, `Richtig!`, `Versuche: 3`. Geprüft werden die Hinweise in dieser Reihenfolge und die Zahl der Versuche, nicht der genaue Wortlaut. Der Aufbau bleibt: Der erste Tipp wird vor der Schleife gelesen. Dafür genügt eine zusätzliche Zeile.
-
-</div>
-
-<Editor datei="labor/w-fassung-b.vorlage.py" aria-label="Python-Code: Fassung B reparieren" />
-
-<Python rolle="tests" datei="labor/w-fassung-b.tests.py" />
-
-<Python rolle="solution" datei="labor/w-fassung-b.solution.py" />
-
-<Tipps>
-
-1. Die Bedingung der Schleife ist `geraten != geheim`. Wann kann sie falsch werden?
-2. Sie kann nur falsch werden, wenn sich `geraten` im Rumpf ändert. Wo wird `geraten` bisher gelesen?
-3. Eine zweite Zeile mit `input` gehört in den Rumpf der Schleife, nach dem Hinweis.
-
-</Tipps>
-
-</Aufgabe>
-
-</Station>
-
 <Station id="t-1" titel="Größen und Zeichen" teil="B" sterne="1" min="6">
 
-<p class="l-task__intro">Das Training 10 ist freiwillig. Am besten machst du es in der letzten Woche vor Termin 11, etwa 30 Minuten. Jetzt die erste Aufgabe: Rechne zuerst auf Papier, dann prüf hier. Rechne mit 1 GB gleich 1000 MB und 1 MB gleich 1000 KB. A hat die Nummer 65, B die 66, und so weiter. Trag die Zahl oder den Buchstaben ein, ohne Leerzeichen und ohne Anführungszeichen.</p>
+<p class="l-task__intro">Das Training 10 ist freiwillig. Am besten machst du es in der letzten Woche vor Termin 11. Jetzt die erste Aufgabe: Rechne zuerst auf Papier, dann prüf hier. Rechne mit 1 GB gleich 1000 MB und 1 MB gleich 1000 KB. A hat die Nummer 65, B die 66, und so weiter. Trag die Zahl oder den Buchstaben ein, ohne Leerzeichen und ohne Anführungszeichen.</p>
 
 <Aufgabe art="trace" id="tr-1" titel="Größen und Zeichen" data-count="0">
 
@@ -590,7 +508,7 @@ Du denkst dir eine Zahl von 1 bis 100, der Computer rät sie mit der Mitte. Er k
 
 </Aufgabe>
 
-<p class="k-small k-muted">Zum Weiterdenken: Mach daraus ein Spiel mit dir. Statt `hinweis(tipp, geheim)` fragt der Computer mit `input`, ob seine Zahl zu klein, zu groß oder richtig ist, zum Beispiel mit `k`, `g` und `r`. Dann denkst du dir eine Zahl, und er findet sie in höchstens 7 Versuchen. Mit 1 bis 1000 sind es höchstens 10. Dasselbe Prinzip nutzt ein Rechner, wenn er in einem nach Größe sortierten Verzeichnis sucht, zum Beispiel in einem Telefonbuch.</p>
+<p class="k-small k-muted">Zum Weiterdenken: Aus der Station „Der Rechner rät“ weißt du, dass die Mitte bei 1 bis 100 höchstens 7 und bei 1 bis 1000 höchstens 10 Versuche braucht. Dasselbe Prinzip nutzt ein Rechner, wenn er in einem nach Größe sortierten Verzeichnis sucht, zum Beispiel in einem Telefonbuch.</p>
 
 </Knobel>
 

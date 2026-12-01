@@ -129,14 +129,16 @@ test('Termin 02, Training 3: Tests prüfen Grenze und beide Seiten (ein `>=` sta
   assert.ok(tipps.includes(7) && tipps.some((x) => x < 7) && tipps.some((x) => x > 7), 'Tipps unter, auf und über 7: ' + tipps);
 });
 
-test('Labor: die Minuten von Teil B stehen nicht fest im Skript, sondern kommen aus <Labor zuhause>', () => {
+test('Labor: Teil B zeigt keine Minuten an, zuhause="…" bleibt Datenattribut und der Einleitungssatz nennt keine Minuten', () => {
   const js = fs.readFileSync(path.join(SITE, 'assets', 'js', 'labor.js'), 'utf8');
   assert.ok(!/\(45 Min, Pflicht\)/.test(js), 'labor.js enthält „(45 Min, Pflicht)“ fest');
-  for (const [v, min] of [['v01', '45'], ['v02', '48'], ['v03', '47'], ['v04', '57']]) {
+  assert.ok(!/' Min[ ,)'`]|\d+ Min\b| Minuten/.test(js), 'labor.js zeigt Minuten an');
+  for (const [v, min] of [['v01', '45'], ['v02', '48'], ['v03', '57'], ['v04', '59']]) {
     const mdx = fs.readFileSync(path.join(WURZEL, 'app', 'inhalte', v, 'labor.mdx'), 'utf8');
     assert.match(mdx, new RegExp(`<Labor [^>]*zuhause="${min}"`), `${v}: zuhause="${min}" fehlt`);
-    const intro = /Das Training gehört zum Termin:[^<]*?(\d+) Minuten/.exec(mdx);
-    assert.equal(intro && intro[1], min, `${v}: Überschrift und Satz bei t-1 nennen verschiedene Minuten`);
+    const intro = /Das Training gehört zum Termin:[^<]*/.exec(mdx);
+    assert.ok(intro, `${v}: Einleitungssatz des Trainings fehlt`);
+    assert.ok(!/\d+ Minuten/.test(intro[0]), `${v}: Einleitungssatz des Trainings nennt Minuten`);
   }
 });
 

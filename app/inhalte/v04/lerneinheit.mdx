@@ -1,6 +1,6 @@
 ---
 titel: "Termin 04 · Solange es stimmt: Formeln und Schleifen · Lerneinheit · Informatik Maschinenbau"
-beschreibung: "Eine Bedingung aus einem Text in eine Formel übersetzen, Tabellen mit vier Variablen, gleichwertige Ausdrücke und die Regel von De Morgan, while-Schleifen und eine Eingabe wiederholen, bis sie gültig ist. Mit Schaltern und einem Plan mit Rücksprung zum Ausprobieren und einer Vertiefung: von der Tabelle zur Formel."
+beschreibung: "Eine Bedingung aus einem Text in eine Formel übersetzen, Tabellen mit vier Variablen, gleichwertige Ausdrücke und die Regel von De Morgan, while-Schleifen und eine Eingabe wiederholen, bis sie gültig ist. Mit Schaltern und einem Plan mit Rücksprung zum Ausprobieren und dazu der Weg von der Tabelle zur Formel."
 body:
   data-lesson: V04
   data-page: lerneinheit
@@ -199,11 +199,11 @@ Für den Vergleich wird JavaScript benötigt. Beispiel: NICHT (C UND D) hat die 
 
 </Explorable>
 
-### Erklärvideo (ca. 3 Min)
+### Erklärvideo
 
 <Video name="v04-theorie" id="video-theorie" titel="Erklärvideo: Gleichwertig: zwei Tabellen, eine Spalte" fehlt="Video folgt. Bis dahin: Die Tabellen oben und der Baustein zeigen dasselbe.">
 
-Erklärvideo: Gleichwertig: zwei Tabellen, eine Spalte (ca. 3 Min). Untertitel sind eingeschaltet (Deutsch).
+Erklärvideo: Gleichwertig: zwei Tabellen, eine Spalte. Untertitel sind eingeschaltet (Deutsch).
 
 </Video>
 
@@ -263,7 +263,91 @@ Wir schreiben immer Klammern. Nur beim Lesen fremder Ausdrücke brauchst du den 
 
 </Abschnitt>
 
-<Abschnitt id="while" nr="3" titel="Wiederholen, solange: while">
+<Abschnitt id="tabelle-formel" nr="3" titel="Von der Tabelle zur Formel" zusatz="Vertiefung">
+
+Bisher war die Formel gegeben, und du hast die Tabelle ausgefüllt. Jetzt ist es umgekehrt: Die Tabelle ist gegeben, und du suchst eine Formel dazu. Das ist die Aufgabe, wenn eine Regel zuerst als Wunsch feststeht und dann gebaut wird.
+
+Ein Beispiel: Drei Leute stimmen ab, welcher Film läuft. Die Abstimmung gilt, wenn **mindestens zwei von drei** dafür sind. A, B und C sind „dafür“, M ist „angenommen“. Das ist die Wunschtabelle:
+
+<div class="k-tablewrap">
+<table class="k-types">
+<thead><tr><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th><th scope="col">M</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>0</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>1</td><td>0</td><td>1</td><td>1</td></tr>
+<tr><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+<tr><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+</tbody>
+</table>
+</div>
+
+Das Rezept hat drei Schritte:
+
+1. **Zeilen mit Ergebnis 1 suchen.** Die Nullen brauchst du nicht.
+2. **Für jede solche Zeile eine UND-Kette bauen, die nur in dieser Zeile 1 ist.** Steht in der Zeile bei einer Variablen eine 1, schreibst du die Variable hin. Steht dort eine 0, schreibst du NICHT davor. Zeile 011 ergibt zum Beispiel (NICHT A) UND B UND C.
+3. **Alle Ketten mit ODER verbinden.** Es genügt, dass eine passt.
+
+<div class="k-try">
+
+### Vorhersage: Wie viele Ketten
+
+<Vorhersage>
+
+Wie viele UND-Ketten liefert das Rezept für die Abstimmung?
+
+- 3
+- [x] 4
+- 5
+- 8
+
+Es gibt vier Zeilen mit M = 1: 011, 101, 110 und 111. Jede Zeile ergibt eine Kette.
+
+</Vorhersage>
+
+</div>
+
+Schreib die vier Ketten auf Papier auf und verbinde sie mit ODER. Es ist eine lange Formel.
+
+<details class="k-deep">
+<summary>Die Formel nach dem Rezept</summary>
+
+M = ((NICHT A) UND B UND C) ODER (A UND (NICHT B) UND C) ODER (A UND B UND (NICHT C)) ODER (A UND B UND C)
+
+</details>
+
+**Geht das kürzer?** Schau auf die letzten beiden Ketten: A UND B UND (NICHT C) und A UND B UND C. Sie unterscheiden sich nur bei C. Ob C 0 oder 1 ist, spielt keine Rolle, sobald A und B gelten, denn (NICHT C) ODER C ist immer 1. Beide zusammen sagen also einfach: A UND B. Mit den anderen Paaren geht es genauso: Die Kette A UND B UND C darfst du mehrmals verwenden. Sie ergibt mit 101 die Kette A UND C und mit 011 die Kette B UND C. So entsteht die kurze Form: M = (A UND B) ODER (A UND C) ODER (B UND C). In Worten: Irgendein Paar ist dafür.
+
+Ob die kurze Formel wirklich dasselbe meint wie die Wunschtabelle, entscheidet wie in Abschnitt 2 nur die Tabelle. Der Baustein „Gleichwertig oder nicht?“ kennt nur zwei Variablen, deshalb rechnest du diese Tabelle selbst.
+
+<div class="k-try">
+
+### Übung: Stimmt die kurze Formel?
+
+Füll die Tabelle für M = (A UND B) ODER (A UND C) ODER (B UND C) auf Papier aus, dann prüf sie hier Zeile für Zeile. Die Hilfsspalten sind die drei Paare. Vergleich danach die Spalte M mit der Wunschtabelle. Trag in jedes Feld 0 oder 1 ein, ohne Anführungszeichen.
+
+<Aufgabe art="trace" id="mehrheit" titel="M = (A UND B) ODER (A UND C) ODER (B UND C)">
+
+<Daten datei="lerneinheit/mehrheit.daten.json" />
+
+</Aufgabe>
+
+</div>
+
+Die Spalte ist 0 0 0 1 0 1 1 1, genau wie in der Wunschtabelle. Beide Formeln sind <Begriff e="Zwei Ausdrücke sind gleichwertig, wenn ihre Ergebnisspalten in jeder Zeile übereinstimmen. Sie liefern dann bei jeder Belegung dasselbe Ergebnis.">gleichwertig</Begriff>. Das Rezept liefert immer eine richtige Formel, aber nicht die kürzeste. Die kürzere findest du, indem du Ketten zusammenfasst, die sich in einer Variablen unterscheiden.
+
+<Hinweis art="merke">
+
+Von der Tabelle zur Formel: Zeilen mit 1 suchen, je Zeile eine UND-Kette (bei einer 0 steht NICHT vor der Variablen), alle Ketten mit ODER verbinden. Zwei Ketten, die sich in nur einer Variablen unterscheiden, fasst du zu einer kürzeren zusammen.
+
+</Hinweis>
+
+</Abschnitt>
+
+<Abschnitt id="while" nr="4" titel="Wiederholen, solange: while">
 
 `if` fragt einmal. Wie bringst du einen Raketenstart dazu, 5, 4, 3, 2, 1 zu zählen? Der Ablauf muss zurückspringen. Im Plan führt dazu ein Pfeil hinter dem Rumpf zurück vor die Raute.
 
@@ -332,7 +416,7 @@ print("Start!")
 
 </Abschnitt>
 
-<Abschnitt id="eingabe" nr="4" titel="Eingabe wiederholen, bis sie gültig ist">
+<Abschnitt id="eingabe" nr="5" titel="Eingabe wiederholen, bis sie gültig ist">
 
 Ein Würfel zeigt 1 bis 6. Eine Eingabe ist gültig, wenn beides stimmt: A = „mindestens 1“ (`wurf >= 1`) UND B = „höchstens 6“ (`wurf <= 6`). Die Schleife soll wiederholen, wenn das nicht gilt: NICHT (A UND B).
 
@@ -395,82 +479,9 @@ Fast jede Eingabe im Alltag wird geprüft: Passwort, Menge, Monat. Dafür brauch
 
 </Abschnitt>
 
-<Abschnitt id="vertiefung-theorie" nr="5" titel="Vertiefung: Von der Tabelle zur Formel" zusatz="Vertiefung, etwa 20 Minuten">
-
-<p class="k-small k-muted">Diese Vertiefung ist nicht klausurrelevant und zählt nicht im Fortschritt. Sie dreht um, was du in diesem Termin gemacht hast.</p>
-
-Bisher war die Formel gegeben, und du hast die Tabelle ausgefüllt. Jetzt ist es umgekehrt: Die Tabelle ist gegeben, und du suchst eine Formel dazu. Das ist die Aufgabe jeder Schaltung, die ein Techniker entwirft: Erst steht fest, wann etwas passieren soll, dann baut man die Formel.
-
-Ein Beispiel: Im Flur gibt es zwei Lichtschalter, A am einen Ende und B am anderen. Die Lampe Y soll angehen, wenn genau einer von beiden umgelegt ist.
-
-<div class="k-tablewrap">
-<table class="k-types">
-<thead><tr><th scope="col">A</th><th scope="col">B</th><th scope="col">Y</th></tr></thead>
-<tbody>
-<tr><td>0</td><td>0</td><td>0</td></tr>
-<tr><td>0</td><td>1</td><td>1</td></tr>
-<tr><td>1</td><td>0</td><td>1</td></tr>
-<tr><td>1</td><td>1</td><td>0</td></tr>
-</tbody>
-</table>
-</div>
-
-Das Rezept hat drei Schritte:
-
-1. **Zeilen mit Ergebnis 1 suchen.** Hier sind es die Zeilen 01 und 10. Die Nullen brauchst du nicht.
-2. **Für jede solche Zeile eine UND-Kette bauen, die nur in dieser Zeile 1 ist.** Steht in der Zeile bei einer Variablen eine 1, schreibst du die Variable hin. Steht dort eine 0, schreibst du NICHT davor. Zeile 01: (NICHT A) UND B. Zeile 10: A UND (NICHT B).
-3. **Alle Ketten mit ODER verbinden.** Es genügt, dass eine passt.
-
-Das Ergebnis: Y = ((NICHT A) UND B) ODER (A UND (NICHT B)). In Worten: Die Lampe geht an, wenn A aus und B an ist, oder wenn A an und B aus ist. Das ist „genau einer von beiden“. In der Informatik heißt das XOR, dem du in Termin 06 wieder begegnest.
-
-Das Rezept funktioniert für jede Tabelle, liefert aber nicht immer die kürzeste Formel. Eine kürzere kannst du dir selbst ausdenken, zum Beispiel aus dem Satz „mindestens einer, aber nicht beide“: Y2 = (A ODER B) UND (NICHT (A UND B)). Ob sie dasselbe meint, entscheidet wie in Abschnitt 2 nur die Tabelle.
-
-<div class="k-try">
-
-### Vorhersage: Das Rezept anwenden
-
-<Vorhersage>
-
-Die Lampe Y soll genau dann angehen, wenn beide Schalter gleich stehen, also in den Zeilen 00 und 11. Welche Formel baut das Rezept?
-
-- [x] ((NICHT A) UND (NICHT B)) ODER (A UND B)
-- ((NICHT A) ODER (NICHT B)) UND (A ODER B)
-- (A UND (NICHT B)) ODER ((NICHT A) UND B)
-- A UND B
-
-Zeile 00 ergibt (NICHT A) UND (NICHT B), Zeile 11 ergibt A UND B, dazwischen steht ODER. Die zweite Formel sieht ähnlich aus, ihre Spalte ist aber 0 1 1 0, das ist „genau einer“. Die dritte Formel ist ebenfalls „genau einer“.
-
-</Vorhersage>
-
-</div>
-
-<div class="k-try">
-
-### Übung: Ist die kürzere Formel gleichwertig?
-
-Füll die Tabelle für Y2 = (A ODER B) UND (NICHT (A UND B)) auf Papier aus, dann prüf sie hier Zeile für Zeile. Die Hilfsspalten sind A ODER B und NICHT (A UND B). Vergleich danach die Spalte Y mit der Spalte Y aus der Tabelle oben: Sind sie in jeder Zeile gleich? Trag in jedes Feld 0 oder 1 ein, ohne Anführungszeichen.
-
-<Aufgabe art="trace" id="formel" titel="Y2 = (A ODER B) UND (NICHT (A UND B))">
-
-<Daten datei="lerneinheit/formel.daten.json" />
-
-</Aufgabe>
-
-</div>
-
-Die Spalte ist 0 1 1 0, genau wie in der Wunschtabelle. Beide Formeln sind <Begriff e="Zwei Ausdrücke sind gleichwertig, wenn ihre Ergebnisspalten in jeder Zeile übereinstimmen. Sie liefern dann bei jeder Belegung dasselbe Ergebnis.">gleichwertig</Begriff>, wie in Abschnitt 2: Die Tabelle entscheidet.
-
-<Hinweis art="merke">
-
-Von der Tabelle zur Formel: Zeilen mit 1 suchen, je Zeile eine UND-Kette (bei einer 0 steht NICHT vor der Variablen), alle Ketten mit ODER verbinden. Ob eine kürzere Formel dasselbe meint, prüft die Tabelle.
-
-</Hinweis>
-
-</Abschnitt>
-
 <Abschnitt id="selbstcheck" nr="6" titel="Selbstcheck">
 
-Sechs Fragen in den Formen der Klausur: Text in Formel, Tabelle, gleichwertig, Vorrang, Ausgabe bestimmen, Eingabe prüfen. Die Reihenfolge der Fragen und Antworten ist bei jedem Aufruf anders. Rechne im Kopf oder auf Papier, nicht im Editor.
+Acht Fragen in den Formen der Klausur: Text in Formel, Tabelle, gleichwertig, Vorrang, Ausgabe bestimmen, Eingabe prüfen, Mehrheit und Spielschleife. Die Reihenfolge der Fragen und Antworten ist bei jedem Aufruf anders. Rechne im Kopf oder auf Papier, nicht im Editor.
 
 <Quiz id="v04">
 
@@ -514,7 +525,7 @@ Welche Paare sind gleichwertig? Kreuze alle richtigen an.
 
 <Erklaerung>
 
-Beim ersten Paar sind beide Spalten 1 1 1 0, beim zweiten beide 1 0 0 0. Das dritte Paar hat 1 1 1 0 gegen 1 0 0 0, das vierte 0 1 1 1 gegen 0 0 0 1.
+`NICHT (A UND B)` und `(NICHT A) ODER (NICHT B)` haben beide die Spalte 1 1 1 0. `NICHT (A ODER B)` und `(NICHT A) UND (NICHT B)` haben beide die Spalte 1 0 0 0. Bei `NICHT (A UND B)` gegen `(NICHT A) UND (NICHT B)` steht 1 1 1 0 gegen 1 0 0 0, bei `A ODER B` gegen `A UND B` steht 0 1 1 1 gegen 0 0 0 1: Diese Paare sind nicht gleichwertig.
 
 </Erklaerung>
 
@@ -562,7 +573,45 @@ Die Eingabe `wurf` soll wiederholt werden, solange sie nicht zwischen 1 und 6 li
 
 <Erklaerung>
 
-Die ersten zwei sind gleichwertig, das ist De Morgan. `wurf < 1 and wurf > 6` ist nie wahr, die Schleife liefe nie. `wurf >= 1 or wurf <= 6` ist immer wahr, das ist eine Endlosschleife.
+`wurf < 1 or wurf > 6` und `not (wurf >= 1 and wurf <= 6)` sind gleichwertig, das ist De Morgan. `wurf < 1 and wurf > 6` ist nie wahr, die Schleife liefe nie. `wurf >= 1 or wurf <= 6` ist immer wahr, das ist eine Endlosschleife.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="mehrheit" typ="mc" punkte="3" titel="Von der Tabelle zur Formel">
+
+Y ist 1 genau in den Zeilen A = 0, B = 1 und A = 1, B = 0. In den anderen beiden Zeilen ist Y gleich 0. Welche Formel hat diese Tabelle?
+
+- [x] (A UND (NICHT B)) ODER ((NICHT A) UND B)
+- A ODER B
+- (A UND B) ODER ((NICHT A) UND (NICHT B))
+- (NICHT A) UND (NICHT B)
+
+<Erklaerung>
+
+Nach dem Rezept ergibt jede Zeile mit Ergebnis 1 eine UND-Kette: A = 0, B = 1 ergibt (NICHT A) UND B, A = 1, B = 0 ergibt A UND (NICHT B). Beide Ketten werden mit ODER verbunden. A ODER B wäre auch bei A = 1, B = 1 wahr, und die Formel mit (A UND B) ist genau in den beiden Zeilen wahr, die hier 0 sind.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="spielschleife" typ="output" punkte="3" antwort="6" titel="Code lesen: Spielschleife">
+
+Was gibt das Programm aus?
+
+```python class="k-code" data-run="nach-antwort"
+leben = 2
+punkte = 0
+while leben > 0 and punkte < 10:
+    punkte = punkte + 3
+    leben = leben - 1
+print(punkte)
+```
+
+<Erklaerung>
+
+Runde 1: Beide Bedingungen stimmen, punkte ist 3, leben ist 1. Runde 2: Sie stimmen noch, punkte ist 6, leben ist 0. Jetzt ist `leben > 0` falsch, und bei `and` genügt das für das Ende, obwohl `punkte < 10` noch gilt. Ausgabe: `6`. Das Spiel endete, weil die Leben aufgebraucht waren.
 
 </Erklaerung>
 
@@ -588,16 +637,14 @@ Jetzt bist du dran. Im Labor zeichnest du einen Plan mit Rücksprung, ordnest Ze
 <tbody>
 <tr><td>0–10</td><td>Papier, Beamer</td><td><strong>Warm-up.</strong> Training Termin 03, „Wahrheitstabelle ausfüllen“: Y = (A ODER B) UND (NICHT C) auf Papier (5). Auflösung: Hilfsspalte A ODER B <code>0 0 1 1 1 1 1 1</code>, NICHT C <code>1 0 1 0 1 0 1 0</code>, Ergebnis <code>0 0 1 0 1 0 1 0</code> (2). Rückblick auf die vier Schritte. Frage in die Runde: Wie viele Zeilen hat die Tabelle bei vier Aussagen? (3)</td></tr>
 <tr><td>10–40</td><td>Lerneinheit 1</td><td><strong>Theorie 1: vom Text zur Formel.</strong> Presse, Text, Variablen festlegen (3). Wörter und Klammern an zwei Sätzen, „Satz übersetzen“ per Zuruf (5). 16 Zeilen: Zeilen zählen, Reihenfolge, F an der Tafel vorrechnen (6). Baustein „Vier Schalter, eine Presse“ mit Vermutung (4). Vorhersage „Wie viele Einsen“ (2). Die Tabelle auf Papier: Jede Tischhälfte rechnet 8 Zeilen, 0000 bis 0111 oder 1000 bis 1111, die Hilfsspalten zuerst (6). An der Tafel zusammensetzen: 2 und 5 Einsen, zusammen 7 (2). Die Übung „Tabelle ausfüllen“ mit dem Prüfen ist Hausaufgabe. Verplant: 28.</td></tr>
-<tr><td>40–70</td><td>Lerneinheit 2</td><td><strong>Theorie 2: gleichwertig.</strong> Zwei Schreibweisen der Sperre, beide Spalten auf Papier, vergleichen (7). Die gefährliche dritte Schreibweise (2). Baustein „Gleichwertig oder nicht?“ mit Vermutung (5). Regel von De Morgan, Ruhezustand als zweites Beispiel (3). Vorrang: zwei Klammerungen, die Tischhälften rechnen je eine Tabelle, vergleichen, Vorhersage (8). „Wir schreiben immer Klammern“ als Abschluss (3). Verplant: 28.</td></tr>
-<tr><td>70–100</td><td>Lerneinheit 3, Labor 1 (Karte 1), 2, 4</td><td><strong>Programmieren 1: wiederholen, solange.</strong> Rückgriff: <code>if</code> fragt einmal (2). Countdown: Plan mit Rücksprung an der Tafel, Code mit Karte 1 (5). Baustein „Die Schleife von Hand drehen“ mit Vermutung (4). Vorhersage „Ein Zeichen anders“ (2). Einkauf zusammenrechnen am Beamer, Plan und Code nebeneinander, <code>!=</code> genannt (5). Alle zeichnen „Sparziel“ (10). Verplant: 28. Station 3 und 5 laufen nicht einzeln.</td></tr>
-<tr><td>100–125</td><td>Lerneinheit 4, Labor 1 (Karte 2), 6, 8</td><td><strong>Programmieren 2: Eingabe wiederholen.</strong> Würfel: Plan, gültig und ungültig, De Morgan als Brücke, <code>not</code> mit Karte 2, Vorhersage (10). „Monat eintragen“ als Lückentext (8). „Becken füllen“ gemeinsam am Beamer, die Endlosschleife läuft nur dort (5). Auftrag für zu Hause, Pflicht, zusammen 57 Minuten: Stationen 3, 5 und 7 (17), Selbstcheck (7) und Training (33) (2). Termin 05 beginnt mit der Tabelle aus dem Training. Verplant: 25.</td></tr>
+<tr><td>40–70</td><td>Lerneinheit 2, 3</td><td><strong>Theorie 2: gleichwertig, von der Tabelle zur Formel.</strong> Zwei Schreibweisen der Sperre, beide Spalten auf Papier, vergleichen (5). Die gefährliche dritte Schreibweise (1). Baustein „Gleichwertig oder nicht?“ mit Vermutung (2). Regel von De Morgan, Ruhezustand als zweites Beispiel (3). Vorrang: eine Klammerung an der Tafel, Vorhersage, „Wir schreiben immer Klammern“ (3). <strong>Vertiefung „Von der Tabelle zur Formel“</strong> (Abschnitt 3): Wunschtabelle „mindestens zwei von drei“, Rezept, Vorhersage (4). Alle schreiben die Formel nach dem Rezept auf Papier, Auflösung (4). Zwei Ketten verschmelzen, die kurze Formel mit der Übung prüfen, nur die ersten vier Zeilen gemeinsam, den Rest zu zweit (6). Verplant: 28. Die Übung „Zwei Klammerungen“ steht zum Nachlesen und Üben auf der Seite.</td></tr>
+<tr><td>70–100</td><td>Lerneinheit 4, Labor 1 (Karte 1), 2, 4, 8</td><td><strong>Programmieren 1: wiederholen, solange.</strong> Rückgriff: <code>if</code> fragt einmal (1). Countdown: Plan mit Rücksprung an der Tafel, Code mit Karte 1 (4). Baustein „Die Schleife von Hand drehen“ mit Vermutung (3). Vorhersage „Ein Zeichen anders“ (2). Einkauf zusammenrechnen am Beamer, Plan und Code nebeneinander, <code>!=</code> genannt (4). Alle zeichnen „Sparziel“ (10). „Becken füllen“ gemeinsam am Beamer, die Endlosschleife läuft nur dort (4). Verplant: 28. Station 3 und 5 laufen nicht einzeln.</td></tr>
+<tr><td>100–125</td><td>Lerneinheit 5, Labor 1 (Karte 2), 6, 9</td><td><strong>Programmieren 2: Eingabe wiederholen, Endet die Schleife sicher?</strong> Würfel: Plan, gültig und ungültig, De Morgan als Brücke, <code>not</code> mit Karte 2, Vorhersage (8). „Monat eintragen“ als Lückentext gemeinsam am Beamer (4). <strong>Vertiefung „Endet die Schleife sicher?“</strong> (Station 9): drei Fragen an eine Schleife, die Fehlersuche mit drei kleinen Programmen (5), dann „Dosenwerfen“ reparieren (7). Verplant: 24. Auftrag für zu Hause, Pflicht, zusammen 59 Minuten: Stationen 3, 5 und 7 (17), Selbstcheck (9) und Training (33). Termin 05 beginnt mit der Tabelle aus dem Training.</td></tr>
 </tbody>
 </table>
 </div>
 
-<p class="k-small k-muted">Wenn die Zeit trotzdem knapp wird: Im Block 10–40 rechnet nur die Hälfte der Gruppe, die andere Hälfte liest an der Tafel mit. Im Block 40–70 gibt es nur eine Tabelle zum Vorrang (an der Tafel), die zweite zu Hause. Im Block 70–100 wird „Sparziel“ gemeinsam an der Tafel gezeichnet statt einzeln; der Einkauf wird nur gezeigt (Plan und Code auf der Seite, ein Lauf). Im letzten Block entfällt zuerst „Becken füllen“ (Hausaufgabe), dann hat der Lückentext Vorrang vor der Vorhersage.</p>
-
-<p class="k-small k-muted"><strong>Vertiefungen (je etwa 20 Minuten, wenn die Gruppe zügig ist).</strong> Die Theorie-Vertiefung „Von der Tabelle zur Formel“ (Lerneinheit, Abschnitt 5) läuft am Ende des Blocks 40–70, nach Gleichwertigkeit und Vorrang: Sie dreht die Aufgabe um und endet mit einem Gleichwertigkeitsbeweis per Tabelle. Dafür wird in diesem Block die zweite Tabelle zum Vorrang nur an der Tafel gerechnet (zu Hause die Übung). Die Praxis-Vertiefung „Wann endet die Schleife?“ steht im Labor in Teil A hinter „Fehler finden: Becken füllen“ und läuft am Ende des Blocks 100–125, weil sie De Morgan aus Block 40–70 und die Eingabeprüfung aus Block 100–125 voraussetzt. Dafür entfällt dort „Becken füllen“ am Beamer (Hausaufgabe) und der Lückentext wird gemeinsam gelöst statt einzeln. Wenn die Zeit nicht für beide reicht, hat die Praxis Vorrang; was im Termin nicht läuft, steht zum Nachlesen auf der Seite. Beide sind nicht klausurrelevant und zählen nicht im Fortschritt, das Pflichttraining bleibt unverändert (zusammen mit dem Selbstcheck 57 Minuten).</p>
+<p class="k-small k-muted">Wenn die Zeit trotzdem knapp wird: Im Block 10–40 rechnet nur die Hälfte der Gruppe, die andere Hälfte liest an der Tafel mit. Im Block 40–70 wird die Übung zur kurzen Formel nur an der Tafel gerechnet, die Tabelle selbst ausfüllen alle zu Hause. Im Block 70–100 wird „Sparziel“ gemeinsam an der Tafel gezeichnet statt einzeln; der Einkauf wird nur gezeigt (Plan und Code auf der Seite, ein Lauf). Im letzten Block wird der Lückentext zu Hause gelöst.</p>
 
 <p class="k-small k-muted">Wie weit die Gruppe im Training ist und an welcher Aufgabe sie hängt, zeigt vor dem nächsten Termin die Kursübersicht (Konto, „Kursübersicht für Dozierende“). Gezählt wird dort nur, wer mit Konto lernt. Die Knobelaufgaben am Ende des Labors sind freiwillig und zählen dort nicht mit.</p>
 
