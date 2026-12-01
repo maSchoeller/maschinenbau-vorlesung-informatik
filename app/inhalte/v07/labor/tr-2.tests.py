@@ -11,15 +11,15 @@ def _pruefe(eingaben):
         if enthaelt(l, "blatt") and len(w) == 2:
             ist.append(tuple(w))
             zeilen_.append(l)
-    soll = [(i + 1, w) for i, w in enumerate(werte)]
-    if len(ist) != len(soll):
-        zeige = zeilen_[len(soll)] if len(ist) > len(soll) else (z[-1] if z else "")
-        fehler("%d Blatt-Zeilen statt %d" % (len(ist), len(soll)), ausgabe=zeige)
-    for i in range(len(soll)):
-        if ist[i] != soll[i]:
-            if ist[i][0] == soll[i][0]:
-                fehler("Blatt %d: %d statt %d Punkte" % (soll[i][0], ist[i][1], soll[i][1]), ausgabe=zeilen_[i])
-            fehler("Zeile %d: Blatt %d statt Blatt %d" % (i + 1, ist[i][0], soll[i][0]), ausgabe=zeilen_[i])
+    erwartet = [(i + 1, w) for i, w in enumerate(werte)]
+    if len(ist) != len(erwartet):
+        zeige = zeilen_[len(erwartet)] if len(ist) > len(erwartet) else (z[-1] if z else "")
+        fehler("%d Blatt-Zeilen statt %d" % (len(ist), len(erwartet)), ausgabe=zeige)
+    for i in range(len(erwartet)):
+        if ist[i] != erwartet[i]:
+            if ist[i][0] == erwartet[i][0]:
+                fehler("Blatt %d: %d statt %d Punkte" % (erwartet[i][0], ist[i][1], erwartet[i][1]), ausgabe=zeilen_[i])
+            fehler("Zeile %d: Blatt %d statt Blatt %d" % (i + 1, ist[i][0], erwartet[i][0]), ausgabe=zeilen_[i])
 
 def test_drei_blaetter():
     """3 Blätter mit 8, 10, 4 Punkten: je Blatt eine Zeile „Blatt 1: 8 Punkte“ bis „Blatt 3: 4 Punkte“"""
