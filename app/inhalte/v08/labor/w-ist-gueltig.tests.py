@@ -1,8 +1,14 @@
+# Funktionstest ohne Ausgabe: ist_gueltig(a, b, c, d, p) gibt True oder False zurück und ruft pruefziffer auf.
+
 def _pruefe(a, b, c, d, p, soll):
-    assert "ist_gueltig" in globals(), "Die Funktion ist_gueltig fehlt."
+    if "ist_gueltig" not in globals():
+        fehler("Funktion ist_gueltig fehlt")
     erg = ist_gueltig(a, b, c, d, p)
-    assert erg is not None, "ist_gueltig(%d, %d, %d, %d, %d) gibt None zurück. Die Funktion braucht in jedem Zweig ein return." % (a, b, c, d, p)
-    assert erg is soll, "ist_gueltig(%d, %d, %d, %d, %d) soll %s ergeben. Bei dir kommt %r heraus." % (a, b, c, d, p, soll, erg)
+    aufruf = "ist_gueltig(%d, %d, %d, %d, %d)" % (a, b, c, d, p)
+    if erg is None:
+        fehler("%s gibt None zurück" % aufruf, tipp="Die Funktion braucht in jedem Zweig ein return.")
+    if erg is not soll:
+        fehler("%s gibt %r statt %s" % (aufruf, erg, soll))
 
 def test_richtig():
     """1 2 3 4 mit Prüfziffer 8 ist gültig"""
@@ -33,6 +39,8 @@ def test_ruft_pruefziffer_auf():
     echt = globals()["pruefziffer"]
     globals()["pruefziffer"] = lambda a, b, c, d: 7
     try:
-        assert ist_gueltig(1, 2, 3, 4, 7) is True and ist_gueltig(1, 2, 3, 4, 8) is False, "ist_gueltig soll die Funktion pruefziffer aufrufen und deren Ergebnis mit p vergleichen."
+        gut, schlecht = ist_gueltig(1, 2, 3, 4, 7), ist_gueltig(1, 2, 3, 4, 8)
     finally:
         globals()["pruefziffer"] = echt
+    if gut is not True or schlecht is not False:
+        fehler("pruefziffer wird nicht aufgerufen", tipp="Vergleiche das Ergebnis von pruefziffer(a, b, c, d) mit p.")

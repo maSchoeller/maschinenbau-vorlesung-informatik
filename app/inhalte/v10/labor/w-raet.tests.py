@@ -1,3 +1,5 @@
+# Geprüft wird die Zahl der Versuche in der Schlusszeile, nicht der Wortlaut. Der Test antwortet so, als hätte er sich die Zahl gedacht.
+
 def _antworten(geheim):
     # So antwortest du, wenn du dir die Zahl geheim gedacht hast: größer, kleiner oder richtig.
     unten, oben = 1, 100
@@ -16,10 +18,11 @@ def _antworten(geheim):
 
 def _pruefe(geheim):
     ant = _antworten(geheim)
-    z = zeilen(run_program(ant))
-    letzte = z[-1] if z else ""
-    soll = "Gefunden nach %d Versuchen" % len(ant)
-    assert letzte.lower() == soll.lower(), "Bei deiner Zahl %d sind es %d Versuche (Antworten: %s). Dein Programm gibt zuletzt aus: '%s'" % (geheim, len(ant), ", ".join(ant), letzte)
+    pruefe_ausgabe(ant, zahlen=[len(ant)],
+                   tipps={len(ant) - 1: "Der Versuch mit dem Treffer zählt mit.",
+                          len(ant) + 1: "Jeder Tipp zählt genau einmal."},
+                   bei="Bei deiner Zahl %d (Antworten: %s)" % (geheim, ", ".join(ant)),
+                   beispiel="Gefunden nach %d Versuchen" % len(ant))
 
 def test_sofort():
     """Deine Zahl ist 50: der erste Tipp trifft, 1 Versuch"""
@@ -41,7 +44,6 @@ def test_hoechstens_sieben():
     """Jede Zahl von 1 bis 100 findet der Rechner in höchstens 7 Versuchen"""
     for geheim in range(1, 101):
         ant = _antworten(geheim)
-        assert len(ant) <= 7, "Der Rechner braucht bei %d mehr als 7 Versuche. Tippt er immer die Mitte?" % geheim
-        z = zeilen(run_program(ant))
-        letzte = z[-1] if z else ""
-        assert letzte.lower() == ("Gefunden nach %d Versuchen" % len(ant)).lower(), "Bei deiner Zahl %d sind es %d Versuche. Dein Programm gibt zuletzt aus: '%s'" % (geheim, len(ant), letzte)
+        if len(ant) > 7:
+            fehler("Mehr als 7 Versuche bei %d" % geheim, tipp="Tippt er immer die Mitte?")
+        _pruefe(geheim)

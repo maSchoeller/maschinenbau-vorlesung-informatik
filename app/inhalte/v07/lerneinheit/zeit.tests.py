@@ -1,8 +1,14 @@
+# Funktionstest ohne Ausgabe: zeit(zehntel) muss die Sekunden genau zurückgeben (ohne Rest der Kommazahl-Addition).
+
 def _pruefe(zehntel, soll):
-    assert "zeit" in globals(), "Die Funktion zeit fehlt."
+    if "zeit" not in globals():
+        fehler("Funktion zeit fehlt")
     erg = zeit(zehntel)
-    assert erg is not None, "zeit(%d) gibt None zurück. Die Funktion braucht ein return, print zeigt nur an." % zehntel
-    assert erg == soll, "zeit(%d) soll genau %r ergeben. Bei dir kommt %r heraus. Zähl in ganzen Zehnteln und teile erst am Ende durch 10." % (zehntel, soll, erg)
+    if erg is None:
+        fehler("zeit(%d) gibt None zurück" % zehntel, tipp="Die Funktion braucht ein return, print zeigt nur an.")
+    if erg != soll:
+        fehler("zeit(%d) gibt %r statt %r" % (zehntel, erg, soll),
+               tipp="Zähl in ganzen Zehnteln und teile erst am Ende durch 10.")
 
 def test_eine_stunde():
     """36000 Zehntel sind genau 3600.0 Sekunden"""
