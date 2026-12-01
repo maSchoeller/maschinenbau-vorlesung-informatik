@@ -1,0 +1,67 @@
+{
+ "sprache": "befehle",
+ "leerzeichen": false,
+ "ausgabe": false,
+ "typhinweis": false,
+ "code": [
+  "LADE A",
+  "ADDIERE D",
+  "SPRING_NICHT_NULL 2",
+  "STOPP"
+ ],
+ "vars": [
+  "Rechenplatz",
+  "Befehlszähler",
+  "Takte"
+ ],
+ "steps": [
+  {
+   "line": 1,
+   "set": { "Rechenplatz": "3" },
+   "frage": "A ist 3 und D ist -1. Zeile 1: Was steht danach im Rechenplatz?",
+   "hint": "LADE A kopiert den Wert von A in den Rechenplatz."
+  },
+  {
+   "line": 2,
+   "set": { "Rechenplatz": "2" },
+   "frage": "Zeile 2: Was steht danach im Rechenplatz?",
+   "hint": "ADDIERE D zählt den Wert von D dazu, und D ist -1."
+  },
+  {
+   "line": 3,
+   "set": { "Befehlszähler": "2" },
+   "frage": "Zeile 3: Der Rechenplatz ist 2, also nicht 0. Welche Zeile ist als Nächstes dran? Trag die Zeilennummer ein.",
+   "hint": "Ist der Rechenplatz nicht 0, springt der Rechner zu der Zeile, die hinter dem Befehl steht."
+  },
+  {
+   "line": 2,
+   "set": { "Rechenplatz": "1" },
+   "frage": "Zeile 2, zweiter Durchlauf: Was steht danach im Rechenplatz?",
+   "hint": "Es steht noch das Ergebnis der letzten Runde im Rechenplatz. Wieder kommt -1 dazu."
+  },
+  {
+   "line": 3,
+   "set": { "Befehlszähler": "2" },
+   "frage": "Zeile 3: Der Rechenplatz ist 1. Welche Zeile ist als Nächstes dran?",
+   "hint": "1 ist nicht 0, also springt der Rechner wieder zurück."
+  },
+  {
+   "line": 2,
+   "set": { "Rechenplatz": "0" },
+   "frage": "Zeile 2, dritter Durchlauf: Was steht danach im Rechenplatz?",
+   "hint": "1 plus -1 ist 0."
+  },
+  {
+   "line": 3,
+   "set": { "Befehlszähler": "4" },
+   "frage": "Zeile 3: Der Rechenplatz ist 0. Welche Zeile ist als Nächstes dran?",
+   "hint": "Bei 0 springt der Rechner nicht. Es geht mit der nächsten Zeile weiter."
+  },
+  {
+   "line": 4,
+   "set": { "Takte": "24" },
+   "frage": "Zeile 4, STOPP: Wie viele Takte hat der ganze Lauf gebraucht? Zähl alle ausgeführten Befehle mit, auch die Wiederholungen. Jeder Befehl braucht 3 Takte.",
+   "hint": "Es wurden 8 Befehle ausgeführt: LADE, dreimal ADDIERE, dreimal der Sprungbefehl und STOPP. 8 mal 3 Takte."
+  }
+ ]
+}

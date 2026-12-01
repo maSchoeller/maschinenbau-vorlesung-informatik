@@ -1,6 +1,6 @@
 /* Selbsttest Termin 07 (npm run selbsttest): Lerneinheit V07 (Datentypen, Überlauf, Funktionen, Kommazahlen).
    Prüft Zahlen und Programme der Lerneinheit gegen die Rechnung (mit Python 3.13 nachgerechnet), den Selbstcheck
-   (20 Punkte), die Zeitangaben im Ablaufplan und die Schreibregeln (keine Pausen, kein Gedankenstrich, kein
+   (28 Punkte, acht Fragen), die Zeitangaben im Ablaufplan und die Schreibregeln (keine Pausen, kein Gedankenstrich, kein
    Umrechnen von Bytes mit Vorzeichen, keine Antwort vor einer Vermutung). Die Bausteine prüft explorables-v07.test.mjs,
    das Labor prüft sich selbst. */
 import { test } from 'node:test';
@@ -119,16 +119,17 @@ test('Termin 07, Vermutungen: die Antwort steht nicht im Text davor', () => {
   assert.ok(!/0\.30000000000000004|Zweiersystem genau|Halbe/.test(vorVergleich.replace(/<Kopf[\s\S]*?<\/Kopf>/, '')), 'vor der Vergleichs-Vorhersage steht der Grund nicht');
   // Jede Vorhersage: genau eine richtige Antwort
   for (const v of lerneinheit.matchAll(/<Vorhersage>([\s\S]*?)<\/Vorhersage>/g)) assert.equal([...v[1].matchAll(/^- \[x\]/gm)].length, 1);
-  assert.equal([...lerneinheit.matchAll(/<Vorhersage>/g)].length, 6);
+  assert.equal([...lerneinheit.matchAll(/<Vorhersage>/g)].length, 7);
 });
 
-test('Termin 07, Selbstcheck: sechs Fragen mit zusammen 20 Punkten, jede mit Erklärung und richtiger Antwort', () => {
+test('Termin 07, Selbstcheck: acht Fragen mit zusammen 28 Punkten, jede mit Erklärung und richtiger Antwort', () => {
   const quiz = /<Quiz id="v07">([\s\S]*?)<\/Quiz>/.exec(lerneinheit);
   assert.ok(quiz, 'Quiz v07 fehlt');
   const fragen = [...quiz[1].matchAll(/<Frage ([^>]*)>([\s\S]*?)<\/Frage>/g)];
-  assert.equal(fragen.length, 6);
+  assert.equal(fragen.length, 8);
   const punkte = fragen.map((f) => Number(/punkte="(\d+)"/.exec(f[1])[1]));
-  assert.equal(punkte.reduce((x, y) => x + y, 0), 20);
+  assert.equal(punkte.reduce((x, y) => x + y, 0), 28);
+  assert.deepEqual(punkte.slice(-2), [4, 4], 'die zwei Fragen der Vertiefungen');
   for (const f of fragen) {
     assert.match(f[2], /<Erklaerung>/, f[1]);
     if (/typ="mc"/.test(f[1])) assert.match(f[2], /^- \[x\]/m, 'richtige Antwort markiert: ' + f[1]);
@@ -138,7 +139,7 @@ test('Termin 07, Selbstcheck: sechs Fragen mit zusammen 20 Punkten, jede mit Erk
     assert.ok(!/alle oben|oben genannt|Reihenfolge|Frage \d|Antwort [A-D]\b/i.test(f[2]), 'kein Verweis auf die Reihenfolge: ' + titel);
   }
   const ids = fragen.map((f) => /id="([^"]+)"/.exec(f[1])[1]);
-  assert.equal(new Set(ids).size, 6, 'Fragenkennungen verschieden');
+  assert.equal(new Set(ids).size, 8, 'Fragenkennungen verschieden');
   const antwort = (id) => (/antwort="([^"]+)"/.exec(fragen.find((f) => new RegExp(`id="${id}"`).test(f[1]))[1]) || [])[1];
   assert.equal(antwort('groesste-zahl'), String(2 ** 12 - 1));
   assert.equal(antwort('datentyp-bestimmen'), pyFloat(6 / 2));
@@ -150,10 +151,13 @@ test('Termin 07, Selbstcheck: sechs Fragen mit zusammen 20 Punkten, jede mit Erk
   assert.match(vergleiche[2], /^- \[x\] `0\.25 \+ 0\.5 == 0\.75`$/m);
   assert.match(vergleiche[2], /^- \[x\] `round\(0\.1 \* 3, 2\) == 0\.3`$/m);
   const ohneDozent = quiz[1];
+  assert.deepEqual(ids.slice(-2), ['reste-summieren', 'hin-und-zurueck']);
+  assert.equal(antwort('hin-und-zurueck'), 'True');
+  assert.match(quiz[1], /^- \[x\] Jeder Schritt bringt den winzigen Rest von 0\.1 mit/m);
   assert.ok(!/Zweierkomplement|\*\*/.test(ohneDozent), 'im Selbstcheck weder Zweierkomplement noch **');
 });
 
-test('Termin 07, Ablaufplan: vier Blöcke mit höchstens 28 verplanten Minuten, 47 Minuten zu Hause, keine Pause in der App', () => {
+test('Termin 07, Ablaufplan: vier Blöcke mit höchstens 28 verplanten Minuten, 57 Minuten zu Hause, keine Pause in der App', () => {
   const dozent = /<Dozent[\s\S]*<\/Dozent>/.exec(lerneinheit)[0];
   assert.match(dozent, /Ablauf des Termins \(125 Minuten\)/);
   for (const z of ['0–10', '10–40', '40–70', '70–100', '100–125']) assert.ok(dozent.includes(`<td>${z}</td>`), z);
@@ -166,10 +170,12 @@ test('Termin 07, Ablaufplan: vier Blöcke mit höchstens 28 verplanten Minuten, 
   assert.equal(summen[1].reduce((x, y) => x + y, 0), 23);
   assert.equal(summen[2].reduce((x, y) => x + y, 0), 27);
   assert.equal(summen[3].reduce((x, y) => x + y, 0), 28);
-  assert.equal(summen[4].reduce((x, y) => x + y, 0) + 2, 24, 'letzter Block: Einzelminuten plus 2 für den Auftrag');
-  assert.match(dozent, /zusammen 47 Minuten: Stationen 3 und 6 \(9\), Fahrenheit Schritte 6 und 7 \(1\), Selbstcheck \(7\), Training \(30\)/);
-  assert.equal(9 + 1 + 7 + 30, 47);
-  assert.equal(47 + 7, 54, 'Hausaufgabe wächst auf 54, wenn der Funktionsplan nach Hause geht');
+  assert.equal(summen[4].reduce((x, y) => x + y, 0) + 2, 24, 'letzter Block: Einzelminuten (Kommazahlen 7, beide Vertiefungen 15) plus 2 für den Auftrag');
+  assert.match(dozent, /Vertiefung Theorie „Rechenfehler, die sich aufsummieren“[\s\S]*\(7\)\. <strong>Vertiefung Praxis „Hin und zurück“[\s\S]*\(8\)\./, 'beide Vertiefungen fest im Plan');
+  assert.ok(!/wenn die Gruppe zügig|nicht klausurrelevant|zählen nicht im Fortschritt|freiwillig/i.test(dozent.replace(/Die Knobelaufgaben[^<]*/, '')), 'keine Vertiefung als Zusatz im Dozentenplan');
+  assert.match(dozent, /zusammen 57 Minuten: Stationen 3 und 6 \(9\), Station 4 „Summe prüfen“ \(8\), Fahrenheit Schritte 6 und 7 \(1\), Selbstcheck \(9\), Training \(30\)/);
+  assert.equal(9 + 8 + 1 + 9 + 30, 57);
+  assert.equal(57 + 7, 64, 'Hausaufgabe wächst auf 64, wenn der Funktionsplan nach Hause geht');
   assert.ok(!/Pause/i.test(lerneinheit), 'Pausen stehen nicht in der App');
   assert.match(dozent, /B7, 5A, 0A, 0100 1111, 1101 1001, 127, 160 und B4/);
 });
@@ -221,9 +227,68 @@ test('Termin 07, Einbindung: drei Bausteine mit Text ohne JavaScript, Video, Adr
   assert.doesNotMatch(v07.split('  - nr:')[0], /aktiv: false/, 'V07 ist freigeschaltet');
 });
 
-test('Termin 07, Labor: die Minuten von Teil B (47) stehen in labor.mdx, sobald es da ist', (t) => {
+test('Termin 07, Labor: die Minuten für zu Hause (57) stehen in labor.mdx, sobald es da ist', (t) => {
   const f = path.join(ordner, 'labor.mdx');
   if (!fs.existsSync(f)) return t.skip('labor.mdx fehlt noch');
   const mdx = fs.readFileSync(f, 'utf8');
-  assert.match(mdx, /<Labor [^>]*zuhause="47"/);
+  assert.match(mdx, /<Labor [^>]*zuhause="57"/);
+});
+
+test('Termin 07, Vertiefung Theorie: Experiment, Patriot und 2038 sind nachgerechnet, nichts davon ist freiwillig', () => {
+  let zeit = 0.0;
+  for (let i = 0; i < 36000; i++) zeit = zeit + 0.1;
+  assert.equal(String(zeit), '3599.9999999978213', 'Ausgabe wie Python');
+  assert.equal(zeit === 3600, false);
+  assert.equal(Math.round((3600 - zeit) * 1e10) / 1e10, 0.0000000022, 'es fehlen rund 0.0000000022 Sekunden');
+  assert.equal(Math.round(zeit * 100) / 100, 3600, 'nach round stimmt es');
+  let zehn = 0.0;
+  for (let i = 0; i < 360000; i++) zehn = zehn + 0.1;
+  assert.equal(String(zehn), '35999.99999975663');
+  let z = 0;
+  for (let i = 0; i < 36000; i++) z = z + 1;
+  assert.equal(z / 10, 3600);
+  assert.equal(z / 10 === 3600, true);
+  assert.equal(25 / 10, 2.5);
+  assert.equal(7 / 10, 0.7);
+  assert.equal(7 * 0.1 === 0.7, false, 'Tipp 3: zehntel * 0.1 hat einen Rest');
+  /* Patriot: 24-Bit-Register, Rest je Schritt, 100 Stunden */
+  const schritte = 100 * 3600 * 10;
+  assert.equal(schritte, 3600000);
+  assert.ok(Math.abs(schritte * 0.000000095 - 0.34) < 0.01, 'rund 0,34 Sekunden');
+  /* 2038 */
+  assert.equal(2 ** 31 - 1, 2147483647);
+  assert.equal(Math.round((2147483647 / 31536000) * 10) / 10, 68.1);
+  assert.equal(1970 + 68, 2038);
+  const sec = Date.UTC(2038, 0, 19, 3, 14, 7) / 1000;
+  assert.equal(sec, 2147483647, '19. Januar 2038, 03:14:07 UTC');
+  const abschnitt = /<Abschnitt id="aufsummieren"[\s\S]*?<\/Abschnitt>/.exec(lerneinheit)[0];
+  assert.match(abschnitt, /zusatz="Vertiefung"/);
+  assert.ok(!/data-count="0"|freiwillig|klausur|zählt nicht|Klausur/i.test(abschnitt), 'Pflicht, ohne Satz über die Klausur');
+  for (const t of ['`3599.9999999978213`', '`35999.99999975663`', '0.0000000022', '28 Soldaten', '3 600 000 Schritte']) assert.ok(abschnitt.includes(t), t);
+  /* Reihenfolge: direkt nach „Kommazahlen“, vor dem Selbstcheck; Nummern rücken nach */
+  const ids = [...lerneinheit.matchAll(/<Abschnitt id="([^"]+)" nr="(\d+)"/g)].map((m) => m[1] + m[2]);
+  assert.deepEqual(ids, ['ganze-zahlen1', 'funktionen2', 'return3', 'kommazahlen4', 'aufsummieren5', 'selbstcheck6']);
+  assert.match(abschnitt, /<Aufgabe art="code" id="zeit"[^>]*data-mode="code">/);
+  assert.ok(!/data-count/.test(/<Aufgabe art="code" id="zeit"[^>]*>/.exec(abschnitt)[0]), 'zählt im Fortschritt');
+  assert.ok(fs.existsSync(path.join(ordner, 'lerneinheit', 'zeit.tests.py')) && !fs.existsSync(path.join(ordner, 'lerneinheit', 'pannen.daten.json')));
+});
+
+test('Termin 07, Vertiefung Praxis: eine Station direkt nach „Rabatt“, gezählt, mit Vorhersage und Code-Aufgabe', () => {
+  const labor = fs.readFileSync(path.join(ordner, 'labor.mdx'), 'utf8');
+  const stationen = [...labor.matchAll(/<Station id="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(stationen[stationen.indexOf('a-eigene') + 1], 'a-hin-zurueck');
+  assert.ok(!stationen.some((s) => /vertiefung/.test(s)), 'alte Stationen entfallen');
+  const st = /<Station id="a-hin-zurueck"[\s\S]*?<\/Station>/.exec(labor)[0];
+  assert.match(st, /teil="A"[^>]*extra="Vertiefung"/);
+  assert.ok(!/freiwillig|data-count|klausur|zählt nicht/i.test(st), 'zählt, ohne Satz über die Klausur');
+  assert.equal([...st.matchAll(/<Vorhersage>/g)].length, 1);
+  assert.match(st, /<Aufgabe art="code" id="w-hin-zurueck"/);
+  assert.ok(!/Vertiefung:/.test(st), 'Titel ohne Vorsilbe');
+  const f = (c) => c * 9 / 5 + 32;
+  const g = (x) => (x - 32) * 5 / 9;
+  assert.equal(g(f(18.4)), 18.400000000000002);
+  assert.equal(g(f(18.4)) === 18.4, false);
+  assert.equal(Math.round(g(f(18.4)) * 100) / 100, 18.4);
+  assert.equal(g(f(20)), 20);
+  assert.equal(String(f(18.4)), '65.12');
 });

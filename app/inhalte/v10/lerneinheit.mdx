@@ -1,6 +1,6 @@
 ---
 titel: "Termin 10 · Schnell, groß, Zahlen: Speicher und dein fertiges Spiel · Lerneinheit · Informatik Maschinenbau"
-beschreibung: "Die Stufen des Speichers von schnell und klein bis langsam und groß, KB, MB und GB, Zeichen als Zahlen (ASCII) und dein fertiges Zahlenraten mit Schleife, Zähler und Funktionen. Mit Speicher-Treppe, Zeichen-Baustein und Halbieren zum Ausprobieren und einer Vertiefung zum Komprimieren von Hand."
+beschreibung: "Die Stufen des Speichers von schnell und klein bis langsam und groß, KB, MB und GB, Zeichen als Zahlen (ASCII) und dein fertiges Zahlenraten mit Schleife, Zähler und Funktionen. Mit Speicher-Treppe, Zeichen-Baustein und Halbieren zum Ausprobieren und den Grenzen des Komprimierens."
 body:
   data-lesson: V10
   data-page: lerneinheit
@@ -30,6 +30,7 @@ Ein Rechner hat Speicher in mehreren Stufen, vom winzigen und blitzschnellen bis
 
 - die Stufen des Speichers vom schnellen und kleinen bis zum langsamen und großen ordnen und mit KB, MB und GB rechnen
 - erklären, dass Zeichen als Zahlen gespeichert werden (ASCII), und den Code eines Buchstabens aus dem Alphabet ableiten
+- ein Bild als Lauflängen kodieren und dekodieren und begründen, warum kein Verfahren jede Datei kürzer machen kann
 - ein Spiel mit Zufallszahl, Schleife und Funktionen Schritt für Schritt bauen: Raten bis richtig, Versuche zählen, in Funktionen gliedern
 - erklären, wo die Zufallszahl im Spiel stehen muss und wie viele Versuche „immer die Mitte“ höchstens braucht
 
@@ -179,7 +180,79 @@ Erklärvideo: Schnell, groß, Zahlen (ca. 2 Min). Untertitel sind eingeschaltet 
 
 </Abschnitt>
 
-<Abschnitt id="raten" nr="2" titel="Zahlenraten, Teil 2: Raten, bis es stimmt">
+<Abschnitt id="komprimieren" nr="2" titel="Komprimieren hat Grenzen" zusatz="Vertiefung">
+
+Speicher kostet Platz. Lässt sich dasselbe Bild mit weniger Platz aufschreiben? Aus Termin 05 kennst du das Bild aus 8 mal 8 Feldern: Jede Zeile ist ein Byte, eine 1 ist schwarz, eine 0 ist weiß. Der Smiley besteht aus den acht Bytes 60, 66, 165, 129, 195, 189, 66 und 60, das sind 64 Felder.
+
+In den Zeilen stehen oft mehrere gleiche Felder hintereinander. Statt jedes Feld einzeln aufzuschreiben, kannst du **zählen, wie viele gleiche nacheinander kommen**. Das heißt <Begriff e="Ein Verfahren zum Verkleinern von Daten: Statt jedes gleiche Zeichen einzeln aufzuschreiben, steht dort, wie oft es hintereinander kommt.">Lauflängen-Kodierung</Begriff>. Die Zeile `00111100` hat 2 weiße, 4 schwarze und 2 weiße Felder, also schreibst du `2 4 2`. Gezählt wird im Wechsel weiß, schwarz, weiß und so weiter, immer mit Weiß beginnend. Beginnt eine Zeile mit Schwarz, steht zuerst eine 0 (null weiße Felder). Der Smiley braucht so 38 Zahlen statt 64 Felder.
+
+**Rätsel: Dekodieren.** Auch der Rückweg geht: Aus den Zahlen entsteht das Bild wieder, ohne dass etwas verloren geht. Hier steht ein Bild als Lauflängen, Zeile für Zeile. Zeichne es auf Papier in ein Raster aus 8 mal 8 Feldern: Schwarze Felder malst du aus, weiße lässt du leer. Was zeigt das Bild?
+
+<figure class="k-figure">
+<img src="../assets/img/v10-lauflaenge-raetsel.svg" alt="Ein leeres Raster aus 8 mal 8 Feldern. Rechts steht je Zeile die Lauflängen-Folge: Zeile 1: 1 2 2 2 1; Zeile 2: 0 8; Zeile 3: 0 8; Zeile 4: 0 8; Zeile 5: 1 6 1; Zeile 6: 2 4 2; Zeile 7: 3 2 3; Zeile 8: 8." width="600" height="322" />
+<figcaption>Das Rätsel: Die Zahlen jeder Zeile sagen, wie viele weiße, schwarze, weiße ... Felder nacheinander kommen.</figcaption>
+</figure>
+
+<details class="k-deep">
+<summary>Auflösung</summary>
+
+Es ist ein Herz. Zeile 1 ist `01100110`: 1 weißes, 2 schwarze, 2 weiße, 2 schwarze, 1 weißes Feld. Die Zeilen 2 bis 4 sind ganz schwarz (`0 8`: null weiße, acht schwarze). Danach wird das Herz Zeile für Zeile schmaler, und Zeile 8 ist ganz weiß.
+
+<figure class="k-figure">
+<img src="../assets/img/v10-lauflaenge-herz.svg" alt="Das ausgefüllte Raster zeigt ein Herz: oben zwei Wölbungen, darunter drei ganz schwarze Zeilen, dann wird es nach unten schmaler, die letzte Zeile ist weiß. Rechts stehen die Lauflängen jeder Zeile." width="600" height="322" />
+<figcaption>Das Herz mit seinen Lauflängen.</figcaption>
+</figure>
+
+</details>
+
+<div class="k-try">
+
+### Übung: Wie viel bringt das Zählen?
+
+Zähl, wie viele Zahlen die Lauflängen brauchen, für zwei Schachbrettzeilen, das ganze Schachbrett und das Herz. Ein Feld hat dabei genau eine Zahl, das Bild hat 64 Felder. Rechne zuerst auf Papier, dann prüf hier.
+
+<Aufgabe art="trace" id="lauflaenge" titel="Wie viele Zahlen braucht das Bild?">
+
+<Daten datei="lerneinheit/lauflaenge.daten.json" />
+
+</Aufgabe>
+
+</div>
+
+Das Herz braucht 21 Zahlen für 64 Felder, der Smiley 38. Das Schachbrett braucht **68** Zahlen und ist damit länger als das Original: Es hat nirgends zwei gleiche Felder nebeneinander, also gibt es nichts zu zählen. Ein Foto mit Rauschen verhält sich ähnlich wie das Schachbrett. Der Himmel besteht dann aus tausenden leicht verschiedenen Blautönen, kaum zwei Nachbarfelder sind genau gleich. Für das Zählen gleicher Nachbarn gibt es keine langen Läufe, also bringt es nichts. Glatte Flächen lassen sich mit anderen Verfahren gut verkleinern. Eine Einschränkung: Wir haben Zahlen gezählt, nicht Bits. Beim winzigen 8-mal-8-Bild gewinnst du dadurch nichts, bei einem Bild mit 1000 mal 1000 Feldern und langen weißen Flächen sehr viel.
+
+**Warum das nicht nur an diesem Verfahren liegt.** Ein Programm wie ZIP nutzt klügere Tricks als das Zählen, und trotzdem schafft es kein Verfahren, jede Datei kürzer zu machen. Das lässt sich mit dem Zählen von Dateien begründen. Eine Datei aus n Bit kann 2ⁿ verschiedene Inhalte haben (Termin 05). Mit 3 Bit sind es 8 Dateien: von `000` bis `111`. Nun zählen wir die Dateien, die kürzer sind als 3 Bit, die leere Datei mit 0 Bit eingeschlossen.
+
+<div class="k-try">
+
+### Vorhersage: Kürzere Dateien
+
+<Vorhersage>
+
+Wie viele verschiedene Dateien mit weniger als 3 Bit gibt es, die leere Datei mitgezählt?
+
+- 4
+- 6
+- [x] 7
+- 8
+
+Es sind die leere Datei, 2 Dateien mit 1 Bit (`0`, `1`), und 4 Dateien mit 2 Bit (`00`, `01`, `10`, `11`). Das macht 1 + 2 + 4 = 7. Allgemein gibt es 2ⁿ − 1 Dateien mit weniger als n Bit.
+
+</Vorhersage>
+
+</div>
+
+Es gibt also 8 Dateien mit 3 Bit, aber nur 7 kürzere. Soll jede 3-Bit-Datei kürzer werden und beim Dekodieren unverändert zurückkommen, bräuchte jede der 8 Dateien ihre eigene kürzere Fassung. Dafür gibt es nur 7 Plätze. Mindestens zwei Dateien müssten dieselbe Fassung bekommen, und beim Dekodieren wüsste niemand, welche gemeint war. Dasselbe gilt für jedes n: 2ⁿ Dateien stehen 2ⁿ − 1 kürzeren gegenüber.
+
+<Hinweis art="merke">
+
+Lauflängen-Kodierung schreibt auf, wie oft ein Wert hintereinander kommt. Sie wird kürzer bei langen gleichen Strecken und länger, wenn sich die Werte ständig abwechseln. Kein Verfahren kann jede Datei kürzer machen: Es gibt 2ⁿ Dateien mit n Bit, aber nur 2ⁿ − 1 Dateien mit weniger als n Bit. Was bei manchen Dateien kürzer wird, wird bei anderen gleich lang oder länger.
+
+</Hinweis>
+
+</Abschnitt>
+
+<Abschnitt id="raten" nr="3" titel="Zahlenraten, Teil 2: Raten, bis es stimmt">
 
 In Termin 09 hast du `hinweis(geraten, geheim)` geschrieben und einen Tipp bewertet. Jetzt soll das Spiel weiterfragen, bis du die Zahl hast. Dafür kennst du die Schleife aus Termin 04: `while`, solange eine Bedingung gilt.
 
@@ -252,7 +325,7 @@ Eine Schleife mit `while geraten != geheim:` fragt weiter, bis der Tipp stimmt. 
 
 </Abschnitt>
 
-<Abschnitt id="zaehlen" nr="3" titel="Zahlenraten, Teil 3: Versuche zählen">
+<Abschnitt id="zaehlen" nr="4" titel="Zahlenraten, Teil 3: Versuche zählen">
 
 Ein Zähler in der Schleife zählt die Versuche. Das siehst du wieder am Beispiel „Summe“: `anzahl = 0` steht vor der Schleife, `anzahl = anzahl + 1` im Rumpf (Termin 04). Nach der Schleife steht die Zahl. Mit den Eingaben 5, 3 und 0 erscheint `Summe: 8, Zahlen: 3`. Die 0 zählt mit, denn auch sie ist eine Eingabe. Im Spiel zählt genauso der Tipp mit, der trifft:
 
@@ -319,7 +392,7 @@ Für den Baustein wird JavaScript benötigt. Er denkt sich eine Zahl von 1 bis 1
 
 **Was der Baustein zeigt.** Wer immer die Mitte tippt, halbiert jedes Mal die Zahl der Möglichkeiten: 100, 50, 25, 12, 6, 3, 1. Vor dem 7. Tipp bleibt höchstens eine Zahl übrig, der 7. Tipp trifft sie. Das sind höchstens **7 Versuche**. Mit 6 Tipps kommst du nur durch 2⁶ gleich 64 Zahlen. Mit 7 Tipps reicht es für 2⁷ gleich 128 Zahlen, also auch für 100 (Termin 05). Die Mitte rechnet man mit `int((unten + oben) / 2)`. Das `int` schneidet ab (Termin 08).
 
-Das ist auch der Stoff der Knobelaufgabe im Labor: Der Computer rät deine Zahl mit der Mitte.
+Das ist auch der Stoff der Station „Der Rechner rät“ und der Knobelaufgabe im Labor: Der Computer rät deine Zahl mit der Mitte.
 
 <Hinweis art="merke">
 
@@ -329,7 +402,7 @@ Ein Zähler beginnt vor der Schleife bei 0 und wächst im Rumpf um 1. Die Zufall
 
 </Abschnitt>
 
-<Abschnitt id="spiel" nr="4" titel="Zahlenraten, Teil 4: Dein Spiel">
+<Abschnitt id="spiel" nr="5" titel="Zahlenraten, Teil 4: Dein Spiel">
 
 Dein Spiel besteht aus zwei Funktionen und einem kurzen Hauptprogramm. Damit ist es fertig, wenn du die Pflichtliste abhaken kannst. Wer schneller ist, baut aus.
 
@@ -385,7 +458,7 @@ Dein Spiel gliederst du genauso in Station 5. Die Schleife samt Zufallszahl und 
 - Das Spiel zählt die Versuche und zeigt sie am Schluss.
 - `hinweis` und `spiel` sind Funktionen.
 
-**Ausbau für die Schnellen (freiwillig).** Begrenzte Versuche: Nach 7 Versuchen ist Schluss, entweder mit `Gewonnen! Versuche: 4` oder mit `Verloren, die Zahl war 57`. Und „Noch einmal?“: Nach jedem Spiel fragt das Programm, ob du weiterspielen willst. Beides ist im Labor in Station 6 und 7 ausgearbeitet.
+**Ausbau für die Schnellen (freiwillig).** Begrenzte Versuche: Nach 7 Versuchen ist Schluss, entweder mit `Gewonnen! Versuche: 4` oder mit `Verloren, die Zahl war 57`. Und „Noch einmal?“: Nach jedem Spiel fragt das Programm, ob du weiterspielen willst. Beides ist im Labor in Station 7 und 8 ausgearbeitet.
 
 **Knobelaufgabe „Der Computer rät“ (freiwillig).** Du denkst dir eine Zahl, und der Computer findet sie mit der Mitte. Sie steht am Ende des Labors.
 
@@ -397,71 +470,9 @@ Ein Spiel wird fertig, wenn du es in Funktionen gliederst: `hinweis` bewertet ei
 
 </Abschnitt>
 
-<Abschnitt id="vertiefung-theorie" nr="5" titel="Komprimieren von Hand" zusatz="Vertiefung, etwa 20 Minuten">
-
-Diese Vertiefung gehört zum Termin, ist aber nicht klausurrelevant und zählt nicht im Fortschritt. Sie knüpft an Termin 05 und an Abschnitt 1 an: Ein Bild besteht aus Bits, und Speicher kostet Platz. Lässt sich dasselbe Bild mit weniger Platz aufschreiben?
-
-**Der Smiley noch einmal.** Aus Termin 05 kennst du das Bild aus 8 mal 8 Feldern. Jede Zeile ist ein Byte, also eine Zahl, eine 1 ist schwarz, eine 0 ist weiß. Der Smiley hat diese acht Bytes: 60, 66, 165, 129, 195, 189, 66, 60. Als Bits siehst du sie im Bild: links der Smiley, daneben jede Zeile als acht Bits.
-
-Schau dir die Zeilen an: Es stehen oft mehrere gleiche Felder hintereinander. Statt jedes Feld einzeln aufzuschreiben, kannst du **zählen, wie viele gleiche nacheinander kommen**. Das heißt <Begriff e="Ein Verfahren zum Verkleinern von Daten: Statt jedes gleiche Zeichen einzeln aufzuschreiben, steht dort, wie oft es hintereinander kommt.">Lauflängen-Kodierung</Begriff>. Die Zeile `00111100` hat 2 weiße, 4 schwarze und 2 weiße Felder, also schreibst du `2 4 2`. Wir beginnen immer mit Weiß. Beginnt eine Zeile mit Schwarz, steht zuerst eine 0 (null weiße Felder).
-
-<figure class="k-figure">
-<img src="../assets/img/v10-lauflaenge-smiley.svg" alt="Der Smiley aus 8 mal 8 Feldern, schwarz oder weiß, daneben je Zeile die Bits. Für die ersten drei Zeilen stehen die Lauflängen 2 4 2, 1 1 4 1 1 und 0 1 1 1 2 1 1 1, für die Zeilen 4 bis 8 steht ein Fragezeichen." width="600" height="322" />
-<figcaption>Der Smiley aus Termin 05, acht Zeilen. Die Lauflängen der Zeilen 4 bis 8 schreibst du selbst.</figcaption>
-</figure>
-
-Das Verfahren kennst du auch von Text. `AAAAAAAAAAB` hat 11 Zeichen, also 11 Byte (Zeichen sind Zahlen, ASCII). Als `10A1B` sind es 5 Zeichen. Wer das wieder auspackt, liest „10 mal A, 1 mal B“. Auspacken heißt dekodieren, und es geht ohne Verlust: Das Original kommt vollständig zurück.
-
-**Wann es sich lohnt.** Beim Smiley sind es 38 Zahlen statt 64 Felder. Das lohnt sich, weil das Bild gleiche Strecken hat, vor allem oben, unten und an den Rändern. Es lohnt sich nicht immer, und das ist die eigentliche Erkenntnis.
-
-<div class="k-try">
-
-### Vorhersage: Das Schachbrett
-
-<Vorhersage>
-
-Eine Zeile eines Schachbretts lautet `10101010`. Wie viele Zahlen hat sie als Lauflängen (beginnend mit Weiß, also mit einer 0 am Anfang)?
-
-- 2
-- 4
-- 8
-- [x] 9
-
-Die Zeile beginnt mit Schwarz: `0 1 1 1 1 1 1 1 1`. Das sind 9 Zahlen für 8 Felder, die Kodierung ist also **länger** als das Original. Ein Schachbrett hat nirgends zwei gleiche Felder nebeneinander, also gibt es nichts zu zählen.
-
-</Vorhersage>
-
-</div>
-
-Ein Foto verhält sich wie das Schachbrett, nur schlimmer. Der Himmel auf einem Foto besteht aus tausenden leicht verschiedenen Blautönen, kaum zwei Nachbarfelder sind genau gleich. Lange Läufe gibt es nicht, also bringt das Zählen nichts. Außerdem sind Fotos als JPG schon komprimiert, ein ZIP findet darin fast nichts mehr, was es kürzer schreiben könnte. Texte, Tabellen und einfache Grafiken mit großen Flächen werden dagegen oft deutlich kleiner.
-
-Eine Einschränkung: Wir haben Zahlen gezählt, nicht Bits. Jede Zahl braucht im Speicher selbst Platz. Beim winzigen 8-mal-8-Bild gewinnst du dadurch nichts. Bei einem Bild mit 1000 mal 1000 Feldern und langen weißen Flächen gewinnst du sehr viel.
-
-<div class="k-try">
-
-### Übung: Kodieren und Dekodieren
-
-Kodiere die Zeilen 4 und 6 des Smileys, zähle alle Zahlen des Bildes zusammen und dekodiere eine Zeile. Erst auf Papier, dann hier prüfen. Die Zahlen schreibst du mit Leerzeichen, die Bits ohne.
-
-<Aufgabe art="trace" id="lauflaenge" titel="Lauflängen kodieren und dekodieren">
-
-<Daten datei="lerneinheit/lauflaenge.daten.json" />
-
-</Aufgabe>
-
-</div>
-
-<Hinweis art="merke">
-
-Lauflängen-Kodierung schreibt auf, wie oft ein Wert hintereinander kommt. Sie wird kürzer, wenn es lange gleiche Strecken gibt, und länger, wenn sich die Werte ständig abwechseln. Dekodieren bringt das Original ohne Verlust zurück.
-
-</Hinweis>
-
-</Abschnitt>
-
 <Abschnitt id="selbstcheck" nr="6" titel="Selbstcheck">
 
-Sechs Fragen in den Formen der Klausur: Speicher ordnen, rechnen, Zeichen als Zahlen, das Spiel verstehen. Die Reihenfolge der Fragen und Antworten ist bei jedem Aufruf anders. Rechne im Kopf oder auf Papier, nicht im Editor.
+Acht Fragen in den Formen der Klausur: Speicher ordnen, rechnen, Zeichen als Zahlen, Grenzen des Komprimierens, das Spiel verstehen. Die Reihenfolge der Fragen und Antworten ist bei jedem Aufruf anders. Rechne im Kopf oder auf Papier, nicht im Editor.
 
 <Quiz id="v10">
 
@@ -552,13 +563,46 @@ Die Möglichkeiten halbieren sich: 100, 50, 25, 12, 6, 3, 1. Das sind 7 Tipps.
 
 </Frage>
 
+<Frage id="kuerzere-dateien" typ="num" punkte="3" antwort="15" tol="0" titel="Kürzere Dateien zählen">
+
+Wie viele verschiedene Dateien mit weniger als 4 Bit gibt es, die leere Datei mitgezählt?
+
+<Erklaerung>
+
+Es sind 1 leere Datei, 2 mit 1 Bit, 4 mit 2 Bit und 8 mit 3 Bit: 1 + 2 + 4 + 8 = 15. Mit genau 4 Bit gibt es 16 Dateien. Für 16 Dateien gibt es nur 15 kürzere Plätze, also kann kein Verfahren jede 4-Bit-Datei kürzer machen.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="zweiter-tipp" typ="output" punkte="3" antwort="25" titel="Zweiter Tipp des Rechners">
+
+Der Rechner rät deine Zahl mit der Mitte. Auf den ersten Tipp antwortest du „kleiner“. Was gibt das Programm als zweiten Tipp aus?
+
+```python class="k-code" data-run="nach-antwort"
+unten = 1
+oben = 100
+tipp = int((unten + oben) / 2)
+oben = tipp - 1
+tipp = int((unten + oben) / 2)
+print(tipp)
+```
+
+<Erklaerung>
+
+Der erste Tipp ist `int(101 / 2)`, also 50. Bei „kleiner“ wird `oben` zu 49. Der zweite Tipp ist `int(50 / 2)`, also 25.
+
+</Erklaerung>
+
+</Frage>
+
 </Quiz>
 
 </Abschnitt>
 
 <Weiter ziel="v10-labor.html">
 
-Jetzt bist du dran. Im Labor zeichnest du den Plan des Spiels, schreibst es Stufe für Stufe und gliederst es am Ende in Funktionen. Zwei weitere Videos findest du dort an der passenden Station: der Python-Werkzeugkasten und das Beispiel „Dein Spiel Schritt für Schritt“. Zu Hause sind 15 Minuten Pflicht: Werkzeugkasten (5), Selbstcheck (7) und Spiel sichern (3). Spiel sichern heißt: Kopier dein fertiges Spiel in eine eigene Datei, damit du es nicht verlierst.
+Jetzt bist du dran. Im Labor zeichnest du den Plan des Spiels, schreibst es Stufe für Stufe, gliederst es am Ende in Funktionen und lässt danach den Rechner deine Zahl raten. Zwei weitere Videos findest du dort an der passenden Station: der Python-Werkzeugkasten und das Beispiel „Dein Spiel Schritt für Schritt“. Pflicht zu Hause: Werkzeugkasten, die Übung zu den Lauflängen, Selbstcheck, Spiel sichern und die Station „Der Rechner rät“. Spiel sichern heißt: Kopier dein fertiges Spiel in eine eigene Datei, damit du es nicht verlierst.
 
 </Weiter>
 
@@ -571,19 +615,17 @@ Jetzt bist du dran. Im Labor zeichnest du den Plan des Spiels, schreibst es Stuf
 <thead><tr><th scope="col">Minuten</th><th scope="col">Wo</th><th scope="col">Was zu tun ist</th></tr></thead>
 <tbody>
 <tr><td>0–10</td><td>Papier, Beamer</td><td><strong>Warm-up.</strong> Training Termin 09, Aufgabe 1 „Spielzeug-Rechner von Hand“ auf Papier (5). Auflösung: 9, 9, 6, 15, 15, und das Programm braucht 18 Takte (2). Brücke in die Runde: Der Spielzeug-Rechner hat vier Zellen, dein Rechner Milliarden. Wie viel ist das, und wie schnell kommt der Prozessor an eine Zelle? Die Auflösung kommt in der Theorie: Der Speicher hat Stufen, die kleinste ist die schnellste (3).</td></tr>
-<tr><td>10–40</td><td>Lerneinheit 1</td><td><strong>Theorie: Speicher und Zeichen.</strong> Stufen, Baustein „Speicher-Treppe“ mit Vermutung (8). KB, MB, GB, ein Rechenbeispiel (6). Vorhersage „Code des kleinen a“ (2). Baustein „Zeichen sind Zahlen“ mit Vermutung „Zeichen 5“ (8). Verplant: 24.</td></tr>
-<tr><td>40–70</td><td>Lerneinheit 2, Labor 2, 3</td><td><strong>Programmieren 1: Zahlenraten, Stufe 2.</strong> Rückgriff und das Beispiel „Summe bis 0“ am Beamer (4). Plan zeichnen, Station 2 (8). Vorhersage „Was zeigt das Spiel?“ (3). Code zum Plan mit Gerüst, Station 3 (9). Läufe und Grenzfälle am Beamer (3). Verplant: 27.</td></tr>
-<tr><td>70–100</td><td>Lerneinheit 3, Labor 4</td><td><strong>Programmieren 2: Zahlenraten, Stufe 3.</strong> Der Zähler (3). Stufe 3 selbst, kein Gerüst, Station 4 (10). Vorhersage „Zufall in der Schleife“ (3). Baustein „Immer die Mitte“ mit Vermutung (7). Läufe und Grenzfälle am Beamer (2). Verplant: 25.</td></tr>
-<tr><td>100–125</td><td>Lerneinheit 4, Labor 5, 6, 7</td><td><strong>Programmieren 3: dein Spiel.</strong> Gliedern: das Beispiel „Summe“ als Funktion am Beamer (1). Stufe 4 selbst, der Plan von <code>spiel()</code> als Tipp 3, Station 5 (12). Pflichtliste abhaken, Meldung „Dein Spiel läuft“ (3). Ausbau und Knobel für die Schnellen laufen parallel zum Abhaken, ohne eigene Minuten. Ausblick auf das 2. Semester (3). Hinweis für die Praxisphase: Spiel sichern, Training 10 freiwillig, Empfehlung (3). Auftrag für zu Hause, 15 Minuten Pflicht: Werkzeugkasten (5), Selbstcheck (7), Spiel sichern (3) (2). Verplant: 24.</td></tr>
+<tr><td>10–40</td><td>Lerneinheit 1 und 2</td><td><strong>Theorie: Speicher, Zeichen und Grenzen des Komprimierens.</strong> Stufen, Baustein „Speicher-Treppe“ mit Vermutung (6). KB, MB, GB, ein Rechenbeispiel (4). Vorhersage „Code des kleinen a“ (2). Baustein „Zeichen sind Zahlen“ mit Vermutung „Zeichen 5“ (5). Vertiefung Komprimieren: Lauflängen kurz erklären (2), Rätsel „Herz“ in Stillarbeit mit Auflösung (5), Vorhersage „Kürzere Dateien“ und das Abzählargument (3). Die Übung „Wie viele Zahlen braucht das Bild?“ läuft zu Hause. Verplant: 27.</td></tr>
+<tr><td>40–70</td><td>Lerneinheit 3, Labor 2, 3</td><td><strong>Programmieren 1: Zahlenraten, Stufe 2.</strong> Rückgriff und das Beispiel „Summe bis 0“ am Beamer (4). Plan zeichnen, Station 2 (8). Vorhersage „Was zeigt das Spiel?“ (3). Code zum Plan mit Gerüst, Station 3 (9). Läufe und Grenzfälle am Beamer (3). Verplant: 27.</td></tr>
+<tr><td>70–100</td><td>Lerneinheit 4, Labor 4</td><td><strong>Programmieren 2: Zahlenraten, Stufe 3.</strong> Der Zähler (3). Stufe 3 selbst, kein Gerüst, Station 4 (10). Vorhersage „Zufall in der Schleife“ (3). Baustein „Immer die Mitte“ mit Vermutung (7). Läufe und Grenzfälle am Beamer (2). Verplant: 25.</td></tr>
+<tr><td>100–125</td><td>Lerneinheit 5, Labor 5, 7, 8</td><td><strong>Programmieren 3: dein Spiel.</strong> Gliedern: das Beispiel „Summe“ als Funktion am Beamer (1). Stufe 4 selbst, der Plan von <code>spiel()</code> als Tipp 3, Station 5 (12). Pflichtliste abhaken, Meldung „Dein Spiel läuft“ (3). Ausbau (Station 7 und 8) und Knobel für die Schnellen laufen parallel zum Abhaken, ohne eigene Minuten. Ausblick auf das 2. Semester (3). Hinweis für die Praxisphase: Spiel sichern, Training 10 freiwillig, Empfehlung (3). Auftrag für zu Hause, 31 Minuten Pflicht: Werkzeugkasten (5), Lauflängen-Übung (2), Selbstcheck (9), Spiel sichern (3), Station 6 „Der Rechner rät“ (12) (2). Verplant: 24.</td></tr>
 </tbody>
 </table>
 </div>
 
-<p class="k-small k-muted">Wenn die Zeit knapp wird: Im Block 10–40 entfällt zuerst die Vorhersage „Code des kleinen a“, dann wird die Speicher-Treppe in der Lerneinheit gelesen statt im Termin gespielt (3 Minuten gespart). Im Block 40–70 wird der Plan nur gelesen, nicht gezeichnet; Code zum Plan (Station 3) hat Vorrang. Im Block 70–100 entfällt zuerst das Beamer-Lauf-Beispiel, dann der Baustein „Immer die Mitte“ (er läuft in der Lerneinheit, und die Knobelaufgabe nutzt ihn). Die Stufe 3 hat Vorrang, weil ohne sie die Stufe 4 nicht beginnen kann. Im letzten Block gilt: Wer die Stufe 4 nicht schafft, bekommt nach dem dritten Tipp die Musterlösung zum Nachbauen zu Hause. Die Pflicht zu Hause wächst dann auf 25 Minuten, das wird ausdrücklich gesagt. Der Ausblick und der Hinweis für die Praxisphase bleiben immer im Termin, weil sie nur hier gesagt werden können.</p>
+<p class="k-small k-muted">Wenn die Zeit knapp wird: Im Block 10–40 wird der Baustein „Zeichen sind Zahlen“ nur vorgeführt (2 Minuten gespart), dann entfällt die Vorhersage „Code des kleinen a“, dann wird die Speicher-Treppe gezeigt statt gespielt. Das Rätsel „Herz“ darf zu zweit gelöst werden. Im Block 40–70 wird der Plan nur gelesen, nicht gezeichnet; Code zum Plan (Station 3) hat Vorrang. Im Block 70–100 entfällt zuerst das Beamer-Lauf-Beispiel, dann der Baustein „Immer die Mitte“ (er läuft in der Lerneinheit, und die Knobelaufgabe nutzt ihn). Die Stufe 3 hat Vorrang, weil ohne sie die Stufe 4 nicht beginnen kann. Im letzten Block gilt: Wer die Stufe 4 nicht schafft, bekommt nach dem dritten Tipp die Musterlösung zum Nachbauen zu Hause. Die Pflicht zu Hause wächst dann auf 41 Minuten, das wird ausdrücklich gesagt. Der Ausblick und der Hinweis für die Praxisphase bleiben immer im Termin, weil sie nur hier gesagt werden können.</p>
 
-<p class="k-small k-muted"><strong>Vertiefungen (je etwa 20 Minuten, wenn die Gruppe zügig ist).</strong> Theorie: Abschnitt 5 „Komprimieren von Hand“, im Plenum nach dem Block 10–40, weil er auf Speicher, Byte und Zeichen aus Block 1 und auf den Smiley aus Termin 05 zurückgreift: der Smiley als acht Bytes, Lauflängen der Zeilen 1 bis 3 am Beamer, Vorhersage „Das Schachbrett“, Übung „Kodieren und Dekodieren“ in Stillarbeit. Sie läuft nur, wenn die Kernblöcke weniger Zeit brauchen als geplant; im Block selbst gibt es einen Puffer von 6 Minuten, den Rest muss die Gruppe durch Tempo hergeben, zum Beispiel wenn die Speicher-Treppe nur gezeigt statt gespielt wird. Praxis: im Labor die zwei freiwilligen Stationen „Vertiefung: Drei Fassungen von Zahlenraten“ (Ausgabe vorhersagen, beurteilen) und „Vertiefung: Fassung B reparieren“. Sie laufen im letzten Block für alle, die ihr Spiel (Station 5) früh fertig haben, parallel zu Ausbau und Knobelaufgabe und ohne eigene Minuten; sie ersetzen den Ausbau nicht. Reicht die Zeit nicht für beide, läuft nur die Theorie; die Praxis bleibt zum Nachlesen im Labor, sie nimmt nichts vorweg, was Training 4 üben soll. Beides ist nicht klausurrelevant und zählt nicht im Fortschritt. Die Pflicht zu Hause bleibt bei 15 Minuten, das freiwillige Training wird nicht länger.</p>
-
-<p class="k-small k-muted">Die drei Klausurformen im Termin: Plan zeichnen (Station 2), Plan in Code übertragen (Station 3), Code lesen (die Vorhersagen in den Blöcken 1 bis 3, Station 5 in der Auswertung). Zu Hause kommen dazu, freiwillig: Plan in Code im Klausurmodus (Training 2), Ablauf des eigenen Spiels verfolgen (Training 3) und Fehler finden (Training 4).</p>
+<p class="k-small k-muted">Die drei Klausurformen im Termin: Plan zeichnen (Station 2), Plan in Code übertragen (Station 3), Code lesen (die Vorhersagen in den Blöcken 1 bis 3, Station 5 in der Auswertung). Die Vertiefungen gehören dazu: das Abzählargument als Rechnung und der Tipp des Rechners als Code lesen. Zu Hause kommen dazu, freiwillig: Plan in Code im Klausurmodus (Training 2), Ablauf des eigenen Spiels verfolgen (Training 3) und Fehler finden (Training 4).</p>
 
 <p class="k-small k-muted"><strong>Ausblick (3 Minuten).</strong> Im 2. Semester kommen Listen (viele Werte in einer Variablen), Messwerte aus Dateien und ein Diagramm, Raster für ein Spielfeld und am Ende das Spiel Schiffe versenken gegen den Computer. In der Theorie: Wie funktioniert KI, Datenbanken, Netzwerke und IT-Sicherheit. Termin 11 beginnt mit Auffrischern, und das Zahlenraten wird dort wieder ausgepackt und ausgebaut.</p>
 

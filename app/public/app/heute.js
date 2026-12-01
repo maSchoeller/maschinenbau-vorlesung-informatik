@@ -161,7 +161,7 @@
       el('h2', { id: 'h-warmup', text: 'Warm-up' }),
       el('p', { class: 'k-muted', text: 'Kurz wiederholen, was du schon angefangen hast.' }),
       el('ul', { class: 'np-warmup' }, liste.map(function (w) {
-        var meta = [w.a.teil === 'B' ? 'Training' : 'Labor', w.a.minuten ? 'ca. ' + w.a.minuten + ' Min' : '', w.a.sterne ? 'Stufe ' + w.a.sterne + ' von 4' : ''].filter(Boolean).join(' · ');
+        var meta = [w.a.teil === 'B' ? 'Training' : 'Labor', w.a.sterne ? 'Stufe ' + w.a.sterne + ' von 4' : ''].filter(Boolean).join(' · ');
         return el('li', {}, [
           el('a', { class: 'np-aufgabe', href: A.url(w.t.labor + '#' + w.a.id) }, [
             el('span', { class: 'np-aufgabe__lektion', text: window.KursApp.termin.kurz(w.t.nr) }),

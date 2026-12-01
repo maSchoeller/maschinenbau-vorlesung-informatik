@@ -255,7 +255,7 @@ Auflösung: Halbe, Viertel und Achtel (und weiter halbiert) gehen im Zweiersyste
 
 Abschnitt 3 nutzt die Funktionsmaschine ein zweites Mal (mit dem Schalter), Abschnitt 4 hat den dritten Baustein. Einen vierten gibt es nicht.
 
-## E. Selbstcheck (6 Fragen, 20 Punkte)
+## E. Selbstcheck (8 Fragen, 28 Punkte; die letzten zwei gehören zu den Vertiefungen)
 
 Titel ohne Nummern, Antworten ohne Bezug auf die Reihenfolge, damit sich Fragen und Antworten mischen lassen.
 
@@ -269,6 +269,8 @@ Titel ohne Nummern, Antworten ohne Bezug auf die Reihenfolge, damit sich Fragen 
    Erklärung: `/` ergibt immer eine Kommazahl (`float`), auch wenn die Division aufgeht. Die Antwort ist `3.0`, nicht `3`. Damit ist auch die Klausurfrage „Welchen Typ hat 6 / 2?“ beantwortet.
 5. **print oder return**, Auswahl, 3 Punkte. Was steht in `ergebnis`, nachdem `ergebnis = quadrat(4)` gelaufen ist, wenn die Funktion `quadrat` mit `print(x * x)` endet und kein `return` hat? [x] `None` · 16 · 0 · `x * x`. Erklärung: Die Funktion zeigt die 16 an, gibt aber nichts zurück. Ohne `return` ist das Ergebnis `None`.
 6. **Welche Vergleiche stimmen?**, Auswahl (mehrere richtig), 4 Punkte. Welche Zeilen ergeben `True`? [x] `0.5 + 0.25 == 0.75` · `0.1 + 0.2 == 0.3` · [x] `round(0.1 + 0.2, 2) == 0.3` · `0.1 * 3 == 0.3`. Erklärung: Halbe und Viertel gehen im Zweiersystem genau auf, Zehntel nicht. 0.1 + 0.2 und 0.1 · 3 ergeben `0.30000000000000004`, dort bleibt der winzige Rest. Nach `round(…, 2)` ist es genau 0.3.
+7. **Reste summieren sich**, Auswahl, 4 Punkte (Vertiefung Theorie). Eine Uhr addiert in jedem Schritt 0.1 Sekunden zu einer Kommazahl; nach 36 000 Schritten ist das Ergebnis nicht genau 3600. Richtig: Jeder Schritt bringt den winzigen Rest von 0.1 mit, die Reste summieren sich; es hilft, ganze Zehntel zu zählen und erst am Ende durch 10 zu teilen. Falsch: Überlauf eines Bytes, `for` rechnet falsch, Python rundet bei jedem Schritt ab. Erklärung: 0.1 ist im Zweiersystem unendlich lang und wird abgeschnitten; ganze Zahlen zählen genau, und einen Überlauf gibt es bei `int` in Python nicht.
+8. **Hin und zurück**, Ausgabe, 4 Punkte (Vertiefung Praxis), Antwort `True`. `fahrenheit(c)` gleich `c * 9 / 5 + 32`, `celsius(f)` gleich `(f - 32) * 5 / 9`, Ausgabe von `print(round(celsius(fahrenheit(18.4)), 2) == 18.4)`. Erklärung: `celsius(fahrenheit(18.4))` ist `18.400000000000002`; nach `round(…, 2)` ist es genau `18.4`, ohne `round` stünde `False` da.
 
 ## F. Labor Teil A (8 Stationen, auf der Seite 50 Minuten; im Termin laufen 3 und 6 nicht einzeln)
 
@@ -649,20 +651,26 @@ Zwei Fragen weichen von der Empfehlung ab, die übrigen vier folgen ihr:
 
 ---
 
-# Vertiefungen (2026-12-01)
+# Vertiefungen (2026-12-01, Fassung 2)
 
-Grundlage: `briefing/vertiefung-semester-1.md`. Zwei Vertiefungen von je etwa 20 Minuten, nicht klausurrelevant, ohne neuen Stoff, zählen nicht im Fortschritt (`data-count="0"`, `extra="freiwillig"`). Das Pflichttraining bleibt bei 47 Minuten.
+Grundlage: `briefing/vertiefung-semester-1.md`. Beide Vertiefungen sind Pflicht, klausurrelevant und zählen im Fortschritt (kein `data-count="0"`, Station mit `extra="Vertiefung"`). Sie stehen direkt nach dem Kerninhalt, den sie vertiefen. Kein neues Python.
 
-**Theorie: Berühmte Pannen (Lerneinheit, Abschnitt 5, der Selbstcheck wird Abschnitt 6).**
-- Inhalt: Tabelle mit drei Fällen und dem Stoff von heute. YouTube-Zähler „Gangnam Style“ 2014 (32 Bit mit Vorzeichen, größter Wert 2 147 483 647, danach 64 Bit), Ariane 5 Flug 501 am 4. Juni 1996 (64-Bit-Kommazahl in 16-Bit-Ganzzahl mit Vorzeichen, Überlauf, Zerstörung nach rund 40 Sekunden, Software von der Ariane 4), Patriot-Abwehr Dhahran 1991 (Zehntelsekunden, 0,1 im 24-Bit-Register nicht genau, nach rund 100 Stunden etwa 0,34 Sekunden Abweichung, ohne Opferzahl und ohne Wertung). Dazu eine Vorhersage zum Jahr 2038 und der Merkkasten „ein Datentyp hat begrenzt Platz“.
-- Vorhersage „Wann läuft die Uhr über?“: 2000, 2038 (richtig), 2070, 2106. Auflösung mit grober Rechnung (2 147 483 647 durch 31,5 Millionen Sekunden ergibt etwa 68 Jahre), genau der 19. Januar 2038, danach −2 147 483 648 und Datum 1901, ohne Vorzeichen bis 2106.
-- Übung `vertiefung-pannen` (`lerneinheit/pannen.daten.json`, `art="trace"`, Tabelle, `leerzeichen: false`): Zähler steht auf dem größten Wert und zählt um 1 weiter. Lösungen: 8 Bit mit Vorzeichen auf 127 zeigt −128; 16 Bit ohne Vorzeichen auf 65535 zeigt 0; 16 Bit mit Vorzeichen auf 32767 zeigt −32768; 32 Bit mit Vorzeichen auf 2147483647 zeigt −2147483648. Die Grenzen stehen in einer Tabelle über der Übung; es wird nichts umgerechnet (kein Zweierkomplement-Verfahren).
-- Zeit: Text und Tabelle 6, Vorhersage 4, Übung 8, Auflösung und Merksatz 2.
-- Folge für den Test `app/skripte/tests/termin07.test.mjs`: Die Zahl der Vorhersagen in der Lerneinheit steigt von 5 auf 6.
+**Theorie: Rechenfehler, die sich aufsummieren (Lerneinheit, Abschnitt 5 `aufsummieren`, direkt nach Abschnitt 4 „Kommazahlen“; der Selbstcheck bleibt Abschnitt 6).** Planzeit 7 Minuten im Termin, etwa 15 zum Durcharbeiten.
+- Einsicht: Ein winziger Fehler je Schritt wird über viele Schritte groß. Gegenmittel: in ganzen Zahlen zählen und erst am Ende teilen.
+- Vorhersage mit ausführbarem Codeblock: 0.1 wird 36 000-mal addiert (eine Stunde in Zehntelsekunden) und mit 3600 verglichen. Mit Python nachgerechnet: `3599.9999999978213` und `False`; es fehlen rund 0.0000000022 Sekunden. Mit 360 000 Schritten (zehn Stunden) kommt `35999.99999975663` heraus. Danach derselbe Lauf mit ganzen Zehnteln: `3600.0` und `True`.
+- Patriot 1991 in einem Absatz, sachlich: Zehntelsekunden, 0,1 im 24-Bit-Register abgeschnitten, je Schritt rund 0.000000095 Sekunden, nach etwa 100 Stunden (3 600 000 Schritte) rund 0,34 Sekunden, mehrere hundert Meter Weg der Rakete, Abwehr startete nicht, 28 Soldaten starben.
+- Vorhersage „Wann läuft die Uhr über?“ mit dem Zahlenkreis (`id="zahlenkreis"`) als Bezug: 2000, 2038 (richtig), 2070, 2106. Rechnung 2 147 483 647 durch 31,5 Millionen ergibt etwa 68 Jahre; genau der 19. Januar 2038.
+- Übung `zeit` (`art="code"`, `data-mode="code"`, Dateien `lerneinheit/zeit.*`): Die Vorlage addiert 0.1 je Zehntel in einer Schleife, die Aufgabe ist, in ganzen Zehnteln zu zählen und erst am Ende zu teilen (`return zehntel / 10`). Tests prüfen exakt `zeit(36000) == 3600.0`, `zeit(10) == 1.0`, `zeit(25) == 2.5`, `zeit(1) == 0.1`, `zeit(7) == 0.7` (fängt `zehntel * 0.1`), `zeit(0)`. Die Vorlage besteht 3 von 6 Tests nicht, die Musterlösung alle.
+- Entfallen: Tabelle der Pannen (YouTube, Ariane), `lerneinheit/pannen.daten.json`.
+- Selbstcheck-Frage `reste-summieren` (mc, 4 Punkte): Grund und Gegenmittel für die Abweichung nach 36 000 Schritten.
 
-**Praxis: Funktion in der Schleife (Labor, Teil A nach „Rabatt“, vor Teil B).**
-- Station `a-vertiefung-tabelle` „Vertiefung: Umrechnungstabelle“ (2 Sterne, 10 Minuten): `fahrenheit(c)` steht in der Vorlage, die Schleife `for c in range(-20, 41, 10)` mit Aufruf und Ausgabe schreiben die Studierenden. Ausgabe sieben Zeilen, zum Beispiel `20 Grad Celsius = 68.0 Grad Fahrenheit`. Lösung: −4.0, 14.0, 32.0, 50.0, 68.0, 86.0, 104.0. Dateien `labor/w-vertiefung-tabelle.*`. `range` mit Schritt kommt aus Termin 06.
-- Station `a-vertiefung-probe` „Vertiefung: Probeaufruf und Fehler“ (2 Sterne, 10 Minuten): Probeaufrufe „erwartet gegen bekommen“ (0 Grad sind 32.0, 100 Grad sind 212.0) und zwei Fehler: `print` statt `return` (in der Tabelle steht `None`) und eine falsche Klammer in der Formel (`c * 9 / (5 + 32)`, nur durch den Probeaufruf zu finden). Ausgabe `0 Grad Celsius = 32.0 …`, `50 … = 122.0 …`, `100 … = 212.0 …`. Dateien `labor/w-vertiefung-probe.*`. Als Codeaufgabe mit Tests, nicht als `<Fehlersuche>`, damit sie nicht im Fortschritt zählt.
-- Doppelung geprüft: Training „Blätter anzeigen“ (t-2) ruft eine Funktion in einer Schleife, aber ohne Rückgabe und ohne Probeaufruf; „Passt die Summe“ (t-3) testet Kommazahlen, nicht Funktionen.
+**Praxis: Hin und zurück, Funktionen prüfen sich gegenseitig (Labor, Teil A, Station `a-hin-zurueck`, direkt nach „Erste eigene Aufgabe: Rabatt“).** Station mit 2 Sternen, 12 Minuten, Planzeit im Termin 8 Minuten.
+- Einsicht: Zu `fahrenheit(c)` gehört die Umkehrung `celsius(f)`. Die Probe `celsius(fahrenheit(x))` muss wieder `x` ergeben, aber bei manchen Werten kommt ein winziger Rest mit (18.4 ergibt `18.400000000000002`, 1 ergibt `0.9999999999999984`; bei 20 stimmt es genau). Darum wird nach `round(…, 2)` verglichen.
+- Vorhersage (Codeblock zum Ausführen): `celsius(fahrenheit(18.4)) == 18.4` gibt `False` aus.
+- Aufgabe `w-hin-zurueck` (`art="code"`, `data-mode="programm"`, Eingabe 18.4): Studierende schreiben `celsius(f)` und die Probe. Ausgabe `Hin: 65.1 Grad Fahrenheit`, `Zurück: 18.4 Grad Celsius`, `Probe: stimmt`. Tests: 20, 18.4, 1, -40, 0 (ohne `round` fallen 18.4 und 1 durch). Dateien `labor/w-hin-zurueck.*`.
+- Entfallen: `a-vertiefung-tabelle` und `a-vertiefung-probe` samt Dateien `w-vertiefung-*`.
+- Selbstcheck-Frage `hin-und-zurueck` (Ausgabe bestimmen, 4 Punkte): `print(round(celsius(fahrenheit(18.4)), 2) == 18.4)` gibt `True` aus.
 
-**Dozentenplan:** Praxis nach „Rabatt“ im Block 70–100, Theorie am Ende des letzten Blocks; gestrafft werden Brücke im Warm-up (3), Vorhersage „Python zählt weiter“ (4), Lückentext am Beamer (4), Fahrenheit am Beamer (1); bei knapper Zeit entfällt zuerst die Theorie, dann die zweite Praxisstation.
+**Selbstcheck:** jetzt 8 Fragen, 28 Punkte (zwei neue Fragen mit je 4 Punkten); die Zeit dafür steigt von 7 auf 9 Minuten.
+
+**Dozentenplan:** Beide Vertiefungen stehen fest im letzten Block (100–125), nach Kommazahlen und `round`: Theorie 7, Praxis 8 Minuten. Dafür entfallen dort die Endlosschleife und die Übung „Summe prüfen“ (Plan zeichnen, eine bekannte Form): Sie geht als Station 4 nach Hause. Der Auftrag für zu Hause steigt von 47 auf 57 Minuten (Stationen 3 und 6 mit 9, Station 4 mit 8, Fahrenheit Schritte 6 und 7 mit 1, Selbstcheck 9, Training 30). `Labor zuhause="57"`.

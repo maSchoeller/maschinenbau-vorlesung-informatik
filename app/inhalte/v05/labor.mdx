@@ -1,6 +1,6 @@
 ---
 titel: "Termin 05 · Programmierlabor · Informatik Maschinenbau"
-beschreibung: "Programmierlabor zu Termin 05: Zählschleifen mit for und range, Summe und Mittelwert, zählen mit if ohne else im Rumpf, einen Plan mit Zählschleife zeichnen. Mit Training zum Umrechnen von Binärzahlen für zu Hause und einer freiwilligen Vertiefung zum Rechnen in Schritten (Sparen mit Zinsen, abkühlender Kaffee)."
+beschreibung: "Programmierlabor zu Termin 05: Zählschleifen mit for und range, Summe und Mittelwert, zählen mit if ohne else im Rumpf, einen Plan mit Zählschleife zeichnen. Mit Training zum Umrechnen von Binärzahlen für zu Hause und dem abkühlenden Kaffee in Schritten (Simulation: Die Schrittweite ändert das Ergebnis)."
 body:
   data-lesson: V05
   data-page: labor
@@ -24,7 +24,7 @@ skripte:
   - ../assets/js/labor.js
 ---
 
-<Labor nr="V05" zuhause="48" name="Termin 05" lerneinheit="v05-zweiersystem-und-zaehlschleifen.html">
+<Labor nr="V05" zuhause="50" name="Termin 05" lerneinheit="v05-zweiersystem-und-zaehlschleifen.html">
 
 <Station id="a-werkzeugkasten" titel="Werkzeugkasten" teil="A" min="3">
 
@@ -220,6 +220,77 @@ print(f"Woche: {summe} Schritte, im Schnitt {mittel:.1f} am Tag")
 
 </Station>
 
+<Station id="a-kaffee" titel="Abkühlender Kaffee in Schritten" teil="A" sterne="3" min="12" extra="Vertiefung">
+
+<p class="l-task__intro">Eine Schleife kann ein Ergebnis Schritt für Schritt berechnen: Jede Runde rechnet vom letzten Stand aus weiter. Wie groß die Schritte sind, verändert das Ergebnis. Erst eine Vermutung, dann das Programm.</p>
+
+<div class="k-try">
+
+### Vorhersage: Kleinere Schritte
+
+<Vorhersage>
+
+Ein Kaffee hat 90 Grad, der Raum 20 Grad. In jedem Schritt sinkt die Temperatur um einen Teil des Abstands zur Raumtemperatur: `t = t - 0.1 * (t - 20)`. Nach 10 Schritten zu 1 Minute sind es 44.4 Grad. Jetzt rechnest du 20 Schritte zu einer halben Minute, in jedem Schritt sinkt es nur um `0.05` des Abstands. Beide Male sind 10 Minuten vergangen. Wie warm ist der Kaffee?
+
+- [x] Etwas wärmer als 44.4 Grad.
+- Genau 44.4 Grad.
+- Etwas kälter als 44.4 Grad.
+- Er hat Raumtemperatur erreicht.
+
+Es sind 45.1 Grad. Im groben Schritt tut das Programm so, als bliebe der Abstand eine ganze Minute so groß wie am Anfang, und kühlt zu schnell ab. Im feinen Schritt wird der Abstand nach jeder halben Minute neu bestimmt. Die Raumtemperatur erreicht der Kaffee so nie, der Abstand wird nur kleiner.
+
+</Vorhersage>
+
+</div>
+
+<Plan titel="Abkühlender Kaffee in Schritten">
+
+```text
+Eingabe: t
+Eingabe: n
+Eingabe: schritt
+Schleife: i von 1 bis n?
+  t = t - 0.1 * schritt * (t - 20)
+Ausgabe: n * schritt, t
+```
+
+</Plan>
+
+<Aufgabe art="code" id="w-kaffee" titel="Abkühlender Kaffee in Schritten" data-mode="programm" data-inputs="90|10|1">
+
+<div class="a-task__text">
+
+Eingelesen werden die Starttemperatur in Grad (ganze Zahl), die Zahl der Schritte (ganze Zahl) und die Schrittweite in Minuten (Kommazahl). In jedem Schritt gilt `t = t - 0.1 * schritt * (t - 20)`. Ausgegeben wird zuletzt eine Zeile wie `Nach 10.0 Minuten: 44.4 Grad`, die Minuten sind Schritte mal Schrittweite.
+
+</div>
+
+<Editor datei="labor/w-kaffee.vorlage.py" aria-label="Python-Code: Abkühlender Kaffee in Schritten" />
+
+<Python rolle="tests" datei="labor/w-kaffee.tests.py" />
+
+<Python rolle="solution" datei="labor/w-kaffee.solution.py" />
+
+<Tipps>
+
+1. Die Zahl der Schritte ist nach dem Einlesen bekannt: `for i in range(1, n + 1)`.
+2. Im Rumpf steht nur die Formel. Mit `schritt = 1` ist sie die von eben, mit `0.5` wird in jeder Runde nur halb so viel abgebaut.
+3. Die Ausgabe steht nach der Schleife: `print(f"Nach {n * schritt} Minuten: {t:.1f} Grad")`.
+
+</Tipps>
+
+</Aufgabe>
+
+<p>Starte mit 90, 10 und 1, dann mit 90, 20 und 0.5, dann mit 90, 40 und 0.25. Was fällt auf?</p>
+
+<details class="k-deep">
+<summary>Auflösung</summary>
+
+Nach jeweils 10 Minuten sind es 44.4, 45.1 und 45.4 Grad. Kleinere Schritte verändern das Ergebnis, und zwar immer weniger: Es nähert sich etwa 45.8 Grad. Dafür läuft der Rumpf 10-, 20- und 40-mal. Genauer rechnen heißt mehr Rechenarbeit, so arbeiten Simulationen.
+
+</details>
+
+</Station>
+
 <Station id="a-eigene" titel="Erste eigene Aufgabe: Sechsen zählen" teil="A" sterne="1" min="8">
 
 <p class="l-task__intro">Deine erste eigene Zählschleife mit `if` im Rumpf. Der Plan steht schon da, du überträgst ihn Symbol für Symbol in Code.</p>
@@ -309,103 +380,9 @@ Probe: Es erscheint `Sommertage: 4`. Die 25 zählt mit, denn die Grenze ist erla
 
 </Station>
 
-<Station id="a-vertiefung-sparen" titel="Vertiefung: Sparen mit Zinsen" teil="A" sterne="2" min="10" extra="freiwillig">
-
-<p class="l-task__intro">Diese Station gehört zur Vertiefung im Termin und zählt nicht in deinem Fortschritt. Ein Kontostand wächst Jahr für Jahr, bis ein Ziel erreicht ist. Wie viele Jahre es dauern wird, weißt du vorher nicht. Das ist die Frage, welche Schleife passt. Erst der Plan, dann der Code.</p>
-
-<Aufgabe art="code" id="w-vertiefung-sparen" titel="Sparen mit Zinsen" data-count="0" data-mode="programm" data-inputs="800|5">
-
-<div class="a-task__text">
-
-Du legst einen Betrag an, der jedes Jahr um einen festen Prozentsatz wächst. Eingelesen werden der Startbetrag in Euro und der Zinssatz in Prozent pro Jahr (ganze Zahlen, der Zinssatz mindestens 1). Gesucht ist, nach wie vielen Jahren mindestens 1000 Euro erreicht sind. Ausgegeben wird zuletzt eine Zeile wie `Jahre: 5, Stand: 1021.03 Euro`. Mit 800 Euro und 5 Prozent sind es 840, 882, 926.1, 972.405 und nach dem fünften Jahr 1021.02525.
-
-<Plan titel="Sparen mit Zinsen">
-
-```text
-Eingabe: geld
-Eingabe: zins
-jahre = 0
-Schleife: geld < 1000?
-  geld = geld * (1 + zins / 100)
-  jahre = jahre + 1
-Ausgabe: jahre, geld
-```
-
-</Plan>
-
-</div>
-
-<Editor datei="labor/w-vertiefung-sparen.vorlage.py" aria-label="Python-Code: Sparen mit Zinsen" />
-
-<Python rolle="tests" datei="labor/w-vertiefung-sparen.tests.py" />
-
-<Python rolle="solution" datei="labor/w-vertiefung-sparen.solution.py" />
-
-<Tipps>
-
-1. Die Schleife läuft, solange das Ziel noch nicht erreicht ist: `while geld < 1000`.
-2. Jedes Jahr wird der Stand mit `1 + zins / 100` multipliziert. Bei 5 Prozent ist das 1.05.
-3. Die Ausgabe mit zwei Nachkommastellen schreibst du wie in Termin 02 mit `:.2f`.
-
-</Tipps>
-
-</Aufgabe>
-
-</Station>
-
-<Station id="a-vertiefung-kaffee" titel="Vertiefung: Abkühlender Kaffee" teil="A" sterne="2" min="10" extra="freiwillig">
-
-<p class="l-task__intro">Diese Station gehört zur Vertiefung im Termin und zählt nicht in deinem Fortschritt. Jede Minute wird die Temperatur neu aus der vorigen berechnet. So rechnet man Simulationen: kleine Schritte, immer vom letzten Stand aus.</p>
-
-<Aufgabe art="code" id="w-vertiefung-kaffee" titel="Abkühlender Kaffee" data-count="0" data-mode="programm" data-inputs="90">
-
-<div class="a-task__text">
-
-Ein Kaffee kühlt in einem Raum mit 20 Grad ab. In jeder Minute sinkt seine Temperatur `t` um ein Zehntel des Abstands zur Raumtemperatur: `t = t - 0.1 * (t - 20)`. Eingelesen wird die Starttemperatur in Grad (ganze Zahl). Ausgegeben werden zehn Zeilen, eine für jede Minute, zum Beispiel `Minute 1: 83.0 Grad` bei 90 Grad am Start. Dann `Minute 2: 76.7 Grad` und so weiter bis Minute 10.
-
-<Plan titel="Abkühlender Kaffee">
-
-```text
-Eingabe: t
-Schleife: i von 1 bis 10?
-  t = t - 0.1 * (t - 20)
-  Ausgabe: "Minute", i, t
-```
-
-</Plan>
-
-</div>
-
-<Editor datei="labor/w-vertiefung-kaffee.vorlage.py" aria-label="Python-Code: Abkühlender Kaffee" />
-
-<Python rolle="tests" datei="labor/w-vertiefung-kaffee.tests.py" />
-
-<Python rolle="solution" datei="labor/w-vertiefung-kaffee.solution.py" />
-
-<Tipps>
-
-1. Es sind genau zehn Minuten, das steht vorher fest: `for i in range(1, 11)`.
-2. Die Formel steht in der Aufgabe. Sie ändert `t` in jedem Durchlauf, die Ausgabe steht danach im Rumpf.
-3. `print(f"Minute {i}: {t:.1f} Grad")` gibt die Zeile mit einer Nachkommastelle aus.
-
-</Tipps>
-
-</Aufgabe>
-
-<p>Zum Weiterdenken: Beim Sparen weißt du vorher nicht, wie viele Jahre es dauert, beim Kaffee schon. Welche Schleife passt wohin, und woran siehst du es?</p>
-
-<details class="k-deep">
-<summary>Auflösung</summary>
-
-Beim Sparen entscheidet der Kontostand, wann Schluss ist: `while geld < 1000`. Die Zahl der Durchläufe ergibt sich erst beim Rechnen. Beim Kaffee steht vorher fest, wie oft es läuft, nämlich zehnmal: `for` mit `range(1, 11)`. Die Faustregel aus dem Termin gilt auch bei Kommazahlen.
-
-</details>
-
-</Station>
-
 <Station id="t-1" titel="Umrechnen" teil="B" sterne="1" min="8">
 
-<p class="l-task__intro">Das Training gehört zum Termin: Mit dem Selbstcheck und den Stationen 3 und 5 sind es etwa 48 Minuten bis zum nächsten Mal. Termin 06 beginnt mit dieser Aufgabe. Rechne zuerst auf Papier, dann prüf hier. Binärzahlen schreibst du mit 8 Stellen, mit oder ohne Leerzeichen in der Mitte, ohne Anführungszeichen. In jeder Zeile ist ein Feld gefragt.</p>
+<p class="l-task__intro">Das Training gehört zum Termin: Mach es zusammen mit dem Selbstcheck und den Stationen 3 und 5 bis zum nächsten Mal. Termin 06 beginnt mit dieser Aufgabe. Rechne zuerst auf Papier, dann prüf hier. Binärzahlen schreibst du mit 8 Stellen, mit oder ohne Leerzeichen in der Mitte, ohne Anführungszeichen. In jeder Zeile ist ein Feld gefragt.</p>
 
 <Aufgabe art="trace" id="tr-1" titel="Umrechnen">
 

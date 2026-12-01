@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 190" width="520" height="190" role="img" aria-labelledby="t d">
+  <title id="t">Schaltung der Alarmanlage</title>
+  <desc id="d">Tür offen und Fenster offen gehen in ein ODER-Gatter. Dessen Ausgang und scharf gehen in ein UND-Gatter mit dem Ausgang Alarm.</desc>
+  <rect width="520" height="190" fill="#FFFFFF"/>
+  <g fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" font-family="Source Sans 3, Arial, sans-serif">
+    <text x="2" y="51" font-size="16" fill="#6B7280" stroke="none">scharf</text>
+    <text x="2" y="111" font-size="16" fill="#6B7280" stroke="none">Tür offen</text>
+    <text x="2" y="161" font-size="16" fill="#6B7280" stroke="none">Fenster offen</text>
+    <polyline points="90,45 320,45"/>
+    <polyline points="90,105 160,105"/>
+    <polyline points="105,155 160,155"/>
+    <rect x="160" y="85" width="60" height="90" fill="#FFFFFF"/>
+    <text x="190" y="137" text-anchor="middle" font-size="22" font-weight="600" fill="#1A1A1A" stroke="none">≥1</text>
+    <polyline points="220,130 270,130 270,85 320,85"/>
+    <rect x="320" y="25" width="60" height="80" fill="#FFFFFF"/>
+    <text x="350" y="72" text-anchor="middle" font-size="22" font-weight="600" fill="#1A1A1A" stroke="none">&amp;</text>
+    <polyline points="380,65 440,65"/>
+    <text x="450" y="71" font-size="16" fill="#6B7280" stroke="none">Alarm</text>
+  </g>
+</svg>

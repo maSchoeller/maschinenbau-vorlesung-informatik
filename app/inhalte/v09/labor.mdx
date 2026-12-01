@@ -1,6 +1,6 @@
 ---
 titel: "Termin 09 · Programmierlabor · Informatik Maschinenbau"
-beschreibung: "Programmierlabor zu Termin 09: ein Programm in Funktionen zerlegen, den Hauptplan mit Unterprogrammen zeichnen, eine Zufallszahl mit random.randint ziehen, der Spielzeug-Rechner Befehl für Befehl. Mit Training zum Spielzeug-Rechner, zu Medaillen, zum Zahlenraten und zum Zerlegen für zu Hause und einer freiwilligen Vertiefung: Pasch-Jagd entwerfen."
+beschreibung: "Programmierlabor zu Termin 09: ein Programm in Funktionen zerlegen, den Hauptplan mit Unterprogrammen zeichnen, eine Zufallszahl mit random.randint ziehen, der Spielzeug-Rechner Befehl für Befehl. Dazu die Station „Ist der Würfel fair?“, in der du mit vielen Würfen Zufall zählst, und Training zum Spielzeug-Rechner, zu Medaillen, zum Zahlenraten und zum Zerlegen für zu Hause."
 body:
   data-lesson: V09
   data-page: labor
@@ -24,7 +24,7 @@ skripte:
   - ../assets/js/labor.js
 ---
 
-<Labor nr="V09" zuhause="42" name="Termin 09" lerneinheit="v09-rechneraufbau-und-zufall.html">
+<Labor nr="V09" zuhause="50" name="Termin 09" lerneinheit="v09-rechneraufbau-und-zufall.html">
 
 <Station id="a-werkzeugkasten" titel="Werkzeugkasten" teil="A" min="5">
 
@@ -348,63 +348,67 @@ Rückgabe: text
 
 </Station>
 
-<Station id="a-vertiefung-entwurf" titel="Vertiefung: Pasch-Jagd entwerfen" teil="A" sterne="1" min="6" extra="freiwillig">
+<Station id="a-fair" titel="Ist der Würfel fair? Zufall zählen" teil="A" sterne="3" min="10" extra="Vertiefung">
 
-<p class="l-task__intro">Diese Station gehört zur Vertiefung im Termin und zählt nicht in deinem Fortschritt. Hier wird nichts programmiert, nur entworfen: Aus einer Spielregel werden Funktionen mit Parametern und Rückgabe.</p>
+<p class="l-task__intro">Ein fairer Würfel zeigt jede Zahl gleich oft, auf lange Sicht ist also jeder sechste Wurf eine Sechs. Wie lang ist „lange Sicht“? Das findest du mit einem Programm heraus, das würfelt und zählt.</p>
 
-Das Spiel: Der Rechner wirft immer wieder zwei Würfel, bis ein Pasch kommt, also zwei gleiche Augenzahlen. Ein Wurf sind beide Würfel zusammen. Am Ende zeigt er, wie viele Würfe es waren. Beispiel: Die Würfe 3 und 5, dann 2 und 6, dann 4 und 4 ergeben `Würfe bis zum Pasch: 3`.
+<div class="k-try">
 
-Zwei Aufgaben haben etwas, das hineingeht, und etwas, das herauskommt. Sie werden Funktionen:
+### Vorhersage: Sechzig Würfe
 
-<div class="k-tablewrap">
-<table class="k-types">
-<thead><tr><th scope="col">Funktion</th><th scope="col">Aufgabe</th></tr></thead>
-<tbody>
-<tr><td><code>wuerfel()</code></td><td>wirft einen Würfel und gibt die Augenzahl zurück</td></tr>
-<tr><td><code>ist_pasch(a, b)</code></td><td>sagt, ob zwei Augenzahlen gleich sind</td></tr>
-</tbody>
-</table>
+<Vorhersage>
+
+Du würfelst 60-mal. Was stimmt über die Zahl der Sechsen?
+
+- Es sind genau 10 Sechsen
+- [x] Es sind etwa 10 Sechsen, ob es genau 10 sind, weiß man vorher nicht
+- Es sind mindestens 10 Sechsen
+- Es sind höchstens 6 Sechsen
+
+Im Einzelnen ist der Zufall nicht vorhersagbar. Bei 60 Würfen erwartest du etwa 10 Sechsen, aber 7 oder 13 sind nicht ungewöhnlich. Wie genau das Ergebnis wird, hängt davon ab, wie oft du würfelst. Das siehst du gleich.
+
+</Vorhersage>
+
 </div>
 
-Das Zählen und die Ausgabe bleiben im Hauptprogramm. Schreib auf Papier, wie viele Parameter jede Funktion hat und was sie zurückgibt. Dann prüf hier. Trag nur die Zahl oder das Wort ein.
+<Aufgabe art="code" id="w-fair" titel="Ist der Würfel fair?" data-mode="programm" data-inputs="600">
 
-<Aufgabe art="trace" id="w-pasch-entwurf" data-count="0">
+<div class="a-task__text">
 
-<Daten datei="labor/w-pasch-entwurf.daten.json" />
+Schreib zwei Funktionen. `wurf()` würfelt einmal mit `random.randint(1, 6)` und gibt die Augenzahl zurück. `anteil_sechsen(n)` würfelt `n`-mal mit `wurf()`, zählt die Sechsen in einer `for`-Schleife und gibt den Anteil zurück, also die Zahl der Sechsen geteilt durch `n`. Das Hauptprogramm in der Vorlage liest `n` und zeigt zum Beispiel `Anteil der Sechsen: 0.167`.
 
-</Aufgabe>
+</div>
 
-</Station>
+<Editor datei="labor/w-fair.vorlage.py" aria-label="Python-Code: Ist der Würfel fair?" />
 
-<Station id="a-vertiefung-pasch" titel="Vertiefung: Pasch-Jagd, Hauptplan" teil="A" sterne="2" min="12" extra="freiwillig">
+<Python rolle="tests" datei="labor/w-fair.tests.py" />
 
-<p class="l-task__intro">Diese Station gehört zur Vertiefung im Termin und zählt nicht in deinem Fortschritt. Die zwei Funktionen aus der vorigen Station stehen schon im Plan, gezeichnet wird nur der Hauptplan. „Prüfen“ führt deinen Plan mit Beispielwerten aus.</p>
-
-<Aufgabe art="pap-zeichnen" id="w-pasch" titel="Pasch-Jagd" data-count="0" data-timeout="8000" data-erlaubt="out,op,while,call">
-
-Der Rechner wirft immer wieder zwei Würfel, bis ein Pasch kommt, und zählt die Würfe (ein Wurf sind beide Würfel). Danach gibt er zum Beispiel `Würfe bis zum Pasch: 3` aus, mit der Zahl der Würfe an der Stelle der 3. Die Funktionen `wuerfel()` und `ist_pasch(a, b)` stehen schon da, die Zeile `import random` auch. Zeichne den übrigen Hauptplan: Beide Würfel werden mit `wuerfel()` geworfen, die Prüfung macht `ist_pasch`. Den Code dazu musst du nicht schreiben. Unter dem Plan steht er, falls du ihn ansehen und ausführen willst.
-
-<Python rolle="tests" datei="labor/w-pasch.tests.py" />
-
-<Daten datei="labor/w-pasch.start.json" rolle="start" />
-
-<Daten datei="labor/w-pasch.solution.json" rolle="solution" />
+<Python rolle="solution" datei="labor/w-fair.solution.py" />
 
 <Tipps>
 
-1. Was passiert in jeder Runde? Was steht vor der Schleife?
-2. Zwei Zahlen vor der Schleife: die Zahl der Würfe und ein Wert für „Pasch“, der am Anfang noch nicht stimmt. Die Schleife läuft, solange das noch nicht stimmt.
-3. In der Schleife stehen drei Rechtecke mit Doppellinien (zwei Würfel, die Prüfung) und ein Rechteck, das die Würfe um 1 erhöht. Die Ausgabe steht nach der Schleife.
+1. `wurf()` hat nur eine Zeile: Sie gibt zurück, was `random.randint(1, 6)` liefert.
+2. In `anteil_sechsen` brauchst du einen Zähler, der vor der Schleife bei 0 beginnt. In der Schleife fragst du `if wurf() == 6:` und zählst hoch.
+3. Der Anteil ist `sechsen / n`. Die Funktion gibt ihn mit `return` zurück, ganz am Ende, nicht in der Schleife.
 
 </Tipps>
 
 </Aufgabe>
 
+<p>Führ dein Programm mehrmals mit 60 Würfen aus, dann mehrmals mit 6000. Eins von beiden schwankt viel stärker. Vermute, welches, bevor du probierst.</p>
+
+<details class="k-deep">
+<summary>Auflösung</summary>
+
+Bei 60 Würfen liegt der Anteil mal bei 0.100, mal bei 0.200, er springt hin und her. Bei 6000 Würfen bleibt er fast immer nahe bei 0.167, also nahe bei einem Sechstel. Je mehr Würfe, desto näher kommt der Anteil an die Wahrscheinlichkeit. Mit wenigen Würfen kannst du also nicht sagen, ob ein Würfel fair ist.
+
+</details>
+
 </Station>
 
 <Station id="t-1" titel="Spielzeug-Rechner von Hand" teil="B" sterne="1" min="6">
 
-<p class="l-task__intro">Das Training gehört zum Termin: Mit der Aufgabe „Bauteile zuordnen“, Schritt 6 und 7 der vorgerechneten Aufgabe und dem Selbstcheck sind es etwa 42 Minuten bis zum nächsten Mal. Termin 10 beginnt mit dieser Aufgabe. Rechne zuerst auf Papier, dann prüf hier. Zelle `A` ist 6, `B` ist 1, `C` ist 9, `D` ist 0. Das Programm:</p>
+<p class="l-task__intro">Das Training gehört zum Termin: Mach es zusammen mit Schritt 6 und 7 der vorgerechneten Aufgabe, dem Selbstcheck und der Station „Ist der Würfel fair?“ bis zum nächsten Mal. Termin 10 beginnt mit dieser Aufgabe. Rechne zuerst auf Papier, dann prüf hier. Zelle `A` ist 6, `B` ist 1, `C` ist 9, `D` ist 0. Das Programm:</p>
 
 ```text
 LADE C

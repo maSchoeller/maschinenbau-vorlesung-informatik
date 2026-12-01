@@ -153,7 +153,7 @@ Ausgabe: woche
 
 </Plan>
 
-<Labor nr="V01" name="Termin 01" lerneinheit="v01-….html" zuhause="45">          zuhause = Minuten für „Teil B (45 Min, Pflicht)“, ohne Angabe „(Pflicht)“. Aufgabenliste, Auswahl, Werkzeugkasten-Knopf, Blättern
+<Labor nr="V01" name="Termin 01" lerneinheit="v01-….html" zuhause="45">          zuhause = Minuten zu Hause, nur noch als Daten (die Überschrift zeigt „Teil B · Training zu Hause (Pflicht)“ ohne Minuten). Aufgabenliste, Auswahl, Werkzeugkasten-Knopf, Blättern
 <Werkzeugkasten> <Syntaxkarte id="sk-print" nr="1" titel="…"> … </Syntaxkarte> </Werkzeugkasten>   in der ersten Station
 <Aufgabe art="code" id="tr-1" titel="…" data-mode="code"> … </Aufgabe>   art: trace, parsons, gap, code, run, klausur, pap-zeichnen
 <Tipps>      nummerierte Liste der gestuften Hinweise
@@ -181,6 +181,9 @@ Entscheidung: punkte >= 50?
  `<Station … data-seen="manual">` zählt erst als angesehen, wenn die Fehlersuche aufgelöst wurde. Vorbelegte Eingaben eines Codeblocks mit mehreren Zeilen: ```` ```python data-stdin="40\n10" ```` (bei Aufgaben `data-inputs="40|10"`). Sie gelten nur im Modus „vorab eintragen“; in der Voreinstellung „im Terminal“ tippen die Studierenden die Eingaben beim Lauf selbst. Texte auf den Seiten beschreiben deshalb das Tippen im Terminal, nicht das Feld.
 
 Regeln für neue Terminseiten (Vorgaben vom 2026-11-23):
+
+- **Keine Zeitangaben für Studierende (2026-12-01):** Die Oberfläche zeigt keine Minuten (Stationszeile, Überschrift des Trainings, Startseite), und Texte für Studierende nennen keine Bearbeitungsdauer. `min` an `<Station>` und `zuhause` an `<Labor>` dürfen als Daten stehen bleiben. Nur der Fortschritt zählt; Maßstab ist eine vergleichbare Stoffmenge je Termin. Der Dozentenplan darf Minuten als grobe Orientierung nennen.
+- **Sterne 1 bis 4:** `sterne` geht bis 4 und darf ausgeschöpft werden; Vertiefungen (`extra="Vertiefung"`) tragen in der Regel 3, die anspruchsvollsten 4.
 
 - **Interaktive Bausteine:** Jeder Termin bekommt wenige, einfache Bausteine zum Ausprobieren (Regler, Schritt-Knopf, Schalter), je Kerninhalt höchstens einen. Sie liegen als `site/assets/js/explorables-vNN.js` mit `site/assets/css/vNN.css` und werden mit `<Explorable name="…">` eingebunden. Der Rechenkern steht oben in der Datei und wird ohne Browser getestet (`app/skripte/tests/termin01.test.mjs` als Muster).
 - **Fragen werden gemischt:** `kurs.js` ordnet Quizfragen, ihre Antworten und die Antworten einer `<Vorhersage>` bei jedem Aufruf zufällig an. Deshalb keine Nummern im Titel einer Frage und keine Formulierungen wie „die erste Antwort“ oder „keine der oben genannten“.

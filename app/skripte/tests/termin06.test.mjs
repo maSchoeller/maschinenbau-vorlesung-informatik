@@ -1,5 +1,5 @@
 /* Selbsttest Termin 06 (npm run selbsttest): Lerneinheit V06 (Hexadezimal, XOR und Schleifen in Schleifen).
-   Prüft die Daten der Übung „Hexzahlen umrechnen“ gegen die Rechnung, den Selbstcheck (20 Punkte),
+   Prüft die Daten der Übung „Hexzahlen umrechnen“ gegen die Rechnung, den Selbstcheck (27 Punkte),
    die Zeitangaben im Ablaufplan und die Schreibregeln (keine Pausen, kein Gedankenstrich in Meldungen,
    keine Python-Zeichen für Bits in der Lerneinheit). Die Bausteine prüft explorables-v06.test.mjs, das Labor prüft sich selbst. */
 import { test } from 'node:test';
@@ -104,13 +104,13 @@ test('Termin 06, Programme der Lerneinheit: Schleifen mit range und Schrittweite
   assert.match(lerneinheit, /i von 2 bis 19, Schritt 3/);
 });
 
-test('Termin 06, Selbstcheck: sechs Fragen mit zusammen 20 Punkten, jede mit Erklärung und richtiger Antwort', () => {
+test('Termin 06, Selbstcheck: acht Fragen mit zusammen 27 Punkten, jede mit Erklärung und richtiger Antwort', () => {
   const quiz = /<Quiz id="v06">([\s\S]*?)<\/Quiz>/.exec(lerneinheit);
   assert.ok(quiz, 'Quiz v06 fehlt');
   const fragen = [...quiz[1].matchAll(/<Frage ([^>]*)>([\s\S]*?)<\/Frage>/g)];
-  assert.equal(fragen.length, 6);
+  assert.equal(fragen.length, 8);
   const punkte = fragen.map((f) => Number(/punkte="(\d+)"/.exec(f[1])[1]));
-  assert.equal(punkte.reduce((x, y) => x + y, 0), 20);
+  assert.equal(punkte.reduce((x, y) => x + y, 0), 27);
   for (const f of fragen) {
     assert.match(f[2], /<Erklaerung>/, f[1]);
     if (/typ="mc"/.test(f[1])) assert.match(f[2], /^- \[x\]/m, 'richtige Antwort markiert: ' + f[1]);
@@ -120,11 +120,20 @@ test('Termin 06, Selbstcheck: sechs Fragen mit zusammen 20 Punkten, jede mit Erk
     assert.ok(!/alle oben|oben genannt|Reihenfolge/i.test(f[2]), 'kein Verweis auf die Reihenfolge: ' + titel);
   }
   const ids = fragen.map((f) => /id="([^"]+)"/.exec(f[1])[1]);
-  assert.equal(new Set(ids).size, 6, 'Fragenkennungen verschieden');
+  assert.equal(new Set(ids).size, 8, 'Fragenkennungen verschieden');
   const antworten = Object.fromEntries(fragen.map((f) => [/id="([^"]+)"/.exec(f[1])[1], (/antwort="([^"]+)"/.exec(f[1]) || [])[1]]));
   assert.equal(antworten['hex-dezimal'], String(parseInt('5D', 16)));
   assert.equal(antworten['durchlaeufe'], '5');
   assert.equal(antworten['doppelschleife'], '5');
+  // Vertiefung Praxis: innere Schleife ab a, 4 + 3 + 2 + 1
+  let abh = 0;
+  for (let a = 0; a < 4; a++) for (let b = a; b < 4; b++) abh++;
+  assert.equal(antworten['abhaengige-schleife'], String(abh));
+  assert.match(fragen.find((f) => /abhaengige-schleife/.test(f[1]))[2], /```python/, 'Code lesen: Codeblock');
+  // Vertiefung Theorie: Zeile 3 und Spalte 2 ungerade, Kreuzung ist richtig
+  const feldFrage = fragen.find((f) => /fehler-im-feld/.test(f[1]));
+  assert.match(feldFrage[2], /^- \[x\] Das Bit in der dritten Zeile und zweiten Spalte ist gekippt\.$/m);
+  assert.equal([...feldFrage[2].matchAll(/^- \[x\]/gm)].length, 1);
   assert.equal(zuHex(parseInt('10011110', 2)), '9E');
   assert.match(quiz[1], /^- \[x\] `9E`$/m);
   assert.match(quiz[1], /^- \[x\] reines Grün$/m);
@@ -132,7 +141,7 @@ test('Termin 06, Selbstcheck: sechs Fragen mit zusammen 20 Punkten, jede mit Erk
   assert.equal([...xorFrage[2].matchAll(/^- \[x\]/gm)].length, 2, 'zwei richtige Aussagen zu XOR');
 });
 
-test('Termin 06, Ablaufplan: vier Blöcke mit höchstens 28 verplanten Minuten, 47 Minuten zu Hause, keine Pause in der App', () => {
+test('Termin 06, Ablaufplan: vier Blöcke mit höchstens 28 verplanten Minuten, 49 Minuten zu Hause, Vertiefungen fest in der Tabelle, keine Pause in der App', () => {
   const dozent = /<Dozent[\s\S]*<\/Dozent>/.exec(lerneinheit)[0];
   assert.match(dozent, /Ablauf des Termins \(125 Minuten\)/);
   for (const z of ['0–10', '10–40', '40–70', '70–100', '100–125']) assert.ok(dozent.includes(`<td>${z}</td>`), z);
@@ -146,8 +155,11 @@ test('Termin 06, Ablaufplan: vier Blöcke mit höchstens 28 verplanten Minuten, 
   assert.equal(summen[2].reduce((x, y) => x + y, 0), 27);
   assert.equal(summen[3].reduce((x, y) => x + y, 0), 28);
   assert.equal(summen[4].reduce((x, y) => x + y, 0) + 2, 24, 'letzter Block: Einzelminuten plus 2 für den Auftrag');
-  assert.match(dozent, /zusammen 47 Minuten: Stationen 2 und 3 \(12\), Selbstcheck \(7\), Training \(28\)/);
-  assert.equal(12 + 7 + 28, 47);
+  assert.match(dozent, /zusammen 49 Minuten: Stationen 2 und 3 \(12\), Selbstcheck \(9\), Training \(28\)/);
+  assert.equal(12 + 9 + 28, 49);
+  assert.match(dozent, /Vertiefung „Wie oft läuft der innere Rumpf\?“/);
+  assert.match(dozent, /Vertiefung „Parität in zwei Richtungen“/);
+  assert.ok(!/wenn die Gruppe zügig|nicht klausurrelevant|zählt nicht/i.test(dozent), 'Vertiefungen sind fester Teil des Plans');
   assert.ok(!/Pause/i.test(lerneinheit), 'Pausen stehen nicht in der App');
 });
 
@@ -190,11 +202,11 @@ test('Termin 06, Einbindung: alle drei Bausteine mit Text ohne JavaScript, Video
   assert.doesNotMatch(v06.split('  - nr:')[0], /aktiv: false/, 'V06 ist freigeschaltet');
 });
 
-test('Termin 06, Labor: die Minuten von Teil B (47) stehen in labor.mdx, sobald es da ist', (t) => {
+test('Termin 06, Labor: die Minuten von Teil B (49) stehen in labor.mdx, sobald es da ist', (t) => {
   const f = path.join(ordner, 'labor.mdx');
   if (!fs.existsSync(f)) return t.skip('labor.mdx fehlt noch');
   const mdx = fs.readFileSync(f, 'utf8');
-  assert.match(mdx, /<Labor [^>]*zuhause="47"/);
+  assert.match(mdx, /<Labor [^>]*zuhause="49"/);
 });
 
 test('Termin 06, Vermutungen: die Antwort steht nicht schon im Text davor', () => {
@@ -231,4 +243,78 @@ test('aufgaben.js: „keine Ausgabe“ erscheint nicht, wenn der Lauf 3D, Bild o
   const aussen = knoten([]); aussen._kRich = knoten(['k-rich__3d']);
   assert.equal(reich(aussen), true, '3D-Vorschau im eigenen Bereich hinter der Textausgabe');
   assert.equal((src.match(/reicheAusgabe\(ui\.out\)/g) || []).length, 2, 'beide Läufe (Terminal und normal) prüfen die reiche Ausgabe');
+});
+
+test('Termin 06, Vertiefung Theorie „Parität in zwei Richtungen“: Felder nachgerechnet, Abschnitt nach XOR, Aufgabe stimmt', () => {
+  const ids = [...lerneinheit.matchAll(/<Abschnitt id="([^"]+)" nr="(\d+)"/g)].map((m) => `${m[2]}:${m[1]}`);
+  assert.deepEqual(ids, ['1:hexadezimal', '2:schrittweite', '3:schleife-in-schleife', '4:xor', '5:paritaet', '6:selbstcheck']);
+  assert.match(lerneinheit, /<Abschnitt id="paritaet" nr="5" titel="Fehler finden und reparieren: Parität in zwei Richtungen" zusatz="Vertiefung">/);
+  const sec = /<Abschnitt id="paritaet"[\s\S]*?<\/Abschnitt>/.exec(lerneinheit)[0];
+  assert.ok(!/nicht klausurrelevant|zählt nicht|freiwillig|Klausur/i.test(sec), 'kein Satz über die Klausur in der Vertiefung');
+  assert.ok(!/data-count/.test(sec), 'zählt im Fortschritt');
+  assert.ok(!/vertiefung-theorie/.test(lerneinheit));
+  // XOR-Kette 0110100
+  assert.equal([...'0110100'].reduce((a, c) => a ^ Number(c), 0), 1);
+  // Feld im Schaubild: Zeilen- und Spalten-Prüfbits
+  const par = (xs) => xs.reduce((a, b) => a ^ b, 0);
+  const A = [[1, 0, 1, 1], [0, 1, 1, 0], [1, 1, 0, 0], [0, 0, 1, 0]];
+  assert.deepEqual(A.map(par), [1, 0, 0, 1]);
+  assert.deepEqual([0, 1, 2, 3].map((c) => par(A.map((r) => r[c]))), [0, 0, 1, 1]);
+  // Rätsel: empfangenes Feld, Prüfbit je Zeile, Prüfzeile unten
+  const R = [[0, 1, 1, 0, 0], [1, 0, 1, 1, 0], [1, 1, 1, 0, 1], [0, 0, 1, 0, 1], [0, 0, 1, 1, 0]];
+  const befund = (F) => ({
+    zeilen: F.map((r, i) => (par(r) ? i + 1 : 0)).filter(Boolean),
+    spalten: [0, 1, 2, 3, 4].map((c) => (par(F.map((r) => r[c])) ? c + 1 : 0)).filter(Boolean),
+  });
+  assert.deepEqual(befund(R), { zeilen: [2], spalten: [3] });
+  assert.equal(R[1][2], 1, 'angekommen 1, gesendet 0');
+  for (const z of ['<td>0</td><td>1</td><td>1</td><td>0</td><td>0</td>', '<td>1</td><td>0</td><td>1</td><td>1</td><td>0</td>', '<td>1</td><td>1</td><td>1</td><td>0</td><td>1</td>', '<td>0</td><td>0</td><td>1</td><td>0</td><td>1</td>', '<td>0</td><td>0</td><td>1</td><td>1</td><td>0</td>']) assert.ok(sec.includes(z), z);
+  // Aufgabe feld-fehler: Felder B und C
+  const d = JSON.parse(fs.readFileSync(path.join(ordner, 'lerneinheit', 'feld.daten.json'), 'utf8'));
+  assert.equal(d.steps.length, 2);
+  assert.equal(d.code.length, 2);
+  const ziffern = (t) => [...t.replace(/\s/g, '')].map(Number);
+  d.code.forEach((z, i) => {
+    const werte = Object.fromEntries([...z.matchAll(/(\w+) = ([01 ]+?)(?:,|$)/g)].map((m) => [m[1], ziffern(m[2])]));
+    const F = [werte.Z1, werte.Z2, werte.Z3, werte.Z4, werte.P];
+    assert.ok(F.every((r) => r.length === 5), 'fünf Stellen je Zeile');
+    const b = befund(F);
+    assert.equal(b.zeilen.length, 1);
+    assert.equal(b.spalten.length, 1);
+    const [zeile, spalte] = [b.zeilen[0], b.spalten[0]];
+    const richtig = 1 - F[zeile - 1][spalte - 1];
+    assert.deepEqual(d.steps[i].set, { Zeile: String(zeile), Spalte: String(spalte), Wert: String(richtig) }, `Feld ${i + 2}`);
+    assert.ok(/ohne Anführungszeichen/.test(d.steps[i].frage));
+    assert.equal(d.steps[i].line, i + 1);
+  });
+  assert.deepEqual(d.steps.map((s) => s.set.Zeile + s.set.Spalte), ['42', '14']);
+  assert.match(sec, /<Aufgabe art="trace" id="feld-fehler"/);
+  assert.match(sec, /v06-paritaet-feld\.svg/);
+  assert.match(sec, /v06-paritaet-fehler\.svg/);
+  for (const f of ['v06-paritaet-feld.svg', 'v06-paritaet-fehler.svg']) {
+    const svg = fs.readFileSync(path.join(WURZEL, 'site', 'assets', 'img', f), 'utf8');
+    assert.match(svg, /<title id="t">[^<]+<\/title>/);
+    assert.match(svg, /<desc id="d">[^<]+<\/desc>/);
+  }
+});
+
+test('Termin 06, Vertiefung Praxis „Wie oft läuft der innere Rumpf?“: Zahlen stimmen, Station nach „Einmaleins-Tafel“', () => {
+  const zaehle = (n, ab) => { let k = 0; for (let a = 0; a < n; a++) for (let b = ab ? a : 0; b < n; b++) k++; return k; };
+  assert.equal(zaehle(7, false), 49);
+  assert.equal(zaehle(7, true), 28);
+  assert.equal(zaehle(100, true), 5050);
+  assert.equal(zaehle(100, false), 10000);
+  assert.equal(zaehle(200, false), 40000);
+  assert.equal(zaehle(200, true), 20100);
+  assert.equal((100 * 101) / 2, 5050);
+  const mdx = fs.readFileSync(path.join(ordner, 'labor.mdx'), 'utf8');
+  const ids = [...mdx.matchAll(/<Station id="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(ids.indexOf('a-aufwand'), ids.indexOf('a-plan') + 1, 'direkt nach der Einmaleins-Tafel');
+  assert.match(mdx, /<Station id="a-aufwand"[^>]*extra="Vertiefung"/);
+  const st = /<Station id="a-aufwand"[\s\S]*?<\/Station>/.exec(mdx)[0];
+  assert.ok(!/freiwillig|data-count/.test(st), 'zählt im Fortschritt');
+  assert.equal([...st.matchAll(/<Vorhersage>/g)].length, 3, 'Vorhersage-Kette');
+  assert.ok(!/a-vertiefung|Dominosteine, Ablauf|nicht klausurrelevant|zählt nicht/.test(mdx));
+  for (const d of ['solution', 'tests', 'vorlage']) assert.ok(fs.existsSync(path.join(ordner, 'labor', `w-aufwand.${d}.py`)));
+  for (const d of ['solution', 'tests', 'vorlage', 'daten']) assert.ok(!fs.existsSync(path.join(ordner, 'labor', `w-domino.${d}.${d === 'daten' ? 'json' : 'py'}`)));
 });

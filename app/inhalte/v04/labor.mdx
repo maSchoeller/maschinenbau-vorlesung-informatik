@@ -1,6 +1,6 @@
 ---
 titel: "Termin 04 · Programmierlabor · Informatik Maschinenbau"
-beschreibung: "Programmierlabor zu Termin 04: while-Schleifen mit Zähler und mit Eingabe als Ende, Plan mit Rücksprung zeichnen, eine Eingabe wiederholen, bis sie gültig ist, mit != und not. Mit Training für zu Hause und einer freiwilligen Vertiefung: Wann endet die Schleife?"
+beschreibung: "Programmierlabor zu Termin 04: while-Schleifen mit Zähler und mit Eingabe als Ende, Plan mit Rücksprung zeichnen, eine Eingabe wiederholen, bis sie gültig ist, mit != und not. Dazu: Endet die Schleife sicher? Mit Training für zu Hause."
 body:
   data-lesson: V04
   data-page: labor
@@ -24,7 +24,7 @@ skripte:
   - ../assets/js/labor.js
 ---
 
-<Labor nr="V04" zuhause="57" name="Termin 04" lerneinheit="v04-formeln-und-schleifen.html">
+<Labor nr="V04" zuhause="59" name="Termin 04" lerneinheit="v04-formeln-und-schleifen.html">
 
 <Station id="a-werkzeugkasten" titel="Werkzeugkasten" teil="A" min="3">
 
@@ -304,25 +304,64 @@ Probe: Es erscheint `Voll nach 5 Minuten`.
 
 </Station>
 
-<Station id="a-vertiefung-spiel" titel="Vertiefung: Wann endet das Spiel?" teil="A" sterne="1" min="8" extra="freiwillig">
+<Station id="a-ende" titel="Endet die Schleife sicher?" teil="A" sterne="3" min="12" extra="Vertiefung">
 
-<p class="l-task__intro">Diese Station gehört zur Vertiefung im Termin und zählt nicht in deinem Fortschritt. Eine Schleife kann von zwei Dingen zugleich abhängen. Hier läuft ein Spiel mit drei Leben, jede Runde gibt 5 Punkte, bei 10 Punkten ist es gewonnen. Führ das Programm im Kopf aus und trag ein, was sich ändert. In den Zeilen mit `while` trägst du in die Spalte Bedingung True oder False ein, ohne Anführungszeichen.</p>
+<p class="l-task__intro">Eine Schleife endet nur, wenn sich in jeder Runde etwas der Grenze nähert. Das siehst du vor dem Ausführen, mit drei Fragen: Was ändert sich im Rumpf? In welche Richtung? Trifft es die Grenze, oder springt es darüber? Bei `and` genügt es, dass eine Bedingung kippt. Das Ende ist dann die Umkehrung: `leben > 0 and punkte < 10` endet, wenn `leben <= 0 or punkte >= 10` gilt (De Morgan).</p>
 
-<Aufgabe art="trace" id="w-vertiefung-spiel" titel="Spielschleife mit drei Variablen" data-count="0">
+<Fehlersuche titel="Drei Schleifen, jede für sich" fehler="9 13">
 
-<Daten datei="labor/w-vertiefung-spiel.daten.json" />
+Drei kleine Programme, jedes für sich zu lesen. Programm 1: Das Spiel endet bei 10 Punkten oder ohne Leben. Programm 2: Der Zähler zählt von 10 in Dreierschritten herunter, bis 0 erreicht oder unterschritten ist. Programm 3: Es sind genau drei Würfe erlaubt. Eins endet nie, eins läuft eine Runde zu lang. Klick die `while`-Zeilen der beiden fehlerhaften Programme an, das erste Programm ist in Ordnung.
 
-</Aufgabe>
+```text
+# Programm 1
+leben = 3
+punkte = 0
+while leben > 0 and punkte < 10:
+    punkte = punkte + 5
+    leben = leben - 1
+# Programm 2
+zahl = 10
+while zahl != 0:
+    zahl = zahl - 3
+# Programm 3
+wuerfe = 0
+while wuerfe <= 3:
+    wuerfe = wuerfe + 1
+```
 
-Die Schleife läuft, solange **beide** Vergleiche stimmen: `leben > 0 and punkte < 10`. Wann sie endet, sagt das Gegenteil, und das kennst du aus der Lerneinheit, Abschnitt 2 und 4 (De Morgan): Das Spiel endet, sobald **einer** nicht mehr stimmt, also bei `leben <= 0 or punkte >= 10`. Aus `and` wird `or`, und jeder Vergleich dreht sich um. Hier hat `punkte >= 10` das Spiel beendet, ein Leben war noch übrig.
+#### Programm 1: endet (Zeile 4)
 
-</Station>
+Beide Werte ändern sich in die richtige Richtung. Nach zwei Runden ist `punkte` gleich 10, und `punkte < 10` kippt. Mit `and` genügt das, ein Leben bleibt übrig.
 
-<Station id="a-vertiefung-ende" titel="Vertiefung: Eine Runde zu viel" teil="A" sterne="2" min="10" extra="freiwillig">
+#### Programm 2: endet nie (Zeile 9)
 
-<p class="l-task__intro">Diese Station gehört zur Vertiefung im Termin und zählt nicht in deinem Fortschritt. Das Programm läuft ohne Fehlermeldung, aber das Spiel dauert zu lang. Schreib dir zuerst auf, wann es **enden** soll, und formuliere dann daraus die Schleifenbedingung.</p>
+Der Zähler geht 10, 7, 4, 1, −2, −5 und so weiter. Er springt über die 0, und `zahl != 0` bleibt für immer wahr. Mit `!=` muss die Grenze genau getroffen werden. Mit `>` ist das egal: Sobald `zahl` kleiner oder gleich 0 ist, endet die Schleife. Python meldet dazu nichts.
 
-<Aufgabe art="code" id="w-vertiefung-ende" titel="Dosenwerfen" data-count="0" data-mode="programm" data-inputs="3|10">
+#### Programm 3: eine Runde zu viel (Zeile 13)
+
+`wuerfe <= 3` ist auch bei 3 noch wahr. Der Rumpf läuft bei 0, 1, 2 und 3, also viermal. Für genau drei Würfe heißt die Bedingung `wuerfe < 3`.
+
+So ist es richtig:
+
+```python
+zahl = 10
+while zahl > 0:
+    zahl = zahl - 3
+print(zahl)
+
+wuerfe = 0
+while wuerfe < 3:
+    wuerfe = wuerfe + 1
+print(wuerfe)
+```
+
+Probe: Es erscheinen `-2` und `3`.
+
+</Fehlersuche>
+
+Jetzt der umgekehrte Weg: Schreib erst auf, wann das Spiel **enden** soll, und formuliere dann daraus die Schleifenbedingung.
+
+<Aufgabe art="code" id="w-ende" titel="Dosenwerfen" data-mode="programm" data-inputs="3|10">
 
 <div class="a-task__text">
 
@@ -330,11 +369,11 @@ Beim Dosenwerfen gibt jeder Wurf 5 Punkte. Das Programm liest die Zahl der Würf
 
 </div>
 
-<Editor datei="labor/w-vertiefung-ende.vorlage.py" aria-label="Python-Code: Dosenwerfen" />
+<Editor datei="labor/w-ende.vorlage.py" aria-label="Python-Code: Dosenwerfen" />
 
-<Python rolle="tests" datei="labor/w-vertiefung-ende.tests.py" />
+<Python rolle="tests" datei="labor/w-ende.tests.py" />
 
-<Python rolle="solution" datei="labor/w-vertiefung-ende.solution.py" />
+<Python rolle="solution" datei="labor/w-ende.solution.py" />
 
 <Tipps>
 
@@ -346,13 +385,13 @@ Beim Dosenwerfen gibt jeder Wurf 5 Punkte. Das Programm liest die Zahl der Würf
 
 </Aufgabe>
 
-<p class="k-small k-muted">Merke: Wer die Schleifenbedingung nicht sofort findet, schreibt erst die Bedingung für das Ende und dreht sie dann um. Wenn die Bedingung sich im Rumpf nie ändert, wird aus der Runde zu viel eine Endlosschleife.</p>
+<p class="k-small k-muted">Merke: Wer die Schleifenbedingung nicht sofort findet, schreibt erst die Bedingung für das Ende und dreht sie dann um.</p>
 
 </Station>
 
 <Station id="t-1" titel="Wahrheitstabelle ausfüllen" teil="B" sterne="1" min="9">
 
-<p class="l-task__intro">Das Training gehört zum Termin: Mit dem Selbstcheck und den Stationen 3, 5 und 7 sind es etwa 57 Minuten, bis zum nächsten Mal. Termin 05 beginnt mit dieser Tabelle. Füll sie für Y = (A ODER B) UND (C ODER D) zuerst auf Papier aus, dann prüf sie hier. Die Tabelle hat 16 Zeilen, von 0000 bis 1111. Die Hilfsspalten sind A ODER B und C ODER D. Trag in jedes Feld 0 oder 1 ein, ohne Anführungszeichen.</p>
+<p class="l-task__intro">Das Training gehört zum Termin: Mach es zusammen mit dem Selbstcheck und den Stationen 3, 5 und 7 bis zum nächsten Mal. Termin 05 beginnt mit dieser Tabelle. Füll sie für Y = (A ODER B) UND (C ODER D) zuerst auf Papier aus, dann prüf sie hier. Die Tabelle hat 16 Zeilen, von 0000 bis 1111. Die Hilfsspalten sind A ODER B und C ODER D. Trag in jedes Feld 0 oder 1 ein, ohne Anführungszeichen.</p>
 
 <Aufgabe art="trace" id="tr-1" titel="(A ODER B) UND (C ODER D)">
 

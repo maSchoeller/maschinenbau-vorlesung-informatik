@@ -1,6 +1,6 @@
 ---
 titel: "Termin 06 · Programmierlabor · Informatik Maschinenbau"
-beschreibung: "Programmierlabor zu Termin 06: range mit Schrittweite und rückwärts zählen, Schleife in Schleife, Bytes mit UND, ODER und XOR verknüpfen, eine Säulenreihe in 3D. Mit Training zum Umrechnen von Hexzahlen für zu Hause und einer freiwilligen Vertiefung zu Dominosteinen (die innere Schleife hängt von der äußeren ab)."
+beschreibung: "Programmierlabor zu Termin 06: range mit Schrittweite und rückwärts zählen, Schleife in Schleife, Bytes mit UND, ODER und XOR verknüpfen, eine Säulenreihe in 3D. Mit Training zum Umrechnen von Hexzahlen für zu Hause und der Aufgabe „Wie oft läuft der innere Rumpf?“ (Aufwand zählen, wenn die innere Schleife von der äußeren abhängt)."
 body:
   data-lesson: V06
   data-page: labor
@@ -24,7 +24,7 @@ skripte:
   - ../assets/js/labor.js
 ---
 
-<Labor nr="V06" zuhause="47" name="Termin 06" lerneinheit="v06-hexadezimal-xor-und-schleifen.html">
+<Labor nr="V06" zuhause="49" name="Termin 06" lerneinheit="v06-hexadezimal-xor-und-schleifen.html">
 
 <Station id="a-werkzeugkasten" titel="Werkzeugkasten" teil="A" min="4">
 
@@ -186,6 +186,132 @@ Eingelesen werden zwei ganze Zahlen n und m. Ausgegeben wird jedes Produkt `i * 
 
 </Station>
 
+<Station id="a-aufwand" titel="Wie oft läuft der innere Rumpf?" teil="A" sterne="3" min="14" extra="Vertiefung">
+
+<p class="l-task__intro">Eine Schleife in der Schleife kann viel Arbeit machen. Wie viel, zählst du aus, bevor du das Programm startest. Das Beispiel ist ein Domino mit den Augenzahlen 0 bis 6. Beim Domino ist 3-5 derselbe Stein wie 5-3.</p>
+
+<div class="k-try">
+
+### Vorhersage: Beide Schleifen fest
+
+<Vorhersage>
+
+Beide Schleifen laufen über die Augenzahlen 0 bis 6. Wie oft läuft der innere Rumpf, `anzahl = anzahl + 1`?
+
+- 14
+- [x] 49
+- 13
+- 42
+
+Die äußere Schleife läuft 7-mal, und bei jedem `a` läuft die innere 7-mal ganz durch: 7 · 7 = 49. Das zählt auch 3-5 und 5-3 als zwei Steine.
+
+</Vorhersage>
+
+```python data-run="nach-antwort"
+anzahl = 0
+for a in range(0, 7):
+    for b in range(0, 7):
+        anzahl = anzahl + 1
+print(anzahl)
+```
+
+<p class="k-small k-muted">Wähl erst deinen Tipp, dann führ das Programm aus.</p>
+
+</div>
+
+<div class="k-try">
+
+### Vorhersage: Innere Schleife abhängig
+
+<Vorhersage>
+
+Jetzt beginnt die innere Schleife bei `a`, so zählt jeder Stein nur einmal. Wie oft läuft der innere Rumpf?
+
+- 49
+- 21
+- [x] 28
+- 35
+
+Bei `a = 0` läuft die innere Schleife 7-mal, bei `a = 1` 6-mal, dann 5-, 4-, 3-, 2- und bei `a = 6` nur noch einmal: 7 + 6 + 5 + 4 + 3 + 2 + 1 = 28. So viele Steine hat ein Domino mit den Augenzahlen 0 bis 6.
+
+</Vorhersage>
+
+```python data-run="nach-antwort"
+anzahl = 0
+for a in range(0, 7):
+    for b in range(a, 7):
+        anzahl = anzahl + 1
+print(anzahl)
+```
+
+<p class="k-small k-muted">Wähl erst deinen Tipp, dann führ das Programm aus.</p>
+
+</div>
+
+<div class="k-try">
+
+### Vorhersage: Hundert Augenzahlen
+
+<Vorhersage>
+
+Dasselbe mit den Augenzahlen 0 bis 99, die innere Schleife beginnt bei `a`. Wie oft läuft der innere Rumpf?
+
+- 10000
+- 5000
+- [x] 5050
+- 100
+
+Die Zahlen sind 100 + 99 + 98 + … + 1 = 5050. Das ist etwas mehr als die Hälfte von 100 · 100 = 10000, denn n · (n + 1) / 2 ist die Summe von 1 bis n. Die feste Fassung braucht 10000 Durchläufe, die abhängige 5050.
+
+</Vorhersage>
+
+```python data-run="nach-antwort"
+anzahl = 0
+for a in range(0, 100):
+    for b in range(a, 100):
+        anzahl = anzahl + 1
+print(anzahl)
+```
+
+<p class="k-small k-muted">Wähl erst deinen Tipp, dann führ das Programm aus.</p>
+
+</div>
+
+<Aufgabe art="code" id="w-aufwand" titel="Durchläufe zählen" data-mode="programm" data-inputs="7">
+
+<div class="a-task__text">
+
+Eingelesen wird `n`, die Zahl der Augenzahlen (ganze Zahl, sie laufen von 0 bis n − 1). Das Programm zählt die Durchläufe des inneren Rumpfs in beiden Fassungen und gibt zuletzt beide aus, zum Beispiel `fest: 49, abhängig: 28` für n = 7. Die feste Fassung steht schon in der Vorlage. Probier danach n = 100.
+
+</div>
+
+<Editor datei="labor/w-aufwand.vorlage.py" aria-label="Python-Code: Durchläufe zählen" />
+
+<Python rolle="tests" datei="labor/w-aufwand.tests.py" />
+
+<Python rolle="solution" datei="labor/w-aufwand.solution.py" />
+
+<Tipps>
+
+1. Beide Zähler stehen vor den Schleifen auf 0, die feste Fassung zählt `fest`. Für die zweite Fassung brauchst du `abhaengig`.
+2. Die abhängige Fassung hat dieselbe Form wie die feste, nur die innere Schleife beginnt bei `a`: `range(a, n)`.
+3. Nach beiden Schleifen: `print(f"fest: {fest}, abhängig: {abhaengig}")`.
+
+</Tipps>
+
+</Aufgabe>
+
+<p>Probier n = 100 und dann n = 200. Was passiert mit der Zahl der Durchläufe, wenn du n verdoppelst?</p>
+
+<details class="k-deep">
+<summary>Auflösung</summary>
+
+Bei n = 100 sind es 10000 und 5050, bei n = 200 sind es 40000 und 20100. Doppelt so viele Augenzahlen heißen in beiden Fassungen etwa viermal so viel Arbeit, denn es kommen n-mal n Paare dran. Zwei verschachtelte Schleifen werden bei großem n schnell langsam. Das ist der Grund, warum man bei so einer Schleife vorher zählt, wie oft der innere Rumpf läuft.
+
+</details>
+
+</Station>
+
 <Station id="a-saeulen" titel="Plan in Code: Säulenreihe in 3D" teil="A" sterne="2" min="10">
 
 <p class="l-task__intro">Auf einer Leiste stehen 5 Säulen (Durchmesser 10 mm, Höhe 30 mm) im Abstand von 25 mm, die erste bei x = 0, die letzte bei x = 100. Die erste steht schon im Programm. Übertrage den Plan: Die weiteren Säulen kommen mit einer Schleife dazu. Mit „Ausführen“ erscheint die Reihe in der 3D-Vorschau, die du mit der Maus drehen kannst. Es erscheint kein Text, die Vorschau ist die Ausgabe.</p>
@@ -239,51 +365,9 @@ Ausgabe: reihe zeigen
 
 </Station>
 
-<Station id="a-vertiefung-domino-ablauf" titel="Vertiefung: Dominosteine, Ablauf verfolgen" teil="A" min="8" extra="freiwillig">
-
-<p class="l-task__intro">Diese Station gehört zur Vertiefung im Termin und zählt nicht in deinem Fortschritt. Beim Domino ist 3-5 derselbe Stein wie 5-3. Deshalb fängt die innere Schleife nicht bei 0 an, sondern bei dem Wert der äußeren: `range(a, …)`. Führ das Programm für ein Mini-Domino mit den Augenzahlen 0 und 1 im Kopf aus und trag ein, was sich ändert. In jeder Zeile mit `for` trägst du `a` oder `b` ein und in die Spalte Weg ja, wenn der Rumpf noch einmal läuft, sonst nein, ohne Anführungszeichen. Achte darauf, wo `b` bei jedem neuen `a` beginnt.</p>
-
-<Aufgabe art="trace" id="w-domino-ablauf" data-count="0">
-
-<Daten datei="labor/w-domino.daten.json" />
-
-</Aufgabe>
-
-</Station>
-
-<Station id="a-vertiefung-domino" titel="Vertiefung: Dominosteine mit Augensumme" teil="A" sterne="2" min="12" extra="freiwillig">
-
-<p class="l-task__intro">Diese Station gehört zur Vertiefung im Termin und zählt nicht in deinem Fortschritt. Die Vorlage zählt alle Dominosteine eines Spiels mit den Augenzahlen 0 bis 6, starte sie einmal und sieh nach, wie viele es sind. Dann änderst du sie.</p>
-
-<Aufgabe art="code" id="w-domino" titel="Dominosteine mit Augensumme" data-count="0" data-mode="programm" data-inputs="6">
-
-<div class="a-task__text">
-
-Eingelesen wird eine gewünschte Augensumme (ganze Zahl). Ausgegeben wird, wie viele Steine mit dieser Augensumme es im Spiel gibt, zum Beispiel `Steine mit Augensumme 6: 4`. Das sind die Steine 0-6, 1-5, 2-4 und 3-3. Jeder Stein zählt nur einmal. Ändere dazu die Vorlage: Statt jeden Stein zu zählen, prüfst du zuerst die Summe.
-
-</div>
-
-<Editor datei="labor/w-domino.vorlage.py" aria-label="Python-Code: Dominosteine mit Augensumme" />
-
-<Python rolle="tests" datei="labor/w-domino.tests.py" />
-
-<Python rolle="solution" datei="labor/w-domino.solution.py" />
-
-<Tipps>
-
-1. Die beiden Schleifen bleiben, wie sie sind. Nur die Zeile mit `anzahl` ändert sich.
-2. Davor kommt ein `if` ohne `else` aus Termin 05. Gefragt wird, ob `a + b` gleich der gewünschten Summe ist.
-3. `anzahl = anzahl + 1` steht im `if`, also eine Stufe weiter eingerückt.
-
-</Tipps>
-
-</Aufgabe>
-
-</Station>
-
 <Station id="t-1" titel="Umrechnen" teil="B" sterne="1" min="5">
 
-<p class="l-task__intro">Das Training gehört zum Termin: Mit dem Selbstcheck und den Stationen 2 und 3 sind es etwa 47 Minuten bis zum nächsten Mal. Termin 07 beginnt mit dieser Aufgabe. Rechne zuerst auf Papier, dann prüf hier. Hexzahlen schreibst du mit zwei Ziffern, Binärzahlen mit 8 Stellen, mit oder ohne Leerzeichen in der Mitte, ohne Anführungszeichen. Ob du groß oder klein schreibst, ist hier egal. In der Klausur schreibst du Hexzahlen groß. In jeder Zeile ist ein Feld gefragt.</p>
+<p class="l-task__intro">Das Training gehört zum Termin: Mach es zusammen mit dem Selbstcheck und den Stationen 2 und 3 bis zum nächsten Mal. Termin 07 beginnt mit dieser Aufgabe. Rechne zuerst auf Papier, dann prüf hier. Hexzahlen schreibst du mit zwei Ziffern, Binärzahlen mit 8 Stellen, mit oder ohne Leerzeichen in der Mitte, ohne Anführungszeichen. Ob du groß oder klein schreibst, ist hier egal. In der Klausur schreibst du Hexzahlen groß. In jeder Zeile ist ein Feld gefragt.</p>
 
 <Aufgabe art="trace" id="tr-1" titel="Umrechnen">
 

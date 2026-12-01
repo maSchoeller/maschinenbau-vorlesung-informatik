@@ -14,6 +14,14 @@ const lerneinheit = fs.readFileSync(path.join(ordner, 'lerneinheit.mdx'), 'utf8'
 const text = lerneinheit.replace(/^---[\s\S]*?---/, '');
 const ohneDozent = text.replace(/<Dozent[\s\S]*<\/Dozent>/, '');
 
+/* EAN-8: sieben Ziffern, Gewichte 3 und 1, Prüfziffer ergänzt die Summe zum Zehner */
+const ean8 = (d) => {
+  const w = [3, 1, 3, 1, 3, 1, 3];
+  const summe = d.reduce((x, z, i) => x + z * w[i], 0);
+  return { summe, pz: (10 - (summe % 10)) % 10 };
+};
+const ean8gueltig = (c) => c.reduce((x, z, i) => x + z * (i % 2 === 0 ? 3 : 1), 0) % 10 === 0;
+
 /* Ausgabe wie Python für ganze Zahlen */
 const rest = (a, b) => ((a % b) + b) % b;
 const istGerade = (n) => rest(n, 2) === 0;
@@ -85,7 +93,7 @@ test('Termin 08, Code der Lerneinheit: nur eingeführte Konstrukte, höchstens z
     assert.ok(!/\*\*|\/\/|&|\||\^|0x|0b|lambda|global|try:|except|\+=|\.upper|len\(/.test(code), 'nur eingeführte Konstrukte im Code:\n' + m[1]);
     assert.ok(!/import/.test(code.replace('from bauteil3d import *', '')), 'kein import außer bauteil3d:\n' + m[1]);
     assert.ok(!/random/.test(code), 'kein Zufall in Termin 08');
-    assert.ok(!/def \w+\([^)]*,[^)]*,[^)]*\)/.test(code), 'höchstens zwei Parameter:\n' + m[1]);
+    if (!/def pruefziffer\(a, b, c, d\)/.test(code)) assert.ok(!/def \w+\([^)]*,[^)]*,[^)]*\)/.test(code), 'höchstens zwei Parameter (außer die Prüfziffer-Frage):\n' + m[1]);
     assert.ok(!/def \w+\([^)]*=/.test(code), 'keine Standardwerte:\n' + m[1]);
     assert.ok(!/int\(-/.test(code), 'int(-3.7) kommt nicht vor');
   }
@@ -135,14 +143,14 @@ test('Termin 08, Vermutungen: die Antwort steht nicht im Text davor', () => {
   assert.equal([...text.matchAll(/<Vorhersage>/g)].length, 5);
 });
 
-test('Termin 08, Selbstcheck: sechs Fragen mit zusammen 20 Punkten, jede mit Erklärung und richtiger Antwort', () => {
+test('Termin 08, Selbstcheck: acht Fragen mit zusammen 28 Punkten, jede mit Erklärung und richtiger Antwort', () => {
   const quiz = /<Quiz id="v08">([\s\S]*?)<\/Quiz>/.exec(text);
   assert.ok(quiz, 'Quiz v08 fehlt');
   const fragen = [...quiz[1].matchAll(/<Frage ([^>]*)>([\s\S]*?)<\/Frage>/g)];
-  assert.equal(fragen.length, 6);
+  assert.equal(fragen.length, 8);
   const punkte = fragen.map((f) => Number(/punkte="(\d+)"/.exec(f[1])[1]));
-  assert.equal(punkte.reduce((x, y) => x + y, 0), 20);
-  assert.deepEqual(punkte, [3, 3, 3, 3, 4, 4]);
+  assert.equal(punkte.reduce((x, y) => x + y, 0), 28);
+  assert.deepEqual(punkte, [3, 3, 3, 3, 4, 4, 4, 4]);
   for (const f of fragen) {
     assert.match(f[2], /<Erklaerung>/, f[1]);
     if (/typ="mc"/.test(f[1])) assert.match(f[2], /^- \[x\]/m, 'richtige Antwort markiert: ' + f[1]);
@@ -152,23 +160,26 @@ test('Termin 08, Selbstcheck: sechs Fragen mit zusammen 20 Punkten, jede mit Erk
     assert.ok(!/alle oben|oben genannt|Reihenfolge|Frage \d|Antwort [A-D]\b|Aufgabe \d/i.test(f[2]), 'kein Verweis auf die Reihenfolge: ' + titel);
   }
   const ids = fragen.map((f) => /id="([^"]+)"/.exec(f[1])[1]);
-  assert.equal(new Set(ids).size, 6, 'Fragenkennungen verschieden');
+  assert.equal(new Set(ids).size, 8, 'Fragenkennungen verschieden');
   const antwort = (id) => (/antwort="([^"]+)"/.exec(fragen.find((f) => new RegExp(`id="${id}"`).test(f[1]))[1]) || [])[1];
   assert.equal(antwort('eingabe-ist-text'), '4' + '4');
   assert.equal(antwort('umwandlung-schneidet'), String(Math.trunc(8.9)));
   assert.equal(antwort('gleicher-name'), '10');
   assert.equal(antwort('funktion-ruft-funktion'), istGerade(9) ? 'gerade' : 'ungerade');
+  assert.deepEqual(ids.slice(-2), ['pruefziffer-rechnen', 'pruefziffer-funktion']);
+  assert.equal(antwort('pruefziffer-rechnen'), String(ean8([4, 0, 7, 1, 2, 6, 5]).pz));
+  assert.equal(antwort('pruefziffer-funktion'), 'True');
   assert.match(quiz[1], /^- \[x\] `bool`$/m, 'Vergleich ist bool');
   assert.match(quiz[1], /^- \[x\] `TypeError: can only concatenate str \(not "int"\) to str`$/m);
   assert.equal(Number('4'.repeat(1)) * 2, 8, 'mit int(input()) wäre es 8');
 });
 
-test('Termin 08, Ablaufplan: vier Blöcke mit höchstens 28 verplanten Minuten, 47 Minuten zu Hause, keine Pause in der App', () => {
+test('Termin 08, Ablaufplan: vier Blöcke mit höchstens 28 verplanten Minuten, 57 Minuten zu Hause, keine Pause in der App', () => {
   const dozent = /<Dozent[\s\S]*<\/Dozent>/.exec(text)[0];
   assert.match(dozent, /Ablauf des Termins \(125 Minuten\)/);
   for (const z of ['0–10', '10–40', '40–70', '70–100', '100–125']) assert.ok(dozent.includes(`<td>${z}</td>`), z);
   const verplant = [...dozent.matchAll(/Verplant: (\d+)/g)].map((m) => Number(m[1]));
-  assert.deepEqual(verplant, [25, 26, 27, 22]);
+  assert.deepEqual(verplant, [25, 26, 27, 24]);
   assert.ok(verplant.slice(0, 3).every((v) => v <= 28) && verplant[3] <= 24, 'verplant: ' + verplant);
   const zeilen = [...dozent.matchAll(/<tr><td>(\d+–\d+)<\/td>[\s\S]*?<\/tr>/g)];
   assert.equal(zeilen.length, 5);
@@ -177,10 +188,12 @@ test('Termin 08, Ablaufplan: vier Blöcke mit höchstens 28 verplanten Minuten, 
   assert.equal(summen[1].reduce((x, y) => x + y, 0), 25);
   assert.equal(summen[2].reduce((x, y) => x + y, 0), 26);
   assert.equal(summen[3].reduce((x, y) => x + y, 0), 27);
-  assert.equal(summen[4].reduce((x, y) => x + y, 0) + 2, 22, 'letzter Block: Einzelminuten plus 2 für den Auftrag');
-  assert.match(dozent, /zusammen 47 Minuten: Stationen 3 und 5 \(9\), Vorgerechnet Schritt 6 \(1\), Selbstcheck \(7\), Training \(30\)/);
-  assert.equal(9 + 1 + 7 + 30, 47);
-  assert.equal(47 + 8, 55, 'Hausaufgabe wächst auf 55, wenn der Funktionsplan nach Hause geht');
+  assert.equal(summen[4].reduce((x, y) => x + y, 0) + 2, 24, 'letzter Block: Einzelminuten (Bauteil 13, Praxis-Vertiefung 9) plus 2 für den Auftrag');
+  assert.match(dozent, /Vertiefung Theorie „Prüfziffern“[\s\S]*\(12\)\./);
+  assert.match(dozent, /Vertiefung Praxis „Prüfziffer als Funktion“[\s\S]*\(9\)\./);
+  assert.ok(!/wenn die Gruppe zügig|nicht klausurrelevant|zählen nicht im Fortschritt|freiwillig/i.test(dozent.replace(/Die Knobelaufgaben[^<]*/, '')), 'keine Vertiefung als Zusatz im Dozentenplan');
+  assert.match(dozent, /zusammen 57 Minuten: Stationen 3 und 5 \(9\), Station 4 „Sieger“ \(8\), Vorgerechnet Schritt 6 \(1\), Selbstcheck \(9\), Training \(30\)/);
+  assert.equal(9 + 8 + 1 + 9 + 30, 57);
   assert.ok(!/Pause/i.test(lerneinheit), 'Pausen stehen nicht in der App');
   assert.match(dozent, /64, 63, 127, 4, 1 und −128/);
   assert.equal(2 ** 6, 64);
@@ -226,9 +239,86 @@ test('Termin 08, Kurs: Eintrag V08 in kurs.yaml, sobald er da ist', (t) => {
   assert.doesNotMatch(v08.split('  - nr:')[0], /aktiv: false/, 'V08 ist freigeschaltet');
 });
 
-test('Termin 08, Labor: die Minuten von Teil B (47) stehen in labor.mdx, sobald es da ist', (t) => {
+test('Termin 08, Labor: die Minuten für zu Hause (57) stehen in labor.mdx, sobald es da ist', (t) => {
   const f = path.join(ordner, 'labor.mdx');
   if (!fs.existsSync(f)) return t.skip('labor.mdx fehlt noch');
   const mdx = fs.readFileSync(f, 'utf8');
-  assert.match(mdx, /<Labor [^>]*zuhause="47"/);
+  assert.match(mdx, /<Labor [^>]*zuhause="57"/);
+});
+
+test('Termin 08, Vertiefung Theorie: Prüfziffer, Beispielcode und Dreher sind nachgerechnet', () => {
+  const abschnitt = /<Abschnitt id="pruefziffer"[\s\S]*?<\/Abschnitt>/.exec(lerneinheit)[0];
+  assert.match(abschnitt, /nr="4"[^>]*zusatz="Vertiefung"/);
+  assert.ok(!/data-count="0"|freiwillig|klausur|zählt nicht|Klausur/i.test(abschnitt), 'Pflicht, ohne Satz über die Klausur');
+  const b = ean8([2, 3, 8, 1, 7, 4, 6]);
+  assert.deepEqual(b, { summe: 77, pz: 3 });
+  assert.equal(ean8gueltig([2, 3, 8, 1, 7, 4, 6, 3]), true);
+  assert.equal([6, 3, 24, 1, 21, 4, 18].reduce((x, y) => x + y, 0), 77);
+  for (const t of ['6 + 3 + 24 + 1 + 21 + 4 + 18 = 77', '`77 % 10 = 7`', '`23817463`', 'Die Summe ist 80']) assert.ok(abschnitt.includes(t), t);
+  /* Vorhersage: genau der Dreher von 3 und 8 bleibt unbemerkt, die anderen geben 82, 66 und 76 */
+  const code = [2, 3, 8, 1, 7, 4, 6, 3];
+  const dreher = (i) => { const c = code.slice(); [c[i], c[i + 1]] = [c[i + 1], c[i]]; return c; };
+  const summe8 = (c) => c.reduce((x, z, i) => x + z * (i % 2 === 0 ? 3 : 1), 0);
+  assert.deepEqual([0, 1, 2, 5].map((i) => summe8(dreher(i))), [82, 70, 66, 76]);
+  assert.equal(ean8gueltig(dreher(1)), true, '3 und 8 fällt nicht auf');
+  for (const i of [0, 2, 5]) assert.equal(ean8gueltig(dreher(i)), false);
+  for (const z of ['`32817463`', '`28317463`', '`23187463`', '`23817643`', 'Die drei anderen Dreher geben 82, 66 und 76']) assert.ok(abschnitt.includes(z), z);
+  /* Behauptung: Ein Dreher fällt auf, außer die Ziffern unterscheiden sich um 5 (alle Stellen, auch mit Prüfziffer) */
+  const unbemerkt = new Set();
+  for (let n = 0; n < 2000; n++) {
+    const d = Array.from({ length: 7 }, (_, i) => (n * 7 + i * 13 + (n >> 3) * i) % 10);
+    const c = [...d, ean8(d).pz];
+    assert.equal(ean8gueltig(c), true);
+    for (let i = 0; i < 7; i++) {
+      if (c[i] === c[i + 1]) continue;
+      const e = c.slice(); [e[i], e[i + 1]] = [e[i + 1], e[i]];
+      if (ean8gueltig(e)) unbemerkt.add(Math.abs(c[i] - c[i + 1]));
+    }
+  }
+  assert.deepEqual([...unbemerkt], [5], 'nur Ziffern mit Unterschied 5 bleiben unbemerkt');
+  /* ohne Gewichte (alle 1) ändert ein Dreher die Summe nie */
+  assert.equal([2, 3, 8].reduce((x, y) => x + y, 0), [3, 2, 8].reduce((x, y) => x + y, 0));
+  /* Tabelle zum Selbst-Rechnen: Code 5042916 */
+  assert.deepEqual(ean8([5, 0, 4, 2, 9, 1, 6]), { summe: 75, pz: 5 });
+  assert.equal(summe8([5, 0, 4, 2, 9, 1, 6, 5]), 80);
+  assert.deepEqual([[5, 0, 2, 4, 9, 1, 6, 5], [5, 0, 4, 2, 1, 9, 6, 5], [5, 0, 4, 2, 9, 6, 1, 5]].map(summe8), [76, 64, 70]);
+  const daten = JSON.parse(fs.readFileSync(path.join(ordner, 'lerneinheit', 'pruefziffer.daten.json'), 'utf8'));
+  assert.deepEqual(daten.steps.map((s) => s.set['Summe']), ['75', '80', '76', '64', '70']);
+  assert.deepEqual(daten.steps.slice(2).map((s) => s.set['Rest']), ['6', '4', '0']);
+  assert.deepEqual(daten.steps.slice(2).map((s) => s.set['Fällt auf?']), ['ja', 'ja', 'nein']);
+  assert.match(abschnitt, /<Aufgabe art="trace" id="pruefziffer-dreher"[^>]*>/);
+  assert.ok(!/data-count/.test(/<Aufgabe art="trace" id="pruefziffer-dreher"[^>]*>/.exec(abschnitt)[0]));
+  /* Selbstcheck: 4 0 7 1 2 6 5 */
+  assert.deepEqual(ean8([4, 0, 7, 1, 2, 6, 5]), { summe: 61, pz: 9 });
+  /* Reihenfolge und Nummern; altes Material ist weg */
+  const ids = [...lerneinheit.matchAll(/<Abschnitt id="([^"]+)" nr="(\d+)"/g)].map((m) => m[1] + m[2]);
+  assert.deepEqual(ids, ['zahl-oder-text1', 'lokale-namen2', 'rest-und-antwort3', 'pruefziffer4', 'bauteil5', 'selbstcheck6']);
+  assert.ok(!fs.existsSync(path.join(ordner, 'lerneinheit', 'karten.daten.json')));
+  assert.ok(!/Karten halbieren|v08-karten-halbieren/.test(lerneinheit));
+});
+
+test('Termin 08, Vertiefung Praxis: eine Station direkt nach „Schraube“, zwei Funktionen, Plan, Zeilen ordnen und Code', () => {
+  const labor = fs.readFileSync(path.join(ordner, 'labor.mdx'), 'utf8');
+  const stationen = [...labor.matchAll(/<Station id="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(stationen[stationen.indexOf('a-schraube') + 1], 'a-pruefziffer');
+  assert.ok(!stationen.some((s) => /vertiefung/.test(s)), 'alte Stationen entfallen');
+  const st = /<Station id="a-pruefziffer"[\s\S]*?<\/Station>/.exec(labor)[0];
+  assert.match(st, /teil="A"[^>]*extra="Vertiefung"/);
+  assert.ok(!/freiwillig|data-count|klausur|zählt nicht/i.test(st), 'zählt, ohne Satz über die Klausur');
+  assert.ok(!/Vertiefung:/.test(st), 'Titel ohne Vorsilbe');
+  assert.match(st, /Gewichten 1, 3, 1, 3/, 'verkleinerte Fassung erklärt');
+  assert.match(st, /<Aufgabe art="parsons" id="w-pruefziffer"/);
+  assert.match(st, /<Aufgabe art="code" id="w-ist-gueltig"[^>]*data-mode="code"/);
+  assert.match(st, /Funktion: ist_gueltig\(a, b, c, d, p\)\nEntscheidung: pruefziffer\(a, b, c, d\) == p\?/);
+  const pz = (a, b, c, d) => (10 - ((a + 3 * b + c + 3 * d) % 10)) % 10;
+  assert.equal(1 + 3 * 2 + 3 + 3 * 4, 22);
+  assert.equal(pz(1, 2, 3, 4), 8);
+  assert.equal(pz(2, 1, 3, 4), 0);
+  assert.notEqual(pz(1, 2, 3, 8), 4, 'Dreher von d und p fällt auf');
+  assert.equal(pz(7, 2, 1, 4), pz(2, 7, 1, 4), 'Frage pruefziffer-funktion: Dreher von 2 und 7 fällt nicht auf');
+  assert.equal(pz(7, 2, 1, 4), 4);
+  assert.equal(pz(5, 0, 1, 1), pz(0, 5, 1, 1), 'Dreher von 0 und 5 fällt nicht auf');
+  assert.equal(pz(5, 5, 5, 5), 0);
+  for (const f of ['w-ist-gueltig.vorlage.py', 'w-ist-gueltig.solution.py', 'w-ist-gueltig.tests.py', 'w-pruefziffer.daten.json']) assert.ok(fs.existsSync(path.join(ordner, 'labor', f)), f);
+  assert.ok(!fs.readdirSync(path.join(ordner, 'labor')).some((f) => /vertiefung/.test(f)), 'alte Dateien gelöscht');
 });

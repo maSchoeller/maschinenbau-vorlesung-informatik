@@ -1,6 +1,6 @@
 ---
 titel: "Termin 09 · Was im Rechner läuft: Bauteile, Befehle und dein erstes Spiel · Lerneinheit · Informatik Maschinenbau"
-beschreibung: "Die Bauteile eines Rechners, ein Programm in Funktionen zerlegen, die erste Stufe des Zahlenratens mit random.randint und der Dreischritt des Prozessors. Mit Rechner-Baukasten, Zerlege-Baustein und Spielzeug-Rechner zum Ausprobieren und einer Vertiefung zum Betriebssystem."
+beschreibung: "Die Bauteile eines Rechners, ein Programm in Funktionen zerlegen, die erste Stufe des Zahlenratens mit random.randint und der Dreischritt des Prozessors. Mit Rechner-Baukasten, Zerlege-Baustein und Spielzeug-Rechner zum Ausprobieren und dem Sprungbefehl als Schleife im Prozessor."
 body:
   data-lesson: V09
   data-page: lerneinheit
@@ -30,6 +30,7 @@ Dein Programm läuft nicht im Bildschirm, sondern in einem Rechner mit festen Ba
 
 - die fünf Bauteile (Prozessor, Arbeitsspeicher, Festplatte oder SSD, Eingabe und Ausgabe, Bus) nennen, ihre Aufgabe beschreiben und sagen, was bei Strom aus bleibt
 - erklären, wie ein Prozessor einen Befehl bearbeitet (holen, entschlüsseln, ausführen, im Takt) und ein kleines Programm des Spielzeug-Rechners von Hand durchgehen
+- erklären, wie ein bedingter Sprung eine Schleife im Prozessor erzeugt, und ein Countdown-Programm des Spielzeug-Rechners durchgehen
 - ein Programm in Funktionen zerlegen und den Hauptplan mit Unterprogrammen lesen und zeichnen
 - mit `random.randint(1, 100)` eine Zufallszahl ziehen und mit einer Funktion `hinweis(geraten, geheim)` einen Tipp bewerten
 
@@ -417,54 +418,56 @@ Der Prozessor arbeitet jeden Befehl im Dreischritt holen, entschlüsseln, ausfü
 
 </Abschnitt>
 
-<Abschnitt id="vertiefung-theorie" nr="5" titel="Was das Betriebssystem tut" zusatz="Vertiefung, etwa 20 Minuten">
+<Abschnitt id="sprung" nr="5" titel="Eine Schleife im Prozessor: der Sprung" zusatz="Vertiefung">
 
-Diese Vertiefung gehört zum Termin, ist aber nicht klausurrelevant und zählt nicht im Fortschritt. Sie führt den Weg eines Programms aus Abschnitt 1 weiter: Das Spiel ging von der SSD über den Bus in den Arbeitsspeicher. Aber wer hat es dorthin geholt?
+Der Spielzeug-Rechner hat bisher nur Befehle, die der Reihe nach laufen. Der Prozessor in deinem Rechner kennt auch kein `while`. Trotzdem wiederholt er Schritte. Wie geht das?
 
-Das macht das <Begriff e="Das Programm, das den Rechner verwaltet und die anderen Programme startet, zum Beispiel Windows, Linux, macOS oder Android.">Betriebssystem</Begriff>. Es steht zwischen deinen Programmen und der Hardware. Dein Spiel muss nicht wissen, wie eine SSD oder ein Bildschirm funktioniert. Es fragt das Betriebssystem, und das erledigt vier Aufgaben:
+Der Pfeil „nächster Befehl“ im Spielzeug-Rechner gehört zu einer Zahl im Prozessor, dem <Begriff e="Eine Zahl im Prozessor, die angibt, welcher Befehl als Nächstes geholt wird.">Befehlszähler</Begriff>. Nach jedem Befehl wird er um 1 größer, und der Prozessor holt die nächste Zeile. Ein **Sprung** ändert den Befehlszähler auf eine andere Zeile. Der Rechner macht dann dort weiter, vielleicht bei einer Zeile, die er schon kennt. Für den Spielzeug-Rechner kommen zwei Befehle dazu:
 
-1. **Programme starten.** Es holt das Programm von der SSD in den Arbeitsspeicher und gibt ihm den Prozessor.
-2. **Speicher und Prozessorzeit verteilen.** Viele Programme laufen scheinbar gleichzeitig. Das Betriebssystem gibt jedem ein Stück Arbeitsspeicher und lässt den Prozessor in winzigen Zeitabschnitten zwischen ihnen wechseln, so schnell, dass es gleichzeitig wirkt.
-3. **Dateien verwalten.** Es kennt Namen und Ordner und weiß, an welchen Stellen der SSD eine Datei liegt. Dein Programm sagt nur: speichere das unter `spielstand.txt`.
-4. **Geräte ansprechen.** Tastatur, Bildschirm, Lautsprecher: Das Betriebssystem spricht sie an. Ein `print` in deinem Programm kommt über das Betriebssystem auf den Bildschirm.
-
-<figure class="k-figure">
-<img src="../assets/img/v09-betriebssystem-schichten.svg" alt="Drei Schichten übereinander: oben die Programme (Browser, Spiel, dein Python), in der Mitte das Betriebssystem mit den Aufgaben Programme starten, Speicher und Rechenzeit verteilen, Dateien verwalten und Geräte ansprechen, unten die Hardware (Prozessor, Arbeitsspeicher, SSD, Ein- und Ausgabe)." width="640" height="350" />
-<figcaption>Das Betriebssystem vermittelt zwischen Programmen und Hardware.</figcaption>
-</figure>
-
-**Programm und Prozess.** Ein <Begriff e="Eine Datei mit Befehlen, die auf der SSD liegt. Sie tut nichts, solange sie nicht gestartet ist.">Programm</Begriff> ist wie ein Rezept im Kochbuch: Es liegt da und tut nichts. Ein <Begriff e="Ein Programm, das gerade läuft, mit eigenem Platz im Arbeitsspeicher.">Prozess</Begriff> ist das Kochen nach dem Rezept. Das Rezept gibt es einmal, nach ihm können zwei Köche gleichzeitig kochen.
-
-<div class="k-try">
-
-### Vorhersage: Zweimal gestartet
-
-<Vorhersage>
-
-Du startest dasselbe Spiel zweimal hintereinander und lässt beide Fenster offen. Wie viele Programme liegen für dieses Spiel auf der SSD, und wie viele Prozesse laufen?
-
-- 1 Programm und 1 Prozess
-- [x] 1 Programm und 2 Prozesse
-- 2 Programme und 2 Prozesse
-- 2 Programme und 1 Prozess
-
-Die Datei auf der SSD gibt es nur einmal. Bei jedem Start legt das Betriebssystem einen eigenen Prozess mit eigenem Platz im Arbeitsspeicher an. Darum hat jedes Fenster seinen eigenen Spielstand.
-
-</Vorhersage>
-
+<div class="k-tablewrap">
+<table class="k-types">
+<thead><tr><th scope="col">Befehl</th><th scope="col">Wirkung</th></tr></thead>
+<tbody>
+<tr><td><code>SPRING n</code></td><td>Die nächste Zeile ist Zeile n, immer.</td></tr>
+<tr><td><code>SPRING_NICHT_NULL n</code></td><td>Steht im Rechenplatz nicht 0, ist die nächste Zeile Zeile n. Steht dort 0, geht es mit der Zeile darunter weiter.</td></tr>
+</tbody>
+</table>
 </div>
 
-**Selbst ansehen.** Unter Windows öffnet Strg + Umschalt + Esc den Task-Manager (am Mac heißt das Gegenstück Aktivitätsanzeige). Auf dem Reiter „Prozesse“ siehst du jeden laufenden Prozess mit seinem Anteil an Prozessor und Arbeitsspeicher. Es sind auch ohne dein Zutun viele Dutzend.
+Diese zwei Befehle gibt es nur hier im Text, der Baustein oben kennt sie nicht. Die Zellen dürfen auch negative Zahlen halten. Ein Countdown von 3 sieht so aus. `A` ist 3, `D` ist -1:
+
+```text
+1  LADE A
+2  ADDIERE D
+3  SPRING_NICHT_NULL 2
+4  STOPP
+```
+
+Zeile 1 holt die 3 in den Rechenplatz. Zeile 2 zählt -1 dazu, das ist ein Schritt rückwärts. Zeile 3 fragt: Ist der Rechenplatz nicht 0? Dann geht es zurück zu Zeile 2. So entsteht eine Schleife aus **rechnen, prüfen, zurückspringen**. Erst wenn der Rechenplatz 0 ist, springt der Rechner nicht mehr, und STOPP kommt dran. `SPRING 2` ohne Bedingung würde dagegen nie mehr aufhören: eine Endlosschleife (Termin 04).
+
+Dieselbe Schleife in Python ist kürzer, weil Python den Sprung für dich übersetzt:
+
+<Plan titel="Countdown in Python">
+
+```text
+zahl = 3
+Schleife: zahl != 0?
+  zahl = zahl - 1
+```
+
+</Plan>
+
+Hier steht die Bedingung oben, im Spielzeug-Rechner steht sie unten. Für 3 kommt dasselbe heraus.
 
 <div class="k-try">
 
-### Übung: Wer ist zuständig?
+### Übung: Countdown im Spielzeug-Rechner
 
-Sechs Aufgaben, jede gehört genau einem: 1 Betriebssystem, 2 Programm, 3 Hardware. Überleg zuerst auf Papier, dann prüf hier. Trag nur die Nummer ein.
+Geh das Programm Zeile für Zeile durch, auf Papier oder gleich hier. Du trägst ein, was im Rechenplatz steht und welche Zeile nach einem Sprungbefehl dran ist. Am Ende zählst du die Takte.
 
-<Aufgabe art="trace" id="zustaendig" titel="Wer ist zuständig?">
+<Aufgabe art="trace" id="sprung" titel="Countdown im Spielzeug-Rechner">
 
-<Daten datei="lerneinheit/zustaendig.daten.json" />
+<Daten datei="lerneinheit/sprung.daten.json" />
 
 </Aufgabe>
 
@@ -472,7 +475,7 @@ Sechs Aufgaben, jede gehört genau einem: 1 Betriebssystem, 2 Programm, 3 Hardwa
 
 <Hinweis art="merke">
 
-Das Betriebssystem startet Programme, verteilt Arbeitsspeicher und Prozessorzeit, verwaltet Dateien und spricht die Geräte an. Ein Programm ist die Datei auf der SSD, ein Prozess ist ein Programm, das gerade läuft.
+Der Prozessor kennt kein `while`. Er hat einen Befehlszähler und einen bedingten Sprung: Eine Schleife ist „rechnen, prüfen, zurückspringen“, solange die Bedingung gilt.
 
 </Hinweis>
 
@@ -480,7 +483,7 @@ Das Betriebssystem startet Programme, verteilt Arbeitsspeicher und Prozessorzeit
 
 <Abschnitt id="selbstcheck" nr="6" titel="Selbstcheck">
 
-Sechs Fragen in den Formen der Klausur: Bauteile, Befehle im Prozessor, Programme zerlegen und Code lesen. Die Reihenfolge der Fragen und Antworten ist bei jedem Aufruf anders. Rechne im Kopf oder auf Papier, nicht im Editor.
+Acht Fragen in den Formen der Klausur: Bauteile, Befehle und Sprung im Prozessor, Programme zerlegen und Code lesen. Die Reihenfolge der Fragen und Antworten ist bei jedem Aufruf anders. Rechne im Kopf oder auf Papier, nicht im Editor.
 
 <Quiz id="v09">
 
@@ -588,38 +591,84 @@ print(hinweis(40, 25))
 
 </Frage>
 
+<Frage id="sprung-wozu" typ="mc" punkte="3" titel="Wozu der bedingte Sprung">
+
+Wozu braucht ein Prozessor einen bedingten Sprung?
+
+- [x] Damit er Befehle noch einmal ausführen kann, solange eine Bedingung gilt: So entsteht eine Schleife
+- Damit er Befehle schneller ausführt
+- Damit er Daten von der SSD in den Arbeitsspeicher holt
+- Damit der Takt langsamer läuft
+
+<Erklaerung>
+
+Ein bedingter Sprung setzt den Befehlszähler auf eine frühere Zeile zurück, solange die Bedingung stimmt. Was dazwischen steht, läuft dann noch einmal. Der Prozessor hat kein `while`, nur diesen Sprung.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="anteil-sechsen" typ="mc" punkte="3" titel="Anteil der Sechsen berechnen">
+
+Die Funktion soll den Anteil der Sechsen bei `n` Würfen liefern, bei 600 Würfen also etwa 0.17. Sie liefert aber etwa 17. Was ist falsch?
+
+```python class="k-code" data-run="no"
+import random
+
+def wurf():
+    return random.randint(1, 6)
+
+def anteil_sechsen(n):
+    sechsen = 0
+    for i in range(0, n):
+        if wurf() == 6:
+            sechsen = sechsen + 1
+    return sechsen / 6
+```
+
+- [x] Es wird durch 6 geteilt statt durch `n`
+- `wurf()` darf nicht in der Schleife aufgerufen werden
+- `range(0, n)` zählt einen Wurf zu wenig
+- `sechsen` muss mit 1 beginnen
+
+<Erklaerung>
+
+Bei 600 Würfen fallen etwa 100 Sechsen, und 100 geteilt durch 6 ist etwa 17. Der Anteil ist die Zahl der Sechsen geteilt durch die Zahl der Würfe: `sechsen / n`, also etwa 100 durch 600.
+
+</Erklaerung>
+
+</Frage>
+
 </Quiz>
 
 </Abschnitt>
 
 <Weiter ziel="v09-labor.html">
 
-Jetzt bist du dran. Im Labor zerlegst du ein Programm selbst, zeichnest einen Hauptplan, ordnest Bauteile zu, verfolgst den Spielzeug-Rechner Schritt für Schritt und baust die erste Stufe des Zahlenratens. Zwei weitere Videos findest du dort an der passenden Station: der Python-Werkzeugkasten und das vorgerechnete Beispiel.
+Jetzt bist du dran. Im Labor zerlegst du ein Programm selbst, zeichnest einen Hauptplan, ordnest Bauteile zu, verfolgst den Spielzeug-Rechner Schritt für Schritt, baust die erste Stufe des Zahlenratens und prüfst mit vielen Würfen, ob ein Würfel fair ist. Zwei weitere Videos findest du dort an der passenden Station: der Python-Werkzeugkasten und das vorgerechnete Beispiel.
 
 </Weiter>
 
 <Dozent titel="Für Dozierende: Ablauf des Termins (125 Minuten) und Training">
 
-<p class="k-small k-muted">Vier Blöcke: zwei Theorie (T6 Rechneraufbau, Teil 1 und 2 von 3) und zwei Programmieren (P4 Funktionen, Teil 6 von 6, und P5 Zahlenraten, Teil 1 von 4). Die Theorie steht am Anfang und am Ende, die Programmierblöcke in der Mitte: So folgt das Zahlenraten direkt auf das Zerlegen. Jeder Block à 30 Minuten verplant höchstens 28 Minuten, der letzte (25 Minuten) höchstens 24; die Minuten eines Abschnitts enthalten das Zeigen der genannten Karte. Die Lerneinheit ist zum Zeigen und Nachlesen, geübt wird im <a href="v09-labor.html">Programmierlabor</a>. Die Videos laufen nicht im Termin. Der Spielzeug-Rechner kennt nur zwei feste Programme, eigene Programme gibt es nicht.</p>
+<p class="k-small k-muted">Vier Blöcke: zwei Theorie (T6 Rechneraufbau, Teil 1 und 2 von 3) und zwei Programmieren (P4 Funktionen, Teil 6 von 6, und P5 Zahlenraten, Teil 1 von 4). Die Theorie steht am Anfang und am Ende, die Programmierblöcke in der Mitte: So folgt das Zahlenraten direkt auf das Zerlegen. Jeder Block à 30 Minuten verplant höchstens 28 Minuten, der letzte (25 Minuten) höchstens 24; die Minuten eines Abschnitts enthalten das Zeigen der genannten Karte. Die Lerneinheit ist zum Zeigen und Nachlesen, geübt wird im <a href="v09-labor.html">Programmierlabor</a>. Die Videos laufen nicht im Termin. Der Spielzeug-Rechner kennt nur zwei feste Programme, eigene Programme gibt es nicht. Die zwei Sprungbefehle der Vertiefung (Abschnitt 5) stehen nur im Text, der Baustein kennt sie nicht.</p>
 
 <div class="k-tablewrap">
 <table class="k-plan">
 <thead><tr><th scope="col">Minuten</th><th scope="col">Wo</th><th scope="col">Was zu tun ist</th></tr></thead>
 <tbody>
 <tr><td>0–10</td><td>Papier, Beamer</td><td><strong>Warm-up.</strong> Training Termin 08, Aufgabe 1 „Typen und Umwandlung“: sechs Zeilen auf Papier (5). Auflösung: <code>7</code>, <code>45</code>, <code>9</code>, <code>str</code>, <code>Punkte: 15</code> und <code>TypeError</code> bei <code>"3" + 4</code> (2). Brücke in die Runde: <code>input()</code> liefert immer Text. Du tippst eine 5 auf der Tastatur. Wo steht das Programm, während es läuft, und welche Bauteile arbeiten, bis <code>print</code> das Ergebnis zeigt? Die Auflösung kommt in der Theorie: Eingabe, Bus, Prozessor, Arbeitsspeicher, Bildschirm (3).</td></tr>
-<tr><td>10–40</td><td>Lerneinheit 1</td><td><strong>Theorie: Bauteile.</strong> Das Bild eines Spiels am Rechner und die fünf Bauteile (8). Baustein „Rechner-Baukasten“ mit der Vermutung „Strom aus“, vor der Auflösung (9). „Bleiben oder verschwinden“, Weg eines Programms und Bus (6). Verbindung zur Hausaufgabe, Station „Bauteile zuordnen“ (2). Keine eigene Vorhersage in diesem Block. Verplant: 25.</td></tr>
+<tr><td>10–40</td><td>Lerneinheit 1, Labor 3</td><td><strong>Theorie: Bauteile.</strong> Das Bild eines Spiels am Rechner und die fünf Bauteile (8). Baustein „Rechner-Baukasten“ mit der Vermutung „Strom aus“, vor der Auflösung (7). „Bleiben oder verschwinden“, Weg eines Programms und Bus (6). Station „Bauteile zuordnen“, Station 3, in Stillarbeit (4). Keine eigene Vorhersage in diesem Block. Verplant: 25.</td></tr>
 <tr><td>40–70</td><td>Lerneinheit 2, Labor 1 (Karte 2), 2, 4</td><td><strong>Programmieren 1: zerlegen.</strong> Das lange Programm, Aufgaben in Worten (3). Vorhersage „Wie lang bleibt das Hauptprogramm?“ (2). Zerlegen am Beamer, Vorgerechnet Schritt 1 bis 4 (3). Baustein „Programm zerlegen“ mit Vermutung (5). Vorgerechnet Schritt 5, die Probe (1). Hauptplan mit Unterprogrammen lesen, Karte 2, „Schritt für Schritt“ (4). Alle zeichnen den Hauptplan „Schere-Stein-Papier“ (8). Verplant: 26.</td></tr>
-<tr><td>70–100</td><td>Lerneinheit 3, Labor 1 (Karte 1), 6, 7</td><td><strong>Programmieren 2: Zahlenraten, Stufe 1.</strong> Das Spiel zeigen, einmal spielen (3). Vorhersage „Welche Zahlen sind möglich?“ (3). Karte 1 mit Auflösung: Die Grenzen gehören dazu (3). Der Plan, einmal am Beamer gelesen (2). Lückencode „Ein Tipp“ (6). Läufe und Grenzfälle am Beamer (2). „Würfelraten“ als Plan in Code (8). Verplant: 27.</td></tr>
-<tr><td>100–125</td><td>Lerneinheit 4, Labor 5</td><td><strong>Theorie: der Befehl im Prozessor.</strong> Dreischritt und Takt (5). Spielzeug-Rechner vorgestellt, Beispielprogramm (4). Baustein „Spielzeug-Rechner“ mit Vermutung (7). Ablauf verfolgen, Station 5 (5). Brücke zu Python: Aus einer Zeile werden mehrere Befehle (1). Auftrag für zu Hause, Pflicht, zusammen 42 Minuten: Bauteile zuordnen (4), Vorgerechnet Schritt 6 (1), Selbstcheck (7), Training (30) (2). Termin 10 beginnt mit Training 1 „Spielzeug-Rechner von Hand“ auf Papier. Verplant: 24.</td></tr>
+<tr><td>70–100</td><td>Lerneinheit 3, Labor 1 (Karte 1), 6, 7</td><td><strong>Programmieren 2: Zahlenraten, Stufe 1.</strong> Das Spiel zeigen, einmal spielen (3). Vorhersage „Welche Zahlen sind möglich?“ (3). Karte 1 mit Auflösung: Die Grenzen gehören dazu (3). Der Plan, einmal am Beamer gelesen (2). Lückencode „Ein Tipp“ (6). Läufe und Grenzfälle am Beamer (2). „Würfelraten“ als Plan in Code (8). Die Station 8 „Ist der Würfel fair?“ gehört zum Auftrag für zu Hause. Verplant: 27.</td></tr>
+<tr><td>100–125</td><td>Lerneinheit 4 und 5, Labor 5</td><td><strong>Theorie: der Befehl im Prozessor.</strong> Dreischritt und Takt (4). Spielzeug-Rechner vorgestellt, Beispielprogramm (3). Baustein „Spielzeug-Rechner“ mit Vermutung (4). Ablauf verfolgen, Station 5 (5). Vertiefung Sprung: die zwei Sprungbefehle erklären und den Countdown mit der Übung „Countdown im Spielzeug-Rechner“ gemeinsam am Beamer durchgehen, Plan zum Vergleich lesen (6). Auftrag für zu Hause, Pflicht, zusammen 50 Minuten: Vorgerechnet Schritt 6 (1), Selbstcheck (9), Training (30), Station „Ist der Würfel fair?“ (10) (2). Termin 10 beginnt mit Training 1 „Spielzeug-Rechner von Hand“ auf Papier. Verplant: 24.</td></tr>
 </tbody>
 </table>
 </div>
 
-<p class="k-small k-muted">Wenn die Zeit knapp wird: Im Block 10–40 ist Luft (5 Minuten). Bei Zeitnot zeigt der Baustein „Rechner-Baukasten“ nur „Strom aus“ und „Spielstand speichern“ (3 Minuten gespart). Im Block 40–70 entfällt zuerst die Vorhersage (sie steht in der Lerneinheit), dann läuft der Baustein „Programm zerlegen“ als Vorführung des Dozenten (2 statt 5 Minuten), dann wird das Vorgerechnete auf Schritt 1, 2 und 5 verkürzt. Der Hauptplan „Schere-Stein-Papier“ bleibt im Termin, notfalls zu zweit gezeichnet: Er ist die einzige Aufgabe zur Klausurform „Plan zeichnen“ in diesem Termin. Im Block 70–100 hat „Würfelraten“ Vorrang vor dem Lückencode, weil es die Klausurform „Plan in Code übertragen“ ist. Der Lückencode läuft dann gemeinsam am Beamer. Im letzten Block entfällt zuerst die Brücke zu Python, dann wird Station 5 zu Hause gemacht. Die Hausaufgabe wächst dann auf 48 Minuten, das wird ausdrücklich gesagt.</p>
+<p class="k-small k-muted">Wenn die Zeit knapp wird: Im Block 10–40 zeigt der Baustein „Rechner-Baukasten“ nur „Strom aus“ und „Spielstand speichern“ (2 Minuten gespart). Im Block 40–70 entfällt zuerst die Vorhersage (sie steht in der Lerneinheit), dann läuft der Baustein „Programm zerlegen“ als Vorführung des Dozenten (2 statt 5 Minuten), dann wird das Vorgerechnete auf Schritt 1, 2 und 5 verkürzt. Der Hauptplan „Schere-Stein-Papier“ bleibt im Termin, notfalls zu zweit gezeichnet: Er ist die einzige Aufgabe zur Klausurform „Plan zeichnen“ in diesem Termin. Im Block 70–100 hat „Würfelraten“ Vorrang vor dem Lückencode, weil es die Klausurform „Plan in Code übertragen“ ist. Der Lückencode läuft dann gemeinsam am Beamer. Im letzten Block läuft der Baustein „Spielzeug-Rechner“ nur als Vorführung (2 Minuten gespart), und Station 5 wird zu Hause gemacht. Der Auftrag wächst dann auf 56 Minuten, das wird ausdrücklich gesagt. Die Vertiefung „Sprung“ bleibt im Termin: Die Übung „Countdown“ ist die Vorbereitung für die Frage im Selbstcheck.</p>
 
-<p class="k-small k-muted"><strong>Vertiefungen (je etwa 20 Minuten, wenn die Gruppe zügig ist).</strong> Theorie: Abschnitt 5 „Was das Betriebssystem tut“, im Plenum direkt nach dem Block 10–40, weil er den Weg des Programms aus Block 1 weiterführt: die vier Aufgaben am Schaubild, Vorhersage „Zweimal gestartet“, am Beamer den Task-Manager öffnen (Prozesse, Arbeitsspeicher, Prozessorlast), Übung „Wer ist zuständig?“. Die Zeit kommt aus dem Puffer dieses Blocks (5 Minuten) und daraus, dass der Rechner-Baukasten nur als Vorführung läuft. Praxis: im Labor die zwei freiwilligen Stationen „Vertiefung: Pasch-Jagd entwerfen“ (nur Entwurf, kein Code). Sie laufen im Block 70–100 für alle, die „Würfelraten“ früh fertig haben, nicht im Plenum. Reicht die Zeit nicht für beide, läuft nur die Theorie, weil sie im Plenum ohne Einzelbetreuung geht; die Praxis bleibt zum Nachlesen im Labor. Beides ist nicht klausurrelevant und zählt nicht im Fortschritt. Das Pflichttraining bleibt bei 42 Minuten.</p>
-
-<p class="k-small k-muted">Die drei Klausurformen im Termin: Plan zeichnen (Hauptplan in Block 40–70), Plan in Code übertragen („Würfelraten“ in Block 70–100), Code lesen (Vorhersagen in den Blöcken 40–70, 70–100 und 100–125, Lückencode, Spielzeug-Rechner). Zu Hause kommen dazu: Plan in Code im Klausurmodus (Training 2), Fehler finden (Training 3) und Zerlegen selbst (Training 4). <code>import random</code> und <code>random.randint(a, b)</code> samt beider Grenzen sind Klausurstoff und müssen im Kopf sein: Die Klausur gibt die zwei Zeilen nicht vor.</p>
+<p class="k-small k-muted">Die drei Klausurformen im Termin: Plan zeichnen (Hauptplan in Block 40–70), Plan in Code übertragen („Würfelraten“ in Block 70–100), Code lesen (Vorhersagen in den Blöcken 40–70, 70–100 und 100–125, Lückencode, Spielzeug-Rechner, Countdown mit Sprung). Zu Hause kommen dazu: Plan in Code im Klausurmodus (Training 2), Fehler finden (Training 3) und Zerlegen selbst (Training 4). <code>import random</code> und <code>random.randint(a, b)</code> samt beider Grenzen sind Klausurstoff und müssen im Kopf sein: Die Klausur gibt die zwei Zeilen nicht vor.</p>
 
 <p class="k-small k-muted">Wie weit die Gruppe im Training ist und an welcher Aufgabe sie hängt, zeigt vor dem nächsten Termin die Kursübersicht (Konto, „Kursübersicht für Dozierende“). Gezählt wird dort nur, wer mit Konto lernt. Die Knobelaufgabe am Ende des Labors ist freiwillig und zählt dort nicht mit.</p>
 
