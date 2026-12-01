@@ -187,7 +187,7 @@ test('Termin 06, Einbindung: alle drei Bausteine mit Text ohne JavaScript, Video
   const v06 = yaml.split('nr: V06')[1];
   assert.match(v06, /python: \["range\(start, stopp, schritt\)", "Schleife in Schleife"\]/);
   assert.match(v06, /hook: "Zwei Ziffern für acht Bits"/);
-  assert.match(v06, /aktiv: false/, 'V06 ist ein Entwurf, bis der Dozent freischaltet');
+  assert.doesNotMatch(v06.split('  - nr:')[0], /aktiv: false/, 'V06 ist freigeschaltet');
 });
 
 test('Termin 06, Labor: die Minuten von Teil B (47) stehen in labor.mdx, sobald es da ist', (t) => {

@@ -223,7 +223,7 @@ test('Termin 08, Kurs: Eintrag V08 in kurs.yaml, sobald er da ist', (t) => {
   assert.match(yaml, /lerneinheit: v08-text-namen-und-funktionen\.html/);
   assert.match(yaml, /labor: v08-labor\.html/);
   const v08 = yaml.split('nr: V08')[1];
-  assert.match(v08, /aktiv: false/, 'V08 ist ein Entwurf, bis der Dozent freischaltet');
+  assert.doesNotMatch(v08.split('  - nr:')[0], /aktiv: false/, 'V08 ist freigeschaltet');
 });
 
 test('Termin 08, Labor: die Minuten von Teil B (47) stehen in labor.mdx, sobald es da ist', (t) => {

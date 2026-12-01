@@ -218,7 +218,7 @@ test('Termin 07, Einbindung: drei Bausteine mit Text ohne JavaScript, Video, Adr
   assert.match(v07, /python: \["def name\(parameter\):", "return", "type\(\)", "round\(x, 2\)", "2 \*\* n \(nur lesen\)"\]/);
   assert.match(v07, /hook: "Was kommt nach 255\?"/);
   assert.match(v07, /kurz: "Datentypen, def"/);
-  assert.match(v07, /aktiv: false/, 'V07 ist ein Entwurf, bis der Dozent freischaltet');
+  assert.doesNotMatch(v07.split('  - nr:')[0], /aktiv: false/, 'V07 ist freigeschaltet');
 });
 
 test('Termin 07, Labor: die Minuten von Teil B (47) stehen in labor.mdx, sobald es da ist', (t) => {
