@@ -1,0 +1,49 @@
+{
+ "sprache": "tabelle",
+ "leerzeichen": false,
+ "ausgabe": false,
+ "typhinweis": false,
+ "code": [
+  "Aufgabe = Zeile 4 kodieren: 10000001",
+  "Aufgabe = Zeile 6 kodieren: 10111101",
+  "Aufgabe = ganzes Bild: Zeile 7 wie Zeile 2 und Zeile 8 wie Zeile 1",
+  "Aufgabe = dekodieren: 1 1 3 1 1 1"
+ ],
+ "vars": [
+  "Antwort"
+ ],
+ "steps": [
+  {
+   "line": 1,
+   "set": {
+    "Antwort": "0 1 6 1"
+   },
+   "frage": "Zeile 4 ist 10000001. Schreib sie als Lauflängen: Zahlen im Wechsel weiß, schwarz, weiß, mit Leerzeichen dazwischen. Beginnt die Zeile mit Schwarz, steht zuerst eine 0.",
+   "hint": "Die Zeile beginnt mit Schwarz, also zuerst 0 weiße Felder. Dann 1 schwarzes, 6 weiße, 1 schwarzes."
+  },
+  {
+   "line": 2,
+   "set": {
+    "Antwort": "0 1 1 4 1 1"
+   },
+   "frage": "Zeile 6 ist 10111101. Schreib sie als Lauflängen, mit Leerzeichen dazwischen.",
+   "hint": "Zuerst 0 weiße Felder, dann 1 schwarzes, 1 weißes, 4 schwarze, 1 weißes, 1 schwarzes."
+  },
+  {
+   "line": 3,
+   "set": {
+    "Antwort": "38"
+   },
+   "frage": "Zeile 7 ist wie Zeile 2, Zeile 8 wie Zeile 1, Zeile 5 (11000011) musst du noch kodieren. Wie viele Zahlen hat das ganze Bild als Lauflängen? Trag die Zahl ein.",
+   "hint": "Die Zeilen 1 bis 8 haben 3, 5, 8, 4, 4, 6, 5 und 3 Zahlen. Zähle alle zusammen."
+  },
+  {
+   "line": 4,
+   "set": {
+    "Antwort": "01000101"
+   },
+   "frage": "Die Lauflängen 1 1 3 1 1 1 stehen für eine Zeile. Beginne mit Weiß (0). Schreib die acht Bits auf, ohne Leerzeichen.",
+   "hint": "1 weißes Feld (0), 1 schwarzes (1), 3 weiße (000), 1 schwarzes (1), 1 weißes (0), 1 schwarzes (1)."
+  }
+ ]
+}

@@ -1,0 +1,94 @@
+{
+ "sprache": "tabelle",
+ "code": [
+  "Muster = ..####..",
+  "Muster = .#....#.",
+  "Muster = #.#..#.#",
+  "Muster = #......#",
+  "Muster = ##....##",
+  "Muster = #.####.#",
+  "Muster = .#....#.",
+  "Muster = ..####.."
+ ],
+ "vars": [
+  "Bits",
+  "Zahl"
+ ],
+ "ausgabe": false,
+ "typhinweis": false,
+ "leerzeichen": false,
+ "steps": [
+  {
+   "line": 1,
+   "set": {
+    "Bits": "00111100",
+    "Zahl": "60"
+   },
+   "frage": "Zeile 1: Ein # ist eine 1, ein Punkt eine 0. Trag die acht Bits ein (die Lücke in der Mitte darfst du weglassen) und die Zahl dazu, ohne Anführungszeichen.",
+   "hint": "Schreib unter jedes Zeichen 1 oder 0 und addier die Stellenwerte 128, 64, 32, 16, 8, 4, 2, 1 über den Einsen."
+  },
+  {
+   "line": 2,
+   "set": {
+    "Bits": "01000010",
+    "Zahl": "66"
+   },
+   "frage": "Zeile 2: Ein # ist eine 1, ein Punkt eine 0. Trag die acht Bits ein (die Lücke in der Mitte darfst du weglassen) und die Zahl dazu, ohne Anführungszeichen.",
+   "hint": "Schreib unter jedes Zeichen 1 oder 0 und addier die Stellenwerte 128, 64, 32, 16, 8, 4, 2, 1 über den Einsen."
+  },
+  {
+   "line": 3,
+   "set": {
+    "Bits": "10100101",
+    "Zahl": "165"
+   },
+   "frage": "Zeile 3: Ein # ist eine 1, ein Punkt eine 0. Trag die acht Bits ein (die Lücke in der Mitte darfst du weglassen) und die Zahl dazu, ohne Anführungszeichen.",
+   "hint": "Schreib unter jedes Zeichen 1 oder 0 und addier die Stellenwerte 128, 64, 32, 16, 8, 4, 2, 1 über den Einsen."
+  },
+  {
+   "line": 4,
+   "set": {
+    "Bits": "10000001",
+    "Zahl": "129"
+   },
+   "frage": "Zeile 4: Ein # ist eine 1, ein Punkt eine 0. Trag die acht Bits ein (die Lücke in der Mitte darfst du weglassen) und die Zahl dazu, ohne Anführungszeichen.",
+   "hint": "Schreib unter jedes Zeichen 1 oder 0 und addier die Stellenwerte 128, 64, 32, 16, 8, 4, 2, 1 über den Einsen."
+  },
+  {
+   "line": 5,
+   "set": {
+    "Bits": "11000011",
+    "Zahl": "195"
+   },
+   "frage": "Zeile 5: Ein # ist eine 1, ein Punkt eine 0. Trag die acht Bits ein (die Lücke in der Mitte darfst du weglassen) und die Zahl dazu, ohne Anführungszeichen.",
+   "hint": "Schreib unter jedes Zeichen 1 oder 0 und addier die Stellenwerte 128, 64, 32, 16, 8, 4, 2, 1 über den Einsen."
+  },
+  {
+   "line": 6,
+   "set": {
+    "Bits": "10111101",
+    "Zahl": "189"
+   },
+   "frage": "Zeile 6: Ein # ist eine 1, ein Punkt eine 0. Trag die acht Bits ein (die Lücke in der Mitte darfst du weglassen) und die Zahl dazu, ohne Anführungszeichen.",
+   "hint": "Schreib unter jedes Zeichen 1 oder 0 und addier die Stellenwerte 128, 64, 32, 16, 8, 4, 2, 1 über den Einsen."
+  },
+  {
+   "line": 7,
+   "set": {
+    "Bits": "01000010",
+    "Zahl": "66"
+   },
+   "frage": "Zeile 7: Ein # ist eine 1, ein Punkt eine 0. Trag die acht Bits ein (die Lücke in der Mitte darfst du weglassen) und die Zahl dazu, ohne Anführungszeichen.",
+   "hint": "Schreib unter jedes Zeichen 1 oder 0 und addier die Stellenwerte 128, 64, 32, 16, 8, 4, 2, 1 über den Einsen."
+  },
+  {
+   "line": 8,
+   "set": {
+    "Bits": "00111100",
+    "Zahl": "60"
+   },
+   "frage": "Zeile 8: Ein # ist eine 1, ein Punkt eine 0. Trag die acht Bits ein (die Lücke in der Mitte darfst du weglassen) und die Zahl dazu, ohne Anführungszeichen.",
+   "hint": "Schreib unter jedes Zeichen 1 oder 0 und addier die Stellenwerte 128, 64, 32, 16, 8, 4, 2, 1 über den Einsen."
+  }
+ ]
+}

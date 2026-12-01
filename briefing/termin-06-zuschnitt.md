@@ -631,3 +631,27 @@ Alle sechs Fragen unten sind mit der Empfehlung beantwortet: (1) Säulenreihe in
 4. **Wie steht XOR in Text, Klausur und Training?** Vorschlag (Festlegung 4): UND, ODER, XOR als Wörter, bitweise Verknüpfung zweier Bytes (8 Stellen, zwei Vierergruppen) auf Papier als Klausurform, `&`, `|`, `^` und das Zeichen ⊕ kommen nicht vor. Das Training enthält keine XOR-Zeile; XOR üben Station 6 im Termin und der Selbstcheck 6 („weniger ist mehr“, das Warm-up von Termin 07 ist Hex). Empfehlung: so. Alternativen: ⊕ als Zeichen (in Lehrbüchern üblich) einführen und in der Klausur zulassen, dann braucht es einen Satz in Abschnitt 4; oder Training 1 mit zwei XOR-Zeilen (dann Hex nur 6 Zeilen), damit XOR im Warm-up von Termin 07 wiederholt wird.
 5. **Knobelaufgaben statt „Pyramide“.** Die Pyramide aus dem Konzept braucht `zeile = zeile + f"{j} "`, also Text mit `+`, nicht eingeführt. Empfehlung: „Händedruck-Runde“ (die innere Grenze hängt von `i` ab) und „Pythagoras-Tripel“ (drei Schleifen ineinander, 6 Tripel bis 20). Alternative: Die Pyramide mit einer kurzen Einführung der Textverkettung in der Knobelaufgabe selbst (Tipp 2), dann zählt sie nicht mehr als „nur bisheriger Stoff“; oder nur eine Knobelaufgabe (Händedruck).
 6. **Regeln zur Schrittweite (Festlegungen 5 und 6).** (a) Beschriftung der Raute: Bei `range(2, 20, 3)` steht „i von 2 bis 19, Schritt 3“, obwohl der letzte Wert 17 ist; 19 kommt nie vor. Die Beschriftung gilt auch in der Klausur (Plan zeichnen, Plan in Code übertragen). Empfehlung: „bis“ heißt „nicht weiter als“ (Stoppwert − 1), im Text einmal an diesem Beispiel erklärt; bei Variablen („x von 0 bis breite, Schritt abstand“) ist das die natürliche Lesart. Alternativen: „i von 2, kleiner als 20, Schritt 3“ (ehrlicher, aber nicht parallel zu Termin 05), oder in Plänen nur Bereiche, deren Stoppwert auf einen Schritt fällt, und `range(2, 20, 3)` nur in Code-lesen-Aufgaben. (b) Negative Schritte: Selbst geschrieben werden nur `-1` und positive Schritte, `-2` und `-3` werden nur gelesen. Empfehlung: so.
+
+
+---
+
+# Vertiefungen (2026-12-01)
+
+Anlass und Regeln: `briefing/vertiefung-semester-1.md`. Zwei Vertiefungen von je etwa 20 Minuten, nicht klausurrelevant, zählen nicht im Fortschritt (`data-count="0"`, `extra="freiwillig"`), kein neues Python. Das Pflichtpensum zu Hause (47 Minuten) bleibt.
+
+## Theorie: Fehler erkennen mit dem Paritätsbit (Lerneinheit, Abschnitt 5, `vertiefung-theorie`, 20 Min)
+
+Der Selbstcheck rückt auf Abschnitt 6.
+
+- **Inhalt:** Ein Bit kippt bei der Übertragung. Gerade Parität: Das Prüfbit macht die Zahl der Einsen im ganzen Byte gerade, sieben Datenbits plus Prüfbit sind ein Byte. Das Prüfbit ist XOR über alle Datenbits (Kette für `0110100`: 0 XOR 1 = 1, XOR 1 = 0, XOR 0 = 0, XOR 1 = 1, XOR 0 = 1, XOR 0 = 1, also Prüfbit 1, gesendet `0110 1001`). Tabelle mit drei Beispielen (0110100 → 1, 1100110 → 0, 0000000 → 0). Ein gekipptes Bit fällt auf, zwei nicht; die Stelle des Fehlers kennt der Empfänger nicht. Ausblick: Netzwerke im 2. Semester.
+- **Vorhersage:** Zwei Bits kippen: Merkt der Empfänger es? Antwort: Nein, die Zahl der Einsen bleibt gerade.
+- **Übung (`trace`, `lerneinheit/paritaet.daten.json`, id `paritaet`, `data-count="0"`):** Zeile 1 bis 3: Einsen zählen und Prüfbit bestimmen (1011001 → 4 Einsen, Prüfbit 0; 0000111 → 3, Prüfbit 1; 1111111 → 7, Prüfbit 1). Zeile 4 bis 6: empfangenes Byte prüfen (01101001 → 4 Einsen, ok; 10111001 → 5, Fehler; 11110011 → 6, ok, kann aber ein Doppelfehler sein).
+- **Dozentenplan:** Theorie im letzten Block nach dem Baustein „XOR-Geheimschrift“ (Warm-up auf 6 Minuten, „Bits verknüpfen“ wird Hausaufgabe, Karte 3 entfällt); nur wenn bis dahin mindestens 12 Minuten gewonnen sind, sonst zum Nachlesen.
+
+## Praxis: Dominosteine (Labor, Teil A nach „Bits verknüpfen“, vor Teil B, 8 + 12 Min)
+
+Beide Stationen `extra="freiwillig"`, erster Satz nennt die Vertiefung und dass sie nicht im Fortschritt zählt.
+
+- **Station „Dominosteine, Ablauf verfolgen“** (`a-vertiefung-domino-ablauf`, 8 Min, Aufgabe `w-domino-ablauf`, `labor/w-domino.daten.json`): `for a in range(0, 2)` und darin `for b in range(a, 2)` mit `print(f"{a}-{b}")`. Mini-Domino mit den Augenzahlen 0 und 1, elf Schritte; Ausgabe 0-0, 0-1, 1-1. Kernpunkt: Bei `a = 1` beginnt `b` bei 1, nicht bei 0, weil 3-5 und 5-3 derselbe Stein sind.
+- **Station „Dominosteine mit Augensumme“** (`a-vertiefung-domino`, ★★, 12 Min, Aufgabe `w-domino`): Die Vorlage zählt alle Steine von 0-0 bis 6-6 (28, die Vorlage gibt aber `Steine mit Augensumme 6: 28` aus). Aufgabe: Augensumme einlesen und nur Steine mit `a + b == summe` zählen, Ausgabe `Steine mit Augensumme 6: 4` (0-6, 1-5, 2-4, 3-3). Weitere Tests: Summe 7 → 3, 0 → 1, 12 → 1, 13 → 0, 1 → 1. Python: nur verschachtelte `for`, `if` ohne `else`, f-String.
+- **Prüfung:** Musterlösung besteht die Tests, die Vorlage nicht.

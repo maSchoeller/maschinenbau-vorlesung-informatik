@@ -1,6 +1,6 @@
 ---
 titel: "Termin 08 · Zahl oder Text: Datentypen, lokale Namen und Funktionen mit Antwort · Lerneinheit · Informatik Maschinenbau"
-beschreibung: "Die Datentypen str und bool, Umwandlung mit int, float und str, Text mit +, lokale Namen in Funktionen, der Rest beim Teilen mit %, Funktionen mit True oder False und ein 3D-Bauteil aus Parametern. Mit Umwandler, Zwei Räumen und Aufrufkette zum Ausprobieren."
+beschreibung: "Die Datentypen str und bool, Umwandlung mit int, float und str, Text mit +, lokale Namen in Funktionen, der Rest beim Teilen mit %, Funktionen mit True oder False und ein 3D-Bauteil aus Parametern. Mit Umwandler, Zwei Räumen und Aufrufkette zum Ausprobieren. Dazu eine freiwillige Vertiefung: Karten halbieren, Suchen ohne Rechner."
 body:
   data-lesson: V08
   data-page: lerneinheit
@@ -397,7 +397,86 @@ Die Funktion bekommt Maße und gibt einen Körper zurück. Mit anderen Parameter
 
 </Abschnitt>
 
-<Abschnitt id="selbstcheck" nr="5" titel="Selbstcheck">
+<Abschnitt id="vertiefung-theorie" nr="5" titel="Suchen ohne Rechner: Karten halbieren" zusatz="Vertiefung, etwa 20 Minuten">
+
+Diese Vertiefung gehört zum Termin, ist aber nicht klausurrelevant und zählt nicht im Fortschritt. Es geht um eine Frage ohne Python: Wie findest du eine Zahl in einem Stapel Karten? Du hast 16 Karten, aufsteigend sortiert, auf jeder steht eine Zahl. Gesucht ist die Karte mit der 58. Zwei Wege:
+
+- **Von vorn.** Du deckst eine Karte nach der anderen auf, bis du die 58 siehst. Im schlimmsten Fall sind das alle 16.
+- **Halbieren.** Du teilst den Stapel in der Mitte und siehst die letzte Karte der linken Hälfte an. Ist die gesuchte Zahl nicht größer als diese Karte, liegt sie links, sonst rechts. Die andere Hälfte legst du weg und machst mit der übrigen Hälfte genauso weiter.
+
+<figure class="k-figure">
+<img src="../assets/img/v08-karten-halbieren.svg" alt="16 sortierte Karten mit den Zahlen 4 bis 85. Darunter vier Balken, die den Suchbereich für die Zahl 58 zeigen: erst alle 16 Karten, dann die Karten 9 bis 16, dann 9 bis 12, dann 11 und 12, am Ende bleibt Karte 12 mit der 58 übrig." />
+<figcaption>Die 58 in vier Halbierungen gefunden. Hell ist der Bereich, in dem die Karte noch liegen kann, dunkel die Karte, die du gerade ansiehst.</figcaption>
+</figure>
+
+Bei jeder Halbierung bleibt nur halb so viel übrig: 16, 8, 4, 2, 1 Karten. Das sind vier Halbierungen, und 2⁴ ist 16. In Termin 05 hast du gesehen, dass n Bit 2ⁿ Werte haben. Hier ist es dieselbe Rechnung rückwärts: Wie oft kannst du die Zahl der Karten halbieren, bis nur noch eine bleibt?
+
+<div class="k-try">
+
+### Vorhersage: 1000 Karten
+
+<Vorhersage>
+
+Der Stapel hat 1000 Karten, wieder sortiert. Wie viele Halbierungen brauchst du höchstens, bis nur noch eine Karte übrig ist?
+
+- [x] 10
+- 100
+- 500
+- 1000
+
+1000 Karten werden zu 500, 250, 125, 63, 32, 16, 8, 4, 2 und 1. Das sind 10 Halbierungen, denn 2¹⁰ ist 1024 und liegt gerade über 1000. Von vorn wären es im schlimmsten Fall 1000 Schritte.
+
+</Vorhersage>
+
+</div>
+
+Wie viele Schritte du höchstens brauchst, hängt nur an der Zahl der Karten:
+
+<div class="k-tablewrap">
+<table class="k-types">
+<thead><tr><th scope="col">Karten</th><th scope="col">von vorn, höchstens</th><th scope="col">halbieren, höchstens</th></tr></thead>
+<tbody>
+<tr><td>16</td><td>16 Schritte</td><td>4 Halbierungen (2⁴ = 16)</td></tr>
+<tr><td>1000</td><td>1000 Schritte</td><td>10 Halbierungen (2¹⁰ = 1024)</td></tr>
+<tr><td>1 000 000</td><td>1 000 000 Schritte</td><td>20 Halbierungen (2²⁰ = 1 048 576)</td></tr>
+</tbody>
+</table>
+</div>
+
+Bei einer Million Karten sparst du also fast alle Schritte. Dieselbe Idee begegnet dir in Termin 10 noch einmal, bei einem Ratespiel.
+
+<div class="k-try">
+
+### Übung: Die 27 suchen
+
+Dieselben 16 Karten, jetzt suchst du die 27. Du siehst immer die letzte Karte der linken Hälfte an. Ist 27 nicht größer als ihre Zahl, geht es links weiter, sonst rechts. Erst auf Papier, dann hier prüfen.
+
+<div class="k-tablewrap">
+<table class="k-types">
+<thead><tr><th scope="col">Karte</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th><th scope="col">8</th><th scope="col">9</th><th scope="col">10</th><th scope="col">11</th><th scope="col">12</th><th scope="col">13</th><th scope="col">14</th><th scope="col">15</th><th scope="col">16</th></tr></thead>
+<tbody>
+<tr><th scope="row">Zahl</th><td>4</td><td>9</td><td>13</td><td>18</td><td>22</td><td>27</td><td>31</td><td>36</td><td>40</td><td>45</td><td>51</td><td>58</td><td>63</td><td>70</td><td>77</td><td>85</td></tr>
+</tbody>
+</table>
+</div>
+
+<Aufgabe art="trace" id="vertiefung-karten" titel="Die 27 suchen" data-count="0">
+
+<Daten datei="lerneinheit/karten.daten.json" />
+
+</Aufgabe>
+
+</div>
+
+<Hinweis art="merke">
+
+Halbieren geht nur, wenn der Stapel sortiert ist. Jede Halbierung halbiert die Zahl der Karten. Mit n Karten brauchst du höchstens k Halbierungen, wenn 2ᵏ mindestens n ist. Von vorn sind es im schlimmsten Fall n Schritte.
+
+</Hinweis>
+
+</Abschnitt>
+
+<Abschnitt id="selbstcheck" nr="6" titel="Selbstcheck">
 
 Sechs Fragen in den Formen der Klausur: Datentyp bestimmen, Ausgabe bestimmen, Meldung lesen und Funktionen lesen. Die Reihenfolge der Fragen und Antworten ist bei jedem Aufruf anders. Rechne im Kopf oder auf Papier, nicht im Editor.
 
@@ -542,6 +621,8 @@ Jetzt bist du dran. Im Labor verfolgst du lokale Namen Schritt für Schritt, zei
 </tbody>
 </table>
 </div>
+
+<p class="k-small k-muted"><strong>Vertiefungen (je etwa 20 Minuten, wenn die Gruppe zügig ist).</strong> Die Theorie ist Abschnitt 5 der Lerneinheit („Karten halbieren“), die Praxis steht im Labor als Stationen „Vertiefung: Zählspiel Buzz“ (12 Minuten) und „Vertiefung: Welcher Name gilt wo?“ (8 Minuten), hinter „Fehler finden“, vor Teil B. Beide sind nicht klausurrelevant und zählen nicht im Fortschritt. Das Pflichttraining bleibt bei 47 Minuten, es wird nicht länger. Die Planzeiten in der Tabelle sind Höchstwerte. Die Theorie-Vertiefung läuft direkt nach Block 10–40, aber nur, wenn dieser Block spätestens bei Minute 35 fertig ist; die Planzeit hat dort 5 Minuten Reserve. Die Praxis-Vertiefung läuft nach Block 70–100, vor „Programmieren 3“, denn sie braucht den Rest mit <code>%</code> und <code>ist_gerade</code> aus diesem Block. Zeit schaffen: Im Warm-up entfällt die Brücke in die Runde (3), im Block 10–40 die Vorhersage „input und plus“ (2), im Block 40–70 wird Programm B nur gelesen (4), und das Fingerspiel am Beamer läuft mit 1 statt 2 Minuten (1). Das ergibt zusammen etwa 10 Minuten; dazu kommen die Reserven von Block 10–40 und dem letzten Block (zusammen etwa 8). Reicht die Zeit nicht für beide, hat die Praxis Vorrang, weil sie den Kernstoff „Funktion mit Antwort“ festigt: Zuerst entfällt die Theorie, dann die zweite Praxisstation (Ablauf verfolgen). Was im Termin nicht läuft, ist freiwillig zum Nachlesen und Ausprobieren; es geht nie in die Hausaufgabe. Die Karten-Vertiefung deutet nur an, was in Termin 10 beim Zahlenraten wiederkommt; die Strategie wird dort ausgeführt, nicht hier.</p>
 
 <p class="k-small k-muted">Wenn die Zeit knapp wird: Im Block 10–40 entfällt zuerst die Vorhersage „input und plus“ (sie steht in der Lerneinheit), danach wird Teil 2 des Bausteins (Kombinationen) verkürzt auf <code>"5" + 3</code>. Im Block 40–70 wird Programm B im Baustein weggelassen und nur als Programm zum Nachlesen gelesen, „Fehler finden“ wird gemeinsam am Beamer gelöst statt einzeln. Im Block 70–100 gilt: Wird es eng, wird zuerst „Fingerspiel“ am Beamer gekürzt (nur Code und ein Lauf, 1 statt 2 Minuten). Der Rest mit <code>%</code> wird nicht gekürzt (neuer Stoff), nur die Frage an alle darf entfallen (1 Minute). Danach wird der Funktionsplan „Sieger“ (9 Minuten im Termin, 8 laut Station) gemeinsam an der Tafel gezeichnet und der Editor-Teil geht nach Hause; das wird ausdrücklich gesagt, die Hausaufgabe wächst dann auf 55 Minuten. Im letzten Block entfällt zuerst der Vermutungs-Teil des Beamer-Beispiels (4 Minuten), dann sinkt die Schraube auf „nur den Plan lesen und die Funktion abschreiben“. „Schraube“ ist die einzige Übung „Plan in Code“ des Termins, sie geht erst zuletzt nach Hause, und das wird dann ausdrücklich gesagt. Läuft die 3D-Vorschau im Hörsaal nicht, gilt die Variante ohne 3D (Station 6, <code>bezeichnung</code>).</p>
 

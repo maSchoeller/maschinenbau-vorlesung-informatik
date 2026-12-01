@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 350" width="640" height="350" role="img" aria-labelledby="t d">
+<title id="t">Das Betriebssystem zwischen den Programmen und der Hardware</title>
+<desc id="d">Drei Schichten übereinander. Oben die Programme: Browser, Spiel und dein Python-Programm. In der Mitte das Betriebssystem mit vier Aufgaben: Programme starten, Speicher und Prozessorzeit verteilen, Dateien verwalten, Geräte ansprechen. Unten die Hardware: Prozessor, Arbeitsspeicher, SSD sowie Eingabe und Ausgabe.</desc>
+<rect width="640" height="350" fill="#FFFFFF"/>
+<text x="20" y="26" font-family="Source Sans 3, Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#6B7280">Programme</text>
+<rect x="20" y="36" width="188" height="44" rx="6" fill="#F5F5F5" stroke="#D1D5DB" stroke-width="1.5"/><text x="114.0" y="64.0" text-anchor="middle" font-family="Source Sans 3, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#1A1A1A">Browser</text>
+<rect x="224" y="36" width="188" height="44" rx="6" fill="#F5F5F5" stroke="#D1D5DB" stroke-width="1.5"/><text x="318.0" y="64.0" text-anchor="middle" font-family="Source Sans 3, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#1A1A1A">Spiel</text>
+<rect x="428" y="36" width="188" height="44" rx="6" fill="#F5F5F5" stroke="#D1D5DB" stroke-width="1.5"/><text x="522.0" y="64.0" text-anchor="middle" font-family="Source Sans 3, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#1A1A1A">dein Python</text>
+<path d="M114 84 L114 112" stroke="#6B7280" stroke-width="2" fill="none"/><path d="M109 104 L114 112 L119 104" stroke="#6B7280" stroke-width="2" fill="none"/>
+<path d="M318 84 L318 112" stroke="#6B7280" stroke-width="2" fill="none"/><path d="M313 104 L318 112 L323 104" stroke="#6B7280" stroke-width="2" fill="none"/>
+<path d="M522 84 L522 112" stroke="#6B7280" stroke-width="2" fill="none"/><path d="M517 104 L522 112 L527 104" stroke="#6B7280" stroke-width="2" fill="none"/>
+<rect x="20" y="114" width="600" height="104" rx="8" fill="#FAE5E8" stroke="#E2001A" stroke-width="2"/>
+<text x="320" y="140" text-anchor="middle" font-family="Source Sans 3, Arial, Helvetica, sans-serif" font-size="18" font-weight="700" fill="#B50016">Betriebssystem</text>
+<rect x="32" y="154" width="140" height="52" rx="6" fill="#FFFFFF" stroke="#F0B3BB" stroke-width="1.5"/>
+<text x="102" y="176" text-anchor="middle" font-family="Source Sans 3, Arial, Helvetica, sans-serif" font-size="14" fill="#1A1A1A">Programme</text>
+<text x="102" y="194" text-anchor="middle" font-family="Source Sans 3, Arial, Helvetica, sans-serif" font-size="14" fill="#1A1A1A">starten</text>
+<rect x="180" y="154" width="140" height="52" rx="6" fill="#FFFFFF" stroke="#F0B3BB" stroke-width="1.5"/>
+<text x="250" y="176" text-anchor="middle" font-family="Source Sans 3, Arial, Helvetica, sans-serif" font-size="14" fill="#1A1A1A">Speicher und</text>
+<text x="250" y="194" text-anchor="middle" font-family="Source Sans 3, Arial, Helvetica, sans-serif" font-size="14" fill="#1A1A1A">Rechenzeit verteilen</text>
+<rect x="328" y="154" width="140" height="52" rx="6" fill="#FFFFFF" stroke="#F0B3BB" stroke-width="1.5"/>
+<text x="398" y="176" text-anchor="middle" font-family="Source Sans 3, Arial, Helvetica, sans-serif" font-size="14" fill="#1A1A1A">Dateien</text>
+<text x="398" y="194" text-anchor="middle" font-family="Source Sans 3, Arial, Helvetica, sans-serif" font-size="14" fill="#1A1A1A">verwalten</text>
+<rect x="476" y="154" width="140" height="52" rx="6" fill="#FFFFFF" stroke="#F0B3BB" stroke-width="1.5"/>
+<text x="546" y="176" text-anchor="middle" font-family="Source Sans 3, Arial, Helvetica, sans-serif" font-size="14" fill="#1A1A1A">Geräte</text>
+<text x="546" y="194" text-anchor="middle" font-family="Source Sans 3, Arial, Helvetica, sans-serif" font-size="14" fill="#1A1A1A">ansprechen</text>
+<path d="M114 222 L114 250" stroke="#6B7280" stroke-width="2" fill="none"/><path d="M109 242 L114 250 L119 242" stroke="#6B7280" stroke-width="2" fill="none"/>
+<path d="M318 222 L318 250" stroke="#6B7280" stroke-width="2" fill="none"/><path d="M313 242 L318 250 L323 242" stroke="#6B7280" stroke-width="2" fill="none"/>
+<path d="M522 222 L522 250" stroke="#6B7280" stroke-width="2" fill="none"/><path d="M517 242 L522 250 L527 242" stroke="#6B7280" stroke-width="2" fill="none"/>
+<text x="20" y="274" font-family="Source Sans 3, Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#6B7280">Hardware</text>
+<rect x="20" y="284" width="140" height="44" rx="6" fill="#F5F5F5" stroke="#D1D5DB" stroke-width="1.5"/><text x="90.0" y="312.0" text-anchor="middle" font-family="Source Sans 3, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#1A1A1A">Prozessor</text>
+<rect x="172" y="284" width="140" height="44" rx="6" fill="#F5F5F5" stroke="#D1D5DB" stroke-width="1.5"/><text x="242.0" y="312.0" text-anchor="middle" font-family="Source Sans 3, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#1A1A1A">Arbeitsspeicher</text>
+<rect x="324" y="284" width="140" height="44" rx="6" fill="#F5F5F5" stroke="#D1D5DB" stroke-width="1.5"/><text x="394.0" y="312.0" text-anchor="middle" font-family="Source Sans 3, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#1A1A1A">SSD</text>
+<rect x="476" y="284" width="140" height="44" rx="6" fill="#F5F5F5" stroke="#D1D5DB" stroke-width="1.5"/><text x="546.0" y="312.0" text-anchor="middle" font-family="Source Sans 3, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#1A1A1A">Ein- und Ausgabe</text>
+</svg>

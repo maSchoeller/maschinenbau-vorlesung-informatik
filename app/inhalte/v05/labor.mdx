@@ -1,6 +1,6 @@
 ---
 titel: "Termin 05 · Programmierlabor · Informatik Maschinenbau"
-beschreibung: "Programmierlabor zu Termin 05: Zählschleifen mit for und range, Summe und Mittelwert, zählen mit if ohne else im Rumpf, einen Plan mit Zählschleife zeichnen. Mit Training zum Umrechnen von Binärzahlen für zu Hause."
+beschreibung: "Programmierlabor zu Termin 05: Zählschleifen mit for und range, Summe und Mittelwert, zählen mit if ohne else im Rumpf, einen Plan mit Zählschleife zeichnen. Mit Training zum Umrechnen von Binärzahlen für zu Hause und einer freiwilligen Vertiefung zum Rechnen in Schritten (Sparen mit Zinsen, abkühlender Kaffee)."
 body:
   data-lesson: V05
   data-page: labor
@@ -306,6 +306,100 @@ print(f"Sommertage: {anzahl}")
 Probe: Es erscheint `Sommertage: 4`. Die 25 zählt mit, denn die Grenze ist erlaubt. Mit `>` statt `>=` wären es nur 3.
 
 </Fehlersuche>
+
+</Station>
+
+<Station id="a-vertiefung-sparen" titel="Vertiefung: Sparen mit Zinsen" teil="A" sterne="2" min="10" extra="freiwillig">
+
+<p class="l-task__intro">Diese Station gehört zur Vertiefung im Termin und zählt nicht in deinem Fortschritt. Ein Kontostand wächst Jahr für Jahr, bis ein Ziel erreicht ist. Wie viele Jahre es dauern wird, weißt du vorher nicht. Das ist die Frage, welche Schleife passt. Erst der Plan, dann der Code.</p>
+
+<Aufgabe art="code" id="w-vertiefung-sparen" titel="Sparen mit Zinsen" data-count="0" data-mode="programm" data-inputs="800|5">
+
+<div class="a-task__text">
+
+Du legst einen Betrag an, der jedes Jahr um einen festen Prozentsatz wächst. Eingelesen werden der Startbetrag in Euro und der Zinssatz in Prozent pro Jahr (ganze Zahlen, der Zinssatz mindestens 1). Gesucht ist, nach wie vielen Jahren mindestens 1000 Euro erreicht sind. Ausgegeben wird zuletzt eine Zeile wie `Jahre: 5, Stand: 1021.03 Euro`. Mit 800 Euro und 5 Prozent sind es 840, 882, 926.1, 972.405 und nach dem fünften Jahr 1021.02525.
+
+<Plan titel="Sparen mit Zinsen">
+
+```text
+Eingabe: geld
+Eingabe: zins
+jahre = 0
+Schleife: geld < 1000?
+  geld = geld * (1 + zins / 100)
+  jahre = jahre + 1
+Ausgabe: jahre, geld
+```
+
+</Plan>
+
+</div>
+
+<Editor datei="labor/w-vertiefung-sparen.vorlage.py" aria-label="Python-Code: Sparen mit Zinsen" />
+
+<Python rolle="tests" datei="labor/w-vertiefung-sparen.tests.py" />
+
+<Python rolle="solution" datei="labor/w-vertiefung-sparen.solution.py" />
+
+<Tipps>
+
+1. Die Schleife läuft, solange das Ziel noch nicht erreicht ist: `while geld < 1000`.
+2. Jedes Jahr wird der Stand mit `1 + zins / 100` multipliziert. Bei 5 Prozent ist das 1.05.
+3. Die Ausgabe mit zwei Nachkommastellen schreibst du wie in Termin 02 mit `:.2f`.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="a-vertiefung-kaffee" titel="Vertiefung: Abkühlender Kaffee" teil="A" sterne="2" min="10" extra="freiwillig">
+
+<p class="l-task__intro">Diese Station gehört zur Vertiefung im Termin und zählt nicht in deinem Fortschritt. Jede Minute wird die Temperatur neu aus der vorigen berechnet. So rechnet man Simulationen: kleine Schritte, immer vom letzten Stand aus.</p>
+
+<Aufgabe art="code" id="w-vertiefung-kaffee" titel="Abkühlender Kaffee" data-count="0" data-mode="programm" data-inputs="90">
+
+<div class="a-task__text">
+
+Ein Kaffee kühlt in einem Raum mit 20 Grad ab. In jeder Minute sinkt seine Temperatur `t` um ein Zehntel des Abstands zur Raumtemperatur: `t = t - 0.1 * (t - 20)`. Eingelesen wird die Starttemperatur in Grad (ganze Zahl). Ausgegeben werden zehn Zeilen, eine für jede Minute, zum Beispiel `Minute 1: 83.0 Grad` bei 90 Grad am Start. Dann `Minute 2: 76.7 Grad` und so weiter bis Minute 10.
+
+<Plan titel="Abkühlender Kaffee">
+
+```text
+Eingabe: t
+Schleife: i von 1 bis 10?
+  t = t - 0.1 * (t - 20)
+  Ausgabe: "Minute", i, t
+```
+
+</Plan>
+
+</div>
+
+<Editor datei="labor/w-vertiefung-kaffee.vorlage.py" aria-label="Python-Code: Abkühlender Kaffee" />
+
+<Python rolle="tests" datei="labor/w-vertiefung-kaffee.tests.py" />
+
+<Python rolle="solution" datei="labor/w-vertiefung-kaffee.solution.py" />
+
+<Tipps>
+
+1. Es sind genau zehn Minuten, das steht vorher fest: `for i in range(1, 11)`.
+2. Die Formel steht in der Aufgabe. Sie ändert `t` in jedem Durchlauf, die Ausgabe steht danach im Rumpf.
+3. `print(f"Minute {i}: {t:.1f} Grad")` gibt die Zeile mit einer Nachkommastelle aus.
+
+</Tipps>
+
+</Aufgabe>
+
+<p>Zum Weiterdenken: Beim Sparen weißt du vorher nicht, wie viele Jahre es dauert, beim Kaffee schon. Welche Schleife passt wohin, und woran siehst du es?</p>
+
+<details class="k-deep">
+<summary>Auflösung</summary>
+
+Beim Sparen entscheidet der Kontostand, wann Schluss ist: `while geld < 1000`. Die Zahl der Durchläufe ergibt sich erst beim Rechnen. Beim Kaffee steht vorher fest, wie oft es läuft, nämlich zehnmal: `for` mit `range(1, 11)`. Die Faustregel aus dem Termin gilt auch bei Kommazahlen.
+
+</details>
 
 </Station>
 

@@ -1,6 +1,6 @@
 ---
 titel: "Termin 04 · Solange es stimmt: Formeln und Schleifen · Lerneinheit · Informatik Maschinenbau"
-beschreibung: "Eine Bedingung aus einem Text in eine Formel übersetzen, Tabellen mit vier Variablen, gleichwertige Ausdrücke und die Regel von De Morgan, while-Schleifen und eine Eingabe wiederholen, bis sie gültig ist. Mit Schaltern und einem Plan mit Rücksprung zum Ausprobieren."
+beschreibung: "Eine Bedingung aus einem Text in eine Formel übersetzen, Tabellen mit vier Variablen, gleichwertige Ausdrücke und die Regel von De Morgan, while-Schleifen und eine Eingabe wiederholen, bis sie gültig ist. Mit Schaltern und einem Plan mit Rücksprung zum Ausprobieren und einer Vertiefung: von der Tabelle zur Formel."
 body:
   data-lesson: V04
   data-page: lerneinheit
@@ -395,7 +395,80 @@ Fast jede Eingabe im Alltag wird geprüft: Passwort, Menge, Monat. Dafür brauch
 
 </Abschnitt>
 
-<Abschnitt id="selbstcheck" nr="5" titel="Selbstcheck">
+<Abschnitt id="vertiefung-theorie" nr="5" titel="Vertiefung: Von der Tabelle zur Formel" zusatz="Vertiefung, etwa 20 Minuten">
+
+<p class="k-small k-muted">Diese Vertiefung ist nicht klausurrelevant und zählt nicht im Fortschritt. Sie dreht um, was du in diesem Termin gemacht hast.</p>
+
+Bisher war die Formel gegeben, und du hast die Tabelle ausgefüllt. Jetzt ist es umgekehrt: Die Tabelle ist gegeben, und du suchst eine Formel dazu. Das ist die Aufgabe jeder Schaltung, die ein Techniker entwirft: Erst steht fest, wann etwas passieren soll, dann baut man die Formel.
+
+Ein Beispiel: Im Flur gibt es zwei Lichtschalter, A am einen Ende und B am anderen. Die Lampe Y soll angehen, wenn genau einer von beiden umgelegt ist.
+
+<div class="k-tablewrap">
+<table class="k-types">
+<thead><tr><th scope="col">A</th><th scope="col">B</th><th scope="col">Y</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>0</td><td>1</td><td>1</td></tr>
+<tr><td>1</td><td>0</td><td>1</td></tr>
+<tr><td>1</td><td>1</td><td>0</td></tr>
+</tbody>
+</table>
+</div>
+
+Das Rezept hat drei Schritte:
+
+1. **Zeilen mit Ergebnis 1 suchen.** Hier sind es die Zeilen 01 und 10. Die Nullen brauchst du nicht.
+2. **Für jede solche Zeile eine UND-Kette bauen, die nur in dieser Zeile 1 ist.** Steht in der Zeile bei einer Variablen eine 1, schreibst du die Variable hin. Steht dort eine 0, schreibst du NICHT davor. Zeile 01: (NICHT A) UND B. Zeile 10: A UND (NICHT B).
+3. **Alle Ketten mit ODER verbinden.** Es genügt, dass eine passt.
+
+Das Ergebnis: Y = ((NICHT A) UND B) ODER (A UND (NICHT B)). In Worten: Die Lampe geht an, wenn A aus und B an ist, oder wenn A an und B aus ist. Das ist „genau einer von beiden“. In der Informatik heißt das XOR, dem du in Termin 06 wieder begegnest.
+
+Das Rezept funktioniert für jede Tabelle, liefert aber nicht immer die kürzeste Formel. Eine kürzere kannst du dir selbst ausdenken, zum Beispiel aus dem Satz „mindestens einer, aber nicht beide“: Y2 = (A ODER B) UND (NICHT (A UND B)). Ob sie dasselbe meint, entscheidet wie in Abschnitt 2 nur die Tabelle.
+
+<div class="k-try">
+
+### Vorhersage: Das Rezept anwenden
+
+<Vorhersage>
+
+Die Lampe Y soll genau dann angehen, wenn beide Schalter gleich stehen, also in den Zeilen 00 und 11. Welche Formel baut das Rezept?
+
+- [x] ((NICHT A) UND (NICHT B)) ODER (A UND B)
+- ((NICHT A) ODER (NICHT B)) UND (A ODER B)
+- (A UND (NICHT B)) ODER ((NICHT A) UND B)
+- A UND B
+
+Zeile 00 ergibt (NICHT A) UND (NICHT B), Zeile 11 ergibt A UND B, dazwischen steht ODER. Die zweite Formel sieht ähnlich aus, ihre Spalte ist aber 0 1 1 0, das ist „genau einer“. Die dritte Formel ist ebenfalls „genau einer“.
+
+</Vorhersage>
+
+</div>
+
+<div class="k-try">
+
+### Übung: Ist die kürzere Formel gleichwertig?
+
+Füll die Tabelle für Y2 = (A ODER B) UND (NICHT (A UND B)) auf Papier aus, dann prüf sie hier Zeile für Zeile. Die Hilfsspalten sind A ODER B und NICHT (A UND B). Vergleich danach die Spalte Y mit der Spalte Y aus der Tabelle oben: Sind sie in jeder Zeile gleich? Trag in jedes Feld 0 oder 1 ein, ohne Anführungszeichen.
+
+<Aufgabe art="trace" id="formel" titel="Y2 = (A ODER B) UND (NICHT (A UND B))">
+
+<Daten datei="lerneinheit/formel.daten.json" />
+
+</Aufgabe>
+
+</div>
+
+Die Spalte ist 0 1 1 0, genau wie in der Wunschtabelle. Beide Formeln sind <Begriff e="Zwei Ausdrücke sind gleichwertig, wenn ihre Ergebnisspalten in jeder Zeile übereinstimmen. Sie liefern dann bei jeder Belegung dasselbe Ergebnis.">gleichwertig</Begriff>, wie in Abschnitt 2: Die Tabelle entscheidet.
+
+<Hinweis art="merke">
+
+Von der Tabelle zur Formel: Zeilen mit 1 suchen, je Zeile eine UND-Kette (bei einer 0 steht NICHT vor der Variablen), alle Ketten mit ODER verbinden. Ob eine kürzere Formel dasselbe meint, prüft die Tabelle.
+
+</Hinweis>
+
+</Abschnitt>
+
+<Abschnitt id="selbstcheck" nr="6" titel="Selbstcheck">
 
 Sechs Fragen in den Formen der Klausur: Text in Formel, Tabelle, gleichwertig, Vorrang, Ausgabe bestimmen, Eingabe prüfen. Die Reihenfolge der Fragen und Antworten ist bei jedem Aufruf anders. Rechne im Kopf oder auf Papier, nicht im Editor.
 
@@ -523,6 +596,8 @@ Jetzt bist du dran. Im Labor zeichnest du einen Plan mit Rücksprung, ordnest Ze
 </div>
 
 <p class="k-small k-muted">Wenn die Zeit trotzdem knapp wird: Im Block 10–40 rechnet nur die Hälfte der Gruppe, die andere Hälfte liest an der Tafel mit. Im Block 40–70 gibt es nur eine Tabelle zum Vorrang (an der Tafel), die zweite zu Hause. Im Block 70–100 wird „Sparziel“ gemeinsam an der Tafel gezeichnet statt einzeln; der Einkauf wird nur gezeigt (Plan und Code auf der Seite, ein Lauf). Im letzten Block entfällt zuerst „Becken füllen“ (Hausaufgabe), dann hat der Lückentext Vorrang vor der Vorhersage.</p>
+
+<p class="k-small k-muted"><strong>Vertiefungen (je etwa 20 Minuten, wenn die Gruppe zügig ist).</strong> Die Theorie-Vertiefung „Von der Tabelle zur Formel“ (Lerneinheit, Abschnitt 5) läuft am Ende des Blocks 40–70, nach Gleichwertigkeit und Vorrang: Sie dreht die Aufgabe um und endet mit einem Gleichwertigkeitsbeweis per Tabelle. Dafür wird in diesem Block die zweite Tabelle zum Vorrang nur an der Tafel gerechnet (zu Hause die Übung). Die Praxis-Vertiefung „Wann endet die Schleife?“ steht im Labor in Teil A hinter „Fehler finden: Becken füllen“ und läuft am Ende des Blocks 100–125, weil sie De Morgan aus Block 40–70 und die Eingabeprüfung aus Block 100–125 voraussetzt. Dafür entfällt dort „Becken füllen“ am Beamer (Hausaufgabe) und der Lückentext wird gemeinsam gelöst statt einzeln. Wenn die Zeit nicht für beide reicht, hat die Praxis Vorrang; was im Termin nicht läuft, steht zum Nachlesen auf der Seite. Beide sind nicht klausurrelevant und zählen nicht im Fortschritt, das Pflichttraining bleibt unverändert (zusammen mit dem Selbstcheck 57 Minuten).</p>
 
 <p class="k-small k-muted">Wie weit die Gruppe im Training ist und an welcher Aufgabe sie hängt, zeigt vor dem nächsten Termin die Kursübersicht (Konto, „Kursübersicht für Dozierende“). Gezählt wird dort nur, wer mit Konto lernt. Die Knobelaufgaben am Ende des Labors sind freiwillig und zählen dort nicht mit.</p>
 

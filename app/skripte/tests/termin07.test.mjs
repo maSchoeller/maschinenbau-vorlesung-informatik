@@ -119,7 +119,7 @@ test('Termin 07, Vermutungen: die Antwort steht nicht im Text davor', () => {
   assert.ok(!/0\.30000000000000004|Zweiersystem genau|Halbe/.test(vorVergleich.replace(/<Kopf[\s\S]*?<\/Kopf>/, '')), 'vor der Vergleichs-Vorhersage steht der Grund nicht');
   // Jede Vorhersage: genau eine richtige Antwort
   for (const v of lerneinheit.matchAll(/<Vorhersage>([\s\S]*?)<\/Vorhersage>/g)) assert.equal([...v[1].matchAll(/^- \[x\]/gm)].length, 1);
-  assert.equal([...lerneinheit.matchAll(/<Vorhersage>/g)].length, 5);
+  assert.equal([...lerneinheit.matchAll(/<Vorhersage>/g)].length, 6);
 });
 
 test('Termin 07, Selbstcheck: sechs Fragen mit zusammen 20 Punkten, jede mit Erklärung und richtiger Antwort', () => {

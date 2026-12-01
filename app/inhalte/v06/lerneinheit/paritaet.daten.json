@@ -1,0 +1,73 @@
+{
+ "sprache": "tabelle",
+ "code": [
+  "Fall = Daten 1011001",
+  "Fall = Daten 0000111",
+  "Fall = Daten 1111111",
+  "Fall = Empfangen 01101001",
+  "Fall = Empfangen 10111001",
+  "Fall = Empfangen 11110011"
+ ],
+ "vars": [
+  "Einsen",
+  "Ergebnis"
+ ],
+ "ausgabe": false,
+ "typhinweis": false,
+ "steps": [
+  {
+   "line": 1,
+   "set": {
+    "Einsen": "4",
+    "Ergebnis": "0"
+   },
+   "frage": "Zeile 1: Zähl die Einsen der sieben Datenbits und trag sie ein. Dann das Prüfbit, damit die Zahl der Einsen gerade wird (0 oder 1), ohne Anführungszeichen.",
+   "hint": "Ist die Zahl der Einsen ungerade, braucht es eine 1 als Prüfbit, sonst eine 0."
+  },
+  {
+   "line": 2,
+   "set": {
+    "Einsen": "3",
+    "Ergebnis": "1"
+   },
+   "frage": "Zeile 2: Zähl die Einsen der sieben Datenbits und trag sie ein. Dann das Prüfbit, damit die Zahl der Einsen gerade wird (0 oder 1), ohne Anführungszeichen.",
+   "hint": "Ist die Zahl der Einsen ungerade, braucht es eine 1 als Prüfbit, sonst eine 0."
+  },
+  {
+   "line": 3,
+   "set": {
+    "Einsen": "7",
+    "Ergebnis": "1"
+   },
+   "frage": "Zeile 3: Zähl die Einsen der sieben Datenbits und trag sie ein. Dann das Prüfbit, damit die Zahl der Einsen gerade wird (0 oder 1), ohne Anführungszeichen.",
+   "hint": "Ist die Zahl der Einsen ungerade, braucht es eine 1 als Prüfbit, sonst eine 0."
+  },
+  {
+   "line": 4,
+   "set": {
+    "Einsen": "4",
+    "Ergebnis": "ok"
+   },
+   "frage": "Zeile 4: Zähl alle Einsen des empfangenen Bytes, das Prüfbit gehört dazu. Trag die Zahl ein und das Urteil: ok bei gerader Zahl, Fehler bei ungerader, ohne Anführungszeichen.",
+   "hint": "Alle acht Bits zählen, auch das letzte. Gerade heißt ok, ungerade heißt Fehler."
+  },
+  {
+   "line": 5,
+   "set": {
+    "Einsen": "5",
+    "Ergebnis": "Fehler"
+   },
+   "frage": "Zeile 5: Zähl alle Einsen des empfangenen Bytes, das Prüfbit gehört dazu. Trag die Zahl ein und das Urteil: ok bei gerader Zahl, Fehler bei ungerader, ohne Anführungszeichen.",
+   "hint": "Alle acht Bits zählen, auch das letzte. Gerade heißt ok, ungerade heißt Fehler."
+  },
+  {
+   "line": 6,
+   "set": {
+    "Einsen": "6",
+    "Ergebnis": "ok"
+   },
+   "frage": "Zeile 6: Zähl alle Einsen des empfangenen Bytes, das Prüfbit gehört dazu. Trag die Zahl ein und das Urteil: ok bei gerader Zahl, Fehler bei ungerader, ohne Anführungszeichen.",
+   "hint": "Alle acht Bits zählen, auch das letzte. Gerade heißt ok, ungerade heißt Fehler."
+  }
+ ]
+}

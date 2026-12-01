@@ -1,6 +1,6 @@
 ---
 titel: "Termin 06 · Programmierlabor · Informatik Maschinenbau"
-beschreibung: "Programmierlabor zu Termin 06: range mit Schrittweite und rückwärts zählen, Schleife in Schleife, Bytes mit UND, ODER und XOR verknüpfen, eine Säulenreihe in 3D. Mit Training zum Umrechnen von Hexzahlen für zu Hause."
+beschreibung: "Programmierlabor zu Termin 06: range mit Schrittweite und rückwärts zählen, Schleife in Schleife, Bytes mit UND, ODER und XOR verknüpfen, eine Säulenreihe in 3D. Mit Training zum Umrechnen von Hexzahlen für zu Hause und einer freiwilligen Vertiefung zu Dominosteinen (die innere Schleife hängt von der äußeren ab)."
 body:
   data-lesson: V06
   data-page: labor
@@ -234,6 +234,48 @@ Ausgabe: reihe zeigen
 <Aufgabe art="trace" id="w-bits">
 
 <Daten datei="labor/w-bits.daten.json" />
+
+</Aufgabe>
+
+</Station>
+
+<Station id="a-vertiefung-domino-ablauf" titel="Vertiefung: Dominosteine, Ablauf verfolgen" teil="A" min="8" extra="freiwillig">
+
+<p class="l-task__intro">Diese Station gehört zur Vertiefung im Termin und zählt nicht in deinem Fortschritt. Beim Domino ist 3-5 derselbe Stein wie 5-3. Deshalb fängt die innere Schleife nicht bei 0 an, sondern bei dem Wert der äußeren: `range(a, …)`. Führ das Programm für ein Mini-Domino mit den Augenzahlen 0 und 1 im Kopf aus und trag ein, was sich ändert. In jeder Zeile mit `for` trägst du `a` oder `b` ein und in die Spalte Weg ja, wenn der Rumpf noch einmal läuft, sonst nein, ohne Anführungszeichen. Achte darauf, wo `b` bei jedem neuen `a` beginnt.</p>
+
+<Aufgabe art="trace" id="w-domino-ablauf" data-count="0">
+
+<Daten datei="labor/w-domino.daten.json" />
+
+</Aufgabe>
+
+</Station>
+
+<Station id="a-vertiefung-domino" titel="Vertiefung: Dominosteine mit Augensumme" teil="A" sterne="2" min="12" extra="freiwillig">
+
+<p class="l-task__intro">Diese Station gehört zur Vertiefung im Termin und zählt nicht in deinem Fortschritt. Die Vorlage zählt alle Dominosteine eines Spiels mit den Augenzahlen 0 bis 6, starte sie einmal und sieh nach, wie viele es sind. Dann änderst du sie.</p>
+
+<Aufgabe art="code" id="w-domino" titel="Dominosteine mit Augensumme" data-count="0" data-mode="programm" data-inputs="6">
+
+<div class="a-task__text">
+
+Eingelesen wird eine gewünschte Augensumme (ganze Zahl). Ausgegeben wird, wie viele Steine mit dieser Augensumme es im Spiel gibt, zum Beispiel `Steine mit Augensumme 6: 4`. Das sind die Steine 0-6, 1-5, 2-4 und 3-3. Jeder Stein zählt nur einmal. Ändere dazu die Vorlage: Statt jeden Stein zu zählen, prüfst du zuerst die Summe.
+
+</div>
+
+<Editor datei="labor/w-domino.vorlage.py" aria-label="Python-Code: Dominosteine mit Augensumme" />
+
+<Python rolle="tests" datei="labor/w-domino.tests.py" />
+
+<Python rolle="solution" datei="labor/w-domino.solution.py" />
+
+<Tipps>
+
+1. Die beiden Schleifen bleiben, wie sie sind. Nur die Zeile mit `anzahl` ändert sich.
+2. Davor kommt ein `if` ohne `else` aus Termin 05. Gefragt wird, ob `a + b` gleich der gewünschten Summe ist.
+3. `anzahl = anzahl + 1` steht im `if`, also eine Stufe weiter eingerückt.
+
+</Tipps>
 
 </Aufgabe>
 

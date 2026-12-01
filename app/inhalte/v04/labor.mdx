@@ -1,6 +1,6 @@
 ---
 titel: "Termin 04 · Programmierlabor · Informatik Maschinenbau"
-beschreibung: "Programmierlabor zu Termin 04: while-Schleifen mit Zähler und mit Eingabe als Ende, Plan mit Rücksprung zeichnen, eine Eingabe wiederholen, bis sie gültig ist, mit != und not. Mit Training für zu Hause."
+beschreibung: "Programmierlabor zu Termin 04: while-Schleifen mit Zähler und mit Eingabe als Ende, Plan mit Rücksprung zeichnen, eine Eingabe wiederholen, bis sie gültig ist, mit != und not. Mit Training für zu Hause und einer freiwilligen Vertiefung: Wann endet die Schleife?"
 body:
   data-lesson: V04
   data-page: labor
@@ -301,6 +301,52 @@ print(f"Voll nach {minuten} Minuten")
 Probe: Es erscheint `Voll nach 5 Minuten`.
 
 </Fehlersuche>
+
+</Station>
+
+<Station id="a-vertiefung-spiel" titel="Vertiefung: Wann endet das Spiel?" teil="A" sterne="1" min="8" extra="freiwillig">
+
+<p class="l-task__intro">Diese Station gehört zur Vertiefung im Termin und zählt nicht in deinem Fortschritt. Eine Schleife kann von zwei Dingen zugleich abhängen. Hier läuft ein Spiel mit drei Leben, jede Runde gibt 5 Punkte, bei 10 Punkten ist es gewonnen. Führ das Programm im Kopf aus und trag ein, was sich ändert. In den Zeilen mit `while` trägst du in die Spalte Bedingung True oder False ein, ohne Anführungszeichen.</p>
+
+<Aufgabe art="trace" id="w-vertiefung-spiel" titel="Spielschleife mit drei Variablen" data-count="0">
+
+<Daten datei="labor/w-vertiefung-spiel.daten.json" />
+
+</Aufgabe>
+
+Die Schleife läuft, solange **beide** Vergleiche stimmen: `leben > 0 and punkte < 10`. Wann sie endet, sagt das Gegenteil, und das kennst du aus der Lerneinheit, Abschnitt 2 und 4 (De Morgan): Das Spiel endet, sobald **einer** nicht mehr stimmt, also bei `leben <= 0 or punkte >= 10`. Aus `and` wird `or`, und jeder Vergleich dreht sich um. Hier hat `punkte >= 10` das Spiel beendet, ein Leben war noch übrig.
+
+</Station>
+
+<Station id="a-vertiefung-ende" titel="Vertiefung: Eine Runde zu viel" teil="A" sterne="2" min="10" extra="freiwillig">
+
+<p class="l-task__intro">Diese Station gehört zur Vertiefung im Termin und zählt nicht in deinem Fortschritt. Das Programm läuft ohne Fehlermeldung, aber das Spiel dauert zu lang. Schreib dir zuerst auf, wann es **enden** soll, und formuliere dann daraus die Schleifenbedingung.</p>
+
+<Aufgabe art="code" id="w-vertiefung-ende" titel="Dosenwerfen" data-count="0" data-mode="programm" data-inputs="3|10">
+
+<div class="a-task__text">
+
+Beim Dosenwerfen gibt jeder Wurf 5 Punkte. Das Programm liest die Zahl der Würfe und die Zielpunkte ein (das steht schon in der Vorlage). Das Spiel endet, wenn keine Würfe mehr übrig sind oder das Ziel erreicht ist. Ausgegeben wird zum Beispiel `Punkte: 10, Würfe übrig: 1`. Bei 3 Würfen und dem Ziel 10 erwartest du genau das. Die Vorlage gibt dafür etwas anderes aus. Repariere sie.
+
+</div>
+
+<Editor datei="labor/w-vertiefung-ende.vorlage.py" aria-label="Python-Code: Dosenwerfen" />
+
+<Python rolle="tests" datei="labor/w-vertiefung-ende.tests.py" />
+
+<Python rolle="solution" datei="labor/w-vertiefung-ende.solution.py" />
+
+<Tipps>
+
+1. Probier 3 Würfe und das Ziel 10: Nach dem zweiten Wurf sind 10 Punkte erreicht. Läuft die Schleife trotzdem weiter?
+2. Das Spiel endet bei `wuerfe <= 0 or punkte >= ziel`. Die Schleife läuft, solange das nicht gilt.
+3. Dreh jeden Vergleich um und tausche das Wort: aus `or` wird `and`. Mit `or` in der Schleife läuft das Spiel weiter, solange irgendeine Seite noch stimmt.
+
+</Tipps>
+
+</Aufgabe>
+
+<p class="k-small k-muted">Merke: Wer die Schleifenbedingung nicht sofort findet, schreibt erst die Bedingung für das Ende und dreht sie dann um. Wenn die Bedingung sich im Rumpf nie ändert, wird aus der Runde zu viel eine Endlosschleife.</p>
 
 </Station>
 

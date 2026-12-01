@@ -1,6 +1,6 @@
 ---
 titel: "Termin 07 · Was im Speicher steht: Datentypen und eigene Funktionen · Lerneinheit · Informatik Maschinenbau"
-beschreibung: "Datentyp und Wertebereich, Überlauf und Vorzeichen, eigene Funktionen mit def und return, und warum 0.1 + 0.2 nicht genau 0.3 ist. Mit Zahlenkreis, Funktionsmaschine und Kommazahl-Lupe zum Ausprobieren."
+beschreibung: "Datentyp und Wertebereich, Überlauf und Vorzeichen, eigene Funktionen mit def und return, und warum 0.1 + 0.2 nicht genau 0.3 ist. Mit Zahlenkreis, Funktionsmaschine und Kommazahl-Lupe zum Ausprobieren. Dazu eine freiwillige Vertiefung zu berühmten Pannen (Überlauf, Rundung, Jahr 2038)."
 body:
   data-lesson: V07
   data-page: lerneinheit
@@ -424,7 +424,78 @@ Nach zehn Schritten steht in `x` nicht `1.0`, sondern `0.9999999999999999`, dann
 
 </Abschnitt>
 
-<Abschnitt id="selbstcheck" nr="5" titel="Selbstcheck">
+<Abschnitt id="vertiefung-theorie" nr="5" titel="Berühmte Pannen: Wenn die Zahl nicht passt" zusatz="Vertiefung, etwa 20 Minuten">
+
+Diese Vertiefung gehört zum Termin, ist aber nicht klausurrelevant und zählt nicht im Fortschritt. Sie zeigt, dass Überlauf und Kommazahlen keine Spielerei sind: Drei bekannte Fälle haben genau die Ursache, die du heute kennengelernt hast. Zu jedem Fall lohnt sich die Frage: Welcher Stoff von heute steckt dahinter?
+
+<div class="k-tablewrap">
+<table class="k-types">
+<thead><tr><th scope="col">Fall</th><th scope="col">Was passierte</th><th scope="col">Stoff von heute</th></tr></thead>
+<tbody>
+<tr><th scope="row">YouTube-Zähler, 2014</th><td>Der Zähler für die Aufrufe war eine 32-Bit-Zahl mit Vorzeichen. Ihr größter Wert ist 2 147 483 647. „Gangnam Style“ kam dieser Grenze so nahe, dass YouTube den Zähler kurz vorher auf 64 Bit umstellte. Sonst wäre er übergelaufen.</td><td>Überlauf und Vorzeichen (Abschnitt 1)</td></tr>
+<tr><th scope="row">Ariane 5, Flug 501, 4. Juni 1996</th><td>Die Steuerung wandelte eine Kommazahl mit 64 Bit in eine Ganzzahl mit 16 Bit und Vorzeichen um. Die Zahl war größer als 32 767. Es kam zum Überlauf, die Rechner meldeten einen Fehler, die Rakete kam vom Kurs ab und wurde nach rund 40 Sekunden zerstört. Die Software stammte von der Ariane 4, wo die Werte kleiner blieben.</td><td>Wertebereich, Überlauf, <code>int</code> gegen <code>float</code> (Abschnitt 1 und 4)</td></tr>
+<tr><th scope="row">Patriot-Abwehr, Dhahran, 1991</th><td>Die Uhr zählte in Zehntelsekunden. Die Zahl 0,1 ist im Zweiersystem unendlich lang und wurde im 24-Bit-Register abgeschnitten. Bei jedem Schritt fehlte ein winziger Rest. Nach rund 100 Stunden Dauerbetrieb waren es etwa 0,34 Sekunden. Die Abwehr suchte die anfliegende Rakete an der falschen Stelle und verfehlte sie.</td><td>Kommazahlen sind nicht genau (Abschnitt 4)</td></tr>
+</tbody>
+</table>
+</div>
+
+Und ein Fall, der noch bevorsteht. Viele Computeruhren zählen die Sekunden seit dem 1. Januar 1970. Bei manchen steht dieser Zähler in 32 Bit mit Vorzeichen.
+
+<div class="k-try">
+
+### Vorhersage: Wann läuft die Uhr über?
+
+<Vorhersage>
+
+Der größte Wert eines 32-Bit-Zählers mit Vorzeichen ist 2 147 483 647. Ein Jahr hat rund 31,5 Millionen Sekunden. Der Zähler beginnt am 1. Januar 1970. In welchem Jahr läuft er über?
+
+- 2000
+- [x] 2038
+- 2070
+- 2106
+
+2 147 483 647 geteilt durch 31,5 Millionen ergibt etwa 68 Jahre, also 1970 plus 68 gleich 2038. Genau ist es der 19. Januar 2038. Danach springt der Zähler auf −2 147 483 648, und die Uhr zeigt ein Datum im Jahr 1901. Ohne Vorzeichen hätte der Zähler doppelt so viele Werte und würde bis 2106 reichen. Systeme mit 64 Bit sind nicht betroffen.
+
+</Vorhersage>
+
+</div>
+
+<div class="k-try">
+
+### Übung: Was zeigt der Zähler danach?
+
+Mit Vorzeichen reicht jeder Zähler von der negativen bis zur positiven Grenze, ohne Vorzeichen von 0 aufwärts:
+
+<div class="k-tablewrap">
+<table class="k-types">
+<thead><tr><th scope="col">Bit</th><th scope="col">mit Vorzeichen</th><th scope="col">ohne Vorzeichen</th></tr></thead>
+<tbody>
+<tr><td>8</td><td>−128 bis 127</td><td>0 bis 255</td></tr>
+<tr><td>16</td><td>−32 768 bis 32 767</td><td>0 bis 65 535</td></tr>
+<tr><td>32</td><td>−2 147 483 648 bis 2 147 483 647</td><td>0 bis 4 294 967 295</td></tr>
+</tbody>
+</table>
+</div>
+
+Jeder Zähler steht auf seinem größten Wert und zählt um 1 weiter. Trag ein, was er danach zeigt. Erst auf Papier, dann hier prüfen.
+
+<Aufgabe art="trace" id="vertiefung-pannen" titel="Was zeigt der Zähler danach?" data-count="0">
+
+<Daten datei="lerneinheit/pannen.daten.json" />
+
+</Aufgabe>
+
+</div>
+
+<Hinweis art="merke">
+
+Dahinter steckt immer dasselbe: Ein Datentyp hat nur begrenzt viel Platz. Passt eine ganze Zahl nicht hinein, läuft sie über. Eine Kommazahl hat nur endlich viele Stellen, und der kleine Rest summiert sich. In Python gibt es den Überlauf bei `int` nicht, in Steuerungen und Sensoren schon.
+
+</Hinweis>
+
+</Abschnitt>
+
+<Abschnitt id="selbstcheck" nr="6" titel="Selbstcheck">
 
 Sechs Fragen in den Formen der Klausur: Zahl bestimmen, Überlauf verstehen, Ausgabe bestimmen, Funktionen und Kommazahlen. Die Reihenfolge der Fragen und Antworten ist bei jedem Aufruf anders. Rechne im Kopf oder auf Papier, nicht im Editor.
 
@@ -552,6 +623,8 @@ Jetzt bist du dran. Im Labor schreibst du eigene Funktionen, zeichnest den Plan 
 </tbody>
 </table>
 </div>
+
+<p class="k-small k-muted"><strong>Vertiefungen (je etwa 20 Minuten, wenn die Gruppe zügig ist).</strong> Die Theorie ist Abschnitt 5 der Lerneinheit („Berühmte Pannen“), die Praxis steht im Labor als Stationen „Vertiefung: Umrechnungstabelle“ und „Vertiefung: Probeaufruf und Fehler“ (je 10 Minuten, hinter „Rabatt“, vor Teil B). Beide sind nicht klausurrelevant und zählen nicht im Fortschritt. Das Pflichttraining bleibt bei 47 Minuten, es wird nicht länger. Die Planzeiten in der Tabelle sind Höchstwerte. Die Praxis-Vertiefung läuft in Block 70–100 direkt nach „Rabatt“, die Theorie-Vertiefung am Ende des letzten Blocks vor dem Auftrag für zu Hause, denn erst dann sind Überlauf (Block 1) und Rundung (Block 4) beide bekannt. Zeit schaffen: Im Warm-up entfällt die Brücke in die Runde (3), im Block 10–40 die Vorhersage „Python zählt weiter“ (4), im Block 40–70 wird der Lückentext gemeinsam am Beamer gefüllt (4), und „Fahrenheit“ läuft mit 2 statt 3 Minuten (1). Das ergibt zusammen etwa 12 Minuten; für beide Vertiefungen braucht die Gruppe darüber hinaus noch etwa 10 Minuten Vorsprung aus den Blöcken. Reicht die Zeit nicht für beide, hat die Praxis Vorrang, weil sie den Kernstoff „Funktion in der Schleife“ festigt: Zuerst entfällt die Theorie, danach die zweite Praxisstation. Was im Termin nicht läuft, ist freiwillig zum Nachlesen und Ausprobieren; es geht nie in die Hausaufgabe.</p>
 
 <p class="k-small k-muted">Zum Vorzeichen, mündlich und nur hier: Der Fachbegriff ist Zweierkomplement. Der Dozent begründet einmal mündlich an <code>1111 1111</code> und <code>1000 0000</code>, warum das oberste Bit −128 zählt. Tabelle und Baustein zeigen nur die Ergebnisse. Es gibt keine Regel zum Umrechnen, keine Rechenaufgabe und im Selbstcheck keine Rechenfrage. Erlaubt ist nur der eine Schritt am Zahlenkreis: 127 plus 1 wird −128.</p>
 
