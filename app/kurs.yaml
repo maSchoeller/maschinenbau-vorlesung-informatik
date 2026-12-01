@@ -19,7 +19,9 @@
 #            (nicht im Lernpfad, nicht im Lektionswähler, nicht in Heute, Suche, Glossar und Kursübersicht).
 #            Abgeschaltete Lektionen stehen in dist/app/daten/kurs.json nur unter entwuerfe und sind nicht im
 #            Precache des Service Workers; pruefe-loesungen.mjs prüft sie trotzdem.
-#            V06 bis V10 sind seit 2026-11-27, V11 bis V13 seit 2026-11-28 als Entwurf angelegt (aktiv: false). V02 ist seit 2026-11-25 freigeschaltet, V03 bis V05 seit 2026-11-27.
+#            Zurzeit ist keine Lektion abgeschaltet; V01 bis V13 sind veröffentlicht (V06 bis V13 seit 2026-12-01).
+#            Wochentakt (2026-12-01): jeden Dienstag ein Termin weiter, Termin 02 am 2026-12-01 bis Termin 10 am 2027-02-16,
+#            dann Praxisphase. Weihnachtspause: letzte Vorlesung 2026-12-15, weiter am 2027-01-12 (22.12., 29.12., 05.01. fallen aus). Termin 03 bis 10 tragen das Datum unter termine und lektionen; Termin 11 bis 13 haben noch keins.
 
 semester:
   - nr: 1
@@ -58,14 +60,14 @@ einheiten:
 termine:
   - { nr: 1,  theorie: { T1: 2 },        programmieren: { P1: 2 }, lektion: V01 }
   - { nr: 2,  theorie: { T2: 1 },        programmieren: { P1: 1, P2: 2 }, lektion: V02 }
-  - { nr: 3,  theorie: { T2: 2 },        programmieren: { P2: 2 }, lektion: V03 }
-  - { nr: 4,  theorie: { T2: 2 },        programmieren: { P3: 2 }, lektion: V04 }
-  - { nr: 5,  theorie: { T3: 1 },        programmieren: { P3: 3 }, lektion: V05 }
-  - { nr: 6,  theorie: { T3: 1, T4: 1 }, programmieren: { P3: 2 }, lektion: V06 }
-  - { nr: 7,  theorie: { T5: 2 },        programmieren: { P4: 2 }, lektion: V07 }
-  - { nr: 8,  theorie: { T5: 1 },        programmieren: { P4: 3 }, lektion: V08 }
-  - { nr: 9,  theorie: { T6: 2 },        programmieren: { P4: 1, P5: 1 }, lektion: V09 }
-  - { nr: 10, theorie: { T6: 1 },        programmieren: { P5: 3 }, lektion: V10 }
+  - { nr: 3,  theorie: { T2: 2 },        programmieren: { P2: 2 }, lektion: V03, freigabe: 2026-12-08 }
+  - { nr: 4,  theorie: { T2: 2 },        programmieren: { P3: 2 }, lektion: V04, freigabe: 2026-12-15 }
+  - { nr: 5,  theorie: { T3: 1 },        programmieren: { P3: 3 }, lektion: V05, freigabe: 2027-01-12 }
+  - { nr: 6,  theorie: { T3: 1, T4: 1 }, programmieren: { P3: 2 }, lektion: V06, freigabe: 2027-01-19 }
+  - { nr: 7,  theorie: { T5: 2 },        programmieren: { P4: 2 }, lektion: V07, freigabe: 2027-01-26 }
+  - { nr: 8,  theorie: { T5: 1 },        programmieren: { P4: 3 }, lektion: V08, freigabe: 2027-02-02 }
+  - { nr: 9,  theorie: { T6: 2 },        programmieren: { P4: 1, P5: 1 }, lektion: V09, freigabe: 2027-02-09 }
+  - { nr: 10, theorie: { T6: 1 },        programmieren: { P5: 3 }, lektion: V10, freigabe: 2027-02-16 }
   - { nr: 11, theorie: { T7: 1 },        programmieren: { P6: 2, P7: 1 }, lektion: V11 }
   - { nr: 12, theorie: { T8: 2 },        programmieren: { P7: 2 }, lektion: V12 }
   - { nr: 13, theorie: { T8: 1 },        programmieren: { P7: 3 }, lektion: V13 }
@@ -107,7 +109,7 @@ lektionen:
     lerneinheit: v03-und-oder-drei-wege.html
     labor: v03-labor.html
     notebook: null
-    freigabe: null
+    freigabe: 2026-12-08
   - nr: V04
     titel: "Solange es stimmt: Formeln und Schleifen"
     kurz: "Formeln, Schleifen"
@@ -117,7 +119,7 @@ lektionen:
     lerneinheit: v04-formeln-und-schleifen.html
     labor: v04-labor.html
     notebook: null
-    freigabe: null
+    freigabe: 2026-12-15
   - nr: V05
     titel: "Genau so oft: Zweiersystem und Zählschleifen"
     kurz: "Zweiersystem, for"
@@ -127,7 +129,7 @@ lektionen:
     lerneinheit: v05-zweiersystem-und-zaehlschleifen.html
     labor: v05-labor.html
     notebook: null
-    freigabe: null
+    freigabe: 2027-01-12
   - nr: V06
     titel: "Vier Bits, eine Ziffer: Hexadezimal, XOR und Schleifen in Schleifen"
     kurz: "Hex, XOR, Schleifen in Schleifen"
@@ -137,8 +139,7 @@ lektionen:
     lerneinheit: v06-hexadezimal-xor-und-schleifen.html
     labor: v06-labor.html
     notebook: null
-    freigabe: null
-    aktiv: false
+    freigabe: 2027-01-19
   - nr: V07
     titel: "Was im Speicher steht: Datentypen und eigene Funktionen"
     kurz: "Datentypen, def"
@@ -148,8 +149,7 @@ lektionen:
     lerneinheit: v07-datentypen-und-funktionen.html
     labor: v07-labor.html
     notebook: null
-    freigabe: null
-    aktiv: false
+    freigabe: 2027-01-26
   - nr: V08
     titel: "Zahl oder Text: Datentypen, lokale Namen und Funktionen mit Antwort"
     kurz: "str, bool, lokale Namen"
@@ -159,8 +159,7 @@ lektionen:
     lerneinheit: v08-text-namen-und-funktionen.html
     labor: v08-labor.html
     notebook: null
-    freigabe: null
-    aktiv: false
+    freigabe: 2027-02-02
   - nr: V09
     titel: "Was im Rechner läuft: Bauteile, Befehle und dein erstes Spiel"
     kurz: "Rechneraufbau, Zufall"
@@ -170,8 +169,7 @@ lektionen:
     lerneinheit: v09-rechneraufbau-und-zufall.html
     labor: v09-labor.html
     notebook: null
-    freigabe: null
-    aktiv: false
+    freigabe: 2027-02-09
   - nr: V10
     titel: "Schnell, groß, Zahlen: Speicher und dein fertiges Spiel"
     kurz: "Speicher, Zahlenraten"
@@ -181,8 +179,7 @@ lektionen:
     lerneinheit: v10-speicher-und-zahlenraten.html
     labor: v10-labor.html
     notebook: null
-    freigabe: null
-    aktiv: false
+    freigabe: 2027-02-16
   - nr: V11
     titel: "Wieder da: Auffrischer, dein Spiel und die erste Liste"
     kurz: "Auffrischer, Listen"
@@ -193,7 +190,6 @@ lektionen:
     labor: v11-labor.html
     notebook: null
     freigabe: null
-    aktiv: false
   - nr: V12
     titel: "Wie lernt ein Rechner? Beispiele, Wörter und Listen durchgehen"
     kurz: "KI, Listen durchgehen"
@@ -204,7 +200,6 @@ lektionen:
     labor: v12-labor.html
     notebook: null
     freigabe: null
-    aktiv: false
   - nr: V13
     titel: "Wem glaubst du? KI prüfen, Listen zählen, eine Welle bauen"
     kurz: "KI prüfen, Listen, Welle"
@@ -215,4 +210,3 @@ lektionen:
     labor: v13-labor.html
     notebook: null
     freigabe: null
-    aktiv: false
