@@ -1,33 +1,37 @@
-def _lauf(werte, eingaben):
+# Geprüft werden Sieg oder Niederlage und die Zahl der Versuche beziehungsweise die gesuchte Zahl, nicht der Wortlaut.
+
+def _pruefe(zahl, eingaben, gewonnen, versuche=None):
     try:
-        return mit_zufall(werte, eingaben)
+        z, aufrufe = mit_zufall([zahl], eingaben)
     except AssertionError as e:
         t = str(e)
         if "EOFError" in t:
             raise AssertionError("Dein Programm hat mehr Eingaben verlangt als vorgesehen: Endet die Schleife nach 7 Versuchen?\n" + t)
         raise
-
-def _pruefe(zahl, eingaben, soll):
-    z, aufrufe = _lauf([zahl], eingaben)
     assert aufrufe == [(1, 100)], "Zieh die Zahl genau einmal mit random.randint(1, 100). Dein Programm hat randint %s Mal aufgerufen." % len(aufrufe)
-    letzte = z[-1] if z else ""
-    assert letzte.lower() == soll.lower(), "Bei der Zahl %s und den Eingaben %s soll als letzte Zeile '%s' stehen. Dein Programm gibt zuletzt aus: '%s'" % (zahl, ", ".join(str(e) for e in eingaben), soll, letzte)
+    bei = "Bei der Zahl %s und den Eingaben %s" % (zahl, ", ".join(str(e) for e in eingaben))
+    if gewonnen:
+        pruefe_ausgabe(eingaben, zufall=[zahl], woerter=[("gewonnen", "geschafft", "treffer", "richtig")], zahlen=[versuche], nicht=["verloren"],
+                       bei=bei, beispiel="Gewonnen! Versuche: %d" % versuche)
+    else:
+        pruefe_ausgabe(eingaben, zufall=[zahl], woerter=[("verloren", "leider", "nicht geschafft")], zahlen=[zahl], nicht=["gewonnen"],
+                       bei=bei, beispiel="Verloren, die Zahl war %d" % zahl)
 
 def test_grenzfall_gewonnen_im_siebten():
-    """Grenzfall Zahl 83, sieben Tipps, der siebte trifft: Gewonnen! Versuche: 7"""
-    _pruefe(83, [50, 75, 90, 80, 85, 82, 83], "Gewonnen! Versuche: 7")
+    """Grenzfall Zahl 83, sieben Tipps, der siebte trifft: gewonnen nach 7 Versuchen"""
+    _pruefe(83, [50, 75, 90, 80, 85, 82, 83], True, 7)
 
 def test_verloren_nach_sieben():
-    """Zahl 83, sieben Tipps, der siebte trifft nicht: Verloren, die Zahl war 83"""
-    _pruefe(83, [50, 75, 90, 80, 85, 82, 1], "Verloren, die Zahl war 83")
+    """Zahl 83, sieben Tipps, der siebte trifft nicht: verloren, die Zahl war 83"""
+    _pruefe(83, [50, 75, 90, 80, 85, 82, 1], False)
 
 def test_gewonnen_zahl_61():
-    """Zahl 61, Tipps 50, 75, 62, 56, 59, 60, 61: Gewonnen! Versuche: 7"""
-    _pruefe(61, [50, 75, 62, 56, 59, 60, 61], "Gewonnen! Versuche: 7")
+    """Zahl 61, Tipps 50, 75, 62, 56, 59, 60, 61: gewonnen nach 7 Versuchen"""
+    _pruefe(61, [50, 75, 62, 56, 59, 60, 61], True, 7)
 
 def test_grenzfall_gleich_beim_ersten():
-    """Grenzfall Zahl 42, Tipp 42: Gewonnen! Versuche: 1"""
-    _pruefe(42, [42], "Gewonnen! Versuche: 1")
+    """Grenzfall Zahl 42, Tipp 42: gewonnen nach einem Versuch"""
+    _pruefe(42, [42], True, 1)
 
 def test_gliederung():
     """Gliederung: Die Zufallszahl wird in der Funktion spiel() gezogen"""

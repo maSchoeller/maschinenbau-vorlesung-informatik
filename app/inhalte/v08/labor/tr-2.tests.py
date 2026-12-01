@@ -1,35 +1,37 @@
+# Geprüft wird die Anzahl der geraden Zahlen von 1 bis n in einer Zeile mit dem Wort gerade (oder Anzahl).
+
 def _pruefe(n, soll):
-    z = zeilen(run_program([str(n)]))
-    # Die Eingabeaufforderung beginnt mit Bis: Es zählt die letzte Zeile, die mit Gerade beginnt.
-    kandidaten = [l for l in z if l.lower().startswith("gerade")]
-    letzte = kandidaten[-1] if kandidaten else (z[-1] if z else "")
-    w = zahlen(letzte)
-    assert w and w[-1] == soll, "Bei n = %s soll 'Gerade Zahlen: %s' erscheinen. Dein Programm gibt aus: '%s'" % (n, soll, letzte)
+    tipps = {}
+    tipps.setdefault(len([i for i in range(1, n) if i % 2 == 0]), "Die Zahl n selbst fehlt. range(1, n) hört vor n auf, range(1, n + 1) nimmt n mit.")
+    tipps.setdefault(n - soll, "Du zählst die ungeraden Zahlen. Gerade heißt Rest 0 bei der Division durch 2.")
+    tipps.pop(soll, None)
+    pruefe_ausgabe([n], zahlen=[soll], woerter=[("gerade", "Anzahl")], tipps=tipps,
+                   bei="Bei n = %s" % n, beispiel="Gerade Zahlen: %d" % soll)
 
 def test_zehn():
-    """n = 10: Gerade Zahlen: 5"""
+    """n = 10: fünf gerade Zahlen"""
     _pruefe(10, 5)
 
 def test_sechs():
-    """n = 6: Gerade Zahlen: 3, die 6 zählt mit"""
+    """n = 6: drei gerade Zahlen, die 6 zählt mit"""
     _pruefe(6, 3)
 
 def test_fuenf():
-    """n = 5: Gerade Zahlen: 2, die 5 zählt nicht mit"""
+    """n = 5: zwei gerade Zahlen, die 5 zählt nicht mit"""
     _pruefe(5, 2)
 
 def test_grenzfall_eins():
-    """Grenzfall n = 1: Gerade Zahlen: 0"""
+    """Grenzfall n = 1: keine gerade Zahl"""
     _pruefe(1, 0)
 
 def test_zwei():
-    """n = 2: Gerade Zahlen: 1"""
+    """n = 2: eine gerade Zahl"""
     _pruefe(2, 1)
 
 def test_grenzfall_null():
-    """Grenzfall n = 0: Gerade Zahlen: 0, die Schleife läuft nie"""
+    """Grenzfall n = 0: keine gerade Zahl, die Schleife läuft nie"""
     _pruefe(0, 0)
 
 def test_dreizehn():
-    """n = 13: Gerade Zahlen: 6"""
+    """n = 13: sechs gerade Zahlen"""
     _pruefe(13, 6)

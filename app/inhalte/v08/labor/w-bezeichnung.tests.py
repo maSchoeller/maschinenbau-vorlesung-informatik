@@ -1,12 +1,14 @@
+# wortlaut: Der Text selbst ist das Ergebnis. Die Aufgabe lehrt genau diese Bezeichnung, Buchstabe M, Durchmesser, x, Länge. Leerzeichen und Groß/klein sind egal (M10x40 und m10 X 40 gelten).
+
 def _pruefe(d, l, soll):
     z = zeilen(run_program([str(d), str(l)]))
-    # Die Eingabeaufforderungen enden ohne Zeilenumbruch und stehen vor der Bezeichnung in derselben Zeile. Geprüft wird die wirklich letzte Zeile.
     letzte = z[-1] if z else ""
     assert "None" not in letzte, "Dein Programm gibt am Ende None aus. print zeigt nur an, gibt aber nichts zurück. Die Funktion braucht return."
     i = letzte.rfind("M")
     if i >= 0 and any(c.isdigit() for c in letzte[i:]):
         letzte = letzte[i:]
-    assert " ".join(letzte.split()) == soll, "Bei Durchmesser %s und Länge %s soll '%s' erscheinen. Dein Programm gibt aus: '%s'" % (d, l, soll, letzte)
+    egal = lambda t: "".join(t.split()).lower()
+    assert egal(letzte) == egal(soll), "Bei Durchmesser %s und Länge %s soll die Bezeichnung %s erscheinen (M, Durchmesser, x, Länge).\nDein Programm gibt aus: „%s“" % (d, l, soll, letzte[:100])
 
 def test_zehn_vierzig():
     """10 und 40: M10 x 40"""

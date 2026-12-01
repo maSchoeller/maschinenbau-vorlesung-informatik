@@ -1,27 +1,28 @@
+# Geprüft werden die kleinste und die größte Temperatur (die Zahlen und welche Zeile welche ist), nicht der Wortlaut.
+
+KLEIN = ("kleinste", "minimum", "tiefste", "niedrigste", "min")
+GROSS = ("größte", "maximum", "höchste", "hoechste", "max")
+
 def _pruefe(werte, kleinste, groesste):
     eingaben = [len(werte)] + list(werte)
-    z = zeilen(run_program(eingaben))
-    soll = ["Kleinste: %d" % kleinste, "Größte: %d" % groesste]
-    ist = z[-2:]
-    hilfe = ""
-    if ist and ist[0].lower().startswith("kleinste") and ist[0].split(":")[-1].strip() == "0" and 0 not in werte:
-        hilfe = "\nDer Merker beginnt mit dem ersten Element, nicht mit 0."
-    if len(ist) == 2 and ist[1].lower().startswith("größte") and ist[1].split(":")[-1].strip() == "0" and 0 not in werte:
-        hilfe = "\nDer Merker beginnt mit dem ersten Element, nicht mit 0."
-    assert [l.lower() for l in ist] == [s.lower() for s in soll], "Bei %s Tagen (das sind die Temperaturen %s) sollen die letzten zwei Zeilen so lauten:\n%s\nDein Programm gibt zuletzt aus:\n%s%s" % (len(werte), ", ".join(str(w) for w in werte), ausgabe_text(soll), ausgabe_text(ist), hilfe)
+    bei = "Bei %s (das sind die Temperaturen %s)" % ("1 Tag" if len(werte) == 1 else "%d Tagen" % len(werte), ", ".join(str(w) for w in werte))
+    # typischer Fehler: der Merker beginnt mit 0 statt mit dem ersten Element
+    tipps = {} if 0 in werte else {0: "Der Merker beginnt mit dem ersten Element, nicht mit 0."}
+    pruefe_ausgabe(eingaben, zeile_mit=KLEIN, zahlen=[kleinste], tipps=tipps, bei=bei, beispiel="Kleinste: %d" % kleinste)
+    pruefe_ausgabe(eingaben, zeile_mit=GROSS, zahlen=[groesste], tipps=tipps, bei=bei, beispiel="Größte: %d" % groesste)
 
 def test_fuenf_tage():
-    """5 Tage mit 4, -3, 8, 0, 2: Kleinste: -3, Größte: 8"""
+    """5 Tage mit 4, -3, 8, 0, 2: kleinste -3, größte 8"""
     _pruefe([4, -3, 8, 0, 2], -3, 8)
 
 def test_grenzfall_ein_tag():
-    """Grenzfall 1 Tag mit 6: Kleinste: 6, Größte: 6"""
+    """Grenzfall 1 Tag mit 6: kleinste 6, größte 6"""
     _pruefe([6], 6, 6)
 
 def test_nur_minuswerte():
-    """3 Tage mit -5, -2, -8: Kleinste: -8, Größte: -2"""
+    """3 Tage mit -5, -2, -8: kleinste -8, größte -2"""
     _pruefe([-5, -2, -8], -8, -2)
 
 def test_grenzfall_maximum_zuletzt():
-    """Grenzfall 4 Tage mit 3, 5, 5, 9: Kleinste: 3, Größte: 9"""
+    """Grenzfall 4 Tage mit 3, 5, 5, 9: kleinste 3, größte 9"""
     _pruefe([3, 5, 5, 9], 3, 9)

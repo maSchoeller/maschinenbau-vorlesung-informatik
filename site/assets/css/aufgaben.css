@@ -62,6 +62,8 @@
 .is-ok > .a-tests__mark { color: var(--k-ok); }
 .is-bad > .a-tests__mark { color: var(--k-bad); }
 .a-tests__msg { grid-column: 2; font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); white-space: pre-wrap; word-break: break-word; margin-top: 2px; }
+.a-tests__more { grid-column: 2; margin-top: 2px; font-size: var(--fs-sm); }
+.a-tests__more > summary { cursor: pointer; color: var(--k-bad); min-height: 24px; }
 
 /* ── Klausur-Selbstbewertung ─────────────────────────────────── */
 .a-scheme { margin-top: var(--sp-4); }
