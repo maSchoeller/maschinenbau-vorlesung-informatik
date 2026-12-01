@@ -1,22 +1,27 @@
 def _rufe(werte):
-    assert "mittelwert" in globals() and callable(mittelwert), "Die Funktion mittelwert(werte) fehlt. Steht def mittelwert(werte): im Programm?"
+    if "mittelwert" not in globals() or not callable(mittelwert):
+        fehler("Funktion mittelwert(werte) fehlt", tipp="Steht def mittelwert(werte): im Programm?")
     liste = list(werte)
     soll = list(liste)
     ist = mittelwert(liste)
-    assert ist is not None, "Deine Funktion gibt nichts zurück. print zeigt nur an, return gibt zurück."
-    assert isinstance(ist, (int, float)), "Die Funktion soll eine Zahl zurückgeben. Sie gibt %r zurück." % (ist,)
-    assert liste == soll, "Deine Funktion hat die Liste verändert: Aus %s wurde %s. Der Mittelwert soll die Liste nur lesen." % (soll, liste)
+    if ist is None:
+        fehler("mittelwert(%s) gibt None" % soll, tipp="Fehlt ein return? print zeigt nur an.")
+    if not isinstance(ist, (int, float)):
+        fehler("mittelwert(%s) gibt %r statt einer Zahl" % (soll, ist))
+    if liste != soll:
+        fehler("Liste verändert: %s statt %s" % (liste, soll), tipp="Der Mittelwert liest die Liste nur.")
     return ist
 
 def _pruefe(werte, erwartet, stellen=None):
     ist = _rufe(werte)
     vergleich = round(ist, stellen) if stellen is not None else ist
-    hilfe = ""
-    if ist == sum(werte) and len(werte) > 1:
-        hilfe = " Das ist die Summe. Hast du durch len(werte) geteilt?"
-    elif ist == werte[-1] and len(werte) > 1:
-        hilfe = " Das ist der letzte Wert. Hast du alle Werte addiert?"
-    assert abs(vergleich - erwartet) < 1e-9, "mittelwert(%s) soll %s ergeben. Deine Funktion gibt %s zurück.%s" % (werte, erwartet, ist, hilfe)
+    if abs(vergleich - erwartet) >= 1e-9:
+        tipp = None
+        if ist == sum(werte) and len(werte) > 1:
+            tipp = "Das ist die Summe. Hast du durch len(werte) geteilt?"
+        elif ist == werte[-1] and len(werte) > 1:
+            tipp = "Das ist der letzte Wert. Hast du alle Werte addiert?"
+        fehler("mittelwert(%s) gibt %s statt %s" % (werte, ist, erwartet), tipp=tipp)
 
 def test_fuenf_werte():
     """mittelwert([2, 1, 3, 2, 4]) ergibt 2.4"""

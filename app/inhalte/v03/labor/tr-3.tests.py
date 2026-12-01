@@ -1,16 +1,20 @@
-def _pruefe(wurf, soll):
-    z = zeilen(run_program([str(wurf)]))
-    letzte = z[-1] if z else ""
-    assert letzte.lower() == soll.lower(), "Bei Wurf %s soll zuletzt '%s' stehen. Dein Programm gibt aus: '%s'" % (wurf, soll, letzte)
+# Geprüft wird die Entscheidung (nochmal würfeln oder der Nächste ist dran), nicht der genaue Satz.
+
+def _pruefe(wurf, nochmal):
+    bei = "Bei Wurf %s" % wurf
+    if nochmal:
+        pruefe_ausgabe([wurf], woerter=["nochmal"], nicht=["Nächste"], bei=bei, beispiel="Nochmal würfeln")
+    else:
+        pruefe_ausgabe([wurf], woerter=["Nächste"], nicht=["nochmal"], bei=bei, beispiel="Der Nächste ist dran")
 
 def test_eins():
-    """Wurf 1: Nochmal würfeln"""
-    _pruefe(1, "Nochmal würfeln")
+    """Wurf 1: nochmal würfeln"""
+    _pruefe(1, True)
 
 def test_sechs():
-    """Wurf 6: Nochmal würfeln"""
-    _pruefe(6, "Nochmal würfeln")
+    """Wurf 6: nochmal würfeln"""
+    _pruefe(6, True)
 
 def test_drei():
-    """Wurf 3: Der Nächste ist dran"""
-    _pruefe(3, "Der Nächste ist dran")
+    """Wurf 3: der Nächste ist dran"""
+    _pruefe(3, False)

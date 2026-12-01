@@ -1,7 +1,14 @@
 def _pruefe(kmh, soll):
-    z = zahlen(run_program([str(kmh)]))
+    text = run_program([str(kmh)])
+    z = zahlen(text)
     # Die Aufforderung enthält keine Zahl: Die letzte Zahl der Ausgabe ist das Ergebnis.
-    assert z and abs(z[-1] - soll) < 0.05, "Bei %s km/h sollen %s m/s erscheinen. Dein Plan gibt zuletzt aus:\n%s" % (kmh, soll, ausgabe_text(z[-1:]))
+    if z and abs(z[-1] - soll) < 0.05:
+        return
+    zl = zeilen(text)
+    tipp = None
+    if z and kmh and abs(z[-1] - kmh * 3.6) < 0.05:
+        tipp = "Für m/s teilst du durch 3.6, du multiplizierst nicht."
+    fehler("%.1f statt %.1f" % (z[-1], soll) if z else "Zahl %.1f fehlt" % soll, ausgabe=zl[-1] if zl else "", tipp=tipp)
 
 def test_sechsunddreissig():
     """36 km/h sind 10.0 m/s"""

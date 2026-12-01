@@ -4,7 +4,12 @@ def _pruefe(preis, prozent, soll):
     kandidaten = [l for l in z if l.lower().startswith("endpreis")]
     letzte = kandidaten[-1] if kandidaten else (z[-1] if z else "")
     w = zahlen(letzte)
-    assert w and abs(w[-1] - soll) < 0.005, "Bei %s Euro und %s Prozent soll 'Endpreis: %.2f Euro' stehen. Dein Programm gibt aus: '%s'" % (preis, prozent, soll, letzte)
+    if w and abs(w[-1] - soll) < 0.005:
+        return
+    tipp = None
+    if w and prozent and abs(w[-1] - preis * prozent / 100) < 0.005:
+        tipp = "Das ist der Rabatt, nicht der Endpreis."
+    fehler("%.2f statt %.2f" % (w[-1], soll) if w else "Zahl %.2f fehlt" % soll, ausgabe=letzte, tipp=tipp)
 
 def test_fuenfzehn_prozent():
     """80 Euro, 15 Prozent: Endpreis 68.00 Euro"""

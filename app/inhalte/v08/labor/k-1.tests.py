@@ -1,9 +1,16 @@
+# Geprüft wird die Quersumme in einer Zeile mit dem Wort Quersumme. Die Zahl steht am Ende der Zeile, die eingegebene Zahl davor stört nicht.
+
 def _pruefe(zahl, soll):
-    z = zeilen(run_program([str(zahl)]))
-    # Die Eingabeaufforderung enthält keine Zahl: Es zählt die letzte Zahl der Ausgabe.
-    w = zahlen(z[-1]) if z else []
-    letzte = z[-1] if z else ""
-    assert w and w[-1] == soll, "Bei der Zahl %s soll 'Quersumme: %s' erscheinen. Dein Programm gibt zuletzt aus: '%s'" % (zahl, soll, letzte)
+    erste = int(str(zahl)[0])
+    tipps = {soll - erste: "Eine Ziffer fehlt in deiner Summe. Läuft die Schleife, solange noch Ziffern übrig sind?",
+             zahl: "Du gibst die Zahl selbst aus, nicht ihre Quersumme."}
+    tipps.pop(soll, None)
+    zeile = pruefe_ausgabe([zahl], zahlen=[soll], woerter=["Quersumme"], tipps=tipps)
+    w = zahlen(zeile)
+    if soll != zahl:
+        w = [x for x in w if x != zahl]
+    if not (w and w[-1] == soll):
+        fehler("Quersumme %d nicht am Ende der Zeile" % soll, ausgabe=zeile, tipp="Die Quersumme steht ganz am Ende der Zeile.")
 
 def test_eins_zwei_drei_vier():
     """1234: Quersumme 10"""

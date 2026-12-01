@@ -1,26 +1,31 @@
-def _pruefe(eingaben, soll):
-    z = zeilen(run_program([str(e) for e in eingaben]))
-    meldungen = [l for l in z if l.lower() == "das gibt es nicht."]
+# Geprüft werden der eingetragene Monat (die Zahl) und wie oft „Das gibt es nicht“ erscheint (die Zählung), nicht der genaue Satz.
+
+def _pruefe(eingaben):
+    monat = eingaben[-1]
     erwartet = len(eingaben) - 1
-    assert z and z[-1].lower() == soll.lower(), "Bei den Eingaben %s soll zuletzt '%s' stehen. Dein Programm gibt zuletzt aus: '%s'" % (", ".join(str(e) for e in eingaben), soll, z[-1] if z else "")
-    assert len(meldungen) == erwartet, "Bei den Eingaben %s soll 'Das gibt es nicht.' genau %s-mal erscheinen. Dein Programm gibt es %s-mal aus." % (", ".join(str(e) for e in eingaben), erwartet, len(meldungen))
+    text = ", ".join(str(e) for e in eingaben)
+    pruefe_ausgabe(eingaben, zahlen=[monat], woerter=["eingetragen"], bei="Bei den Eingaben %s" % text, beispiel="Monat %s eingetragen" % monat)
+    z = zeilen(run_program([str(e) for e in eingaben]))
+    meldungen = [l for l in z if enthaelt(l, "gibt es nicht")]
+    if len(meldungen) != erwartet:
+        fehler("„Das gibt es nicht“ %d-mal statt %d-mal" % (len(meldungen), erwartet), ausgabe=meldungen[-1] if meldungen else (z[-1] if z else ""))
 
 def test_gueltig():
     """Monat 3: eingetragen, keine Meldung"""
-    _pruefe([3], "Monat 3 eingetragen")
+    _pruefe([3])
 
 def test_grenzfall_1():
-    """Grenzfall Monat 1: keine Meldung"""
-    _pruefe([1], "Monat 1 eingetragen")
+    """Grenzfall Monat 1: eingetragen, keine Meldung"""
+    _pruefe([1])
 
 def test_grenzfall_12():
-    """Grenzfall Monat 12: keine Meldung"""
-    _pruefe([12], "Monat 12 eingetragen")
+    """Grenzfall Monat 12: eingetragen, keine Meldung"""
+    _pruefe([12])
 
 def test_zwei_fehler():
-    """0, 13, 7: zwei Meldungen, dann Monat 7"""
-    _pruefe([0, 13, 7], "Monat 7 eingetragen")
+    """Eingaben 0, 13, 7: zweimal „Das gibt es nicht“, dann Monat 7 eingetragen"""
+    _pruefe([0, 13, 7])
 
 def test_ein_fehler():
-    """13, 12: eine Meldung, dann Monat 12"""
-    _pruefe([13, 12], "Monat 12 eingetragen")
+    """Eingaben 13, 12: einmal „Das gibt es nicht“, dann Monat 12 eingetragen"""
+    _pruefe([13, 12])

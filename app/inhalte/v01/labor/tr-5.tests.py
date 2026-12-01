@@ -1,6 +1,11 @@
 def _pruefe(liter, preis, soll):
-    z = zahlen(run_program([str(liter), str(preis)]))
-    assert z and abs(z[-1] - soll) < 0.01, "Bei %s Litern zu %s Euro sollen %s Euro herauskommen. Dein Programm gibt aus:\n%s" % (liter, preis, soll, ausgabe_text(z))
+    out = run_program([str(liter), str(preis)])
+    z = zahlen(out)
+    zeile = ([l for l in zeilen(out) if zahlen(l)] or [""])[-1]
+    if not z:
+        fehler("keine Zahl ausgegeben", ausgabe=zeile)
+    if abs(z[-1] - soll) >= 0.01:
+        fehler("%g statt %g" % (z[-1], soll), ausgabe=zeile)
 
 def test_beispiel():
     """40 Liter zu 1.8 Euro: Kosten 72.0"""

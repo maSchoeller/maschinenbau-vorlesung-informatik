@@ -1,6 +1,11 @@
 def _pruefe(stunden, lohn, soll):
-    z = zahlen(run_program([str(stunden), str(lohn)]))
-    assert z and abs(z[-1] - soll) < 0.01, "Bei %s Stunden zu %s Euro soll %s ausgegeben werden. Dein Programm gibt aus:\n%s" % (stunden, lohn, soll, ausgabe_text(z))
+    out = run_program([str(stunden), str(lohn)])
+    z = zahlen(out)
+    zeile = ([l for l in zeilen(out) if zahlen(l)] or [""])[-1]
+    if not z:
+        fehler("keine Zahl ausgegeben", ausgabe=zeile)
+    if abs(z[-1] - soll) >= 0.01:
+        fehler("%g statt %g" % (z[-1], soll), ausgabe=zeile)
 
 def test_beispiel():
     """12 Stunden zu 13.5 Euro: Verdienst 162.0"""

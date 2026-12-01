@@ -1,31 +1,34 @@
-def _pruefe(a, b, c, soll):
-    z = zeilen(run_program([str(a), str(b), str(c)]))
-    ergebnis = [l for l in z if l.lower() in ("ja", "nein")]
-    assert len(ergebnis) == 1, "Bei den Tastern %s, %s, %s soll genau eine Zeile 'Ja' oder 'Nein' erscheinen. Dein Programm gibt aus:\n%s" % (a, b, c, ausgabe_text(z))
-    assert ergebnis[0].lower() == soll.lower(), "Bei den Tastern %s, %s, %s soll '%s' herauskommen. Dein Programm gibt aus: '%s'" % (a, b, c, soll, ergebnis[0])
+# Geprüft wird die Entscheidung (Ja oder Nein), nicht der genaue Satz. Die andere Antwort darf nicht erscheinen.
+
+def _pruefe(a, b, c, ja):
+    bei = "Bei den Tastern %s, %s, %s" % (a, b, c)
+    if ja:
+        pruefe_ausgabe([a, b, c], woerter=["Ja"], nicht=["Nein"], bei=bei, beispiel="Ja")
+    else:
+        pruefe_ausgabe([a, b, c], woerter=["Nein"], nicht=["Ja"], bei=bei, beispiel="Nein")
 
 def test_keiner():
     """Grenzfall 0, 0, 0: Nein"""
-    _pruefe(0, 0, 0, "Nein")
+    _pruefe(0, 0, 0, False)
 
 def test_alle():
     """Grenzfall 1, 1, 1: Nein (drei sind zu viel)"""
-    _pruefe(1, 1, 1, "Nein")
+    _pruefe(1, 1, 1, False)
 
 def test_einer():
     """Einer gedrückt (1, 0, 0 und 0, 1, 0 und 0, 0, 1): Nein"""
-    _pruefe(1, 0, 0, "Nein")
-    _pruefe(0, 1, 0, "Nein")
-    _pruefe(0, 0, 1, "Nein")
+    _pruefe(1, 0, 0, False)
+    _pruefe(0, 1, 0, False)
+    _pruefe(0, 0, 1, False)
 
 def test_zwei_a_b():
     """1, 1, 0: Ja"""
-    _pruefe(1, 1, 0, "Ja")
+    _pruefe(1, 1, 0, True)
 
 def test_zwei_a_c():
     """1, 0, 1: Ja"""
-    _pruefe(1, 0, 1, "Ja")
+    _pruefe(1, 0, 1, True)
 
 def test_zwei_b_c():
     """0, 1, 1: Ja"""
-    _pruefe(0, 1, 1, "Ja")
+    _pruefe(0, 1, 1, True)

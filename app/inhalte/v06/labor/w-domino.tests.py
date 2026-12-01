@@ -1,10 +1,22 @@
+# Geprüft wird die Anzahl der Steine in der letzten Ausgabezeile, nicht der Wortlaut. Steht die eingegebene Augensumme
+# selbst in der Zeile („Augensumme 6: 4“), zählt sie nicht als Ergebnis.
+
 def _pruefe(summe):
+    erwartet = len([1 for a in range(0, 7) for b in range(a, 7) if a + b == summe])
     z = zeilen(run_program([str(summe)]))
     letzte = z[-1] if z else ""
-    soll = len([1 for a in range(0, 7) for b in range(a, 7) if a + b == summe])
     w = zahlen(letzte)
-    text = "Steine mit Augensumme %s: %s" % (summe, soll)
-    assert w and w[-1] == soll, "Bei der Augensumme %s soll zuletzt '%s' stehen. Dein Programm gibt zuletzt aus: '%s'" % (summe, text, letzte)
+    if len(w) > 1 and summe in w:
+        w.remove(summe)
+    if erwartet in w:
+        return
+    tipp = None
+    if w and (erwartet + 1 in w or erwartet - 1 in w):
+        tipp = "Prüf, ob jeder Stein genau einmal gezählt wird."
+    if w:
+        naechste = min(w, key=lambda x: abs(x - erwartet))
+        fehler("%s statt %s" % ("%.10g" % naechste, erwartet), ausgabe=letzte, tipp=tipp)
+    fehler("Zahl %s fehlt" % erwartet, ausgabe=letzte)
 
 def test_sechs():
     """Augensumme 6: 4 Steine (0-6, 1-5, 2-4, 3-3)"""

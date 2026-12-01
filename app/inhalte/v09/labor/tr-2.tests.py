@@ -1,36 +1,41 @@
+# Geprüft wird die Medaille (Entscheidung), nicht der Satz drumherum.
+
+MEDAILLEN = ["Gold", "Silber", "Bronze", "keine"]
+
 def _pruefe(punkte, soll):
-    z = zeilen(run_program([str(punkte)]))
-    letzte = z[-1] if z else ""
-    assert letzte.lower() == ("Medaille: " + soll).lower(), "Bei %s Punkten soll zuletzt 'Medaille: %s' stehen. Dein Programm gibt zuletzt aus: '%s'" % (punkte, soll, letzte)
+    andere = [m for m in MEDAILLEN if m != soll]
+    pruefe_ausgabe([punkte], woerter=[soll], nicht=andere,
+                   bei="Bei %s Punkten" % punkte,
+                   beispiel="Medaille: " + soll)
 
 def test_fuenfundneunzig():
-    """95 Punkte: Medaille: Gold"""
+    """95 Punkte: Gold"""
     _pruefe(95, "Gold")
 
 def test_grenzfall_neunzig():
-    """Grenzfall 90 Punkte: Medaille: Gold"""
+    """Grenzfall 90 Punkte: Gold"""
     _pruefe(90, "Gold")
 
 def test_neunundachtzig():
-    """89 Punkte: Medaille: Silber"""
+    """89 Punkte: Silber"""
     _pruefe(89, "Silber")
 
 def test_grenzfall_siebzig():
-    """Grenzfall 70 Punkte: Medaille: Silber"""
+    """Grenzfall 70 Punkte: Silber"""
     _pruefe(70, "Silber")
 
 def test_neunundsechzig():
-    """69 Punkte: Medaille: Bronze"""
+    """69 Punkte: Bronze"""
     _pruefe(69, "Bronze")
 
 def test_grenzfall_fuenfzig():
-    """Grenzfall 50 Punkte: Medaille: Bronze"""
+    """Grenzfall 50 Punkte: Bronze"""
     _pruefe(50, "Bronze")
 
 def test_neunundvierzig():
-    """49 Punkte: Medaille: keine"""
+    """49 Punkte: keine Medaille"""
     _pruefe(49, "keine")
 
 def test_grenzfall_null():
-    """Grenzfall 0 Punkte: Medaille: keine"""
+    """Grenzfall 0 Punkte: keine Medaille"""
     _pruefe(0, "keine")
