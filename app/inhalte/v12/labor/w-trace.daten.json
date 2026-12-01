@@ -1,0 +1,53 @@
+{
+ "sprache": "tabelle",
+ "ausgabe": false,
+ "typhinweis": false,
+ "code": [
+  "Durchlauf = 1",
+  "Durchlauf = 2",
+  "Durchlauf = 3",
+  "Durchlauf = 4"
+ ],
+ "vars": [
+  "w",
+  "summe"
+ ],
+ "steps": [
+  {
+   "line": 1,
+   "set": {
+    "w": "6",
+    "summe": "6"
+   },
+   "frage": "Durchlauf 1: Trag w und summe nach diesem Durchlauf ein.",
+   "hint": "w ist das erste Element, 6. Die Summe war 0 und wächst auf 6."
+  },
+  {
+   "line": 2,
+   "set": {
+    "w": "2",
+    "summe": "8"
+   },
+   "frage": "Durchlauf 2: Trag w und summe nach diesem Durchlauf ein.",
+   "hint": "w ist das zweite Element, 2. Die Summe wächst von 6 auf 8."
+  },
+  {
+   "line": 3,
+   "set": {
+    "w": "9",
+    "summe": "17"
+   },
+   "frage": "Durchlauf 3: Trag w und summe nach diesem Durchlauf ein.",
+   "hint": "w ist das dritte Element, 9. Die Summe wächst von 8 auf 17."
+  },
+  {
+   "line": 4,
+   "set": {
+    "w": "5",
+    "summe": "22"
+   },
+   "frage": "Durchlauf 4: Trag w und summe nach diesem Durchlauf ein.",
+   "hint": "Das ist das letzte Element. Danach ist die Liste durch und die Schleife zu Ende."
+  }
+ ]
+}

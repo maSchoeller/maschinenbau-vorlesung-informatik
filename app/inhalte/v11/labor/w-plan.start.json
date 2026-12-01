@@ -1,0 +1,102 @@
+{
+ "baum": [
+  {
+   "k": "def",
+   "v": "hinweis(geraten, geheim)",
+   "body": [
+    {
+     "k": "if",
+     "v": "geraten < geheim",
+     "yes": [
+      {
+       "k": "op",
+       "v": "text = \"Zu klein\""
+      }
+     ],
+     "no": [
+      {
+       "k": "if",
+       "v": "geraten > geheim",
+       "yes": [
+        {
+         "k": "op",
+         "v": "text = \"Zu groß\""
+        }
+       ],
+       "no": [
+        {
+         "k": "op",
+         "v": "text = \"Richtig!\""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "ret": "text"
+  },
+  {
+   "k": "def",
+   "v": "spiel()",
+   "body": [
+    {
+     "k": "op",
+     "v": "geheim = random.randint(1, 100)"
+    },
+    {
+     "k": "op",
+     "v": "geraten = 0"
+    },
+    {
+     "k": "op",
+     "v": "versuche = 0"
+    },
+    {
+     "k": "while",
+     "v": "geraten != geheim and versuche < 7",
+     "body": [
+      {
+       "k": "in",
+       "v": "geraten",
+       "typ": "int",
+       "prompt": "Dein Tipp (1 bis 100): "
+      },
+      {
+       "k": "op",
+       "v": "versuche = versuche + 1"
+      },
+      {
+       "k": "call",
+       "v": "text = hinweis(geraten, geheim)"
+      },
+      {
+       "k": "out",
+       "v": "text"
+      }
+     ]
+    },
+    {
+     "k": "if",
+     "v": "geraten == geheim",
+     "yes": [
+      {
+       "k": "out",
+       "v": "f\"Gewonnen! Versuche: {versuche}\""
+      }
+     ],
+     "no": [
+      {
+       "k": "out",
+       "v": "f\"Verloren, die Zahl war {geheim}\""
+      }
+     ]
+    }
+   ],
+   "ret": "versuche"
+  },
+  {
+   "k": "op",
+   "v": "import random"
+  }
+ ]
+}

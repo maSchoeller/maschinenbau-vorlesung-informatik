@@ -1,0 +1,18 @@
+[
+ {
+  "p": 1,
+  "t": "import random steht als erste Zeile"
+ },
+ {
+  "p": 1,
+  "t": "wuerfe = [] steht vor der ersten Schleife"
+ },
+ {
+  "p": 1,
+  "t": "in der ersten Schleife hängt wuerfe.append(wurf) den Wurf an"
+ },
+ {
+  "p": 1,
+  "t": "die Zählung steht in einer zweiten Schleife über die Liste: for w in wuerfe: mit Doppelpunkt am Ende der Zeile"
+ }
+]

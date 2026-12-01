@@ -1,0 +1,47 @@
+{
+ "sprache": "tabelle",
+ "ausgabe": false,
+ "typhinweis": false,
+ "code": [
+  "Durchlauf = 1",
+  "Durchlauf = 2",
+  "Durchlauf = 3"
+ ],
+ "vars": [
+  "punkte[0]",
+  "punkte[1]",
+  "punkte[2]"
+ ],
+ "steps": [
+  {
+   "line": 1,
+   "set": {
+    "punkte[0]": "4",
+    "punkte[1]": "5",
+    "punkte[2]": "3"
+   },
+   "frage": "Durchlauf 1: Trag den Stand der Liste punkte nach diesem Durchlauf ein.",
+   "hint": "i ist 0: Nur der Platz 0 ändert sich, 2 mal 2 ergibt 4."
+  },
+  {
+   "line": 2,
+   "set": {
+    "punkte[0]": "4",
+    "punkte[1]": "10",
+    "punkte[2]": "3"
+   },
+   "frage": "Durchlauf 2: Trag den Stand der Liste punkte nach diesem Durchlauf ein.",
+   "hint": "i ist 1: Der Platz 1 verdoppelt sich, 5 mal 2 ergibt 10. Die anderen Plätze bleiben, wie sie sind."
+  },
+  {
+   "line": 3,
+   "set": {
+    "punkte[0]": "4",
+    "punkte[1]": "10",
+    "punkte[2]": "6"
+   },
+   "frage": "Durchlauf 3: Trag den Stand der Liste punkte nach diesem Durchlauf ein.",
+   "hint": "Die Funktion hat die Liste punkte geändert, nicht eine Kopie. print(punkte) zeigt sie so: [4, 10, 6]."
+  }
+ ]
+}

@@ -248,8 +248,8 @@ def verschiebe(mesh, dx=0, dy=0, dz=0):
             "faces": [list(f) for f in mesh["faces"]]}
 
 
-def vereinige(*meshes, name="Baugruppe"):
-    """Hängt mehrere Meshes zusammen (ohne Boolesche Verschmelzung)."""
+def vereinige(*meshes, name="Bauteil"):
+    """Hängt mehrere Meshes zusammen (ohne Boolesche Verschmelzung). Auch eine Liste von Meshes ist erlaubt: vereinige(teile)."""
     if len(meshes) == 1 and isinstance(meshes[0], (list, tuple)):
         meshes = meshes[0]
     verts, faces = [], []

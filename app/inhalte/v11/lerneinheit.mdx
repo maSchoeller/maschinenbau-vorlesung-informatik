@@ -1,0 +1,542 @@
+---
+titel: "Termin 11 · Wieder da: Auffrischer, dein Spiel und die erste Liste · Lerneinheit · Informatik Maschinenbau"
+beschreibung: "Wahrheitstabelle, Zahlen umrechnen, XOR und Datentypen wieder rechnen, dein Zahlenraten mit begrenzten Versuchen, Noch einmal und Bestwert ausbauen und die erste Liste anlegen, lesen und ändern. Mit Byte-Werkstatt, Bestwert-Baustein und Liste mit Fächern zum Ausprobieren."
+body:
+  data-lesson: V11
+  data-page: lerneinheit
+stile:
+  - ../assets/css/dhbw-base.css
+  - ../assets/css/kurs.css
+  - ../assets/css/aufgaben.css
+  - ../assets/css/editor.css
+  - ../assets/css/v05.css
+  - ../assets/css/v11.css
+skripte:
+  - ../assets/js/speicher.js
+  - ../assets/js/icons.js
+  - src: ../assets/js/editor.js
+    defer: true
+  - ../assets/js/pap-engine.js
+  - ../assets/js/explorables-v11.js
+  - ../assets/js/kurs.js
+  - ../assets/js/aufgaben.js
+---
+
+<Lerneinheit nr="V11" name="Termin 11" labor="v11-labor.html">
+
+<Kopf marke="Termin 11 · 2. Semester · Lerneinheit" titel="Wieder da: Auffrischer, dein Spiel und die erste Liste">
+
+Nach drei Monaten ist vieles verschwunden. Das ist normal, und dafür ist dieser Termin da. Heute holst du zurück, was für die Klausur zählt, packst dein Zahlenraten wieder aus und baust es aus. Zum Schluss lernst du etwas Neues: viele Werte in einer einzigen Variablen, die Liste.
+
+- Wahrheitstabelle, Zahlen umrechnen, XOR und Datentypen auf Papier wieder rechnen
+- dein Spiel lesen und erklären und es ausbauen: begrenzte Versuche, „Noch einmal?“, Bestwert
+- erklären, wie der Startwert eines Bestwerts gewählt werden muss, damit er funktioniert
+- eine Liste anlegen, ein Element lesen und ändern, die Länge bestimmen und die Meldung `IndexError` lesen
+
+Alles aus Termin 02 bis 10 gilt weiter. Nichts in diesem Termin setzt das Training 10 voraus. Geübt wird im [Programmierlabor](v11-labor.html).
+
+</Kopf>
+
+<Abschnitt id="auffrischer" nr="1" titel="Auffrischer: rechnen für die Klausur">
+
+Was in der Klausur gerechnet wird, hast du schon einmal gerechnet. Vier Dinge frischen wir auf: die Wahrheitstabelle (Termin 03 und 04), das Umrechnen von Zahlen (Termin 05 und 06), XOR (Termin 06) und Datentypen (Termin 07 und 08). Die Theorie-Videos dieser Termine bleiben gültig. Es kommt keine neue Regel dazu.
+
+Das Quiz zeigt dir, was noch sitzt. Es geht in keine Note ein. Danach rechnest du im Labor auf Papier, wo es hakt. Die Reihenfolge der Fragen und Antworten ist bei jedem Aufruf anders.
+
+<Quiz id="v11-auffrischer">
+
+<Frage id="zeilen-der-tabelle" typ="num" punkte="3" antwort="1" tol="0" titel="Zeilen der Tabelle">
+
+Zwei Aussagen A und B können je 0 oder 1 sein, die Tabelle hat vier Zeilen. In wie vielen Zeilen ist `NICHT (A ODER B)` gleich 1?
+
+<Erklaerung>
+
+Nur wenn A und B beide 0 sind, ist `A ODER B` gleich 0, und `NICHT` macht daraus 1. Das ist genau eine Zeile.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="binaer-in-dezimal" typ="num" punkte="3" antwort="214" tol="0" titel="Binär in dezimal">
+
+Wie viel ist `1101 0110` im Zehnersystem?
+
+<Erklaerung>
+
+128 plus 64 plus 16 plus 4 plus 2 ergibt 214.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="dezimal-in-hex" typ="mc" punkte="3" titel="Dezimal in hex">
+
+Welche Hexzahl ist 201?
+
+- [x] `C9`
+- `9C`
+- `C1`
+- `91`
+
+<Erklaerung>
+
+201 sind 12 mal 16 plus 9, also C und 9: `C9`. Die Zahl `9C` wäre 156.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="xor-rechnen" typ="mc" punkte="3" titel="XOR rechnen">
+
+Was ergibt `1110 0101` XOR `0101 0011`?
+
+- [x] `1011 0110`
+- `0100 0001`
+- `1111 0111`
+- `0100 1001`
+
+<Erklaerung>
+
+XOR ist 1, wo die Bits verschieden sind. `0100 0001` wäre UND, `1111 0111` wäre ODER.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="zaehler-am-ende" typ="mc" punkte="4" titel="Zähler am Ende">
+
+Ein Zähler hat 8 Bit ohne Vorzeichen und steht auf 255. Was zeigt er nach einem weiteren `+1`?
+
+- [x] 0
+- 256
+- 128
+- −1
+
+<Erklaerung>
+
+Mit 8 Bit gibt es 256 Werte, 0 bis 255. Nach 255 geht es bei 0 weiter. Python rechnet mit `255 + 1` dagegen bis 256, weil Python-Ganzzahlen mitwachsen (Termin 07).
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="kommazahl-vergleichen" typ="mc" punkte="4" titel="Kommazahl vergleichen">
+
+Welche Zeile gibt `True` aus?
+
+- [x] `print(round(0.1 + 0.2, 2) == 0.3)`
+- `print(0.1 + 0.2 == 0.3)`
+- `print(0.1 + 0.2 == 0.30)`
+- `print(0.2 + 0.1 == 0.3)`
+
+<Erklaerung>
+
+`0.1 + 0.2` ist `0.30000000000000004`, also nicht gleich 0.3. Nach `round(…, 2)` ist es 0.3. Die anderen drei Zeilen ergeben `False`.
+
+</Erklaerung>
+
+</Frage>
+
+</Quiz>
+
+Ein Byte hat 8 Bit. UND, ODER und XOR verknüpfen zwei Bytes Bit für Bit. Wie das aussieht, probierst du jetzt aus.
+
+<Explorable name="bytewerk" titel="Byte-Werkstatt">
+
+Oben stehen zwei Bytes, A gleich 0101 1100 und B gleich 0011 0110. Jedes Bit ist ein Kippschalter, ein Klick dreht es um. Mit den Knöpfen UND, ODER und XOR verknüpfst du die beiden Bytes. Das Ergebnis erscheint darunter als Bits, dezimal und hexadezimal. Vermute zuerst, bevor du klickst: Welche Hexzahl ergibt A UND B? `14`, `7E`, `6A` oder `36`?
+
+<Ohne>
+
+Für die Byte-Werkstatt wird JavaScript benötigt. Der Baustein zeigt zwei Bytes aus je acht Bit, A gleich 0101 1100 und B gleich 0011 0110, und die Knöpfe UND, ODER und XOR. Das Ergebnis steht als Bits, als Dezimalzahl und als Hexzahl da.
+
+</Ohne>
+
+</Explorable>
+
+**Was der Baustein zeigt.** UND ergibt `0001 0100`, das sind 20 oder `14`. ODER ergibt `0111 1110`, also 126 oder `7E`. XOR ergibt `0110 1010`, also 106 oder `6A`. Probier auch: Ein Byte mit sich selbst verknüpft (Knopf „B wie A“) ergibt bei XOR immer `0000 0000`. Und wer zweimal mit XOR und demselben Byte verknüpft, bekommt das Ausgangsbyte zurück. So hat die Geheimschrift aus Termin 06 funktioniert.
+
+<Hinweis art="merke">
+
+Zum Auffrischen auf einen Blick, alles schon aus Termin 03 bis 08 bekannt:
+
+<div class="k-tablewrap">
+<table class="k-types">
+<thead><tr><th scope="col">Thema</th><th scope="col">Merke</th></tr></thead>
+<tbody>
+<tr><td>UND</td><td>nur 1, wenn beide 1 sind</td></tr>
+<tr><td>ODER</td><td>1, wenn mindestens einer 1 ist</td></tr>
+<tr><td>NICHT</td><td>dreht um</td></tr>
+<tr><td>XOR</td><td>1, wenn beide verschieden sind</td></tr>
+<tr><td>Stellenwerte</td><td>128, 64, 32, 16, 8, 4, 2, 1</td></tr>
+<tr><td>Hex</td><td>eine Hexziffer sind vier Bit</td></tr>
+<tr><td>Byte</td><td>8 Bit, also 256 Werte von 0 bis 255</td></tr>
+<tr><td><code>/</code></td><td>ergibt immer <code>float</code></td></tr>
+<tr><td>Kommazahlen</td><td>vor dem Vergleich mit <code>round(x, 2)</code> runden</td></tr>
+</tbody>
+</table>
+</div>
+
+</Hinweis>
+
+</Abschnitt>
+
+<Abschnitt id="auspacken" nr="2" titel="Zahlenraten wieder auspacken">
+
+Dein Spiel aus Termin 10 besteht aus zwei Funktionen und einem kurzen Hauptprogramm. Die Funktion `hinweis(geraten, geheim)` bewertet einen Tipp. Die Funktion `spiel()` spielt eine Runde und gibt die Zahl der Versuche zurück. Das Hauptprogramm ruft `anzahl = spiel()` auf. Wer jede Zeile erklären kann, kann das Spiel ändern.
+
+Dein Code liegt nur in diesem Browser. Im Labor in Station 3 lädst du ihn mit dem Knopf „Meinen Code laden“. Hast du ihn nicht, zum Beispiel an einem anderen Gerät oder weil Termin 10 fehlte, nimmst du die Vorlage. Sie ist dasselbe Spiel.
+
+**Lesen und erklären.** In Station 4 verfolgst du den Ablauf in einer Tabelle. Danach erklärst du deiner Nachbarin dein Spiel in drei Sätzen: Was tut `hinweis`? Was tut `spiel()`? Wann endet das Spiel?
+
+**Eine Schleife mit zwei Gründen aufzuhören.** Bisher endet die Schleife, wenn der Tipp stimmt. Man kann sie auch begrenzen. Das siehst du zuerst an einem anderen Beispiel, ohne das Spiel. Die Bedingung heißt `geraten != geheim and versuche < 3`. Das Wort <Begriff e="Die Schleife läuft nur weiter, solange beide Teile der Bedingung stimmen.">and</Begriff> verbindet zwei Teile. Im Rumpf zählt `versuche = versuche + 1` die Tipps.
+
+<div class="k-try">
+
+### Vorhersage: Zwei Gründe aufzuhören
+
+```python data-run="no"
+geheim = 57
+geraten = 0
+versuche = 0
+while geraten != geheim and versuche < 3:
+    geraten = int(input("Tipp: "))
+    versuche = versuche + 1
+print(versuche)
+```
+
+<Vorhersage>
+
+Das Programm bricht nach einer festen Zahl von Tipps ab, auch wenn die Zahl nicht getroffen ist. Die Eingaben sind 10, 20 und 30. Was erscheint?
+
+- [x] `3`
+- `57`
+- `0`
+- Eine Fehlermeldung: Der vierte Tipp fehlt
+
+Nach dem dritten Tipp stimmt `versuche < 3` nicht mehr, die Schleife endet, und `versuche` ist 3. Mit den Eingaben 10 und 57 erscheint `2`. Die Schleife läuft nur weiter, wenn beide Teile von `and` stimmen. Es reicht, wenn einer nicht stimmt.
+
+</Vorhersage>
+
+</div>
+
+Im Labor in Station 5 baust du das in dein Spiel ein: Nach 7 Tipps ist Schluss. Wer die Zahl trifft, sieht `Gewonnen! Versuche: 4` (mit der Zahl seiner Versuche). Wer sie nicht trifft, sieht `Verloren, die Zahl war 57` (mit der gesuchten Zahl). Die Funktion `spiel()` gibt `versuche` auch nach einer verlorenen Runde zurück.
+
+<Hinweis art="merke">
+
+Mit `and` läuft eine Schleife nur weiter, solange beide Teile der Bedingung stimmen. So hat sie zwei Gründe aufzuhören: der Tipp stimmt, oder die Versuche sind aufgebraucht.
+
+</Hinweis>
+
+</Abschnitt>
+
+<Abschnitt id="bestwert" nr="3" titel="Noch einmal und Bestwert">
+
+Um dein Spiel kommt eine zweite Schleife, die fragt, ob es weitergeht. Innerhalb dieser Schleife merkt sich das Programm die beste Runde. Welcher <Begriff e="Der Wert einer Variablen, bevor die Schleife beginnt.">Startwert</Begriff> dafür taugt, findest du im Baustein heraus.
+
+Das Muster siehst du zuerst an einem anderen Beispiel, ohne das Spiel: **Punkte eingeben, bis eine 0 kommt, und den Rekord merken.** Mit den Eingaben 40, 75, 60 und 0 erscheint `Rekord: 75`. Mit der Eingabe 0 allein erscheint `Rekord: 0`.
+
+```python data-stdin="40\n75\n60\n0"
+rekord = 0
+zahl = -1
+while zahl != 0:
+    zahl = int(input("Punkte (0 = Ende): "))
+    if zahl > rekord:
+        rekord = zahl
+print("Rekord:", rekord)
+```
+
+<p class="k-small k-muted">Führ das Programm aus und geh es mit „Schritt für Schritt“ durch. Eine Frage dazu: Warum startet <code>rekord</code> bei 0? Jede Punktzahl ist größer, also ersetzt schon die erste Eingabe den Rekord. Und <code>zahl</code> startet bei -1, damit die Schleife beim ersten Mal läuft: -1 ist nicht 0.</p>
+
+Im Spiel ist es dieselbe Idee, nur gesucht ist der <Begriff e="Der beste Wert bisher. Hier: die kleinste Zahl von Versuchen in allen Runden.">Bestwert</Begriff>: die Runde mit den wenigsten Versuchen. Das Hauptprogramm ruft `spiel()` auf, merkt sich die Zahl in `anzahl` und vergleicht sie mit dem Bestwert. Danach fragt es `Noch einmal? (ja/nein)`. Die Antwort speichert das Programm in der Variablen `weiter`. Sie ist Text, darum wird sie nicht mit `int()` gelesen, und `==` vergleicht Text mit Text (Termin 08).
+
+<Explorable name="bestwert" titel="Bestwert merken">
+
+Der Baustein zeigt das Hauptprogramm und lässt drei Runden laufen. Du stellst ein, wie viele Versuche jede Runde braucht, vorbelegt sind 6, 4 und 7. Mit dem Schalter wählst du die Startzeile `bestwert = 1000` oder `bestwert = 0`. Dann spielst du Runde für Runde und liest den Bestwert in der Tabelle. Vermute zuerst, bevor du klickst: Das Programm startet mit `bestwert = 0`. Die drei Runden brauchen 6, 4 und 7 Versuche. Was steht danach in `bestwert`? 0, 4, 6 oder 7?
+
+<Ohne>
+
+Für den Baustein wird JavaScript benötigt. Er zeigt das Hauptprogramm mit der Zeile `bestwert = 1000` oder `bestwert = 0` und lässt drei Runden mit 6, 4 und 7 Versuchen laufen. Eine Tabelle zeigt nach jeder Runde `anzahl` und `bestwert`, dazu die Ausgabe `Bestwert: …`.
+
+</Ohne>
+
+</Explorable>
+
+**Was der Baustein zeigt.** Mit dem Startwert 1000 steht nach den drei Runden nacheinander 6, 4 und 4 im Bestwert. Mit dem Startwert 0 steht immer 0 da, denn es gibt nie etwas, das kleiner ist als 0. Die Zeile `if anzahl < bestwert:` ersetzt den Bestwert nur durch etwas Kleineres. Darum muss der Startwert größer sein als alles, was vorkommen kann. Beim Kleinsten startet man groß, beim Größten (wie beim Rekord oben) startet man klein. Hier reicht 1000, denn mehr als 7 Versuche gibt es nie.
+
+Den Plan des Hauptprogramms zeichnest du im Labor in Station 6, den Code schreibst du in Station 7.
+
+<div class="k-try">
+
+### Vorhersage: for oder while
+
+```python data-run="no"
+for runde in range(1, 4):
+    print(f"Runde {runde}")
+    anzahl = spiel()
+```
+
+<Vorhersage>
+
+Das Programm spielt das Spiel mehrmals. Die Funktion `spiel()` ist die aus deinem Spiel. Wie oft wird gespielt?
+
+- Einmal
+- [x] Dreimal
+- Viermal
+- So oft, bis jemand `nein` sagt
+
+`range(1, 4)` zählt 1, 2, 3: genau drei Runden, ohne zu fragen. Es erscheinen `Runde 1`, `Runde 2` und `Runde 3`. Wer vorher weiß, wie oft, nimmt `for`. Wer wartet, bis jemand aufhört, nimmt `while`, so wie bei „Noch einmal?“.
+
+</Vorhersage>
+
+</div>
+
+<Hinweis art="merke">
+
+Der Bestwert startet mit einem Wert, der größer ist als jede Zahl, die vorkommen kann. Eine Bedingung `if anzahl < bestwert:` ersetzt ihn, sobald etwas Kleineres kommt. Wer vorher weiß, wie oft eine Schleife läuft, nimmt `for`, wer auf ein Ende wartet, nimmt `while`.
+
+</Hinweis>
+
+</Abschnitt>
+
+<Abschnitt id="liste" nr="4" titel="Die erste Liste">
+
+Dein Spiel merkt sich den Bestwert. Wie merkt es sich die Versuche aller Runden? Mit `versuche1`, `versuche2`, `versuche3` und immer so weiter? Bei 100 Runden geht das nicht mehr. Eine <Begriff e="Eine Variable mit mehreren Werten, in eckigen Klammern.">Liste</Begriff> schafft es mit einem einzigen Namen.
+
+**Anlegen.** Drei Zahlen in eckigen Klammern, mit Komma getrennt, in einer Variablen:
+
+```python
+punkte = [7, 3, 9]
+print(punkte)
+```
+
+<p class="k-small k-muted">Führ das Programm aus. <code>print</code> zeigt die ganze Liste, mit den eckigen Klammern. In diesem Termin stehen nur ganze Zahlen in den Listen: Punkte und Noten.</p>
+
+Jeder Wert in der Liste heißt <Begriff e="Ein Wert in der Liste, auch Eintrag genannt.">Element</Begriff>. Jedes Element hat eine Nummer, den <Begriff e="Die Nummer eines Elements.">Index</Begriff>. Mit der Nummer in eckigen Klammern greifst du auf ein Element zu. Wie die Nummern vergeben werden, siehst du im Baustein.
+
+<Explorable name="fach" titel="Liste mit Fächern">
+
+Die Liste `punkte = [7, 3, 9, 4]` besteht aus vier Fächern. Gib eine Nummer ein und klick auf „Lesen“: Das Fach leuchtet, und die Zahl darin steht da. Mit „Ändern“ ersetzt du die Zahl, mit „len“ fragst du, wie viele Fächer es sind. Probier auch eine große Nummer. Vermute zuerst, bevor du klickst: Welche Zahl liefert `punkte[1]`? 7, 3, 9 oder 4?
+
+<Ohne>
+
+Für den Baustein wird JavaScript benötigt. Er zeigt die Liste `punkte = [7, 3, 9, 4]` als vier Fächer und ein Eingabefeld für eine Nummer. „Lesen“ zeigt die Zahl im Fach, „Ändern“ ersetzt sie, „len“ zählt die Fächer. Bei einer Nummer, die es nicht gibt, erscheint eine Meldung, die mit `IndexError` beginnt.
+
+</Ohne>
+
+</Explorable>
+
+**Was der Baustein zeigt.** Die Nummern beginnen bei 0. `punkte[0]` ist die erste Zahl, `punkte[1]` die zweite, und bei `[7, 3, 9, 4]` ist `punkte[1]` die 3. Das letzte Fach hat die Nummer 3, also eine weniger als die Zahl der Fächer. Die Nummer 4 gibt es nicht, der Baustein meldet `IndexError`. Beim Ändern lautet die Meldung `list assignment index out of range`, sie bedeutet dasselbe.
+
+**Index und `len`.** Bei `punkte = [7, 3, 9]` gilt: `punkte[0]` ist 7, `punkte[1]` ist 3, `punkte[2]` ist 9. Die Funktion `len(punkte)` zählt die Elemente und ergibt 3. Das letzte Element hat darum immer die Nummer `len(punkte) - 1`:
+
+```python
+punkte = [7, 3, 9]
+print(punkte[0])
+print(len(punkte))
+print(punkte[len(punkte) - 1])
+```
+
+<p class="k-small k-muted">Führ das Programm aus: Es erscheinen 7, 3 und 9.</p>
+
+**Ändern.** Links vom `=` steht, wohin der Wert kommt. `punkte[1] = 5` ersetzt das zweite Element, danach zeigt `print(punkte)` die Liste `[7, 5, 9]`. Auch `punkte[1] = punkte[1] + 3` geht: Aus 3 wird 6.
+
+<div class="k-try">
+
+### Vorhersage: Liste ändern
+
+```python data-run="no"
+punkte = [7, 3, 9]
+punkte[1] = punkte[0] + punkte[2]
+print(punkte)
+```
+
+<Vorhersage>
+
+Was erscheint?
+
+- `[7, 3, 9]`
+- [x] `[7, 16, 9]`
+- `[16, 3, 9]`
+- `[10, 3, 9]`
+
+`punkte[0]` ist 7, `punkte[2]` ist 9, die Summe 16 landet im zweiten Element: `[7, 16, 9]`. Die rechte Seite wird zuerst gerechnet, dann kommt das Ergebnis in das Element links.
+
+</Vorhersage>
+
+</div>
+
+**Der Fehler.** Eine Liste mit 3 Elementen hat die Nummern 0, 1 und 2. Greifst du auf eine größere Nummer zu, zum Beispiel 3, meldet Python einen Fehler. Du musst die Meldung nur lesen können:
+
+```python
+punkte = [7, 3, 9]
+print(punkte[3])
+```
+
+<p class="k-small k-muted">Führ das Programm aus. Es erscheint <code>IndexError: list index out of range</code>. Das heißt: Diese Nummer gibt es nicht.</p>
+
+<Hinweis art="merke">
+
+Eine Liste hält mehrere Werte in einer Variablen: `punkte = [7, 3, 9]`. Der Index beginnt bei 0. `punkte[1]` liest das zweite Element, `punkte[1] = 5` ändert es, `len(punkte)` zählt die Elemente. Das letzte Element hat die Nummer `len(punkte) - 1`. Eine Nummer, die es nicht gibt, meldet `IndexError`.
+
+</Hinweis>
+
+</Abschnitt>
+
+<Abschnitt id="selbstcheck" nr="5" titel="Selbstcheck">
+
+Sechs Fragen in den Formen der Klausur: eine Liste lesen und ändern, die Fehlermeldung, der Bestwert, die Schleife mit zwei Gründen aufzuhören. Die Reihenfolge der Fragen und Antworten ist bei jedem Aufruf anders. Rechne im Kopf oder auf Papier, nicht im Editor.
+
+<Quiz id="v11">
+
+<Frage id="element-lesen" typ="num" punkte="3" antwort="15" tol="0" titel="Element lesen">
+
+Es gilt `werte = [4, 8, 15, 16]`. Was gibt `print(werte[2])` aus?
+
+<Erklaerung>
+
+Der Index beginnt bei 0: `werte[0]` ist 4, `werte[1]` ist 8, `werte[2]` ist 15.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="letztes-element" typ="mc" punkte="3" titel="Letztes Element">
+
+Welche Zeile liefert bei jeder Liste `werte` das letzte Element?
+
+- [x] `werte[len(werte) - 1]`
+- `werte[len(werte)]`
+- `werte[len(werte) + 1]`
+- `werte[1]`
+
+<Erklaerung>
+
+Eine Liste mit n Elementen hat die Nummern 0 bis n − 1. Die Nummer `len(werte)` gibt es nicht.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="element-aendern" typ="output" punkte="4" antwort="[9, 8, 15, 16]|[9,8,15,16]" titel="Element ändern">
+
+Was erscheint?
+
+```python class="k-code" data-run="nach-antwort"
+werte = [4, 8, 15, 16]
+werte[0] = werte[1] + 1
+print(werte)
+```
+
+<Erklaerung>
+
+Erst wird `8 + 1` gerechnet, dann kommt 9 an die Stelle 0.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="fehlermeldung" typ="mc" punkte="3" titel="Fehlermeldung">
+
+Die Liste `werte` hat vier Elemente. Welche Meldung gibt `print(werte[4])`?
+
+- [x] `IndexError`
+- `NameError`
+- `SyntaxError`
+- `ValueError`
+
+<Erklaerung>
+
+Die Nummern gehen nur von 0 bis 3. `IndexError: list index out of range` heißt: Diese Nummer gibt es nicht.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="startwert-des-bestwerts" typ="mc" punkte="4" titel="Startwert des Bestwerts">
+
+Der Bestwert soll die kleinste Zahl von Versuchen merken. Warum startet `bestwert` bei 1000 und nicht bei 0?
+
+- [x] Jede Versuchszahl ist kleiner und kann den Startwert ersetzen
+- Python vergleicht Zahlen unter 1000 nie miteinander
+- Python kann die Zahl 0 nicht in einer Variablen speichern
+- Mit dem Startwert 0 würde die Schleife nie beginnen
+
+<Erklaerung>
+
+`if anzahl < bestwert` ersetzt den Bestwert nur durch etwas Kleineres. Bei 0 gäbe es nie etwas Kleineres. Jeder Startwert über 7 ginge, Hauptsache er ist größer als jede mögliche Versuchszahl.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="zwei-gruende-zum-aufhoeren" typ="num" punkte="3" antwort="5" tol="0" titel="Zwei Gründe zum Aufhören">
+
+Die Schleife heißt `while geraten != geheim and versuche < 5:`. Wie viele Tipps verlangt das Spiel höchstens?
+
+<Erklaerung>
+
+Nach dem fünften Tipp stimmt `versuche < 5` nicht mehr, die Schleife endet.
+
+</Erklaerung>
+
+</Frage>
+
+</Quiz>
+
+</Abschnitt>
+
+<Weiter ziel="v11-labor.html">
+
+Jetzt bist du dran. Im Labor rechnest du auf Papier nach, lädst dein Spiel, begrenzt die Versuche, zeichnest und schreibst „Noch einmal und Bestwert“ und arbeitest zum ersten Mal mit einer Liste. An zwei Stationen kommt ein kurzes Video dazu. Zu Hause sind 45 Minuten Pflicht: Werkzeugkasten (5), Selbstcheck (7) und Training (33). Aufgabe 3 des Trainings, „Liste verfolgen“, ist das Warm-up von Termin 12.
+
+</Weiter>
+
+<Dozent titel="Für Dozierende: Ablauf des Termins (125 Minuten) und Ausblick">
+
+<p class="k-small k-muted">Vier Blöcke: einer Theorie (T7 Auffrischer, 1 von 1) und drei Programmieren (P6 Auffrischer, Teil 1 und 2, und P7 Listen, Teil 1 von 6). Termin 11 ist der erste des 2. Semesters, nach rund drei Monaten Praxisphase. Das Training 10 war freiwillig, darum setzt nichts es voraus. Jeder Block à 30 Minuten verplant höchstens 28 Minuten, der letzte (25 Minuten) höchstens 24; die Minuten eines Abschnitts enthalten das Zeigen der genannten Karte. Die Lerneinheit ist zum Zeigen und Nachlesen, geübt wird im <a href="v11-labor.html">Programmierlabor</a>. Die Videos laufen nicht im Termin. Baustein „Byte-Werkstatt“ in Block 1, „Bestwert merken“ in Block 3 und „Liste mit Fächern“ in Block 4; Block 2 hat keinen Baustein.</p>
+
+<p class="k-small k-muted">Das Warm-up auf dem Beamer ist ein Papierprogramm aus dem 1. Semester, nicht bewertet, zu zweit erlaubt:</p>
+
+```python data-run="no"
+def wertung(zahl):
+    if zahl == 6:
+        return 10
+    elif zahl % 2 == 0:
+        return 2
+    else:
+        return 0
+
+summe = 0
+for wurf in range(1, 7):
+    summe = summe + wertung(wurf)
+print(summe)
+```
+
+<p class="k-small k-muted">Auflösung: <code>wertung(4)</code> ergibt 2, <code>wertung(5)</code> ergibt 0, <code>wertung(6)</code> ergibt 10, der Rumpf der Schleife läuft 6 Mal, das Programm gibt 14 aus, nämlich 0 + 2 + 0 + 2 + 0 + 10.</p>
+
+<div class="k-tablewrap">
+<table class="k-plan">
+<thead><tr><th scope="col">Minuten</th><th scope="col">Wo</th><th scope="col">Was zu tun ist</th></tr></thead>
+<tbody>
+<tr><td>0–10</td><td>Papier, Beamer</td><td><strong>Warm-up.</strong> Das Papierprogramm mit <code>wertung</code> und <code>for</code> (5), Auflösung (2). Ankommen: Wer hat in drei Monaten programmiert, wer gar nicht? Beides ist in Ordnung (3).</td></tr>
+<tr><td>10–40</td><td>Lerneinheit 1, Labor 2</td><td><strong>Theorie: Auffrischer.</strong> Einstieg (2). Auffrischer-Quiz, 6 Fragen allein (8). Auflösung der meistverfehlten Fragen am Beamer (3). Papier: Station 2 (8). Baustein „Byte-Werkstatt“ mit Vermutung (5). Merkzettel (1). Verplant: 27.</td></tr>
+<tr><td>40–70</td><td>Lerneinheit 2, Labor 3, 4, 5</td><td><strong>Programmieren 1: Zahlenraten wieder auspacken.</strong> Das Spiel am Beamer in drei Sätzen (2). Spiel laden und starten, Station 3 (4). Ablauf verfolgen, Station 4 (7). Erkläre deinem Nachbarn dein Spiel (2). Vorhersage „Zwei Gründe aufzuhören“ (3). Begrenzte Versuche, Station 5 (9). Verplant: 27.</td></tr>
+<tr><td>70–100</td><td>Lerneinheit 3, Labor 6, 7</td><td><strong>Programmieren 2: Noch einmal und Bestwert.</strong> Das Beispiel „Rekord“ am Beamer, nur Code, eine Frage (2). Baustein „Bestwert merken“ mit Vermutung (6). Plan zeichnen, Station 6 (8). Code zum Plan mit Gerüst, Station 7 (9). Vorhersage „for oder while“ und Läufe am Beamer (2). Verplant: 27.</td></tr>
+<tr><td>100–125</td><td>Lerneinheit 4, Labor 8, 9</td><td><strong>Programmieren 3: die erste Liste.</strong> Brücke „viele Werte, ein Name“ (2). Anlegen am Beamer ohne Index (2). Baustein „Liste mit Fächern“ mit Vermutung (5). Index und <code>len</code> am Beamer (2). Liste lesen, Station 8 (5). Vorhersage „Liste ändern“ (1). Liste ändern, Station 9 (5). Auftrag für zu Hause, 45 Minuten Pflicht, und Ausblick auf Termin 12 (2). Verplant: 24.</td></tr>
+</tbody>
+</table>
+</div>
+
+<p class="k-small k-muted">Wenn die Zeit knapp wird: Im Block 10–40 wird zuerst der Baustein „Byte-Werkstatt“ nur vorgeführt (5 auf 2 Minuten), dann entfällt der Merkzettel (er steht in der Lerneinheit), dann werden Zeile 5 bis 8 der Papieraufgabe zu Hause gemacht. Im Block 40–70 entfällt zuerst das Gespräch zu zweit, dann die Vorhersage; Station 5 hat Vorrang, weil Station 7 auf ihr aufbaut. Im Block 70–100 wird das Beispiel „Rekord“ gelesen statt vorgeführt, dann entfällt die Vorhersage „for oder while“; der Baustein und die Stationen 6 und 7 bleiben. Wer Station 7 nicht schafft, bekommt nach dem dritten Tipp die Musterlösung zum Nachbauen zu Hause. Die Pflicht zu Hause wächst dann auf 55 Minuten, das wird ausdrücklich gesagt. Im letzten Block gilt: Station 8 hat Vorrang vor Station 9. Der Baustein „Liste mit Fächern“ geht beiden nur vor, wenn die Zeit für alles reicht. Die Vermutung zum Baustein „Liste mit Fächern“ bleibt immer, weil sie den Index ab 0 erklärt. Ausblick und Auftrag bleiben immer im Termin.</p>
+
+<p class="k-small k-muted">Die drei Klausurformen im Termin: Plan zeichnen (Station 6), Plan in Code übertragen (Station 7), Code lesen (Station 4, die Vorhersagen in Block 2 bis 4, Station 8). Zu Hause kommen dazu: Plan in Code im Klausurmodus (Training 2), Liste verfolgen (Training 3), Fehler finden (Training 4).</p>
+
+<p class="k-small k-muted"><strong>Bestwert und verlorene Runde.</strong> Eine verlorene Runde zählt mit 7 Versuchen, weil <code>spiel()</code> auch dann <code>versuche</code> zurückgibt. Sie kann den Bestwert nur setzen, wenn es die erste Runde ist und <code>bestwert</code> noch 1000 ist. Das ist bewusst einfach, mit einer einzigen Bedingung. Nur auf Nachfrage erklären. Der Bestwert ist die Vorstufe zum „Minimum selbst suchen“ in Termin 12: derselbe Gedanke, dann auf einer Liste.</p>
+
+<p class="k-small k-muted"><strong>Ausblick (im Auftrag zu Hause).</strong> Nächste Woche geht eine Schleife durch die Liste. Dann lassen sich 100 Werte summieren und das Minimum finden, so wie du es heute für den Bestwert gemacht hast. Das Warm-up von Termin 12 ist Training 11, Aufgabe 3, „Liste verfolgen“.</p>
+
+<p class="k-small k-muted">Wie weit die Gruppe im Training ist und an welcher Aufgabe sie hängt, zeigt vor dem nächsten Termin die Kursübersicht (Konto, „Kursübersicht für Dozierende“). Gezählt wird dort nur, wer mit Konto lernt. Die Knobelaufgaben am Ende des Labors sind freiwillig und zählen dort nicht mit.</p>
+
+</Dozent>
+
+</Lerneinheit>

@@ -1,0 +1,18 @@
+[
+ {
+  "p": 1,
+  "t": "bestzeit steht vor der Schleife und startet bei einem großen Wert (größer als jede Zeit, zum Beispiel 1000)"
+ },
+ {
+  "p": 1,
+  "t": "for lauf in range(1, 4): mit Doppelpunkt am Ende der Zeile"
+ },
+ {
+  "p": 1,
+  "t": "im Rumpf der Schleife: if zeit < bestzeit: und darin bestzeit = zeit"
+ },
+ {
+  "p": 1,
+  "t": "die Ausgabe Bestzeit steht nach der Schleife, nicht in ihr"
+ }
+]

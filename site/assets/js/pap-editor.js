@@ -41,7 +41,7 @@
     if:     { name: 'Verzweigung', form: 'Raute mit ja/nein', label: 'Bedingung', ph: 'z. B. x < 0', def: 'x > 0' },
     while:  { name: 'Schleife, kopfgesteuert', form: 'Raute vor dem Rumpf', label: 'Schleife läuft, solange gilt', ph: 'z. B. x < 10', def: 'x < 10' },
     repeat: { name: 'Schleife, fußgesteuert', form: 'Raute nach dem Rumpf', label: 'Schleife wiederholt, solange gilt', ph: 'z. B. x < 10', def: 'x < 10' },
-    for:    { name: 'Zählschleife', form: 'Raute vor dem Rumpf', label: 'Zählschleife (Python: for …)', ph: 'z. B. i in range(1, 6)', def: 'i in range(1, 6)' },
+    for:    { name: 'Zählschleife', form: 'Raute vor dem Rumpf', label: 'Schleife über Zahlen oder eine Liste (Python: for …)', ph: 'z. B. i in range(1, 6) oder p in punkte', def: 'i in range(1, 6)' },
     call:   { name: 'Unterprogramm', form: 'Rechteck mit Doppellinien', label: 'Aufruf', ph: 'z. B. abs(-3)', def: 'abs(-3)' },
     def:    { name: 'Funktion', form: 'Start mit Namen, Ende mit Rückgabe', label: 'Funktionskopf', ph: 'z. B. umrechnen(x)', def: 'umrechnen(x)' }
   };

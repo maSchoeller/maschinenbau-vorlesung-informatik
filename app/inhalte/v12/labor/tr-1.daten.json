@@ -1,0 +1,68 @@
+{
+ "sprache": "tabelle",
+ "leerzeichen": false,
+ "gross": false,
+ "ausgabe": false,
+ "typhinweis": false,
+ "code": [
+  "Frage = Welchen Wert hat w im 3. Durchlauf?",
+  "Frage = Wie groß ist summe nach dem 2. Durchlauf?",
+  "Frage = Wie groß ist summe am Ende?",
+  "Frage = Wie oft läuft der Rumpf der Schleife?",
+  "Frage = Wie groß ist der Mittelwert, mit zwei Nachkommastellen?",
+  "Frage = Was ist werte[3]?"
+ ],
+ "vars": [
+  "Antwort"
+ ],
+ "steps": [
+  {
+   "line": 1,
+   "set": {
+    "Antwort": "2"
+   },
+   "frage": "Zeile 1: Welchen Wert hat w im 3. Durchlauf? Trag die Zahl ein, ohne Leerzeichen.",
+   "hint": "Der 3. Durchlauf nimmt das 3. Element, das hat den Index 2."
+  },
+  {
+   "line": 2,
+   "set": {
+    "Antwort": "13"
+   },
+   "frage": "Zeile 2: Wie groß ist summe nach dem 2. Durchlauf? Trag die Zahl ein, ohne Leerzeichen.",
+   "hint": "Zähl die ersten zwei Elemente zusammen."
+  },
+  {
+   "line": 3,
+   "set": {
+    "Antwort": "21"
+   },
+   "frage": "Zeile 3: Wie groß ist summe am Ende? Trag die Zahl ein, ohne Leerzeichen.",
+   "hint": "Zähl alle Elemente der Liste zusammen."
+  },
+  {
+   "line": 4,
+   "set": {
+    "Antwort": "4"
+   },
+   "frage": "Zeile 4: Wie oft läuft der Rumpf der Schleife? Trag die Zahl ein, ohne Leerzeichen.",
+   "hint": "Der Rumpf läuft einmal für jedes Element der Liste."
+  },
+  {
+   "line": 5,
+   "set": {
+    "Antwort": "5.25"
+   },
+   "frage": "Zeile 5: Wie groß ist der Mittelwert, mit zwei Nachkommastellen? Schreib die Zahl mit Punkt wie in Python, zum Beispiel 3.50.",
+   "hint": "Teile die Summe durch die Zahl der Elemente."
+  },
+  {
+   "line": 6,
+   "set": {
+    "Antwort": "6"
+   },
+   "frage": "Zeile 6: Was ist werte[3]? Trag die Zahl ein, ohne Leerzeichen.",
+   "hint": "Der Index beginnt bei 0. werte[0] ist das erste Element."
+  }
+ ]
+}

@@ -1,0 +1,58 @@
+{
+ "sprache": "tabelle",
+ "ausgabe": false,
+ "typhinweis": false,
+ "code": [
+  "Wurf = 1",
+  "Wurf = 2",
+  "Wurf = 3",
+  "Wurf = 4"
+ ],
+ "vars": [
+  "zaehler[0]",
+  "zaehler[1]",
+  "zaehler[2]"
+ ],
+ "steps": [
+  {
+   "line": 1,
+   "set": {
+    "zaehler[0]": "0",
+    "zaehler[1]": "0",
+    "zaehler[2]": "1"
+   },
+   "frage": "Wurf 1 (die 3): Trag den Stand der Zählliste nach diesem Wurf ein.",
+   "hint": "Die 3 zählt an Platz 2: Platz = Wurf minus 1."
+  },
+  {
+   "line": 2,
+   "set": {
+    "zaehler[0]": "1",
+    "zaehler[1]": "0",
+    "zaehler[2]": "1"
+   },
+   "frage": "Wurf 2 (die 1): Trag den Stand der Zählliste nach diesem Wurf ein.",
+   "hint": "Die 1 zählt an Platz 0."
+  },
+  {
+   "line": 3,
+   "set": {
+    "zaehler[0]": "1",
+    "zaehler[1]": "0",
+    "zaehler[2]": "2"
+   },
+   "frage": "Wurf 3 (die 3): Trag den Stand der Zählliste nach diesem Wurf ein.",
+   "hint": "Die 3 zählt wieder an Platz 2. Dort stand schon 1."
+  },
+  {
+   "line": 4,
+   "set": {
+    "zaehler[0]": "1",
+    "zaehler[1]": "0",
+    "zaehler[2]": "3"
+   },
+   "frage": "Wurf 4 (die 3): Trag den Stand der Zählliste nach diesem Wurf ein.",
+   "hint": "Noch eine 3: Platz 2 zählt weiter. Platz 1 bleibt bei 0, weil keine 2 gewürfelt wurde."
+  }
+ ]
+}

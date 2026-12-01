@@ -2155,7 +2155,7 @@
    "id": "liste",
    "name": "Liste",
    "kategorie": "Listen, Tupel & Dicts",
-   "eingefuehrt": "einem späteren Termin",
+   "eingefuehrt": "V11",
    "ampel": "kopf",
    "kurz": "Eine geordnete, veränderbare Sammlung von Werten.",
    "syntax": "liste = [wert1, wert2, ...]",
@@ -2188,7 +2188,6 @@
    ],
    "lauffaehig": true,
    "suchbegriffe": [],
-   "eingefuehrt_alt": "V08",
    "beispiel_ausgabe": "[20.1, 20.4, 19.9]\n[20.0, 20.4, 19.9]\n0",
    "typische_fehler": [
     {
@@ -2207,7 +2206,7 @@
    "id": "append",
    "name": "append()",
    "kategorie": "Listen, Tupel & Dicts",
-   "eingefuehrt": "einem späteren Termin",
+   "eingefuehrt": "V12",
    "ampel": "kopf",
    "kurz": "Hängt ein Element ans Ende einer Liste an.",
    "syntax": "liste.append(wert)",
@@ -2234,7 +2233,6 @@
    ],
    "lauffaehig": true,
    "suchbegriffe": [],
-   "eingefuehrt_alt": "V08",
    "beispiel_ausgabe": "[10.5, 21.0, 31.5]",
    "typische_fehler": [
     {
@@ -2253,7 +2251,7 @@
    "id": "len",
    "name": "len()",
    "kategorie": "Listen, Tupel & Dicts",
-   "eingefuehrt": "einem späteren Termin",
+   "eingefuehrt": "V11",
    "ampel": "kopf",
    "kurz": "Anzahl der Elemente (oder Zeichen).",
    "syntax": "len(objekt)",
@@ -2280,7 +2278,6 @@
    ],
    "lauffaehig": true,
    "suchbegriffe": [],
-   "eingefuehrt_alt": "V08",
    "beispiel_ausgabe": "4\n20.15\n5",
    "typische_fehler": [
     {
@@ -2299,7 +2296,7 @@
    "id": "index",
    "name": "Index [ ]",
    "kategorie": "Listen, Tupel & Dicts",
-   "eingefuehrt": "einem späteren Termin",
+   "eingefuehrt": "V11",
    "ampel": "kopf",
    "kurz": "Greift auf ein einzelnes Element zu – gezählt ab 0.",
    "syntax": "liste[0]    liste[-1]",
@@ -2326,7 +2323,6 @@
    ],
    "lauffaehig": true,
    "suchbegriffe": [],
-   "eingefuehrt_alt": "V08",
    "beispiel_ausgabe": "Welle\nSchraube\ne",
    "typische_fehler": [
     {
@@ -2395,7 +2391,7 @@
    "id": "for-liste",
    "name": "for über eine Liste",
    "kategorie": "Listen, Tupel & Dicts",
-   "eingefuehrt": "einem späteren Termin",
+   "eingefuehrt": "V12",
    "ampel": "kopf",
    "kurz": "Jedes Element einer Liste der Reihe nach bearbeiten.",
    "syntax": "for element in liste:\n    anweisungen",
@@ -2423,7 +2419,6 @@
    ],
    "lauffaehig": true,
    "suchbegriffe": [],
-   "eingefuehrt_alt": "V08",
    "beispiel_ausgabe": "23.7 kg\n0 12.5\n1 8.0\n2 3.2",
    "typische_fehler": [
     {
@@ -2442,7 +2437,7 @@
    "id": "sum-min-max",
    "name": "sum(), min(), max()",
    "kategorie": "Listen, Tupel & Dicts",
-   "eingefuehrt": "einem späteren Termin",
+   "eingefuehrt": "V13",
    "ampel": "kopf",
    "kurz": "Summe, kleinster und größter Wert einer Liste.",
    "syntax": "sum(liste)    min(liste)    max(liste)",
@@ -2472,7 +2467,6 @@
    ],
    "lauffaehig": true,
    "suchbegriffe": [],
-   "eingefuehrt_alt": "V08",
    "beispiel_ausgabe": "80.6\n19.9 20.4\nSpannweite: 0.5\nMittelwert: 20.15",
    "typische_fehler": [
     {
@@ -6231,6 +6225,52 @@
      "beschreibung": "Zahl statt Text bei ord",
      "code": "print(ord(65))",
      "meldung": "TypeError: ord() expected string of length 1, but int found"
+    }
+   ]
+  },
+  {
+   "id": "range-len",
+   "name": "for i in range(len(liste)):",
+   "kategorie": "Listen, Tupel & Dicts",
+   "eingefuehrt": "V13",
+   "ampel": "kopf",
+   "kurz": "Geht eine Liste über ihre Indizes durch, damit du Elemente auch ändern kannst.",
+   "syntax": "for i in range(len(liste)):",
+   "erklaerung": "len(liste) ist die Länge, range(len(liste)) liefert die Indizes 0 bis zum letzten. Mit liste[i] liest du das Element und kannst es auch ändern. Wer nur lesen will, nimmt for p in liste. Wer ändern oder die Nummer braucht, nimmt die Indizes.",
+   "beispiel": "werte = [4, 10, 6]\nfor i in range(len(werte)):\n    werte[i] = werte[i] * 2\nprint(werte)",
+   "wann_nutzen": "Wenn du Elemente einer Liste ändern willst oder die Nummer des Elements brauchst.",
+   "transfer": [
+    {
+     "situation": "Index und Wert ausgeben",
+     "code": "w = [5, 6, 7]\nfor i in range(len(w)):\n    print(i, w[i])"
+    },
+    {
+     "situation": "Alle Elemente um 1 erhöhen",
+     "code": "w = [1, 2, 3]\nfor i in range(len(w)):\n    w[i] = w[i] + 1\nprint(w)"
+    }
+   ],
+   "verwandt": [
+    "liste",
+    "index",
+    "len",
+    "for-liste"
+   ],
+   "bezeichner": [
+    "range(len"
+   ],
+   "lauffaehig": true,
+   "suchbegriffe": [],
+   "beispiel_ausgabe": "[8, 20, 12]",
+   "typische_fehler": [
+    {
+     "beschreibung": "Stoppwert um 1 zu groß",
+     "code": "w = [1, 2, 3]\nfor i in range(len(w) + 1):\n    print(w[i])",
+     "meldung": "IndexError: list index out of range"
+    },
+    {
+     "beschreibung": "len vergessen",
+     "code": "w = [1, 2, 3]\nfor i in range(w):\n    print(i)",
+     "meldung": "TypeError: 'list' object cannot be interpreted as an integer"
     }
    ]
   }

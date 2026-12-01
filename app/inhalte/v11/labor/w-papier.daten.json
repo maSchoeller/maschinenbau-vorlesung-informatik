@@ -1,0 +1,86 @@
+{
+ "sprache": "tabelle",
+ "leerzeichen": false,
+ "gross": false,
+ "ausgabe": false,
+ "typhinweis": false,
+ "code": [
+  "Frage = Wie viel ist 0011 0101 binär im Zehnersystem?",
+  "Frage = Wie lautet 86 dezimal binär mit 8 Stellen?",
+  "Frage = Wie lautet 5E hexadezimal binär mit 8 Stellen?",
+  "Frage = Wie ist NICHT (A UND B) bei A gleich 1 und B gleich 0?",
+  "Frage = Wie ist NICHT A ODER (B UND C) bei A gleich 1 und B gleich 1 und C gleich 0?",
+  "Frage = Welchen Datentyp hat 7 / 2? int float str oder bool?",
+  "Frage = Was gibt print('4' + '5') aus?",
+  "Frage = Was gibt print(0.1 + 0.2 == 0.3) aus?"
+ ],
+ "vars": [
+  "Antwort"
+ ],
+ "steps": [
+  {
+   "line": 1,
+   "set": {
+    "Antwort": "53"
+   },
+   "frage": "Zeile 1: Wie viel ist 0011 0101 binär im Zehnersystem? Trag die Zahl ein.",
+   "hint": "Die Stellenwerte von rechts: 1, 2, 4, 8, 16, 32 …"
+  },
+  {
+   "line": 2,
+   "set": {
+    "Antwort": "0101 0110"
+   },
+   "frage": "Zeile 2: Wie lautet 86 dezimal binär mit 8 Stellen? Trag das Byte ein.",
+   "hint": "Welche Stellenwerte passen in 86? 64 passt, dann 16, 4, 2."
+  },
+  {
+   "line": 3,
+   "set": {
+    "Antwort": "0101 1110"
+   },
+   "frage": "Zeile 3: Wie lautet 5E hexadezimal binär mit 8 Stellen? Trag das Byte ein.",
+   "hint": "Eine Hexziffer sind vier Bit: 5 ist 0101, E ist 1110."
+  },
+  {
+   "line": 4,
+   "set": {
+    "Antwort": "1"
+   },
+   "frage": "Zeile 4: Wie ist NICHT (A UND B) bei A gleich 1 und B gleich 0? Trag 0 oder 1 ein.",
+   "hint": "Rechne zuerst die Klammer: 1 UND 0 ist 0. Dann dreht NICHT um."
+  },
+  {
+   "line": 5,
+   "set": {
+    "Antwort": "0"
+   },
+   "frage": "Zeile 5: Wie ist NICHT A ODER (B UND C) bei A gleich 1 und B gleich 1 und C gleich 0? Trag 0 oder 1 ein.",
+   "hint": "Rechne zuerst die Klammer: B UND C ist 0. NICHT A ist 0. 0 ODER 0 ist 0."
+  },
+  {
+   "line": 6,
+   "set": {
+    "Antwort": "float"
+   },
+   "frage": "Zeile 6: Welchen Datentyp hat 7 / 2? Zur Wahl stehen int, float, str und bool. Trag den Namen ein.",
+   "hint": "/ ergibt immer eine Kommazahl, auch bei 6 / 2."
+  },
+  {
+   "line": 7,
+   "set": {
+    "Antwort": "45"
+   },
+   "frage": "Zeile 7: Was gibt print('4' + '5') aus? Trag die Ausgabe ein, ohne Anführungszeichen.",
+   "hint": "Text mit + wird aneinandergehängt."
+  },
+  {
+   "line": 8,
+   "set": {
+    "Antwort": "False"
+   },
+   "frage": "Zeile 8: Was gibt print(0.1 + 0.2 == 0.3) aus? Trag die Ausgabe ein.",
+   "hint": "0.1 + 0.2 ist 0.30000000000000004."
+  }
+ ]
+}

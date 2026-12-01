@@ -1,0 +1,1 @@
+{"baum": [{"k": "op", "v": "noten = [2, 1, 3, 2, 4]"}, {"k": "op", "v": "summe = 0"}, {"k": "for", "v": "n in noten", "body": [{"k": "op", "v": "summe = summe + n"}]}, {"k": "op", "v": "schnitt = summe / len(noten)"}, {"k": "out", "v": "f\"Durchschnitt: {schnitt:.2f}\""}]}

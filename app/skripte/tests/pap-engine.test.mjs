@@ -253,3 +253,14 @@ test('import random als erste Operation im Hauptplan: steht vor dem Hauptprogram
   assert.equal(P.toText(P.parseCode(code, { erweitert: true }).nodes), code);
   assert.ok(P.svgAll(baum, { label: 'Test', minw: 1 }).includes('import random'), 'die Operation steht im Plan');
 });
+
+test('Schleife über eine Liste: Raute heißt „p in punkte?“, Code bleibt for p in punkte (Termin 12 und 13)', () => {
+  assert.equal(P.forText('p in punkte'), 'p in punkte');
+  assert.equal(P.forText('w in wuerfe?'), 'w in wuerfe');
+  assert.equal(P.forText('i in range(len(haeufigkeit))'), 'i von 0 bis len(haeufigkeit) − 1');
+  const baum = [P.nOp('punkte = [3, 1, 2]'), P.nOp('summe = 0'), P.nFor('p in punkte', [P.nOp('summe = summe + p')]), P.nOut('summe')];
+  assert.equal(P.toText(baum), 'punkte = [3, 1, 2]\nsumme = 0\nfor p in punkte:\n    summe = summe + p\nprint(summe)');
+  assert.match(P.describeAll(baum), /p in punkte\?/);
+  const svg = P.svgAll(baum);
+  assert.ok(String(svg).includes('p in punkte?'));
+});
