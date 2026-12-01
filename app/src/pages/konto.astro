@@ -73,6 +73,16 @@ import App from '../layouts/App.astro';
       <p class="konto-status" role="status" aria-live="polite" data-konto-daten-status></p>
     </section>
 
+    <!-- Immer: Einstellungen des Code-Editors (je Gerät) -->
+    <section class="konto-block" aria-labelledby="k-editor">
+      <h2 id="k-editor">Code-Editor</h2>
+      <label class="konto-schalter">
+        <input type="checkbox" data-editor-hover aria-describedby="k-editor-hover-hilfe">
+        <span>Erklärung einblenden, wenn die Maus auf einem Befehl ruht</span>
+      </label>
+      <p id="k-editor-hover-hilfe" class="konto-klein">Gilt für dieses Gerät. Ausgeschaltet steht die Kurzinfo zum Befehl am Cursor in der Zeile unter dem Code, und F1 öffnet die Bibliothek.</p>
+    </section>
+
     <div id="offline" data-pwa-einstellungen></div>
 
     <section class="konto-block" aria-labelledby="k-datenschutz">

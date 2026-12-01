@@ -1,39 +1,80 @@
 /* =============================================================
-   runner.css – kompakte Runner für jeden Python-Codeblock (DESIGN.md Regel 12)
-   Wird von kurs.js nachgeladen. Ruhig: Editor dunkel, Leiste hell, Ausgabe erst nach dem Ausführen.
+   runner.css – kompakte Runner für jeden Python-Codeblock und die Code-Aufgaben im Labor (DESIGN.md Regel 12)
+   Wird von kurs.js nachgeladen. Aufbau: Knopfleiste oben, darunter Code und Ausgabe nebeneinander
+   (schmal: untereinander). Die Ausgabe hat ihren Platz von Anfang an; beim Ausführen verschiebt sich nichts.
    ============================================================= */
 
-/* ── Zeile „Eingaben“ (nur, wenn der Code input() enthält) ──
-   Liegt zwischen Editor und Knopfleiste. Links die Segment-Steuerung (gleiche Form wie „Verstehen | Labor“
-   in der Kopfzeile), daneben ein Satz zum Modus; im Modus „vorab“ darunter das Feld. */
-.k-eingaben { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); background: var(--flaeche-leise); border-top: 1px solid var(--k-line); }
-.k-eingaben[hidden] { display: none; }
-.a-eingaben { margin-top: var(--sp-2); border: 1px solid var(--k-line); border-radius: var(--r-card); }
+/* ── Knopfleiste ──
+   Links Ausführen, Schritt für Schritt, bei Bedarf Abbrechen und Zurücksetzen. Der Status füllt die Mitte,
+   rechts stehen der Eingabe-Umschalter (nur bei input()) und „Werkbank“. Was links erscheint oder verschwindet,
+   verschiebt rechts nichts. */
+.k-runner__bar { border-radius: var(--r-base) var(--r-base) 0 0; }
+.k-runner__bar .k-btn .k-ic { margin-right: .4em; }
+.k-runner__bar .k-runner__status {
+  flex: 1 1 0; min-width: 0; margin-left: 0; text-align: right;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;   /* langer Status bricht die Leiste nicht um */
+}
+/* Im Labor sind die Meldungen ganze Sätze (z. B. „Erst alle Tipps ansehen …“): umbrechen statt abschneiden */
+.a-bar .a-status { flex: 1 1 10rem; min-width: 0; margin-left: 0; text-align: right; }
+.k-runner__bar .k-term__abbruch[hidden] { display: none; }
 
-.k-imodus { display: flex; align-items: center; gap: var(--sp-2) var(--sp-3); flex-wrap: wrap; }
+/* Eingabe-Umschalter: Segment-Steuerung wie „Verstehen | Labor“ in der Kopfzeile; was der Modus bedeutet,
+   sagt der Platzhalter in der Ausgabe und der Hinweis am Knopf */
+.k-imodus { display: flex; align-items: center; gap: var(--sp-2); }
 .k-imodus[hidden] { display: none; }
 .k-imodus__label { font-size: var(--fs-sm); font-weight: 600; color: var(--k-muted); }
 .k-imodus__seg { display: inline-flex; padding: 3px; background: var(--flaeche-grau); border: 1px solid var(--k-line); border-radius: 8px; }
+.k-runner__bar .k-imodus__seg { background: var(--flaeche-leise); }
 .k-imodus__btn {
-  font: inherit; font-size: var(--fs-sm); font-weight: 600; min-height: 32px; padding: 0 14px; cursor: pointer;
+  font: inherit; font-size: var(--fs-sm); font-weight: 600; min-height: 32px; padding: 0 12px; cursor: pointer;
   color: var(--k-muted); background: transparent; border: 0; border-radius: 6px;
 }
 .k-imodus__btn:hover { color: var(--text); }
 .k-imodus__btn[aria-pressed="true"] { background: var(--flaeche-hoch); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, .12), 0 0 0 1px var(--border); }
 .k-imodus__btn:focus-visible { outline: 3px solid var(--k-focus); outline-offset: 1px; position: relative; z-index: 1; }
-.k-imodus__hinweis { font-size: var(--fs-xs); color: var(--text-sec); }
-
-/* Feld für den Modus „vorab“: wie die übrigen Eingabefelder der App, Schrift wie im Code */
-.k-runner__stdinbox, .a-eingaben .a-inputbox { margin: 0; padding: 0; background: none; border: 0; }
-.k-runner__stdinbox[hidden], .a-inputbox[hidden], .k-term__abbruch[hidden] { display: none; }
-.k-runner__stdin, .k-eingaben .a-inputs {
-  display: block; width: 100%; max-width: 32rem; min-height: 0; resize: vertical; margin: 0; padding: 8px 12px; box-sizing: border-box;
-  font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); line-height: var(--lh-code);
-  color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-base); white-space: pre; overflow: auto;
+/* Tablet: Ziele mindestens 44 px hoch (wie die übrigen Knöpfe der Leiste) */
+@media (max-width: 1099px) {
+  .k-imodus__seg { padding: 0; }
+  .k-imodus__btn { min-height: 44px; }
 }
-.k-runner__stdin:hover, .k-eingaben .a-inputs:hover { border-color: var(--linie-stark); }
-.k-runner__stdin::placeholder, .k-eingaben .a-inputs::placeholder { color: var(--text-sec); opacity: 1; }
-.k-runner__stdin:focus-visible, .k-eingaben .a-inputs:focus-visible { outline: 3px solid var(--k-focus); outline-offset: 1px; border-color: var(--linie-feld); }
+
+/* ── Code und Ausgabe (KursPy.lauf) ──
+   .k-lauf ist der Container; ab 720 px Breite stehen Code und Ausgabe je zur Hälfte nebeneinander. Dann bestimmt
+   der Code die Höhe (mindestens 10rem), die Ausgabe füllt ihre Spalte und blättert in sich. Schmaler steht die
+   Ausgabe mit fester Höhe unter dem Code. */
+.k-lauf { container: k-lauf / inline-size; min-width: 0; }
+.k-lauf__raster { display: grid; grid-template-columns: minmax(0, 1fr); }
+.k-lauf__code { display: flex; flex-direction: column; min-width: 0; }
+.k-lauf__code > .a-editor { margin: 0; display: flex; flex-direction: column; flex: 1 1 auto; }
+.k-lauf__code .ke { flex: 1 1 auto; display: flex; flex-direction: column; border-radius: 0; }
+.k-lauf__code .ke__host { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+.k-lauf__code .ke__host > .cm-editor { flex: 1 1 auto; }
+.k-lauf__code > textarea, .k-lauf__code > .a-editor > textarea { flex: 1 1 auto; border-radius: 0; }   /* ohne editor.js */
+.k-lauf__aus { min-width: 0; background: var(--code-out-bg); border-radius: 0 0 var(--r-base) var(--r-base); }
+.k-lauf__ausinnen { display: flex; flex-direction: column; height: var(--k-aus-hoehe, 10rem); overflow: auto; }   /* schmal: feste Höhe */
+.k-lauf .k-runner__out { flex: 1 0 auto; min-height: 0; max-height: none; margin: 0; overflow: visible; border-radius: 0; }
+.k-lauf .k-runner__out:not(.k-runner__out--rich):empty::before { content: attr(data-leer); color: var(--code-dim); white-space: normal; }
+.k-lauf .k-rich { padding: 0 var(--sp-4) var(--sp-3); }
+
+@container k-lauf (min-width: 720px) {
+  .k-lauf__raster { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 10rem; }
+  .k-lauf__code .ke { border-radius: 0 0 0 var(--r-base); }
+  .k-lauf__aus { position: relative; border-left: 1px solid var(--code-linie); border-radius: 0 0 var(--r-base) 0; }
+  .k-lauf__ausinnen { position: absolute; inset: 0; height: auto; }
+}
+
+/* Feld „Eingaben“ (Modus vorab): oben in der Ausgabe-Spalte, dunkel wie die Ausgabe, Schrift wie im Code */
+.k-runner__stdinbox { flex: 0 0 auto; margin: 0; padding: var(--sp-2) var(--sp-4) var(--sp-1); background: none; border: 0; }
+.k-runner__stdinbox[hidden] { display: none; }
+.k-runner__stdinlabel { display: block; margin: 0 0 4px; font-family: var(--dhbw-font); font-size: var(--fs-xs); font-weight: 600; color: var(--code-sub); }
+.k-runner__stdin, .k-runner__stdinbox .a-inputs {
+  display: block; width: 100%; min-height: 0; resize: vertical; margin: 0; padding: 6px 10px; box-sizing: border-box;
+  font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); line-height: var(--lh-code);
+  color: var(--code-text); background: var(--code-bg); border: 1px solid var(--code-linie); border-radius: var(--r-sm); white-space: pre; overflow: auto;
+}
+.k-runner__stdin:hover, .k-runner__stdinbox .a-inputs:hover { border-color: var(--code-dim); }
+.k-runner__stdin::placeholder, .k-runner__stdinbox .a-inputs::placeholder { color: var(--code-dim); opacity: 1; }
+.k-runner__stdin:focus-visible, .k-runner__stdinbox .a-inputs:focus-visible { outline: 3px solid var(--code-text); outline-offset: 1px; }
 
 /* Terminal-Dialog: die Eingabe steht ohne Kasten direkt hinter der Aufforderung, wie in einer echten Konsole.
    Eine dünne Linie zeigt, wo getippt wird; „Enter ↵“ dahinter sagt, wie es weitergeht. */
@@ -49,38 +90,10 @@
 .k-runner__out .k-term__echo { color: var(--code-text); font-weight: 600; }
 .k-runner__out:focus { outline: none; }
 
-/* Leiste: Knöpfe umbrechen auf dem Handy, Status wandert in eine eigene Zeile */
-.k-runner__bar .k-btn .k-ic { margin-right: .4em; }
-@media (max-width: 560px) { .k-runner__status { margin-left: 0; flex-basis: 100%; } }
-
-/* Menü „Mehr“ (selten gebrauchte Aktionen, z. B. „In der Werkbank öffnen“) */
-.k-mehr { position: relative; display: inline-block; }
-.k-mehr[hidden], .k-mehr__liste[hidden] { display: none; }
-.k-runner__bar .k-mehr__btn .k-ic { margin: 0 0 0 .3em; }
-.k-mehr__liste {
-  position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; min-width: 14rem; padding: var(--sp-1);
-  background: var(--surface); border: 1px solid var(--linie-stark); border-radius: var(--r-base); box-shadow: var(--shadow-raised);
-}
-.k-runner__bar .k-mehr__item {
-  display: flex; width: 100%; justify-content: flex-start; text-align: left; border: 0; border-radius: var(--r-sm);
-  background: transparent; color: var(--text); text-decoration: none; font-weight: 600;
-}
-.k-runner__bar .k-mehr__item:hover, .k-runner__bar .k-mehr__item:focus-visible { background: var(--flaeche-leise); color: var(--text); text-decoration: none; }
-.k-runner__bar .k-mehr__item:focus-visible { outline: 3px solid var(--k-focus); outline-offset: -2px; }
-
 /* Automatisch erzeugte Runner: Editorhöhe = Zeilenzahl, keine Mindesthöhe */
 .k-runner--auto { margin: var(--sp-4) 0; max-width: 100%; min-width: 0; }
 .k-runner--auto .ke .cm-editor { min-height: 0; }
 .k-runner--auto .k-runner__code { min-height: 0; }
-.k-runner--auto .ke__status { display: none; }          /* Hinweiszeile erst bei Fokus nötig, sonst Unruhe */
-.k-runner--auto .ke:focus-within .ke__status { display: block; }
-.k-runner--auto .k-runner__out[hidden] { display: none; }
-.k-runner--auto .k-runner__out { max-height: 16em; }
-
-/* Ausgabe bekommt nur dann Platzhalter, wenn sie sichtbar ist */
-.k-runner__out:not([hidden]):not(.k-runner__out--rich):empty::before { content: "Ausgabe erscheint hier."; }
-.k-runner__out--rich:empty { display: none; }
-.k-runner__out[hidden] { display: none; }
 
 /* Labor-Erweiterungen: Upload, Bilder, 3D, erzeugte Dateien */
 .k-upload { padding: var(--sp-2) var(--sp-3); background: var(--flaeche-leise); border-top: 1px solid var(--k-line); }

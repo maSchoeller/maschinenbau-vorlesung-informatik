@@ -9,6 +9,8 @@
 .konto-liste { max-width: var(--k-measure, 68ch); padding-left: 1.25em; }
 .konto-liste li + li { margin-top: var(--sp-2); }
 .konto-klein { color: var(--k-muted); font-size: var(--fs-sm); }
+.konto-schalter { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 44px; margin: 0; cursor: pointer; }
+.konto-schalter input { width: 20px; height: 20px; margin: 0; accent-color: var(--red-dark, currentColor); flex: none; cursor: pointer; }
 .konto-hinweis-offen { padding: var(--sp-3) var(--sp-4); border-left: 3px solid var(--k-info); background: var(--k-info-bg); }
 .konto-aktionen { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
 

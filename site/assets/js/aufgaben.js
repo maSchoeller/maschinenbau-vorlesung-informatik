@@ -982,10 +982,11 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       var startInputs = inputsAttr !== null ? inputsAttr.replace(/\|/g, '\n') : '';
       inputsTa = el('textarea', { class: 'a-inputs', rows: String(Math.max(2, startInputs.split('\n').length)), 'aria-label': 'Eingaben für input(), eine Zeile pro Aufruf', spellcheck: 'false', placeholder: 'eine Eingabe pro Zeile' });
       inputsTa.value = startInputs;
-      var ib = el('div', { class: 'a-inputbox', hidden: '' }, [inputsTa]);
-      /* Zeile „Eingaben“ unter dem Editor: Umschalter (kommt unten dazu), im Modus „vorab“ darunter das Feld */
-      ui.eingaben = el('div', { class: 'k-eingaben a-eingaben', hidden: '' }, [ib]);
-      editorBox.insertAdjacentElement('afterend', ui.eingaben);
+      inputsTa.id = 'a-in-' + Math.random().toString(36).slice(2, 8);
+      /* Feld „Eingaben“ (Modus vorab) steht über der Ausgabe; den Umschalter trägt die Knopfleiste */
+      var ib = el('div', { class: 'k-runner__stdinbox a-inputbox', hidden: '' }, [
+        el('label', { class: 'k-runner__stdinlabel', 'for': inputsTa.id, text: 'Eingaben für input(), eine pro Zeile' }), inputsTa
+      ]);
       ui.inputBox = ib;
     }
     function hatInput() { return /\binput\s*\(/.test(ta.value); }
@@ -996,7 +997,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       // vorab: Feld wie bisher (bei data-inputs immer, sonst sobald der Code input() enthält)
       ui.inputBox.hidden = !(vorab ? (inputsAttr !== null || hatInput()) : (!KP.terminal && inputsAttr !== null));
       if (schalter) schalter.el.hidden = !hatInput();
-      ui.eingaben.hidden = ui.inputBox.hidden && (!schalter || schalter.el.hidden);
+      if (ui.out && KP && KP.leerText) KP.leerText(ui.out, termMode());
     }
 
     var runBtn = null, checkBtn = null, resetBtn, submitBtn = null, abortBtn = null, ladeBtn = null;
@@ -1031,12 +1032,11 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
     if (startSpec) ladeBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--ghost', text: 'Meinen Code laden' });
     [runBtn, stepBtn, abortBtn, checkBtn, submitBtn, ladeBtn, resetBtn, ui.hintBtn, ui.solBtn].forEach(function (b) { if (b) ui.bar.appendChild(b); });
     ui.bar.appendChild(ui.sum);
+    ui.bar.appendChild(ui.status);
     if (kind !== 'klausur' && KP && KP.modusSchalter) {
       schalter = KP.modusSchalter(function () { syncInputs(); });
-      ui.eingaben.insertBefore(schalter.el, ui.eingaben.firstChild);
+      ui.bar.appendChild(schalter.el);   /* rechts in der Leiste, wie bei den Runnern der Lerneinheit */
     }
-    ui.bar.appendChild(ui.status);
-    syncInputs();
     ta.addEventListener('input', syncInputs);
     /* „Zurücksetzen“ nur zeigen, wenn es etwas zurückzusetzen gibt; „Prüfen“ ist der rote Hauptknopf, bis die Aufgabe gelöst ist */
     function syncReset() {
@@ -1054,16 +1054,23 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
     document.addEventListener('kurs:progress', syncPruefen);
     syncPruefen();
 
-    var anchor = ui.eingaben || editorBox;
-    anchor.insertAdjacentElement('afterend', ui.bar);
-    var cursor = ui.bar;
+    /* Knopfleiste über dem Editor; darunter Code und Ausgabe nebeneinander (schmal: untereinander), siehe KursPy.lauf.
+       Die Klausuraufgabe hat keine Ausgabe: dort nur die Leiste über dem Editor. */
+    var lauf = kind !== 'klausur' && KP && KP.lauf ? KP.lauf(editorBox) : null;
+    var cursor = lauf ? lauf.el : editorBox;
+    cursor.parentNode.insertBefore(ui.bar, cursor);
     var dataFiles = window.KursPy && window.KursPy.parseFiles ? window.KursPy.parseFiles(root.getAttribute('data-files')) : [];
     var uploader = root.hasAttribute('data-upload') && window.KursPy && window.KursPy.uploadUI ? window.KursPy.uploadUI('a-' + Math.random().toString(36).slice(2, 7)) : null;
     if (uploader) { cursor.insertAdjacentElement('afterend', uploader.el); cursor = uploader.el; }
     if (kind !== 'klausur') {
-      ui.out = el('pre', { class: 'k-runner__out a-out', 'aria-live': 'polite', 'aria-label': 'Ausgabe', hidden: '' });
-      cursor.insertAdjacentElement('afterend', ui.out); cursor = ui.out;
+      ui.out = el('pre', { class: 'k-runner__out a-out', 'aria-live': 'polite', 'aria-label': 'Ausgabe' });
+      if (lauf) { if (ui.inputBox) lauf.aus.appendChild(ui.inputBox); lauf.aus.appendChild(ui.out); }
+      else {   /* ohne kurs.js (KursPy): Feld und Ausgabe unter der Leiste */
+        if (ui.inputBox) { cursor.insertAdjacentElement('afterend', ui.inputBox); cursor = ui.inputBox; }
+        cursor.insertAdjacentElement('afterend', ui.out); cursor = ui.out;
+      }
     }
+    syncInputs();
     cursor.insertAdjacentElement('afterend', ui.results); cursor = ui.results;
     var abhaken = kind === 'code' ? initAbhaken(root, cursor, function () { speichern(); }) : null;
     if (abhaken) cursor = abhaken.ende;
@@ -1088,7 +1095,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       return !!(h && h.querySelector && h.querySelector(sel));
     }
 
-    function app(t, cls) { var s = el('span', cls ? { class: cls } : null); s.textContent = t; ui.out.appendChild(s); ui.out.scrollTop = ui.out.scrollHeight; }
+    function app(t, cls) { var s = el('span', cls ? { class: cls } : null); s.textContent = t; ui.out.appendChild(s); if (KP && KP.ansEnde) KP.ansEnde(ui.out); else ui.out.scrollTop = ui.out.scrollHeight; }
 
     /* Terminal-Dialog (Wiederholungslauf über KursPy.terminal) */
     var term = null, termCode = '', vizNachLauf = false;
@@ -1135,13 +1142,13 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       if (abortBtn) abortBtn.hidden = true;
       if (termMode()) {
         busy(true, loadingText());
-        ui.out.hidden = false; ui.out.textContent = '';
+        ui.out.textContent = '';
         termCode = ta.value;
         getTerm().start();
         return;
       }
       busy(true, loadingText());
-      ui.out.hidden = false; ui.out.textContent = '';
+      ui.out.textContent = '';
       var got = false;
       var cap = window.KursPy && window.KursPy.kappe ? window.KursPy.kappe(app) : app;
       var rich = window.KursPy && window.KursPy.ui ? window.KursPy.ui(ui.out, { files: dataFiles, upload: uploader ? uploader.get : null, scan: ta.value }) : null;
@@ -1213,7 +1220,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       setValue(ta, original);
       if (abhaken) abhaken.leeren();
       if (inputsTa) inputsTa.value = startInputs;
-      if (ui.out) { ui.out.textContent = ''; ui.out.hidden = true; }
+      if (ui.out) ui.out.textContent = '';
       ui.results.innerHTML = ''; ui.sum.textContent = '';
       ui.status.textContent = 'zurückgesetzt';
       syncReset();

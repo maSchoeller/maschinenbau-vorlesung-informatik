@@ -30,17 +30,29 @@
 .ke .cm-scroller { overflow: auto; }
 .ke.is-readonly .cm-content { opacity: .85; }
 
+/* Hinweiszeile unter dem Code: genau eine Zeile, immer gleich hoch (auch ohne Fokus), damit sich beim Klicken,
+   Markieren oder Ausführen nichts verschiebt. Steht der Cursor auf einem bekannten Befehl, ersetzt dessen
+   Kurzinfo („ⓘ print: …“) den Tastaturhinweis in derselben Zeile. Ohne Fokus bleibt die Zeile leer; sie leert
+   sich erst 0,8 s nach dem Fokusverlust, damit ein Klick auf die Kurzinfo sicher ankommt. */
 .ke__status {
-  display: flex; flex-direction: column; gap: 2px; padding: 4px 12px 6px;
+  display: flex; align-items: center; gap: 0 .5em; height: 28px; padding: 0 12px; box-sizing: border-box;
+  overflow: hidden; white-space: nowrap;
   background: var(--code-bg-2); border-top: 1px solid var(--code-linie);
   font-family: var(--dhbw-font); font-size: var(--fs-xs); line-height: 1.4; color: var(--code-sub);
 }
-.ke__row { display: flex; flex-wrap: wrap; }
+.ke__status > * { transition: visibility 0s linear .8s; }
+.ke:not(:focus-within) .ke__status > * { visibility: hidden; }
+.ke:focus-within .ke__status > * { transition-delay: 0s; }
+.ke__row { display: flex; flex: 1 1 auto; min-width: 0; overflow: hidden; }
+.ke__hint { overflow: hidden; text-overflow: ellipsis; }
+.ke__ctx:not([hidden]) + .ke__row .ke__hint, .ke__ctx:not([hidden]) + .ke__row .ke__jedi::before { display: none; }
 .ke__jedi::before, .ke__tabmsg:not(:empty)::before { content: "·"; margin: 0 .5em; }
 .ke__ctx {
-  display: block; text-align: left; background: none; border: 0; padding: 4px 0; min-height: 28px;
+  display: block; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: left;
+  background: none; border: 0; padding: 0; height: 26px;
   font: inherit; font-size: var(--fs-xs); color: var(--code-link); cursor: pointer; text-decoration: underline; text-underline-offset: 2px;
 }
+.ke__ctx[hidden] { display: none; }
 .ke__ctx:hover { color: var(--auf-farbe); }
 .ke__ctx:focus-visible, .ke-info__more:focus-visible { outline: 3px solid var(--code-text); outline-offset: 1px; }
 .ke__jedi[data-state="python"], .ke__jedi[data-state="jedi"] { color: var(--code-hinweis); }

@@ -196,6 +196,15 @@
     b.addEventListener('click', function () { var f = aktionen[b.getAttribute('data-konto-aktion')]; if (f) f(); });
   });
 
+  /* ── Code-Editor: Erklärung beim Überfahren (je Gerät, liest editor.js) ── */
+  var hover = $('[data-editor-hover]');
+  if (hover) {
+    try { hover.checked = window.localStorage.getItem('kurs-editor-hover') === 'an'; } catch (e) { hover.disabled = true; }
+    hover.addEventListener('change', function () {
+      try { if (hover.checked) window.localStorage.setItem('kurs-editor-hover', 'an'); else window.localStorage.removeItem('kurs-editor-hover'); } catch (e) { /* privat */ }
+    });
+  }
+
   KA.an('konto', zeige);
   KA.an('abgleich', abgleichZeigen);
   setInterval(abgleichZeigen, 30000);
