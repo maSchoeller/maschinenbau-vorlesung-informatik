@@ -1,10 +1,19 @@
 def _pruefe(betrag, satz, gesamt):
     z = zeilen(run_program([str(betrag)]))
-    zwei = z[-2:] if len(z) >= 2 else z
-    s = zahlen(zwei[0]) if len(zwei) == 2 else []
-    g = zahlen(zwei[1]) if len(zwei) == 2 else []
-    ok = len(zwei) == 2 and s and g and abs(s[-1] - satz) < 0.005 and abs(g[-1] - gesamt) < 0.005
-    assert ok, "Bei %s Euro sollen die letzten zwei Zeilen lauten:\nRabatt: %s Prozent\nGesamt mit Trinkgeld: %.2f Euro\nDein Programm gibt zuletzt aus:\n%s" % (betrag, satz, gesamt, ausgabe_text(zwei))
+    if len(z) < 2:
+        fehler("%d Ausgabezeilen statt 2" % len(z), ausgabe=z[-1] if z else "", tipp="Zuletzt stehen zwei Zeilen: Rabatt und Gesamt.")
+    s = zahlen(z[-2])
+    g = zahlen(z[-1])
+    if not (s and abs(s[-1] - satz) < 0.005):
+        fehler("Rabatt %s statt %g" % ("%g" % s[-1] if s else "ohne Zahl", satz), ausgabe=z[-2])
+    if not (g and abs(g[-1] - gesamt) < 0.005):
+        nach_rabatt = betrag * (1 - satz / 100)
+        tipp = None
+        if g and abs(g[-1] - nach_rabatt) < 0.005 and gesamt > nach_rabatt:
+            tipp = "Das Trinkgeld fehlt in der Gesamtsumme."
+        elif g and satz and abs(g[-1] - betrag * 1.1) < 0.005:
+            tipp = "Der Rabatt fehlt in der Gesamtsumme."
+        fehler("Gesamt %s statt %.2f" % ("%.2f" % g[-1] if g else "ohne Zahl", gesamt), ausgabe=z[-1], tipp=tipp)
 
 def test_hundertzwanzig():
     """120 Euro: Rabatt 10 Prozent, Gesamt 118.80 Euro"""

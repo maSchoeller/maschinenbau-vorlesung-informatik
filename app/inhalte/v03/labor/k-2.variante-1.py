@@ -1,0 +1,6 @@
+a = int(input("Wertung 1: "))
+b = int(input("Wertung 2: "))
+c = int(input("Wertung 3: "))
+werte = sorted([a, b, c])
+print("Die mittlere Wertung zählt.")
+print("Mittlere Wertung (gewertet):", werte[1])

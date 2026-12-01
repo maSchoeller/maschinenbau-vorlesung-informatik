@@ -1,7 +1,10 @@
 def _pruefe(liste, soll):
+    pruefe_ausgabe([], liste=("folge", liste), zahlen=[soll])
     out, ns = mit_liste("folge", liste)
-    z = zeilen(out)
-    assert z == [str(soll)], "Bei folge = %s soll als einzige Ausgabe %s erscheinen. Dein Programm gibt aus:\n%s" % (liste, soll, ausgabe_text(z))
+    z = [l for l in zeilen(out) if zahlen(l)]
+    if len(z) != 1 or len(zahlen(z[0])) != 1:
+        fehler("%d Zahlen in der Ausgabe statt 1" % sum(len(zahlen(l)) for l in z), ausgabe=z[0] if z else "",
+               tipp="Als einzige Ausgabe nur die längste Serie zeigen.")
 
 def test_beispiel():
     """folge = [3, 3, 5, 5, 5, 2, 2]: 3"""

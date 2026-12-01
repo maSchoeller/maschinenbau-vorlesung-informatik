@@ -2,7 +2,14 @@ def _pruefe(grenze, soll):
     z = zeilen(run_program([str(grenze)]))
     # Die Eingabeaufforderung enthält Text: Es zählen nur Zeilen, die eine reine Zahl sind.
     ist = [l for l in z if l.isdigit()]
-    assert ist == [str(s) for s in soll], "Bei der Grenze %s sollen diese Zahlen erscheinen, je eine pro Zeile:\n%s\nDein Programm gibt aus:\n%s" % (grenze, ausgabe_text([str(s) for s in soll]), ausgabe_text(ist))
+    soll = [str(s) for s in soll]
+    if ist != soll:
+        zeige = ", ".join(ist)
+        if len(ist) != len(soll):
+            fehler("%d Zahlen statt %d" % (len(ist), len(soll)), ausgabe=zeige,
+                   tipp="Zählt die Grenze selbst mit?" if ist and str(grenze) in soll and str(grenze) not in ist else None)
+        a, b = next((a, b) for a, b in zip(ist, soll) if a != b)
+        fehler("%s statt %s" % (a, b), ausgabe=zeige)
 
 def test_dreissig():
     """Grenze 30: 6 und 28"""

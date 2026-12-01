@@ -1,14 +1,21 @@
 def test_variablen():
     """karten hat den Wert 3, preis den Wert 9.5"""
-    assert "karten" in globals(), "Die Variable karten fehlt."
-    assert "preis" in globals(), "Die Variable preis fehlt."
-    assert karten == 3 and preis == 9.5, "karten soll 3 sein und preis 9.5. Bei dir: karten = %r, preis = %r" % (karten, preis)
+    for name, soll in (("karten", 3), ("preis", 9.5)):
+        if name not in globals():
+            fehler("Variable %s fehlt" % name)
+        if globals()[name] != soll:
+            fehler("%s ist %r statt %r" % (name, globals()[name], soll))
 
 def test_gesamt():
     """gesamt ist berechnet: 3 mal 9.5 sind 28.5"""
-    assert "gesamt" in globals(), "Die Variable gesamt fehlt."
-    assert abs(gesamt - 28.5) < 0.001, "gesamt soll 28.5 sein. Bei dir: %r" % gesamt
+    if "gesamt" not in globals():
+        fehler("Variable gesamt fehlt")
+    if abs(gesamt - 28.5) >= 0.001:
+        fehler("gesamt ist %r statt 28.5" % gesamt, tipp="gesamt soll aus karten und preis berechnet werden.")
 
 def test_ausgabe():
     """Ausgabe: Gesamt: 28.5"""
-    assert "Gesamt: 28.5" in zeilen(AUSGABE), "Erwartet wird die Zeile 'Gesamt: 28.5'. Dein Programm gibt aus:\n%s" % ausgabe_text(zeilen(AUSGABE))
+    z = zeilen(AUSGABE)
+    # wortlaut: die Aufgabe verlangt genau diese Ausgabezeile
+    if "Gesamt: 28.5" not in z:
+        fehler("„Gesamt: 28.5“ fehlt", ausgabe=z[-1] if z else "")

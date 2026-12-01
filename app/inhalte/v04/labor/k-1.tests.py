@@ -1,10 +1,11 @@
+# Geprüft wird, welcher Spieler verliert (die Zahl in der Meldung mit „verliert“), nicht der genaue Satz. Der andere Spieler darf nicht als Verlierer erscheinen.
+
 def _pruefe(eingaben, verlierer):
-    text = ", ".join(str(e) for e in eingaben)
-    soll = "Spieler %s nimmt das letzte Holz und verliert" % verlierer
-    z = zeilen(run_program([str(e) for e in eingaben]))
-    meldungen = [l for l in z if "verliert" in l.lower()]
-    assert len(meldungen) == 1, "Bei den Eingaben %s soll genau eine Zeile mit 'verliert' erscheinen. Dein Programm gibt %s solche Zeilen aus." % (text, len(meldungen))
-    assert z[-1].lower() == soll.lower(), "Bei den Eingaben %s soll zuletzt '%s' stehen. Dein Programm gibt zuletzt aus: '%s'" % (text, soll, z[-1])
+    anderer = 3 - verlierer
+    pruefe_ausgabe(eingaben, zahlen=[verlierer], woerter=[("verliert", "verloren")], zeile_mit=("verliert", "verloren"),
+                   nicht=["Spieler %s verliert" % anderer, "Spieler %s nimmt" % anderer, "Spieler %s hat verloren" % anderer],
+                   bei="Bei den Eingaben %s" % ", ".join(str(e) for e in eingaben),
+                   beispiel="Spieler %s nimmt das letzte Holz und verliert" % verlierer)
 
 def test_beispiel():
     """3, 3, 3, 2, 1: Spieler 1 nimmt das letzte Holz"""

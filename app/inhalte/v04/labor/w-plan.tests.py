@@ -2,7 +2,10 @@ def _pruefe(ziel, soll):
     z = zeilen(run_program([str(ziel)]))
     letzte = z[-1] if z else ""
     w = zahlen(letzte)
-    assert w and abs(w[-1] - soll) < 0.01, "Bei einem Sparziel von %s Euro sollen %s Wochen ausgegeben werden. Dein Plan gibt zuletzt aus:\n%s" % (ziel, soll, ausgabe_text(letzte))
+    if not w:
+        fehler("keine Zahl in der letzten Zeile", ausgabe=letzte)
+    if abs(w[-1] - soll) >= 0.01:
+        fehler("%g statt %g" % (w[-1], soll), ausgabe=letzte)
 
 def test_genau_getroffen():
     """Grenzfall Ziel 40: 8 Wochen"""

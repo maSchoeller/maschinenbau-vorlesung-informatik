@@ -1,17 +1,23 @@
 def _pruefe(werte, erwartet):
-    assert "schwankung" in globals() and callable(schwankung), "Die Funktion schwankung(werte) fehlt. Steht def schwankung(werte): im Programm?"
+    if "schwankung" not in globals() or not callable(schwankung):
+        fehler("Funktion schwankung(werte) fehlt", tipp="Steht def schwankung(werte): im Programm?")
     liste = list(werte)
     soll = list(liste)
     ist = schwankung(liste)
-    assert ist is not None, "Deine Funktion gibt nichts zurück. print zeigt nur an, return gibt zurück."
-    assert isinstance(ist, (int, float)), "Die Funktion soll eine Zahl zurückgeben. Sie gibt %r zurück." % (ist,)
-    assert liste == soll, "Deine Funktion hat die Liste verändert: Aus %s wurde %s. Die Schwankung soll die Liste nur lesen." % (soll, liste)
-    hilfe = ""
-    if ist == max(werte) and len(werte) > 1 and min(werte) != 0:
-        hilfe = " Das ist der größte Wert. Es fehlt der Unterschied zum kleinsten."
-    elif ist == -erwartet and erwartet != 0:
-        hilfe = " Das Vorzeichen stimmt nicht: größter Wert minus kleinster Wert."
-    assert abs(ist - erwartet) < 1e-9, "schwankung(%s) soll %s ergeben. Deine Funktion gibt %s zurück.%s" % (werte, erwartet, ist, hilfe)
+    aufruf = "schwankung(%s)" % soll
+    if ist is None:
+        fehler("%s gibt None statt %s" % (aufruf, erwartet), tipp="Fehlt ein return? print zeigt nur an.")
+    if not isinstance(ist, (int, float)):
+        fehler("%s gibt %r statt einer Zahl" % (aufruf, ist))
+    if liste != soll:
+        fehler("Liste verändert: %s statt %s" % (liste, soll), tipp="Die Schwankung liest die Liste nur.")
+    if abs(ist - erwartet) >= 1e-9:
+        tipp = None
+        if ist == max(werte) and len(werte) > 1 and min(werte) != 0:
+            tipp = "Das ist der größte Wert. Es fehlt der Unterschied zum kleinsten."
+        elif ist == -erwartet and erwartet != 0:
+            tipp = "Größter Wert minus kleinster Wert, nicht umgekehrt."
+        fehler("%s gibt %s statt %s" % (aufruf, ist, erwartet), tipp=tipp)
 
 def test_fuenf_werte():
     """schwankung([4, -3, 8, 0, 2]) ergibt 11"""
