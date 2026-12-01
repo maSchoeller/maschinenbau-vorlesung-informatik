@@ -1,0 +1,65 @@
+{
+ "sprache": "tabelle",
+ "code": [
+  "prozent = 4",
+  "prozent = 5",
+  "prozent = 19",
+  "prozent = 20",
+  "prozent = 79",
+  "prozent = 80"
+ ],
+ "vars": [
+  "Ausgabe"
+ ],
+ "ausgabe": false,
+ "steps": [
+  {
+   "line": 1,
+   "set": {
+    "Ausgabe": "Kritisch"
+   },
+   "frage": "Testfall 4 Prozent: Welches Wort gibt das Programm aus? Trag es ein, mit großem Anfangsbuchstaben und ohne Anführungszeichen.",
+   "hint": "Geh die Fragen von oben nach unten durch: Das erste Ja gewinnt. Schreib das Wort mit großem Anfangsbuchstaben und ohne Anführungszeichen."
+  },
+  {
+   "line": 2,
+   "set": {
+    "Ausgabe": "Niedrig"
+   },
+   "frage": "Testfall 5 Prozent: Welches Wort gibt das Programm aus? Trag es ein, mit großem Anfangsbuchstaben und ohne Anführungszeichen.",
+   "hint": "Geh die Fragen von oben nach unten durch: Das erste Ja gewinnt. Schreib das Wort mit großem Anfangsbuchstaben und ohne Anführungszeichen."
+  },
+  {
+   "line": 3,
+   "set": {
+    "Ausgabe": "Niedrig"
+   },
+   "frage": "Testfall 19 Prozent: Welches Wort gibt das Programm aus? Trag es ein, mit großem Anfangsbuchstaben und ohne Anführungszeichen.",
+   "hint": "Geh die Fragen von oben nach unten durch: Das erste Ja gewinnt. Schreib das Wort mit großem Anfangsbuchstaben und ohne Anführungszeichen."
+  },
+  {
+   "line": 4,
+   "set": {
+    "Ausgabe": "Okay"
+   },
+   "frage": "Testfall 20 Prozent: Welches Wort gibt das Programm aus? Trag es ein, mit großem Anfangsbuchstaben und ohne Anführungszeichen.",
+   "hint": "Geh die Fragen von oben nach unten durch: Das erste Ja gewinnt. Schreib das Wort mit großem Anfangsbuchstaben und ohne Anführungszeichen."
+  },
+  {
+   "line": 5,
+   "set": {
+    "Ausgabe": "Okay"
+   },
+   "frage": "Testfall 79 Prozent: Welches Wort gibt das Programm aus? Trag es ein, mit großem Anfangsbuchstaben und ohne Anführungszeichen.",
+   "hint": "Geh die Fragen von oben nach unten durch: Das erste Ja gewinnt. Schreib das Wort mit großem Anfangsbuchstaben und ohne Anführungszeichen."
+  },
+  {
+   "line": 6,
+   "set": {
+    "Ausgabe": "Voll"
+   },
+   "frage": "Testfall 80 Prozent: Welches Wort gibt das Programm aus? Trag es ein, mit großem Anfangsbuchstaben und ohne Anführungszeichen.",
+   "hint": "Geh die Fragen von oben nach unten durch: Das erste Ja gewinnt. Schreib das Wort mit großem Anfangsbuchstaben und ohne Anführungszeichen."
+  }
+ ]
+}

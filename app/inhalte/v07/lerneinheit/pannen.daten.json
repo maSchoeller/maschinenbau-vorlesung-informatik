@@ -1,0 +1,49 @@
+{
+ "sprache": "tabelle",
+ "code": [
+  "Zaehler = 8 Bit mit Vorzeichen steht auf 127",
+  "Zaehler = 16 Bit ohne Vorzeichen steht auf 65535",
+  "Zaehler = 16 Bit mit Vorzeichen steht auf 32767",
+  "Zaehler = 32 Bit mit Vorzeichen steht auf 2147483647"
+ ],
+ "vars": [
+  "Anzeige nach +1"
+ ],
+ "ausgabe": false,
+ "typhinweis": false,
+ "leerzeichen": false,
+ "steps": [
+  {
+   "line": 1,
+   "set": {
+    "Anzeige nach +1": "-128"
+   },
+   "frage": "Zeile 1: Der Zähler zählt um 1 weiter. Trag die neue Anzeige ein, ohne Anführungszeichen. Negative Zahlen schreibst du mit Minuszeichen.",
+   "hint": "Das ist der Fall aus Abschnitt 1: Nach dem größten Wert kommt der kleinste, und das ist bei einem Byte mit Vorzeichen -128."
+  },
+  {
+   "line": 2,
+   "set": {
+    "Anzeige nach +1": "0"
+   },
+   "frage": "Zeile 2: Der Zähler zählt um 1 weiter. Trag die neue Anzeige ein, ohne Anführungszeichen.",
+   "hint": "Ohne Vorzeichen ist 65535 der größte Wert. Danach geht es beim kleinsten Wert weiter."
+  },
+  {
+   "line": 3,
+   "set": {
+    "Anzeige nach +1": "-32768"
+   },
+   "frage": "Zeile 3: Der Zähler zählt um 1 weiter. Trag die neue Anzeige ein, ohne Anführungszeichen. Schlag den kleinsten Wert in der Tabelle nach.",
+   "hint": "32767 ist der größte Wert mit Vorzeichen. Danach kommt der kleinste, und der steht in der Tabelle: -32768."
+  },
+  {
+   "line": 4,
+   "set": {
+    "Anzeige nach +1": "-2147483648"
+   },
+   "frage": "Zeile 4: Der Zähler zählt um 1 weiter. Trag die neue Anzeige ein, ohne Anführungszeichen. Schlag den kleinsten Wert in der Tabelle nach.",
+   "hint": "2147483647 ist der größte Wert mit Vorzeichen. Danach kommt der kleinste, und der steht in der Tabelle: -2147483648."
+  }
+ ]
+}

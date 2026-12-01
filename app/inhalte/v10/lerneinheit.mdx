@@ -1,6 +1,6 @@
 ---
 titel: "Termin 10 · Schnell, groß, Zahlen: Speicher und dein fertiges Spiel · Lerneinheit · Informatik Maschinenbau"
-beschreibung: "Die Stufen des Speichers von schnell und klein bis langsam und groß, KB, MB und GB, Zeichen als Zahlen (ASCII) und dein fertiges Zahlenraten mit Schleife, Zähler und Funktionen. Mit Speicher-Treppe, Zeichen-Baustein und Halbieren zum Ausprobieren."
+beschreibung: "Die Stufen des Speichers von schnell und klein bis langsam und groß, KB, MB und GB, Zeichen als Zahlen (ASCII) und dein fertiges Zahlenraten mit Schleife, Zähler und Funktionen. Mit Speicher-Treppe, Zeichen-Baustein und Halbieren zum Ausprobieren und einer Vertiefung zum Komprimieren von Hand."
 body:
   data-lesson: V10
   data-page: lerneinheit
@@ -397,7 +397,69 @@ Ein Spiel wird fertig, wenn du es in Funktionen gliederst: `hinweis` bewertet ei
 
 </Abschnitt>
 
-<Abschnitt id="selbstcheck" nr="5" titel="Selbstcheck">
+<Abschnitt id="vertiefung-theorie" nr="5" titel="Komprimieren von Hand" zusatz="Vertiefung, etwa 20 Minuten">
+
+Diese Vertiefung gehört zum Termin, ist aber nicht klausurrelevant und zählt nicht im Fortschritt. Sie knüpft an Termin 05 und an Abschnitt 1 an: Ein Bild besteht aus Bits, und Speicher kostet Platz. Lässt sich dasselbe Bild mit weniger Platz aufschreiben?
+
+**Der Smiley noch einmal.** Aus Termin 05 kennst du das Bild aus 8 mal 8 Feldern. Jede Zeile ist ein Byte, also eine Zahl, eine 1 ist schwarz, eine 0 ist weiß. Der Smiley hat diese acht Bytes: 60, 66, 165, 129, 195, 189, 66, 60. Als Bits siehst du sie im Bild: links der Smiley, daneben jede Zeile als acht Bits.
+
+Schau dir die Zeilen an: Es stehen oft mehrere gleiche Felder hintereinander. Statt jedes Feld einzeln aufzuschreiben, kannst du **zählen, wie viele gleiche nacheinander kommen**. Das heißt <Begriff e="Ein Verfahren zum Verkleinern von Daten: Statt jedes gleiche Zeichen einzeln aufzuschreiben, steht dort, wie oft es hintereinander kommt.">Lauflängen-Kodierung</Begriff>. Die Zeile `00111100` hat 2 weiße, 4 schwarze und 2 weiße Felder, also schreibst du `2 4 2`. Wir beginnen immer mit Weiß. Beginnt eine Zeile mit Schwarz, steht zuerst eine 0 (null weiße Felder).
+
+<figure class="k-figure">
+<img src="../assets/img/v10-lauflaenge-smiley.svg" alt="Der Smiley aus 8 mal 8 Feldern, schwarz oder weiß, daneben je Zeile die Bits. Für die ersten drei Zeilen stehen die Lauflängen 2 4 2, 1 1 4 1 1 und 0 1 1 1 2 1 1 1, für die Zeilen 4 bis 8 steht ein Fragezeichen." width="600" height="322" />
+<figcaption>Der Smiley aus Termin 05, acht Zeilen. Die Lauflängen der Zeilen 4 bis 8 schreibst du selbst.</figcaption>
+</figure>
+
+Das Verfahren kennst du auch von Text. `AAAAAAAAAAB` hat 11 Zeichen, also 11 Byte (Zeichen sind Zahlen, ASCII). Als `10A1B` sind es 5 Zeichen. Wer das wieder auspackt, liest „10 mal A, 1 mal B“. Auspacken heißt dekodieren, und es geht ohne Verlust: Das Original kommt vollständig zurück.
+
+**Wann es sich lohnt.** Beim Smiley sind es 38 Zahlen statt 64 Felder. Das lohnt sich, weil das Bild gleiche Strecken hat, vor allem oben, unten und an den Rändern. Es lohnt sich nicht immer, und das ist die eigentliche Erkenntnis.
+
+<div class="k-try">
+
+### Vorhersage: Das Schachbrett
+
+<Vorhersage>
+
+Eine Zeile eines Schachbretts lautet `10101010`. Wie viele Zahlen hat sie als Lauflängen (beginnend mit Weiß, also mit einer 0 am Anfang)?
+
+- 2
+- 4
+- 8
+- [x] 9
+
+Die Zeile beginnt mit Schwarz: `0 1 1 1 1 1 1 1 1`. Das sind 9 Zahlen für 8 Felder, die Kodierung ist also **länger** als das Original. Ein Schachbrett hat nirgends zwei gleiche Felder nebeneinander, also gibt es nichts zu zählen.
+
+</Vorhersage>
+
+</div>
+
+Ein Foto verhält sich wie das Schachbrett, nur schlimmer. Der Himmel auf einem Foto besteht aus tausenden leicht verschiedenen Blautönen, kaum zwei Nachbarfelder sind genau gleich. Lange Läufe gibt es nicht, also bringt das Zählen nichts. Außerdem sind Fotos als JPG schon komprimiert, ein ZIP findet darin fast nichts mehr, was es kürzer schreiben könnte. Texte, Tabellen und einfache Grafiken mit großen Flächen werden dagegen oft deutlich kleiner.
+
+Eine Einschränkung: Wir haben Zahlen gezählt, nicht Bits. Jede Zahl braucht im Speicher selbst Platz. Beim winzigen 8-mal-8-Bild gewinnst du dadurch nichts. Bei einem Bild mit 1000 mal 1000 Feldern und langen weißen Flächen gewinnst du sehr viel.
+
+<div class="k-try">
+
+### Übung: Kodieren und Dekodieren
+
+Kodiere die Zeilen 4 und 6 des Smileys, zähle alle Zahlen des Bildes zusammen und dekodiere eine Zeile. Erst auf Papier, dann hier prüfen. Die Zahlen schreibst du mit Leerzeichen, die Bits ohne.
+
+<Aufgabe art="trace" id="lauflaenge" titel="Lauflängen kodieren und dekodieren">
+
+<Daten datei="lerneinheit/lauflaenge.daten.json" />
+
+</Aufgabe>
+
+</div>
+
+<Hinweis art="merke">
+
+Lauflängen-Kodierung schreibt auf, wie oft ein Wert hintereinander kommt. Sie wird kürzer, wenn es lange gleiche Strecken gibt, und länger, wenn sich die Werte ständig abwechseln. Dekodieren bringt das Original ohne Verlust zurück.
+
+</Hinweis>
+
+</Abschnitt>
+
+<Abschnitt id="selbstcheck" nr="6" titel="Selbstcheck">
 
 Sechs Fragen in den Formen der Klausur: Speicher ordnen, rechnen, Zeichen als Zahlen, das Spiel verstehen. Die Reihenfolge der Fragen und Antworten ist bei jedem Aufruf anders. Rechne im Kopf oder auf Papier, nicht im Editor.
 
@@ -518,6 +580,8 @@ Jetzt bist du dran. Im Labor zeichnest du den Plan des Spiels, schreibst es Stuf
 </div>
 
 <p class="k-small k-muted">Wenn die Zeit knapp wird: Im Block 10–40 entfällt zuerst die Vorhersage „Code des kleinen a“, dann wird die Speicher-Treppe in der Lerneinheit gelesen statt im Termin gespielt (3 Minuten gespart). Im Block 40–70 wird der Plan nur gelesen, nicht gezeichnet; Code zum Plan (Station 3) hat Vorrang. Im Block 70–100 entfällt zuerst das Beamer-Lauf-Beispiel, dann der Baustein „Immer die Mitte“ (er läuft in der Lerneinheit, und die Knobelaufgabe nutzt ihn). Die Stufe 3 hat Vorrang, weil ohne sie die Stufe 4 nicht beginnen kann. Im letzten Block gilt: Wer die Stufe 4 nicht schafft, bekommt nach dem dritten Tipp die Musterlösung zum Nachbauen zu Hause. Die Pflicht zu Hause wächst dann auf 25 Minuten, das wird ausdrücklich gesagt. Der Ausblick und der Hinweis für die Praxisphase bleiben immer im Termin, weil sie nur hier gesagt werden können.</p>
+
+<p class="k-small k-muted"><strong>Vertiefungen (je etwa 20 Minuten, wenn die Gruppe zügig ist).</strong> Theorie: Abschnitt 5 „Komprimieren von Hand“, im Plenum nach dem Block 10–40, weil er auf Speicher, Byte und Zeichen aus Block 1 und auf den Smiley aus Termin 05 zurückgreift: der Smiley als acht Bytes, Lauflängen der Zeilen 1 bis 3 am Beamer, Vorhersage „Das Schachbrett“, Übung „Kodieren und Dekodieren“ in Stillarbeit. Sie läuft nur, wenn die Kernblöcke weniger Zeit brauchen als geplant; im Block selbst gibt es einen Puffer von 6 Minuten, den Rest muss die Gruppe durch Tempo hergeben, zum Beispiel wenn die Speicher-Treppe nur gezeigt statt gespielt wird. Praxis: im Labor die zwei freiwilligen Stationen „Vertiefung: Drei Fassungen von Zahlenraten“ (Ausgabe vorhersagen, beurteilen) und „Vertiefung: Fassung B reparieren“. Sie laufen im letzten Block für alle, die ihr Spiel (Station 5) früh fertig haben, parallel zu Ausbau und Knobelaufgabe und ohne eigene Minuten; sie ersetzen den Ausbau nicht. Reicht die Zeit nicht für beide, läuft nur die Theorie; die Praxis bleibt zum Nachlesen im Labor, sie nimmt nichts vorweg, was Training 4 üben soll. Beides ist nicht klausurrelevant und zählt nicht im Fortschritt. Die Pflicht zu Hause bleibt bei 15 Minuten, das freiwillige Training wird nicht länger.</p>
 
 <p class="k-small k-muted">Die drei Klausurformen im Termin: Plan zeichnen (Station 2), Plan in Code übertragen (Station 3), Code lesen (die Vorhersagen in den Blöcken 1 bis 3, Station 5 in der Auswertung). Zu Hause kommen dazu, freiwillig: Plan in Code im Klausurmodus (Training 2), Ablauf des eigenen Spiels verfolgen (Training 3) und Fehler finden (Training 4).</p>
 

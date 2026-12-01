@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 190" width="430" height="190" role="img" aria-labelledby="t d">
+  <title id="t">Schaltung für Y = A UND (B ODER C)</title>
+  <desc id="d">B und C gehen in ein ODER-Gatter. Dessen Ausgang und A gehen in ein UND-Gatter mit dem Ausgang Y.</desc>
+  <rect width="430" height="190" fill="#FFFFFF"/>
+  <g fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" font-family="Source Sans 3, Arial, sans-serif">
+    <text x="2" y="51" text-anchor="start" font-size="18" fill="#6B7280" stroke="none">A</text>
+    <text x="2" y="111" text-anchor="start" font-size="18" fill="#6B7280" stroke="none">B</text>
+    <text x="2" y="161" text-anchor="start" font-size="18" fill="#6B7280" stroke="none">C</text>
+    <polyline points="24,45 240,45"/>
+    <polyline points="24,105 80,105"/>
+    <polyline points="24,155 80,155"/>
+    <rect x="80" y="85" width="60" height="90" fill="#FFFFFF"/>
+    <text x="110.0" y="137.0" text-anchor="middle" font-size="22" font-weight="600" fill="#1A1A1A" stroke="none">≥1</text>
+    <polyline points="140,130 190,130 190,85 240,85"/>
+    <rect x="240" y="25" width="60" height="80" fill="#FFFFFF"/>
+    <text x="270.0" y="72.0" text-anchor="middle" font-size="22" font-weight="600" fill="#1A1A1A" stroke="none">&amp;</text>
+    <polyline points="300,65 360,65"/>
+    <text x="370" y="71" text-anchor="start" font-size="18" fill="#6B7280" stroke="none">Y</text>
+  </g>
+</svg>

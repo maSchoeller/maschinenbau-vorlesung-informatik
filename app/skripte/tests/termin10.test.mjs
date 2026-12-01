@@ -105,7 +105,7 @@ test('Termin 10, Vermutungen: die Antwort steht nicht im Text davor', () => {
   assert.ok(!/höchstens 7|7 Versuche|7 Tipps|Halbierungsfolge/.test(vorHalbieren.replace(/<Hinweis[\s\S]*?<\/Hinweis>/g, '')), 'vor dem Baustein steht die 7 nicht');
   // Jede Vorhersage: genau eine richtige Antwort, und es sind drei
   for (const v of lerneinheit.matchAll(/<Vorhersage>([\s\S]*?)<\/Vorhersage>/g)) assert.equal([...v[1].matchAll(/^- \[x\]/gm)].length, 1);
-  assert.equal([...lerneinheit.matchAll(/<Vorhersage>/g)].length, 3);
+  assert.equal([...lerneinheit.matchAll(/<Vorhersage>/g)].length, 4);
   // Der Kopf der Vorhersage 2 und 3 trägt den Code vor der Frage, nicht danach
   for (const t of ['Was zeigt das Spiel?', 'Zufall in der Schleife']) {
     const i = lerneinheit.indexOf('Vorhersage: ' + t);

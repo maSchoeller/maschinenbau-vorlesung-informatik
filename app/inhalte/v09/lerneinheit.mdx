@@ -1,6 +1,6 @@
 ---
 titel: "Termin 09 · Was im Rechner läuft: Bauteile, Befehle und dein erstes Spiel · Lerneinheit · Informatik Maschinenbau"
-beschreibung: "Die Bauteile eines Rechners, ein Programm in Funktionen zerlegen, die erste Stufe des Zahlenratens mit random.randint und der Dreischritt des Prozessors. Mit Rechner-Baukasten, Zerlege-Baustein und Spielzeug-Rechner zum Ausprobieren."
+beschreibung: "Die Bauteile eines Rechners, ein Programm in Funktionen zerlegen, die erste Stufe des Zahlenratens mit random.randint und der Dreischritt des Prozessors. Mit Rechner-Baukasten, Zerlege-Baustein und Spielzeug-Rechner zum Ausprobieren und einer Vertiefung zum Betriebssystem."
 body:
   data-lesson: V09
   data-page: lerneinheit
@@ -417,7 +417,68 @@ Der Prozessor arbeitet jeden Befehl im Dreischritt holen, entschlüsseln, ausfü
 
 </Abschnitt>
 
-<Abschnitt id="selbstcheck" nr="5" titel="Selbstcheck">
+<Abschnitt id="vertiefung-theorie" nr="5" titel="Was das Betriebssystem tut" zusatz="Vertiefung, etwa 20 Minuten">
+
+Diese Vertiefung gehört zum Termin, ist aber nicht klausurrelevant und zählt nicht im Fortschritt. Sie führt den Weg eines Programms aus Abschnitt 1 weiter: Das Spiel ging von der SSD über den Bus in den Arbeitsspeicher. Aber wer hat es dorthin geholt?
+
+Das macht das <Begriff e="Das Programm, das den Rechner verwaltet und die anderen Programme startet, zum Beispiel Windows, Linux, macOS oder Android.">Betriebssystem</Begriff>. Es steht zwischen deinen Programmen und der Hardware. Dein Spiel muss nicht wissen, wie eine SSD oder ein Bildschirm funktioniert. Es fragt das Betriebssystem, und das erledigt vier Aufgaben:
+
+1. **Programme starten.** Es holt das Programm von der SSD in den Arbeitsspeicher und gibt ihm den Prozessor.
+2. **Speicher und Prozessorzeit verteilen.** Viele Programme laufen scheinbar gleichzeitig. Das Betriebssystem gibt jedem ein Stück Arbeitsspeicher und lässt den Prozessor in winzigen Zeitabschnitten zwischen ihnen wechseln, so schnell, dass es gleichzeitig wirkt.
+3. **Dateien verwalten.** Es kennt Namen und Ordner und weiß, an welchen Stellen der SSD eine Datei liegt. Dein Programm sagt nur: speichere das unter `spielstand.txt`.
+4. **Geräte ansprechen.** Tastatur, Bildschirm, Lautsprecher: Das Betriebssystem spricht sie an. Ein `print` in deinem Programm kommt über das Betriebssystem auf den Bildschirm.
+
+<figure class="k-figure">
+<img src="../assets/img/v09-betriebssystem-schichten.svg" alt="Drei Schichten übereinander: oben die Programme (Browser, Spiel, dein Python), in der Mitte das Betriebssystem mit den Aufgaben Programme starten, Speicher und Rechenzeit verteilen, Dateien verwalten und Geräte ansprechen, unten die Hardware (Prozessor, Arbeitsspeicher, SSD, Ein- und Ausgabe)." width="640" height="350" />
+<figcaption>Das Betriebssystem vermittelt zwischen Programmen und Hardware.</figcaption>
+</figure>
+
+**Programm und Prozess.** Ein <Begriff e="Eine Datei mit Befehlen, die auf der SSD liegt. Sie tut nichts, solange sie nicht gestartet ist.">Programm</Begriff> ist wie ein Rezept im Kochbuch: Es liegt da und tut nichts. Ein <Begriff e="Ein Programm, das gerade läuft, mit eigenem Platz im Arbeitsspeicher.">Prozess</Begriff> ist das Kochen nach dem Rezept. Das Rezept gibt es einmal, nach ihm können zwei Köche gleichzeitig kochen.
+
+<div class="k-try">
+
+### Vorhersage: Zweimal gestartet
+
+<Vorhersage>
+
+Du startest dasselbe Spiel zweimal hintereinander und lässt beide Fenster offen. Wie viele Programme liegen für dieses Spiel auf der SSD, und wie viele Prozesse laufen?
+
+- 1 Programm und 1 Prozess
+- [x] 1 Programm und 2 Prozesse
+- 2 Programme und 2 Prozesse
+- 2 Programme und 1 Prozess
+
+Die Datei auf der SSD gibt es nur einmal. Bei jedem Start legt das Betriebssystem einen eigenen Prozess mit eigenem Platz im Arbeitsspeicher an. Darum hat jedes Fenster seinen eigenen Spielstand.
+
+</Vorhersage>
+
+</div>
+
+**Selbst ansehen.** Unter Windows öffnet Strg + Umschalt + Esc den Task-Manager (am Mac heißt das Gegenstück Aktivitätsanzeige). Auf dem Reiter „Prozesse“ siehst du jeden laufenden Prozess mit seinem Anteil an Prozessor und Arbeitsspeicher. Es sind auch ohne dein Zutun viele Dutzend.
+
+<div class="k-try">
+
+### Übung: Wer ist zuständig?
+
+Sechs Aufgaben, jede gehört genau einem: 1 Betriebssystem, 2 Programm, 3 Hardware. Überleg zuerst auf Papier, dann prüf hier. Trag nur die Nummer ein.
+
+<Aufgabe art="trace" id="zustaendig" titel="Wer ist zuständig?">
+
+<Daten datei="lerneinheit/zustaendig.daten.json" />
+
+</Aufgabe>
+
+</div>
+
+<Hinweis art="merke">
+
+Das Betriebssystem startet Programme, verteilt Arbeitsspeicher und Prozessorzeit, verwaltet Dateien und spricht die Geräte an. Ein Programm ist die Datei auf der SSD, ein Prozess ist ein Programm, das gerade läuft.
+
+</Hinweis>
+
+</Abschnitt>
+
+<Abschnitt id="selbstcheck" nr="6" titel="Selbstcheck">
 
 Sechs Fragen in den Formen der Klausur: Bauteile, Befehle im Prozessor, Programme zerlegen und Code lesen. Die Reihenfolge der Fragen und Antworten ist bei jedem Aufruf anders. Rechne im Kopf oder auf Papier, nicht im Editor.
 
@@ -555,6 +616,8 @@ Jetzt bist du dran. Im Labor zerlegst du ein Programm selbst, zeichnest einen Ha
 </div>
 
 <p class="k-small k-muted">Wenn die Zeit knapp wird: Im Block 10–40 ist Luft (5 Minuten). Bei Zeitnot zeigt der Baustein „Rechner-Baukasten“ nur „Strom aus“ und „Spielstand speichern“ (3 Minuten gespart). Im Block 40–70 entfällt zuerst die Vorhersage (sie steht in der Lerneinheit), dann läuft der Baustein „Programm zerlegen“ als Vorführung des Dozenten (2 statt 5 Minuten), dann wird das Vorgerechnete auf Schritt 1, 2 und 5 verkürzt. Der Hauptplan „Schere-Stein-Papier“ bleibt im Termin, notfalls zu zweit gezeichnet: Er ist die einzige Aufgabe zur Klausurform „Plan zeichnen“ in diesem Termin. Im Block 70–100 hat „Würfelraten“ Vorrang vor dem Lückencode, weil es die Klausurform „Plan in Code übertragen“ ist. Der Lückencode läuft dann gemeinsam am Beamer. Im letzten Block entfällt zuerst die Brücke zu Python, dann wird Station 5 zu Hause gemacht. Die Hausaufgabe wächst dann auf 48 Minuten, das wird ausdrücklich gesagt.</p>
+
+<p class="k-small k-muted"><strong>Vertiefungen (je etwa 20 Minuten, wenn die Gruppe zügig ist).</strong> Theorie: Abschnitt 5 „Was das Betriebssystem tut“, im Plenum direkt nach dem Block 10–40, weil er den Weg des Programms aus Block 1 weiterführt: die vier Aufgaben am Schaubild, Vorhersage „Zweimal gestartet“, am Beamer den Task-Manager öffnen (Prozesse, Arbeitsspeicher, Prozessorlast), Übung „Wer ist zuständig?“. Die Zeit kommt aus dem Puffer dieses Blocks (5 Minuten) und daraus, dass der Rechner-Baukasten nur als Vorführung läuft. Praxis: im Labor die zwei freiwilligen Stationen „Vertiefung: Pasch-Jagd entwerfen“ (nur Entwurf, kein Code). Sie laufen im Block 70–100 für alle, die „Würfelraten“ früh fertig haben, nicht im Plenum. Reicht die Zeit nicht für beide, läuft nur die Theorie, weil sie im Plenum ohne Einzelbetreuung geht; die Praxis bleibt zum Nachlesen im Labor. Beides ist nicht klausurrelevant und zählt nicht im Fortschritt. Das Pflichttraining bleibt bei 42 Minuten.</p>
 
 <p class="k-small k-muted">Die drei Klausurformen im Termin: Plan zeichnen (Hauptplan in Block 40–70), Plan in Code übertragen („Würfelraten“ in Block 70–100), Code lesen (Vorhersagen in den Blöcken 40–70, 70–100 und 100–125, Lückencode, Spielzeug-Rechner). Zu Hause kommen dazu: Plan in Code im Klausurmodus (Training 2), Fehler finden (Training 3) und Zerlegen selbst (Training 4). <code>import random</code> und <code>random.randint(a, b)</code> samt beider Grenzen sind Klausurstoff und müssen im Kopf sein: Die Klausur gibt die zwei Zeilen nicht vor.</p>
 

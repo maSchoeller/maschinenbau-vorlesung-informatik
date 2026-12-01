@@ -773,3 +773,23 @@ Belegt heißt: im Code gelesen oder gerechnet. Nicht ausprobiert ist ausdrückli
 3. `return` in einem Zweig: Pläne schreiben das Ergebnis in eine Variable und haben ein Ende; im Code darf `return` im Zweig stehen. Kein Werkzeugbau (gilt für Termin 08 bis 10).
 4. 3D-Aufgabe: Schraube `schraube(d, l)` mit `verschiebe(…, 0, 0, d)`, Ersatz `bezeichnung(d, l)`.
 5. Termin 07 wird angepasst: In `app/inhalte/v07/labor/w-trace.daten.json` verschwindet `x` nach der Rückgabe (`weg`). Termin 08 korrigiert nichts mehr: Der Satz „Hilfsmittel“ ist in Festlegung 10 und Station 3 gestrichen. Die Änderung an Termin 07 gehört nicht zu diesem Papier.
+
+---
+
+# Vertiefungen (2026-12-01)
+
+Grundlage: `briefing/vertiefung-semester-1.md`. Zwei Vertiefungen von je etwa 20 Minuten, nicht klausurrelevant, ohne neuen Stoff, zählen nicht im Fortschritt (`data-count="0"`, `extra="freiwillig"`). Das Pflichttraining bleibt bei 47 Minuten.
+
+**Theorie: Suchen ohne Rechner, Karten halbieren (Lerneinheit, Abschnitt 5, der Selbstcheck wird Abschnitt 6).**
+- Inhalt: 16 sortierte Karten (4, 9, 13, 18, 22, 27, 31, 36, 40, 45, 51, 58, 63, 70, 77, 85), gesucht ist die 58. Zwei Wege: von vorn (höchstens 16 Schritte) oder halbieren (vier Halbierungen, 2⁴ = 16). Regel: Man sieht die letzte Karte der linken Hälfte an; ist die gesuchte Zahl nicht größer, geht es links weiter, sonst rechts. So bleiben genau 16, 8, 4, 2, 1 Karten, und Teilen mit Rest ist nicht nötig. Rückgriff auf 2ⁿ aus Termin 05. Schaubild `site/assets/img/v08-karten-halbieren.svg` (Suchbereich als Balken, angesehene Karte dunkel). Tabelle Karten gegen Schritte: 16 (16 gegen 4), 1000 (1000 gegen 10, 2¹⁰ = 1024), 1 000 000 (1 000 000 gegen 20, 2²⁰ = 1 048 576). Ein Satz zum Zahlenraten in Termin 10 (nur angedeutet, die Strategie wird dort ausgeführt).
+- Vorhersage „1000 Karten“: 10 (richtig), 100, 500, 1000. Auflösung: 1000, 500, 250, 125, 63, 32, 16, 8, 4, 2, 1 sind zehn Halbierungen.
+- Übung `vertiefung-karten` (`lerneinheit/karten.daten.json`, `art="trace"`, Tabelle): die 27 in denselben Karten. Lösungen je Schritt (Karte, Richtung, Karten übrig): 8 links 8; 4 rechts 4; 6 links 2; 5 rechts 1. Ergebnis: Karte 6 zeigt 27. Die Kartenzahlen stehen als Tabelle über der Übung.
+- Zeit: Text und Schaubild 6, Vorhersage 4, Tabelle 2, Übung 8.
+- Folge für den Test `app/skripte/tests/termin08.test.mjs`: Die Zahl der Vorhersagen in der Lerneinheit steigt von 4 auf 5.
+
+**Praxis: Zählspiel „Buzz“ (Labor, Teil A nach „Fehler finden“, vor Teil B).**
+- Station `a-vertiefung-buzz` „Vertiefung: Zählspiel Buzz“ (2 Sterne, 12 Minuten): Hauptplan (Schleife, Raute mit `ist_teilbar(zahl, 3) or ist_teilbar(zahl, 5)`, Zähler im Zweig `ja`) steht da, der Plan von `ist_teilbar(zahl, teiler)` fehlt mit Absicht (Anschluss an `ist_gerade`). Eingelesen wird die Grenze; Ausgabe je Zahl die Zahl oder `Buzz`, zuletzt `Buzz: 9` bei 20. Bei 100 ergibt sich 47 (33 + 20 − 6). Tests mit den Grenzen 20, 100, 15, 2 und 3. Dateien `labor/w-vertiefung-buzz.*`. Gewählt wurde die Ausgabe jeder Zahl statt nur der Anzahl, damit die Aufgabe sich vom Training „Gerade Zahlen zählen“ (t-2: nur eine Anzahl) abhebt.
+- Station `a-vertiefung-namen` „Vertiefung: Welcher Name gilt wo?“ (2 Sterne, 8 Minuten): Ablauf verfolgen (`art="trace"`, `labor/w-vertiefung-namen.daten.json`) über `ist_teilbar` und `buzz` mit `zahl = 10`: drei verschiedene Plätze für `zahl` (draußen, in `buzz`, in `ist_teilbar`), `teiler` und die Rückgaben False, True, `Buzz`; Namen einer fertigen Funktion werden als `weg` eingetragen, wie in Station 3. Ausgabe `Buzz`.
+- Doppelung geprüft: Das Training „Schaltjahr“ (t-4) definiert `ist_teilbar(zahl, teiler)` selbst in seiner Aufgabenstellung. Sie baut nicht auf der Vertiefung auf (die Vertiefung ist freiwillig und kann entfallen); wer Buzz gemacht hat, kennt die Funktion schon. Das Training bleibt unverändert.
+
+**Dozentenplan:** Theorie nach Block 10–40, nur wenn er bis Minute 35 fertig ist; Praxis nach Block 70–100, vor „Programmieren 3“ (sie braucht `%` und `ist_gerade`); gestrafft werden Brücke im Warm-up (3), Vorhersage „input und plus“ (2), Programm B nur lesen (4), Fingerspiel am Beamer (1); bei knapper Zeit entfällt zuerst die Theorie, dann die zweite Praxisstation.

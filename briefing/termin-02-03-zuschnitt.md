@@ -1136,3 +1136,21 @@ Wenn die Zeit trotzdem knapp wird: Im Block 40–70 wird Station 2 nur gezeigt (
 - Geänderte Stationsreihenfolge und eine neunte Station: Die Reihenfolge von Termin 01 bleibt als festes Ritual.
 - Schere-Stein-Papier gegen den Computer: braucht Zufallszahlen.
 - Alle Maschinenbau-Beispiele, Wissens-Ampel, KI-Spiegel, Deep Dive.
+
+---
+
+# Vertiefungen (2026-12-01)
+
+Anlass und Regeln: `briefing/vertiefung-semester-1.md`. In Termin 03 laufen zwei Vertiefungen von je etwa 20 Minuten, wenn die Gruppe zügig ist. Nicht klausurrelevant, keine neuen Selbstcheck-Fragen, zählen nicht im Fortschritt, das Pflichttraining (zusammen mit dem Selbstcheck 47 Minuten) bleibt unverändert. Kein neues Python: `not` kommt erst in Termin 04, deshalb steht in der Theorie-Vertiefung kein Python.
+
+**Theorie: Logikgatter (Lerneinheit, Abschnitt 5, ca. 20 Minuten).** Der Selbstcheck rückt auf Abschnitt 6.
+- Inhalt: UND, ODER, NICHT als genormte Schaltsymbole (DIN EN 60617): Rechteck mit `&`, `≥1`, `1` mit Kreis am Ausgang. Eine Schaltung aus drei Gattern lesen (Beispiel ist der Ausdruck aus Abschnitt 4, Y = (A UND B) ODER (NICHT C)), einen Ausdruck als Schaltung zeichnen (Y = A UND (B ODER C), Lösung eingeklappt). Ausblick auf die SPS und ihren Funktionsplan in der Steuerungstechnik (ein Hinweis).
+- Schaubilder: `site/assets/img/v03-gatter-und.svg`, `v03-gatter-oder.svg`, `v03-gatter-nicht.svg`, `v03-schaltung-beispiel.svg`, `v03-schaltung-uebung.svg`, `v03-schaltung-loesung.svg`.
+- Aufgaben: Vorhersage „Welcher Ausdruck gehört zur Schaltung?“ (Antwort (NICHT A) UND B). Übung `trace` `gatter` (Daten `lerneinheit/gatter.daten.json`): Schaltung, Ausdruck, Wahrheitstabelle von Z = (NICHT A) UND B, 4 Zeilen mit Hilfsspalte NICHT A. Lösung: Zeilen 00, 01, 10, 11 ergeben Z = 0, 1, 0, 0.
+- Wo im Termin: letzter Block (110–135), hinter der Tabellenübung; dort wird die Tabelle an der Tafel nur zur Hälfte vorgerechnet und „Drei Schalter“ nur einmal gezeigt. Entfällt bei knapper Zeit zuerst.
+
+**Praxis: Jeden Weg einmal, Testfälle und Reihenfolge (Labor, Teil A nach „Fehler finden: Freibad-Kasse“, zwei Stationen, ca. 18 Minuten, `extra="freiwillig"`).**
+- Station `a-vertiefung-testfaelle` (1 Stern, 8 Minuten): Akku-Anzeige mit `elif`-Kette (Voll ab 80, Okay ab 20, Niedrig ab 5, sonst Kritisch). Vorhersage „Die besten Testwerte“ (Antwort 4, 5, 19, 20, 79, 80: jeder Weg einmal, jede Grenze von beiden Seiten), danach `trace` `w-vertiefung-testfaelle` (Daten `labor/w-vertiefung-testfaelle.daten.json`): Ausgabe für die sechs Werte. Lösung: Kritisch, Niedrig, Niedrig, Okay, Okay, Voll.
+- Station `a-vertiefung-reihenfolge` (2 Sterne, 10 Minuten): Code reparieren mit Tests, `w-vertiefung-reihenfolge`. Tageszeit (Nacht 0 bis 5, Vormittag 6 bis 11, Nachmittag 12 bis 17, Abend ab 18); die Vorlage fragt `>= 6` vor `>= 12` vor `>= 18`, Nachmittag und Abend werden nie erreicht. Lösung: die Fragen von der engsten zur weitesten umstellen (`>= 18` zuerst). Dateien `labor/w-vertiefung-reihenfolge.vorlage.py`, `.tests.py`, `.solution.py`.
+- Wo im Termin: Block 80–110, wenn die Gruppe mit der eigenen Aufgabe fertig ist und 15 Minuten Vorsprung hat. Reihenfolge der Vertiefungen: erst die Praxis, dann die Theorie.
+- Bewusst nicht: neue Sprachmittel, Schere-Stein-Papier und „Freibad-Kasse“ (stehen schon im Termin).

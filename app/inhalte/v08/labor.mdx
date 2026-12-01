@@ -1,6 +1,6 @@
 ---
 titel: "Termin 08 · Programmierlabor · Informatik Maschinenbau"
-beschreibung: "Programmierlabor zu Termin 08: Text und Zahl, Umwandlung, lokale Namen, der Rest beim Teilen, Funktionen mit True und False und eine Schraube in 3D. Mit Training zu Typen, geraden Zahlen, Bonuspunkten und Schaltjahren für zu Hause."
+beschreibung: "Programmierlabor zu Termin 08: Text und Zahl, Umwandlung, lokale Namen, der Rest beim Teilen, Funktionen mit True und False und eine Schraube in 3D. Mit zwei freiwilligen Vertiefungen (Zählspiel Buzz, Namen über zwei Funktionen) und Training zu Typen, geraden Zahlen, Bonuspunkten und Schaltjahren für zu Hause."
 body:
   data-lesson: V08
   data-page: labor
@@ -407,6 +407,67 @@ print(f"Brutto: {b:.2f} Euro")
 Probe: Es erscheint `Brutto: 119.00 Euro`. Mit 50 erscheint `Brutto: 59.50 Euro`, mit 0 erscheint `Brutto: 0.00 Euro`.
 
 </Fehlersuche>
+
+</Station>
+
+<Station id="a-vertiefung-buzz" titel="Vertiefung: Zählspiel Buzz" teil="A" sterne="2" min="12" extra="freiwillig">
+
+<p class="l-task__intro">Diese Station gehört zur Vertiefung im Termin und zählt nicht in deinem Fortschritt. Wieder gilt: erst der Plan, dann der Code. Die Funktion `ist_teilbar` kennst du von `ist_gerade`, sie bekommt nur einen zweiten Parameter.</p>
+
+<Aufgabe art="code" id="w-vertiefung-buzz" titel="Zählspiel Buzz" data-count="0" data-mode="programm" data-inputs="20">
+
+<div class="a-task__text">
+
+Beim Zählspiel sagen alle der Reihe nach die Zahlen ab 1. Ist eine Zahl durch 3 oder durch 5 teilbar, sagt man stattdessen „Buzz“. Eingelesen wird die letzte Zahl des Spiels (`grenze`). Ausgegeben wird jede Zahl oder `Buzz` in einer eigenen Zeile, zuletzt die Zeile `Buzz: 9`, wie oft Buzz gesagt wurde. Beispiel: Bei der Grenze 20 sind es 9 Mal (3, 5, 6, 9, 10, 12, 15, 18 und 20). Probier danach die Grenze 100 aus: Wie viele der Zahlen von 1 bis 100 sind durch 3 oder durch 5 teilbar? Eine Funktion `ist_teilbar(zahl, teiler)` antwortet mit True oder False.
+
+<Plan titel="Buzz, Hauptprogramm">
+
+```text
+Eingabe: grenze
+anzahl = 0
+Schleife: zahl von 1 bis grenze?
+  Entscheidung: ist_teilbar(zahl, 3) or ist_teilbar(zahl, 5)?
+    ja:
+      Ausgabe: "Buzz"
+      anzahl = anzahl + 1
+    nein:
+      Ausgabe: zahl
+Ausgabe: "Buzz:", anzahl
+```
+
+</Plan>
+
+<p class="k-small k-muted">Der Plan von <code>ist_teilbar</code> fehlt mit Absicht. Du kennst ihn von <code>ist_gerade</code>: Die Raute fragt, ob der Rest beim Teilen 0 ist.</p>
+
+</div>
+
+<Editor datei="labor/w-vertiefung-buzz.vorlage.py" aria-label="Python-Code: Zählspiel Buzz" />
+
+<Python rolle="tests" datei="labor/w-vertiefung-buzz.tests.py" />
+
+<Python rolle="solution" datei="labor/w-vertiefung-buzz.solution.py" />
+
+<Tipps>
+
+1. Die Funktion steht im Code zuerst. Sie ist `ist_gerade` mit einem zweiten Parameter: Statt durch 2 teilst du durch `teiler`.
+2. Jede Zeile des Hauptplans wird eine Zeile Code. Für „von 1 bis grenze“ schreibst du `range(1, grenze + 1)`.
+3. Die Bedingung ist ein Aufruf, dann `or`, dann ein zweiter Aufruf. Der Zähler wächst nur im Zweig `ja`.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="a-vertiefung-namen" titel="Vertiefung: Welcher Name gilt wo?" teil="A" sterne="2" min="8" extra="freiwillig">
+
+<p class="l-task__intro">Diese Station gehört zur Vertiefung im Termin und zählt nicht in deinem Fortschritt. Du verfolgst, wie `buzz` die Funktion `ist_teilbar` zweimal aufruft. Der Name `zahl` kommt dreimal vor: draußen, in `buzz` und in `ist_teilbar`. Es sind drei verschiedene Plätze. Ist eine Funktion fertig, gibt es ihre Namen nicht mehr: Trag dann <code>weg</code> ein.</p>
+
+<Aufgabe art="trace" id="w-vertiefung-namen" data-count="0">
+
+<Daten datei="labor/w-vertiefung-namen.daten.json" />
+
+</Aufgabe>
 
 </Station>
 

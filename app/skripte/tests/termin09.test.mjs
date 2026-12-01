@@ -134,7 +134,7 @@ test('Termin 09, Vermutungen: die Antwort steht nicht im Text davor', () => {
   const vorSpielzeug = ohneDozent.slice(0, ohneDozent.indexOf('<Explorable name="spielzeug"'));
   assert.ok(vorSpielzeug.includes('Vorhersage: Was steht am Ende in D?'), 'Vorhersage steht vor dem Baustein');
   for (const v of lerneinheit.matchAll(/<Vorhersage>([\s\S]*?)<\/Vorhersage>/g)) assert.equal([...v[1].matchAll(/^- \[x\]/gm)].length, 1);
-  assert.equal([...lerneinheit.matchAll(/<Vorhersage>/g)].length, 3);
+  assert.equal([...lerneinheit.matchAll(/<Vorhersage>/g)].length, 4);
   // Jeder Baustein hat eine Vermutung im Text
   for (const n of ['bauteile', 'zerlegen', 'spielzeug']) {
     const m = new RegExp(`<Explorable name="${n}"[^>]*>([\\s\\S]*?)</Explorable>`).exec(lerneinheit);

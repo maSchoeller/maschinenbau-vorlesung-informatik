@@ -132,7 +132,7 @@ test('Termin 08, Vermutungen: die Antwort steht nicht im Text davor', () => {
   assert.ok(!/2 mm|Wand bleibt|minus 4/.test(vorWand.replace(/<Kopf[\s\S]*?<\/Kopf>/, '')), 'vor der Buchsen-Vorhersage steht die Wanddicke nicht');
   /* jede Vorhersage: genau eine richtige Antwort */
   for (const v of text.matchAll(/<Vorhersage>([\s\S]*?)<\/Vorhersage>/g)) assert.equal([...v[1].matchAll(/^- \[x\]/gm)].length, 1);
-  assert.equal([...text.matchAll(/<Vorhersage>/g)].length, 4);
+  assert.equal([...text.matchAll(/<Vorhersage>/g)].length, 5);
 });
 
 test('Termin 08, Selbstcheck: sechs Fragen mit zusammen 20 Punkten, jede mit Erklärung und richtiger Antwort', () => {

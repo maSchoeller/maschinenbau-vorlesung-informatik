@@ -1,6 +1,6 @@
 ---
 titel: "Termin 10 · Programmierlabor · Informatik Maschinenbau"
-beschreibung: "Programmierlabor zu Termin 10: Zahlenraten in drei Stufen, vom Plan über die Schleife mit Hinweis bis zum Spiel mit Zähler und Funktionen. Mit Ausbau für die Schnellen, freiwilligem Training für die Praxisphase und der Knobelaufgabe „Der Computer rät“."
+beschreibung: "Programmierlabor zu Termin 10: Zahlenraten in drei Stufen, vom Plan über die Schleife mit Hinweis bis zum Spiel mit Zähler und Funktionen. Mit Ausbau für die Schnellen, freiwilligem Training für die Praxisphase, einer freiwilligen Vertiefung zum Beurteilen fremden Codes und der Knobelaufgabe „Der Computer rät“."
 body:
   data-lesson: V10
   data-page: labor
@@ -282,6 +282,150 @@ Nach jedem Spiel fragt das Programm `Noch einmal? (ja/nein)`. Bei `ja` beginnt e
 1. Das ganze Spiel steckt schon in `spiel()`. Du brauchst nur eine äußere Schleife.
 2. Karte 2 zeigt, wie `weiter` die Schleife steuert.
 3. `weiter` muss vor der Schleife einen Wert haben, der sie startet.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="a-vertiefung-fassungen" titel="Vertiefung: Drei Fassungen von Zahlenraten" teil="A" sterne="2" min="10" extra="freiwillig">
+
+<p class="l-task__intro">Diese Station gehört zur Vertiefung im Termin und zählt nicht in deinem Fortschritt. Du beurteilst Programme, die du nicht selbst geschrieben hast, ohne sie auszuführen: Was erscheint, und ist die Fassung gut?</p>
+
+Drei Fassungen sollen dasselbe tun wie dein Spiel, nur mit festem `geheim = 42`. Die Tipps sind nacheinander 60, 10 und 42. Erwartet wird diese Ausgabe:
+
+```text data-run="no"
+Zu groß
+Zu klein
+Richtig!
+Versuche: 3
+```
+
+Die Funktion `hinweis` kennst du. In den Fassungen A und B steht sie oben im Programm und ist hier weggelassen. Vermute zuerst auf Papier, dann klick die Antwort an.
+
+<div class="k-try">
+
+### Fassung A
+
+```python data-run="no"
+geheim = 42
+geraten = 0
+versuche = 1
+while geraten != geheim:
+    geraten = int(input("Dein Tipp: "))
+    print(hinweis(geraten, geheim))
+    versuche = versuche + 1
+print(f"Versuche: {versuche}")
+```
+
+<Vorhersage>
+
+Was gibt Fassung A bei den Tipps 60, 10 und 42 aus, und wie beurteilst du sie?
+
+- Sie gibt genau die erwartete Ausgabe aus und ist richtig
+- [x] Die Hinweise stimmen, aber die letzte Zeile lautet `Versuche: 4` statt `Versuche: 3`
+- Python meldet einen Fehler, weil `versuche` in der Schleife benutzt wird
+- Sie läuft nie zu Ende
+
+Der Zähler startet bei 1 statt bei 0, also zeigt er am Ende einen Versuch zu viel. Das Programm läuft ohne Meldung und sieht auf den ersten Blick richtig aus. Solche Fehler findest du nur, wenn du vorher weißt, was herauskommen muss.
+
+</Vorhersage>
+
+</div>
+
+<div class="k-try">
+
+### Fassung B
+
+```python data-run="no"
+geheim = 42
+geraten = int(input("Dein Tipp: "))
+versuche = 1
+while geraten != geheim:
+    print(hinweis(geraten, geheim))
+    versuche = versuche + 1
+print("Richtig!")
+print(f"Versuche: {versuche}")
+```
+
+<Vorhersage>
+
+Was gibt Fassung B bei den Tipps 60, 10 und 42 aus, und wie beurteilst du sie?
+
+- Sie gibt genau die erwartete Ausgabe aus und ist richtig
+- [x] `Zu groß` erscheint immer wieder, das Programm endet nie
+- `Zu groß` erscheint einmal, danach steht `Versuche: 2` da
+- Python meldet `NameError`, weil `geraten` nicht in der Schleife steht
+
+Der Tipp wird nur einmal gelesen, vor der Schleife. In der Schleife ändert sich weder `geraten` noch `geheim`, die Bedingung bleibt für immer wahr: eine Endlosschleife. Die Tipps 10 und 42 werden nie gelesen. Frag dich bei jeder Schleife: Was in der Bedingung ändert sich im Rumpf?
+
+</Vorhersage>
+
+</div>
+
+<div class="k-try">
+
+### Fassung C
+
+```python data-run="no"
+geheim = 42
+versuche = 0
+fertig = False
+while fertig == False:
+    geraten = int(input("Dein Tipp: "))
+    versuche = versuche + 1
+    if geraten == geheim:
+        print("Richtig!")
+        fertig = True
+    else:
+        if geraten < geheim:
+            print("Zu klein")
+        else:
+            print("Zu groß")
+print("Versuche: " + str(versuche))
+```
+
+<Vorhersage>
+
+Was gibt Fassung C bei den Tipps 60, 10 und 42 aus, und wie beurteilst du sie?
+
+- [x] Sie gibt die erwartete Ausgabe aus und ist richtig, aber umständlicher als nötig
+- Sie gibt die erwartete Ausgabe aus, ist aber falsch, weil `hinweis` fehlt
+- Sie gibt `Versuche: 2` aus, weil der Treffer nicht mitzählt
+- Python meldet einen Fehler bei `fertig == False`
+
+Die Ausgabe ist die erwartete, die Fassung ist richtig. Sie ist nur länger, als sie sein müsste: Die Hinweise stehen ein zweites Mal als `if` im Programm, obwohl es dafür `hinweis` gibt, und die Schleife braucht keine Hilfsvariable `fertig`, wenn sie mit `geraten != geheim` laufen kann. Richtig, aber umständlich ist kein Fehler.
+
+</Vorhersage>
+
+</div>
+
+</Station>
+
+<Station id="a-vertiefung-reparatur" titel="Vertiefung: Fassung B reparieren" teil="A" sterne="2" min="8" extra="freiwillig">
+
+<p class="l-task__intro">Diese Station gehört zur Vertiefung im Termin und zählt nicht in deinem Fortschritt. Du reparierst Fassung B aus der vorigen Station, jetzt mit einer echten Zufallszahl.</p>
+
+<Aufgabe art="code" id="w-fassung-b" titel="Fassung B reparieren" data-count="0" data-mode="programm">
+
+<div class="a-task__text">
+
+Das Programm in der Vorlage ist Fassung B: Es zieht eine Zahl von 1 bis 100, liest einen Tipp, zeigt Hinweise und am Ende `Richtig!` und die Zahl der Versuche. Es läuft aber nicht zu Ende. Repariere es so, dass bei der Zahl 42 und den Tipps 60, 10 und 42 diese vier Zeilen erscheinen: `Zu groß`, `Zu klein`, `Richtig!`, `Versuche: 3`. Der Aufbau bleibt: Der erste Tipp wird vor der Schleife gelesen. Dafür genügt eine zusätzliche Zeile.
+
+</div>
+
+<Editor datei="labor/w-fassung-b.vorlage.py" aria-label="Python-Code: Fassung B reparieren" />
+
+<Python rolle="tests" datei="labor/w-fassung-b.tests.py" />
+
+<Python rolle="solution" datei="labor/w-fassung-b.solution.py" />
+
+<Tipps>
+
+1. Die Bedingung der Schleife ist `geraten != geheim`. Wann kann sie falsch werden?
+2. Sie kann nur falsch werden, wenn sich `geraten` im Rumpf ändert. Wo wird `geraten` bisher gelesen?
+3. Eine zweite Zeile mit `input` gehört in den Rumpf der Schleife, nach dem Hinweis.
 
 </Tipps>
 
