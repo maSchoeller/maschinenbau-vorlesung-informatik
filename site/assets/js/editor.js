@@ -2,7 +2,7 @@
    editor.js – Code-Editor (CodeMirror 6) mit IntelliSense + Befehls-Bibliothek
    Klassisches Script:  <script src="…/assets/js/editor.js" defer></script>
    - macht aus  textarea.py-editor  und  .k-runner__code  automatisch Editoren
-   - fügt auf jeder Seite den Knopf „Befehls-Bibliothek“ (Seitenpanel) ein
+   - fügt auf jeder Seite den Knopf „Befehle“ (Seitenpanel) ein
    - lädt Bundle, Daten und Stylesheet selbst relativ zur eigenen URL
    - API:  window.KursEditor = { attach, getValue, setValue, openLibrary, lib, … }
    - Fällt das Bundle aus, bleibt die normale Textarea nutzbar.
@@ -593,15 +593,15 @@
     if (saved === null) P.stand = pageLesson();
 
     var toggle = el('button', { type: 'button', class: 'kb-toggle', 'aria-expanded': 'false', 'aria-controls': 'kb-panel' });
-    toggle.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M5 3h11a3 3 0 0 1 3 3v14.2a.8.8 0 0 1-1.2.7L15 19.4H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm1.2 4.2v1.6h8.6V7.2H6.2Zm0 3.6v1.6h8.6v-1.6H6.2Zm0 3.6V16h5.6v-1.6H6.2Z"/></svg><span>Befehls-Bibliothek</span>';
-    var aside = el('aside', { id: 'kb-panel', class: 'kb', 'aria-label': 'Befehls-Bibliothek', hidden: '' });
+    toggle.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M5 3h11a3 3 0 0 1 3 3v14.2a.8.8 0 0 1-1.2.7L15 19.4H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm1.2 4.2v1.6h8.6V7.2H6.2Zm0 3.6v1.6h8.6v-1.6H6.2Zm0 3.6V16h5.6v-1.6H6.2Z"/></svg><span>Befehle</span>';
+    var aside = el('aside', { id: 'kb-panel', class: 'kb', 'aria-label': 'Befehle', hidden: '' });
     var closeBtn = el('button', { type: 'button', class: 'kb__close', 'aria-label': 'Bibliothek schließen', text: '×' });
-    var head = el('div', { class: 'kb__head' }, [el('h2', { class: 'kb__title', text: 'Befehls-Bibliothek' }), closeBtn]);
+    var head = el('div', { class: 'kb__head' }, [el('h2', { class: 'kb__title', text: 'Befehle' }), closeBtn]);
     var searchId = 'kb-q', searchIn = el('input', { type: 'search', id: searchId, class: 'kb__search', placeholder: 'Befehl suchen, z. B. runden oder for', autocomplete: 'off', spellcheck: 'false' });
     var catSel = el('select', { id: 'kb-cat', class: 'kb__sel' });
     var standSel = el('select', { id: 'kb-stand', class: 'kb__sel' });
     var tools = el('div', { class: 'kb__tools' }, [
-      el('label', { class: 'k-sr', 'for': searchId, text: 'Suche in der Befehls-Bibliothek' }), searchIn,
+      el('label', { class: 'k-sr', 'for': searchId, text: 'Befehle durchsuchen' }), searchIn,
       el('div', { class: 'kb__row' }, [
         el('label', { class: 'kb__lab' }, ['Kategorie', catSel]),
         el('label', { class: 'kb__lab' }, ['Mein Stand', standSel])
@@ -637,8 +637,8 @@
       toggle.classList.toggle('kb-toggle--dock', docked);
       if (docked) toggle.classList.remove('kb-toggle--bar');
       closeBtn.textContent = docked ? '›' : '×';
-      closeBtn.setAttribute('aria-label', docked ? 'Bibliothek einklappen' : 'Bibliothek schließen');
-      toggle.setAttribute('aria-label', docked ? 'Befehls-Bibliothek ausklappen' : 'Befehls-Bibliothek');
+      closeBtn.setAttribute('aria-label', docked ? 'Befehle einklappen' : 'Befehle schließen');
+      toggle.setAttribute('aria-label', docked ? 'Befehle ausklappen' : 'Befehle nachschlagen');
     }
     place();
 
@@ -704,8 +704,11 @@
       if (isDocked()) { dock.setAttribute('data-state', 'closed'); document.documentElement.classList.add('kb-dock-closed'); }
       if (returnFocus) toggle.focus();
     }
-    toggle.addEventListener('click', function () { P.open ? close(false) : open(); });
-    closeBtn.addEventListener('click', function () { close(true); });
+    /* Die angedockte Spalte startet eingeklappt; nur ein ausdrückliches Aufklappen wird auf diesem Gerät gemerkt. */
+    function dockMerk() { try { return localStorage.getItem('inf-mb/bibliothek/dock-offen') === '1'; } catch (e) { return false; } }
+    function dockMerken(offen) { if (!isDocked()) return; try { if (offen) localStorage.setItem('inf-mb/bibliothek/dock-offen', '1'); else localStorage.removeItem('inf-mb/bibliothek/dock-offen'); } catch (e) {} }
+    toggle.addEventListener('click', function () { if (P.open) { dockMerken(false); close(false); } else { dockMerken(true); open(); } });
+    closeBtn.addEventListener('click', function () { dockMerken(false); close(true); });
     aside.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !isDocked()) { ev.stopPropagation(); close(true); } });
     searchIn.addEventListener('input', function () { P.query = searchIn.value; showList(); });
     catSel.addEventListener('change', function () { P.kategorie = catSel.value; showList(); });
@@ -724,14 +727,14 @@
         var jetzt = isDocked();
         if (jetzt === zuletztAngedockt) return;
         zuletztAngedockt = jetzt;
-        var wasOpen = P.open; place(); if (isDocked()) open(undefined, { keepFocus: true }); else if (wasOpen) close(false);
+        var wasOpen = P.open; place(); if (isDocked()) { if (dockMerk()) open(undefined, { keepFocus: true }); else close(false); } else if (wasOpen) close(false);
       };
       if (mq.addEventListener) mq.addEventListener('change', onMode); else if (mq.addListener) mq.addListener(onMode);
       /* Die Hülle blendet die Spalte neben dem Tutor aus (body.app--panel): Dann zieht der Knopf in die Kopfzeile, das Panel wird Overlay */
       if (window.MutationObserver) new MutationObserver(onMode).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     }
     panel = P;
-    if (isDocked()) open(undefined, { keepFocus: true });
+    if (isDocked()) { if (dockMerk()) open(undefined, { keepFocus: true }); else close(false); }
     return P;
   }
   function openLibrary(id) { Promise.all([loadLib(), loadCM().catch(function () { return null; })]).then(function () { buildPanel().open_(id); }); }

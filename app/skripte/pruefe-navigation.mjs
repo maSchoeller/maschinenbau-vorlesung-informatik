@@ -47,6 +47,7 @@ async function main() {
     for (const g of [{ n: 'desktop', width: 1440, height: 900 }, { n: 'tablet', width: 1024, height: 768 }]) {
       console.log('== ' + g.n + ' ' + g.width + '×' + g.height);
       const ctx = await browser.newContext({ viewport: { width: g.width, height: g.height }, locale: 'de-DE' });
+      await ctx.addInitScript(() => { window.KURS_LESEZEIT = 1e9; });
       const page = await ctx.newPage();
       const konsole = [];
       page.on('pageerror', (e) => konsole.push(String(e)));
@@ -103,7 +104,7 @@ async function main() {
       await page.evaluate(() => window.KursSpeicher.sofort.schreiben('inf-mb/app/zuletzt', { url: 'glossar.html', titel: 'Glossar', art: 'glossar', lektion: null, zeit: new Date().toISOString() }));
       await page.reload(); await page.waitForTimeout(700);
       let haupt = await page.locator('main').innerText();
-      pruefe(!/Weiter, wo du warst/.test(haupt), 'Zuletzt = Glossar: kein „Weiter, wo du warst“ auf Heute');
+      pruefe(!/Zuletzt geöffnet/.test(haupt), 'Zuletzt = Glossar: keine „Zuletzt geöffnet“-Zeile auf Heute');
       pruefe(await page.locator('main a.k-btn:not(.k-btn--ghost)').count() === 1, 'Heute: genau ein primärer Knopf (Stand begonnen)');
       const warm = await page.locator('.np-warmup li').count();
       const warmSoll = Math.min(3, 2 * (Math.min(t.length, 3) - 1));   /* aus den früheren begonnenen Lektionen, höchstens 2 je Lektion */
@@ -112,11 +113,11 @@ async function main() {
       const maxLek = Math.max(...Object.values(proLektion.reduce((a, x) => ((a[x] = (a[x] || 0) + 1), a), {})), 0);
       pruefe(maxLek <= 2, 'Warm-up: höchstens 2 Aufgaben je Lektion');
 
-      /* Zuletzt = Lektion: Weiter-Knopf zeigt auf die Lektion */
+      /* Zuletzt = Lektion eines anderen Termins: kleine Zeile „Zuletzt geöffnet“ mit Link, weiterhin ein Hauptknopf */
       await page.evaluate((u) => window.KursSpeicher.sofort.schreiben('inf-mb/app/zuletzt', { url: 'lektionen/' + u, titel: 'Test', art: 'lerneinheit', lektion: 'V01', zeit: new Date().toISOString() }), t[t.length - 1].lerneinheit);
       await page.reload(); await page.waitForTimeout(700);
-      pruefe(await page.locator('main a.k-btn:not(.k-btn--ghost)').count() === 1, 'Heute mit „Weiter“: genau ein primärer Knopf');
-      pruefe(/Weiter, wo du warst/.test(await page.locator('main').innerText()), 'Zuletzt = Lektion: „Weiter, wo du warst“ erscheint');
+      pruefe(await page.locator('main a.k-btn:not(.k-btn--ghost)').count() === 1, 'Heute mit Zuletzt-Zeile: genau ein primärer Knopf');
+      pruefe(/Zuletzt geöffnet: /.test(await page.locator('main').innerText()) && await page.locator('main .np-meta a').count() === 1, 'Zuletzt = anderer Termin: „Zuletzt geöffnet“ mit Link erscheint');
 
       /* Hinweis wegklicken: Fokus bleibt auf der Seite */
       const zu = page.locator('.np-hinweis__zu');
@@ -143,6 +144,16 @@ async function main() {
       await page.goto(basis + 'lernpfad.html'); await page.waitForTimeout(500);
       pruefe(await page.locator('.lp-station').count() === kurs.termine.length && kurs.termine.length === 20, 'Lernpfad zeigt die 20 Termine');
       pruefe(await page.locator('.lp-material [data-nr], .lp-seite[data-nr]').count() >= t.length, 'Lernpfad nennt zu den Terminen alle aktiven Lektionen (' + t.length + ')');
+      pruefe(await page.locator('.lp-station .lp-titel__link').count() === t.length && await page.locator('.lp-station .k-btn').count() === 0, 'Lernpfad: je Termin ein Titel-Link, keine Knöpfe');
+      pruefe(await page.locator('details.lp-phase[open]').count() === 2, 'Lernpfad: alles fertig, beide Semester offen');
+      /* Ohne Stand ist das 2. Semester zu; ein Anker auf einen Termin darin öffnet es (frisch geladen, nicht nur Hash-Wechsel) */
+      await page.evaluate(() => localStorage.clear());
+      await page.goto('about:blank');
+      await page.goto(basis + 'lernpfad.html'); await page.waitForTimeout(500);
+      pruefe(await page.locator('details.lp-phase[data-semester="2"]:not([open])').count() === 1, 'Lernpfad ohne Stand: 2. Semester eingeklappt');
+      await page.goto('about:blank');
+      await page.goto(basis + 'lernpfad.html#termin-' + kurs.termine[kurs.termine.length - 1].kennung); await page.waitForTimeout(500);
+      pruefe(await page.locator('details.lp-phase[data-semester="2"][open]').count() === 1, 'Lernpfad: Anker öffnet das eingeklappte Semester');
       if (g.n === 'desktop') await page.screenshot({ path: path.join(APP, '.cache', 'nav-lernpfad.png') }).catch(() => {});
       pruefe(konsole.length === 0, 'keine Konsolenfehler' + (konsole.length ? ': ' + konsole.slice(0, 3).join(' | ') : ''));
       await ctx.close();

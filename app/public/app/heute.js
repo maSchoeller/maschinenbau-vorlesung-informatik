@@ -1,6 +1,6 @@
 /* =============================================================
    app/heute.js – Seite „Heute“ (Rolle Navigation)
-   Rangfolge: 1 Weiter, wo du warst · 2 aktuelle Lektion · 3 Warm-up · 4 ein dezenter Hinweis.
+   Rangfolge: 1 Dein nächster Schritt (ein Block, ein Hauptknopf) · 2 Warm-up · 3 ein dezenter Hinweis.
    Ohne Stand bleibt der statisch gerenderte Einstieg („Starte mit Termin 01“) stehen. Kennungen („V01“) bleiben Schlüssel;
    angezeigt wird immer KursApp.termin.lang/kurz (kern.js).
    Liest den Stand über KursStand (stand.js), die letzte Seite aus inf-mb/app/zuletzt.
@@ -58,64 +58,61 @@
     if (!z.lektion && !/^lektionen\//.test(z.url)) return null;
     return z;
   }
-  function zeitText(iso) {
-    var d = new Date(iso);
-    if (isNaN(d.getTime())) return '';
-    var heute = new Date();
-    var gleich = d.toDateString() === heute.toDateString();
-    var uhr = d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-    return gleich ? 'heute um ' + uhr + ' Uhr' : 'am ' + d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) + '. um ' + uhr + ' Uhr';
-  }
-
   /* ── Bausteine ──────────────────────────────────────────── */
-  function weiterBlock(z, primaer) {
-    var titel = String(z.titel || 'Zuletzt geöffnete Seite').replace(/\s*·\s*Informatik Maschinenbau\s*$/, '');
-    var meta = [z.lektion ? window.KursApp.termin.lang(z.lektion) : '', zeitText(z.zeit)].filter(Boolean).join(' · ');
-    return el('section', { class: 'np-block', 'aria-labelledby': 'h-weiter' }, [
-      el('h2', { id: 'h-weiter', text: 'Weiter, wo du warst' }),
-      el('a', { class: 'k-btn np-gross' + (primaer ? '' : ' k-btn--ghost'), href: A.url(z.url) }, [el('span', { class: 'np-gross__text', text: titel }), ic('chevron-right')]),
-      meta ? el('p', { class: 'k-small k-muted np-meta', text: 'Zuletzt geöffnet: ' + meta }) : null
+  function zuletztZeile(z, t) {
+    /* kleine Zeile unter dem Block, wenn die letzte Seite zu einem anderen Termin gehört */
+    var ziel = z && z.lektion ? termine.filter(function (x) { return x.nr === z.lektion; })[0] : null;
+    var name = ziel ? A.termin.lang(ziel.nr) + ' · ' + ziel.kurz : String(z.titel || 'Zuletzt geöffnete Seite').replace(/\s*·\s*Informatik Maschinenbau\s*$/, '');
+    return el('p', { class: 'k-small k-muted np-meta' }, ['Zuletzt geöffnet: ', el('a', { href: A.url(z.url), text: name })]);
+  }
+
+  /* Ein Teil des Termins als Statuszeile: Name, Status mit Symbol und Text, Fortschritt, schlichter Link */
+  function zeile(name, stand, text, href) {
+    return el('li', { class: 'np-zeile' }, [
+      el('span', { class: 'np-zeile__name', text: name }),
+      el('span', { class: 'np-zeile__stand' }, [standMarke(stand), text ? el('span', { class: 'k-muted', text: text }) : null]),
+      el('a', { class: 'np-zeile__link', href: href }, ['öffnen', el('span', { class: 'np-sr', text: ' ' + name })])
     ]);
   }
 
-  function schritt(nr, name, stand, text, linkText, href, primaer, naechster) {
-    var li = el('li', { class: 'np-schritt' + (naechster ? ' is-naechster' : '') }, [
-      el('span', { class: 'np-schritt__nr', 'aria-hidden': 'true', text: String(nr) }),
-      el('div', { class: 'np-schritt__text' }, [
-        el('h3', { text: name }),
-        el('p', { class: 'k-small' }, [standMarke(stand), el('span', { class: 'k-muted', text: ' · ' + text })])
-      ]),
-      el('a', { class: 'k-btn' + (primaer ? '' : ' k-btn--ghost'), href: href }, [el('span', { text: linkText }), ic('chevron-right')])
-    ]);
-    return li;
-  }
-
-  function lektionBlock(t, s, wartet, primaerHier) {
+  function lektionBlock(t, s, wartet, z) {
     var v = s.verstehen, l = s.labor;
+    var beginn = hatLaborBeginn(t);
     var vStand = v.ganz ? (v.gesamt ? 'fertig' : 'offen') : (v.fertig ? 'begonnen' : 'offen');
-    var lStand = !l.vorhanden ? 'offen' : (l.ganz ? 'fertig' : (l.geloest || hatLaborBeginn(t) ? 'begonnen' : 'offen'));
-    var vText = v.gesamt ? v.fertig + ' von ' + plural(v.gesamt, 'Abschnitt', 'Abschnitten') + ' abgehakt' : 'Lerneinheit';
-    var lText = l.vorhanden ? l.geloest + ' von ' + plural(l.gesamt, 'Aufgabe', 'Aufgaben') + ' gelöst' : 'zu dieser Lektion gibt es kein Labor';
+    var lStand = !l.vorhanden ? 'offen' : (l.ganz ? 'fertig' : (l.geloest || beginn ? 'begonnen' : 'offen'));
+    var vText = v.gesamt ? v.fertig + ' von ' + plural(v.gesamt, 'Abschnitt', 'Abschnitten') : '';
+    var lText = l.gesamt ? l.geloest + ' von ' + plural(l.gesamt, 'Aufgabe', 'Aufgaben') + ' gelöst' : '';
 
-    var vAnker = v.offenAnker && v.fertig ? '#' + v.offenAnker : '';
-    var vLink = t.lerneinheit + vAnker;
-    var vKnopf = v.ganz ? 'Nochmal lesen' : (v.fertig ? 'Weiter lesen' : 'Verstehen starten');
-    var lAnker = l.offenAnker && (l.geloest || hatLaborBeginn(t)) ? '#' + l.offenAnker : '';
-    var lLink = (t.labor || t.lerneinheit) + lAnker;
-    var lKnopf = !l.vorhanden ? 'Zur Lerneinheit' : (l.ganz ? 'Labor wiederholen' : (l.geloest || lAnker ? 'Weiter im Labor' : 'Labor starten'));
+    var vLink = t.lerneinheit + (v.offenAnker && v.fertig ? '#' + v.offenAnker : '');
+    var lLink = (t.labor || t.lerneinheit) + (l.offenAnker && (l.geloest || beginn) ? '#' + l.offenAnker : '');
 
-    /* nächster Schritt: Verstehen, solange nicht fertig; danach Labor */
-    var naechsterIstVerstehen = !v.ganz;
-    var li = [
-      schritt(1, 'Verstehen', vStand, vText, vKnopf, A.url(vLink), primaerHier && naechsterIstVerstehen, naechsterIstVerstehen),
-      l.vorhanden ? schritt(2, 'Labor', lStand, lText, lKnopf, A.url(lLink), primaerHier && !naechsterIstVerstehen, !naechsterIstVerstehen && !l.ganz) : null
-    ];
+    /* Der eine Hauptknopf: zuerst die zuletzt geöffnete Seite dieses Termins (wenn ihr Teil nicht fertig ist),
+       sonst der erste unfertige Teil, Verstehen vor Labor */
+    var zuHier = z && z.lektion === t.nr;
+    var zuPfad = zuHier ? z.url.split('#')[0] : '';
+    var zuLabor = zuHier && !!t.labor && (zuPfad === t.labor || zuPfad.slice(-(t.labor.length + 1)) === '/' + t.labor);
+    var knopf;
+    if (zuHier && ((zuLabor && l.vorhanden && !l.ganz) || (!zuLabor && !v.ganz))) {
+      knopf = { text: zuLabor ? 'Weiter im Labor' : 'Weiter mit Verstehen', href: z.url };
+    } else if (!v.ganz) {
+      knopf = { text: v.fertig ? 'Weiter mit Verstehen' : 'Verstehen starten', href: vLink };
+    } else if (l.vorhanden && !l.ganz) {
+      knopf = { text: l.geloest || beginn ? 'Weiter im Labor' : 'Labor starten', href: lLink };
+    } else {
+      knopf = { text: 'Nochmal lesen', href: vLink };
+    }
+
     return el('section', { class: 'np-block', 'aria-labelledby': 'h-lektion' }, [
-      el('p', { class: 'np-kicker', text: wartet ? 'Als Nächstes' : 'Jetzt dran' }),
-      el('h2', { id: 'h-lektion', text: window.KursApp.termin.lang(t.nr) + ' · ' + t.kurz }),
+      el('p', { class: 'np-kicker', text: 'Dein nächster Schritt' }),
+      el('h2', { id: 'h-lektion', text: A.termin.lang(t.nr) + ' · ' + t.kurz }),
       el('p', { class: 'np-hook', text: t.hook }),
-      wartet ? el('p', { class: 'k-small k-muted', text: 'Diese Lektion ist erst ' + window.KursStand.freigabeText(t.freigabe).replace(/^ab /, 'ab dem ') + ' freigegeben. Du kannst schon hineinschauen.' }) : null,
-      el('ol', { class: 'np-schritte' }, li)
+      wartet ? el('p', { class: 'k-small k-muted', text: 'Dieser Termin ist erst ' + window.KursStand.freigabeText(t.freigabe).replace(/^ab /, 'ab dem ') + ' freigegeben. Du kannst schon hineinschauen.' }) : null,
+      el('a', { class: 'k-btn np-gross', href: A.url(knopf.href) }, [el('span', { class: 'np-gross__text', text: knopf.text }), ic('chevron-right')]),
+      el('ul', { class: 'np-zeilen' }, [
+        zeile('Verstehen', vStand, vText, A.url(vLink)),
+        l.vorhanden ? zeile('Labor', lStand, lText, A.url(lLink)) : null
+      ]),
+      z && !zuHier ? zuletztZeile(z, t) : null
     ]);
   }
   function hatLaborBeginn(t) {
@@ -123,19 +120,21 @@
     try { var b = window.KursApp.fortschritt.nurPruefbare(t, KS.sofort.lesen(KS.pfad(t.nr, 'begonnen')) || {}); return Object.keys(b).length > 0; } catch (e) { return false; }
   }
 
-  function fertigBlock() {
+  function fertigBlock(z) {
     /* Solange noch nicht alle Termine des Plans Seiten haben, ist „alles fertig“ nur der aktuelle Stand */
     if (planOffen) {
       return el('section', { class: 'np-block', 'aria-labelledby': 'h-lektion' }, [
         el('h2', { id: 'h-lektion', text: 'Du bist auf dem aktuellen Stand' }),
         el('p', { text: 'Stark. Die Seiten zum nächsten Termin werden rechtzeitig vor dem Termin freigeschaltet.' }),
-        el('a', { class: 'k-btn', href: A.url('lernpfad.html') }, [el('span', { text: 'Zum Lernpfad' }), ic('chevron-right')])
+        el('a', { class: 'k-btn', href: A.url('lernpfad.html') }, [el('span', { text: 'Zum Lernpfad' }), ic('chevron-right')]),
+        z ? zuletztZeile(z) : null
       ]);
     }
     return el('section', { class: 'np-block', 'aria-labelledby': 'h-lektion' }, [
       el('h2', { id: 'h-lektion', text: 'Alle Lektionen sind abgeschlossen' }),
       el('p', { text: 'Stark. Jetzt lohnt sich die Wiederholung vor der Klausur.' }),
-      el('a', { class: 'k-btn', href: A.url('lernpfad.html') }, [el('span', { text: 'Zum Lernpfad' }), ic('chevron-right')])
+      el('a', { class: 'k-btn', href: A.url('lernpfad.html') }, [el('span', { text: 'Zum Lernpfad' }), ic('chevron-right')]),
+      z ? zuletztZeile(z) : null
     ]);
   }
 
@@ -211,11 +210,10 @@
 
     var akt = S.aktuell(termine, st);
     var teile = [];
-    if (z) teile.push(weiterBlock(z, !!akt));
     if (akt) {
-      teile.push(lektionBlock(termine[akt.index], st[akt.index], akt.wartet, !z));
+      teile.push(lektionBlock(termine[akt.index], st[akt.index], akt.wartet, z));
     } else {
-      teile.push(fertigBlock());
+      teile.push(fertigBlock(z));
     }
     teile.push(warmupBlock(warmupWahl(akt ? akt.index : termine.length, st)));
     teile.push(hinweisBlock(hinweis));

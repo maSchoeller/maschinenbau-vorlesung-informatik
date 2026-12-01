@@ -39,6 +39,37 @@
   tasks.forEach(function (t, i) { index[t.id] = i; });
   var current = -1;
 
+  /* ── Programmierstationen: Aufgabenstellung links, Editor mit Knöpfen und Ergebnis rechts ──
+     Gilt für Stationen mit genau einer Code-Aufgabe (data-a="code" oder "run") mit Editor. Das Gerüst steht immer da;
+     ob zwei Spalten daraus werden, entscheidet labor.css per Container-Query (schmal: wie bisher untereinander).
+     Links: alles vor der Aufgabe (Einleitung, Bilder) und ihre Aufgabenstellung bis zum Editor, rechts die Aufgabe selbst.
+     Was hinter der Aufgabe steht (z. B. Erklärschritte), bleibt unter beiden Spalten. */
+  function baueSpalten(sec) {
+    var arten = $$('.a-task[data-a]', sec);
+    if (arten.length !== 1) return;
+    var a = arten[0], art = a.getAttribute('data-a');
+    if (art !== 'code' && art !== 'run') return;
+    var ed = $('.a-editor', a);
+    if (!ed || ed.parentNode !== a || a.parentNode !== sec) return;
+    var kopf = $('.l-task__head', sec);
+    var lese = el('div', { class: 'l-task__lese' });
+    var split = el('div', { class: 'l-task__split' });
+    var kids = Array.prototype.slice.call(sec.children);
+    var pos = kids.indexOf(a);
+    kids.forEach(function (k, i) { if (i < pos && k !== kopf) lese.appendChild(k); });
+    Array.prototype.slice.call(a.children).forEach(function (k) {
+      if (k === ed) return;
+      if (k.compareDocumentPosition(ed) & Node.DOCUMENT_POSITION_FOLLOWING) lese.appendChild(k);   // steht vor dem Editor
+    });
+    sec.insertBefore(split, a);
+    split.appendChild(lese);
+    a.classList.add('l-task__werk');
+    split.appendChild(a);
+    sec.classList.add('l-task--code');
+    sec._code = a;
+  }
+  tasks.forEach(baueSpalten);
+
   /* Knobelaufgaben (data-knobel, Teil K) sind freiwillig: Status und Bearbeitung wie bei jeder Aufgabe, aber sie
      zählen nirgends mit. countable() ist die Menge, die zählt („x/11“, Fortschritt); statusNodes() die, deren
      Status die Liste zeigt (mit Knobelaufgaben). */
@@ -120,6 +151,14 @@
     if (select) select.appendChild(og);
   });
 
+  /* Ist die Programmieraufgabe der Station gelöst, wird „Weiter“ der rote Hauptknopf (Prüfen wird dafür in aufgaben.js zweitrangig) */
+  function refreshPager() {
+    if (!next || current < 0) return;
+    var t = tasks[current];
+    var fertig = !!t._code && statusOf(t) === 'done';
+    next.classList.toggle('k-btn--ghost', !fertig);
+  }
+
   function refreshStatus() {
     tasks.forEach(function (t) {
       var s = statusOf(t), it = items[t.id];
@@ -140,6 +179,7 @@
         else if (s === 'part') t._stat.textContent = ' · begonnen';
       }
     });
+    refreshPager();
     // Kompakte Fortschrittsangabe für die eingeklappte Leiste („3/11“)
     if (countEl) {
       var zaehl = countable(lab), geloest = bucket('aufg');
@@ -232,6 +272,7 @@
       a.appendChild(el('span', { class: 'lab__pagerto', text: tasks[k].getAttribute('data-title') }));
     }
     setLink(prev, i - 1, -1); setLink(next, i + 1, 1);
+    refreshPager();
     // Nach der letzten Pflichtstation führt „Weiter“ nicht stillschweigend in die freiwilligen Knobelaufgaben
     var vorKnobel = !istKnobel(t) && !!tasks[i + 1] && istKnobel(tasks[i + 1]);
     if (vorKnobel && next) next.hidden = true;

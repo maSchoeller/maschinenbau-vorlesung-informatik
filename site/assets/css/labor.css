@@ -128,3 +128,27 @@ html.lab-liste-zu { --lab-liste: 52px; }
 .l-task--knobel .l-task__kicker { font-weight: 600; }
 .lab__knobelhint { flex: 1 1 100%; margin: 0; order: -1; max-width: var(--k-measure); font-size: var(--fs-sm); color: var(--text); }
 .lab__knobelhint a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+
+/* ── Programmierstationen: Aufgabenstellung links, Editor rechts ─────────────
+   labor.js legt bei Stationen mit einer Code-Aufgabe (art="code" oder "run") das Gerüst .l-task__split an:
+   links .l-task__lese (Einleitung, Bilder, Aufgabentext), rechts .l-task__werk (Editor, Knopfleiste, Ausgabe, Ergebnis).
+   Schmal bleibt alles untereinander wie bisher; ab ca. 880 px Breite der Aufgabenspalte stehen beide nebeneinander. */
+.lab__main { container: labmain / inline-size; }
+.l-task__lese > * + * { margin-top: var(--k-block-gap); }
+.l-task__lese figure, .l-task__lese img, .l-task__lese svg:not(.pap) { max-width: 100%; height: auto; }
+.l-task__split > .l-task__werk { margin-top: var(--k-block-gap); }
+.l-task__split > .l-task__lese:empty + .l-task__werk { margin-top: 0; }
+@container labmain (min-width: 880px) {
+  .l-task__split { display: grid; grid-template-columns: minmax(16rem, 2fr) minmax(0, 3fr); gap: 0 var(--sp-6); align-items: start; }
+  /* Nichts für links (Aufgabe ohne Titel und Einleitung): eine Spalte */
+  .l-task__split:has(> .l-task__lese:empty) { grid-template-columns: minmax(0, 1fr); }
+  .l-task__split > .l-task__werk {
+    margin-top: 0; padding: 4px; min-width: 0;
+    position: sticky; top: var(--app-oben, var(--sp-4));
+    max-height: calc(100vh - var(--app-oben, var(--sp-4)) - var(--sp-4)); overflow-y: auto;
+  }
+  /* Knopfleiste bleibt beim Blättern im Ergebnis sichtbar, samt Kurzergebnis */
+  .l-task__werk .a-bar { position: sticky; top: 0; z-index: 2; background: var(--surface); padding: var(--sp-2) 0; margin-top: var(--sp-1); }
+  /* Platz in der Höhe: der Editor braucht in der rechten Spalte nicht mehr als die Mindesthöhe von 18 Zeilen */
+  .l-task__werk .ke .cm-editor { max-height: 36rem; }
+}

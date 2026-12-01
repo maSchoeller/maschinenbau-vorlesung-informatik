@@ -72,33 +72,108 @@
     });
   }
 
+  /* Abschnitt automatisch erledigt: Das Ende (.k-done) war sichtbar UND der Abschnitt war insgesamt mindestens
+     LESEZEIT Sekunden zu mindestens 30 % im Bild (Tab im Hintergrund zählt nicht). Der Selbstcheck (Abschnitt mit
+     .k-quiz) gilt stattdessen als erledigt, wenn jede Frage einmal geprüft wurde (initQuiz ruft sec._markDone).
+     „Rückgängig“ merkt sich den Abschnitt unter dem Schlüssel done-aus (Karte Abschnitt -> 1), damit die
+     Automatik ihn nicht gleich wieder markiert; der Schlüssel done bleibt unverändert (Heute und Lernpfad zählen ihn).
+     Prüfskripte können die Lesezeit mit window.KURS_LESEZEIT (Sekunden, vor kurs.js) verkürzen. */
+  function lesezeitSek() { return typeof window.KURS_LESEZEIT === 'number' ? window.KURS_LESEZEIT : 20; }
+  function abschnittsName(sec) {
+    var h = $('.k-section__title', sec) || $('h2', sec);
+    return h ? h.textContent.replace(/\s+/g, ' ').trim() : 'Abschnitt';
+  }
+
   function initProgress() {
     var lesson = document.body.getAttribute('data-lesson');
     if (!lesson) return;
-    var done = doneSections(lesson);
+    var refs = {};   // id -> {sec, box, zeit, endeGesehen, sichtbar, setze}
+    function ausKarte() { return Store.get(lesson, 'done-aus') || {}; }
+    function schreibe(id, an, aus) {
+      var d = doneSections(lesson);
+      if (an) d[id] = 1; else delete d[id];
+      Store.set(lesson, 'done', d);
+      var a = ausKarte();
+      if (aus === true) a[id] = 1; else if (aus === false) delete a[id];
+      Store.set(lesson, 'done-aus', Object.keys(a).length ? a : null);
+    }
     $$('.k-section[data-section]').forEach(function (sec) {
       var id = sec.getAttribute('data-section');
       var inner = $('.k-section__inner', sec) || sec;
-      var btn = el('button', { type: 'button', class: 'k-btn k-btn--link k-btn--small', 'aria-pressed': done[id] ? 'true' : 'false' });
-      function label() {
-        btn.textContent = '';
-        if (btn.getAttribute('aria-pressed') === 'true') { btn.appendChild(window.KIcon('check')); btn.appendChild(document.createTextNode('Abschnitt erledigt (rückgängig)')); }
-        else btn.textContent = 'Abschnitt als erledigt markieren';
+      var hatQuiz = !!$('.k-quiz', sec);
+      var ref = refs[id] = { sec: sec, zeit: 0, endeGesehen: false, sichtbar: false, hatQuiz: hatQuiz };
+      var box = el('div', { class: 'k-done' });
+      var line = el('p', { class: 'k-done__status' });
+      var btn = el('button', { type: 'button', class: 'k-btn k-btn--link k-btn--small' });
+      box.appendChild(line);
+      function ist() { return !!doneSections(lesson)[id]; }
+      function zeige() {
+        line.textContent = '';
+        if (ist()) {
+          line.classList.add('is-done');
+          line.appendChild(window.KIcon('check'));
+          line.appendChild(document.createTextNode('Abschnitt erledigt · '));
+          btn.textContent = 'Rückgängig';
+        } else {
+          line.classList.remove('is-done');
+          line.appendChild(document.createTextNode(hatQuiz ? 'Wird als erledigt markiert, wenn du alle Fragen geprüft hast. ' : 'Wird als erledigt markiert, wenn du bis hier gelesen hast. '));
+          btn.textContent = 'Jetzt erledigt';
+        }
+        line.appendChild(btn);
       }
-      label();
-      btn.addEventListener('click', function () {
-        var on = btn.getAttribute('aria-pressed') !== 'true';
-        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-        var d = doneSections(lesson); if (on) d[id] = 1; else delete d[id];
-        Store.set(lesson, 'done', d);
-        label(); updateProgress(lesson);
-      });
+      /* an=true: manuell (hebt die Sperre auf) oder automatisch (null: Sperre unverändert); an=false: Rückgängig, sperrt die Automatik */
+      function setze(an, manuell) {
+        if (ist() === an) return;
+        schreibe(id, an, an ? (manuell ? false : null) : true);
+        zeige(); updateProgress(lesson);
+        announce(abschnittsName(sec) + (an ? ': Abschnitt als erledigt markiert.' : ': Markierung zurückgenommen.'));
+      }
+      ref.setze = setze;
+      btn.addEventListener('click', function () { var war = ist(); setze(!war, !war); btn.focus(); });
+      zeige();
+      /* Selbstcheck meldet sich hier (siehe initQuiz); nach „Rückgängig“ nicht erneut automatisch */
       sec._markDone = function () {
-        if (btn.getAttribute('aria-pressed') !== 'true') btn.click();
+        if (!ausKarte()[id] && !ist()) setze(true, false);
       };
-      inner.appendChild(el('div', { class: 'k-done' }, [btn]));
+      inner.appendChild(box);
+      ref.box = box;
     });
     updateProgress(lesson);
+
+    /* Lesen erkennen: nur Abschnitte ohne Selbstcheck, noch nicht erledigt und nicht zurückgenommen */
+    if ('IntersectionObserver' in window) {
+      var offen = Object.keys(refs).filter(function (id) { return !refs[id].hatQuiz && !doneSections(lesson)[id] && !ausKarte()[id]; });
+      if (offen.length) {
+        var endeIo = new IntersectionObserver(function (es) {
+          es.forEach(function (en) {
+            if (!en.isIntersecting) return;
+            offen.forEach(function (id) { if (refs[id].box === en.target) refs[id].endeGesehen = true; });
+            endeIo.unobserve(en.target);
+          });
+        });
+        var secIo = new IntersectionObserver(function (es) {
+          es.forEach(function (en) { offen.forEach(function (id) { if (refs[id].sec === en.target) refs[id].sichtbar = en.isIntersecting; }); });
+        });
+        offen.forEach(function (id) { endeIo.observe(refs[id].box); secIo.observe(refs[id].sec); });
+        var tick = setInterval(function () {
+          if (document.visibilityState !== 'visible') return;   // Tab im Hintergrund: Zeit steht
+          var vh = window.innerHeight || document.documentElement.clientHeight;
+          var uebrig = 0;
+          offen.forEach(function (id) {
+            var r = refs[id];
+            if (r.fertig) return;
+            if (doneSections(lesson)[id] || ausKarte()[id]) { r.fertig = true; return; }
+            uebrig++;
+            if (!r.sichtbar) return;
+            var b = r.sec.getBoundingClientRect();
+            var sicht = Math.min(b.bottom, vh) - Math.max(b.top, 0);
+            if (sicht >= Math.min(.3 * b.height, .3 * vh)) r.zeit += 1;   // mind. 30 % des Abschnitts (bei sehr langen: 30 % des Fensters)
+            if (r.endeGesehen && r.zeit >= lesezeitSek()) { r.fertig = true; r.setze(true, false); }
+          });
+          if (!uebrig) clearInterval(tick);
+        }, 1000);
+      }
+    }
 
     // aktive Sprungmarke
     if ('IntersectionObserver' in window) {
@@ -206,8 +281,9 @@
       var actions = el('div', { class: 'k-q__actions' });
       var checkBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--ghost', text: 'Prüfen' });
       var retryBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--link', text: 'Nochmal versuchen', hidden: '' });
-      actions.appendChild(checkBtn); actions.appendChild(retryBtn);
-      var getAnswer, markOptions, lockInputs, setAnswer, optTexte = '';
+      var loesungBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--link', text: 'Lösung zeigen', hidden: '' });
+      actions.appendChild(checkBtn); actions.appendChild(retryBtn); actions.appendChild(loesungBtn);
+      var getAnswer, markOptions, markWrongOnly, leereAntwort, lockInputs, setAnswer, optTexte = '';
       /* Bearbeitungsstand: frage:<quiz>.<frage> = {v, f, p (Punkte im ersten Versuch), a (mc: gewählte Antworten in Reihenfolge der Vorlage; sonst Text), ok, o (zum Nochmal-Versuch geöffnet)} */
       var stFrage = lesson ? stand('frage:' + quizId + '.' + id) : KEIN_STAND;
 
@@ -237,6 +313,8 @@
           return { ok: ok, a: sel.map(function (o) { return o.nr; }).sort(function (x, y) { return x - y; }) };
         };
         markOptions = function () { inputs.forEach(function (o) { o.lab.classList.toggle('is-right', o.lab._correct); o.lab.classList.toggle('is-wrong', o.inp.checked && !o.lab._correct); }); };
+        markWrongOnly = function () { inputs.forEach(function (o) { o.lab.classList.toggle('is-wrong', o.inp.checked && !o.lab._correct); }); };
+        leereAntwort = function () { inputs.forEach(function (o) { o.inp.checked = false; }); };
         lockInputs = function (lock) { inputs.forEach(function (o) { o.inp.disabled = lock; if (!lock) { o.lab.classList.remove('is-right', 'is-wrong'); } }); };
         setAnswer = function (a) {
           if (!Array.isArray(a) || !a.every(function (n) { return n >= 0 && n < inputs.length && n === Math.floor(n); })) return false;
@@ -272,71 +350,115 @@
           return { ok: ans.split('|').some(function (a) { return normOut(a.replace(/\\n/g, '\n')) === mine; }), a: v };
         };
         markOptions = function (ok) { input.style.borderColor = ok ? 'var(--k-ok)' : 'var(--k-bad)'; };
+        leereAntwort = function () { input.value = ''; };
         lockInputs = function (lock) { input.readOnly = lock; if (!lock) input.style.borderColor = ''; };
         setAnswer = function (a) { if (typeof a !== 'string') return false; input.value = a; return true; };
         optTexte = ans;
       }
       var frageF = kurzHash([type, q.getAttribute('data-answer') || '', q.getAttribute('data-points') || '', q.getAttribute('data-tol') || '', q.getAttribute('data-tol-rel') || '', optTexte].join('|'));
-      var letzter = null, offen = false;
+      /* Zwei Stufen: Beim ersten falschen Prüfen sieht man nur, was man selbst falsch gewählt hat (Lösung und Erklärung bleiben
+         verborgen, damit man sich erst erinnern muss). Erst das zweite Prüfen oder „Lösung zeigen“ löst auf.
+         phase 0 = frisch, 1 = erster Versuch falsch, 2 = aufgelöst. Punkte zählen nur für den ersten Versuch. */
+      var letzter = null, offen = false, phase = 0;
       function frageStand() {
         if (!state[id].answered || !letzter) return null;
         var o = { v: 1, f: frageF, p: state[id].pts, ok: letzter.ok ? 1 : 0 };
+        if (phase === 1) o.s = 1;   // Lösung noch verborgen (ältere Stände ohne s: aufgelöst)
         if (offen) o.o = 1; else o.a = letzter.a;
         return o;
       }
-
-      function show(res) {
-        var ok = res.ok;
+      function sichere() { if (!stelleWieder) stFrage.aendern(frageStand); }
+      function koepfe(text, ok, pointsTxt) {
         fb.hidden = false;
         fb.className = 'k-q__fb ' + (ok ? 'is-right' : 'is-wrong');
-        var head;
-        if (res.invalid) head = 'Das ist keine Zahl. Beispiel: 3,5 oder 1e-3.';
-        else head = ok ? 'Richtig.' : 'Nicht ganz.';
-        var pointsTxt = '';
-        if (!state[id].answered && !res.invalid) {
-          state[id].answered = true; state[id].pts = ok ? pts : 0;
-          setTimeout(function () { releasePres(q); }, 0);
-          pointsTxt = ok ? ' +' + pts + ' P.' : ' 0 von ' + pts + ' P. (erster Versuch).';
-        }
         fb.innerHTML = '';
         var fbHead = el('strong');
-        if (!res.invalid) fbHead.appendChild(window.KIcon(ok ? 'check' : 'x'));
-        fbHead.appendChild(document.createTextNode((res.invalid ? '' : ' ') + head + pointsTxt));
+        fbHead.appendChild(window.KIcon(ok ? 'check' : 'x'));
+        fbHead.appendChild(document.createTextNode(' ' + text + (pointsTxt || '')));
         fb.appendChild(fbHead);
-        if (!res.invalid && explHTML) { var d = el('div'); d.innerHTML = explHTML; fb.appendChild(d); }
-        if (!res.invalid) {
-          markOptions(ok);
-          if (ok) { lockInputs(true); checkBtn.hidden = true; retryBtn.hidden = true; }
-          else { lockInputs(true); checkBtn.hidden = true; retryBtn.hidden = false; }
-          offen = false;
-          letzter = { ok: ok, a: res.a };
-          renderScore();
-          if (!stelleWieder) stFrage.aendern(frageStand);
-        }
       }
+      function nurFalsches() {
+        if (type === 'mc') markWrongOnly(); else markOptions(false);
+      }
+      /* Erster Versuch falsch: nur Falsches markieren, kein Hinweis auf die Lösung */
+      function ersterFehler(pointsTxt) {
+        phase = 1; offen = false;
+        lockInputs(true); nurFalsches();
+        koepfe('Nicht ganz. Versuch es noch einmal.', false, pointsTxt);
+        checkBtn.hidden = true; retryBtn.hidden = false; loesungBtn.hidden = false;
+      }
+      /* Aufgelöst: richtige Antworten und Erklärung zeigen. art: erst | zweit | loesung */
+      function aufloesen(res, art, pointsTxt) {
+        phase = 2; offen = false;
+        lockInputs(true); markOptions(res.ok);
+        var text = res.ok ? (art === 'erst' ? 'Richtig.' : 'Richtig im zweiten Versuch.') : (art === 'loesung' ? 'So sieht die Lösung aus.' : 'Nicht ganz.');
+        koepfe(text, res.ok, pointsTxt);
+        if (!res.ok && type !== 'mc' && ans) {
+          var l = ans.split('|')[0].replace(/\\n/g, '\n');
+          fb.appendChild(el('div', { text: 'Lösung: ' + l + (q.getAttribute('data-unit') && type === 'num' ? ' ' + q.getAttribute('data-unit') : '') }));
+        }
+        if (explHTML) { var d = el('div'); d.innerHTML = explHTML; fb.appendChild(d); }
+        checkBtn.hidden = true; retryBtn.hidden = true; loesungBtn.hidden = true;
+        setTimeout(function () { releasePres(q); }, 0);
+      }
+      /* Eingabe wieder frei und leer: zweiter Versuch */
+      function neuerVersuch() {
+        lockInputs(false); leereAntwort();
+        fb.hidden = true; retryBtn.hidden = true; checkBtn.hidden = false; loesungBtn.hidden = false;
+        offen = true;
+      }
+
       checkBtn.addEventListener('click', function () {
         var res = getAnswer();
         if (!res) { fb.hidden = false; fb.className = 'k-q__fb is-wrong'; fb.textContent = 'Wähle oder tippe erst eine Antwort.'; return; }
+        if (res.invalid) { fb.hidden = false; fb.className = 'k-q__fb is-wrong'; fb.textContent = 'Das ist keine Zahl. Beispiel: 3,5 oder 1e-3.'; return; }
         state[id].tries++;
-        show(res);
+        letzter = { ok: res.ok, a: res.a };
+        if (phase === 0) {
+          state[id].answered = true; state[id].pts = res.ok ? pts : 0;
+          if (res.ok) aufloesen(res, 'erst', ' +' + pts + ' P.');
+          else ersterFehler(' 0 von ' + pts + ' P. (erster Versuch).');
+        } else {
+          aufloesen(res, 'zweit');
+        }
+        renderScore();
+        sichere();
       });
       retryBtn.addEventListener('click', function () {
-        lockInputs(false); fb.hidden = true; retryBtn.hidden = true; checkBtn.hidden = false;
-        offen = true; stFrage.aendern(frageStand);
+        neuerVersuch();
+        sichere();
+        var f = $('input:not([disabled])', q); if (f) f.focus();
+      });
+      loesungBtn.addEventListener('click', function () {
+        if (phase !== 1) return;
+        if (letzter && letzter.a != null) setAnswer(letzter.a);   // die eigene (falsche) Antwort neben der Lösung zeigen
+        letzter = { ok: false, a: letzter ? letzter.a : null };
+        aufloesen({ ok: false }, 'loesung');
+        sichere();
       });
       stFrage.wiederherstellen(function (w) {
-        if (!w || w.f !== frageF || state[id].answered || !(w.p >= 0 && w.p <= pts) || (!w.o && !setAnswer(w.a))) return false;
+        if (!w || w.f !== frageF || state[id].answered || !(w.p >= 0 && w.p <= pts)) return false;
+        var res = null;
+        if (!w.o) {
+          if (w.a == null) {          // „Lösung zeigen“ im zweiten Versuch ohne eigene Antwort: aufgelöst, falsch
+            if (w.ok) return false;
+            res = { ok: false, a: null };
+          } else {
+            if (!setAnswer(w.a)) return false;
+            res = getAnswer(); if (!res || res.invalid) return false;
+          }
+        }
         stelleWieder = true;
         try {
-          if (w.o) {
-            state[id].answered = true; state[id].pts = w.p; letzter = { ok: !!w.ok, a: w.a };
-            offen = true; renderScore();
+          state[id].answered = true; state[id].pts = w.p; state[id].tries = 1;
+          if (w.o) {          // zum zweiten Versuch geöffnet (ältere Stände ohne s: ebenso, die Lösung bleibt verborgen)
+            letzter = { ok: false, a: null }; phase = 1; neuerVersuch(); renderScore();
             return;
           }
-          var res = getAnswer();
-          if (!res || res.invalid) return false;
-          state[id].answered = true; state[id].pts = w.p; state[id].tries = 1;
-          show(res);
+          letzter = { ok: res.ok, a: res.a };
+          if (w.s && !res.ok) ersterFehler('');
+          else aufloesen(res, res.ok ? (w.p > 0 || pts === 0 ? 'erst' : 'zweit') : 'zweit');
+          renderScore();
         } finally { stelleWieder = false; }
       });
     });
@@ -844,6 +966,70 @@ _result
     try { document.dispatchEvent(new CustomEvent('kurs:eingabemodus', { detail: { modus: m } })); } catch (e) { /* ältere Browser */ }
   };
   /* Umschalter „Eingaben: im Terminal | vorab eintragen“; onChange(modus) bei jeder Änderung (auch auf anderen Runnern) */
+  /* Menü „Mehr“ in der Knopfleiste: selten gebrauchte Aktionen. Knopf mit aria-haspopup="menu" und aria-expanded;
+     Pfeiltasten wechseln den Eintrag, Escape und Klick daneben schließen, der Fokus kehrt zum Knopf zurück.
+     Ohne Einträge bleibt der Knopf verborgen. Fremde Knöpfe mit der Klasse .wb-knopf (Werkbank, werkbank-knopf.js)
+     wandern beim Einfügen in die Leiste automatisch ins Menü (beobachte). */
+  var mehrZaehler = 0;
+  Py.mehrMenue = function () {
+    var nr = ++mehrZaehler;
+    var wrap = el('div', { class: 'k-mehr', hidden: '' });
+    var btn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--ghost k-mehr__btn', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-controls': 'k-mehr-' + nr });
+    btn.appendChild(document.createTextNode('Mehr')); btn.appendChild(window.KIcon('chevron-down'));
+    var list = el('div', { class: 'k-mehr__liste', role: 'menu', id: 'k-mehr-' + nr, hidden: '' });
+    wrap.appendChild(btn); wrap.appendChild(list);
+    function items() { return $$('[role="menuitem"]', list).filter(function (b) { return !b.hidden && !b.disabled; }); }
+    function isOpen() { return !list.hidden; }
+    function ausserhalb(e) { if (!wrap.contains(e.target)) schliessen(false); }
+    function schliessen(fokus) {
+      if (!isOpen()) return;
+      list.hidden = true; btn.setAttribute('aria-expanded', 'false');
+      document.removeEventListener('pointerdown', ausserhalb, true);
+      if (fokus) btn.focus();
+    }
+    function oeffnen(zuerst) {
+      var l = items(); if (!l.length) return;
+      list.hidden = false; btn.setAttribute('aria-expanded', 'true');
+      document.addEventListener('pointerdown', ausserhalb, true);
+      l[zuerst === 'letzter' ? l.length - 1 : 0].focus();
+    }
+    btn.addEventListener('click', function () { if (isOpen()) schliessen(true); else oeffnen(); });
+    btn.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); oeffnen(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); oeffnen('letzter'); }
+    });
+    list.addEventListener('keydown', function (e) {
+      var l = items(), i = l.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); l[(i + 1) % l.length].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); l[(i - 1 + l.length) % l.length].focus(); }
+      else if (e.key === 'Home') { e.preventDefault(); l[0].focus(); }
+      else if (e.key === 'End') { e.preventDefault(); l[l.length - 1].focus(); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); schliessen(true); }
+      else if (e.key === 'Tab') schliessen(false);
+    });
+    list.addEventListener('click', function () { schliessen(false); });
+    function sync() { wrap.hidden = !list.children.length; if (wrap.hidden) schliessen(false); }
+    function hinzu(b) {
+      b.setAttribute('role', 'menuitem'); b.setAttribute('tabindex', '-1');
+      b.classList.add('k-mehr__item');
+      list.appendChild(b); sync();
+    }
+    /* Werkbank-Knopf übernehmen: voller Name als sichtbarer Text, Symbol bleibt */
+    function uebernimm(b) {
+      if (b.parentNode === list) return;
+      Array.prototype.slice.call(b.childNodes).forEach(function (n) { if (n.nodeType === 3) n.nodeValue = 'In der Werkbank öffnen'; });
+      hinzu(b);
+    }
+    function beobachte(bar) {
+      $$('.wb-knopf', bar).forEach(uebernimm);
+      if (!window.MutationObserver) return;
+      new MutationObserver(function () {
+        Array.prototype.slice.call(bar.children).forEach(function (n) { if (n.classList && n.classList.contains('wb-knopf')) uebernimm(n); });
+      }).observe(bar, { childList: true });
+    }
+    return { el: wrap, button: btn, hinzu: hinzu, beobachte: beobachte, schliessen: schliessen };
+  };
+
   Py.modusSchalter = function (onChange) {
     var wrap = el('div', { class: 'k-imodus', role: 'group', 'aria-label': 'Eingaben für input()' });
     wrap.appendChild(el('span', { class: 'k-imodus__label', 'aria-hidden': 'true', text: 'Eingaben:' }));
@@ -1178,13 +1364,18 @@ _result
     if (!ta.id) ta.id = 'runner-' + Math.random().toString(36).slice(2, 8);
     if (!ta.getAttribute('aria-label')) ta.setAttribute('aria-label', 'Python-Code, editierbar');
 
-    var runBtn = el('button', { type: 'button', class: 'k-btn k-btn--small', text: 'Ausführen' });
+    /* Knopfleiste: Ausführen und Schritt für Schritt immer, alles Seltene erscheint erst bei Bedarf
+       (Zurücksetzen nach einer Änderung, Abbrechen beim Warten, Eingabe-Umschalter bei input(), Rest im Menü „Mehr“) */
+    var runBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--ghost' });
+    runBtn.appendChild(window.KIcon('play')); runBtn.appendChild(document.createTextNode('Ausführen'));
     var stepBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--ghost' });
     stepBtn.appendChild(window.KIcon('steps')); stepBtn.appendChild(document.createTextNode('Schritt für Schritt'));
-    var resetBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--link', text: 'Zurücksetzen' });
+    var resetBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--link', text: 'Zurücksetzen', hidden: '' });
     var abortBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--ghost k-term__abbruch', text: 'Abbrechen', hidden: '' });
     var status = el('span', { class: 'k-runner__status', role: 'status', 'aria-live': 'polite' });
-    var bar = el('div', { class: 'k-runner__bar' }, [runBtn, stepBtn, abortBtn, resetBtn, status]);
+    var mehr = Py.mehrMenue();
+    var bar = el('div', { class: 'k-runner__bar' }, [runBtn, stepBtn, abortBtn, resetBtn, mehr.el, status]);
+    mehr.beobachte(bar);
     var out = el('pre', { class: 'k-runner__out', 'aria-live': 'polite', 'aria-label': 'Ausgabe', hidden: '' });
 
     // Eingaben für input(): im Terminal (Dialog in der Ausgabe) oder vorab im Feld „Eingaben“
@@ -1204,8 +1395,14 @@ _result
       schalter.el.hidden = !hat;
       stdinBox.hidden = !hat || Py.modus() !== 'vorab';
     }
-    stdinTa.addEventListener('input', fitStdin);
-    ta.addEventListener('input', syncStdinBox);
+    /* „Zurücksetzen“ nur, wenn es etwas zurückzusetzen gibt: Code oder Eingaben geändert, Tipp gewählt oder Ausgabe da */
+    var predict = null, predicted = null;
+    function syncReset() {
+      var anders = curCode() !== original || stdinTa.value !== stdinOrig || !!(predict && predicted);
+      resetBtn.hidden = !anders;
+    }
+    stdinTa.addEventListener('input', function () { fitStdin(); syncReset(); });
+    ta.addEventListener('input', function () { syncStdinBox(); syncReset(); });
     fitStdin(); syncStdinBox();
 
     ta.insertAdjacentElement('afterend', stdinBox);
@@ -1219,9 +1416,9 @@ _result
     var tryBox = box.closest('.k-try');
     /* Vorhersage: der erste Runner eines .k-try gehört zur Vorhersage darin, auch wenn er aus einem
        Codeblock entstanden ist (MDX-Lektionen schreiben den Code als ```python). */
-    var predict = tryBox && $('.k-predict', tryBox);
+    predict = tryBox && $('.k-predict', tryBox);
     if (predict && predict._kRunner && predict._kRunner !== box) predict = null;
-    var predicted = null, stVorhersage = KEIN_STAND, vorhersageLief = false;
+    var stVorhersage = KEIN_STAND, vorhersageLief = false;
     if (predict) {
       predict._kRunner = box;
       runBtn.disabled = true;
@@ -1243,6 +1440,7 @@ _result
           predicted = b;
           runBtn.disabled = false;
           status.textContent = 'Tipp gespeichert. Jetzt ausführen.';
+          syncReset();
           stVorhersage.aendern(tippStand);
         });
       });
@@ -1271,6 +1469,7 @@ _result
         predicted = b; runBtn.disabled = false;
         status.textContent = 'Tipp gespeichert. Jetzt ausführen.';
         if (w.g) { vorhersageLief = true; zeigeTipp(); }
+        syncReset();
       });
     }
 
@@ -1384,9 +1583,14 @@ _result
       if (term) term.abort(null);
       vizNachLauf = false;
       ta.value = original; stdinTa.value = stdinOrig; fitStdin(); syncStdinBox();
+      if (window.KursEditor && window.KursEditor.setValue) { try { window.KursEditor.setValue(ta, original); } catch (e) { /* Textfeld genügt */ } }
       out.textContent = ''; out.hidden = true; status.textContent = 'zurückgesetzt';
       if (out._kRich) out._kRich.textContent = '';
       if (predict) { box._kVorhersage.neu(); stVorhersage.loeschen(); status.textContent = 'zurückgesetzt. Erst tippen, dann ausführen.'; }
+      syncReset();
+      /* Mit Vorhersage ist „Ausführen“ jetzt gesperrt: Fokus auf die erste Antwort, sonst auf „Ausführen“ */
+      var fokus = runBtn.disabled ? $('.k-predict__opts button:not([disabled]), .k-predict input:not([disabled])', box) : runBtn;
+      if (fokus) fokus.focus();
     });
     box._kRunner = { run: run, ta: ta, stdinTa: stdinTa, out: out, terminal: function () { return term; } };
   }

@@ -184,3 +184,15 @@
   .a-gap__in { min-height: 44px; }
   .a-gap__code { line-height: 2.8; }
 }
+
+/* ── Kurzergebnis in der Knopfleiste (nach „Prüfen“) ─────────── */
+.a-sum:empty { display: none; }
+.a-sum { display: inline-flex; align-items: center; gap: .4em; font-size: var(--fs-sm); font-weight: 700; }
+.a-sum.is-ok { color: var(--k-ok-stark); }
+.a-sum.is-bad { color: var(--k-bad-stark); }
+.a-sum .k-ic { flex: none; }
+.a-sum__btn { display: inline-flex; align-items: center; gap: .4em; min-height: 40px; padding: 0 var(--sp-2); margin: 0; font: inherit; color: inherit; background: none; border: 0; border-radius: var(--r-base); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.a-sum__btn:hover { background: var(--flaeche-leise); }
+.a-sum__btn:focus-visible, .a-results:focus-visible { outline: 3px solid var(--k-focus); outline-offset: 2px; }
+@media (max-width: 1099px), (pointer: coarse) { .a-sum__btn { min-height: 44px; } }
+.a-results { scroll-margin-top: calc(var(--app-bar-h, 0px) + var(--sp-7)); }

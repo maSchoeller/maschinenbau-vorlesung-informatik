@@ -6,13 +6,8 @@
 
 export const BEREICHE = [
   { id: 'heute', name: 'Heute', icon: 'home', ziel: 'index.html', reiter: [] },
-  {
-    id: 'kurs', name: 'Kurs', icon: 'route', ziel: 'lernpfad.html', label: 'Kurs',
-    reiter: [
-      { id: 'lernpfad', name: 'Lernpfad', ziel: 'lernpfad.html' },
-      { id: 'glossar', name: 'Glossar', ziel: 'glossar.html' },
-    ],
-  },
+  /* Die Kennung 'kurs' bleibt (Lektionsseiten, Attribute); sichtbar heißt der Bereich „Lernpfad“, ohne Reiter. */
+  { id: 'kurs', name: 'Lernpfad', icon: 'route', ziel: 'lernpfad.html', label: 'Lernpfad', reiter: [] },
   {
     id: 'werkbank', name: 'Werkbank', icon: 'code', ziel: 'werkbank.html', label: 'Werkbank',
     reiter: [
@@ -21,7 +16,13 @@ export const BEREICHE = [
       { id: '3d-vorschau', name: '3D-Vorschau', ziel: 'werkzeuge/3d-vorschau.html' },
     ],
   },
-  { id: 'bibliothek', name: 'Bibliothek', icon: 'book', ziel: 'bibliothek.html', reiter: [] },
+  {
+    id: 'nachschlagen', name: 'Nachschlagen', icon: 'book', ziel: 'bibliothek.html', label: 'Nachschlagen',
+    reiter: [
+      { id: 'befehle', name: 'Befehle', ziel: 'bibliothek.html' },
+      { id: 'glossar', name: 'Glossar', ziel: 'glossar.html' },
+    ],
+  },
 ];
 
 /* Abgeschaltet, bis er zum neuen Kurs passt (2026-11-23): der Reiter „Über den Kurs“ (kurs.html); die Seite wird noch gebaut,
@@ -39,14 +40,14 @@ export const UNTEN = [
    Lektionsseiten (lektionen/*.html) gehören zum Bereich Kurs ohne Reiter (Lektionsleiste). */
 export const SEITEN = {
   'index.html': { bereich: 'heute', reiter: null, titel: 'Heute' },
-  'lernpfad.html': { bereich: 'kurs', reiter: 'lernpfad', titel: 'Lernpfad' },
-  'glossar.html': { bereich: 'kurs', reiter: 'glossar', titel: 'Glossar' },
+  'lernpfad.html': { bereich: 'kurs', reiter: null, titel: 'Lernpfad' },
+  'glossar.html': { bereich: 'nachschlagen', reiter: 'glossar', titel: 'Glossar' },
   'kurs.html': { bereich: 'kurs', reiter: null, titel: 'Über den Kurs' },
   'werkbank.html': { bereich: 'werkbank', reiter: 'werkbank', titel: 'Werkbank' },
   'geteilt.html': { bereich: 'werkbank', reiter: null, titel: 'Geteiltes Programm' },
   'pap-editor.html': { bereich: 'werkbank', reiter: 'pap-editor', titel: 'PAP-Editor' },
   'werkzeuge/3d-vorschau.html': { bereich: 'werkbank', reiter: '3d-vorschau', titel: '3D-Vorschau' },
-  'bibliothek.html': { bereich: 'bibliothek', reiter: null, titel: 'Bibliothek' },
+  'bibliothek.html': { bereich: 'nachschlagen', reiter: 'befehle', titel: 'Befehle' },
   'konto.html': { bereich: 'konto', reiter: null, titel: 'Konto' },
   'dozent.html': { bereich: 'konto', reiter: null, titel: 'Kursübersicht' },
   'offline.html': { bereich: null, reiter: null, titel: 'Offline' },

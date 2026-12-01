@@ -175,7 +175,7 @@ async function vorhersageOhneRunner(page) {
 /* Kennung intern, Termin sichtbar: Nirgends darf eine Kennung „V01“ in sichtbarem Text, in aria-label, title, alt oder
    placeholder stehen (auch nicht in verborgenen Teilen wie dem Lektionswähler; ein Vorleseprogramm liest sie sonst vor).
    Geprüft wird das DOM der geladenen Seite, danach die Teile, die erst auf Bedienung entstehen: Suche (Strg K) und, wo es sie gibt,
-   die Befehls-Bibliothek (Liste, ein Eintrag, Stand-Auswahl). Die Kennung als Schlüssel (data-Attribute, Adressen, Speicher) bleibt.
+   die Befehle (Liste, ein Eintrag, Stand-Auswahl). Die Kennung als Schlüssel (data-Attribute, Adressen, Speicher) bleibt.
    Keine Ausnahmen: auch die abgeschaltete Kursseite kurs.html, pap-editor.html und die Werkzeugseiten unterliegen der Regel. */
 const KENNUNG_AUSNAHMEN = [];
 const KENNUNG_MUSTER = '\\bV\\d\\d\\b';
@@ -211,23 +211,23 @@ async function kennungSichtbar(page, seite) {
     r.push(...(await scan('.suche-gruppe')).map((x) => 'Kennung sichtbar in der Suche (Suchwort „termin“): ' + x));
     await page.keyboard.press('Escape');
   } catch (e) { r.push('Suche ließ sich nicht prüfen: ' + String(e.message || e).split('\n')[0]); }
-  /* Befehls-Bibliothek */
+  /* Befehle */
   if (await page.locator('.kb-toggle').count()) {
     try {
       await page.evaluate(() => { const t = document.querySelector('.kb-toggle'); if (t && t.getAttribute('aria-expanded') !== 'true') t.click(); });
       await page.waitForSelector('#kb-panel .kb-item', { timeout: 6000 });
-      r.push(...(await scan('#kb-panel')).map((x) => 'Kennung sichtbar in der Befehls-Bibliothek: ' + x));
+      r.push(...(await scan('#kb-panel')).map((x) => 'Kennung sichtbar in der Befehle: ' + x));
       await page.evaluate(() => { const l = [...document.querySelectorAll('#kb-panel .kb-item')]; (l.find((b) => b.classList.contains('is-later')) || l[0]).click(); });
       await page.waitForSelector('#kb-panel .kb-detail', { timeout: 3000 });
-      r.push(...(await scan('#kb-panel')).map((x) => 'Kennung sichtbar im Eintrag der Befehls-Bibliothek: ' + x));
-    } catch (e) { r.push('Befehls-Bibliothek ließ sich nicht prüfen: ' + String(e.message || e).split('\n')[0]); }
+      r.push(...(await scan('#kb-panel')).map((x) => 'Kennung sichtbar im Eintrag der Befehle: ' + x));
+    } catch (e) { r.push('Befehle ließ sich nicht prüfen: ' + String(e.message || e).split('\n')[0]); }
     /* wieder schließen (das Panel läge sonst als Overlay über der Seite und finge die Klicks der nächsten Prüfungen ab) */
     await page.evaluate(() => { const c = document.querySelector('#kb-panel .kb__close'); const p = document.querySelector('#kb-panel'); if (c && p && !p.hidden) c.click(); });
   }
   return r;
 }
 
-/* Der Knopf „Befehls-Bibliothek“ überdeckt weder ein Bedienelement noch Aufgabeninhalt: In der App sitzt er fest in der Kopfzeile
+/* Der Knopf „Befehle“ überdeckt weder ein Bedienelement noch Aufgabeninhalt: In der App sitzt er fest in der Kopfzeile
    (Platz data-app-slot="werkzeuge") oder, solange die Spalte neben dem Labor offen ist, in dieser Spalte; er schwebt nicht mehr über
    dem Inhalt. Er ist erreichbar (Treffer in seiner Mitte), kollidiert nicht mit den Nachbarn in der Kopfzeile, hat Namen, aria-controls
    und aria-expanded und ist auf dem Tablet mindestens 44 px hoch. Mit geöffnetem Tutor muss er bedienbar bleiben. Seiten ohne Editor
@@ -242,20 +242,20 @@ async function bibliothekKnopf(page, tablet) {
       const t = document.querySelector('.kb-toggle');
       const imDock = !!t && !!t.closest('[data-library-dock]');
       /* In der Spalte des Labors ersetzt das Panel den Knopf (er ist dort eingeklappt unsichtbar): nur prüfen, dass das Panel sichtbar ist */
-      if (imDock && t.offsetParent === null) { const a = document.querySelector('#kb-panel'); if (!a || a.hidden) r.push('Befehls-Bibliothek ' + wann + ': weder Knopf noch Panel sichtbar'); return; }
-      if (!t || t.offsetParent === null) { r.push('Knopf „Befehls-Bibliothek“ ' + wann + ' nicht sichtbar'); return; }
+      if (imDock && t.offsetParent === null) { const a = document.querySelector('#kb-panel'); if (!a || a.hidden) r.push('Befehle ' + wann + ': weder Knopf noch Panel sichtbar'); return; }
+      if (!t || t.offsetParent === null) { r.push('Knopf „Befehle“ ' + wann + ' nicht sichtbar'); return; }
       const b = t.getBoundingClientRect(), cs = getComputedStyle(t);
-      if (!t.closest('.app-bar') && !imDock) r.push('Knopf „Befehls-Bibliothek“ ' + wann + ' sitzt weder in der Kopfzeile noch in der Spalte (' + cs.position + ')');
-      if (cs.position === 'fixed' || cs.position === 'absolute') r.push('Knopf „Befehls-Bibliothek“ ' + wann + ' schwebt über dem Inhalt (position: ' + cs.position + ')');
-      if (!t.getAttribute('aria-controls') || !t.getAttribute('aria-expanded') || !(t.getAttribute('aria-label') || t.textContent.trim())) r.push('Knopf „Befehls-Bibliothek“ ' + wann + ': Name, aria-controls oder aria-expanded fehlt');
-      if (tablet && b.height < 43.5) r.push('Knopf „Befehls-Bibliothek“ ' + wann + ' nur ' + Math.round(b.height) + ' px hoch');
+      if (!t.closest('.app-bar') && !imDock) r.push('Knopf „Befehle“ ' + wann + ' sitzt weder in der Kopfzeile noch in der Spalte (' + cs.position + ')');
+      if (cs.position === 'fixed' || cs.position === 'absolute') r.push('Knopf „Befehle“ ' + wann + ' schwebt über dem Inhalt (position: ' + cs.position + ')');
+      if (!t.getAttribute('aria-controls') || !t.getAttribute('aria-expanded') || !(t.getAttribute('aria-label') || t.textContent.trim())) r.push('Knopf „Befehle“ ' + wann + ': Name, aria-controls oder aria-expanded fehlt');
+      if (tablet && b.height < 43.5) r.push('Knopf „Befehle“ ' + wann + ' nur ' + Math.round(b.height) + ' px hoch');
       const treffer = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
-      if (!treffer || !(treffer === t || t.contains(treffer))) r.push('Knopf „Befehls-Bibliothek“ ' + wann + ' ist verdeckt von ' + (treffer ? name(treffer) : 'nichts'));
+      if (!treffer || !(treffer === t || t.contains(treffer))) r.push('Knopf „Befehle“ ' + wann + ' ist verdeckt von ' + (treffer ? name(treffer) : 'nichts'));
       if (t.closest('.app-bar')) {
         for (const n of document.querySelectorAll('.app-bar button, .app-bar a, .app-bar select')) {
           if (n === t || t.contains(n) || n.offsetParent === null) continue;
           const c = n.getBoundingClientRect();
-          if (c.width && c.height && b.left < c.right - 1 && b.right > c.left + 1 && b.top < c.bottom - 1 && b.bottom > c.top + 1) r.push('Knopf „Befehls-Bibliothek“ ' + wann + ' überdeckt ' + name(n));
+          if (c.width && c.height && b.left < c.right - 1 && b.right > c.left + 1 && b.top < c.bottom - 1 && b.bottom > c.top + 1) r.push('Knopf „Befehle“ ' + wann + ' überdeckt ' + name(n));
         }
       }
     };

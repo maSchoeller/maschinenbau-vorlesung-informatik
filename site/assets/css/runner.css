@@ -43,6 +43,21 @@
 .k-runner__bar .k-btn .k-ic { margin-right: .4em; }
 @media (max-width: 560px) { .k-runner__status { margin-left: 0; flex-basis: 100%; } }
 
+/* Menü „Mehr“ (selten gebrauchte Aktionen, z. B. „In der Werkbank öffnen“) */
+.k-mehr { position: relative; display: inline-block; }
+.k-mehr[hidden], .k-mehr__liste[hidden] { display: none; }
+.k-runner__bar .k-mehr__btn .k-ic { margin: 0 0 0 .3em; }
+.k-mehr__liste {
+  position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; min-width: 14rem; padding: var(--sp-1);
+  background: var(--surface); border: 1px solid var(--linie-stark); border-radius: var(--r-base); box-shadow: var(--shadow-raised);
+}
+.k-runner__bar .k-mehr__item {
+  display: flex; width: 100%; justify-content: flex-start; text-align: left; border: 0; border-radius: var(--r-sm);
+  background: transparent; color: var(--text); text-decoration: none; font-weight: 600;
+}
+.k-runner__bar .k-mehr__item:hover, .k-runner__bar .k-mehr__item:focus-visible { background: var(--flaeche-leise); color: var(--text); text-decoration: none; }
+.k-runner__bar .k-mehr__item:focus-visible { outline: 3px solid var(--k-focus); outline-offset: -2px; }
+
 /* Automatisch erzeugte Runner: Editorhöhe = Zeilenzahl, keine Mindesthöhe */
 .k-runner--auto { margin: var(--sp-4) 0; max-width: 100%; min-width: 0; }
 .k-runner--auto .ke .cm-editor { min-height: 0; }

@@ -218,12 +218,16 @@
   }
 
   /* ── Aufbau des Panels ────────────────────────────────────────── */
-  var wurzel, liste, status, form, eingabe, senden, kontextZeile, kontextText, schalter, restZeile, sperre, leer;
+  var wurzel, liste, status, form, eingabe, senden, kontextZeile, kontextText, schalter, restZeile, sperre, leer, hinweisZeile;
   var laeuft = false, offeneFrage = null;
 
   function aufbauen() {
     wurzel = el('div', { class: 'tutor' });
-    wurzel.appendChild(el('p', { class: 'tutor-hinweis', text: 'Der Tutor hilft dir beim Denken. Lösungen verrät er nicht.' }));
+    /* Sperre (anmelden, Kurscode, nicht eingerichtet): ganz oben als Leerzustand mit Überschrift und Knopf, nichts am unteren Rand */
+    sperre = el('div', { class: 'tutor-sperre', hidden: true });
+    wurzel.appendChild(sperre);
+    hinweisZeile = el('p', { class: 'tutor-hinweis', text: 'Der Tutor hilft dir beim Denken. Lösungen verrät er nicht.' });
+    wurzel.appendChild(hinweisZeile);
     leer = el('p', { class: 'tutor-leer', text: 'Frag zum Beispiel: „Was bedeutet diese Fehlermeldung?“, „Wie fange ich bei dieser Aufgabe an?“ oder „Was macht return?“' });
     wurzel.appendChild(leer);
     liste = el('ol', { class: 'tutor-verlauf', role: 'log', 'aria-label': 'Gespräch mit dem Tutor' });
@@ -231,9 +235,6 @@
     /* Statuszeile steht in der klebenden Eingabe direkt über dem Feld, damit Meldung und
        „Nochmal versuchen“ auch bei langem Verlauf sichtbar sind. */
     status = el('div', { class: 'tutor-status', role: 'status', 'aria-live': 'polite' });
-    /* Sperre (anmelden, nicht eingerichtet) steht unten an der Stelle der Eingabe, damit sie auch bei langem Verlauf sichtbar ist */
-    sperre = el('div', { class: 'tutor-sperre', hidden: true });
-    wurzel.appendChild(sperre);
 
     form = el('form', { class: 'tutor-form', novalidate: true });
     var lab = el('label', { class: 'tutor-label', for: 'tutor-frage', text: 'Deine Frage' });
@@ -324,13 +325,16 @@
   /** Ganzer Bereich gesperrt (nicht angemeldet, nicht eingerichtet): Formular aus, Erklärung an. */
   function sperren(art) {
     while (sperre.firstChild) sperre.removeChild(sperre.firstChild);
-    if (!art) { sperre.hidden = true; form.hidden = false; return; }
+    if (!art) { sperre.hidden = true; form.hidden = false; hinweisZeile.hidden = false; return; }
     sperre.hidden = false;
     form.hidden = true;
     leer.hidden = true;
+    hinweisZeile.hidden = true;
+    function titel(t) { sperre.appendChild(el('h3', { class: 'tutor-sperre__titel', text: t })); }
     if (art === 'anmelden') {
-      sperre.appendChild(el('p', { text: 'Für den Tutor brauchst du ein Konto. Jede Frage geht an einen KI-Dienst, und die Zahl der Fragen je Tag ist begrenzt.' }));
-      sperre.appendChild(el('p', { class: 'tutor-klein', text: 'Lernen, Python und dein Fortschritt funktionieren auch ohne Anmeldung.' }));
+      titel('Melde dich an, um den Tutor zu fragen');
+      sperre.appendChild(el('p', { text: 'Der Tutor hilft dir beim Denken, wenn du bei einer Aufgabe nicht weiterkommst. Dafür brauchst du ein Konto.' }));
+      sperre.appendChild(el('p', { class: 'tutor-klein', text: 'Jede Frage geht an einen KI-Dienst, die Zahl der Fragen je Tag ist begrenzt. Lernen, Python und dein Fortschritt funktionieren auch ohne Anmeldung.' }));
       var b = el('button', { type: 'button', class: 'k-btn tutor-anmelden' }, [A.icon('user'), el('span', { text: 'Mit GitHub anmelden' })]);
       b.addEventListener('click', function () { A.konto.anmelden(); });
       sperre.appendChild(b);
@@ -338,6 +342,7 @@
       if (A.panel.id() === ID && (!akt || akt === document.body || (akt.closest && akt.closest('.app-panel')))) b.focus();
     } else if (art === 'freischaltung') {
       /* KURS_CODE auf dem Server: einmal je Konto den Kurscode aus der Vorlesung eingeben */
+      titel('Schalte den Tutor frei');
       sperre.appendChild(el('p', { text: 'Der Tutor ist für Teilnehmende des Kurses. Gib einmal den Kurscode aus der Vorlesung ein.' }));
       var f = el('form', { class: 'tutor-freischalten' });
       var lab = el('label', { for: 'tutor-kurscode', text: 'Kurscode' });
@@ -360,6 +365,7 @@
       });
       if (A.panel.id() === ID) setTimeout(function () { feld.focus(); }, 0);
     } else if (art === 'nicht-eingerichtet') {
+      titel('Der Tutor ist noch nicht bereit');
       sperre.appendChild(el('p', { text: 'Der Tutor ist noch nicht eingerichtet. Sobald er freigeschaltet ist, kannst du hier Fragen stellen.' }));
     }
   }
