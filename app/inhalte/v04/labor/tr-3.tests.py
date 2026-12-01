@@ -2,7 +2,12 @@ def _pruefe(n, soll):
     out = run_program([str(n)])
     # Die erste Zeile ist die Eingabeaufforderung, danach folgen die Zahlen.
     gedruckt = [l.strip() for l in out.split("\n")[1:] if l.strip()]
-    assert gedruckt == [str(x) for x in soll], "Bei n = %s sollen die Zeilen %s erscheinen. Dein Programm gibt aus:\n%s" % (n, ", ".join(str(x) for x in soll) if soll else "(keine)", "\n".join(gedruckt) if gedruckt else "(keine Zahl)")
+    erwartet = [str(x) for x in soll]
+    if len(gedruckt) != len(erwartet):
+        fehler("%d Zeilen statt %d" % (len(gedruckt), len(erwartet)), ausgabe=gedruckt[-1] if gedruckt else "")
+    for ist, s in zip(gedruckt, erwartet):
+        if ist != s:
+            fehler("%s statt %s" % (ist, s), ausgabe=ist)
 
 def test_drei():
     """n = 3: die Zeilen 1, 2, 3"""

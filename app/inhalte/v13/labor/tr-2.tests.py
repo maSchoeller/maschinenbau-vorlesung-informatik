@@ -1,14 +1,19 @@
 def _pruefe(werte, grenze, erwartet):
-    assert "anzahl_ueber" in globals() and callable(anzahl_ueber), "Die Funktion anzahl_ueber(werte, grenze) fehlt. Steht def anzahl_ueber(werte, grenze): im Programm?"
+    if "anzahl_ueber" not in globals() or not callable(anzahl_ueber):
+        fehler("Funktion anzahl_ueber(werte, grenze) fehlt", tipp="Steht def anzahl_ueber(werte, grenze): im Programm?")
     liste = list(werte)
     soll = list(liste)
     ist = anzahl_ueber(liste, grenze)
-    assert ist is not None, "Deine Funktion gibt nichts zurück. print zeigt nur an, return gibt zurück."
-    assert liste == soll, "Deine Funktion hat die Liste verändert: Aus %s wurde %s." % (soll, liste)
-    hilfe = ""
-    if ist == len([w for w in werte if w >= grenze]) and ist != erwartet:
-        hilfe = " Gleich der Grenze zählt nicht: Der Vergleich heißt größer, nicht größer oder gleich."
-    assert ist == erwartet, "anzahl_ueber(%s, %s) soll %s ergeben. Deine Funktion gibt %s zurück.%s" % (werte, grenze, erwartet, ist, hilfe)
+    aufruf = "anzahl_ueber(%s, %s)" % (soll, grenze)
+    if ist is None:
+        fehler("%s gibt None statt %s" % (aufruf, erwartet), tipp="Fehlt ein return? print zeigt nur an.")
+    if liste != soll:
+        fehler("Liste verändert: %s statt %s" % (liste, soll), tipp="Die Funktion liest die Liste nur.")
+    if ist != erwartet:
+        tipp = None
+        if ist == len([w for w in werte if w >= grenze]):
+            tipp = "Gleich der Grenze zählt nicht: größer, nicht größer oder gleich."
+        fehler("%s gibt %s statt %s" % (aufruf, ist, erwartet), tipp=tipp)
 
 def test_gemischt():
     """anzahl_ueber([3, 8, 5, 9], 5) ergibt 2"""

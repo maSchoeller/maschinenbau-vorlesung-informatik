@@ -5,20 +5,24 @@ def _gleich(ist, soll):
 
 def _pruefe(d):
     out, ns = mit_liste("durchmesser", d)
-    assert "meine_welle" in ns, "Das Ergebnis heißt meine_welle. Diesen Namen gibt es nach dem Lauf nicht."
+    if "meine_welle" not in ns:
+        fehler("meine_welle fehlt", tipp="Das Ergebnis von vereinige(teile) heißt meine_welle.")
     k = ns["meine_welle"]
-    assert isinstance(k, dict) and "vertices" in k, "meine_welle soll ein Körper sein, das Ergebnis von vereinige(teile). Es ist %r." % (type(k).__name__,)
+    if not isinstance(k, dict) or "vertices" not in k:
+        fehler("meine_welle ist %s statt ein Körper" % type(k).__name__, tipp="meine_welle = vereinige(teile)")
     b = _b.abmessungen(k)
     v = _b.volumen(k)
     soll_v = sum(_b.volumen(_b.zylinder(x, 20)) for x in d)
     breit = max(d)
     hoch = 20 * len(d)
     if len(d) > 1 and abs(v - _b.volumen(_b.zylinder(d[-1], 20))) <= 0.01 * soll_v:
-        raise AssertionError("Es fehlen Stufen. Hast du alle an teile angehängt?")
+        fehler("nur eine Stufe statt %d" % len(d), tipp="Hast du alle Stufen an teile angehängt?")
     if len(d) > 1 and _gleich(b[2], 20) and abs(v - soll_v) <= 0.01 * soll_v:
-        raise AssertionError("Die Stufen stehen alle auf gleicher Höhe. Stufe i muss um i * laenge nach oben.")
-    assert abs(v - soll_v) <= 0.01 * soll_v, "Mit durchmesser = %s soll die Welle rund %.0f mm3 haben (eine Stufe je Zahl, jede 20 mm lang). Deine Welle hat %.0f mm3." % (d, soll_v, v)
-    assert _gleich(b[0], breit) and _gleich(b[1], breit) and _gleich(b[2], hoch), "Mit durchmesser = %s soll die Welle %s x %s x %s mm messen. Deine misst %.1f x %.1f x %.1f mm." % ((d, breit, breit, hoch) + tuple(b))
+        fehler("Höhe 20 mm statt %d mm" % hoch, tipp="Stufe i muss um i * laenge nach oben.")
+    if abs(v - soll_v) > 0.01 * soll_v:
+        fehler("%.0f mm3 statt %.0f mm3" % (v, soll_v), tipp="Eine Stufe je Zahl, jede 20 mm lang.")
+    if not (_gleich(b[0], breit) and _gleich(b[1], breit) and _gleich(b[2], hoch)):
+        fehler("%.1f x %.1f x %.1f mm statt %s x %s x %s mm" % (tuple(b) + (breit, breit, hoch)))
 
 def test_vier_stufen():
     """durchmesser = [30, 24, 18, 12]: 30 x 30 x 80 mm"""

@@ -160,6 +160,7 @@ _NEED = [None]
 _MAX_ZEILEN = 200000
 _MAX_AUSGABE = 1000000
 _ENDLOS = "Dein Programm läuft nicht zu Ende. Ändert sich in der Schleife etwas an der Bedingung?"
+_ENDLOS_D = [["Fehler", "Programm läuft nicht zu Ende"], ["Tipp", "Ändert sich in der Schleife etwas an der Bedingung?"]]
 
 class _KcZuLang(BaseException):
     pass
@@ -197,12 +198,16 @@ def _kc_stopp(prompt):
     sys.settrace(_tr)
     raise _KcEingabe(prompt)
 
+# Stelle in der Ausgabe direkt nach der letzten Eingabe (nur im Testlauf); pruefe_ausgabe schaut standardmäßig nur dahinter.
+_NACH_EINGABE = [0]
+
 def _run_user(src, inputs, capture, echo, term=None):
     buf = _Puffer() if capture else io.StringIO()
     ns = {"__name__": "__main__"}
     queue = list(inputs or [])
     real_input = builtins.input
     _NEED[0] = None
+    _NACH_EINGABE[0] = 0
     def fake_input(prompt=""):
         o = buf if capture else sys.stdout
         if term is not None and (_NEED[0] is not None or not queue):
@@ -217,6 +222,8 @@ def _run_user(src, inputs, capture, echo, term=None):
             o.write(v + "\n")
         elif capture:
             o.write("\n")
+        if capture:
+            _NACH_EINGABE[0] = len(buf.getvalue())
         return v
     err = None
     vorher, schritte = sys.gettrace(), _STEP[0]
@@ -274,6 +281,233 @@ def ausgabe_text(ausgabe):
 def zahlen(text):
     return [float(x) for x in re.findall(r"-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?", str(text))]
 
+# ── Ergebnis und Aussage prüfen, nicht den Wortlaut (Regel: docs/app/INHALTE.md, „Tests für Programmausgaben“) ──
+# normal(): klein, ä→ae, ö→oe, ü→ue, ß→ss, Satzzeichen weg. enthaelt(): Wort oder Wortgruppe am Wortanfang; Wörter
+# mit mehr als 3 Buchstaben dürfen weitergehen („groß“ trifft „große“), kurze nur als ganzes Wort („ja“ trifft nicht „Jacke“).
+# Ein Wort darf ein Tupel von Alternativen sein: ("gewinnt", "sieger").
+def normal(text):
+    t = str(text).lower()
+    for a, b in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss")):
+        t = t.replace(a, b)
+    return " ".join(re.sub(r"[^a-z0-9]+", " ", t).split())
+
+def _alternativen(wort):
+    return list(wort) if isinstance(wort, (list, tuple)) else [wort]
+
+def _stelle(text_normal, wort):
+    beste = None
+    for w in _alternativen(wort):
+        n = normal(w)
+        if not n:
+            continue
+        ende = r"(?![a-z0-9])" if len(n.split()[-1]) <= 3 else ""
+        m = re.search(r"(?<![a-z0-9])" + re.escape(n) + ende, text_normal)
+        if m and (beste is None or m.start() < beste):
+            beste = m.start()
+    return beste
+
+def enthaelt(text, wort):
+    return _stelle(normal(text), wort) is not None
+
+_VERNEINUNG = ("kein", "keine", "keinen", "keiner", "keinem", "keines", "nicht", "ohne")
+
+def _bejaht(text, wort):
+    # wie enthaelt, aber „kein Treffer“, „keine Jacke“, „nicht zu klein“ zählen nicht als Nennung
+    t = normal(text)
+    for w in _alternativen(wort):
+        n = normal(w)
+        if not n:
+            continue
+        ende = r"(?![a-z0-9])" if len(n.split()[-1]) <= 3 else ""
+        for m in re.finditer(r"(?<![a-z0-9])" + re.escape(n) + ende, t):
+            davor = t[:m.start()].split()
+            if not davor or davor[-1] not in _VERNEINUNG or n.split()[0] in _VERNEINUNG:
+                return True
+    return False
+
+def _zeige_wort(wort):
+    return "„%s“" % _alternativen(wort)[0]
+
+def _zeige_zahl(x):
+    return str(int(x)) if float(x) == int(x) else ("%.10g" % x)
+
+def _zahlen_de(text):
+    # 1,28 zählt wie 1.28 (deutsches Komma); "3, 4" bleibt zwei Zahlen
+    # ... aber nicht in Listen wie 3,2,1
+    return zahlen(re.sub(r"(?<![\d,])(\d+),(\d+)(?![,\d])", r"\1.\2", str(text)))
+
+def _tipps_fuer(ist, tipps, toleranz):
+    aus = []
+    for x in ist:
+        for k, tipp in (tipps or {}).items():
+            if abs(x - k) <= toleranz and ("Tipp: " + tipp) not in aus:
+                aus.append("Tipp: " + tipp)
+    return aus[:1]
+
+def _zahl_falsch(soll, ist):
+    if not ist:
+        return "Zahl %s fehlt" % _zeige_zahl(soll)
+    naechste = min(ist, key=lambda x: abs(x - soll))
+    return "%s statt %s" % (_zeige_zahl(naechste), _zeige_zahl(soll))
+
+# Strukturierte Meldung: höchstens drei beschriftete Zeilen (Deine Ausgabe, Fehler, Tipp).
+# Die Oberfläche zeigt sie als kleine Tabelle; m (Text) bleibt für Tutor und Prüfskripte.
+_KC_MELDUNG = "\x1fKC"
+
+def _kurz(text, n=80):
+    text = str(text)
+    return text if len(text) <= n else text[:n - 1] + "…"
+
+def fehler(problem, ausgabe=None, tipp=None):
+    """Für eigene Prüfungen: kurze, einheitliche Meldung. problem knapp („1.25 statt 1.28“, „„Treffer“ fehlt“),
+    ausgabe die betroffene Zeile des Programms (None: nicht zeigen, "": „(nichts)“), tipp ein Satz."""
+    zeilen_ = []
+    if ausgabe is not None:
+        zeilen_.append(["Deine Ausgabe", _kurz(ausgabe) if ausgabe else "(nichts)"])
+    zeilen_.append(["Fehler", problem])
+    if tipp:
+        zeilen_.append(["Tipp", tipp])
+    raise AssertionError(_KC_MELDUNG + json.dumps(zeilen_, ensure_ascii=False))
+
+def _abbruch(err, mit=None):
+    # Programmabbruch kurz: welche Zeile, welcher Fehler, ein Tipp (statt Traceback)
+    text, hinweis, zeile = err
+    letzte = text.strip().split("\n")[-1]
+    code = ""
+    for z in text.split("\n"):
+        if z.startswith("    "):
+            code = z.strip()
+    stelle = ("Zeile %s: %s" % (zeile, code)) if zeile and code else ("Zeile %s" % zeile if zeile else "")
+    zeilen_ = [["Abbruch", stelle or letzte], ["Fehler", letzte if stelle else ""]]
+    zeilen_ = ([["Mit", mit]] if mit else []) + [z for z in zeilen_ if z[1]]
+    if hinweis:
+        zeilen_.append(["Tipp", hinweis])
+    raise AssertionError(_KC_MELDUNG + json.dumps(zeilen_, ensure_ascii=False))
+
+def _probleme(zeile, soll_zahlen, woerter, zuerst, toleranz, tipps, ungeordnet=False):
+    p = []
+    n = normal(zeile)
+    if soll_zahlen and ungeordnet:
+        ist = _zahlen_de(zeile)
+        rest, fehlt = list(ist), None
+        for s in soll_zahlen:
+            k = next((j for j, x in enumerate(rest) if abs(x - s) <= toleranz), None)
+            if k is None:
+                fehlt = s
+                break
+            rest.pop(k)
+        if fehlt is not None:
+            p.append(_zahl_falsch(fehlt, ist))
+            p += _tipps_fuer(ist, tipps, toleranz)
+    elif soll_zahlen:
+        ist = _zahlen_de(zeile)
+        i = 0
+        fehlt = None
+        for s in soll_zahlen:
+            while i < len(ist) and abs(ist[i] - s) > toleranz:
+                i += 1
+            if i >= len(ist):
+                fehlt = s
+                break
+            i += 1
+        if fehlt is not None:
+            alle_da = all(any(abs(x - s) <= toleranz for x in ist) for s in soll_zahlen)
+            if alle_da:
+                p.append("Reihenfolge: erst %s" % ", dann ".join(_zeige_zahl(s) for s in soll_zahlen))
+            else:
+                p.append(_zahl_falsch(fehlt, ist))
+                p += _tipps_fuer(ist, tipps, toleranz)
+    fehlende = [w for w in woerter if _stelle(n, w) is None]
+    if fehlende:
+        p.append("%s fehlt" % " und ".join(_zeige_wort(w) for w in fehlende))
+    if zuerst:
+        erst = _stelle(n, zuerst[0])
+        andere = [(_stelle(n, w), w) for w in zuerst[1:]]
+        andere = [(s, w) for s, w in andere if s is not None]
+        if erst is None:
+            if zuerst[0] not in fehlende:
+                p.append("%s fehlt" % _zeige_wort(zuerst[0]))
+        else:
+            frueher = [w for s, w in andere if s < erst]
+            if frueher:
+                p.append("%s statt %s" % (_zeige_wort(frueher[0]), _zeige_wort(zuerst[0])))
+    return p
+
+def _verboten_meldung(wort, zeile, region):
+    fund = [z for z in region if _bejaht(z, wort)]
+    if not fund or fund[0] == zeile:
+        return "%s passt hier nicht" % _zeige_wort(wort)
+    return "%s passt hier nicht: „%s“" % (_zeige_wort(wort), _kurz(fund[0], 40))
+
+def _gewicht(probleme):
+    return len([x for x in probleme if not x.startswith("Tipp: ")])
+
+def _pruefe_ausgabe(lauf, eingaben=(), zahlen=(), woerter=(), zuerst=(), nicht=(), zeile_mit=None, zusammen=False,
+                    bereich="nach_eingabe", toleranz=0.01, tipps=None, beispiel="", bei="", zufall=None, liste=None, ungeordnet=False, none_erlaubt=False):
+    """Prüft eine Programmausgabe auf Ergebnis und Aussage statt auf den genauen Wortlaut.
+    eingaben   Eingaben für input(), der Reihe nach
+    zahlen     erwartete Zahlen, in dieser Reihenfolge in einer Zeile (weitere Zahlen dazwischen sind erlaubt), ± toleranz;
+               ungeordnet=True: Reihenfolge egal
+    woerter    müssen in derselben Zeile vorkommen (siehe enthaelt)
+    zuerst     [a, b, ...]: a steht in der Zeile, und zwar vor b, ... (z. B. wer gewinnt)
+    nicht      darf nirgends im geprüften Bereich vorkommen (z. B. das Gegenteil); verneint („kein Treffer“) zählt nicht
+    Außerdem scheitert der Test, wenn im Bereich None steht (none_erlaubt=True schaltet das ab) oder eine andere Zeile
+    die zuerst-Wörter in falscher Reihenfolge nennt (z. B. beide Sätze, weil das else fehlt).
+    zeile_mit  nur Zeilen, die dieses Wort enthalten, kommen in Frage
+    zusammen   True: alle Zeilen des Bereichs zählen als eine Zeile (Ergebnis über mehrere Zeilen verteilt)
+    bereich    "nach_eingabe" (Standard: Ausgabe nach der letzten Eingabe) oder "alles"
+    tipps      {falscher Wert: Tipp} für typische Rechenfehler
+    beispiel   eine richtige Zeile für die Meldung; bei: Beschreibung der Eingaben für die Meldung
+    zufall     Werte für random.randint (wie mit_zufall); liste: (name, werte) wie mit_liste
+    Gibt die passende Zeile zurück (für weitere Prüfungen)."""
+    eingaben = [str(e) for e in (eingaben or [])]
+    text = lauf(eingaben, zufall, liste)
+    ab = _NACH_EINGABE[0] if bereich == "nach_eingabe" else 0
+    region = zeilen(text[ab:])
+    if zeile_mit:
+        region_kandidaten = [z for z in region if enthaelt(z, zeile_mit)]
+    else:
+        region_kandidaten = region
+    kandidaten = [" ".join(region_kandidaten)] if zusammen and region_kandidaten else region_kandidaten
+    soll_zahlen = [float(z) for z in (zahlen or [])]
+    woerter, zuerst = list(woerter or []), list(zuerst or [])
+    region_normal = normal("\n".join(region))
+    verboten = [w for w in (nicht or []) if any(_bejaht(z, w) for z in region)]
+    zusatz = []
+    # print statt return: das Hauptprogramm zeigt None
+    if not none_erlaubt and _stelle(region_normal, "none") is not None:
+        zusatz += ["None in der Ausgabe", "Tipp: Fehlt in der Funktion das return? print zeigt nur an."]
+    # Widerspruch: eine andere Zeile nennt zuerst das Falsche (z. B. fehlendes else, beide Sätze erscheinen)
+    # Zwischenausgaben im Stil „Fläche groß: 784“ oder „x = 3“ zählen dabei nicht.
+    if len(zuerst) > 1:
+        for z in region:
+            if ":" in z or "=" in z:
+                continue
+            n = normal(z)
+            erst = _stelle(n, zuerst[0])
+            frueher = [w for w in zuerst[1:] if erst is not None and _stelle(n, w) is not None and _stelle(n, w) < erst]
+            if frueher:
+                zusatz += ["Zweite Aussage: „%s“" % _kurz(z, 40), "Tipp: Fehlt ein else? Es darf nur eine Aussage erscheinen."]
+                break
+    beste, beste_p = None, None
+    for z in kandidaten:
+        p = _probleme(z, soll_zahlen, woerter, zuerst, toleranz, tipps, ungeordnet) + [_verboten_meldung(w, z, region) for w in verboten]
+        if not p:
+            p = list(zusatz)
+        if not p:
+            beste, beste_p = z, []
+        elif beste_p is None or _gewicht(p) <= _gewicht(beste_p):
+            beste, beste_p = z, p
+    if beste_p == []:
+        return beste
+    if not kandidaten:
+        if not region:
+            fehler("Keine Ausgabe nach der letzten Eingabe" if bereich == "nach_eingabe" and eingaben else "Keine Ausgabe", ausgabe="")
+        fehler("Keine Zeile mit %s" % _zeige_wort(zeile_mit), ausgabe=region[-1])
+    sach = [x for x in (beste_p or []) if not x.startswith("Tipp: ")]
+    tipp = [x[6:] for x in (beste_p or []) if x.startswith("Tipp: ")]
+    fehler(sach[0] if sach else "Ergebnis passt nicht", ausgabe=beste, tipp=tipp[0] if tipp else None)
+
 def _main(kind, src, inputs, tests_src, mode, term=None):
     if kind == "run":
         ns, text, err = _run_user(src, inputs, False, True, term)
@@ -304,7 +538,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
         if err and err[0] == _ENDLOS:
             raise AssertionError(_ENDLOS)
         if err:
-            raise AssertionError("Dein Programm bricht bei den Eingaben %s ab:\n%s%s" % (list(eingaben), err[0], ("\nHinweis: " + err[1]) if err[1] else ""))
+            _abbruch(err)
         return out
     def mit_zufall(werte, eingaben=()):
         # Lässt random.randint nacheinander die Werte liefern (der letzte gilt weiter) und merkt sich die Aufrufe (a, b).
@@ -345,11 +579,36 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
         if err and err[0] == _ENDLOS:
             raise AssertionError(_ENDLOS)
         if err:
-            raise AssertionError("Dein Programm bricht mit %s = %s ab:\n%s%s" % (name, repr(list(werte)), err[0], ("\nHinweis: " + err[1]) if err[1] else ""))
+            _abbruch(err, "%s = %s" % (name, repr(list(werte))))
         return out, n2
     # Hilfsfunktionen für Tests: immer unter _zeilen/_zahlen/_run_program; die kurzen Namen nur,
     # wenn der Studierendencode sie nicht selbst belegt (sonst würde z. B. eine Liste "zahlen" überschrieben)
-    ns.update(_run_program=run_program, _zeilen=zeilen, _zahlen=zahlen, _ausgabe_text=ausgabe_text, _mit_zufall=mit_zufall, _mit_liste=mit_liste)
+    def _lauf(eingaben, zufall, liste):
+        if liste is not None:
+            return mit_liste(liste[0], liste[1], eingaben)[0]
+        if zufall is not None:
+            # wie mit_zufall, aber mit dem Text der Ausgabe
+            import random
+            werte, n = list(zufall), [0]
+            echt = random.randint
+            def fest(a, b):
+                n[0] += 1
+                return werte[min(n[0], len(werte)) - 1]
+            random.randint = fest
+            try:
+                return run_program(eingaben)
+            finally:
+                random.randint = echt
+        return run_program(eingaben)
+    def pruefe_ausgabe(eingaben=(), **kw):
+        return _pruefe_ausgabe(_lauf, eingaben, **kw)
+    ns.update(_run_program=run_program, _zeilen=zeilen, _zahlen=zahlen, _ausgabe_text=ausgabe_text, _mit_zufall=mit_zufall, _mit_liste=mit_liste,
+              _pruefe_ausgabe=pruefe_ausgabe,_normal=normal, _enthaelt=enthaelt)
+    ns.setdefault("pruefe_ausgabe", pruefe_ausgabe)
+    ns.setdefault("normal", normal)
+    ns.setdefault("enthaelt", enthaelt)
+    ns.setdefault("fehler", fehler)
+    ns["_fehler"] = fehler
     ns.setdefault("run_program", run_program)
     ns.setdefault("zeilen", zeilen)
     ns.setdefault("zahlen", zahlen)
@@ -373,12 +632,26 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
                     sys.settrace(None)
                 _emit({"t": doc, "ok": True})
             except AssertionError as e:
-                _emit({"t": doc, "ok": False, "m": str(e) or "Die Prüfung ist fehlgeschlagen."})
+                m = str(e)
+                k = m.find(_KC_MELDUNG)
+                if k >= 0:
+                    zeilen_ = json.loads(m[k + len(_KC_MELDUNG):])
+                    # Ein Test hat eine eigene Erklärung davorgesetzt: Sie ersetzt den allgemeinen Tipp.
+                    davor = m[:k].strip()
+                    if davor:
+                        zeilen_ = [z for z in zeilen_ if z[0] != "Tipp"] + [["Tipp", davor.split("\n")[0]]]
+                    _emit({"t": doc, "ok": False, "m": "\n".join("%s: %s" % (k, v) for k, v in zeilen_), "d": zeilen_})
+                elif m == _ENDLOS:
+                    _emit({"t": doc, "ok": False, "m": _ENDLOS, "d": _ENDLOS_D})
+                else:
+                    _emit({"t": doc, "ok": False, "m": m or "Die Prüfung ist fehlgeschlagen."})
             except _KcZuLang:
-                _emit({"t": doc, "ok": False, "m": _ENDLOS})
+                _emit({"t": doc, "ok": False, "m": _ENDLOS, "d": _ENDLOS_D})
             except BaseException as e:
+                # Fehler beim Aufruf einer Funktion aus dem Test (Modus code): kurz als Fehler und Tipp
                 h = _hint(e)
-                _emit({"t": doc, "ok": False, "m": "%s: %s" % (type(e).__name__, e) + (("\nHinweis: " + h) if h else "")})
+                zeilen_ = [["Fehler", "%s: %s" % (type(e).__name__, e)]] + ([["Tipp", h]] if h else [])
+                _emit({"t": doc, "ok": False, "m": "%s: %s" % (type(e).__name__, e) + (("\nHinweis: " + h) if h else ""), "d": zeilen_})
     _emit({"done": n})
 `;
   /*PY-END*/
@@ -536,7 +809,8 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       ui.results.appendChild(b);
       return false;
     }
-    var ok = 0, list = el('ul', { class: 'a-tests' });
+    /* Nur die erste Meldung steht offen da; weitere sind eingeklappt (meist derselbe Fehler, nur andere Eingaben) */
+    var ok = 0, list = el('ul', { class: 'a-tests' }), offen = 0;
     r.results.forEach(function (t) {
       if (t.ok) ok++;
       var li = el('li', { class: t.ok ? 'is-ok' : 'is-bad' }, [
@@ -544,7 +818,18 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
         el('span', { class: 'k-sr', text: t.ok ? 'Bestanden: ' : 'Nicht bestanden: ' }),
         el('span', { class: 'a-tests__title', text: t.t })
       ]);
-      if (!t.ok && t.m) li.appendChild(el('div', { class: 'a-tests__msg', text: t.m }));
+      if (!t.ok && t.m) {
+        /* t.d: strukturierte Meldung [[Beschriftung, Text], …] aus pruefe_ausgabe/fehler(), sonst Fließtext t.m */
+        var msg = Array.isArray(t.d) && t.d.length
+          ? el('dl', { class: 'a-tests__detail' }, t.d.reduce(function (acc, z) {
+              var art = z[0] === 'Deine Ausgabe' ? ' is-ausgabe' : (z[0] === 'Tipp' ? ' is-tipp' : '');
+              acc.push(el('dt', { text: z[0] }), el('dd', { class: art.trim(), text: z[1] }));
+              return acc;
+            }, []))
+          : el('div', { class: 'a-tests__msg', text: t.m });
+        if (offen++ === 0) li.appendChild(msg);
+        else li.appendChild(el('details', { class: 'a-tests__more' }, [el('summary', { text: 'Meldung anzeigen' }), msg]));
+      }
       list.appendChild(li);
     });
     var total = r.results.length;

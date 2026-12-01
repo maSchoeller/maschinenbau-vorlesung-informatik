@@ -274,6 +274,54 @@ Ein Automat zahlt Wechselgeld nur in Münzen zu 50, 20, 10, 5, 2 und 1 Cent aus.
 
 **Was die Plattform daraus macht** (alles vom Baustein und den Skripten, nichts davon schreibst du): eigene Gruppe „Knobelaufgaben (freiwillig)“ am Ende der Aufgabenliste, auf der Station die Kennzeichnung „Knobelaufgabe · freiwillig“ und der feste Einleitungssatz. Bearbeitung (`code:k-1` …) und Lernstand werden gespeichert wie bei jeder Aufgabe (`aufg`, `begonnen`, kein neues Format); in der Aufgabenliste zeigt eine Knobelaufgabe aber **keinen Status**, solange sie nicht gelöst ist (kein „offen“, kein „begonnen“, Symbolplatz leer, Vorlesetext „freiwillig“), erst die gelöste bekommt den Haken. Gezählt werden sie **nirgends**: nicht in „x von y gelöst“ und „x/11“, nicht im Abschluss von Labor und Termin, nicht in Fortschritt, Heute und Lernpfad, nicht in der Kursübersicht der Dozierenden, nicht in der Zeitangabe des Labors. „Weiter“ nach der letzten Pflichtaufgabe führt nicht in die Knobelaufgaben, sondern nennt sie in einem Satz mit Verweis. Technik: `docs/app/ARCHITEKTUR.md`, 4.4b.
 
+### Tests für Programmausgaben: Ergebnis und Aussage, nicht Wortlaut
+
+Tests für Programme, die etwas ausgeben, prüfen **was** herauskommt, nicht **wie** es formuliert ist. „Die große Pizza ist 1.28-mal so viel“ und „Mehr Pizza: die große, Faktor 1.2766“ sind beide richtig. Wer nur einen anderen Satz schreibt, soll keinen Fehler sehen.
+
+**Werkzeug:** `pruefe_ausgabe(eingaben, …)` (im Test immer verfügbar, Code in `site/assets/js/aufgaben.js`, PY_PRELUDE):
+
+```python
+def _pruefe(gross, klein, anzahl, faktor, gewinner):
+    verlierer = "klein" if gewinner == "groß" else "groß"
+    pruefe_ausgabe([gross, klein, anzahl],
+                   zahlen=[faktor],                 # Ergebnis: steht in einer Zeile, ± toleranz (Standard 0.01)
+                   zuerst=[gewinner, verlierer],    # Aussage: wer zuerst genannt wird
+                   tipps={gross / (anzahl * klein): "Du vergleichst die Durchmesser …"},   # typischer Rechenfehler → Tipp
+                   bei="Bei einer großen Pizza mit %s cm …" % gross,
+                   beispiel="Die große Pizza ist 1.28-mal so viel wie die 2 kleinen")
+```
+
+| Angabe | Bedeutung |
+|---|---|
+| `zahlen=[…]` | Erwartete Zahlen, in dieser Reihenfolge in **einer** Zeile; weitere Zahlen dazwischen sind erlaubt. `1,28` zählt wie `1.28`. Mit `ungeordnet=True` ist die Reihenfolge egal (z. B. Minimum und Maximum in beliebiger Reihenfolge). `3,2,1` bleibt drei Zahlen. |
+| `woerter=[…]` | Müssen in derselben Zeile stehen. Groß/klein, Umlaute (ä/ae, ß/ss) und Satzzeichen egal. Wörter über 3 Buchstaben dürfen weitergehen („groß“ trifft „große“), kurze nur als ganzes Wort („ja“ trifft nicht „Jacke“). Alternativen als Tupel: `("gewinnt", "sieger")`. |
+| `zuerst=[a, b, …]` | `a` steht in der Zeile, und zwar vor `b` usw. Für „wer gewinnt“, „welches ist mehr“. Nennt eine andere Zeile `b` vor `a`, scheitert der Test (fehlendes `else`: beide Sätze erscheinen); Zeilen mit „:“ oder „=“ (Zwischenausgaben) zählen dabei nicht. |
+| `nicht=[…]` | Darf nirgends im geprüften Bereich stehen, meist das Gegenteil (bei „Treffer“: `nicht=["zu hoch", "zu niedrig"]`). Damit besteht kein Programm, das einfach alle Fälle ausgibt. Verneint zählt nicht: „kein Treffer“, „keine Jacke nötig“ verstoßen nicht gegen `nicht=["Treffer"]` bzw. `["Jacke"]`. |
+| `zeile_mit="…"` | Nur Zeilen mit diesem Wort kommen in Frage (z. B. die Zeile mit „Gesamt“). |
+| `zusammen=True` | Ergebnis darf über mehrere Zeilen verteilt sein. |
+| `bereich="alles"` | Auch Ausgaben vor der letzten Eingabe zählen. Standard: nur was nach der letzten Eingabe kommt, damit Text der Eingabeaufforderung nicht mitzählt. |
+| `zufall=[…]`, `liste=(name, werte)` | wie `mit_zufall` und `mit_liste`. |
+| `tipps={wert: text}` | Typische falsche Werte mit Tipp. Greift bei jeder Zahl der Zeile, also keine Werte als Schlüssel nehmen, die immer dastehen (z. B. die eingegebene Anzahl). |
+| `none_erlaubt=True` | Standard ist: Steht „None“ im geprüften Bereich, scheitert der Test mit dem Hinweis auf ein fehlendes `return` (print statt return in der Funktion). |
+
+**Meldungen: kurz und gegliedert.** Eine Meldung hat höchstens drei beschriftete Zeilen, die Oberfläche zeigt sie als kleine Tabelle; nur die erste Meldung steht offen, weitere sind eingeklappt.
+
+| Zeile | Inhalt | Beispiel |
+|---|---|---|
+| Deine Ausgabe | die betroffene Zeile des Programms (gekürzt) | `Die 2 kleinen sind 1.25-mal so viel …` |
+| Fehler | ein Stichwort, kein Satz | `1.25 statt 1.28`, `„Treffer“ fehlt`, `„Falsch“ 1-mal statt 2-mal`, `f(3) gibt 5 statt 6` |
+| Tipp | ein Satz, nur wenn er wirklich weiterhilft | `Du vergleichst die Durchmesser.` |
+
+Was erwartet wird, steht im **Testtitel** (Docstring, z. B. „40 cm gegen 2 mal 25 cm: die große Pizza ist 1.28-mal so viel“) und wird in der Meldung nicht wiederholt. `pruefe_ausgabe` baut die Meldung selbst. Eigene Prüfungen melden mit `fehler(problem, ausgabe=…, tipp=…)` statt mit `assert … , "Text"` oder `raise AssertionError("Text")`; Funktionstests lassen `ausgabe` weg. Programmabbrüche zeigt die Plattform von selbst als Abbruch (Zeile und Code), Fehler und Tipp. Ein Test darf einer abgefangenen Meldung eine eigene Erklärung voranstellen (`raise AssertionError("Wird die Zahl nur einmal gezogen?" + t)`); sie ersetzt dann den Tipp. Für eigene Prüfungen gibt es außerdem `normal(text)` und `enthaelt(text, wort)`; Vorbild für Hinweisfolgen beim Zahlenraten: `v10/labor/w-stufe3.tests.py`. Auch dort gilt: Zeilen über `enthaelt` erkennen, nie über `zeile.lower() == …` oder `zeile.lower() in ("zu klein", …)`.
+
+**Regeln:**
+
+- Der Aufgabentext schreibt eine Beispielausgabe vor, aber nicht „genau so“: „zum Beispiel so“. Was zählt, steht im Text (Zahl, Wort, Entscheidung).
+- Prüfen, was die Aufgabe lehrt: das Ergebnis, die Entscheidung, die Anzahl. Eine fest verlangte Form (zwei Nachkommastellen, Großbuchstaben) wird nur geprüft, wenn sie selbst der Lernstoff ist.
+- **Wörtlich** nur, wo der Text selbst das Ergebnis ist (Bezeichnung „M10 x 40“, Hexzahl, erzeugter Code). Dann steht im Test ein Kommentar `# wortlaut: <Grund>`.
+- **Robustheit belegen:** neben `<id>.tests.py` mindestens eine `<id>.variante-1.py` (richtig, aber anders formuliert: muss bestehen) und eine `<id>.falsch-1.py` (typischer Denkfehler: muss scheitern). Die Dateien werden nicht in die Seite eingebunden. Bei `data-vorlage-fertig` entfällt die Prüfung, dass die Vorlage scheitert.
+- Geprüft in `app/skripte/tests/ausgabe-pruefung.test.mjs` (`npm run selbsttest`): Helfer, Varianten und Fehlerbilder jeder Aufgabe, ein Wächter, der wörtliche Zeilenvergleiche ohne `# wortlaut:` meldet, und ein zweiter, der `assert` und eigene `raise AssertionError("…")` in Testdateien meldet. Er arbeitet mit Mustern (`.lower() ==`, `== soll`, `.lower() in (…)`): Vergleicht ein Test etwas anderes als Ausgabezeilen, die Variable passend benennen oder `# wortlaut:` mit Grund setzen.
+
 ### Bearbeitungen werden von selbst gespeichert
 
 Alle Aufgaben mit Kennung (`<Aufgabe id="…">`, `<Frage id="…">` in einem `<Quiz id="…">`), Fehlersuchen und Vorhersagen speichern, was Studierende bearbeitet haben, und stellen es beim Öffnen wieder her (bei Konto auch auf anderen Geräten). Für neue Termine ist nichts zu tun. Zwei Regeln: Die Kennung einer Aufgabe oder Frage bleibt stabil (ändert sie sich, ist der Stand weg). Wer den Text einer Lückenaufgabe, der Zeilen oder des Ablaufs ändert, macht gespeicherte Stände damit unbrauchbar; sie werden verworfen und die Aufgabe beginnt von vorn. Fehlersuche und Vorhersage haben keine Kennung und werden an ihrem Inhalt erkannt. Schlüssel und Formate: `docs/app/ARCHITEKTUR.md`, 4.4a.

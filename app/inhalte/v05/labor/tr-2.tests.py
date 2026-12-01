@@ -1,18 +1,26 @@
+# Geprüft werden je Monat die Zahlen der Zeile (erst der Monat, dann der Stand) und dass genau so viele Monatszeilen erscheinen wie Monate eingegeben wurden (keine für Monat 0).
+
 def _pruefe(betrag, monate):
-    z = zeilen(run_program([str(betrag), str(monate)]))
-    # Eingabeaufforderungen sind nicht vorgegeben (auch input() ohne Text ist richtig): Es zählen nur die letzten Zeilen, je Monat eine.
-    gedruckt = z[len(z) - monate:] if monate else [l for l in z if l.lower().startswith('monat ')]
-    soll = [[float(m), float(m * betrag)] for m in range(1, monate + 1)]
-    ist = [zahlen(l) for l in gedruckt]
-    text = "\n".join("Monat %s: %s Euro" % (m, m * betrag) for m in range(1, monate + 1))
-    assert ist == soll, "Bei %s Euro und %s Monaten sollen diese Zeilen erscheinen:\n%s\nDein Programm gibt aus:\n%s" % (betrag, monate, text if text else "(keine)", ausgabe_text(gedruckt))
+    eingaben = [betrag, monate]
+    for m in range(1, monate + 1):
+        pruefe_ausgabe(eingaben, zahlen=[m, m * betrag],
+                       tipps={betrag: "Der Stand wächst jeden Monat um den Betrag."},
+                       bei="Bei %s Euro und der Monatszahl %s" % (betrag, monate),
+                       beispiel="Monat %d: %d Euro" % (m, m * betrag))
+    # genau so viele Monatszeilen wie Monate: keine für Monat 0, keine für den Monat danach
+    text = run_program([str(betrag), str(monate)])
+    ab = run_program.__globals__.get("_NACH_EINGABE", [0])[0]
+    zl = [l for l in zeilen(text[ab:]) if enthaelt(l, "monat") and zahlen(l)]
+    if len(zl) != monate:
+        fehler("%d Monatszeilen statt %d" % (len(zl), monate), ausgabe=zl[-1] if zl else "",
+               tipp="range(1, monate + 1) liefert genau die Monate 1 bis monate.")
 
 def test_drei_monate():
-    """50 Euro, 3 Monate: Monat 1: 50, Monat 2: 100, Monat 3: 150"""
+    """50 Euro, 3 Monate: drei Zeilen mit dem Stand 50, 100, 150"""
     _pruefe(50, 3)
 
 def test_grenzfall_ein_monat():
-    """Grenzfall 1 Monat, 20 Euro: Monat 1: 20 Euro"""
+    """Grenzfall 1 Monat, 20 Euro: eine Zeile mit dem Stand 20"""
     _pruefe(20, 1)
 
 def test_grenzfall_kein_monat():
@@ -20,5 +28,5 @@ def test_grenzfall_kein_monat():
     _pruefe(50, 0)
 
 def test_zwoelf_monate():
-    """25 Euro, 12 Monate: zwölf Zeilen, die letzte Monat 12: 300 Euro"""
+    """25 Euro, 12 Monate: zwölf Zeilen, die letzte mit dem Stand 300"""
     _pruefe(25, 12)

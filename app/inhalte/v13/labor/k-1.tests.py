@@ -1,14 +1,16 @@
 def _pruefe(werte):
-    assert "umkehren" in globals() and callable(umkehren), "Die Funktion umkehren(werte) fehlt. Steht def umkehren(werte): im Programm?"
+    if "umkehren" not in globals() or not callable(umkehren):
+        fehler("Funktion umkehren(werte) fehlt", tipp="Steht def umkehren(werte): im Programm?")
     liste = list(werte)
     soll = list(liste)
     erwartet = list(reversed(soll))
     ist = umkehren(liste)
     if ist is not None:
         if isinstance(ist, list) and ist == erwartet and liste == soll:
-            raise AssertionError("Du hast eine neue Liste gebaut und zurückgegeben. Die Liste draußen soll sich ändern, und die Funktion gibt nichts zurück.")
-        raise AssertionError("Die Funktion soll nichts zurückgeben. Sie ändert die Liste selbst. Deine Funktion gibt %r zurück." % (ist,))
-    assert liste == erwartet, "Nach umkehren(%s) soll die Liste %s heißen. Bei dir steht darin %s." % (soll, erwartet, liste)
+            fehler("umkehren(%s) gibt eine neue Liste zurück" % soll, tipp="Die Liste draußen soll sich ändern, die Funktion gibt nichts zurück.")
+        fehler("umkehren(%s) gibt %r statt nichts" % (soll, ist), tipp="Die Funktion ändert die Liste selbst, sie gibt nichts zurück.")
+    if liste != erwartet:
+        fehler("Liste danach %s statt %s" % (liste, erwartet))
 
 def test_fuenf_elemente():
     """[1, 2, 3, 4, 5] wird [5, 4, 3, 2, 1]"""

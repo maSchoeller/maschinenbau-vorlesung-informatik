@@ -1,6 +1,11 @@
 def _pruefe(kmh, soll):
-    z = zahlen(run_program([str(kmh)]))
-    assert z and abs(z[-1] - soll) < 0.01, "Bei %s km/h sollen %s m/s herauskommen. Dein Programm gibt aus:\n%s" % (kmh, soll, ausgabe_text(z))
+    out = run_program([str(kmh)])
+    z = zahlen(out)
+    zeile = ([l for l in zeilen(out) if zahlen(l)] or [""])[-1]
+    if not z:
+        fehler("keine Zahl ausgegeben", ausgabe=zeile)
+    if abs(z[-1] - soll) >= 0.01:
+        fehler("%g statt %g" % (z[-1], soll), ausgabe=zeile)
 
 def test_beispiel():
     """90 km/h sind 25.0 m/s"""

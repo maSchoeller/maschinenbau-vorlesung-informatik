@@ -1,18 +1,20 @@
-def _pruefe(eingaben, soll):
-    z = zeilen(run_program([str(e) for e in eingaben]))
-    # Die Eingabeaufforderungen beginnen mit Punkte und zählen nicht: Es zählen die Zeilen, die mit Runde beginnen.
-    ist = [l for l in z if l.lower().startswith("runde")]
-    text = ", ".join(str(e) for e in eingaben)
-    assert ist == soll, "Bei den Eingaben %s sollen diese Zeilen erscheinen:\n%s\nDein Programm gibt aus:\n%s" % (text, ausgabe_text(soll), ausgabe_text(ist))
+# Geprüft werden je Runde die Zahlen der Zeile (erst die Runde, dann die Punkte) und dass es keine vierte Runde gibt.
+# Die Ausgabe entsteht mitten in der Schleife, deshalb zählt die ganze Ausgabe (bereich="alles").
+
+def _pruefe(punkte):
+    for i, p in enumerate(punkte, 1):
+        pruefe_ausgabe(punkte, zahlen=[i, p], woerter=["runde"], nicht=["runde 4"], bereich="alles",
+                       bei="Bei den Punkten %s" % ", ".join(str(x) for x in punkte),
+                       beispiel="Runde %d: %d Punkte" % (i, p))
 
 def test_drei_runden():
-    """12, 9, 15: Runde 1: 12 Punkte, Runde 2: 9 Punkte, Runde 3: 15 Punkte"""
-    _pruefe([12, 9, 15], ["Runde 1: 12 Punkte", "Runde 2: 9 Punkte", "Runde 3: 15 Punkte"])
+    """12, 9, 15: drei Zeilen mit Runde und Punkten"""
+    _pruefe([12, 9, 15])
 
 def test_grenzfall_nullen():
-    """Grenzfall 0, 0, 7: Runde 1: 0 Punkte, Runde 2: 0 Punkte, Runde 3: 7 Punkte, der letzte Wert zählt"""
-    _pruefe([0, 0, 7], ["Runde 1: 0 Punkte", "Runde 2: 0 Punkte", "Runde 3: 7 Punkte"])
+    """Grenzfall 0, 0, 7: Runde 3 hat 7 Punkte, der letzte Wert zählt"""
+    _pruefe([0, 0, 7])
 
 def test_dreimal_fuenf():
     """5, 5, 5: dreimal 5 Punkte, mit der Nummer der Runde davor"""
-    _pruefe([5, 5, 5], ["Runde 1: 5 Punkte", "Runde 2: 5 Punkte", "Runde 3: 5 Punkte"])
+    _pruefe([5, 5, 5])

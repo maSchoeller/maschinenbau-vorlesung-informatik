@@ -1,7 +1,9 @@
+# Geprüft wird die Tageszeit, nicht der Satz drumherum: Die richtige Tageszeit steht in der Ausgabe, keine der anderen drei.
+TAGESZEITEN = ["Nacht", "Vormittag", "Nachmittag", "Abend"]
+
 def _pruefe(stunde, soll):
-    z = zeilen(run_program([str(stunde)]))
-    letzte = z[-1] if z else ""
-    assert letzte.lower() == soll.lower(), "Bei der Stunde %s soll zuletzt '%s' stehen. Dein Programm gibt zuletzt aus: '%s'" % (stunde, soll, letzte)
+    pruefe_ausgabe([stunde], woerter=[soll], nicht=[t for t in TAGESZEITEN if t != soll],
+                   bei="Bei der Stunde %s" % stunde, beispiel=soll)
 
 def test_nacht():
     """Stunde 0 und 5: Nacht"""

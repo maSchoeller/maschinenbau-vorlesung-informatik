@@ -1,8 +1,11 @@
+# Geprüft werden die beiden Zahlen (Punkte und übrige Würfe) in einer Zeile, nicht der Wortlaut.
+
 def _pruefe(wuerfe, ziel, punkte, uebrig):
-    z = zeilen(run_program([str(wuerfe), str(ziel)]))
-    letzte = z[-1] if z else ""
-    soll = "Punkte: %s, Würfe übrig: %s" % (punkte, uebrig)
-    assert letzte.lower() == soll.lower(), "Bei %s Würfen und dem Ziel %s soll zuletzt '%s' stehen. Dein Programm gibt zuletzt aus: '%s'" % (wuerfe, ziel, soll, letzte)
+    pruefe_ausgabe([wuerfe, ziel], zahlen=[punkte, uebrig], ungeordnet=True,
+                   tipps={punkte + 5: "Das Spiel läuft einen Wurf zu lang. Prüf, wann die Schleife endet.",
+                          uebrig - 1: "Das Spiel endet einen Wurf zu früh. Prüf, wann die Schleife endet."},
+                   bei="Bei %s Würfen und dem Ziel %s" % (wuerfe, ziel),
+                   beispiel="Punkte: %s, Würfe übrig: %s" % (punkte, uebrig))
 
 def test_ziel_zuerst():
     """3 Würfe, Ziel 10: nach 2 Würfen ist das Ziel erreicht, ein Wurf bleibt übrig"""
