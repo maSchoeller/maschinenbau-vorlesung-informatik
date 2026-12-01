@@ -1,8 +1,6 @@
 def _pruefe(liste, erste, letzte):
-    aus, ns = mit_liste("noten", liste)
-    ist = [l for l in zeilen(aus) if l.lower().startswith(("erste", "letzte"))]
-    soll = ["Erste Note: %s" % erste, "Letzte Note: %s" % letzte]
-    assert [l.lower() for l in ist] == [s.lower() for s in soll], "Bei noten = %s sollen diese Zeilen erscheinen:\n%s\nDein Programm gibt aus:\n%s\nDie Zeile mit der Liste nicht ändern." % (liste, ausgabe_text(soll), ausgabe_text(ist))
+    pruefe_ausgabe([], liste=("noten", liste), zeile_mit="erste", zahlen=[erste])
+    pruefe_ausgabe([], liste=("noten", liste), zeile_mit="letzte", zahlen=[letzte])
 
 def test_erste_und_letzte():
     """noten = [2, 1, 3, 4]: Erste Note: 2, Letzte Note: 4"""

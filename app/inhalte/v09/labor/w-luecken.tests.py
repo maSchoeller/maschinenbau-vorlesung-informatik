@@ -25,10 +25,18 @@ def _arten(zeile):
 
 def _pruefe(geheim, tipp, soll, beispiel):
     z, aufrufe = mit_zufall([geheim], [tipp])
-    assert aufrufe == [(1, 100)], "Zieh die Zahl genau einmal mit random.randint(1, 100). Dein Programm hat randint %s Mal aufgerufen." % len(aufrufe)
+    if aufrufe != [(1, 100)]:
+        fehler("Zufallszahl %d-mal gezogen statt 1-mal" % len(aufrufe), tipp="Zieh die Zahl genau einmal mit random.randint(1, 100).")
     ist = [l for l in z if _arten(l)]
-    gesehen = [_arten(l)[0] if len(_arten(l)) == 1 else "uneindeutig" for l in ist]
-    assert gesehen == [soll], "Bei der Zahl %s und dem Tipp %s soll genau ein Hinweis erscheinen, zum Beispiel „%s“.\nDein Programm gibt aus: %s" % (geheim, tipp, beispiel, " | ".join(ist) or "(keinen Hinweis)")
+    gesehen = [_arten(l)[0] if len(_arten(l)) == 1 else "zu klein und zu groß" for l in ist]
+    zeige = " | ".join(ist)
+    if gesehen != [soll]:
+        if not gesehen:
+            fehler("Hinweis „%s“ fehlt" % soll, ausgabe="")
+        if len(gesehen) > 1:
+            fehler("%d Hinweise statt 1" % len(gesehen), ausgabe=zeige)
+        fehler("„%s“ statt „%s“" % (gesehen[0], soll), ausgabe=zeige,
+               tipp="Prüf die Richtung des Vergleichs." if {gesehen[0], soll} == {K, G} else None)
 
 def test_zu_klein():
     """Zahl 42, Tipp 30: zu klein"""

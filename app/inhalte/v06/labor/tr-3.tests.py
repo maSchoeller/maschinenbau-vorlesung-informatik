@@ -6,10 +6,10 @@ def _pruefe(start, soll):
                           bei="Beim Start %s" % start, beispiel=erwartet)
     ist = [int(x) for x in zahlen(text)]
     if ist != soll:
-        raise AssertionError("Beim Start %s sollen genau diese Zahlen erscheinen: %s und dann Los.\nDein Programm gibt die Zahlen %s aus." % (start, ", ".join(str(x) for x in soll) or "(keine)", ", ".join(str(x) for x in ist)))
+        fehler("Zahlen %s statt %s" % (", ".join(str(x) for x in ist) or "keine", ", ".join(str(x) for x in soll) or "keine"), ausgabe=text)
     n = normal(text).split()
     if n.index("los") < max([i for i, t in enumerate(n) if t.isdigit()] or [-1]):
-        raise AssertionError("Beim Start %s soll Los erst nach den Zahlen kommen.\nDein Programm: „%s“" % (start, text[:100]))
+        fehler("Los kommt vor einer Zahl", ausgabe=text, tipp="Los gehört hinter die Schleife.")
 
 def test_start_drei():
     """Start 3: 3, 2, 1, dann Los"""

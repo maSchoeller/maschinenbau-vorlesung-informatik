@@ -6,16 +6,15 @@ def _pruefe(zahl, eingaben, gewonnen, versuche=None):
     except AssertionError as e:
         t = str(e)
         if "EOFError" in t:
-            raise AssertionError("Dein Programm hat mehr Eingaben verlangt als vorgesehen: Endet die Schleife nach 7 Versuchen?\n" + t)
+            raise AssertionError("Mehr Eingaben verlangt als vorgesehen: Endet die Schleife nach 7 Versuchen?" + t)
         raise
-    assert aufrufe == [(1, 100)], "Zieh die Zahl genau einmal mit random.randint(1, 100). Dein Programm hat randint %s Mal aufgerufen." % len(aufrufe)
-    bei = "Bei der Zahl %s und den Eingaben %s" % (zahl, ", ".join(str(e) for e in eingaben))
+    if aufrufe != [(1, 100)]:
+        fehler("Zufallszahl %d-mal gezogen statt 1-mal" % len(aufrufe), tipp="Zieh die Zahl genau einmal mit random.randint(1, 100).")
     if gewonnen:
         pruefe_ausgabe(eingaben, zufall=[zahl], woerter=[("gewonnen", "geschafft", "treffer", "richtig")], zahlen=[versuche], nicht=["verloren"],
-                       bei=bei, beispiel="Gewonnen! Versuche: %d" % versuche)
+                       tipps={versuche - 1: "Der Versuch mit dem Treffer zählt mit."})
     else:
-        pruefe_ausgabe(eingaben, zufall=[zahl], woerter=[("verloren", "leider", "nicht geschafft")], zahlen=[zahl], nicht=["gewonnen"],
-                       bei=bei, beispiel="Verloren, die Zahl war %d" % zahl)
+        pruefe_ausgabe(eingaben, zufall=[zahl], woerter=[("verloren", "leider", "nicht geschafft")], zahlen=[zahl], nicht=["gewonnen"])
 
 def test_gewonnen_im_siebten():
     """Zahl 57, sieben Tipps, der siebte trifft: gewonnen nach 7 Versuchen"""

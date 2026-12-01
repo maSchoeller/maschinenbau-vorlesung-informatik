@@ -6,12 +6,13 @@ def _pruefe(werte, soll):
     except AssertionError as e:
         t = str(e)
         if "name 'wuerfe' is not defined" in t:
-            raise AssertionError("Die Liste wuerfe muss vor der Schleife angelegt werden, am besten leer: wuerfe = []\n" + t)
+            raise AssertionError("Lege die Liste wuerfe vor der Schleife an: wuerfe = []\n" + t)
         raise
-    assert aufrufe == [(1, 6)] * 6, "Der Rechner soll genau sechsmal mit random.randint(1, 6) würfeln. Dein Programm hat randint %s Mal aufgerufen." % len(aufrufe)
+    if aufrufe != [(1, 6)] * 6:
+        fehler("randint %d-mal aufgerufen statt 6-mal" % len(aufrufe) if len(aufrufe) != 6 else "randint%s statt randint(1, 6)" % (aufrufe[0],),
+               tipp="Der Rechner würfelt genau sechsmal mit random.randint(1, 6).")
     pruefe_ausgabe([], zufall=werte, woerter=[("sechs", "6er", "die 6", "eine 6")], zahlen=[soll],
-                   tipps={len(werte): "Das ist die Zahl aller Würfe. Gezählt werden nur die Sechsen."},
-                   bei="Bei den Würfen %s" % ", ".join(str(w) for w in werte), beispiel="Sechsen: %d" % soll)
+                   tipps={len(werte): "Das ist die Zahl aller Würfe. Gezählt werden nur die Sechsen."})
 
 def test_drei_sechsen():
     """Würfe 3, 6, 6, 1, 4, 6: drei Sechsen"""

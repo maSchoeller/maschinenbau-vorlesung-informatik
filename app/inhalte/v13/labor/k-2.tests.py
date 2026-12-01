@@ -1,17 +1,23 @@
 def _pruefe(werte, erwartet):
-    assert "glatt" in globals() and callable(glatt), "Die Funktion glatt(werte) fehlt. Steht def glatt(werte): im Programm?"
+    if "glatt" not in globals() or not callable(glatt):
+        fehler("Funktion glatt(werte) fehlt", tipp="Steht def glatt(werte): im Programm?")
     liste = list(werte)
     soll = list(liste)
     ist = glatt(liste)
-    assert ist is not None, "Deine Funktion gibt nichts zurück. print zeigt nur an, return gibt zurück."
-    assert isinstance(ist, list), "Die Funktion soll eine Liste zurückgeben. Sie gibt %r zurück." % (ist,)
-    assert liste == soll, "Deine Funktion hat die alte Liste verändert: Aus %s wurde %s. Gib eine neue Liste zurück." % (soll, liste)
-    hilfe = ""
-    if len(ist) == len(erwartet) and ist != erwartet and all(abs(a - b) < 0.005 for a, b in zip(ist, erwartet)):
-        hilfe = " Die Werte sollen auf zwei Stellen gerundet sein: round(mittel, 2)."
-    elif len(ist) != len(erwartet):
-        hilfe = " Die neue Liste hat %s Elemente, erwartet sind %s. Sie ist zwei Elemente kürzer als die alte." % (len(ist), len(erwartet))
-    assert ist == erwartet, "glatt(%s) soll %s ergeben. Deine Funktion gibt %s zurück.%s" % (werte, erwartet, ist, hilfe)
+    aufruf = "glatt(%s)" % soll
+    if ist is None:
+        fehler("%s gibt None statt %s" % (aufruf, erwartet), tipp="Fehlt ein return? print zeigt nur an.")
+    if not isinstance(ist, list):
+        fehler("%s gibt %r statt einer Liste" % (aufruf, ist))
+    if liste != soll:
+        fehler("alte Liste verändert: %s statt %s" % (liste, soll), tipp="Gib eine neue Liste zurück, ändere die alte nicht.")
+    if ist != erwartet:
+        tipp = None
+        if len(ist) == len(erwartet) and all(abs(a - b) < 0.005 for a, b in zip(ist, erwartet)):
+            tipp = "Die Werte sollen auf zwei Stellen gerundet sein: round(mittel, 2)."
+        elif len(ist) != len(erwartet):
+            tipp = "Die neue Liste ist zwei Elemente kürzer als die alte."
+        fehler("%s gibt %s statt %s" % (aufruf, ist, erwartet), tipp=tipp)
 
 def test_vier_werte():
     """glatt([3, 6, 9, 12]) ergibt [6.0, 9.0]"""

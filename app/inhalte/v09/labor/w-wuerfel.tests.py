@@ -2,18 +2,14 @@
 
 def _pruefe(wurf, tipp):
     z, aufrufe = mit_zufall([wurf], [tipp])
-    assert aufrufe == [(1, 6)], "Zieh die Zahl genau einmal mit random.randint(1, 6)."
+    if aufrufe != [(1, 6)]:
+        fehler("Zufallszahl %d-mal gezogen statt 1-mal" % len(aufrufe), tipp="Zieh die Zahl genau einmal mit random.randint(1, 6).")
     treffer = wurf == tipp
     if treffer:
-        kw = dict(woerter=["Treffer"], nicht=["leider", "daneben", "nein", "falsch", "es war"], beispiel="Treffer")
+        kw = dict(woerter=["Treffer"], nicht=["leider", "daneben", "nein", "falsch", "es war"])
     else:
-        kw = dict(zahlen=[wurf], nicht=["Treffer"], tipps={tipp: "Im Text soll die gewürfelte Zahl stehen, nicht dein Tipp."}, beispiel="Leider nein, es war %s" % wurf)
-    try:
-        pruefe_ausgabe([tipp], zufall=[wurf], bei="Beim Wurf %s und dem Tipp %s" % (wurf, tipp), **kw)
-    except AssertionError as e:
-        if "„None“" in str(e):
-            raise AssertionError(str(e) + "\nTipp: Die Funktion gibt nichts zurück. Fehlt ein return?")
-        raise
+        kw = dict(zahlen=[wurf], nicht=["Treffer"], tipps={tipp: "Im Text soll die gewürfelte Zahl stehen, nicht dein Tipp."})
+    pruefe_ausgabe([tipp], zufall=[wurf], **kw)
 
 def test_treffer():
     """Wurf 4, Tipp 4: Treffer"""

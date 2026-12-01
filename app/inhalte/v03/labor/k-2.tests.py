@@ -5,7 +5,8 @@ def _pruefe(a, b, c, mitte):
                            tipps={min(a, b, c): "Das ist die kleinste Wertung, gewertet wird die mittlere.",
                                   max(a, b, c): "Das ist die größte Wertung, gewertet wird die mittlere."},
                            bei="Bei den Wertungen %s, %s und %s" % (a, b, c), beispiel="Gewertet: %s" % mitte)
-    assert len(zahlen(zeile)) == 1, "Bei den Wertungen %s, %s und %s soll nur die mittlere Wertung (%s) ausgegeben werden. Dein Programm: „%s“" % (a, b, c, mitte, zeile)
+    if len(zahlen(zeile)) != 1:
+        fehler("%d Zahlen statt nur der mittleren" % len(zahlen(zeile)), ausgabe=zeile, tipp="In der Zeile steht nur die mittlere Wertung.")
 
 def test_beispiel():
     """7, 9 und 3: gewertet wird die 7"""

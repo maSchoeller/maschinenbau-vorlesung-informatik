@@ -4,12 +4,11 @@ def _pruefe(zeiten, soll):
     try:
         pruefe_ausgabe(zeiten, woerter=[("bestzeit", "beste zeit", "kleinste", "schnellste", "minimum")], zahlen=[soll],
                        tipps={max(zeiten): "Das ist die größte Zeit. Gesucht ist die kleinste.",
-                              1000: "Das ist der Startwert. Wird er durch die Zeiten ersetzt?"},
-                       bei="Bei den Zeiten %s" % ", ".join(str(t) for t in zeiten), beispiel="Bestzeit: %d" % soll)
+                              1000: "Das ist der Startwert. Wird er durch die Zeiten ersetzt?"})
     except AssertionError as e:
         t = str(e)
         if "EOFError" in t:
-            raise AssertionError("Dein Programm hat mehr Eingaben verlangt als vorgesehen: Läuft die Schleife genau dreimal?\n" + t)
+            raise AssertionError("Läuft die Schleife genau dreimal?\n" + t)
         raise
 
 def test_mittlere_zeit():

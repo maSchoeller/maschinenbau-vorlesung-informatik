@@ -1,12 +1,12 @@
-# Geprüft wird der zweitgrößte Wert als einzige Ausgabe, nicht der Satz drumherum.
+# Geprüft wird der zweitgrößte Wert als einzige Zahl, nicht der Satz drumherum.
 
 def _pruefe(liste, soll):
-    assert soll == sorted(liste)[-2]
-    pruefe_ausgabe([], liste=("werte", liste), zahlen=[soll], tipps={max(liste): "Das ist der größte Wert. Gesucht ist der zweitgrößte."},
-                   bei="Bei werte = %s" % liste, beispiel=str(soll))
+    pruefe_ausgabe([], liste=("werte", liste), zahlen=[soll], tipps={max(liste): "Das ist der größte Wert. Gesucht ist der zweitgrößte."})
     out, ns = mit_liste("werte", liste)
     mit_zahlen = [l for l in zeilen(out) if zahlen(l)]
-    assert len(mit_zahlen) == 1 and len(zahlen(mit_zahlen[0])) == 1, "Bei werte = %s soll nur der zweitgrößte Wert erscheinen, ohne weitere Zahlen. Dein Programm gibt aus:\n%s" % (liste, ausgabe_text(zeilen(out)))
+    if len(mit_zahlen) != 1 or len(zahlen(mit_zahlen[0])) != 1:
+        fehler("%d Zahlen in der Ausgabe statt 1" % sum(len(zahlen(l)) for l in mit_zahlen), ausgabe=mit_zahlen[0] if mit_zahlen else "",
+               tipp="Der zweitgrößte Wert soll die einzige Zahl sein.")
 
 def test_beispiel():
     """werte = [4, 9, 2, 7]: der zweitgrößte ist 7"""

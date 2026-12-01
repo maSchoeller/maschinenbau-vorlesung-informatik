@@ -6,7 +6,8 @@ def _pruefe(geld, genug):
     else:
         pruefe_ausgabe([geld], woerter=["zu wenig"], nicht=["Cola"], bei="Bei %s Euro" % geld, beispiel="Zu wenig Geld")
     z = zeilen(run_program([str(geld)]))
-    assert z and enthaelt(z[-1], "Danke"), "Bei %s Euro soll zuletzt eine Zeile mit „Danke“ erscheinen." % geld
+    if not (z and enthaelt(z[-1], "Danke")):
+        fehler("„Danke“ fehlt in der letzten Zeile", ausgabe=z[-1] if z else "", tipp="Die Zeile mit „Danke“ steht hinter dem if/else, ohne Einrückung.")
 
 def test_genug():
     """2 Euro: Cola kommt, dann Danke"""

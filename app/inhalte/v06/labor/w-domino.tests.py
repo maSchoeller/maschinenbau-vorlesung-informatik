@@ -8,11 +8,15 @@ def _pruefe(summe):
     w = zahlen(letzte)
     if len(w) > 1 and summe in w:
         w.remove(summe)
-    beispiel = "Steine mit Augensumme %s: %s" % (summe, erwartet)
-    meldung = "Bei der Augensumme %s soll die Anzahl %s in der letzten Zeile stehen, zum Beispiel „%s“.\nDein Programm gibt zuletzt aus: „%s“." % (summe, erwartet, beispiel, letzte)
-    if w and erwartet not in w and (erwartet + 1 in w or erwartet - 1 in w):
-        meldung += "\nDie Anzahl ist um 1 daneben: Prüf, ob jeder Stein genau einmal gezählt wird."
-    assert erwartet in w, meldung
+    if erwartet in w:
+        return
+    tipp = None
+    if w and (erwartet + 1 in w or erwartet - 1 in w):
+        tipp = "Prüf, ob jeder Stein genau einmal gezählt wird."
+    if w:
+        naechste = min(w, key=lambda x: abs(x - erwartet))
+        fehler("%s statt %s" % ("%.10g" % naechste, erwartet), ausgabe=letzte, tipp=tipp)
+    fehler("Zahl %s fehlt" % erwartet, ausgabe=letzte)
 
 def test_sechs():
     """Augensumme 6: 4 Steine (0-6, 1-5, 2-4, 3-3)"""

@@ -4,7 +4,7 @@ def _pruefe(betrag, monate):
     eingaben = [betrag, monate]
     for m in range(1, monate + 1):
         pruefe_ausgabe(eingaben, zahlen=[m, m * betrag],
-                       tipps={betrag: "Du gibst nur den Betrag eines Monats aus. Der Stand wächst jeden Monat um den Betrag."},
+                       tipps={betrag: "Der Stand wächst jeden Monat um den Betrag."},
                        bei="Bei %s Euro und der Monatszahl %s" % (betrag, monate),
                        beispiel="Monat %d: %d Euro" % (m, m * betrag))
     # genau so viele Monatszeilen wie Monate: keine für Monat 0, keine für den Monat danach
@@ -12,9 +12,8 @@ def _pruefe(betrag, monate):
     ab = run_program.__globals__.get("_NACH_EINGABE", [0])[0]
     zl = [l for l in zeilen(text[ab:]) if enthaelt(l, "monat") and zahlen(l)]
     if len(zl) != monate:
-        raise AssertionError("Bei %s Euro und der Monatszahl %s sollen genau %s Monatszeilen erscheinen (keine für Monat 0, keine für den Monat danach)." % (betrag, monate, monate)
-                             + "\nDein Programm zeigt %s Zeilen mit Monat und Zahl%s" % (len(zl), (", zuletzt „" + zl[-1][:100] + "“") if zl else "")
-                             + "\nTipp: range(1, monate + 1) liefert genau die Monate 1 bis monate.")
+        fehler("%d Monatszeilen statt %d" % (len(zl), monate), ausgabe=zl[-1] if zl else "",
+               tipp="range(1, monate + 1) liefert genau die Monate 1 bis monate.")
 
 def test_drei_monate():
     """50 Euro, 3 Monate: drei Zeilen mit dem Stand 50, 100, 150"""

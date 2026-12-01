@@ -160,6 +160,7 @@ _NEED = [None]
 _MAX_ZEILEN = 200000
 _MAX_AUSGABE = 1000000
 _ENDLOS = "Dein Programm läuft nicht zu Ende. Ändert sich in der Schleife etwas an der Bedingung?"
+_ENDLOS_D = [["Fehler", "Programm läuft nicht zu Ende"], ["Tipp", "Ändert sich in der Schleife etwas an der Bedingung?"]]
 
 class _KcZuLang(BaseException):
     pass
@@ -640,13 +641,17 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
                     if davor:
                         zeilen_ = [z for z in zeilen_ if z[0] != "Tipp"] + [["Tipp", davor.split("\n")[0]]]
                     _emit({"t": doc, "ok": False, "m": "\n".join("%s: %s" % (k, v) for k, v in zeilen_), "d": zeilen_})
+                elif m == _ENDLOS:
+                    _emit({"t": doc, "ok": False, "m": _ENDLOS, "d": _ENDLOS_D})
                 else:
                     _emit({"t": doc, "ok": False, "m": m or "Die Prüfung ist fehlgeschlagen."})
             except _KcZuLang:
-                _emit({"t": doc, "ok": False, "m": _ENDLOS})
+                _emit({"t": doc, "ok": False, "m": _ENDLOS, "d": _ENDLOS_D})
             except BaseException as e:
+                # Fehler beim Aufruf einer Funktion aus dem Test (Modus code): kurz als Fehler und Tipp
                 h = _hint(e)
-                _emit({"t": doc, "ok": False, "m": "%s: %s" % (type(e).__name__, e) + (("\nHinweis: " + h) if h else "")})
+                zeilen_ = [["Fehler", "%s: %s" % (type(e).__name__, e)]] + ([["Tipp", h]] if h else [])
+                _emit({"t": doc, "ok": False, "m": "%s: %s" % (type(e).__name__, e) + (("\nHinweis: " + h) if h else ""), "d": zeilen_})
     _emit({"done": n})
 `;
   /*PY-END*/

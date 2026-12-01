@@ -9,22 +9,21 @@ def _pruefe(n):
     tipps.pop(len(soll), None)
     pruefe_ausgabe([n], zahlen=[len(soll)], woerter=[("Händedrücke", "Händedruck", "Anzahl", "Paare")], tipps=tipps,
                    bei="Bei %s Personen" % n, beispiel="Händedrücke: %d" % len(soll))
-    ist = []
+    ist, zeilen_ = [], []
     # Paarzeile: genau zwei ganze Zahlen, egal in welchem Satz („1 und 2“, „Person 1 und Person 2“, „1 - 2“)
     for l in zeilen(run_program([str(n)])):
         w = re.findall(r"\d+", l)
         if len(w) == 2 and not enthaelt(l, ("Händedr", "Anzahl", "Paare", "insgesamt", "Personen")):
             ist.append(tuple(sorted((int(w[0]), int(w[1])))))
+            zeilen_.append(l)
     if sorted(ist) != soll:
         fehlt = ["%d und %d" % p for p in soll if p not in ist]
-        zuviel = ["%d und %d" % p for p in sorted(set(ist)) if ist.count(p) > soll.count(p)]
-        meldung = ["Bei %s Personen soll jedes Paar genau einmal erscheinen, zum Beispiel „1 und 2“ (nicht noch einmal „2 und 1“)." % n,
-                   "Erwartet sind %d Paarzeilen, dein Programm gibt %d aus." % (len(soll), len(ist))]
+        zuviel = [(p, zeilen_[ist.index(p)]) for p in sorted(set(ist)) if ist.count(p) > soll.count(p)]
         if fehlt:
-            meldung.append("Es fehlt zum Beispiel: %s" % fehlt[0])
-        elif zuviel:
-            meldung.append("Zu oft oder zu viel: %s" % zuviel[0])
-        raise AssertionError("\n".join(meldung))
+            fehler("Paar „%s“ fehlt" % fehlt[0], ausgabe=zeilen_[-1] if zeilen_ else "")
+        paar, zeile = zuviel[0]
+        fehler("Paar „%d und %d“ %s" % (paar[0], paar[1], "zu oft" if paar in soll else "zu viel"), ausgabe=zeile,
+               tipp="Jedes Paar nur einmal: „2 und 1“ ist dasselbe Paar wie „1 und 2“." if paar in soll else "Ein Paar besteht aus zwei verschiedenen Personen.")
 
 def test_vier():
     """4 Personen: sechs Paare, von 1 und 2 bis 3 und 4"""

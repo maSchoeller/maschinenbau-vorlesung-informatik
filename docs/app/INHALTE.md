@@ -300,9 +300,16 @@ def _pruefe(gross, klein, anzahl, faktor, gewinner):
 | `zufall=[…]`, `liste=(name, werte)` | wie `mit_zufall` und `mit_liste`. |
 | `tipps={wert: text}` | Typische falsche Werte mit Tipp. Greift bei jeder Zahl der Zeile, also keine Werte als Schlüssel nehmen, die immer dastehen (z. B. die eingegebene Anzahl). |
 | `none_erlaubt=True` | Standard ist: Steht „None“ im geprüften Bereich, scheitert der Test mit dem Hinweis auf ein fehlendes `return` (print statt return in der Funktion). |
-| `bei`, `beispiel` | Für die Meldung: die Eingaben in Worten und eine richtige Beispielzeile. |
 
-Die Meldung hat höchstens vier Zeilen: was erwartet wird (mit Beispiel), die Zeile des Programms, die dem am nächsten kommt, das wichtigste Problem und dazu ein Tipp, wenn ein Wert aus `tipps` passt (sonst das zweite Problem). In der Oberfläche steht nur die erste Meldung offen, weitere sind eingeklappt. Für eigene Prüfungen (Folgen von Hinweisen, eine Zeile je Paar, Zählen) gibt es `normal(text)` und `enthaelt(text, wort)`; Vorbild für Hinweisfolgen beim Zahlenraten: `v10/labor/w-stufe3.tests.py`. Auch dort gilt: Zeilen über `enthaelt` erkennen, nie über `zeile.lower() == …` oder `zeile.lower() in ("zu klein", …)`.
+**Meldungen: kurz und gegliedert.** Eine Meldung hat höchstens drei beschriftete Zeilen, die Oberfläche zeigt sie als kleine Tabelle; nur die erste Meldung steht offen, weitere sind eingeklappt.
+
+| Zeile | Inhalt | Beispiel |
+|---|---|---|
+| Deine Ausgabe | die betroffene Zeile des Programms (gekürzt) | `Die 2 kleinen sind 1.25-mal so viel …` |
+| Fehler | ein Stichwort, kein Satz | `1.25 statt 1.28`, `„Treffer“ fehlt`, `„Falsch“ 1-mal statt 2-mal`, `f(3) gibt 5 statt 6` |
+| Tipp | ein Satz, nur wenn er wirklich weiterhilft | `Du vergleichst die Durchmesser.` |
+
+Was erwartet wird, steht im **Testtitel** (Docstring, z. B. „40 cm gegen 2 mal 25 cm: die große Pizza ist 1.28-mal so viel“) und wird in der Meldung nicht wiederholt. `pruefe_ausgabe` baut die Meldung selbst. Eigene Prüfungen melden mit `fehler(problem, ausgabe=…, tipp=…)` statt mit `assert … , "Text"` oder `raise AssertionError("Text")`; Funktionstests lassen `ausgabe` weg. Programmabbrüche zeigt die Plattform von selbst als Abbruch (Zeile und Code), Fehler und Tipp. Ein Test darf einer abgefangenen Meldung eine eigene Erklärung voranstellen (`raise AssertionError("Wird die Zahl nur einmal gezogen?" + t)`); sie ersetzt dann den Tipp. Für eigene Prüfungen gibt es außerdem `normal(text)` und `enthaelt(text, wort)`; Vorbild für Hinweisfolgen beim Zahlenraten: `v10/labor/w-stufe3.tests.py`. Auch dort gilt: Zeilen über `enthaelt` erkennen, nie über `zeile.lower() == …` oder `zeile.lower() in ("zu klein", …)`.
 
 **Regeln:**
 
@@ -310,7 +317,7 @@ Die Meldung hat höchstens vier Zeilen: was erwartet wird (mit Beispiel), die Ze
 - Prüfen, was die Aufgabe lehrt: das Ergebnis, die Entscheidung, die Anzahl. Eine fest verlangte Form (zwei Nachkommastellen, Großbuchstaben) wird nur geprüft, wenn sie selbst der Lernstoff ist.
 - **Wörtlich** nur, wo der Text selbst das Ergebnis ist (Bezeichnung „M10 x 40“, Hexzahl, erzeugter Code). Dann steht im Test ein Kommentar `# wortlaut: <Grund>`.
 - **Robustheit belegen:** neben `<id>.tests.py` mindestens eine `<id>.variante-1.py` (richtig, aber anders formuliert: muss bestehen) und eine `<id>.falsch-1.py` (typischer Denkfehler: muss scheitern). Die Dateien werden nicht in die Seite eingebunden. Bei `data-vorlage-fertig` entfällt die Prüfung, dass die Vorlage scheitert.
-- Geprüft in `app/skripte/tests/ausgabe-pruefung.test.mjs` (`npm run selbsttest`): Helfer, Varianten und Fehlerbilder jeder Aufgabe, und ein Wächter, der wörtliche Zeilenvergleiche ohne `# wortlaut:` meldet. Er arbeitet mit Mustern (`.lower() ==`, `== soll`, `.lower() in (…)`): Vergleicht ein Test etwas anderes als Ausgabezeilen, die Variable passend benennen oder `# wortlaut:` mit Grund setzen.
+- Geprüft in `app/skripte/tests/ausgabe-pruefung.test.mjs` (`npm run selbsttest`): Helfer, Varianten und Fehlerbilder jeder Aufgabe, ein Wächter, der wörtliche Zeilenvergleiche ohne `# wortlaut:` meldet, und ein zweiter, der `assert` und eigene `raise AssertionError("…")` in Testdateien meldet. Er arbeitet mit Mustern (`.lower() ==`, `== soll`, `.lower() in (…)`): Vergleicht ein Test etwas anderes als Ausgabezeilen, die Variable passend benennen oder `# wortlaut:` mit Grund setzen.
 
 ### Bearbeitungen werden von selbst gespeichert
 

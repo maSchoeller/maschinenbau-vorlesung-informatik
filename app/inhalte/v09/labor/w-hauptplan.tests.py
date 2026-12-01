@@ -15,8 +15,19 @@ def _pruefe(eingaben, folge):
     z = zeilen(run_program([str(e) for e in eingaben]))
     # Die Aufforderungen zählen nicht: Es zählen nur die Zeilen mit dem Urteil.
     gesehen = [a for a in (_art(l) for l in z) if a]
-    text = ", ".join(str(e) for e in eingaben)
-    assert gesehen == folge, "Bei den Eingaben %s sollen nacheinander diese Urteile erscheinen: %s\nDein Plan zeigt: %s" % (text, ", ".join(folge), ", ".join(gesehen) or "keine Urteile")
+    zeige = ", ".join(gesehen)
+    if len(gesehen) == len(folge) - 1:
+        for j in range(len(folge)):
+            if folge[:j] + folge[j + 1:] == gesehen:
+                fehler("Urteil für Runde %d fehlt" % (j + 1), ausgabe=zeige)
+    for i, (ist, soll) in enumerate(zip(gesehen, folge)):
+        if ist != soll:
+            fehler("„%s“ statt „%s“ in Runde %d" % (ist, soll, i + 1), ausgabe=zeige,
+                   tipp="Prüf, wer bei diesem Zug gewinnt." if {ist, soll} == {I, D} else None)
+    if len(gesehen) < len(folge):
+        fehler("Urteil für Runde %d fehlt" % (len(gesehen) + 1), ausgabe=zeige)
+    if len(gesehen) > len(folge):
+        fehler("%d Urteile statt %d" % (len(gesehen), len(folge)), ausgabe=zeige)
 
 def test_gemischt():
     """Eingaben 1 3, 2 1, 3 3: Ich gewinne, Ich gewinne, Unentschieden"""

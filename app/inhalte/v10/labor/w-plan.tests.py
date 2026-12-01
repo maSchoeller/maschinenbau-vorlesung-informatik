@@ -30,23 +30,43 @@ def _lauf(werte, eingaben):
     except AssertionError as e:
         t = str(e)
         if "name 'geheim' is not defined" in t:
-            raise AssertionError("geheim braucht vor der Schleife einen Wert: Zieh die Zahl vor while.\n" + t)
+            raise AssertionError("geheim braucht vor der Schleife einen Wert: Zieh die Zahl vor while." + t)
         if "name 'geraten' is not defined" in t:
-            raise AssertionError("geraten braucht vor der Schleife einen Startwert: Setz es vor while auf 0.\n" + t)
+            raise AssertionError("geraten braucht vor der Schleife einen Startwert: Setz es vor while auf 0." + t)
         if "name 'versuche' is not defined" in t:
-            raise AssertionError("versuche braucht vor der Schleife den Startwert 0.\n" + t)
+            raise AssertionError("versuche braucht vor der Schleife den Startwert 0." + t)
         if "EOFError" in t:
-            raise AssertionError("Dein Programm hat mehr Eingaben verlangt als vorgesehen: Wird die Zahl wirklich nur einmal gezogen?\n" + t)
+            raise AssertionError("Mehr Eingaben verlangt als vorgesehen: Wird die Zahl wirklich nur einmal gezogen?" + t)
         raise
 
 def _einmal(aufrufe):
-    assert aufrufe == [(1, 100)], "Zieh die Zahl genau einmal mit random.randint(1, 100), und zwar vor der Schleife. Dein Programm hat randint %s Mal aufgerufen." % len(aufrufe)
+    if aufrufe != [(1, 100)]:
+        fehler("Zufallszahl %d-mal gezogen statt 1-mal" % len(aufrufe) if len(aufrufe) != 1 else "randint%s statt randint(1, 100)" % (aufrufe[0],),
+               tipp="Zieh die Zahl genau einmal mit random.randint(1, 100), vor der Schleife.")
+
+def _beim(i, folge):
+    return " beim %d. Tipp" % (i + 1) if len(folge) > 1 else ""
+
+def _hinweise(z, folge):
+    gesehen = [a for a in (_art(l) for l in z) if a]
+    zeige = ", ".join(gesehen)
+    if len(gesehen) == len(folge) - 1:
+        for j in range(len(folge)):
+            if folge[:j] + folge[j + 1:] == gesehen:
+                fehler("Hinweis „%s“ fehlt%s" % (folge[j], _beim(j, folge)), ausgabe=zeige)
+    for i, (ist, soll) in enumerate(zip(gesehen, folge)):
+        if ist != soll:
+            fehler("„%s“ statt „%s“%s" % (ist, soll, _beim(i, folge)), ausgabe=zeige,
+                   tipp="Prüf die Richtung des Vergleichs." if {ist, soll} == {K, G} else None)
+    if len(gesehen) < len(folge):
+        fehler("Hinweis „%s“ fehlt%s" % (folge[len(gesehen)], _beim(len(gesehen), folge)), ausgabe=zeige)
+    if len(gesehen) > len(folge):
+        fehler("%d Hinweise statt %d" % (len(gesehen), len(folge)), ausgabe=zeige)
 
 def _pruefe(werte, eingaben, folge):
     z, aufrufe = _lauf(werte, eingaben)
     _einmal(aufrufe)
-    gesehen = [a for a in (_art(l) for l in z) if a]
-    assert gesehen == folge, "Bei den Eingaben %s sollen nacheinander diese Hinweise erscheinen: %s\nDein Programm zeigt: %s" % (", ".join(str(e) for e in eingaben), ", ".join(folge), ", ".join(gesehen) or "keine Hinweise")
+    _hinweise(z, folge)
 
 def test_drei_tipps():
     """Zahl 30, Tipps 50, 20, 30: zu groß, zu klein, richtig"""

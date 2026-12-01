@@ -6,17 +6,16 @@ def _pruefe(wurf, eingaben, versuche=None):
     except AssertionError as e:
         t = str(e)
         if "EOFError" in t:
-            raise AssertionError("Dein Programm hat mehr Eingaben verlangt als vorgesehen: Endet die Schleife nach 3 Versuchen?\n" + t)
+            raise AssertionError("Mehr Eingaben verlangt als vorgesehen: Endet die Schleife nach 3 Versuchen?" + t)
         raise
-    assert aufrufe == [(1, 6)], "Würfle genau einmal mit random.randint(1, 6), vor der Schleife. Dein Programm hat randint %s Mal aufgerufen." % len(aufrufe)
-    bei = "Beim Wurf %s und den Tipps %s" % (wurf, ", ".join(str(e) for e in eingaben))
+    if aufrufe != [(1, 6)]:
+        fehler("Zufallszahl %d-mal gezogen statt 1-mal" % len(aufrufe), tipp="Würfle genau einmal mit random.randint(1, 6), vor der Schleife.")
     if versuche:
         pruefe_ausgabe(eingaben, zufall=[wurf], woerter=[("treffer", "gewonnen", "richtig")], zahlen=[versuche], nicht=["verloren"],
-                       bei=bei, beispiel="Treffer, Versuche: %d" % versuche)
+                       tipps={versuche - 1: "Der Versuch mit dem Treffer zählt mit."})
     else:
         # kein „nicht“: „Kein Treffer“ wäre eine richtige Formulierung; die Treffer-Fälle fangen Programme ab, die alles ausgeben
-        pruefe_ausgabe(eingaben, zufall=[wurf], woerter=[("verloren", "leider", "nicht geschafft")], zahlen=[wurf],
-                       bei=bei, beispiel="Verloren, es war %d" % wurf)
+        pruefe_ausgabe(eingaben, zufall=[wurf], woerter=[("verloren", "leider", "nicht geschafft")], zahlen=[wurf])
 
 def test_treffer_beim_ersten():
     """Wurf 4, Tipp 4: Treffer nach einem Versuch"""

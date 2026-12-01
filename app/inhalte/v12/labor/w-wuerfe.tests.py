@@ -2,9 +2,10 @@
 
 def _pruefe(werte):
     z, aufrufe = mit_zufall(werte)
-    assert aufrufe == [(1, 6)] * 5, "Der Rechner soll genau fünfmal mit random.randint(1, 6) würfeln. Dein Programm hat randint %s Mal aufgerufen." % len(aufrufe)
-    pruefe_ausgabe([], zufall=werte, zahlen=werte,
-                   bei="Bei den Würfen %s" % ", ".join(str(w) for w in werte), beispiel=str(list(werte)))
+    if aufrufe != [(1, 6)] * 5:
+        fehler("randint %d-mal aufgerufen statt 5-mal" % len(aufrufe) if len(aufrufe) != 5 else "randint%s statt randint(1, 6)" % (aufrufe[0],),
+               tipp="Der Rechner würfelt genau fünfmal mit random.randint(1, 6).")
+    pruefe_ausgabe([], zufall=werte, zahlen=werte)
 
 def test_gemischte_wuerfe():
     """Würfe 4, 2, 6, 1, 3: die Liste mit diesen fünf Würfen"""

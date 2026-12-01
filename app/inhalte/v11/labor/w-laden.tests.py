@@ -36,7 +36,7 @@ def _lauf(werte, eingaben):
         if "name 'versuche' is not defined" in t:
             raise AssertionError("versuche braucht vor der Schleife den Startwert 0.\n" + t)
         if "EOFError" in t:
-            raise AssertionError("Dein Programm hat mehr Eingaben verlangt als vorgesehen: Wird die Zahl wirklich nur einmal gezogen?\n" + t)
+            raise AssertionError("Wird die Zahl wirklich nur einmal gezogen?\n" + t)
         raise
 
 def _nach_eingabe(werte, eingaben):
@@ -55,18 +55,27 @@ def _nach_eingabe(werte, eingaben):
     return zeilen(text[run_program.__globals__.get("_NACH_EINGABE", [0])[0]:])
 
 def _einmal(aufrufe):
-    assert aufrufe == [(1, 100)], "Zieh die Zahl genau einmal mit random.randint(1, 100), und zwar vor der Schleife. Dein Programm hat randint %s Mal aufgerufen." % len(aufrufe)
+    if len(aufrufe) != 1:
+        fehler("randint %d-mal aufgerufen statt 1-mal" % len(aufrufe), tipp="Zieh die Zahl genau einmal mit random.randint(1, 100), vor der Schleife.")
+    if aufrufe != [(1, 100)]:
+        fehler("randint%s statt randint(1, 100)" % (aufrufe[0],))
 
 def _pruefe(werte, eingaben, folge, versuche):
     z, aufrufe = _lauf(werte, eingaben)
     _einmal(aufrufe)
-    tipps = ", ".join(str(e) for e in eingaben)
     gesehen = [a for a in (_art(l) for l in z) if a]
-    assert gesehen == folge, "Bei den Eingaben %s sollen nacheinander diese Hinweise erscheinen: %s\nDein Programm zeigt: %s" % (tipps, ", ".join(folge), ", ".join(gesehen) or "keine Hinweise")
+    if gesehen != folge:
+        ausgabe = ", ".join(gesehen)
+        i = next((k for k in range(min(len(gesehen), len(folge))) if gesehen[k] != folge[k]), None)
+        if i is not None:
+            fehler("„%s“ statt „%s“ beim %d. Tipp" % (gesehen[i], folge[i], i + 1), ausgabe=ausgabe)
+        fehler("%d Hinweise statt %d" % (len(gesehen), len(folge)), ausgabe=ausgabe,
+               tipp="Nach jedem Tipp erscheint ein Hinweis." if len(gesehen) < len(folge) else None)
     anz = [l for l in _nach_eingabe(werte, eingaben) if enthaelt(l, "versuch") and zahlen(l) and _art(l) not in (K, G)]
-    assert len(anz) == 1, "Die Zeile mit der Zahl der Versuche soll genau einmal erscheinen, nach der Schleife. Dein Programm zeigt nach dem letzten Tipp %s solche Zeilen." % len(anz)
-    pruefe_ausgabe(eingaben, zufall=werte, zeile_mit="versuch", zahlen=[versuche],
-                   bei="Bei den Eingaben %s" % tipps, beispiel="Versuche: %d" % versuche)
+    if len(anz) != 1:
+        fehler("%d Zeilen mit den Versuchen statt 1" % len(anz), ausgabe=anz[-1] if anz else "",
+               tipp="Die Zahl der Versuche erscheint einmal, nach der Schleife.")
+    pruefe_ausgabe(eingaben, zufall=werte, zeile_mit="versuch", zahlen=[versuche])
 
 def test_drei_tipps():
     """Zahl 58, Tipps 70, 40, 58: zu groß, zu klein, richtig, drei Versuche"""
@@ -101,4 +110,6 @@ def test_gliederung():
         run_program(["50", "20", "30"])
     finally:
         random.randint = echt
-    assert orte == ["spiel"], "Gliedere dein Spiel: Zieh die Zahl in der Funktion spiel(), vor der Schleife. Dein Programm zieht sie hier: %s." % (", ".join(o if o != "<module>" else "im Hauptprogramm" for o in orte) or "gar nicht")
+    if orte != ["spiel"]:
+        wo = ", ".join("im Hauptprogramm" if o == "<module>" else "in %s()" % o for o in orte) or "gar nicht"
+        fehler("Zahl wird %s gezogen statt in spiel()" % wo, tipp="Zieh die Zahl in der Funktion spiel(), vor der Schleife.")

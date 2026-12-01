@@ -2,7 +2,10 @@ def _pruefe(n, soll):
     z = zeilen(run_program([str(n)]))
     letzte = z[-1] if z else ""
     werte = zahlen(letzte)
-    assert werte == [float(soll)], "Bei n = %s soll zuletzt %s stehen. Dein Programm gibt aus: '%s'" % (n, soll, letzte)
+    if len(werte) != 1:
+        fehler("%d Zahlen in der letzten Zeile statt 1" % len(werte), ausgabe=letzte, tipp="Zuletzt nur die Summe ausgeben, nicht jeden Zwischenstand.")
+    if werte[0] != float(soll):
+        fehler("%g statt %g" % (werte[0], soll), ausgabe=letzte)
 
 def test_vier():
     """n = 4: Summe 10"""

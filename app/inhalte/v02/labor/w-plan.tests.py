@@ -1,6 +1,11 @@
 def _pruefe(alter, soll):
-    z = zahlen(run_program([str(alter)]))
-    assert z and abs(z[-1] - soll) < 0.01, "Bei einem Alter von %s soll der Preis %s ausgegeben werden. Dein Plan gibt aus:\n%s" % (alter, soll, ausgabe_text(z))
+    out = run_program([str(alter)])
+    z = zahlen(out)
+    zeile = ([l for l in zeilen(out) if zahlen(l)] or [""])[-1]
+    if not z:
+        fehler("keine Zahl ausgegeben", ausgabe=zeile)
+    if abs(z[-1] - soll) >= 0.01:
+        fehler("%g statt %g" % (z[-1], soll), ausgabe=zeile)
 
 def test_kind():
     """12 Jahre: Preis 3"""

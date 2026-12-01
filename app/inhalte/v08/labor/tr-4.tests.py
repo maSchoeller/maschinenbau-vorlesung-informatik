@@ -14,8 +14,15 @@ def _pruefe(jahr):
         ist = True
     else:
         ist = None
-    erwartet = "ist ein Schaltjahr" if soll else "ist kein Schaltjahr"
-    assert ist is soll, "Bei %s soll '%s %s' erscheinen. Dein Programm gibt aus: '%s'" % (jahr, jahr, erwartet, letzte)
+    if ist is not soll:
+        if ist is None:
+            fehler("Aussage zum Schaltjahr fehlt", ausgabe=letzte)
+        tipp = None
+        if ist and jahr % 100 == 0 and jahr % 400 != 0:
+            tipp = "Durch 100 teilbare Jahre sind keine Schaltjahre, außer sie sind durch 400 teilbar."
+        elif not ist and jahr % 400 == 0:
+            tipp = "Durch 400 teilbare Jahre sind doch Schaltjahre."
+        fehler("„%s“ statt „%s“" % ("ein Schaltjahr" if ist else "kein Schaltjahr", "ein Schaltjahr" if soll else "kein Schaltjahr"), ausgabe=letzte, tipp=tipp)
 
 def test_zweitausendvierundzwanzig():
     """2024: ist ein Schaltjahr"""

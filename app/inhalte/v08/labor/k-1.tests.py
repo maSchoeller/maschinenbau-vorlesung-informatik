@@ -5,12 +5,12 @@ def _pruefe(zahl, soll):
     tipps = {soll - erste: "Eine Ziffer fehlt in deiner Summe. Läuft die Schleife, solange noch Ziffern übrig sind?",
              zahl: "Du gibst die Zahl selbst aus, nicht ihre Quersumme."}
     tipps.pop(soll, None)
-    zeile = pruefe_ausgabe([zahl], zahlen=[soll], woerter=["Quersumme"], tipps=tipps,
-                           bei="Bei der Zahl %s" % zahl, beispiel="Quersumme: %d" % soll)
+    zeile = pruefe_ausgabe([zahl], zahlen=[soll], woerter=["Quersumme"], tipps=tipps)
     w = zahlen(zeile)
     if soll != zahl:
         w = [x for x in w if x != zahl]
-    assert w and w[-1] == soll, "Bei der Zahl %s soll die Quersumme %d am Ende der Zeile stehen.\nDein Programm: „%s“" % (zahl, soll, zeile[:100])
+    if not (w and w[-1] == soll):
+        fehler("Quersumme %d nicht am Ende der Zeile" % soll, ausgabe=zeile, tipp="Die Quersumme steht ganz am Ende der Zeile.")
 
 def test_eins_zwei_drei_vier():
     """1234: Quersumme 10"""

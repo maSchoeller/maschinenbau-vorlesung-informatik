@@ -1,21 +1,24 @@
 # Geprüft werden Sieg oder Niederlage und die Zahl der Versuche beziehungsweise die gesuchte Zahl, nicht der Wortlaut.
 
+def _gezogen(aufrufe):
+    if len(aufrufe) != 1:
+        fehler("randint %d-mal aufgerufen statt 1-mal" % len(aufrufe), tipp="Zieh die Zahl genau einmal mit random.randint(1, 100).")
+    if aufrufe != [(1, 100)]:
+        fehler("randint%s statt randint(1, 100)" % (aufrufe[0],))
+
 def _pruefe(zahl, eingaben, gewonnen, versuche=None):
     try:
         z, aufrufe = mit_zufall([zahl], eingaben)
     except AssertionError as e:
         t = str(e)
         if "EOFError" in t:
-            raise AssertionError("Dein Programm hat mehr Eingaben verlangt als vorgesehen: Endet die Schleife nach 7 Versuchen?\n" + t)
+            raise AssertionError("Endet die Schleife nach 7 Versuchen?\n" + t)
         raise
-    assert aufrufe == [(1, 100)], "Zieh die Zahl genau einmal mit random.randint(1, 100). Dein Programm hat randint %s Mal aufgerufen." % len(aufrufe)
-    bei = "Bei der Zahl %s und den Eingaben %s" % (zahl, ", ".join(str(e) for e in eingaben))
+    _gezogen(aufrufe)
     if gewonnen:
-        pruefe_ausgabe(eingaben, zufall=[zahl], woerter=[("gewonnen", "geschafft", "treffer", "richtig")], zahlen=[versuche], nicht=["verloren"],
-                       bei=bei, beispiel="Gewonnen! Versuche: %d" % versuche)
+        pruefe_ausgabe(eingaben, zufall=[zahl], woerter=[("gewonnen", "geschafft", "treffer", "richtig")], zahlen=[versuche], nicht=["verloren"])
     else:
-        pruefe_ausgabe(eingaben, zufall=[zahl], woerter=[("verloren", "leider", "nicht geschafft")], zahlen=[zahl], nicht=["gewonnen"],
-                       bei=bei, beispiel="Verloren, die Zahl war %d" % zahl)
+        pruefe_ausgabe(eingaben, zufall=[zahl], woerter=[("verloren", "leider", "nicht geschafft")], zahlen=[zahl], nicht=["gewonnen"])
 
 def test_grenzfall_gewonnen_im_siebten():
     """Grenzfall Zahl 83, sieben Tipps, der siebte trifft: gewonnen nach 7 Versuchen"""
@@ -46,4 +49,6 @@ def test_gliederung():
         run_program(["50", "20", "30"])
     finally:
         random.randint = echt
-    assert orte == ["spiel"], "Gliedere dein Spiel: Zieh die Zahl in der Funktion spiel(), vor der Schleife. Dein Programm zieht sie hier: %s." % (", ".join(o if o != "<module>" else "im Hauptprogramm" for o in orte) or "gar nicht")
+    if orte != ["spiel"]:
+        wo = ", ".join("im Hauptprogramm" if o == "<module>" else "in %s()" % o for o in orte) or "gar nicht"
+        fehler("Zahl wird %s gezogen statt in spiel()" % wo, tipp="Zieh die Zahl in der Funktion spiel(), vor der Schleife.")

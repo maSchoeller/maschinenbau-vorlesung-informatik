@@ -37,8 +37,11 @@ def _art(zeile):
 def _hat(zeile, x):
     return any(abs(v - x) < 0.01 for v in zahlen(zeile))
 
-BEISPIEL = {W: "Gewonnen! Versuche: %d", V: "Verloren, die Zahl war %d", B: "Bestwert: %d"}
-WAS = {W: "die Zeile mit dem Sieg die Zahl der Versuche", V: "die Zeile mit der Niederlage die gesuchte Zahl", B: "die Bestwert-Zeile den Bestwert"}
+TIPP = {W: "Beim Sieg zählt die Zahl der Versuche.", V: "Bei der Niederlage steht die gesuchte Zahl.", B: "Der Bestwert ist die kleinste Zahl der Versuche."}
+NAME = {W: "Versuche", V: "gesuchte Zahl", B: "Bestwert"}
+
+def _s(x):
+    return str(int(x)) if x == int(x) else str(x)
 
 def _lauf(werte, eingaben):
     try:
@@ -52,22 +55,32 @@ def _lauf(werte, eingaben):
         if "could not convert string to float" in t:
             raise AssertionError("weiter ist ein Text: Wähle bei der Eingabe den Datentyp Text.\n" + t)
         if "EOFError" in t:
-            raise AssertionError("Dein Programm hat mehr Eingaben verlangt als vorgesehen: Fragt es nach jedem Spiel nur einmal 'Noch einmal? (ja/nein)' und endet es bei nein?\n" + t)
+            raise AssertionError("Fragt es nach jedem Spiel nur einmal „Noch einmal? (ja/nein)“ und endet es bei nein?\n" + t)
         raise
 
 def _pruefe(werte, eingaben, soll):
     # soll: Liste von (Art, Zahl oder None); bei Sieg die Versuche, bei Niederlage die gesuchte Zahl, bei Bestwert der Bestwert
     z, aufrufe = _lauf(werte, eingaben)
-    assert aufrufe == [(1, 100)] * len(werte), "Es sollen %s Spiele laufen, jedes mit einer eigenen Zufallszahl von random.randint(1, 100). Dein Programm hat randint %s Mal aufgerufen." % (len(werte), len(aufrufe))
+    if aufrufe != [(1, 100)] * len(werte):
+        fehler("randint %d-mal aufgerufen statt %d-mal" % (len(aufrufe), len(werte)),
+               tipp="Jedes Spiel zieht seine eigene Zahl mit random.randint(1, 100).")
     ist = [(a, l) for a, l in ((_art(l), l) for l in z) if a]
-    wo = "Bei den Eingaben %s" % ", ".join(str(e) for e in eingaben)
     for a, l in ist:
         if a == B and _hat(l, 0) and (B, 0) not in soll:
-            raise AssertionError("Der Bestwert steht auf 0. Ist 0 ein guter Startwert für den kleinsten Wert?\nDein Programm zeigt: „%s“" % l)
-    assert [a for a, l in ist] == [a for a, n in soll], "%s sollen nacheinander diese Zeilen erscheinen: %s\nDein Programm zeigt: %s" % (wo, ", ".join(a for a, n in soll), ", ".join(a for a, l in ist) or "keine Zeilen")
+            fehler("Bestwert 0", ausgabe=l, tipp="Ist 0 ein guter Startwert für den kleinsten Wert?")
+    arten, erwartet = [a for a, l in ist], [a for a, n in soll]
+    if arten != erwartet:
+        i = next((k for k in range(min(len(ist), len(soll))) if arten[k] != erwartet[k]), None)
+        if i is not None:
+            fehler("%d. Meldung „%s“ statt „%s“" % (i + 1, arten[i], erwartet[i]), ausgabe=ist[i][1])
+        if len(ist) < len(soll):
+            fehler("%d. Meldung „%s“ fehlt" % (len(ist) + 1, erwartet[len(ist)]), ausgabe=ist[-1][1] if ist else "")
+        fehler("%d. Meldung „%s“ zu viel" % (len(soll) + 1, arten[len(soll)]), ausgabe=ist[len(soll)][1])
     for (a, l), (b, n) in zip(ist, soll):
-        if n is not None:
-            assert _hat(l, n), "%s soll %s nennen, zum Beispiel „%s“.\nDein Programm: „%s“" % (wo, WAS[a], BEISPIEL[a] % n, l)
+        if n is not None and not _hat(l, n):
+            gefunden = zahlen(l)
+            nah = min(gefunden, key=lambda v: abs(v - n)) if gefunden else None
+            fehler("%s %s statt %s" % (NAME[a], _s(nah), _s(n)) if gefunden else "Zahl %s fehlt" % _s(n), ausgabe=l, tipp=TIPP[a])
 
 def test_drei_spiele():
     """Drei Spiele mit den Zahlen 30, 77 und 12: der letzte Wert verbessert den Bestwert"""

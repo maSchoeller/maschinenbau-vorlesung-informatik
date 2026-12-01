@@ -25,13 +25,22 @@ def _arten(zeile):
 
 def _pruefe(geheim, tipp, soll, beispiel):
     z, aufrufe = mit_zufall([geheim], [tipp])
-    assert aufrufe == [(1, 100)], "Zieh die Zahl genau einmal mit random.randint(1, 100). Dein Programm hat randint %s Mal aufgerufen." % len(aufrufe)
+    if aufrufe != [(1, 100)]:
+        fehler("Zufallszahl %d-mal gezogen statt 1-mal" % len(aufrufe), tipp="Zieh die Zahl genau einmal mit random.randint(1, 100).")
     # Es zählen die Zeilen mit einem Hinweis und ein eventuelles None.
     ist = [l for l in z if _arten(l) or normal(l) == "none"]
-    gesehen = [_arten(l)[0] if len(_arten(l)) == 1 else "uneindeutig" for l in ist if normal(l) != "none"]
+    gesehen = [_arten(l)[0] if len(_arten(l)) == 1 else "zu klein und zu groß" for l in ist if normal(l) != "none"]
     mit_none = any(normal(l) == "none" for l in ist)
-    hilfe = "\nNeben dem Hinweis erscheint None. Gibt die Funktion ihren Text mit return zurück?" if mit_none else ""
-    assert gesehen == [soll] and not mit_none, "Bei der Zahl %s und dem Tipp %s soll genau ein Hinweis erscheinen, zum Beispiel „%s“.\nDein Programm gibt aus: %s%s" % (geheim, tipp, beispiel, " | ".join(ist) or "(keinen Hinweis)", hilfe)
+    zeige = " | ".join(ist)
+    if gesehen != [soll]:
+        if not gesehen:
+            fehler("Hinweis „%s“ fehlt" % soll, ausgabe="")
+        if len(gesehen) > 1:
+            fehler("%d Hinweise statt 1" % len(gesehen), ausgabe=zeige)
+        fehler("„%s“ statt „%s“" % (gesehen[0], soll), ausgabe=zeige,
+               tipp="Prüf die Richtung des Vergleichs." if {gesehen[0], soll} == {K, G} else None)
+    if mit_none:
+        fehler("None neben dem Hinweis", ausgabe=zeige, tipp="Gibt die Funktion ihren Text mit return zurück?")
 
 def test_zu_klein():
     """Zahl 42, Tipp 30: zu klein"""

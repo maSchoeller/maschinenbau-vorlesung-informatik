@@ -151,3 +151,17 @@ test('Wächter: Tests für Programmausgaben vergleichen keine ganzen Zeilen wör
   }
   assert.deepEqual(treffer, [], 'Diese Tests vergleichen Ausgabezeilen wörtlich. Auf pruefe_ausgabe umstellen oder „# wortlaut: <Grund>“ ergänzen:\n' + treffer.join('\n'));
 });
+
+test('Wächter: Testmeldungen kommen kurz über pruefe_ausgabe oder fehler(), nicht als eigener Fließtext', () => {
+  /* verboten: assert … (mit oder ohne Text) und raise AssertionError("…");
+     erlaubt: raise AssertionError("Erklärung" + t) – eine abgefangene Meldung bekommt einen eigenen Tipp vorangestellt */
+  const treffer = [];
+  for (const a of AUFGABEN) {
+    lies(a.tests).split('\n').forEach((z, i) => {
+      if (/^\s*#/.test(z)) return;
+      const roh = /^\s*assert\b/.test(z) || (/raise AssertionError\(/.test(z) && !/\+\s*(t|str\(e\))\s*\)\s*$/.test(z));
+      if (roh) treffer.push(`${a.name}:${i + 1}`);
+    });
+  }
+  assert.deepEqual(treffer, [], 'Diese Stellen melden mit eigenem Text. Auf fehler(problem, ausgabe=…, tipp=…) umstellen (Regel: INHALTE.md, Tests für Programmausgaben):\n' + treffer.join('\n'));
+});

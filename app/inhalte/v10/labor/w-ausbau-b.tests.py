@@ -44,17 +44,26 @@ def _pruefe(werte, eingaben, soll, spiele):
     except AssertionError as e:
         t = str(e)
         if "EOFError" in t:
-            raise AssertionError("Dein Programm hat mehr Eingaben verlangt als vorgesehen: Fragt es nach jedem Spiel nur einmal 'Noch einmal? (ja/nein)' und endet es bei nein?\n" + t)
+            raise AssertionError("Mehr Eingaben verlangt als vorgesehen: Fragt es nach jedem Spiel nur einmal „Noch einmal?“ und endet es bei nein?" + t)
         raise
-    assert aufrufe == [(1, 100)] * spiele, "Es sollen %s Spiele laufen, jedes mit einer eigenen Zufallszahl von random.randint(1, 100). Dein Programm hat randint %s Mal aufgerufen." % (spiele, len(aufrufe))
+    if aufrufe != [(1, 100)] * spiele:
+        fehler("%d Zufallszahlen statt %d" % (len(aufrufe), spiele), tipp="Jedes Spiel zieht seine eigene Zahl mit random.randint(1, 100).")
     ist = [(a, l) for a, l in ((_art(l), l) for l in z) if a]
     gesehen = [(a, None) for a, l in ist]
     erwartet = [(a, None) for a, n in soll]
-    wo = "Bei den Eingaben %s" % ", ".join(str(e) for e in eingaben)
-    assert gesehen == erwartet, "%s sollen nacheinander diese Zeilen erscheinen: %s\nDein Programm zeigt: %s" % (wo, ", ".join(a for a, n in soll), ", ".join(a for a, l in ist) or "keine Zeilen")
+    zeige = ", ".join(a for a, l in ist)
+    for i, ((a, _), (b, _)) in enumerate(zip(gesehen, erwartet)):
+        if a != b:
+            fehler("„%s“ statt „%s“ in Zeile %d" % (a, b, i + 1), ausgabe=zeige,
+                   tipp="Prüf die Richtung des Vergleichs." if {a, b} == {K, G} else None)
+    if len(gesehen) < len(erwartet):
+        fehler("Zeile „%s“ fehlt (Zeile %d)" % (erwartet[len(gesehen)][0], len(gesehen) + 1), ausgabe=zeige)
+    if len(gesehen) > len(erwartet):
+        fehler("%d Zeilen statt %d" % (len(gesehen), len(erwartet)), ausgabe=zeige)
     for (a, l), (b, n) in zip(ist, soll):
-        if n is not None:
-            assert _hat(l, n), "%s soll die Zeile zum Ausgang des Spiels die Zahl %s nennen, zum Beispiel „%s“.\nDein Programm: „%s“" % (wo, n, "Gewonnen! Versuche: %d" % n if a == W else "Verloren, die Zahl war %d" % n, l)
+        if n is not None and not _hat(l, n):
+            was = "Versuche" if a == W else "gesuchte Zahl"
+            fehler("%s %d fehlt" % (was, n), ausgabe=l)
 
 def test_zwei_spiele():
     """Zwei Spiele mit den Zahlen 30 und 77, dann nein"""
