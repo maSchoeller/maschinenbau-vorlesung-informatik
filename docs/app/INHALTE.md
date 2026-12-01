@@ -182,7 +182,7 @@ Entscheidung: punkte >= 50?
 
 Regeln für neue Terminseiten (Vorgaben vom 2026-11-23):
 
-- **Keine Zeitangaben für Studierende (2026-12-01):** Die Oberfläche zeigt keine Minuten (Stationszeile, Überschrift des Trainings, Startseite), und Texte für Studierende nennen keine Bearbeitungsdauer. `min` an `<Station>` und `zuhause` an `<Labor>` dürfen als Daten stehen bleiben. Nur der Fortschritt zählt; Maßstab ist eine vergleichbare Stoffmenge je Termin. Der Dozentenplan darf Minuten als grobe Orientierung nennen.
+- **Keine Zeitangaben für Studierende (2026-12-01):** Die Oberfläche zeigt keine Minuten (Stationszeile, Überschrift des Trainings, Startseite), und Texte für Studierende nennen keine Bearbeitungsdauer, auch keine Videolänge (Entscheidung vom 2026-12-01). `min` an `<Station>` und `zuhause` an `<Labor>` dürfen als Daten stehen bleiben. Nur der Fortschritt zählt; Maßstab ist eine vergleichbare Stoffmenge je Termin. Der Dozentenplan darf Minuten als grobe Orientierung nennen.
 - **Sterne 1 bis 4:** `sterne` geht bis 4 und darf ausgeschöpft werden; Vertiefungen (`extra="Vertiefung"`) tragen in der Regel 3, die anspruchsvollsten 4.
 
 - **Interaktive Bausteine:** Jeder Termin bekommt wenige, einfache Bausteine zum Ausprobieren (Regler, Schritt-Knopf, Schalter), je Kerninhalt höchstens einen. Sie liegen als `site/assets/js/explorables-vNN.js` mit `site/assets/css/vNN.css` und werden mit `<Explorable name="…">` eingebunden. Der Rechenkern steht oben in der Datei und wird ohne Browser getestet (`app/skripte/tests/termin01.test.mjs` als Muster).
