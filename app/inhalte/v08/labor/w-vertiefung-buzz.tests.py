@@ -1,3 +1,5 @@
+# wortlaut: Das Wort „Buzz“ und die Zahl in einer eigenen Zeile sind selbst das Ergebnis. Groß/klein, Leerzeichen und Satzzeichen sind egal.
+
 def _pruefe(grenze):
     z = zeilen(run_program([str(grenze)]))
     n = grenze + 1
@@ -6,13 +8,13 @@ def _pruefe(grenze):
     buzz = 0
     for k in range(1, grenze + 1):
         if k % 3 == 0 or k % 5 == 0:
-            soll = "Buzz"
+            erwartet = "buzz"
             buzz += 1
         else:
-            soll = str(k)
-        assert z[k - 1].strip() == soll, "Bei der Zahl %d soll '%s' erscheinen. Dein Programm gibt aus: '%s'" % (k, soll, z[k - 1])
+            erwartet = str(k)
+        assert normal(z[k - 1]) == erwartet, "Bei der Zahl %d soll '%s' erscheinen. Dein Programm gibt aus: '%s'" % (k, "Buzz" if erwartet == "buzz" else erwartet, z[k - 1])
     w = zahlen(z[-1])
-    assert "buzz" in z[-1].lower() and w and abs(w[-1] - buzz) < 0.5, "Zuletzt soll 'Buzz: %d' stehen. Dein Programm gibt aus: '%s'" % (buzz, z[-1])
+    assert enthaelt(z[-1], "buzz") and w and abs(w[-1] - buzz) < 0.5, "Zuletzt soll 'Buzz: %d' stehen. Dein Programm gibt aus: '%s'" % (buzz, z[-1])
 
 def test_bis_zwanzig():
     """Bis 20: Buzz bei 3, 5, 6, 9, 10, 12, 15, 18 und 20, zuletzt Buzz: 9"""

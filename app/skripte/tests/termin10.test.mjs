@@ -247,7 +247,8 @@ test('Termin 10, Nachbesserung: Wortlaut der App, Trace-Code nicht ausführbar, 
   assert.ok(!/gerafft/.test(lerneinheit), 'unerklärtes Wort gerafft');
   const l = path.join(ordner, 'labor');
   for (const n of ['w-stufe3', 'w-stufe4', 'tr-4']) {
-    assert.match(fs.readFileSync(path.join(l, n + '.tests.py'), 'utf8'), /startswith\("versuche"\)/, n + ': Versuche-Zeile genau einmal');
+    /* Seit „Ergebnis statt Wortlaut“: Zeile mit „versuch“ und Zahl, kein Hinweis, genau einmal nach der letzten Eingabe */
+    assert.match(fs.readFileSync(path.join(l, n + '.tests.py'), 'utf8'), /Versuche soll genau einmal erscheinen/, n + ': Versuche-Zeile genau einmal');
   }
   assert.match(fs.readFileSync(path.join(l, 'w-stufe4.tests.py'), 'utf8'), /def test_gliederung/);
 });
