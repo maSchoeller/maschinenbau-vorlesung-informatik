@@ -34,7 +34,14 @@
 :where(.a-task textarea.py-editor) { display: block; width: 100%; min-height: 6em; font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); line-height: var(--lh-code); tab-size: 4; padding: var(--sp-3) var(--sp-4); border: 2px solid var(--code-bg); border-radius: var(--r-base); resize: vertical; white-space: pre; overflow: auto; box-sizing: border-box; }
 .a-editor { margin-top: var(--sp-3); max-width: 100%; }
 
-/* Zeile „Eingaben“ mit Umschalter und Feld (.a-eingaben, .a-inputs): runner.css */
+/* Knopfleiste über dem Editor, Code und Ausgabe nebeneinander, Feld „Eingaben“ (.a-inputs): runner.css (KursPy.lauf).
+   Die Leiste der Aufgaben ist hell ohne Fläche: Editor und Ausgabe bekommen deshalb oben selbst runde Ecken. */
+.a-bar + .k-lauf .k-lauf__code .ke { border-radius: var(--r-base) var(--r-base) 0 0; }
+@container k-lauf (min-width: 720px) {
+  .a-bar + .k-lauf .k-lauf__code .ke { border-radius: var(--r-base) 0 0 var(--r-base); }
+  .a-bar + .k-lauf .k-lauf__aus { border-top-right-radius: var(--r-base); }
+}
+.a-bar + .k-lauf, .a-bar + .a-editor { margin-top: var(--sp-2); }
 
 .a-bar { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; margin-top: var(--sp-3); }
 .a-status { font-size: var(--fs-sm); color: var(--k-muted); margin-left: auto; }

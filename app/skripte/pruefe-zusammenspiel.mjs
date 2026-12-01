@@ -244,8 +244,7 @@ async function gast() {
 
   /* „Werkbank“ am Codeblock legt ein Programm an und öffnet die Werkbank */
   const wb = runner.locator('a, button', { hasText: 'Werkbank' }).first();
-  pruefe(await wb.count() === 1, 'Lerneinheit: Eintrag „In der Werkbank öffnen“ am Codeblock (im Menü „Mehr“)');
-  await runner.locator('.k-mehr__btn').click();
+  pruefe(await wb.count() === 1 && await wb.isVisible(), 'Lerneinheit: Knopf „Werkbank“ direkt in der Leiste am Codeblock');
   await wb.click();
   await p.waitForURL(/werkbank\.html#p[a-z0-9]{6}/, { timeout: 10000 });
   programmId = new URL(p.url()).hash.slice(1);

@@ -249,15 +249,8 @@ body.app--panel .kb-toggle:not(.kb-toggle--dock):not(.kb-toggle--bar) { right: c
 /* Schmalere Inhaltsfläche als im Bestand (Leiste, ggf. Panel): Raster-Elemente dürfen schrumpfen */
 .app .v07-paps > figure { grid-template-columns: minmax(0, 1fr); }
 
-/* ── Runner: erster Klick auf „Ausführen“ darf nicht verloren gehen ──
-   Bestand (runner.css): Die Hinweiszeile .ke__status erscheint nur, solange der Editor den Fokus hat.
-   Klick auf einen Knopf darunter nahm dem Editor den Fokus, die Zeile verschwand beim mousedown, die
-   Knopfleiste rutschte nach oben und der mouseup landete daneben (kein click). Jetzt erscheint die
-   Zeile weiter sofort mit dem Fokus im Editor, verschwindet aber erst 0,8 s nach seinem Verlust; ein
-   Klick ist bis dahin abgeschlossen. (Nicht an :focus-within des ganzen Runners koppeln: dann rutscht
-   die Leiste beim Klick auf einen Knopf eines nicht fokussierten Runners nach unten.) */
-.app .k-runner--auto .ke__status { display: none; transition: display 0s linear .8s; transition-behavior: allow-discrete; }
-.app .k-runner--auto .ke:focus-within .ke__status { display: block; transition-delay: 0s; }
+/* Runner: Die Hinweiszeile unter dem Editor ist immer gleich hoch (editor.css), die Knopfleiste steht über dem
+   Editor (runner.css). Beim Klick auf „Ausführen“ verschiebt sich deshalb nichts mehr. */
 
 /* ── Tablet: Panel liegt über dem Inhalt ────────────────────── */
 @media (max-width: 1099px) {

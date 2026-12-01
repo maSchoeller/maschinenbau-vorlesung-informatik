@@ -60,17 +60,14 @@
 .wb-status { margin: var(--sp-2) 0 var(--sp-3); min-height: 1.4em; }
 .wb-gross { margin: 0 0 var(--sp-3); }
 
-/* Runner in der Werkbank: höher als in der Lektion; „Zurücksetzen“ gibt es hier nicht (es gäbe nur den leeren Anfangszustand) */
+/* Runner in der Werkbank: höher als in der Lektion; „Zurücksetzen“ gibt es hier nicht (es gäbe nur den leeren Anfangszustand).
+   Code und Ausgabe stehen nebeneinander (runner.css); der Code bestimmt die Höhe, die Ausgabe blättert in sich. */
 .wb-runner { margin: 0; max-width: 100%; min-width: 0; }
 .wb-runner .k-runner__bar .k-btn--link:not(.wb-knopf) { display: none; }
-.wb-runner > .ke .cm-editor { min-height: 18rem; max-height: 62vh; }
+.wb-runner .ke .cm-editor { min-height: 18rem; max-height: 62vh; }
 .wb-runner .ke .cm-scroller { overflow: auto; }
-.wb-runner .k-runner__stdinbox .ke .cm-editor { min-height: 0; max-height: 10rem; }
-.wb-runner .k-runner__out { max-height: 22em; }
-/* Hinweiszeile des Editors (Tastaturhilfe) immer zeigen: Erschiene sie nur bei Fokus, verschöbe sich beim Klick auf „Ausführen“
-   die Knopfleiste, sobald der Editor den Fokus verliert, und der Klick ginge daneben. Beim Eingabefeld entfällt sie. */
-.wb-runner .k-runner__stdinbox .ke__status { display: none; }
-.wb-runner > .k-runner__code { min-height: 18rem; }
+.wb-runner { --k-aus-hoehe: 16rem; }   /* schmal: Ausgabe unter dem Code */
+.wb-runner .k-runner__code { min-height: 18rem; }
 
 /* Leerer Zustand: ein Satz, ein Knopf */
 .wb-leer { max-width: 34rem; padding: var(--sp-5) 0; }

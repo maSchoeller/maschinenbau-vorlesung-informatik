@@ -965,92 +965,27 @@ _result
     try { window.localStorage.setItem(MODUS_KEY, m); } catch (e) { /* nur für diese Seite */ }
     try { document.dispatchEvent(new CustomEvent('kurs:eingabemodus', { detail: { modus: m } })); } catch (e) { /* ältere Browser */ }
   };
-  /* Umschalter „Eingaben: im Terminal | vorab eintragen“; onChange(modus) bei jeder Änderung (auch auf anderen Runnern) */
-  /* Menü „Mehr“ in der Knopfleiste: selten gebrauchte Aktionen. Knopf mit aria-haspopup="menu" und aria-expanded;
-     Pfeiltasten wechseln den Eintrag, Escape und Klick daneben schließen, der Fokus kehrt zum Knopf zurück.
-     Ohne Einträge bleibt der Knopf verborgen. Fremde Knöpfe mit der Klasse .wb-knopf (Werkbank, werkbank-knopf.js)
-     wandern beim Einfügen in die Leiste automatisch ins Menü (beobachte). */
-  var mehrZaehler = 0;
-  Py.mehrMenue = function () {
-    var nr = ++mehrZaehler;
-    var wrap = el('div', { class: 'k-mehr', hidden: '' });
-    var btn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--ghost k-mehr__btn', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-controls': 'k-mehr-' + nr });
-    btn.appendChild(document.createTextNode('Mehr')); btn.appendChild(window.KIcon('chevron-down'));
-    var list = el('div', { class: 'k-mehr__liste', role: 'menu', id: 'k-mehr-' + nr, hidden: '' });
-    wrap.appendChild(btn); wrap.appendChild(list);
-    function items() { return $$('[role="menuitem"]', list).filter(function (b) { return !b.hidden && !b.disabled; }); }
-    function isOpen() { return !list.hidden; }
-    function ausserhalb(e) { if (!wrap.contains(e.target)) schliessen(false); }
-    function schliessen(fokus) {
-      if (!isOpen()) return;
-      list.hidden = true; btn.setAttribute('aria-expanded', 'false');
-      document.removeEventListener('pointerdown', ausserhalb, true);
-      if (fokus) btn.focus();
-    }
-    function oeffnen(zuerst) {
-      var l = items(); if (!l.length) return;
-      list.hidden = false; btn.setAttribute('aria-expanded', 'true');
-      document.addEventListener('pointerdown', ausserhalb, true);
-      l[zuerst === 'letzter' ? l.length - 1 : 0].focus();
-    }
-    btn.addEventListener('click', function () { if (isOpen()) schliessen(true); else oeffnen(); });
-    btn.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowDown') { e.preventDefault(); oeffnen(); }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); oeffnen('letzter'); }
-    });
-    list.addEventListener('keydown', function (e) {
-      var l = items(), i = l.indexOf(document.activeElement);
-      if (e.key === 'ArrowDown') { e.preventDefault(); l[(i + 1) % l.length].focus(); }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); l[(i - 1 + l.length) % l.length].focus(); }
-      else if (e.key === 'Home') { e.preventDefault(); l[0].focus(); }
-      else if (e.key === 'End') { e.preventDefault(); l[l.length - 1].focus(); }
-      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); schliessen(true); }
-      else if (e.key === 'Tab') schliessen(false);
-    });
-    list.addEventListener('click', function () { schliessen(false); });
-    function sync() { wrap.hidden = !list.children.length; if (wrap.hidden) schliessen(false); }
-    function hinzu(b) {
-      b.setAttribute('role', 'menuitem'); b.setAttribute('tabindex', '-1');
-      b.classList.add('k-mehr__item');
-      list.appendChild(b); sync();
-    }
-    /* Werkbank-Knopf übernehmen: voller Name als sichtbarer Text, Symbol bleibt */
-    function uebernimm(b) {
-      if (b.parentNode === list) return;
-      Array.prototype.slice.call(b.childNodes).forEach(function (n) { if (n.nodeType === 3) n.nodeValue = 'In der Werkbank öffnen'; });
-      hinzu(b);
-    }
-    function beobachte(bar) {
-      $$('.wb-knopf', bar).forEach(uebernimm);
-      if (!window.MutationObserver) return;
-      new MutationObserver(function () {
-        Array.prototype.slice.call(bar.children).forEach(function (n) { if (n.classList && n.classList.contains('wb-knopf')) uebernimm(n); });
-      }).observe(bar, { childList: true });
-    }
-    return { el: wrap, button: btn, hinzu: hinzu, beobachte: beobachte, schliessen: schliessen };
-  };
-
-  /* Segment-Steuerung wie „Verstehen | Labor“ in der Kopfzeile, dahinter ein Satz, was der Modus bedeutet */
+  /* Segment-Steuerung wie „Verstehen | Labor“ in der Kopfzeile. Sie steht in der Knopfleiste über dem Editor;
+     was der gewählte Modus bedeutet, sagt der Platzhalter der Ausgabe (Py.leerText) und der Hinweis am Knopf (title). */
   var MODUS_HINWEIS = {
     terminal: 'Beim Ausführen tippst du jede Eingabe direkt in die Ausgabe.',
     vorab: 'Alle Eingaben stehen vorher fest, eine pro Zeile.'
   };
+  var imodusZaehler = 0;
   Py.modusSchalter = function (onChange) {
     var wrap = el('div', { class: 'k-imodus' });
-    var label = el('span', { class: 'k-imodus__label', id: 'k-imodus-' + (++mehrZaehler), text: 'Eingaben' });
+    var label = el('span', { class: 'k-imodus__label', id: 'k-imodus-' + (++imodusZaehler), text: 'Eingaben' });
     var seg = el('div', { class: 'k-imodus__seg', role: 'group', 'aria-labelledby': label.id });
-    var hinweis = el('span', { class: 'k-imodus__hinweis' });
-    var btns = [['terminal', 'Im Terminal'], ['vorab', 'Vorab eintragen']].map(function (d) {
-      var b = el('button', { type: 'button', class: 'k-imodus__btn', 'data-modus': d[0], text: d[1] });
+    var btns = [['terminal', 'Terminal'], ['vorab', 'Vorab']].map(function (d) {
+      var b = el('button', { type: 'button', class: 'k-imodus__btn', 'data-modus': d[0], text: d[1], title: MODUS_HINWEIS[d[0]] });
       b.addEventListener('click', function () { if (Py.modus() !== d[0]) Py.setModus(d[0]); });
       seg.appendChild(b);
       return b;
     });
-    wrap.appendChild(label); wrap.appendChild(seg); wrap.appendChild(hinweis);
+    wrap.appendChild(label); wrap.appendChild(seg);
     function sync() {
       var m = Py.modus();
       btns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-modus') === m ? 'true' : 'false'); });
-      hinweis.textContent = MODUS_HINWEIS[m];
       if (onChange) onChange(m);
     }
     document.addEventListener('kurs:eingabemodus', sync);
@@ -1081,7 +1016,7 @@ _result
       var s = el('span', cls ? { class: cls } : null);
       s.textContent = text;
       out.appendChild(s); t.spans.push(s);
-      out.scrollTop = out.scrollHeight;
+      ansEnde(out);
     }
     function clearMine() { t.spans.forEach(function (s) { if (s.parentNode) s.parentNode.removeChild(s); }); t.spans = []; }
     function dropField() {
@@ -1141,7 +1076,7 @@ _result
       t.field = inp;
       zeile.appendChild(inp);
       out.appendChild(zeile);
-      out.scrollTop = out.scrollHeight;
+      ansEnde(out);
       try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); }
       try { inp.scrollIntoView({ block: 'nearest' }); } catch (e) { /* egal */ }
       if (cfg.onWait) cfg.onWait(prompt);
@@ -1360,6 +1295,36 @@ _result
     }
   };
 
+  /* ── Gerüst „Leiste oben, Code und Ausgabe nebeneinander“ (Runner und Code-Aufgaben im Labor) ──
+     .k-lauf (Container) > .k-lauf__raster > .k-lauf__code (Editor) + .k-lauf__aus > .k-lauf__ausinnen
+     (Feld „Eingaben“ im Modus vorab, Ausgabe, Bilder/3D/Dateien). Die Knopfleiste steht davor.
+     Ob die Ausgabe neben oder unter dem Code steht, entscheidet runner.css per Container-Query an der Breite.
+     Die Ausgabe hat ihren Platz von Anfang an: Beim Ausführen verschiebt sich nichts. */
+  Py.lauf = function (codeNode) {
+    var innen = el('div', { class: 'k-lauf__ausinnen' });
+    var aus = el('div', { class: 'k-lauf__aus' }, [innen]);
+    var code = el('div', { class: 'k-lauf__code' });
+    var raster = el('div', { class: 'k-lauf__raster' }, [code, aus]);
+    var wrap = el('div', { class: 'k-lauf' }, [raster]);
+    codeNode.parentNode.insertBefore(wrap, codeNode);
+    /* Hat editor.js schon angehängt, steht sein Gerüst (.ke) direkt vor der Textarea: mitnehmen */
+    var vor = codeNode.previousElementSibling;
+    if (vor && vor.classList.contains('ke')) code.appendChild(vor);
+    code.appendChild(codeNode);
+    return { el: wrap, code: code, aus: innen };
+  };
+  /* Platzhalter der leeren Ausgabe; im Terminal-Modus mit input() sagt er, wo die Eingaben hingehören */
+  Py.leerText = function (out, term) {
+    out.setAttribute('data-leer', term ? 'Ausgabe erscheint hier. Eingaben für input() tippst du hier ein.' : 'Ausgabe erscheint hier.');
+  };
+  /* Ans Ende der Ausgabe blättern: die Ausgabe selbst und die Spalte, in der sie steht */
+  function ansEnde(out) {
+    out.scrollTop = out.scrollHeight;
+    var s = out.closest && out.closest('.k-lauf__ausinnen');
+    if (s) s.scrollTop = s.scrollHeight;
+  }
+  Py.ansEnde = ansEnde;
+
   /* ── Runner (Python-Code ausführen, Konsolen-Echo, input(), Schritt für Schritt) ── */
   var INPUT_RE = /\binput\s*\(/;
 
@@ -1378,8 +1343,9 @@ _result
     if (!ta.id) ta.id = 'runner-' + Math.random().toString(36).slice(2, 8);
     if (!ta.getAttribute('aria-label')) ta.setAttribute('aria-label', 'Python-Code, editierbar');
 
-    /* Knopfleiste: Ausführen und Schritt für Schritt immer, alles Seltene erscheint erst bei Bedarf
-       (Zurücksetzen nach einer Änderung, Abbrechen beim Warten, Eingabe-Umschalter bei input(), Rest im Menü „Mehr“) */
+    /* Knopfleiste über dem Editor. Links Ausführen und Schritt für Schritt (immer), dahinter erst bei Bedarf Abbrechen
+       (beim Warten) und Zurücksetzen (nach einer Änderung); rechts der Eingabe-Umschalter (nur bei input()) und
+       „Werkbank“ (werkbank-knopf.js). Der Status füllt den Platz dazwischen, damit rechts nichts springt. */
     var runBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--ghost' });
     runBtn.appendChild(window.KIcon('play')); runBtn.appendChild(document.createTextNode('Ausführen'));
     var stepBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--ghost' });
@@ -1387,30 +1353,26 @@ _result
     var resetBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--link', text: 'Zurücksetzen', hidden: '' });
     var abortBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--ghost k-term__abbruch', text: 'Abbrechen', hidden: '' });
     var status = el('span', { class: 'k-runner__status', role: 'status', 'aria-live': 'polite' });
-    var mehr = Py.mehrMenue();
-    var bar = el('div', { class: 'k-runner__bar' }, [runBtn, stepBtn, abortBtn, resetBtn, mehr.el, status]);
-    mehr.beobachte(bar);
-    var out = el('pre', { class: 'k-runner__out', 'aria-live': 'polite', 'aria-label': 'Ausgabe', hidden: '' });
+    var bar = el('div', { class: 'k-runner__bar' }, [runBtn, stepBtn, abortBtn, resetBtn, status]);
+    var out = el('pre', { class: 'k-runner__out', 'aria-live': 'polite', 'aria-label': 'Ausgabe' });
 
-    // Eingaben für input(): im Terminal (Dialog in der Ausgabe) oder vorab im Feld „Eingaben“
+    // Eingaben für input(): im Terminal (Dialog in der Ausgabe) oder vorab im Feld „Eingaben“ über der Ausgabe
     var stdinOrig = (box.getAttribute('data-stdin') || ta.getAttribute('data-stdin') || '').replace(/\n$/, '');
-    var stdinTa = el('textarea', { class: 'k-runner__stdin', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', id: ta.id + '-stdin', placeholder: 'eine Eingabe pro Zeile' });
+    var stdinTa = el('textarea', { class: 'k-runner__stdin', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', 'data-no-editor': '', id: ta.id + '-stdin', placeholder: 'eine Eingabe pro Zeile' });
     stdinTa.value = stdinOrig;
     var stdinBox = el('div', { class: 'k-runner__stdinbox', hidden: '' }, [
-      el('label', { class: 'k-runner__stdinlabel k-sr', 'for': stdinTa.id, text: 'Eingaben für input(), eine pro Zeile' }), stdinTa
+      el('label', { class: 'k-runner__stdinlabel', 'for': stdinTa.id, text: 'Eingaben für input(), eine pro Zeile' }), stdinTa
     ]);
-    function fitStdin() { stdinTa.rows = Math.min(8, Math.max(2, stdinTa.value.split('\n').length)); }
+    function fitStdin() { stdinTa.rows = Math.min(6, Math.max(2, stdinTa.value.split('\n').length)); }
     function curCode() { return window.KursEditor && window.KursEditor.getValue ? window.KursEditor.getValue(ta) : ta.value; }
-    /* Zeile „Eingaben“ zwischen Editor und Knopfleiste: Umschalter, im Modus „vorab“ darunter das Feld */
-    var eingaben = el('div', { class: 'k-eingaben', hidden: '' });
-    var schalter = null;
-    schalter = Py.modusSchalter(function () { syncStdinBox(); });
-    eingaben.appendChild(schalter.el); eingaben.appendChild(stdinBox);
+    var schalter = Py.modusSchalter(function () { syncStdinBox(); });
+    bar.appendChild(schalter.el);
     function syncStdinBox() {
       if (!schalter) return;
       var hat = INPUT_RE.test(ta.value);
-      eingaben.hidden = schalter.el.hidden = !hat;
+      schalter.el.hidden = !hat;
       stdinBox.hidden = !hat || Py.modus() !== 'vorab';
+      Py.leerText(out, hat && Py.modus() === 'terminal');
     }
     /* „Zurücksetzen“ nur, wenn es etwas zurückzusetzen gibt: Code oder Eingaben geändert, Tipp gewählt oder Ausgabe da */
     var predict = null, predicted = null;
@@ -1420,15 +1382,15 @@ _result
     }
     stdinTa.addEventListener('input', function () { fitStdin(); syncReset(); });
     ta.addEventListener('input', function () { syncStdinBox(); syncReset(); });
-    fitStdin(); syncStdinBox();
 
-    ta.insertAdjacentElement('afterend', eingaben);
-    eingaben.insertAdjacentElement('afterend', bar);
-    bar.insertAdjacentElement('afterend', out);
+    var lauf = Py.lauf(ta);
+    lauf.el.parentNode.insertBefore(bar, lauf.el);
+    lauf.aus.appendChild(stdinBox); lauf.aus.appendChild(out);
+    fitStdin(); syncStdinBox();
     // Labor: Beispieldateien (data-files) und eigener Upload (data-upload)
     var dataFiles = Py.parseFiles(box.getAttribute('data-files') || ta.getAttribute('data-files'));
     var uploader = (box.hasAttribute('data-upload') || ta.hasAttribute('data-upload')) ? Py.uploadUI(ta.id) : null;
-    if (uploader) bar.insertAdjacentElement('afterend', uploader.el);
+    if (uploader) lauf.el.insertAdjacentElement('afterend', uploader.el);
 
     var tryBox = box.closest('.k-try');
     /* Vorhersage: der erste Runner eines .k-try gehört zur Vorhersage darin, auch wenn er aus einem
@@ -1491,7 +1453,7 @@ _result
     }
 
     function append(text, cls) {
-      var s = el('span', cls ? { class: cls } : null); s.textContent = text; out.appendChild(s); out.scrollTop = out.scrollHeight;
+      var s = el('span', cls ? { class: cls } : null); s.textContent = text; out.appendChild(s); ansEnde(out);
     }
 
     var running = false;
@@ -1529,7 +1491,7 @@ _result
         },
         onWait: function () {
           running = false; runBtn.disabled = false; abortBtn.hidden = false;
-          status.textContent = vizNachLauf ? 'Tippe die Eingaben, danach startet Schritt für Schritt.' : 'wartet auf deine Eingabe';
+          status.textContent = vizNachLauf ? 'Tippe die Eingaben, danach startet Schritt für Schritt.' : 'wartet auf Eingabe';
         },
         onResume: function () { running = true; runBtn.disabled = true; abortBtn.hidden = true; busyStatus('läuft …'); },
         onEnd: function (r) {
@@ -1556,7 +1518,7 @@ _result
       if (term) term.stop();
       vizNachLauf = !!(opt && opt.viz);
       abortBtn.hidden = true;
-      running = true; runBtn.disabled = true; out.textContent = ''; out.hidden = false;
+      running = true; runBtn.disabled = true; out.textContent = '';
       busyStatus(!Py.worker ? 'Python wird geladen (einmalig, ca. 10 MB) …' : 'läuft …');
       var code = curCode();
       if (termMode(code)) { termCode = code; getTerm().start(); return; }
@@ -1601,7 +1563,7 @@ _result
       vizNachLauf = false;
       ta.value = original; stdinTa.value = stdinOrig; fitStdin(); syncStdinBox();
       if (window.KursEditor && window.KursEditor.setValue) { try { window.KursEditor.setValue(ta, original); } catch (e) { /* Textfeld genügt */ } }
-      out.textContent = ''; out.hidden = true; status.textContent = 'zurückgesetzt';
+      out.textContent = ''; status.textContent = 'zurückgesetzt';
       if (out._kRich) out._kRich.textContent = '';
       if (predict) { box._kVorhersage.neu(); stVorhersage.loeschen(); status.textContent = 'zurückgesetzt. Erst tippen, dann ausführen.'; }
       syncReset();

@@ -9,6 +9,7 @@
       Bewusst NICHT im Labor, bei Aufgaben-Editoren ([data-a], [data-id], .a-task) und in Quizfragen:
       Dort entstehen Trainingslösungen, die nicht versehentlich als „Programme“ in der Werkbank landen
       und über „Teilen“ weitergegeben werden sollen. Wer eine Lösung aufbewahren will, kopiert sie bewusst.
+   Der Knopf steht direkt ganz rechts in der Knopfleiste; ein Menü „Mehr“ für diesen einen Befehl gibt es nicht mehr.
    Wartet nicht auf kurs.js: ein MutationObserver (gebündelt über requestAnimationFrame) ergänzt Runner,
    sobald kurs.js ihre Knopfleiste gebaut hat. Doppelknöpfe verhindert die Marke data-wb-knopf.
    ============================================================= */
@@ -122,8 +123,7 @@
     b.setAttribute('aria-label', 'In der Werkbank öffnen');
     b.title = 'In der Werkbank öffnen: legt eine Kopie als eigenes Programm an';
     b.addEventListener('click', function () { oeffnen(box); });
-    var status = bar.querySelector('.k-runner__status');
-    bar.insertBefore(b, status || null);
+    bar.appendChild(b);   /* ganz rechts in der Leiste, direkt sichtbar (kein Menü für einen einzigen Befehl) */
   }
 
   function suche() {

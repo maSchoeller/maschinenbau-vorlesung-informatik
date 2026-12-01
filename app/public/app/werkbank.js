@@ -61,7 +61,7 @@
     /* wartet das vorige Programm im Terminal auf eine Eingabe: Dialog still beenden */
     var t = r.terminal ? r.terminal() : null;
     if (t) t.abort(null);
-    r.out.textContent = ''; r.out.hidden = true;
+    r.out.textContent = '';   /* die Ausgabe-Spalte bleibt stehen, nur leer */
     if (r.out._kRich) r.out._kRich.textContent = '';
     var st = box.querySelector('.k-runner__status');
     if (st) st.textContent = '';

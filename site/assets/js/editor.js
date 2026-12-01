@@ -360,6 +360,11 @@
 
   /* ── Editor-Registry ─────────────────────────────────────── */
   var registry = new WeakMap();
+  /* Einstellung je Gerät (Konto-Seite, Abschnitt „Editor“): Erklärung beim Überfahren mit der Maus.
+     Standard aus: Beim Markieren mit der Maus poppte sie sonst ständig über dem Code auf. Die Erklärung
+     zum Wort am Cursor steht ohnehin in der festen Hinweiszeile unter dem Editor, F1 öffnet die Bibliothek. */
+  var HOVER_KEY = 'kurs-editor-hover';
+  function hoverAn() { try { return window.localStorage.getItem(HOVER_KEY) === 'an'; } catch (e) { return false; } }
   var editors = [];
   var lastEditor = null;
 
@@ -868,7 +873,13 @@
       compReadOnly.of([]),
       V.EditorView.updateListener.of(function (u) {
         if (u.docChanged && !syncing) syncToTextarea(u.state.doc.toString());
-        if (u.docChanged || u.selectionSet) { scheduleCtx(); if (c.assist) scheduleSig(); }
+        if (u.docChanged || u.selectionSet) scheduleCtx();
+        /* Signaturhilfe nur beim Tippen. Beim Markieren oder Klicken erscheint nichts Neues; eine offene Hilfe
+           folgt dem Cursor oder verschwindet (beim Markieren immer). */
+        if (c.assist) {
+          if (u.docChanged) scheduleSig();
+          else if (u.selectionSet && u.state.field(sigField, false)) { if (u.state.selection.main.empty) scheduleSig(); else setTimeout(clearSig, 0); }
+        }
         if (u.focusChanged) {
           if (u.view.hasFocus) { lastEditor = c; c.valueAtFocus = u.state.doc.toString(); if (c.assist) startJedi(); }
           else {
@@ -885,6 +896,7 @@
       exts.push(S.Prec.highest(V.keymap.of([{ key: 'Tab', run: function (view) { return (!tabEscape && AC.completionStatus(view.state) === 'active') ? AC.acceptCompletion(view) : false; } }])));
       exts.push(sigField);
       exts.push(V.hoverTooltip(function (view, pos) {
+        if (!hoverAn()) return null;   /* Erklärung beim Überfahren nur, wenn in den Einstellungen eingeschaltet */
         var r = entryAt(view.state, pos);
         if (!r) return null;
         if (r.entry) {
@@ -943,6 +955,7 @@
       if (r && r.entry && view.hasFocus) {
         ctxBtn.hidden = false;
         ctxBtn.textContent = 'ⓘ ' + r.entry.name + ': ' + r.entry.kurz + ' – Mehr in der Bibliothek';
+        ctxBtn.title = ctxBtn.textContent;   /* die Zeile ist einzeilig und kürzt lange Texte */
         ctxBtn.onclick = function () { openLibrary(r.entry.id); };
         if (panel && panel.isOpen()) panel.follow(r.entry.id);
       } else if (!view.hasFocus) { /* Zeile bleibt, damit der Klick auf den Knopf klappt */ }
@@ -1051,7 +1064,7 @@
         muts.forEach(function (m) {
           Array.prototype.forEach.call(m.addedNodes, function (n) {
             if (n.nodeType !== 1) return;
-            if (n.tagName === 'TEXTAREA') { if (n.matches('.py-editor, .k-runner__code') || n.closest('.k-runner')) attach(n, {}); }
+            if (n.tagName === 'TEXTAREA') { if (!n.hasAttribute('data-no-editor') && (n.matches('.py-editor, .k-runner__code') || n.closest('.k-runner'))) attach(n, {}); }
             else if (n.querySelector) autoAttach(n);
           });
         });
