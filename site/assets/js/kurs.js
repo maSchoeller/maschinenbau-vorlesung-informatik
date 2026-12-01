@@ -1030,18 +1030,27 @@ _result
     return { el: wrap, button: btn, hinzu: hinzu, beobachte: beobachte, schliessen: schliessen };
   };
 
+  /* Segment-Steuerung wie „Verstehen | Labor“ in der Kopfzeile, dahinter ein Satz, was der Modus bedeutet */
+  var MODUS_HINWEIS = {
+    terminal: 'Beim Ausführen tippst du jede Eingabe direkt in die Ausgabe.',
+    vorab: 'Alle Eingaben stehen vorher fest, eine pro Zeile.'
+  };
   Py.modusSchalter = function (onChange) {
-    var wrap = el('div', { class: 'k-imodus', role: 'group', 'aria-label': 'Eingaben für input()' });
-    wrap.appendChild(el('span', { class: 'k-imodus__label', 'aria-hidden': 'true', text: 'Eingaben:' }));
-    var btns = [['terminal', 'im Terminal'], ['vorab', 'vorab eintragen']].map(function (d) {
+    var wrap = el('div', { class: 'k-imodus' });
+    var label = el('span', { class: 'k-imodus__label', id: 'k-imodus-' + (++mehrZaehler), text: 'Eingaben' });
+    var seg = el('div', { class: 'k-imodus__seg', role: 'group', 'aria-labelledby': label.id });
+    var hinweis = el('span', { class: 'k-imodus__hinweis' });
+    var btns = [['terminal', 'Im Terminal'], ['vorab', 'Vorab eintragen']].map(function (d) {
       var b = el('button', { type: 'button', class: 'k-imodus__btn', 'data-modus': d[0], text: d[1] });
       b.addEventListener('click', function () { if (Py.modus() !== d[0]) Py.setModus(d[0]); });
-      wrap.appendChild(b);
+      seg.appendChild(b);
       return b;
     });
+    wrap.appendChild(label); wrap.appendChild(seg); wrap.appendChild(hinweis);
     function sync() {
       var m = Py.modus();
       btns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-modus') === m ? 'true' : 'false'); });
+      hinweis.textContent = MODUS_HINWEIS[m];
       if (onChange) onChange(m);
     }
     document.addEventListener('kurs:eingabemodus', sync);
@@ -1081,7 +1090,8 @@ _result
       if (!f) return;
       var hadFocus = document.activeElement === f;
       if (hadFocus) { if (!out.hasAttribute('tabindex')) out.setAttribute('tabindex', '-1'); try { out.focus({ preventScroll: true }); } catch (e) { /* egal */ } }
-      if (f.parentNode) f.parentNode.removeChild(f);
+      var zeile = f.parentNode && f.parentNode.classList && f.parentNode.classList.contains('k-term__zeile') ? f.parentNode : f;
+      if (zeile.parentNode) zeile.parentNode.removeChild(zeile);
     }
     function starts(a, b) { return a.length >= b.length && a.slice(0, b.length) === b; }
     function cycle() {
@@ -1118,15 +1128,19 @@ _result
       put(prompt); t.shown += prompt;
       var name = prompt.replace(/\s+$/, '').replace(/[:\s]+$/, '') || 'Eingabe für input()';
       var inp = el('input', { type: 'text', class: 'k-term__in', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'send', 'aria-label': name + ' (Eingabe: Enter sendet, Escape bricht ab)' });
-      function fit() { inp.style.width = Math.min(60, Math.max(8, inp.value.length + 2)) + 'ch'; }
+      /* Feld ohne Kasten in der Zeile der Aufforderung; dahinter ein leiser Hinweis „Enter ↵“ (nur Optik, CSS) */
+      var zeile = el('span', { class: 'k-term__zeile' });
+      function fit() { inp.style.width = Math.min(60, Math.max(1, inp.value.length + 1)) + 'ch'; zeile.classList.toggle('k-term__zeile--leer', !inp.value); }
       inp.addEventListener('input', fit); fit();
       inp.addEventListener('keydown', function (e) {
         if (e.isComposing || e.keyCode === 229) return;
         if (e.key === 'Enter') { e.preventDefault(); senden(inp.value); }
         else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); ctl.abort('abgebrochen'); }
       });
+      zeile.addEventListener('click', function () { inp.focus(); });
       t.field = inp;
-      out.appendChild(inp);
+      zeile.appendChild(inp);
+      out.appendChild(zeile);
       out.scrollTop = out.scrollHeight;
       try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); }
       try { inp.scrollIntoView({ block: 'nearest' }); } catch (e) { /* egal */ }
@@ -1380,19 +1394,22 @@ _result
 
     // Eingaben für input(): im Terminal (Dialog in der Ausgabe) oder vorab im Feld „Eingaben“
     var stdinOrig = (box.getAttribute('data-stdin') || ta.getAttribute('data-stdin') || '').replace(/\n$/, '');
-    var stdinTa = el('textarea', { class: 'k-runner__stdin', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', id: ta.id + '-stdin' });
+    var stdinTa = el('textarea', { class: 'k-runner__stdin', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', id: ta.id + '-stdin', placeholder: 'eine Eingabe pro Zeile' });
     stdinTa.value = stdinOrig;
     var stdinBox = el('div', { class: 'k-runner__stdinbox', hidden: '' }, [
-      el('label', { class: 'k-runner__stdinlabel', 'for': stdinTa.id, text: 'Eingaben (eine pro Zeile)' }), stdinTa
+      el('label', { class: 'k-runner__stdinlabel k-sr', 'for': stdinTa.id, text: 'Eingaben für input(), eine pro Zeile' }), stdinTa
     ]);
-    function fitStdin() { stdinTa.rows = Math.min(8, Math.max(1, stdinTa.value.split('\n').length)); }
+    function fitStdin() { stdinTa.rows = Math.min(8, Math.max(2, stdinTa.value.split('\n').length)); }
     function curCode() { return window.KursEditor && window.KursEditor.getValue ? window.KursEditor.getValue(ta) : ta.value; }
-    var schalter = Py.modusSchalter(function () { syncStdinBox(); });
-    bar.insertBefore(schalter.el, status);
+    /* Zeile „Eingaben“ zwischen Editor und Knopfleiste: Umschalter, im Modus „vorab“ darunter das Feld */
+    var eingaben = el('div', { class: 'k-eingaben', hidden: '' });
+    var schalter = null;
+    schalter = Py.modusSchalter(function () { syncStdinBox(); });
+    eingaben.appendChild(schalter.el); eingaben.appendChild(stdinBox);
     function syncStdinBox() {
       if (!schalter) return;
       var hat = INPUT_RE.test(ta.value);
-      schalter.el.hidden = !hat;
+      eingaben.hidden = schalter.el.hidden = !hat;
       stdinBox.hidden = !hat || Py.modus() !== 'vorab';
     }
     /* „Zurücksetzen“ nur, wenn es etwas zurückzusetzen gibt: Code oder Eingaben geändert, Tipp gewählt oder Ausgabe da */
@@ -1405,8 +1422,8 @@ _result
     ta.addEventListener('input', function () { syncStdinBox(); syncReset(); });
     fitStdin(); syncStdinBox();
 
-    ta.insertAdjacentElement('afterend', stdinBox);
-    stdinBox.insertAdjacentElement('afterend', bar);
+    ta.insertAdjacentElement('afterend', eingaben);
+    eingaben.insertAdjacentElement('afterend', bar);
     bar.insertAdjacentElement('afterend', out);
     // Labor: Beispieldateien (data-files) und eigener Upload (data-upload)
     var dataFiles = Py.parseFiles(box.getAttribute('data-files') || ta.getAttribute('data-files'));

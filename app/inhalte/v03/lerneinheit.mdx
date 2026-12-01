@@ -1,6 +1,6 @@
 ---
 titel: "Termin 03 · Und, oder: mehr als zwei Wege · Lerneinheit · Informatik Maschinenbau"
-beschreibung: "Aussagen mit UND und ODER verknüpfen, einen Ausdruck mit drei Variablen per Wahrheitstabelle auflösen, Pläne mit zwei Rauten und elif, zwei Vergleiche mit and und or. Mit Schaltern und Ampel zum Ausprobieren und dazu Logik als Schaltung: eine Regel als Schaltung entwerfen und ein einziger Gattertyp, der genügt."
+beschreibung: "Aussagen mit UND und ODER verknüpfen, einen Ausdruck mit drei Variablen per Wahrheitstabelle auflösen, Pläne mit zwei Rauten und elif, zwei Vergleiche mit and und or. Mit Schaltern und Ampel zum Ausprobieren und dazu verschachtelte Ausdrücke: NICHT vor einer Klammer, eine Regel aus Worten in einen Ausdruck übersetzen und per Tabelle prüfen."
 body:
   data-lesson: V03
   data-page: lerneinheit
@@ -349,126 +349,122 @@ In der Klausur gehört eine Wahrheitstabelle zum Theorieteil. Und jede Bedingung
 
 </Abschnitt>
 
-<Abschnitt id="gatter" nr="5" titel="Logik als Schaltung" zusatz="Vertiefung">
+<Abschnitt id="verschachtelt" nr="5" titel="Verschachtelte Ausdrücke" zusatz="Vertiefung">
 
-In der Technik schreibt niemand „A UND B“ in einen Plan. Man zeichnet ein Schaltsymbol: ein Rechteck, in dem steht, was es tut. Ein solcher Baustein heißt <Begriff e="Ein Logikgatter ist ein Baustein mit einem oder mehreren Eingängen und einem Ausgang. Der Ausgang ist 0 oder 1, je nachdem, was an den Eingängen anliegt. Es verhält sich wie eine Zeile der Wahrheitstabelle.">Logikgatter</Begriff>. Die Eingänge liegen links, der Ausgang rechts. Die Tabellen kennst du schon, neu ist nur das Bild:
+In Abschnitt 4 stand NICHT nur vor einer einzelnen Variable. In einer Anlage steht es oft vor einer ganzen Klammer, und Klammern stecken ineinander. Die Regel bleibt dieselbe, du wendest sie nur mehrmals an: **Die innerste Klammer zuerst, jede Ebene bekommt eine eigene Hilfsspalte.** NICHT vor einer Klammer dreht das Ergebnis der Klammer um. Dafür gibt es eine Spalte für die Klammer und eine für das NICHT.
+
+Ein Beispiel mit drei Variablen: Y = (NICHT (A ODER B)) UND C. Innen steht A ODER B, darum liegt das NICHT, außen das UND:
 
 <div class="k-tablewrap">
 <table class="k-types">
-<thead><tr><th scope="col">Symbol</th><th scope="col">Name</th><th scope="col">Der Ausgang ist 1, wenn …</th></tr></thead>
+<thead><tr><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th><th scope="col">A ODER B</th><th scope="col">NICHT (A ODER B)</th><th scope="col">Y</th></tr></thead>
 <tbody>
-<tr><td><img src="../assets/img/v03-gatter-und.svg" width="190" alt="Rechteck mit dem Und-Zeichen, zwei Eingänge A und B links, Ausgang Y rechts" /></td><td>UND</td><td>beide Eingänge 1 sind (das Zeichen &amp; heißt „und“)</td></tr>
-<tr><td><img src="../assets/img/v03-gatter-oder.svg" width="190" alt="Rechteck mit dem Zeichen größer gleich 1, zwei Eingänge A und B links, Ausgang Y rechts" /></td><td>ODER</td><td>mindestens ein Eingang 1 ist (≥1 heißt: die Summe der Eingänge ist mindestens 1)</td></tr>
-<tr><td><img src="../assets/img/v03-gatter-nicht.svg" width="190" alt="Rechteck mit der Ziffer 1, ein Eingang A links, ein Kreis am Ausgang Y rechts" /></td><td>NICHT</td><td>der Eingang 0 ist (der Kreis am Ausgang dreht den Wert um)</td></tr>
+<tr><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td></tr>
+<tr><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
 </tbody>
 </table>
 </div>
 
-**Eine Regel als Schaltung entwerfen.** Bisher war der Ausdruck gegeben. Jetzt ist es eine Regel in Worten, und du baust die Schaltung dazu: „Der Alarm ertönt, wenn die Anlage scharf geschaltet ist UND (die Tür offen ist ODER das Fenster offen ist).“ Das sind drei Eingänge und ein Ausgang. Geh wie beim Auflösen vor, nur rückwärts: Die Klammer wird das erste Gatter, sein Ausgang und „scharf“ gehen in das zweite. Zeichne es auf Papier, dann vergleiche.
+Y ist nur in einer Zeile 1: A und B müssen beide 0 sein, und C muss 1 sein.
+
+<div class="k-try">
+
+### Vorhersage: Wie oft ist Y gleich 1?
+
+<Vorhersage>
+
+Y = (NICHT (A ODER B)) UND C. Wie viele der acht Zeilen haben Y = 1, wenn du es vorher überlegst?
+
+- 4
+- [x] 1
+- 2
+- 7
+
+1. NICHT (A ODER B) ist nur 1, wenn A und B beide 0 sind. Das sind 2 von 8 Zeilen. Davon bleibt nur die Zeile mit C = 1.
+
+</Vorhersage>
+
+</div>
+
+**Eine Regel aus Worten in einen Ausdruck übersetzen.** In der Technik steht die Regel zuerst im Text. Ein Beispiel: „Das Förderband läuft, wenn die Schutztür zu ist (A) UND NICHT (der Notaus gedrückt ist (B) ODER eine Überlast gemeldet wird (C)).“ So gehst du vor:
+
+1. Jede Teilaussage bekommt einen Buchstaben. Achte darauf, dass sie positiv formuliert ist: „Notaus gedrückt“, nicht „Notaus nicht gedrückt“.
+2. Such im Satz die Klammer: „NICHT (… ODER …)“ gehört zusammen.
+3. Schreib den Ausdruck mit Klammern hin: Y = A UND (NICHT (B ODER C)).
+
+Rechne die Tabelle zuerst auf Papier. Wann läuft das Band?
 
 <details class="k-deep">
-<summary>Die Schaltung der Alarmanlage</summary>
+<summary>Die Tabelle für das Förderband</summary>
 
-<p><img src="../assets/img/v03-schaltung-alarm.svg" width="520" alt="Schaltung: Tür offen und Fenster offen gehen in ein ODER-Gatter, dessen Ausgang und scharf gehen in ein UND-Gatter mit dem Ausgang Alarm" /></p>
+Hilfsspalten: B ODER C und NICHT (B ODER C). Y ist nur in einer Zeile 1: Tür zu, Notaus nicht gedrückt, keine Überlast. Das ist die Zeile 1 0 0.
+
+<div class="k-tablewrap">
+<table class="k-types">
+<thead><tr><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th><th scope="col">B ODER C</th><th scope="col">NICHT (B ODER C)</th><th scope="col">Y</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td></tr>
+<tr><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+</tbody>
+</table>
+</div>
 
 </details>
 
 <div class="k-try">
 
-### Vorhersage: Nicht scharf
+### Vorhersage: Das Band bei Überlast
 
 <Vorhersage>
 
-Die Anlage ist nicht scharf geschaltet, die Tür steht offen, das Fenster ist zu. Ertönt der Alarm?
+Die Schutztür ist zu, der Notaus ist nicht gedrückt, aber eine Überlast wird gemeldet. Läuft das Band?
 
-- [x] Nein, das UND-Gatter bekommt von „scharf“ eine 0.
-- Ja, die Tür ist offen, das ODER-Gatter liefert 1.
-- Das hängt vom Fenster ab.
+- Ja, die Tür ist zu.
+- Das hängt vom Notaus ab.
+- [x] Nein, die Klammer B ODER C ist 1, und das NICHT davor macht eine 0 daraus.
 
-Nein. Das ODER-Gatter liefert zwar 1, aber das UND-Gatter braucht beide Eingänge auf 1. Bei „scharf“ = 0 bleibt der Alarm aus.
+Nein. Die Tür allein genügt nicht: Das NICHT gilt für die ganze Klammer, also für „Notaus ODER Überlast“. Schon eines von beiden sperrt das Band.
 
 </Vorhersage>
 
 </div>
 
-**Ein einziger Gattertyp genügt.** Du hast drei Gattertypen benutzt. Es geht mit einem. Das <Begriff e="NAND steht für „nicht und“. Das Gatter rechnet erst A UND B und dreht das Ergebnis um: NICHT (A UND B). Im Schaltsymbol ist es ein UND-Gatter mit einem Kreis am Ausgang.">NAND-Gatter</Begriff> rechnet NICHT (A UND B): ein UND-Gatter mit dem Kreis des NICHT am Ausgang.
-
-<div class="k-tablewrap">
-<table class="k-types">
-<thead><tr><th scope="col">Symbol</th><th scope="col">A</th><th scope="col">B</th><th scope="col">A UND B</th><th scope="col">NAND</th></tr></thead>
-<tbody>
-<tr><td rowspan="4"><img src="../assets/img/v03-gatter-nand.svg" width="190" alt="Rechteck mit dem Und-Zeichen, zwei Eingänge A und B links, ein Kreis am Ausgang Y rechts" /></td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
-<tr><td>0</td><td>1</td><td>0</td><td>1</td></tr>
-<tr><td>1</td><td>0</td><td>0</td><td>1</td></tr>
-<tr><td>1</td><td>1</td><td>1</td><td>0</td></tr>
-</tbody>
-</table>
-</div>
-
-Daraus lässt sich NICHT bauen: Schalte beide Eingänge des NAND-Gatters an dieselbe Leitung A.
-
-<p><img src="../assets/img/v03-nand-nicht.svg" width="250" alt="A geht auf beide Eingänge eines NAND-Gatters, der Ausgang Y ist NICHT A" /></p>
+**Zwei Klammern nebeneinander.** Auch beim Auflösen mit mehreren Ebenen gilt: Zuerst die Klammern, dann das Zeichen dazwischen. Jetzt bist du dran: Füll die Tabelle für Y = (A ODER (NICHT B)) UND (B ODER C) zuerst auf Papier aus, dann prüf sie hier Zeile für Zeile. Die Hilfsspalten sind A ODER (NICHT B) und B ODER C. Trag in jedes Feld 0 oder 1 ein, ohne Anführungszeichen.
 
 <div class="k-try">
 
-### Vorhersage: Beide Eingänge an A
+### Übung: Zwei Klammern, ein NICHT
 
-<Vorhersage>
+<Aufgabe art="trace" id="verschachtelt" titel="Y = (A ODER (NICHT B)) UND (B ODER C)">
 
-An A liegt eine 1 an, und sie geht auf beide Eingänge des NAND-Gatters. Welchen Wert hat der Ausgang?
-
-- [x] 0
-- 1
-- Das hängt von B ab.
-
-0. Beide Eingänge sind 1, also ist A UND A gleich 1, und das NAND dreht es um. Bei A = 0 käme 1 heraus: Der Ausgang ist immer das Gegenteil von A, genau wie bei NICHT.
-
-</Vorhersage>
-
-</div>
-
-Mit NICHT als Baustein folgt der Rest: Ein NAND, dahinter ein NAND als NICHT, ergibt UND, denn die zweite Umkehrung hebt die erste auf. Prüf das an drei Eingaben.
-
-<p><img src="../assets/img/v03-nand-und.svg" width="400" alt="A und B gehen in ein NAND-Gatter mit dem Ausgang X, X geht auf beide Eingänge eines zweiten NAND-Gatters mit dem Ausgang Y" /></p>
-
-<div class="k-try">
-
-### Übung: UND aus zwei NAND
-
-Rechne die drei Eingaben zuerst auf Papier, dann prüf sie hier Zeile für Zeile. Trag in jedes Feld 0 oder 1 ein, ohne Anführungszeichen.
-
-<Aufgabe art="trace" id="nand" titel="UND aus zwei NAND-Gattern">
-
-<Daten datei="lerneinheit/nand.daten.json" />
+<Daten datei="lerneinheit/verschachtelt.daten.json" />
 
 </Aufgabe>
 
 </div>
 
-Y stimmt in allen drei Zeilen mit A UND B überein. Auch ODER geht nur mit NAND, mit drei Gattern. Versuch es auf Papier: ODER ist 1, wenn nicht beide Eingänge 0 sind.
-
 <details class="k-deep">
-<summary>ODER nur aus NAND-Gattern</summary>
+<summary>Zwei Schreibweisen, dieselbe Regel?</summary>
 
-NICHT A und NICHT B bekommst du mit je einem NAND, dessen Eingänge beide an der Leitung liegen. Beide Ergebnisse gehen in ein drittes NAND. Es ist nur 0, wenn beide Eingänge 1 sind, also wenn A und B beide 0 sind. Genau das ist ODER.
-
-<div class="k-tablewrap">
-<table class="k-types">
-<thead><tr><th scope="col">A</th><th scope="col">B</th><th scope="col">NICHT A</th><th scope="col">NICHT B</th><th scope="col">NAND der beiden</th></tr></thead>
-<tbody>
-<tr><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td></tr>
-<tr><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
-<tr><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td></tr>
-<tr><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
-</tbody>
-</table>
-</div>
+Ein zweiter Techniker schreibt die Bandregel anders auf: Y = (A UND (NICHT B)) UND (NICHT C), also „Tür zu, Notaus nicht gedrückt, keine Überlast“. Rechne die Tabelle dazu: Auch sie ist nur in der Zeile 1 0 0 gleich 1. Beide Ausdrücke haben dieselbe Ergebnisspalte 0 0 0 0 1 0 0 0, sie leisten also dasselbe. Ob zwei Schreibweisen gleichwertig sind, entscheidet allein die Tabelle.
 
 </details>
 
 <Hinweis art="merke">
 
-NICHT, UND und ODER lassen sich alle aus NAND-Gattern bauen. Ein Chip kann deshalb aus einem einzigen Gattertyp bestehen, den man beliebig oft vervielfältigt.
+Bei verschachtelten Ausdrücken rechnest du von innen nach außen und legst für jede Klammer und für jedes NICHT vor einer Klammer eine Hilfsspalte an. Eine Regel in Worten wird zuerst in Teilaussagen mit Buchstaben zerlegt, dann in einen Ausdruck mit Klammern übersetzt. Die Tabelle prüft, ob er stimmt.
 
 </Hinweis>
 
@@ -476,7 +472,7 @@ NICHT, UND und ODER lassen sich alle aus NAND-Gattern bauen. Ein Chip kann desha
 
 <Abschnitt id="selbstcheck" nr="6" titel="Selbstcheck">
 
-Acht Fragen in den Formen der Klausur: Tabelle ausfüllen, Ausgabe bestimmen, Plan lesen, Fehler finden, Schaltung und Grenzwert. Die Reihenfolge der Fragen und Antworten ist bei jedem Aufruf anders. Rechne im Kopf oder auf Papier, nicht im Editor.
+Acht Fragen in den Formen der Klausur: Tabelle ausfüllen, Ausgabe bestimmen, Plan lesen, Fehler finden, verschachtelter Ausdruck und Grenzwert. Die Reihenfolge der Fragen und Antworten ist bei jedem Aufruf anders. Rechne im Kopf oder auf Papier, nicht im Editor.
 
 <Quiz id="v03">
 
@@ -614,13 +610,13 @@ else punkte < 50:
 
 </Frage>
 
-<Frage id="nand" typ="num" punkte="3" antwort="0" tol="0" titel="Zwei NAND-Gatter hintereinander">
+<Frage id="verschachtelt" typ="num" punkte="3" antwort="3" tol="0" titel="Verschachtelter Ausdruck: Zeilen zählen">
 
-Ein NAND-Gatter rechnet NICHT (A UND B). Das erste NAND hat die Eingänge A und B, sein Ausgang heißt X. Das zweite NAND hat die Eingänge A und X, sein Ausgang ist Y. Es liegen A = 1 und B = 0 an. Welchen Wert hat Y?
+Y = A UND (NICHT (B UND C)). In wie vielen der acht Zeilen der Wahrheitstabelle ist Y gleich 1?
 
 <Erklaerung>
 
-Das erste NAND rechnet 1 UND 0 gleich 0 und dreht um: X ist 1. Das zweite NAND bekommt A = 1 und X = 1, rechnet 1 UND 1 gleich 1 und dreht um: Y ist 0.
+Y ist nur bei A = 1 möglich. Dann muss B UND C gleich 0 sein: Das gilt für 00, 01 und 10, nur 11 scheidet aus. Also gibt es 3 Zeilen mit Y = 1: 1 0 0, 1 0 1 und 1 1 0.
 
 </Erklaerung>
 
@@ -670,7 +666,7 @@ Jetzt bist du dran. Im Labor zeichnest du einen Plan mit zwei Rauten, ordnest Ze
 <tr><td>10–40</td><td>Lerneinheit 1</td><td><strong>Theorie 1: und, oder.</strong> Automat (UND) und Museum (ODER), 1 und 0 als Schreibweise. Baustein „Zwei Schalter, zwei Lampen“ mit Vermutung. Alle schreiben beide Tabellen einmal aus dem Kopf auf Papier, der Nachbar vergleicht. Vorhersage „Beides stimmt“.</td></tr>
 <tr><td>40–70</td><td>Lerneinheit 2, Labor 1 (Karte 1), 2, 3, 4</td><td><strong>Programmieren 1: drei Wege, Plan zuerst.</strong> Ampel-Plan mit zwei Rauten, Baustein „Welche Fragen werden gestellt?“, daneben <code>elif</code> mit Karte 1, Vorhersage (13). Automat mit drei Wegen am Beamer: Plan und Code nebeneinander, je Weg ein Wert (5). „Ablauf verfolgen: drei Wege“ gemeinsam per Zuruf (5). „Freibad mit drei Preisen“: alle skizzieren den Plan auf Papier, eine Person zeichnet ihn an der Tafel, dann vergleichen (5). Verplant: 28.</td></tr>
 <tr><td>70–100</td><td>Lerneinheit 3, Labor 1 (Karte 2), 5, 6, 8, 9</td><td><strong>Programmieren 2: and und or, Grenzen testen.</strong> Achterbahn mit Rückgriff auf die Tabellen aus dem Theorie-Block, Karte 2, Vorhersage „Ein Wort anders“; typische Fehler: unvollständiger Vergleich hinter <code>and</code>, <code>and</code> und <code>or</code> verwechselt (5). Zeilen ordnen per Zuruf (2). Schere-Stein-Papier als Lückentext gemeinsam am Beamer (4). „Freibad-Kasse“ gemeinsam, den Fehler mit der Tabelle begründen (4). <strong>Vertiefung „Grenzen testen“</strong> (Station 9): Vorhersage, welche drei Eingaben den Fehler aufdecken, dann „Tageszeit“ reparieren (13). Verplant: 28. Die eigene Aufgabe (Station 7) ist zu Hause.</td></tr>
-<tr><td>100–125</td><td>Lerneinheit 4, 5</td><td><strong>Theorie 2: Einen Ausdruck auflösen, Logik als Schaltung.</strong> Vier Schritte, Tabelle für Y = (A UND B) ODER (NICHT C) an der Tafel vorrechnen (3). Baustein „Drei Schalter“ mit Vermutung (2). Alle füllen Y = A UND (B ODER C) auf Papier aus und prüfen in der Übung (4). Vorhersage „Mehr Variablen“, Ausblick auf Termin 04 (1). <strong>Vertiefung „Logik als Schaltung“</strong> (Abschnitt 5): Gatter-Symbole kurz zeigen, die Alarmanlage auf Papier entwerfen, Auflösung, Vorhersage (6); NAND als NICHT, UND aus zwei NAND mit der Übung (8). Verplant: 24. Auftrag für zu Hause, Pflicht, zusammen 57 Minuten: eigene Aufgabe Pizza-Lieferung (8), Selbstcheck (9) und Training (40). Termin 04 beginnt mit der Tabelle aus dem Training.</td></tr>
+<tr><td>100–125</td><td>Lerneinheit 4, 5</td><td><strong>Theorie 2: Einen Ausdruck auflösen, verschachtelte Ausdrücke.</strong> Vier Schritte, Tabelle für Y = (A UND B) ODER (NICHT C) an der Tafel vorrechnen (3). Baustein „Drei Schalter“ mit Vermutung (2). Alle füllen Y = A UND (B ODER C) auf Papier aus und prüfen in der Übung (4). Vorhersage „Mehr Variablen“, Ausblick auf Termin 04 (1). <strong>Vertiefung „Verschachtelte Ausdrücke“</strong> (Abschnitt 5): Y = (NICHT (A ODER B)) UND C an der Tafel von innen nach außen, Vorhersage (6); die Bandregel aus Worten in einen Ausdruck übersetzen, Vorhersage „Das Band bei Überlast“, Übung mit den zwei Klammern (8). Verplant: 24. Auftrag für zu Hause, Pflicht, zusammen 57 Minuten: eigene Aufgabe Pizza-Lieferung (8), Selbstcheck (9) und Training (40). Termin 04 beginnt mit der Tabelle aus dem Training.</td></tr>
 </tbody>
 </table>
 </div>

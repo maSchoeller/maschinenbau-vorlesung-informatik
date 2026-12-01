@@ -57,8 +57,8 @@ a:hover { color: var(--akzent-text); text-decoration-thickness: 2px; }
 .k-progress__fill { display: block; height: 100%; width: 0; background: var(--red); transition: width .3s; }
 
 /* ── Seitenraster der Lerneinheit: Inhaltsleiste links, Lesespalte rechts ── */
-.l-page { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 0 56px; max-width: 1540px; margin: 0 auto; padding: 0 var(--gutter); align-items: start; }
-.l-content { min-width: 0; max-width: 1170px; padding: var(--sp-6) 0 var(--sp-7); }
+.l-page { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 0 56px; max-width: 1680px; margin: 0 auto; padding: 0 var(--gutter); align-items: start; }
+.l-content { min-width: 0; max-width: 1360px; padding: var(--sp-6) 0 var(--sp-7); }
 .k-toc { position: sticky; top: var(--sp-5); align-self: start; padding: var(--sp-6) 0; }
 .k-toc__title { font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--k-muted); margin-bottom: var(--sp-2); }
 .k-toc__list { list-style: none; padding: 0; }
@@ -174,15 +174,6 @@ a:hover { color: var(--akzent-text); text-decoration-thickness: 2px; }
 .k-stars .k-ic--empty { opacity: .55; }
 .k-btn .k-ic, .k-copy__label .k-ic { margin-right: .3em; }
 
-/* ── Wissens-Ampel ─────────────────────────────────────────── */
-.k-ampel { font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; gap: .4em; }
-.k-ampel .k-ic { width: 1.3em; height: 1.3em; vertical-align: 0; stroke-width: 1.75; }
-.k-ampel--kopf { color: var(--akzent-text); }
-.k-ampel--lesen { color: var(--k-warn); }
-.k-ampel--deleg { color: var(--k-info); }
-.k-ampel-list { list-style: none; padding: 0; display: grid; gap: var(--sp-3); }
-.k-ampel-list li { margin: 0; display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: var(--sp-3); align-items: start; }
-@media (max-width: 600px) { .k-ampel-list li { grid-template-columns: 1fr; gap: 2px; } }
 
 /* ── Video, Explorables ─────────────────────────────────────── */
 .k-video { margin: var(--k-block-gap) 0; max-width: 100%; }

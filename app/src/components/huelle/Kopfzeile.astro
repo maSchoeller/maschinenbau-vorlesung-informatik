@@ -62,5 +62,17 @@ const lek = (datei: string) => `${basis}lektionen/${datei}`;
   </div>
   <div class="app-bar__status" data-app-slot="status" aria-live="polite"></div>
   <div class="app-bar__werkzeuge" data-app-slot="werkzeuge"></div>
+  <div class="app-darstellung" data-app-darstellung hidden>
+    <button type="button" class="app-darstellung__knopf" data-app-darstellung-knopf aria-haspopup="menu" aria-expanded="false" aria-controls="app-darstellung-menue" title="Darstellung">
+      <Icon id="darstellung" basis={basis} klasse="app-darstellung__ic" /><Icon id="sonne" basis={basis} klasse="app-darstellung__ic" /><Icon id="mond" basis={basis} klasse="app-darstellung__ic" />
+      <span class="app-sr" data-app-darstellung-text>Darstellung: Automatisch</span>
+    </button>
+    <div class="app-darstellung__menue" id="app-darstellung-menue" role="menu" aria-label="Darstellung" hidden>
+      <p class="app-darstellung__titel" aria-hidden="true">Darstellung</p>
+      <button type="button" role="menuitemradio" aria-checked="true" tabindex="-1" data-wahl="auto"><Icon id="darstellung" basis={basis} /><span>Automatisch<small>wie das System</small></span><Icon id="check" basis={basis} klasse="app-darstellung__haken" /></button>
+      <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-wahl="hell"><Icon id="sonne" basis={basis} /><span>Hell</span><Icon id="check" basis={basis} klasse="app-darstellung__haken" /></button>
+      <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-wahl="dunkel"><Icon id="mond" basis={basis} /><span>Dunkel</span><Icon id="check" basis={basis} klasse="app-darstellung__haken" /></button>
+    </div>
+  </div>
   <button type="button" class="app-bar__suche" data-app-aktion="suche" aria-keyshortcuts="Control+K"><Icon id="search" basis={basis} /><span>Suchen</span><kbd>Strg K</kbd></button>
 </header>

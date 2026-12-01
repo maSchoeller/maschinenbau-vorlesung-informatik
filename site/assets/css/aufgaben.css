@@ -34,9 +34,7 @@
 :where(.a-task textarea.py-editor) { display: block; width: 100%; min-height: 6em; font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); line-height: var(--lh-code); tab-size: 4; padding: var(--sp-3) var(--sp-4); border: 2px solid var(--code-bg); border-radius: var(--r-base); resize: vertical; white-space: pre; overflow: auto; box-sizing: border-box; }
 .a-editor { margin-top: var(--sp-3); max-width: 100%; }
 
-.a-inputbox { margin-top: var(--sp-2); }
-.a-inputbox__label { display: block; font-size: var(--fs-sm); font-weight: 600; margin-bottom: 2px; }
-.a-inputs { min-height: 44px; width: min(100%, 22rem); font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); padding: 6px 10px; border: 2px solid var(--linie-feld); border-radius: var(--r-base); background: var(--surface); color: var(--text); }
+/* Zeile „Eingaben“ mit Umschalter und Feld (.a-eingaben, .a-inputs): runner.css */
 
 .a-bar { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; margin-top: var(--sp-3); }
 .a-status { font-size: var(--fs-sm); color: var(--k-muted); margin-left: auto; }

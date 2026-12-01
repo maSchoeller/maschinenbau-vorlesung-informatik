@@ -6,7 +6,7 @@ import { ladeKurs, nachbar } from './kurs.mjs';
 
 /* Globale Skripte laut Vertrag 4.3; eingebunden nur, wenn die Datei beim Build existiert. */
 export const GLOBAL_FRUEH = ['speicher-azure'];                                   /* nach kern.js, vor dem Bestand */
-export const GLOBAL_DEFER = ['shell', 'suche', 'tutor', 'pwa', 'werkbank-knopf']; /* mit defer, nach dem Bestand */
+export const GLOBAL_DEFER = ['shell', 'darstellung', 'suche', 'tutor', 'pwa', 'werkbank-knopf']; /* mit defer, nach dem Bestand */
 
 export function gibtApp(datei) { return fs.existsSync(path.join(PUBLIC_APP, datei)); }
 export function gibtPublic(datei) { return fs.existsSync(path.join(PUBLIC, datei)); }

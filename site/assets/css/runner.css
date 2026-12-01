@@ -3,40 +3,50 @@
    Wird von kurs.js nachgeladen. Ruhig: Editor dunkel, Leiste hell, Ausgabe erst nach dem Ausführen.
    ============================================================= */
 
-/* Eingabefeld für input() */
-.k-runner__stdinbox { display: flex; flex-direction: column; gap: 4px; padding: var(--sp-2) var(--sp-3) var(--sp-3); background: var(--flaeche-leise); border-top: 1px solid var(--k-line); }
-.k-runner__stdinlabel { font-size: var(--fs-xs); font-weight: 600; color: var(--k-muted); }
-.k-runner__stdin {
-  display: block; width: 100%; max-width: 32rem; min-height: 40px; resize: vertical; padding: 8px 10px;
-  font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); line-height: var(--lh-code);
-  color: var(--text); background: var(--surface); border: 1px solid var(--linie-stark); border-radius: var(--r-sm); white-space: pre; overflow: auto;
-}
-.k-runner__stdin:focus-visible { outline: 3px solid var(--k-focus); outline-offset: 1px; }
-.k-runner__stdinbox[hidden] { display: none; }
+/* ── Zeile „Eingaben“ (nur, wenn der Code input() enthält) ──
+   Liegt zwischen Editor und Knopfleiste. Links die Segment-Steuerung (gleiche Form wie „Verstehen | Labor“
+   in der Kopfzeile), daneben ein Satz zum Modus; im Modus „vorab“ darunter das Feld. */
+.k-eingaben { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); background: var(--flaeche-leise); border-top: 1px solid var(--k-line); }
+.k-eingaben[hidden] { display: none; }
+.a-eingaben { margin-top: var(--sp-2); border: 1px solid var(--k-line); border-radius: var(--r-card); }
 
-/* Umschalter „Eingaben: im Terminal | vorab eintragen“ (nur sichtbar, wenn der Code input() enthält) */
-.k-imodus { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.k-imodus { display: flex; align-items: center; gap: var(--sp-2) var(--sp-3); flex-wrap: wrap; }
 .k-imodus[hidden] { display: none; }
-.k-imodus__label { font-size: var(--fs-xs); font-weight: 600; color: var(--k-muted); }
+.k-imodus__label { font-size: var(--fs-sm); font-weight: 600; color: var(--k-muted); }
+.k-imodus__seg { display: inline-flex; padding: 3px; background: var(--flaeche-grau); border: 1px solid var(--k-line); border-radius: 8px; }
 .k-imodus__btn {
-  font: inherit; font-size: var(--fs-xs); font-weight: 600; min-height: 44px; padding: 4px 10px; cursor: pointer;
-  color: var(--text); background: var(--surface); border: 1.5px solid var(--linie-stark); border-radius: var(--r-sm);
+  font: inherit; font-size: var(--fs-sm); font-weight: 600; min-height: 32px; padding: 0 14px; cursor: pointer;
+  color: var(--k-muted); background: transparent; border: 0; border-radius: 6px;
 }
-.k-imodus__btn + .k-imodus__btn { margin-left: -7px; border-top-left-radius: 0; border-bottom-left-radius: 0; }
-.k-imodus__btn:first-of-type { border-top-right-radius: 0; border-bottom-right-radius: 0; }
-.k-imodus__btn[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--surface); }
-.k-imodus__btn:focus-visible { outline: 3px solid var(--k-focus); outline-offset: 2px; position: relative; z-index: 1; }
-.a-inputbox[hidden], .k-term__abbruch[hidden] { display: none; }
+.k-imodus__btn:hover { color: var(--text); }
+.k-imodus__btn[aria-pressed="true"] { background: var(--flaeche-hoch); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, .12), 0 0 0 1px var(--border); }
+.k-imodus__btn:focus-visible { outline: 3px solid var(--k-focus); outline-offset: 1px; position: relative; z-index: 1; }
+.k-imodus__hinweis { font-size: var(--fs-xs); color: var(--text-sec); }
 
-/* Terminal-Dialog: Eingabefeld direkt hinter der Aufforderung in der Ausgabe */
-.k-term__in {
-  font: inherit; color: var(--auf-farbe); background: rgba(255, 255, 255, .08); caret-color: var(--code-text);
-  border: 0; border-bottom: 2px solid var(--code-dim); border-radius: 0; padding: 0 4px; margin: 0;
-  min-height: 44px; min-width: 8ch; max-width: 100%; vertical-align: baseline; box-sizing: border-box;
+/* Feld für den Modus „vorab“: wie die übrigen Eingabefelder der App, Schrift wie im Code */
+.k-runner__stdinbox, .a-eingaben .a-inputbox { margin: 0; padding: 0; background: none; border: 0; }
+.k-runner__stdinbox[hidden], .a-inputbox[hidden], .k-term__abbruch[hidden] { display: none; }
+.k-runner__stdin, .k-eingaben .a-inputs {
+  display: block; width: 100%; max-width: 32rem; min-height: 0; resize: vertical; margin: 0; padding: 8px 12px; box-sizing: border-box;
+  font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); line-height: var(--lh-code);
+  color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-base); white-space: pre; overflow: auto;
 }
-.k-term__in:focus { outline: none; border-bottom-color: var(--code-text); background: rgba(255, 255, 255, .14); }
-.k-term__in:focus-visible { outline: 2px solid var(--code-text); outline-offset: 2px; }
-.k-runner__out .k-term__echo { color: var(--auf-farbe); font-weight: 600; }
+.k-runner__stdin:hover, .k-eingaben .a-inputs:hover { border-color: var(--linie-stark); }
+.k-runner__stdin::placeholder, .k-eingaben .a-inputs::placeholder { color: var(--text-sec); opacity: 1; }
+.k-runner__stdin:focus-visible, .k-eingaben .a-inputs:focus-visible { outline: 3px solid var(--k-focus); outline-offset: 1px; border-color: var(--linie-feld); }
+
+/* Terminal-Dialog: die Eingabe steht ohne Kasten direkt hinter der Aufforderung, wie in einer echten Konsole.
+   Eine dünne Linie zeigt, wo getippt wird; „Enter ↵“ dahinter sagt, wie es weitergeht. */
+.k-term__zeile { white-space: nowrap; cursor: text; }
+.k-term__zeile::after { content: "Enter \21B5"; margin-left: 1ch; font-family: var(--dhbw-font); font-size: var(--fs-xs); color: var(--code-dim); }
+.k-term__in {
+  font: inherit; line-height: inherit; color: var(--code-text); background: transparent; caret-color: var(--code-gelb);
+  border: 0; border-bottom: 1px dashed var(--code-rand-knopf); border-radius: 0; padding: 0 1px; margin: 0;
+  min-width: 2ch; max-width: calc(100% - 9ch); vertical-align: baseline; box-sizing: content-box;
+}
+.k-term__in:focus { outline: none; border-bottom: 1px solid var(--code-dim); }
+.k-term__in:focus-visible { outline: none; border-bottom: 2px solid var(--code-text); }
+.k-runner__out .k-term__echo { color: var(--code-text); font-weight: 600; }
 .k-runner__out:focus { outline: none; }
 
 /* Leiste: Knöpfe umbrechen auf dem Handy, Status wandert in eine eigene Zeile */
