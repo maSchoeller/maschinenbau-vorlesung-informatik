@@ -28,12 +28,12 @@
 .v01-boxen { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-5); align-items: start; }
 .v01-box__reihe { display: flex; gap: var(--sp-5); }
 .v01-box { display: grid; justify-items: center; gap: var(--sp-2); }
-.v01-box__name { padding: 2px 10px; border-radius: var(--r-sm); background: var(--text); color: #fff; font-weight: 700; }
+.v01-box__name { padding: 2px 10px; border-radius: var(--r-sm); background: var(--text); color: var(--surface); font-weight: 700; }
 .v01-box__name code.k-i { background: none; color: inherit; padding: 0; }
 .v01-box__wert {
   display: flex; align-items: center; justify-content: center; width: 112px; height: 88px;
   border: 3px solid var(--text); border-top-style: dashed; border-radius: 0 0 var(--r-base) var(--r-base);
-  font-family: var(--dhbw-font-mono); font-size: var(--fs-xl); font-weight: 700; font-variant-numeric: tabular-nums; background: #fff;
+  font-family: var(--dhbw-font-mono); font-size: var(--fs-xl); font-weight: 700; font-variant-numeric: tabular-nums; background: var(--surface);
 }
 .v01-box.is-leer .v01-box__wert { color: var(--k-muted); font-size: var(--fs-base); font-weight: 400; font-family: inherit; }
 .v01-box.is-neu .v01-box__wert { border-color: var(--red); background: var(--red-tint); }

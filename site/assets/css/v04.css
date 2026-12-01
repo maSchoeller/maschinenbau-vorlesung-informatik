@@ -6,22 +6,22 @@
 .v04-schalterreihe { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-bottom: var(--sp-4); }
 .v04-schalter {
   display: grid; justify-items: center; gap: var(--sp-2); min-width: 104px; min-height: 44px; padding: var(--sp-3) var(--sp-4);
-  font: inherit; font-weight: 600; color: var(--text); background: #fff; cursor: pointer;
+  font: inherit; font-weight: 600; color: var(--text); background: var(--surface); cursor: pointer;
   border: 2px solid var(--text); border-radius: var(--r-base);
 }
-.v04-schalter__hebel { position: relative; width: 56px; height: 28px; border-radius: 14px; background: #E5E7EB; border: 2px solid var(--text); }
+.v04-schalter__hebel { position: relative; width: 56px; height: 28px; border-radius: 14px; background: var(--k-line); border: 2px solid var(--text); }
 .v04-schalter__hebel::after { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: var(--text); }
 .v04-schalter.is-an { border-color: var(--red-dark); background: var(--red-tint); }
 .v04-schalter.is-an .v04-schalter__hebel { background: var(--red-dark); border-color: var(--red-dark); }
-.v04-schalter.is-an .v04-schalter__hebel::after { left: 30px; background: #fff; }
+.v04-schalter.is-an .v04-schalter__hebel::after { left: 30px; background: var(--surface); }
 .v04-schalter__zustand { font-variant-numeric: tabular-nums; }
 .v04-schalter__name { font-size: var(--fs-sm); }
 
 .v04-lampen { display: flex; flex-wrap: wrap; gap: var(--sp-4); }
 .v04-lampe { display: grid; justify-items: center; gap: var(--sp-1); min-width: 128px; padding: var(--sp-3); border-top: 3px solid var(--k-line); background: var(--canvas); }
-.v04-lampe__licht { width: 44px; height: 44px; border-radius: 50%; border: 3px solid #6B7280; background: #fff; }
+.v04-lampe__licht { width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--linie-feld); background: var(--surface); }
 .v04-lampe.is-an { border-top-color: var(--red); }
-.v04-lampe.is-an .v04-lampe__licht { background: #FFD43B; border-color: #B45309; box-shadow: 0 0 0 4px #FFF3BF; }
+.v04-lampe.is-an .v04-lampe__licht { background: var(--lampe-an); border-color: var(--k-warn-line); box-shadow: 0 0 0 4px var(--lampe-schein); }
 .v04-lampe__name { font-size: var(--fs-sm); font-weight: 600; }
 .v04-lampe__zustand { font-variant-numeric: tabular-nums; }
 
@@ -35,7 +35,7 @@
 
 .v04-auswahlzeile { display: grid; gap: var(--sp-1); margin-bottom: var(--sp-4); }
 .v04-auswahlzeile label { font-size: var(--fs-sm); font-weight: 600; }
-.v04-auswahl { font: inherit; min-height: 44px; padding: var(--sp-2) var(--sp-3); color: var(--text); background: #fff; border: 2px solid var(--text); border-radius: var(--r-base); max-width: 100%; }
+.v04-auswahl { font: inherit; min-height: 44px; padding: var(--sp-2) var(--sp-3); color: var(--text); background: var(--surface); border: 2px solid var(--text); border-radius: var(--r-base); max-width: 100%; }
 
 /* Gleichwertig: Unterschiedszeilen mit Text und Zeichen in der letzten Spalte, dazu fette Schrift und dicke Linie */
 .v04-gleich { display: grid; gap: var(--sp-3); }
@@ -50,13 +50,13 @@
 .v04-titel { margin: 0 0 var(--sp-1); font-size: var(--fs-sm); font-weight: 600; color: var(--k-muted); }
 .v04-knoepfe { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-3); }
 .v04-knopf, .v04-aktion {
-  min-height: 44px; min-width: 44px; padding: var(--sp-2) var(--sp-4); font: inherit; font-weight: 600; color: var(--text); background: #fff; cursor: pointer;
+  min-height: 44px; min-width: 44px; padding: var(--sp-2) var(--sp-4); font: inherit; font-weight: 600; color: var(--text); background: var(--surface); cursor: pointer;
   border: 2px solid var(--text); border-radius: var(--r-base);
 }
 .v04-knopf.is-code { font-family: var(--font-mono, ui-monospace, Consolas, monospace); }
 .v04-knopf[aria-pressed="true"] { background: var(--red-tint); border-color: var(--red-dark); box-shadow: inset 0 -4px 0 var(--red-dark); }
-.v04-aktion { background: var(--text); color: #fff; }
-.v04-aktion--leise { background: #fff; color: var(--text); }
+.v04-aktion { background: var(--text); color: var(--surface); }
+.v04-aktion--leise { background: var(--surface); color: var(--text); }
 .v04-aktion.is-aus { opacity: .5; cursor: default; text-decoration: line-through; }
 .v04-aktionen { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-bottom: var(--sp-3); }
 .v04-jetzt { margin: 0 0 var(--sp-3); font-weight: 600; }
@@ -68,8 +68,8 @@
 .v04-meldung[hidden] { display: none; }
 /* Aktives Symbol: dicke rote Linie und fette Schrift, die anderen blasser und gestrichelt */
 .v04-pap .pap-n .pap-shape, .v04-pap .pap-line, .v04-pap .pap-ah, .v04-pap .pap-t { transition: none; }
-.v04-pap .pap-n.is-ruhe .pap-shape { stroke-dasharray: 5 4; stroke: #6B7280; }
-.v04-pap .pap-n.is-aktiv .pap-shape { fill: var(--red-tint); stroke: #E2001A; stroke-width: 4; }
+.v04-pap .pap-n.is-ruhe .pap-shape { stroke-dasharray: 5 4; stroke: var(--text-sec); }
+.v04-pap .pap-n.is-aktiv .pap-shape { fill: var(--red-tint); stroke: var(--red); stroke-width: 4; }
 .v04-pap .pap-n.is-aktiv .pap-t { font-weight: 700; }
 
 @media (max-width: 1099px) { .v04-bau, .v04-schleife { grid-template-columns: minmax(0, 1fr); } }

@@ -42,7 +42,7 @@
   display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%;
   border: 2px solid var(--k-line); color: var(--k-muted); font-weight: 700; font-size: var(--fs-sm);
 }
-.np-schritt.is-naechster .np-schritt__nr { border-color: var(--red); color: var(--red-dark); }
+.np-schritt.is-naechster .np-schritt__nr { border-color: var(--red); color: var(--akzent-text); }
 .np-schritt h3 { margin: 0 0 2px; font-size: var(--fs-md); }
 .np-schritt p { margin: 0; }
 .np-schritt .k-btn { white-space: nowrap; }
@@ -55,14 +55,14 @@
   color: var(--text); text-decoration: none; background: var(--surface);
 }
 .np-aufgabe:hover { border-color: var(--red); background: var(--app-flaeche); text-decoration: none; }
-.np-aufgabe__lektion { font-weight: 700; font-size: var(--fs-sm); color: var(--red-dark); font-variant-numeric: tabular-nums; }
+.np-aufgabe__lektion { font-weight: 700; font-size: var(--fs-sm); color: var(--akzent-text); font-variant-numeric: tabular-nums; }
 .np-aufgabe__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .np-aufgabe .k-ic { width: 20px; height: 20px; color: var(--k-muted); }
 
 /* Hinweis: dezent und wegklickbar; kein Hinweis-Typ des Bestands, bewusst ohne Farbfläche */
 .np-hinweis { position: relative; margin-top: var(--k-section-gap); padding: var(--sp-3) 48px var(--sp-3) 0; border-top: 1px solid var(--k-line); font-size: var(--fs-sm); color: var(--k-muted); max-width: 760px; }
 .np-hinweis p { margin: 0; }
-.np-hinweis a { color: var(--red-dark); font-weight: 600; }
+.np-hinweis a { color: var(--text); font-weight: 600; }
 .np-hinweis__zu {
   position: absolute; right: 0; top: var(--sp-2); width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center;
   background: none; border: 0; border-radius: var(--r-base); color: var(--k-muted); cursor: pointer;
@@ -75,15 +75,16 @@
 .lp-phase__kopf { margin-bottom: var(--sp-4); }
 .lp-phase__kopf h2 { margin: 0 0 var(--sp-1); font-size: var(--fs-lg); }
 .lp-phase__kopf p:last-child { margin: 0; max-width: var(--k-measure); }
-.lp-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+/* Termine als Listenzeilen mit Trennlinie (keine Karte mit Knöpfen darin, DESIGN.md Regel 1). Rot nur beim aktuellen Termin. */
+.lp-liste { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--k-line); }
 .lp-station {
   display: grid; grid-template-columns: 64px minmax(0, 1fr) 280px; gap: var(--sp-4) var(--sp-5); align-items: start;
-  padding: var(--sp-4) var(--sp-5); border: 1px solid var(--k-line); border-radius: var(--r-card); background: var(--surface);
+  padding: var(--sp-4) var(--sp-4); border-top: 1px solid var(--k-line);
 }
-.lp-station.is-aktuell { border-color: var(--red); box-shadow: inset 4px 0 0 var(--red); background: #FFFDFD; }
+.lp-station.is-aktuell { box-shadow: inset 3px 0 0 var(--red); background: var(--red-hauch); }
 .lp-nr { font-weight: 700; font-size: var(--fs-md); color: var(--k-muted); font-variant-numeric: tabular-nums; padding-top: 2px; }
-.is-aktuell .lp-nr { color: var(--red-dark); }
-.lp-aktuell { margin: 0 0 var(--sp-1); font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--red-dark); }
+.is-aktuell .lp-nr { color: var(--akzent-text); }
+.lp-aktuell { margin: 0 0 var(--sp-1); font-size: var(--fs-xs); font-weight: 700; color: var(--akzent-text); }
 .lp-text h3 { margin: 0 0 var(--sp-1); font-size: var(--fs-md); }
 .lp-text p { margin: 0; }
 .lp-hook { color: var(--text); }
@@ -100,8 +101,8 @@
 .lp-material__titel { font-weight: 600; }
 .lp-material { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: var(--sp-2); }
 .lp-material li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 var(--sp-3); }
-.lp-material__ziel { font-weight: 600; color: var(--red-dark); min-height: 32px; display: inline-flex; align-items: center; }
-.lp-material__labor { color: var(--red-dark); min-height: 32px; display: inline-flex; align-items: center; }
+.lp-material__ziel { font-weight: 600; color: var(--text); min-height: 32px; display: inline-flex; align-items: center; }
+.lp-material__labor { color: var(--text); min-height: 32px; display: inline-flex; align-items: center; }
 .lp-material .np-stand { grid-column: 1; font-weight: 400; }
 .lp-material .lp-zahlen { grid-column: 1 / -1; }
 .lp-pause { max-width: none; margin: var(--k-section-gap) 0 0; padding: var(--sp-3) 0; border-top: 1px solid var(--k-line); border-bottom: 1px solid var(--k-line); text-align: center; font-size: var(--fs-sm); font-weight: 600; letter-spacing: .04em; }
@@ -119,7 +120,7 @@
 .gl-kopf { display: flex; align-items: flex-end; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); margin-bottom: var(--sp-4); }
 .gl-suche { display: flex; flex-direction: column; gap: var(--sp-1); width: min(480px, 100%); }
 .gl-suche label { font-weight: 600; font-size: var(--fs-sm); }
-.gl-filter { font: inherit; min-height: 44px; padding: 0 var(--sp-3); border: 1px solid #6B7280; border-radius: var(--r-base); background: #fff; color: var(--text); }
+.gl-filter { font: inherit; min-height: 44px; padding: 0 var(--sp-3); border: 1px solid var(--linie-feld); border-radius: var(--r-base); background: var(--surface); color: var(--text); }
 .gl-filter:disabled { background: var(--app-flaeche); }
 .gl-zahl { margin: 0 0 var(--sp-2); }
 /* Buchstabenleiste klebt unter der Kopfzeile */
@@ -131,11 +132,11 @@
 .gl-buchstaben li { margin: 0; padding: 0; }
 .gl-buchstaben a {
   display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 34px; border-radius: var(--r-base);
-  font-weight: 700; color: var(--red-dark); text-decoration: none;
+  font-weight: 700; color: var(--text); text-decoration: none;
 }
 .gl-buchstaben a:hover { background: var(--red-tint); }
 .gl-gruppe { margin-top: var(--sp-6); scroll-margin-top: calc(var(--app-bar-h) + 56px); }
-.gl-gruppe > h2 { margin: 0 0 var(--sp-2); font-size: var(--fs-lg); color: var(--red-dark); }
+.gl-gruppe > h2 { margin: 0 0 var(--sp-2); font-size: var(--fs-lg); color: var(--akzent-text); }
 .gl-gruppe dl { margin: 0; max-width: 960px; }
 .gl-eintrag { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--sp-4); padding: var(--sp-3) var(--sp-3); border-top: 1px solid var(--k-line); scroll-margin-top: calc(var(--app-bar-h) + 56px); }
 .gl-eintrag dt { font-weight: 700; overflow-wrap: anywhere; }

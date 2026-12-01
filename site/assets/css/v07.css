@@ -6,11 +6,11 @@
 [class^="v07-"][hidden], [class*=" v07-"][hidden] { display: none; }
 .v07-titel { margin: 0 0 var(--sp-1); font-size: var(--fs-sm); font-weight: 600; color: var(--k-muted); }
 .v07-knopf, .v07-aktion {
-  min-height: 44px; min-width: 44px; padding: var(--sp-2) var(--sp-4); font: inherit; font-weight: 600; color: var(--text); background: #fff; cursor: pointer;
+  min-height: 44px; min-width: 44px; padding: var(--sp-2) var(--sp-4); font: inherit; font-weight: 600; color: var(--text); background: var(--surface); cursor: pointer;
   border: 2px solid var(--text); border-radius: var(--r-base);
 }
-.v07-aktion { background: var(--text); color: #fff; font-size: 1.1em; }
-.v07-aktion--leise { background: #fff; color: var(--text); font-size: 1em; }
+.v07-aktion { background: var(--text); color: var(--surface); font-size: 1.1em; }
+.v07-aktion--leise { background: var(--surface); color: var(--text); font-size: 1em; }
 .v07-aktion.is-aus, .v07-knopf.is-aus { opacity: .5; cursor: default; text-decoration: line-through; }
 .v07-aktionen { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin: var(--sp-3) 0; }
 .v07-jetzt { margin: 0 0 var(--sp-3); font-weight: 600; }
@@ -20,7 +20,7 @@
 .v07-prog, .v07-bits, .v07-ausgabe, .v07-erg, .v07-tabelle__x { font-family: var(--font-mono, ui-monospace, Consolas, monospace); }
 .v07-feldzeile { display: grid; gap: var(--sp-1); margin-bottom: var(--sp-3); max-width: 280px; }
 .v07-feldzeile label, .v07-wahlzeile label { font-size: var(--fs-sm); font-weight: 600; }
-.v07-feld { font: inherit; min-height: 44px; padding: var(--sp-2) var(--sp-3); color: var(--text); background: #fff; border: 2px solid var(--text); border-radius: var(--r-base); max-width: 100%; font-variant-numeric: tabular-nums; }
+.v07-feld { font: inherit; min-height: 44px; padding: var(--sp-2) var(--sp-3); color: var(--text); background: var(--surface); border: 2px solid var(--text); border-radius: var(--r-base); max-width: 100%; font-variant-numeric: tabular-nums; }
 .v07-feld[aria-invalid="true"] { border-color: var(--k-bad); box-shadow: inset 0 -4px 0 var(--k-bad); }
 .v07-feld--eng { width: 7em; }
 .v07-feld--mittel { width: 12em; }
@@ -32,13 +32,13 @@
 .v07-schalterreihe { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin: var(--sp-3) 0; }
 .v07-schalter {
   display: grid; justify-items: center; gap: var(--sp-2); min-height: 44px; min-width: 104px; padding: var(--sp-3) var(--sp-4);
-  font: inherit; font-weight: 600; color: var(--text); background: #fff; cursor: pointer; border: 2px solid var(--text); border-radius: var(--r-base);
+  font: inherit; font-weight: 600; color: var(--text); background: var(--surface); cursor: pointer; border: 2px solid var(--text); border-radius: var(--r-base);
 }
-.v07-schalter__hebel { position: relative; width: 56px; height: 28px; border-radius: 14px; background: #E5E7EB; border: 2px solid var(--text); }
+.v07-schalter__hebel { position: relative; width: 56px; height: 28px; border-radius: 14px; background: var(--k-line); border: 2px solid var(--text); }
 .v07-schalter__hebel::after { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: var(--text); }
 .v07-schalter.is-an { border-color: var(--red-dark); background: var(--red-tint); }
 .v07-schalter.is-an .v07-schalter__hebel { background: var(--red-dark); border-color: var(--red-dark); }
-.v07-schalter.is-an .v07-schalter__hebel::after { left: 30px; background: #fff; }
+.v07-schalter.is-an .v07-schalter__hebel::after { left: 30px; background: var(--surface); }
 .v07-schalter.is-aus { opacity: .5; cursor: default; }
 .v07-schalter__name { font-size: var(--fs-sm); }
 
@@ -51,15 +51,15 @@
 .v07-ring--pos { stroke: var(--text); }
 .v07-ring--neg { stroke: var(--red-dark); stroke-dasharray: 6 4; }
 .v07-strich { stroke: var(--k-muted); stroke-width: 1.5; }
-.v07-stelle { fill: #fff; stroke: var(--text); stroke-width: 2; }
+.v07-stelle { fill: var(--surface); stroke: var(--text); stroke-width: 2; }
 .v07-marke { font-size: 14px; font-weight: 700; fill: var(--text); font-variant-numeric: tabular-nums; }
 .v07-kreis__wort { font-size: 13px; font-weight: 700; fill: var(--text); }
 .v07-zeiger { stroke: var(--text); stroke-width: 4; stroke-linecap: round; }
 .v07-nabe { fill: var(--text); }
-.v07-spitze { fill: var(--red-dark); stroke: #fff; stroke-width: 3; }
-.v07-spitze.is-neg { fill: #fff; stroke: var(--red-dark); stroke-width: 4; }
+.v07-spitze { fill: var(--red-dark); stroke: var(--surface); stroke-width: 3; }
+.v07-spitze.is-neg { fill: var(--surface); stroke: var(--red-dark); stroke-width: 4; }
 .v07-zahl { margin: 0; font-size: 3em; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.v07-zahl.is-neg { color: var(--red-dark); }
+.v07-zahl.is-neg { color: var(--akzent-text); }
 .v07-lesart { margin: 0 0 var(--sp-3); font-weight: 600; color: var(--k-muted); }
 .v07-bits { margin: 0 0 var(--sp-3); font-size: 1.6em; font-weight: 700; letter-spacing: .12em; }
 .v07-ueber { margin: 0 0 var(--sp-3); padding: var(--sp-3) var(--sp-4); border: 3px solid var(--text); border-left-width: 10px; border-radius: var(--r-base); background: var(--red-tint); }
@@ -67,15 +67,15 @@
 .v07-ueber__zeile--py { font-weight: 600; }
 
 /* maschine */
-.v07-prog { margin: var(--sp-3) 0; padding: var(--sp-2) 0; background: #1E1E1E; color: #F3F4F6; border-radius: var(--r-base); overflow-x: auto; font-size: .9375rem; }
+.v07-prog { margin: var(--sp-3) 0; padding: var(--sp-2) 0; background: var(--code-bg); color: var(--code-text); border-radius: var(--r-base); overflow-x: auto; font-size: var(--fs-sm); }
 .v07-zeile { display: flex; gap: var(--sp-3); padding: 2px var(--sp-3); border-left: 6px solid transparent; white-space: pre; min-height: 1.5em; }
-.v07-zeile__nr { flex: none; width: 1.6em; text-align: right; color: #B6BCC6; font-variant-numeric: tabular-nums; }
-.v07-zeile.is-jetzt { background: #3B2A2D; border-left-color: #FF6B6B; font-weight: 700; }
-.v07-zeile.is-jetzt .v07-zeile__nr { color: #fff; }
+.v07-zeile__nr { flex: none; width: 1.6em; text-align: right; color: var(--code-dim); font-variant-numeric: tabular-nums; }
+.v07-zeile.is-jetzt { background: var(--code-jetzt-bg); border-left-color: var(--code-mark); font-weight: 700; }
+.v07-zeile.is-jetzt .v07-zeile__nr { color: var(--auf-farbe); }
 .v07-kiste { display: flex; align-items: center; gap: var(--sp-3); margin: 0 0 var(--sp-3); }
 .v07-kiste__seite { display: grid; gap: var(--sp-1); min-width: 6em; text-align: center; }
 .v07-kiste__titel { font-size: var(--fs-sm); font-weight: 600; color: var(--k-muted); }
-.v07-kiste__wert { min-height: 2.4em; padding: var(--sp-2) var(--sp-3); font-weight: 700; font-variant-numeric: tabular-nums; border: 2px solid var(--text); border-radius: var(--r-base); background: #fff; }
+.v07-kiste__wert { min-height: 2.4em; padding: var(--sp-2) var(--sp-3); font-weight: 700; font-variant-numeric: tabular-nums; border: 2px solid var(--text); border-radius: var(--r-base); background: var(--surface); }
 .v07-kiste__wert.is-leer { border-style: dashed; border-color: var(--k-line); }
 .v07-kiste__mitte { flex: 1; padding: var(--sp-4) var(--sp-3); text-align: center; border: 4px solid var(--text); border-radius: var(--r-base); background: var(--canvas); }
 .v07-kiste__name { font-family: var(--font-mono, ui-monospace, Consolas, monospace); font-weight: 700; }
@@ -86,19 +86,19 @@
 .v07-tabelle td.is-leer { color: var(--k-muted); font-style: italic; }
 .v07-tabelle tbody th { border-bottom: 1px solid var(--border); font-weight: 600; }
 .v07-tabelle tbody tr.is-jetzt th, .v07-tabelle tbody tr.is-jetzt td { background: var(--red-tint); font-weight: 700; box-shadow: inset 0 -2px 0 var(--red); }
-.v07-ausgabe { margin: 0 0 var(--sp-3); padding: var(--sp-3); min-height: 3em; background: #fff; border: 2px solid var(--k-line); border-radius: var(--r-base); overflow: auto; }
+.v07-ausgabe { margin: 0 0 var(--sp-3); padding: var(--sp-3); min-height: 3em; background: var(--surface); border: 2px solid var(--k-line); border-radius: var(--r-base); overflow: auto; }
 .v07-ausgabe.is-leer { color: var(--k-muted); font-style: italic; }
 
 /* lupe */
 .v07-wahlzeile { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-2); }
 .v07-plus { font-size: 1.6em; font-weight: 700; }
-.v07-erg { padding: var(--sp-3) var(--sp-4); border: 2px solid var(--k-line); border-left: 6px solid var(--text); border-radius: var(--r-base); background: #fff; }
+.v07-erg { padding: var(--sp-3) var(--sp-4); border: 2px solid var(--k-line); border-left: 6px solid var(--text); border-radius: var(--r-base); background: var(--surface); }
 .v07-erg__zeile { margin: 0 0 var(--sp-2); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.v07-ampel { display: inline-flex; align-items: center; gap: var(--sp-3); margin: var(--sp-1) 0 var(--sp-3); padding: var(--sp-2) var(--sp-4); font-family: inherit; font-weight: 700; border: 3px solid var(--text); border-radius: 999px; background: #fff; }
-.v07-ampel__punkt { display: inline-block; width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--text); background: #fff; }
+.v07-ampel { display: inline-flex; align-items: center; gap: var(--sp-3); margin: var(--sp-1) 0 var(--sp-3); padding: var(--sp-2) var(--sp-4); font-family: inherit; font-weight: 700; border: 3px solid var(--text); border-radius: 999px; background: var(--surface); }
+.v07-ampel__punkt { display: inline-block; width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--text); background: var(--surface); }
 .v07-ampel.is-genau .v07-ampel__punkt { background: var(--text); }
 .v07-ampel.is-nicht { border-color: var(--red-dark); background: var(--red-tint); }
-.v07-ampel.is-nicht .v07-ampel__punkt { border-color: var(--red-dark); background: repeating-linear-gradient(45deg, var(--red-dark) 0 4px, #fff 4px 8px); }
+.v07-ampel.is-nicht .v07-ampel__punkt { border-color: var(--red-dark); background: repeating-linear-gradient(45deg, var(--red-dark) 0 4px, var(--surface) 4px 8px); }
 .v07-tabelle__x { text-align: left; }
 
 @media (max-width: 1099px) { .v07-kreis, .v07-maschine, .v07-lupe, .v07-kreis__rechts { grid-template-columns: minmax(0, 1fr); } .v07-kreis__bild { max-width: 280px; } }

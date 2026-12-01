@@ -6,11 +6,11 @@
 [class^="v06-"][hidden], [class*=" v06-"][hidden] { display: none; }
 .v06-titel { margin: 0 0 var(--sp-1); font-size: var(--fs-sm); font-weight: 600; color: var(--k-muted); }
 .v06-knopf, .v06-aktion {
-  min-height: 44px; min-width: 44px; padding: var(--sp-2) var(--sp-4); font: inherit; font-weight: 600; color: var(--text); background: #fff; cursor: pointer;
+  min-height: 44px; min-width: 44px; padding: var(--sp-2) var(--sp-4); font: inherit; font-weight: 600; color: var(--text); background: var(--surface); cursor: pointer;
   border: 2px solid var(--text); border-radius: var(--r-base);
 }
-.v06-aktion { background: var(--text); color: #fff; }
-.v06-aktion--leise { background: #fff; color: var(--text); }
+.v06-aktion { background: var(--text); color: var(--surface); }
+.v06-aktion--leise { background: var(--surface); color: var(--text); }
 .v06-aktion.is-aus, .v06-knopf.is-aus { opacity: .5; cursor: default; text-decoration: line-through; }
 .v06-aktionen { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin: var(--sp-3) 0; }
 .v06-jetzt { margin: 0 0 var(--sp-3); font-weight: 600; }
@@ -21,7 +21,7 @@
 .v06-prog, .v06-codegross, .v06-gruppe__bits, .v06-xor__bits { font-family: var(--font-mono, ui-monospace, Consolas, monospace); }
 .v06-feldzeile { display: grid; gap: var(--sp-1); margin-bottom: var(--sp-3); max-width: 260px; }
 .v06-feldzeile label { font-size: var(--fs-sm); font-weight: 600; }
-.v06-feld { font: inherit; min-height: 44px; padding: var(--sp-2) var(--sp-3); color: var(--text); background: #fff; border: 2px solid var(--text); border-radius: var(--r-base); max-width: 100%; font-variant-numeric: tabular-nums; }
+.v06-feld { font: inherit; min-height: 44px; padding: var(--sp-2) var(--sp-3); color: var(--text); background: var(--surface); border: 2px solid var(--text); border-radius: var(--r-base); max-width: 100%; font-variant-numeric: tabular-nums; }
 .v06-feld[aria-invalid="true"] { border-color: var(--k-bad); box-shadow: inset 0 -4px 0 var(--k-bad); }
 .v06-feld--eng { width: 5.5em; }
 .v06-feld--code, .v06-feld--wort { font-family: var(--font-mono, ui-monospace, Consolas, monospace); font-size: 1.15em; letter-spacing: .08em; }
@@ -32,17 +32,17 @@
 .v06-schalterreihe { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin: var(--sp-3) 0; }
 .v06-schalter, .v06-bit {
   display: grid; justify-items: center; gap: var(--sp-2); min-height: 44px; padding: var(--sp-3) var(--sp-4);
-  font: inherit; font-weight: 600; color: var(--text); background: #fff; cursor: pointer; border: 2px solid var(--text); border-radius: var(--r-base);
+  font: inherit; font-weight: 600; color: var(--text); background: var(--surface); cursor: pointer; border: 2px solid var(--text); border-radius: var(--r-base);
 }
 .v06-schalter { min-width: 104px; }
 .v06-bit { min-width: 64px; padding: var(--sp-3) var(--sp-2); }
-.v06-schalter__hebel, .v06-bit__hebel { position: relative; width: 56px; height: 28px; border-radius: 14px; background: #E5E7EB; border: 2px solid var(--text); }
+.v06-schalter__hebel, .v06-bit__hebel { position: relative; width: 56px; height: 28px; border-radius: 14px; background: var(--k-line); border: 2px solid var(--text); }
 .v06-bit__hebel { width: 40px; }
 .v06-schalter__hebel::after, .v06-bit__hebel::after { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: var(--text); }
 .v06-schalter.is-an, .v06-bit.is-an { border-color: var(--red-dark); background: var(--red-tint); }
 .v06-schalter.is-an .v06-schalter__hebel, .v06-bit.is-an .v06-bit__hebel { background: var(--red-dark); border-color: var(--red-dark); }
-.v06-schalter.is-an .v06-schalter__hebel::after { left: 30px; background: #fff; }
-.v06-bit.is-an .v06-bit__hebel::after { left: 14px; background: #fff; }
+.v06-schalter.is-an .v06-schalter__hebel::after { left: 30px; background: var(--surface); }
+.v06-bit.is-an .v06-bit__hebel::after { left: 14px; background: var(--surface); }
 .v06-schalter__name, .v06-bit__wert { font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
 .v06-bit__ziffer { font-size: 1.25em; font-variant-numeric: tabular-nums; }
 .v06-kippreihe { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0 0 var(--sp-3); }
@@ -63,7 +63,7 @@
 .v06-flaeche { display: inline-block; width: 96px; height: 56px; border: 3px solid var(--text); border-radius: var(--r-base); flex: none; }
 .v06-farbtext { margin: 0 0 var(--sp-2); font-weight: 700; font-variant-numeric: tabular-nums; }
 .v06-bytebloecke { display: grid; gap: var(--sp-3); }
-.v06-byte { padding: var(--sp-3); border: 2px solid var(--k-line); border-left: 6px solid var(--text); border-radius: var(--r-base); background: #fff; }
+.v06-byte { padding: var(--sp-3); border: 2px solid var(--k-line); border-left: 6px solid var(--text); border-radius: var(--r-base); background: var(--surface); }
 .v06-byte__titel { margin: 0; font-weight: 700; }
 .v06-byte__zahl { margin: 0 0 var(--sp-2); font-variant-numeric: tabular-nums; color: var(--k-muted); font-weight: 600; }
 .v06-gruppen { display: flex; flex-wrap: wrap; gap: var(--sp-5); margin-bottom: var(--sp-2); }
@@ -73,21 +73,21 @@
 .v06-byte__satz { margin: 0; font-size: var(--fs-sm); font-weight: 600; }
 
 /* doppelschleife: Programm mit markierten Zeilen, Raster, Tabelle */
-.v06-prog { margin: var(--sp-3) 0; padding: var(--sp-2) 0; background: #1E1E1E; color: #F3F4F6; border-radius: var(--r-base); overflow-x: auto; font-size: .9375rem; }
+.v06-prog { margin: var(--sp-3) 0; padding: var(--sp-2) 0; background: var(--code-bg); color: var(--code-text); border-radius: var(--r-base); overflow-x: auto; font-size: var(--fs-sm); }
 .v06-zeile { display: flex; gap: var(--sp-3); padding: 2px var(--sp-3); border-left: 6px solid transparent; white-space: pre; }
-.v06-zeile__nr { flex: none; width: 1.6em; text-align: right; color: #B6BCC6; font-variant-numeric: tabular-nums; }
-.v06-zeile.is-jetzt { background: #3B2A2D; border-left-color: #FF6B6B; font-weight: 700; }
-.v06-zeile.is-jetzt .v06-zeile__nr { color: #fff; }
+.v06-zeile__nr { flex: none; width: 1.6em; text-align: right; color: var(--code-dim); font-variant-numeric: tabular-nums; }
+.v06-zeile.is-jetzt { background: var(--code-jetzt-bg); border-left-color: var(--code-mark); font-weight: 700; }
+.v06-zeile.is-jetzt .v06-zeile__nr { color: var(--auf-farbe); }
 .v06-raster-host, .v06-tabelle-host, .v06-xor-host { overflow: auto; margin-bottom: var(--sp-3); }
 .v06-tabelle-host { max-height: 16em; }
 .v06-raster { border-collapse: collapse; margin: 0; }
 .v06-raster th { padding: var(--sp-2) var(--sp-3); font-weight: 700; font-size: var(--fs-sm); text-align: center; }
-.v06-zelle { min-width: 64px; height: 56px; padding: var(--sp-1); text-align: center; vertical-align: middle; border: 2px solid var(--k-line); background: #fff; font-variant-numeric: tabular-nums; }
+.v06-zelle { min-width: 64px; height: 56px; padding: var(--sp-1); text-align: center; vertical-align: middle; border: 2px solid var(--k-line); background: var(--surface); font-variant-numeric: tabular-nums; }
 .v06-zelle.is-getan { background: var(--canvas); border-color: var(--k-muted); font-weight: 600; }
 .v06-zelle.is-treffer { border-color: var(--text); border-width: 3px; font-weight: 700; }
 .v06-zelle.is-jetzt { background: var(--red-tint); border-color: var(--red-dark); border-width: 4px; box-shadow: inset 0 -4px 0 var(--red-dark); font-weight: 700; }
 .v06-zelle__nr { display: block; font-size: 1.1em; }
-.v06-zelle__marke { display: block; font-size: .75rem; font-weight: 700; }
+.v06-zelle__marke { display: block; font-size: var(--fs-xs); font-weight: 700; }
 .v06-tabelle { margin: 0; width: 100%; }
 .v06-tabelle th, .v06-tabelle td { text-align: center; font-variant-numeric: tabular-nums; }
 .v06-tabelle tbody th { border-bottom: 1px solid var(--border); font-weight: 600; }

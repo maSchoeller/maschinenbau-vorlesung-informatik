@@ -8,7 +8,7 @@
 /* ── Syntax-Karten im Werkzeugkasten (frei stehend) ──────────── */
 .a-syntax-list { display: grid; gap: var(--sp-6); }
 .a-syntax { min-width: 0; }
-.a-syntax__label { display: block; font-size: var(--fs-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--k-muted); margin-bottom: 2px; }
+.a-syntax__label { display: block; font-size: var(--fs-xs); font-weight: 700; color: var(--k-muted); margin-bottom: 2px; }
 .a-syntax h4 { margin: 0 0 var(--sp-2); font-size: var(--fs-md); }
 .a-syntax pre { background: var(--code-bg); color: var(--code-text); font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); line-height: var(--lh-code); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-base); overflow-x: auto; white-space: pre; max-width: 100%; margin: var(--sp-2) 0; }
 .a-syntax ul { margin: var(--sp-2) 0 0; padding-left: 1.2em; font-size: var(--fs-sm); }
@@ -36,7 +36,7 @@
 
 .a-inputbox { margin-top: var(--sp-2); }
 .a-inputbox__label { display: block; font-size: var(--fs-sm); font-weight: 600; margin-bottom: 2px; }
-.a-inputs { min-height: 44px; width: min(100%, 22rem); font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); padding: 6px 10px; border: 2px solid #6B7280; border-radius: var(--r-base); background: #fff; color: var(--text); }
+.a-inputs { min-height: 44px; width: min(100%, 22rem); font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); padding: 6px 10px; border: 2px solid var(--linie-feld); border-radius: var(--r-base); background: var(--surface); color: var(--text); }
 
 .a-bar { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; margin-top: var(--sp-3); }
 .a-status { font-size: var(--fs-sm); color: var(--k-muted); margin-left: auto; }
@@ -51,8 +51,8 @@
 .a-results:empty { display: none; }
 .a-results { margin-top: var(--sp-3); }
 .a-banner { padding: var(--sp-3) var(--sp-4); border-left: 3px solid; font-weight: 600; }
-.a-banner.is-ok { background: var(--k-ok-bg); border-color: var(--k-ok); color: #064427; }
-.a-banner.is-bad { background: var(--k-bad-bg); border-color: var(--k-bad); color: #5E0B0C; }
+.a-banner.is-ok { background: var(--k-ok-bg); border-color: var(--k-ok); color: var(--k-ok-stark); }
+.a-banner.is-bad { background: var(--k-bad-bg); border-color: var(--k-bad); color: var(--k-bad-stark); }
 .a-banner pre { margin: var(--sp-2) 0 0; font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); font-weight: 400; white-space: pre-wrap; word-break: break-word; }
 .a-hinttext { margin: var(--sp-2) 0 0; font-weight: 400; }
 .a-tests { list-style: none; padding: 0; margin: var(--sp-2) 0 0; display: grid; gap: 2px; }
@@ -81,18 +81,18 @@
 
 /* ── Lückencode ──────────────────────────────────────────────── */
 .a-gap__code { background: var(--code-bg); color: var(--code-text); font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); line-height: 2.1; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-base); overflow-x: auto; white-space: pre; max-width: 100%; margin: var(--sp-3) 0 0; }
-.a-gap__in { font: inherit; font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); line-height: 1.4; min-height: 32px; padding: 0 6px; border: 2px solid var(--code-fn); background: var(--code-bg-in); color: #0B1B2B; border-radius: 4px; max-width: 100%; vertical-align: baseline; }
-.a-gap__in:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
-.a-gap__in.is-bad { border-color: #FF8A8A; background: #FFE3E3; }
-.a-gap__in.is-ok { border-color: #34D399; background: #D7F5E7; }
+.a-gap__in { font: inherit; font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); line-height: 1.4; min-height: 32px; padding: 0 6px; border: 2px solid var(--code-fn); background: var(--code-bg-in); color: var(--text); border-radius: 4px; max-width: 100%; vertical-align: baseline; }
+.a-gap__in:focus-visible { outline: 3px solid var(--code-text); outline-offset: 1px; }
+.a-gap__in.is-bad { border-color: var(--k-bad); background: var(--k-bad-bg); }
+.a-gap__in.is-ok { border-color: var(--k-ok); background: var(--k-ok-bg); }
 
 /* ── Ablaufverfolgung ────────────────────────────────────────── */
 .a-trace { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: var(--sp-4); margin-top: var(--sp-3); align-items: start; }
 .a-trace__code { list-style: none; margin: 0; padding: var(--sp-2) 0; background: var(--code-bg); border-radius: var(--r-base); counter-reset: ln; overflow-x: auto; }
 .a-trace__code li { counter-increment: ln; display: flex; padding: 1px var(--sp-3) 1px 0; border-left: 4px solid transparent; color: var(--code-text); white-space: pre; margin: 0; }
-.a-trace__code li::before { content: counter(ln); flex: 0 0 2.2em; text-align: right; padding-right: .8em; color: #7A9CB3; font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); line-height: var(--lh-code); }
+.a-trace__code li::before { content: counter(ln); flex: 0 0 2.2em; text-align: right; padding-right: .8em; color: var(--code-comment); font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); line-height: var(--lh-code); }
 .a-trace__code code { font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); line-height: var(--lh-code); }
-.a-trace__code li.is-cur { background: #35506B; border-left-color: #FFD166; }
+.a-trace__code li.is-cur { background: var(--code-cur-bg); border-left-color: var(--code-cur-linie); }
 .a-trace__tw { margin: 0; }
 /* Tabelle ausfüllen: kurze Zeilenliste, daher immer untereinander (in der Lerneinheit und im Labor gleich), Spaltenköpfe ohne Umbruch */
 .a-trace--tabelle { grid-template-columns: minmax(0, 1fr); }
@@ -103,7 +103,7 @@
 .a-trace__table th, .a-trace__table td { border-bottom: 1px solid var(--border); padding: 4px 6px; text-align: left; vertical-align: middle; }
 .a-trace__table thead th { border-bottom-width: 2px; }
 .a-trace__table tr.is-active td, .a-trace__table tr.is-active th { background: var(--k-warn-bg); }
-.a-trace__in { font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); width: 7.5em; max-width: 100%; min-height: 44px; padding: 2px 6px; border: 2px solid #6B7280; border-radius: 4px; background: #fff; color: var(--text); }
+.a-trace__in { font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); width: 7.5em; max-width: 100%; min-height: 44px; padding: 2px 6px; border: 2px solid var(--linie-feld); border-radius: 4px; background: var(--surface); color: var(--text); }
 .a-trace__in--out { width: 100%; min-width: 9em; }
 .a-trace__in.is-bad { border-color: var(--k-bad); background: var(--k-bad-bg); }
 .a-trace__in.is-good { border-color: var(--k-ok); }
@@ -118,16 +118,16 @@
 /* ── Parsons-Puzzle ──────────────────────────────────────────── */
 .a-p-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); margin-top: var(--sp-3); }
 .a-p-title { font-size: var(--fs-sm); font-weight: 700; margin-bottom: var(--sp-1); }
-.a-p-list { list-style: none; margin: 0; padding: var(--sp-2); min-height: 6em; background: #EEF2F6; border-radius: var(--r-base); display: grid; gap: 4px; align-content: start; }
+.a-p-list { list-style: none; margin: 0; padding: var(--sp-2); min-height: 6em; background: var(--flaeche-grau); border-radius: var(--r-base); display: grid; gap: 4px; align-content: start; }
 .a-p-ans { background: var(--code-bg); }
 .a-p-list.is-over { outline: 3px dashed var(--red); outline-offset: -3px; }
-.a-p-item { display: flex; align-items: center; gap: var(--sp-2); min-height: 44px; padding: 4px 10px; background: #fff; border: 2px solid #B6C0CA; border-radius: 4px; cursor: grab; color: var(--text); min-width: 0; }
+.a-p-item { display: flex; align-items: center; gap: var(--sp-2); min-height: 44px; padding: 4px 10px; background: var(--surface); border: 2px solid var(--linie-stark); border-radius: 4px; cursor: grab; color: var(--text); min-width: 0; }
 .a-p-item code { font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); white-space: pre-wrap; word-break: break-word; }
 .a-p-code { flex: 1 1 auto; min-width: 0; }
-.a-p-item.in-ans { background: #F4F7FA; }
+.a-p-item.in-ans { background: var(--flaeche-leise); }
 .a-p-item:focus-visible { outline: 3px solid var(--red); outline-offset: 1px; }
 .a-p-item.is-drag { opacity: .45; }
-.a-p-item.is-grabbed { border-color: var(--k-warn-line); background: var(--k-warn-bg); box-shadow: 0 0 0 3px #FFD166; }
+.a-p-item.is-grabbed { border-color: var(--k-warn-line); background: var(--k-warn-bg); box-shadow: 0 0 0 3px var(--k-warn-ring); }
 .a-p-item.is-sel { border-color: var(--k-info); }
 .a-p-item.is-right { border-color: var(--k-ok); background: var(--k-ok-bg); }
 .a-p-item.is-right::before { content: ""; width: 1.1em; height: 1.1em; flex: none; background: var(--k-ok); -webkit-mask: var(--ic-check) center / contain no-repeat; mask: var(--ic-check) center / contain no-repeat; }
@@ -135,12 +135,12 @@
 .a-p-item.is-wrong::before { content: ""; width: 1.1em; height: 1.1em; flex: none; background: var(--k-bad); -webkit-mask: var(--ic-x) center / contain no-repeat; mask: var(--ic-x) center / contain no-repeat; }
 /* Die Leiste liegt über dem rechten Rand der Zeile und beansprucht keinen Platz im Fluss: Fokuswechsel verändert die Höhe der Liste nicht, der erste Klick auf „Prüfen“ trifft. Unsichtbar (visibility) bleibt sie unbedienbar, die Zeile selbst ist per Tastatur erreichbar. */
 .a-p-item { position: relative; }
-.a-p-tools { z-index: 1; position: absolute; right: 4px; top: 50%; transform: translateY(-50%); display: inline-flex; visibility: hidden; gap: 2px; padding: 2px; background: #fff; border-radius: 4px; box-shadow: 0 0 0 1px #B6C0CA; }
+.a-p-tools { z-index: 1; position: absolute; right: 4px; top: 50%; transform: translateY(-50%); display: inline-flex; visibility: hidden; gap: 2px; padding: 2px; background: var(--surface); border-radius: 4px; box-shadow: 0 0 0 1px var(--linie-stark); }
 .a-p-item.is-sel .a-p-tools, .a-p-item:focus-within .a-p-tools, .a-p-item.is-grabbed .a-p-tools { visibility: visible; }
-.a-p-tool { display: inline-flex; align-items: center; justify-content: center; font: inherit; font-size: var(--fs-sm); min-width: 36px; min-height: 36px; border: 1px solid #8A97A5; background: #fff; border-radius: 4px; cursor: pointer; padding: 0 4px; color: var(--text); }
+.a-p-tool { display: inline-flex; align-items: center; justify-content: center; font: inherit; font-size: var(--fs-sm); min-width: 36px; min-height: 36px; border: 1px solid var(--linie-feld); background: var(--surface); border-radius: 4px; cursor: pointer; padding: 0 4px; color: var(--text); }
 .a-p-tool:hover { background: var(--red-tint); }
-.a-p-empty { color: #5B6673; font-size: var(--fs-sm); padding: var(--sp-2); }
-.a-p-ans .a-p-empty { color: #B8C7D6; }
+.a-p-empty { color: var(--k-muted); font-size: var(--fs-sm); padding: var(--sp-2); }
+.a-p-ans .a-p-empty { color: var(--code-sub); }
 .a-p-drop { height: 4px; background: var(--red); border-radius: 2px; list-style: none; }
 .a-p-fb { margin-top: var(--sp-3); font-weight: 600; }
 .a-p-fb:empty { display: none; }

@@ -63,6 +63,7 @@ const touchIcon = gibtPublic('app/icons/apple-touch-icon.png');
   <title>{titel}</title>
   {p.beschreibung && <meta name="description" content={p.beschreibung}>}
   <meta name="theme-color" content="#E2001A">
+  <meta name="color-scheme" content="light dark">
   {manifest && <link rel="manifest" href={`${basis}manifest.webmanifest`}>}
   {touchIcon && <link rel="apple-touch-icon" href={`${basis}app/icons/apple-touch-icon.png`}>}
   {manifest && <meta name="apple-mobile-web-app-capable" content="yes">}
