@@ -148,9 +148,6 @@ html.kb-open .kb-toggle { display: none; }
 
 .kb-chip { display: inline; padding: 0; font-size: var(--fs-xs); font-weight: 600; color: var(--k-muted); background: none; border: 0; }
 .kb-chip + .kb-chip::before { content: "·"; margin: 0 .45em; font-weight: 400; }
-.kb-chip--kopf { color: var(--akzent-text); }
-.kb-chip--lesen { color: var(--k-warn); }
-.kb-chip--delegieren { color: var(--k-info); }
 .kb-chip--later { font-style: italic; }
 .kb-chip--btn { display: inline-flex; align-items: center; cursor: pointer; font: inherit; font-size: var(--fs-xs); font-weight: 600; min-height: 44px; padding: 3px 12px; background: var(--surface); color: var(--akzent-text); border: 1.5px solid var(--border); border-radius: 999px; }
 .kb-chip--btn + .kb-chip--btn::before { content: none; }
@@ -185,11 +182,11 @@ html.kb-open .kb-toggle { display: none; }
 
 /* ── Übersichtsseite bibliothek.html ────────────────────────── */
 .bib-hero { padding: var(--sp-6) var(--gutter, 16px) 0; }
-.bib-hero__inner { max-width: var(--max-w, 1200px); margin: 0 auto; }
+.bib-hero__inner { max-width: var(--max-w, 1440px); margin: 0 auto; }
 .bib-hero h1 { margin: 4px 0 8px; }
 .bib-hero p { max-width: 70ch; margin: 0; }
 .bib-hero__label { font-size: var(--fs-sm); font-weight: 600; margin: 0; color: var(--k-muted); }
-.bib-wrap { max-width: var(--max-w, 1200px); margin: 0 auto; padding: var(--sp-5) var(--gutter, 16px) var(--sp-7); }
+.bib-wrap { max-width: var(--max-w, 1440px); margin: 0 auto; padding: var(--sp-5) var(--gutter, 16px) var(--sp-7); }
 .bib-controls { position: sticky; top: 0; z-index: 50; background: var(--surface); padding: 12px 0; margin-bottom: 8px; border-bottom: 1px solid var(--border); }
 .bib-controls__row { display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); gap: 10px; align-items: end; }
 .bib-controls label { display: flex; flex-direction: column; gap: 2px; font-size: var(--fs-sm); font-weight: 600; color: var(--k-muted); }

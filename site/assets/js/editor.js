@@ -146,7 +146,6 @@
     var res = [];
     lib.entries.forEach(function (e) {
       if (opts.kategorie && e.kategorie !== opts.kategorie) return;
-      if (opts.ampel && e.ampel !== opts.ampel) return;
       if (opts.max != null && (ohneNummer(e) || lessonNum(e.eingefuehrt) > opts.max)) return;
       if (!terms.length) { res.push({ e: e, s: 0 }); return; }
       var name = norm(e.name), ids = norm(e.id + ' ' + (e.bezeichner || []).join(' ') + ' ' + (e.suchbegriffe || []).join(' '));
@@ -271,11 +270,6 @@
   }
 
   /* ── Detailansicht eines Eintrags (Panel + Übersichtsseite) ─ */
-  var AMPEL = { kopf: ['Im Kopf', 'k-ampel--kopf'], lesen: ['Lesen & erkennen', 'k-ampel--lesen'], delegieren: ['Delegieren', 'k-ampel--deleg'] };
-  function ampelChip(a) {
-    var d = AMPEL[a] || AMPEL.kopf;
-    return el('span', { class: 'kb-chip kb-chip--' + a, text: d[0] });
-  }
   function codeActions(code, opts, runnable) {
     var wrap = el('div', { class: 'kb-actions' });
     var status = el('span', { class: 'kb-status', role: 'status' });
@@ -303,7 +297,7 @@
     var later = isLater(e, opts.lesson);
     var head = el('div', { class: 'kb-detail__head' });
     head.appendChild(el('h3', { class: 'kb-detail__title', text: e.name }));
-    var chips = el('div', { class: 'kb-chips' }, [ampelChip(e.ampel), el('span', { class: 'kb-chip', text: 'ab ' + terminText(e.eingefuehrt) }), el('span', { class: 'kb-chip kb-chip--cat', text: e.kategorie })]);
+    var chips = el('div', { class: 'kb-chips' }, [el('span', { class: 'kb-chip', text: 'ab ' + terminText(e.eingefuehrt) }), el('span', { class: 'kb-chip kb-chip--cat', text: e.kategorie })]);
     if (later) chips.appendChild(el('span', { class: 'kb-chip kb-chip--later', text: 'kommt in ' + terminText(e.eingefuehrt) }));
     head.appendChild(chips);
     root.appendChild(head);
@@ -666,7 +660,7 @@
         var b = el('button', { type: 'button', class: 'kb-item' + (later ? ' is-later' : ''), 'data-id': e.id });
         b.appendChild(el('span', { class: 'kb-item__name', text: e.name }));
         b.appendChild(el('span', { class: 'kb-item__kurz', text: e.kurz }));
-        var meta = el('span', { class: 'kb-item__meta' }, [ampelChip(e.ampel)]);
+        var meta = el('span', { class: 'kb-item__meta' });
         meta.appendChild(el('span', { class: 'kb-chip', text: terminText(e.eingefuehrt, 'kurz') }));
         if (later) meta.appendChild(el('span', { class: 'kb-chip kb-chip--later', text: 'kommt in ' + terminText(e.eingefuehrt) }));
         b.appendChild(meta);
@@ -1080,7 +1074,6 @@
       renderDetail: function (e, o) { return renderDetail(e, Object.assign({ canTake: canTake, take: takeCode }, o || {})); },
       isLater: isLater,
       codeBlock: codeBlock,
-      ampelChip: ampelChip,
       lessonNum: lessonNum,
       lessonName: lessonName,
       terminText: terminText,

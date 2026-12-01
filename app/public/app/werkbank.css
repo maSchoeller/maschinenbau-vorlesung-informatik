@@ -3,7 +3,7 @@
    Ruhiger DHBW-Stil (DESIGN.md 1–10). Nur Desktop (ab 1100 px) und Tablet (768 bis 1099 px). Eigene Klassen: wb-.
    ============================================================= */
 
-.wb { max-width: 1320px; }
+.wb { max-width: 1600px; }
 .wb [hidden] { display: none !important; }
 .wb-h1 { margin: 0 0 var(--sp-4); font-size: var(--fs-xl); overflow-wrap: anywhere; }
 .wb-h1:focus { outline: none; }

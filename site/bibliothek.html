@@ -20,7 +20,6 @@
       </a>
       <nav class="k-nav" aria-label="Hauptnavigation">
         <a href="index.html#leitidee">Leitidee</a>
-        <a href="index.html#ampel">Wissens-Ampel</a>
         <a href="index.html#lernpfad">Lernpfad</a>
         <a href="index.html#termin">Ablauf</a>
         <span>Termin 03 Lerneinheit</span>
@@ -48,14 +47,6 @@
           </label>
           <label>Mein Stand
             <select id="bib-stand"></select>
-          </label>
-          <label>Wissens-Ampel
-            <select id="bib-ampel">
-              <option value="">Alle</option>
-              <option value="kopf">Im Kopf</option>
-              <option value="lesen">Lesen &amp; erkennen</option>
-              <option value="delegieren">Delegieren</option>
-            </select>
           </label>
         </div>
         <div class="bib-tools">
@@ -101,7 +92,7 @@ print(&quot;Hallo, Welle!&quot;)"></textarea>
     if (!KE) return;
     var L = KE.lib;
     var $ = function (s) { return document.getElementById(s); };
-    var state = { q: '', stand: null, ampel: '', kat: '', mode: 'cards', open: null, weitere: false };
+    var state = { q: '', stand: null, kat: '', mode: 'cards', open: null, weitere: false };
     var STAND_PFAD = 'inf-mb/bibliothek/stand';
     var KAT_SICHTBAR = 8;     // so viele Kategorien stehen gleich da, der Rest hinter „Weitere Kategorien“
     var gespeichert = null;
@@ -176,9 +167,9 @@ print(&quot;Hallo, Welle!&quot;)"></textarea>
         if (focusId !== null && focusId !== undefined) { var f = Array.prototype.filter.call(catBox.children, function (c) { return c.getAttribute('data-val') === focusId; })[0]; if (f && f !== document.activeElement) f.focus(); }
       }
 
-      /* Treffer nach Suche, Ampel und Stand (ohne Kategorie, wenn ohneKat); spätere Themen fallen weg, solange ein Stand gilt */
+      /* Treffer nach Suche und Stand (ohne Kategorie, wenn ohneKat); spätere Themen fallen weg, solange ein Stand gilt */
       function filtered(ohneKat) {
-        return L.search(state.q, { kategorie: ohneKat ? '' : state.kat, ampel: state.ampel })
+        return L.search(state.q, { kategorie: ohneKat ? '' : state.kat })
           .filter(function (e) { return !state.stand || !L.isLater(e, state.stand); });
       }
 
@@ -201,7 +192,7 @@ print(&quot;Hallo, Welle!&quot;)"></textarea>
           var b = el('button', { type: 'button', class: 'bib-card' + (later ? ' is-later' : ''), 'data-id': e.id });
           b.appendChild(el('span', { class: 'bib-card__name', text: e.name }));
           b.appendChild(el('span', { class: 'bib-card__kurz', text: e.kurz }));
-          var meta = el('span', { class: 'bib-card__meta' }, [L.ampelChip(e.ampel), el('span', { class: 'kb-chip', text: L.terminText(e.eingefuehrt, 'kurz') })]);
+          var meta = el('span', { class: 'bib-card__meta' }, [el('span', { class: 'kb-chip', text: L.terminText(e.eingefuehrt, 'kurz') })]);
           if (later) meta.appendChild(el('span', { class: 'kb-chip kb-chip--later', text: 'kommt in ' + L.terminText(e.eingefuehrt) }));
           b.appendChild(meta);
           b.addEventListener('click', function () { state.open = e.id; history.replaceState(null, '', '#' + e.id); render(); window.scrollTo(0, 0); });
@@ -259,7 +250,6 @@ print(&quot;Hallo, Welle!&quot;)"></textarea>
         try { window.KursSpeicher.sofort.schreiben(STAND_PFAD, sel.value); } catch (e) {}
         render();
       });
-      $('bib-ampel').addEventListener('change', function (ev) { state.ampel = ev.target.value; state.open = null; render(); });
       $('bib-m-cards').addEventListener('click', function () { state.mode = 'cards'; render(); });
       $('bib-m-sheet').addEventListener('click', function () { state.mode = 'sheet'; state.open = null; render(); });
       $('bib-print').addEventListener('click', function () { state.mode = 'sheet'; state.open = null; render(); window.print(); });

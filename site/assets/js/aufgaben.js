@@ -980,10 +980,12 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
     var inputsTa = null, schalter = null;
     if (kind !== 'klausur') {
       var startInputs = inputsAttr !== null ? inputsAttr.replace(/\|/g, '\n') : '';
-      inputsTa = el('textarea', { class: 'a-inputs', rows: String(Math.max(1, startInputs.split('\n').length)), 'aria-label': 'Eingaben für input(), eine Zeile pro Aufruf', spellcheck: 'false' });
+      inputsTa = el('textarea', { class: 'a-inputs', rows: String(Math.max(2, startInputs.split('\n').length)), 'aria-label': 'Eingaben für input(), eine Zeile pro Aufruf', spellcheck: 'false', placeholder: 'eine Eingabe pro Zeile' });
       inputsTa.value = startInputs;
-      var ib = el('div', { class: 'a-inputbox', hidden: '' }, [el('label', { class: 'a-inputbox__label', text: 'Eingaben für input() (eine Zeile pro Aufruf)' }), inputsTa]);
-      editorBox.insertAdjacentElement('afterend', ib);
+      var ib = el('div', { class: 'a-inputbox', hidden: '' }, [inputsTa]);
+      /* Zeile „Eingaben“ unter dem Editor: Umschalter (kommt unten dazu), im Modus „vorab“ darunter das Feld */
+      ui.eingaben = el('div', { class: 'k-eingaben a-eingaben', hidden: '' }, [ib]);
+      editorBox.insertAdjacentElement('afterend', ui.eingaben);
       ui.inputBox = ib;
     }
     function hatInput() { return /\binput\s*\(/.test(ta.value); }
@@ -994,6 +996,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       // vorab: Feld wie bisher (bei data-inputs immer, sonst sobald der Code input() enthält)
       ui.inputBox.hidden = !(vorab ? (inputsAttr !== null || hatInput()) : (!KP.terminal && inputsAttr !== null));
       if (schalter) schalter.el.hidden = !hatInput();
+      ui.eingaben.hidden = ui.inputBox.hidden && (!schalter || schalter.el.hidden);
     }
 
     var runBtn = null, checkBtn = null, resetBtn, submitBtn = null, abortBtn = null, ladeBtn = null;
@@ -1030,7 +1033,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
     ui.bar.appendChild(ui.sum);
     if (kind !== 'klausur' && KP && KP.modusSchalter) {
       schalter = KP.modusSchalter(function () { syncInputs(); });
-      ui.bar.appendChild(schalter.el);
+      ui.eingaben.insertBefore(schalter.el, ui.eingaben.firstChild);
     }
     ui.bar.appendChild(ui.status);
     syncInputs();
@@ -1051,7 +1054,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
     document.addEventListener('kurs:progress', syncPruefen);
     syncPruefen();
 
-    var anchor = ui.inputBox || editorBox;
+    var anchor = ui.eingaben || editorBox;
     anchor.insertAdjacentElement('afterend', ui.bar);
     var cursor = ui.bar;
     var dataFiles = window.KursPy && window.KursPy.parseFiles ? window.KursPy.parseFiles(root.getAttribute('data-files')) : [];

@@ -111,11 +111,32 @@ test('dunkle Darstellung, erhöhter Kontrast, Kontrastdesigns', () => {
   assert.match(kurs, /@media \(forced-colors: active\)/);
   /* Jede Rolle, die hell definiert ist und eine Fläche oder Schrift trägt, hat einen dunklen Wert */
   const hell = /:root\s*\{([\s\S]*?)\n\}/.exec(basis)[1];
-  const dunkel = /prefers-color-scheme: dark\)\s*\{\s*:root\s*\{([\s\S]*?)\}/.exec(basis)[1];
+  const dunkel = /prefers-color-scheme: dark\)\s*\{\s*:root[^{]*\{([\s\S]*?)\}/.exec(basis)[1];
   const namen = (t) => new Set([...t.matchAll(/(--[\w-]+)\s*:\s*#/g)].map((m) => m[1]));
   const gleich = new Set(['--auf-farbe', '--papier', '--ok-flaeche', '--lampe-an', '--video-bg']);
   const ohne = [...namen(hell)].filter((n) => !n.startsWith('--code-') && !gleich.has(n) && !namen(dunkel).has(n));
   assert.deepEqual(ohne, [], 'Farbrollen ohne dunklen Wert');
+});
+
+/* Schalter „Darstellung“: html[data-theme="dark"] bekommt genau dieselben Werte wie die automatische dunkle Darstellung,
+   html[data-theme="light"] schaltet die automatische ab (dhbw-base.css 2a, v05.css) */
+test('Schalter Darstellung: dunkle Werte gleich, hell übersteuert das System', () => {
+  const basis = fs.readFileSync(path.join(CSS, 'dhbw-base.css'), 'utf8');
+  const werte = (re) => [...re.exec(basis)[1].matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map((m) => m[1] + ':' + m[2].trim()).join('\n');
+  const auto = werte(/prefers-color-scheme: dark\)\s*\{\s*:root:not\(\[data-theme="light"\]\)\s*\{([\s\S]*?)\}/);
+  const schalter = werte(/:root\[data-theme="dark"\]\s*\{\s*color-scheme: dark;([\s\S]*?)\}/);
+  assert.ok(auto.length > 200, 'automatische dunkle Werte nicht gefunden');
+  assert.equal(schalter, auto, 'html[data-theme="dark"] weicht von der automatischen dunklen Darstellung ab');
+  assert.equal(
+    werte(/prefers-contrast: more\) and \(prefers-color-scheme: dark\)\s*\{\s*:root:not\(\[data-theme="light"\]\)\s*\{([\s\S]*?)\}/),
+    werte(/prefers-contrast: more\)\s*\{\s*:root\[data-theme="dark"\]\s*\{([\s\S]*?)\}/),
+    'erhöhter Kontrast: dunkle Werte weichen ab');
+  for (const f of dateien) {
+    const s = fs.readFileSync(f, 'utf8');
+    for (const m of s.matchAll(/@media[^{]*prefers-color-scheme:\s*dark[^{]*\{\s*([^{]*)\{/g)) {
+      assert.match(m[1], /data-theme="light"/, `${name(f)}: automatische dunkle Regel ohne :root:not([data-theme="light"])`);
+    }
+  }
 });
 
 /* Kontrast der wichtigsten Rollen-Paare in heller und dunkler Darstellung (WCAG: Text 4.5:1, Linien und Symbole 3:1) */
@@ -123,7 +144,7 @@ test('Kontrast der Farbrollen hell und dunkel', () => {
   const basis = fs.readFileSync(path.join(CSS, 'dhbw-base.css'), 'utf8');
   const block = (re) => Object.fromEntries([...re.exec(basis)[1].matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
   const hell = block(/:root\s*\{([\s\S]*?)\n\}/);
-  const dunkel = { ...hell, ...block(/@media screen and \(prefers-color-scheme: dark\)\s*\{\s*:root\s*\{([\s\S]*?)\}/) };
+  const dunkel = { ...hell, ...block(/@media screen and \(prefers-color-scheme: dark\)\s*\{\s*:root[^{]*\{([\s\S]*?)\}/) };
   const wert = (t, n, tiefe = 0) => {
     const v = t[n];
     assert.ok(v, `Rolle ${n} fehlt`);

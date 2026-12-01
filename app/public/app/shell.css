@@ -7,7 +7,7 @@
    ============================================================= */
 
 :root {
-  --app-rail-w: 76px;
+  --app-rail-w: 92px;   /* breit genug für „Nachschlagen“ mit Luft zu beiden Rändern */
   --app-bar-h: 56px;
   --app-panel-w: 380px;
   --app-oben: calc(var(--app-bar-h) + var(--sp-4));   /* Abstand klebender Elemente vom Fensterrand */
@@ -33,7 +33,7 @@ body.app { margin: 0; min-height: 100vh; background: var(--surface); }
 .app-rail__liste--unten { margin-top: auto; }
 .app-rail__ziel {
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-  width: 100%; min-height: 60px; padding: 6px 2px; box-sizing: border-box;
+  width: 100%; min-height: 60px; padding: 6px var(--sp-1); box-sizing: border-box;
   font: inherit; font-size: var(--fs-xs); font-weight: 600; line-height: 1.15; color: var(--k-muted);
   text-decoration: none; background: none; border: 0; border-radius: 0; cursor: pointer; text-align: center;
 }
@@ -72,6 +72,37 @@ body.app { margin: 0; min-height: 100vh; background: var(--surface); }
 }
 .app-bar__suche:hover { color: var(--text); border-color: var(--linie-stark); }
 .app-bar__suche kbd { font: inherit; font-size: var(--fs-xs); font-weight: 600; color: var(--k-muted); background: var(--app-flaeche); border: 1px solid var(--app-linie); border-radius: 4px; padding: 0 5px; }
+/* Schalter „Darstellung“ (darstellung.js): Symbol zeigt die Wahl, Menü mit Automatisch / Hell / Dunkel */
+.app-darstellung { position: relative; flex: none; }
+.app-darstellung[hidden] { display: none; }
+.app-darstellung__knopf {
+  display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; cursor: pointer;
+  color: var(--k-muted); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-base);
+}
+.app-darstellung__knopf:hover, .app-darstellung__knopf[aria-expanded="true"] { color: var(--text); border-color: var(--linie-stark); }
+.app-darstellung__knopf .k-ic { width: 20px; height: 20px; }
+.app-darstellung__ic { display: none; }
+.app-darstellung[data-wahl="auto"] .app-darstellung__ic:nth-of-type(1),
+.app-darstellung[data-wahl="hell"] .app-darstellung__ic:nth-of-type(2),
+.app-darstellung[data-wahl="dunkel"] .app-darstellung__ic:nth-of-type(3) { display: block; }
+.app-darstellung__menue {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 140; min-width: 15rem; padding: var(--sp-1); box-sizing: border-box;
+  background: var(--flaeche-hoch); border: 1px solid var(--app-linie); border-radius: var(--r-card); box-shadow: var(--shadow-raised);
+}
+.app-darstellung__menue[hidden] { display: none; }
+.app-darstellung__titel { margin: 0; padding: 6px 10px 4px; font-size: var(--fs-xs); font-weight: 600; color: var(--text-sec); }
+.app-darstellung__menue button {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 4px 10px; cursor: pointer; text-align: left;
+  font: inherit; font-size: var(--fs-sm); font-weight: 600; color: var(--text); background: transparent; border: 0; border-radius: var(--r-base);
+}
+.app-darstellung__menue button > span { flex: 1 1 auto; display: flex; flex-direction: column; line-height: 1.3; }
+.app-darstellung__menue small { font-size: var(--fs-xs); font-weight: 400; color: var(--text-sec); }
+.app-darstellung__menue button:hover, .app-darstellung__menue button:focus-visible { background: var(--app-flaeche); }
+.app-darstellung__menue button:focus-visible { outline: 3px solid var(--k-focus); outline-offset: -3px; }
+.app-darstellung__menue .k-ic { color: var(--k-muted); }
+.app-darstellung__haken { visibility: hidden; }
+.app-darstellung__menue [aria-checked="true"] .app-darstellung__haken { visibility: visible; color: var(--akzent-text); }
+
 .app-bar__link { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 8px; font-size: var(--fs-sm); font-weight: 600; color: var(--k-muted); text-decoration: none; border-radius: var(--r-base); white-space: nowrap; }
 .app-bar__link:hover { color: var(--text); background: var(--app-flaeche); text-decoration: none; }
 
@@ -178,7 +209,7 @@ body.app--panel .kb-toggle:not(.kb-toggle--dock):not(.kb-toggle--bar) { right: c
 .app-meldung :focus-visible { outline-color: var(--auf-farbe); }
 
 /* ── Neue Seiten der App: schlichte Lesespalte ──────────────── */
-.app-seite { max-width: 1100px; margin: 0 auto; padding: var(--sp-6) var(--gutter) var(--sp-7); box-sizing: border-box; }
+.app-seite { max-width: 1360px; margin: 0 auto; padding: var(--sp-6) var(--gutter) var(--sp-7); box-sizing: border-box; }
 .app-seite > h1 { margin: 0 0 var(--sp-3); }
 .app-seite > p { max-width: var(--k-measure); }
 

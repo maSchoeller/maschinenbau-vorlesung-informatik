@@ -64,6 +64,8 @@ const touchIcon = gibtPublic('app/icons/apple-touch-icon.png');
   {p.beschreibung && <meta name="description" content={p.beschreibung}>}
   <meta name="theme-color" content="#E2001A">
   <meta name="color-scheme" content="light dark">
+  {/* Darstellung vor dem ersten Zeichnen setzen (Wahl je Gerät, Schalter: app/darstellung.js), sonst flackert die Seite */}
+  <script is:inline>try{var d=localStorage.getItem('kurs-darstellung');if(d==='hell'||d==='dunkel')document.documentElement.setAttribute('data-theme',d==='hell'?'light':'dark');}catch(e){}</script>
   {manifest && <link rel="manifest" href={`${basis}manifest.webmanifest`}>}
   {touchIcon && <link rel="apple-touch-icon" href={`${basis}app/icons/apple-touch-icon.png`}>}
   {manifest && <meta name="apple-mobile-web-app-capable" content="yes">}

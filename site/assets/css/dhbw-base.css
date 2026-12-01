@@ -164,14 +164,18 @@
   --shadow-raised: 0 4px 16px rgba(0,0,0,0.12);
 
   /* Layout */
-  --max-w:      1200px;
+  --max-w:      1440px;   /* Laptop-Breite nutzen (2026-12-01: vorher 1200px) */
   --slide-w:    900px;
   --gutter:     clamp(16px, 4vw, 48px);
 }
 
-/* ── 2a. Dunkle Darstellung (folgt der Systemeinstellung, kein Schalter in der App; Druck bleibt hell) ── */
+/* ── 2a. Dunkle Darstellung (Druck bleibt hell) ──
+   Standard „Automatisch“: folgt der Systemeinstellung. Der Schalter „Darstellung“ in der Kopfzeile setzt
+   <html data-theme="light|dark"> (app/public/app/darstellung.js, gespeichert je Gerät) und übersteuert das System.
+   Die beiden :root-Blöcke unten sind gleich; app/skripte/tests/design.test.mjs prüft das. */
+:root[data-theme="light"] { color-scheme: light; }
 @media screen and (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --red:          #E8142E;   /* weiß darauf 4.6:1, auf der Seite 3.9:1 */
     --red-dark:     #C8102E;
     --red-druck:    #A50E24;
@@ -224,7 +228,65 @@
     --code-rand:    #34465A;
   }
   /* Bilder im Inhalt (Grafiken mit transparentem Grund und dunklen Linien): auf hellem Papier zeigen */
-  :where(main, .l-content, .app-inhalt) img:not([src$=".jpg"]):not([src$=".jpeg"]):not([src$=".webp"]):not(.k-ohne-papier) {
+  :root:not([data-theme="light"]) :where(main, .l-content, .app-inhalt) img:not([src$=".jpg"]):not([src$=".jpeg"]):not([src$=".webp"]):not(.k-ohne-papier) {
+    background: var(--papier); border-radius: var(--r-base); color-scheme: light;
+  }
+}
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --red:          #E8142E;   /* weiß darauf 4.6:1, auf der Seite 3.9:1 */
+    --red-dark:     #C8102E;
+    --red-druck:    #A50E24;
+    --akzent-text:  #FF7A85;
+    --red-tint:     #3A1A1F;
+    --red-hauch:    #241619;
+    --red-mid:      #6B2A33;
+    --link-linie:   #FF5A66;
+
+    --text:         #ECEEF1;
+    --k-muted:      #B4BAC3;
+    --text-sec:     #9AA1AB;
+    --text-aus:     #4A5058;
+    --auf-farbe:    #FFFFFF;
+    --surface:      #16181C;
+    --flaeche-hoch: #22262C;
+    --canvas:       #1C1F24;
+    --flaeche-leise:#1F2228;
+    --flaeche-grau: #262A30;
+    --k-line:       #2E333A;
+    --border:       #3D434B;
+    --linie-stark:  #6B737E;
+    --linie-feld:   #8A929C;
+    --k-focus:      #ECEEF1;
+
+    --k-ok:         #5BD08F;
+    --k-ok-bg:      #14281D;
+    --k-ok-stark:   #A7E8C2;
+    --ok-flaeche:   #0B6B3A;
+    --k-bad:        #FF8A8A;
+    --k-bad-bg:     #2E1719;
+    --k-bad-stark:  #FFC2C2;
+    --bad-flaeche:  #A3181B;
+    --k-warn:       #F2C46B;
+    --k-warn-line:  #C99A2E;
+    --k-warn-bg:    #2A2312;
+    --k-warn-ring:  #8A6A1E;
+    --k-info:       #8CB8F0;
+    --k-info-bg:    #15203A;
+    --k-info-hell:  #1C2B45;
+    --info-flaeche: #2B5C9E;
+    --warn-flaeche: #9A4A08;
+    --k-blitz:      #4A3F12;
+    --meldung-bg:   #3A3F47;
+    --bit-e:        #4A3714;
+    --bit-m:        #1E3654;
+    --lampe-schein: #5A4A10;
+
+    --code-bg-in:   #24303D;
+    --code-rand:    #34465A;
+  }
+  :root[data-theme="dark"] :where(main, .l-content, .app-inhalt) img:not([src$=".jpg"]):not([src$=".jpeg"]):not([src$=".webp"]):not(.k-ohne-papier) {
     background: var(--papier); border-radius: var(--r-base); color-scheme: light;
   }
 }
@@ -240,7 +302,16 @@
   }
 }
 @media screen and (prefers-contrast: more) and (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
+    --k-line:      #6B737E;
+    --border:      #8A929C;
+    --linie-stark: #B4BAC3;
+    --text-sec:    #C9CED5;
+    --k-muted:     #D6DAE0;
+  }
+}
+@media screen and (prefers-contrast: more) {
+  :root[data-theme="dark"] {
     --k-line:      #6B737E;
     --border:      #8A929C;
     --linie-stark: #B4BAC3;

@@ -51,9 +51,14 @@
 .pap-n.is-wrong .pap-shape { fill: var(--k-bad-bg); stroke: var(--k-bad); }
 .c0 { --hue: #1D4ED8; --tint: #E7EEFC; } .c1 { --hue: #15803D; --tint: #E5F4EA; } .c2 { --hue: #B45309; --tint: #FBEEDC; }
 .c3 { --hue: #6D28D9; --tint: #EFE8FB; } .c4 { --hue: #0F766E; --tint: #E0F3F1; } .c5 { --hue: #BE185D; --tint: #FBE6EF; }
+/* Dunkle Darstellung: automatisch nach System, oder per Schalter (html[data-theme], siehe dhbw-base.css 2a) */
 @media screen and (prefers-color-scheme: dark) {
-  .c0 { --hue: #8CB8F0; --tint: #1C2B45; } .c1 { --hue: #5BD08F; --tint: #14281D; } .c2 { --hue: #F2B05E; --tint: #33240F; }
-  .c3 { --hue: #C4A6F5; --tint: #2A2140; } .c4 { --hue: #5CCFC0; --tint: #11302C; } .c5 { --hue: #F58DB8; --tint: #3A1828; }
+  :root:not([data-theme="light"]) .c0 { --hue: #8CB8F0; --tint: #1C2B45; } :root:not([data-theme="light"]) .c1 { --hue: #5BD08F; --tint: #14281D; } :root:not([data-theme="light"]) .c2 { --hue: #F2B05E; --tint: #33240F; }
+  :root:not([data-theme="light"]) .c3 { --hue: #C4A6F5; --tint: #2A2140; } :root:not([data-theme="light"]) .c4 { --hue: #5CCFC0; --tint: #11302C; } :root:not([data-theme="light"]) .c5 { --hue: #F58DB8; --tint: #3A1828; }
+}
+@media screen {
+  :root[data-theme="dark"] .c0 { --hue: #8CB8F0; --tint: #1C2B45; } :root[data-theme="dark"] .c1 { --hue: #5BD08F; --tint: #14281D; } :root[data-theme="dark"] .c2 { --hue: #F2B05E; --tint: #33240F; }
+  :root[data-theme="dark"] .c3 { --hue: #C4A6F5; --tint: #2A2140; } :root[data-theme="dark"] .c4 { --hue: #5CCFC0; --tint: #11302C; } :root[data-theme="dark"] .c5 { --hue: #F58DB8; --tint: #3A1828; }
 }
 .pap__cap { font-family: var(--dhbw-font); font-size: var(--fs-sm); font-weight: 600; color: var(--k-muted); margin: 0 0 var(--sp-2); }
 
