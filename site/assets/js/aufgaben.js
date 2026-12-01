@@ -343,6 +343,46 @@ def _tipps_fuer(ist, tipps, toleranz):
                 aus.append("Tipp: " + tipp)
     return aus[:1]
 
+def _zahl_falsch(soll, ist):
+    if not ist:
+        return "Zahl %s fehlt" % _zeige_zahl(soll)
+    naechste = min(ist, key=lambda x: abs(x - soll))
+    return "%s statt %s" % (_zeige_zahl(naechste), _zeige_zahl(soll))
+
+# Strukturierte Meldung: höchstens drei beschriftete Zeilen (Deine Ausgabe, Fehler, Tipp).
+# Die Oberfläche zeigt sie als kleine Tabelle; m (Text) bleibt für Tutor und Prüfskripte.
+_KC_MELDUNG = "\x1fKC"
+
+def _kurz(text, n=80):
+    text = str(text)
+    return text if len(text) <= n else text[:n - 1] + "…"
+
+def fehler(problem, ausgabe=None, tipp=None):
+    """Für eigene Prüfungen: kurze, einheitliche Meldung. problem knapp („1.25 statt 1.28“, „„Treffer“ fehlt“),
+    ausgabe die betroffene Zeile des Programms (None: nicht zeigen, "": „(nichts)“), tipp ein Satz."""
+    zeilen_ = []
+    if ausgabe is not None:
+        zeilen_.append(["Deine Ausgabe", _kurz(ausgabe) if ausgabe else "(nichts)"])
+    zeilen_.append(["Fehler", problem])
+    if tipp:
+        zeilen_.append(["Tipp", tipp])
+    raise AssertionError(_KC_MELDUNG + json.dumps(zeilen_, ensure_ascii=False))
+
+def _abbruch(err, mit=None):
+    # Programmabbruch kurz: welche Zeile, welcher Fehler, ein Tipp (statt Traceback)
+    text, hinweis, zeile = err
+    letzte = text.strip().split("\n")[-1]
+    code = ""
+    for z in text.split("\n"):
+        if z.startswith("    "):
+            code = z.strip()
+    stelle = ("Zeile %s: %s" % (zeile, code)) if zeile and code else ("Zeile %s" % zeile if zeile else "")
+    zeilen_ = [["Abbruch", stelle or letzte], ["Fehler", letzte if stelle else ""]]
+    zeilen_ = ([["Mit", mit]] if mit else []) + [z for z in zeilen_ if z[1]]
+    if hinweis:
+        zeilen_.append(["Tipp", hinweis])
+    raise AssertionError(_KC_MELDUNG + json.dumps(zeilen_, ensure_ascii=False))
+
 def _probleme(zeile, soll_zahlen, woerter, zuerst, toleranz, tipps, ungeordnet=False):
     p = []
     n = normal(zeile)
@@ -356,7 +396,7 @@ def _probleme(zeile, soll_zahlen, woerter, zuerst, toleranz, tipps, ungeordnet=F
                 break
             rest.pop(k)
         if fehlt is not None:
-            p.append("Die Zahl %s fehlt%s." % (_zeige_zahl(fehlt), (" (gefunden: %s)" % ", ".join(_zeige_zahl(x) for x in ist)) if ist else ""))
+            p.append(_zahl_falsch(fehlt, ist))
             p += _tipps_fuer(ist, tipps, toleranz)
     elif soll_zahlen:
         ist = _zahlen_de(zeile)
@@ -372,31 +412,31 @@ def _probleme(zeile, soll_zahlen, woerter, zuerst, toleranz, tipps, ungeordnet=F
         if fehlt is not None:
             alle_da = all(any(abs(x - s) <= toleranz for x in ist) for s in soll_zahlen)
             if alle_da:
-                p.append("Die Zahlen stehen in einer anderen Reihenfolge als erwartet (%s)." % ", ".join(_zeige_zahl(s) for s in soll_zahlen))
+                p.append("Reihenfolge: erst %s" % ", dann ".join(_zeige_zahl(s) for s in soll_zahlen))
             else:
-                p.append("Die Zahl %s fehlt%s." % (_zeige_zahl(fehlt), (" (gefunden: %s)" % ", ".join(_zeige_zahl(x) for x in ist)) if ist else ""))
+                p.append(_zahl_falsch(fehlt, ist))
                 p += _tipps_fuer(ist, tipps, toleranz)
     fehlende = [w for w in woerter if _stelle(n, w) is None]
     if fehlende:
-        p.append("Es fehlt %s." % " und ".join(_zeige_wort(w) for w in fehlende))
+        p.append("%s fehlt" % " und ".join(_zeige_wort(w) for w in fehlende))
     if zuerst:
         erst = _stelle(n, zuerst[0])
         andere = [(_stelle(n, w), w) for w in zuerst[1:]]
         andere = [(s, w) for s, w in andere if s is not None]
         if erst is None:
             if zuerst[0] not in fehlende:
-                p.append("Es fehlt %s." % _zeige_wort(zuerst[0]))
+                p.append("%s fehlt" % _zeige_wort(zuerst[0]))
         else:
             frueher = [w for s, w in andere if s < erst]
             if frueher:
-                p.append("Zuerst soll %s genannt werden, nicht %s." % (_zeige_wort(zuerst[0]), _zeige_wort(frueher[0])))
+                p.append("%s statt %s" % (_zeige_wort(frueher[0]), _zeige_wort(zuerst[0])))
     return p
 
 def _verboten_meldung(wort, zeile, region):
     fund = [z for z in region if _bejaht(z, wort)]
     if not fund or fund[0] == zeile:
-        return "%s passt hier nicht." % _zeige_wort(wort)
-    return "%s passt hier nicht (steht in: „%s“)." % (_zeige_wort(wort), fund[0][:80])
+        return "%s passt hier nicht" % _zeige_wort(wort)
+    return "%s passt hier nicht: „%s“" % (_zeige_wort(wort), _kurz(fund[0], 40))
 
 def _gewicht(probleme):
     return len([x for x in probleme if not x.startswith("Tipp: ")])
@@ -435,7 +475,7 @@ def _pruefe_ausgabe(lauf, eingaben=(), zahlen=(), woerter=(), zuerst=(), nicht=(
     zusatz = []
     # print statt return: das Hauptprogramm zeigt None
     if not none_erlaubt and _stelle(region_normal, "none") is not None:
-        zusatz.append("Dein Programm gibt None aus. Fehlt in einer Funktion das return? print zeigt nur an, gibt aber nichts zurück.")
+        zusatz += ["None in der Ausgabe", "Tipp: Fehlt in der Funktion das return? print zeigt nur an."]
     # Widerspruch: eine andere Zeile nennt zuerst das Falsche (z. B. fehlendes else, beide Sätze erscheinen)
     # Zwischenausgaben im Stil „Fläche groß: 784“ oder „x = 3“ zählen dabei nicht.
     if len(zuerst) > 1:
@@ -446,7 +486,7 @@ def _pruefe_ausgabe(lauf, eingaben=(), zahlen=(), woerter=(), zuerst=(), nicht=(
             erst = _stelle(n, zuerst[0])
             frueher = [w for w in zuerst[1:] if erst is not None and _stelle(n, w) is not None and _stelle(n, w) < erst]
             if frueher:
-                zusatz.append("Eine Zeile nennt zuerst %s: „%s“" % (_zeige_wort(frueher[0]), z[:80]))
+                zusatz += ["Zweite Aussage: „%s“" % _kurz(z, 40), "Tipp: Fehlt ein else? Es darf nur eine Aussage erscheinen."]
                 break
     beste, beste_p = None, None
     for z in kandidaten:
@@ -459,27 +499,13 @@ def _pruefe_ausgabe(lauf, eingaben=(), zahlen=(), woerter=(), zuerst=(), nicht=(
             beste, beste_p = z, p
     if beste_p == []:
         return beste
-    kopf = bei or ("Bei den Eingaben %s" % ", ".join(eingaben) if eingaben else "Ohne Eingabe")
-    if beispiel:
-        erwartet = "%s soll eine Zeile wie „%s“ erscheinen." % (kopf, beispiel)
-    else:
-        teile = []
-        if soll_zahlen:
-            teile.append(("der Zahl " if len(soll_zahlen) == 1 else "den Zahlen ") + ", ".join(_zeige_zahl(s) for s in soll_zahlen))
-        teile += [_zeige_wort(w) for w in woerter + ([zuerst[0]] if zuerst and zuerst[0] not in woerter else [])]
-        erwartet = "%s soll eine Zeile mit %s erscheinen." % (kopf, " und ".join(teile) if teile else "dem Ergebnis")
     if not kandidaten:
         if not region:
-            ist = "Dein Programm gibt nach der letzten Eingabe nichts mehr aus." if bereich == "nach_eingabe" and eingaben else "Dein Programm gibt nichts aus."
-        else:
-            ist = "Dein Programm gibt keine Zeile mit %s aus. Zuletzt: „%s“" % (_zeige_wort(zeile_mit), region[-1][:150])
-        raise AssertionError(erwartet + "\n" + ist)
-    # höchstens zwei Zeilen: das wichtigste Problem, dann ein passender Tipp oder das zweite Problem
+            fehler("Keine Ausgabe nach der letzten Eingabe" if bereich == "nach_eingabe" and eingaben else "Keine Ausgabe", ausgabe="")
+        fehler("Keine Zeile mit %s" % _zeige_wort(zeile_mit), ausgabe=region[-1])
     sach = [x for x in (beste_p or []) if not x.startswith("Tipp: ")]
-    tipp = [x for x in (beste_p or []) if x.startswith("Tipp: ")]
-    probleme = sach[:1] + (tipp[:1] or sach[1:2])
-    zeig = beste if len(beste) <= 150 else beste[:150] + " …"
-    raise AssertionError(erwartet + "\nDein Programm: „%s“\n" % zeig + "\n".join(probleme[:2]))
+    tipp = [x[6:] for x in (beste_p or []) if x.startswith("Tipp: ")]
+    fehler(sach[0] if sach else "Ergebnis passt nicht", ausgabe=beste, tipp=tipp[0] if tipp else None)
 
 def _main(kind, src, inputs, tests_src, mode, term=None):
     if kind == "run":
@@ -511,7 +537,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
         if err and err[0] == _ENDLOS:
             raise AssertionError(_ENDLOS)
         if err:
-            raise AssertionError("Dein Programm bricht bei den Eingaben %s ab:\n%s%s" % (list(eingaben), err[0], ("\nHinweis: " + err[1]) if err[1] else ""))
+            _abbruch(err)
         return out
     def mit_zufall(werte, eingaben=()):
         # Lässt random.randint nacheinander die Werte liefern (der letzte gilt weiter) und merkt sich die Aufrufe (a, b).
@@ -552,7 +578,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
         if err and err[0] == _ENDLOS:
             raise AssertionError(_ENDLOS)
         if err:
-            raise AssertionError("Dein Programm bricht mit %s = %s ab:\n%s%s" % (name, repr(list(werte)), err[0], ("\nHinweis: " + err[1]) if err[1] else ""))
+            _abbruch(err, "%s = %s" % (name, repr(list(werte))))
         return out, n2
     # Hilfsfunktionen für Tests: immer unter _zeilen/_zahlen/_run_program; die kurzen Namen nur,
     # wenn der Studierendencode sie nicht selbst belegt (sonst würde z. B. eine Liste "zahlen" überschrieben)
@@ -580,6 +606,8 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
     ns.setdefault("pruefe_ausgabe", pruefe_ausgabe)
     ns.setdefault("normal", normal)
     ns.setdefault("enthaelt", enthaelt)
+    ns.setdefault("fehler", fehler)
+    ns["_fehler"] = fehler
     ns.setdefault("run_program", run_program)
     ns.setdefault("zeilen", zeilen)
     ns.setdefault("zahlen", zahlen)
@@ -603,7 +631,17 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
                     sys.settrace(None)
                 _emit({"t": doc, "ok": True})
             except AssertionError as e:
-                _emit({"t": doc, "ok": False, "m": str(e) or "Die Prüfung ist fehlgeschlagen."})
+                m = str(e)
+                k = m.find(_KC_MELDUNG)
+                if k >= 0:
+                    zeilen_ = json.loads(m[k + len(_KC_MELDUNG):])
+                    # Ein Test hat eine eigene Erklärung davorgesetzt: Sie ersetzt den allgemeinen Tipp.
+                    davor = m[:k].strip()
+                    if davor:
+                        zeilen_ = [z for z in zeilen_ if z[0] != "Tipp"] + [["Tipp", davor.split("\n")[0]]]
+                    _emit({"t": doc, "ok": False, "m": "\n".join("%s: %s" % (k, v) for k, v in zeilen_), "d": zeilen_})
+                else:
+                    _emit({"t": doc, "ok": False, "m": m or "Die Prüfung ist fehlgeschlagen."})
             except _KcZuLang:
                 _emit({"t": doc, "ok": False, "m": _ENDLOS})
             except BaseException as e:
@@ -776,8 +814,16 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
         el('span', { class: 'a-tests__title', text: t.t })
       ]);
       if (!t.ok && t.m) {
-        if (offen++ === 0) li.appendChild(el('div', { class: 'a-tests__msg', text: t.m }));
-        else li.appendChild(el('details', { class: 'a-tests__more' }, [el('summary', { text: 'Meldung anzeigen' }), el('div', { class: 'a-tests__msg', text: t.m })]));
+        /* t.d: strukturierte Meldung [[Beschriftung, Text], …] aus pruefe_ausgabe/fehler(), sonst Fließtext t.m */
+        var msg = Array.isArray(t.d) && t.d.length
+          ? el('dl', { class: 'a-tests__detail' }, t.d.reduce(function (acc, z) {
+              var art = z[0] === 'Deine Ausgabe' ? ' is-ausgabe' : (z[0] === 'Tipp' ? ' is-tipp' : '');
+              acc.push(el('dt', { text: z[0] }), el('dd', { class: art.trim(), text: z[1] }));
+              return acc;
+            }, []))
+          : el('div', { class: 'a-tests__msg', text: t.m });
+        if (offen++ === 0) li.appendChild(msg);
+        else li.appendChild(el('details', { class: 'a-tests__more' }, [el('summary', { text: 'Meldung anzeigen' }), msg]));
       }
       list.appendChild(li);
     });

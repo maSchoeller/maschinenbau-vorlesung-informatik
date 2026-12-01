@@ -22,8 +22,9 @@ const mitPython = { skip: py ? false : 'kein Python im PATH' };
 
 function lauf(src, tests, mode = 'programm') {
   const args = ['test', src, [], tests, mode].map((v) => JSON.stringify(v)).join(', ');
-  const r = spawnSync(py, ['-I', '-X', 'utf8', '-c', PRELUDE + '\n_main(' + args + ')\n'], { encoding: 'utf8', timeout: 120000 });
-  assert.equal(r.status, 0, r.stderr);
+  /* über die Standardeingabe: mit -c wird die Kommandozeile unter Windows bei langen Tests zu lang (ENAMETOOLONG) */
+  const r = spawnSync(py, ['-I', '-X', 'utf8', '-'], { input: PRELUDE + '\n_main(' + args + ')\n', encoding: 'utf8', timeout: 120000 });
+  assert.equal(r.status, 0, String(r.stderr || r.error));
   const zeilen = r.stdout.split('\n').filter((l) => l.startsWith('\x1e')).map((l) => JSON.parse(l.slice(1)));
   const fatal = zeilen.find((z) => z.fatal);
   return { fatal, ergebnisse: zeilen.filter((z) => z.t !== undefined) };
@@ -43,15 +44,16 @@ def test_a():
   ];
   for (const src of gut) assert.ok(lauf(src, tests).ergebnisse[0].ok, src);
   const schlecht = [
-    ['x = input()\nprint("Die kleinen sind 1.28-mal so viel wie die große")', /Zuerst soll „groß“ genannt werden, nicht „klein“/],
-    ['x = input()\nprint("Die große Pizza ist 1.6-mal so viel")', /Die Zahl 1\.28 fehlt \(gefunden: 1\.6\)/],
-    ['x = input()', /nach der letzten Eingabe nichts mehr aus/],
+    ['x = input()\nprint("Die kleinen sind 1.28-mal so viel wie die große")', /„klein“ statt „groß“/],
+    ['x = input()\nprint("Die große Pizza ist 1.6-mal so viel")', /^Deine Ausgabe: Die große Pizza ist 1\.6-mal so viel\nFehler: 1\.6 statt 1\.28$/],
+    ['x = input()', /Keine Ausgabe nach der letzten Eingabe/],
   ];
   for (const [src, muster] of schlecht) {
     const e = lauf(src, tests).ergebnisse[0];
     assert.equal(e.ok, false, src);
     assert.match(e.m, muster);
-    assert.ok(e.m.split('\n').length <= 4, 'Meldung höchstens 4 Zeilen: ' + e.m);
+    /* Kurzform: höchstens drei beschriftete Zeilen, auch als Struktur d für die Oberfläche */
+    assert.ok(Array.isArray(e.d) && e.d.length <= 3 && e.d.every(([k]) => ['Deine Ausgabe', 'Fehler', 'Tipp'].includes(k)), JSON.stringify(e.d));
   }
 });
 
@@ -65,7 +67,7 @@ def test_prompt():
     pruefe_ausgabe([1], woerter=["Treffer"])
 `;
   let r = lauf('x = input("Treffer eingeben: ")\nprint("Jacke an")\nprint("7")', tests).ergebnisse;
-  assert.equal(r[0].ok, false); assert.match(r[0].m, /Es fehlt „ja“/);
+  assert.equal(r[0].ok, false); assert.match(r[0].m, /„ja“ fehlt/);
   assert.equal(r[1].ok, false); assert.match(r[1].m, /Tipp: Plus statt mal\?/);
   assert.equal(r[2].ok, false, 'Text der Eingabeaufforderung darf nicht zählen');
   r = lauf('x = input()\nprint("Ja!")\nprint("Nein, doch nicht")', tests).ergebnisse;
@@ -88,7 +90,7 @@ def test_ungeordnet():
   let r = lauf('print("Sechsen: 3")\nprint("Einsen: 1")\nprint("30 Minuten")\nprint("7.5 km")', tests).ergebnisse;
   assert.deepEqual(r.map((e) => e.ok), [true, true, false, false]);
   r = lauf('print("7.5 km nach 30 Minuten")', tests).ergebnisse;
-  assert.match(r[2].m, /anderen Reihenfolge/);
+  assert.match(r[2].m, /Reihenfolge: erst 30, dann 7.5/);
   assert.equal(r[3].ok, true, 'ungeordnet: Reihenfolge egal');
 });
 
