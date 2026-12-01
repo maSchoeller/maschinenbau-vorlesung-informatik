@@ -35,43 +35,117 @@
   --dhbw-fw-semi:     600;
   --dhbw-fw-bold:     700;
 
-  /* Schriftgrößen */
-  --fs-xs:   0.75rem;
-  --fs-sm:   0.875rem;
-  --fs-base: 1rem;
-  --fs-md:   1.125rem;
-  --fs-lg:   1.5rem;
-  --fs-xl:   2rem;
-  --fs-2xl:  2.5rem;
+  /* Schriftgrößen: sechs Rollen (DESIGN.md, Typografie). Keine eigenen Größen in px/rem für Text;
+     Ausnahme: Beschriftungen in SVG-Grafiken (skalieren mit der Grafik). Kleinste Textgröße 13 px. */
+  --fs-xs:   0.8125rem;  /* 13 px  Fußnote: Zeitangaben, Zähler, Tastenkürzel, Leisten-Beschriftung */
+  --fs-sm:   0.9375rem;  /* 15 px  Bedienung: Knöpfe, Listen, Reiter, Tabellen, Code */
+  --fs-base: 1rem;       /* 16 px  Knöpfe groß, h4 */
+  --fs-text: 1.0625rem;  /* 17 px  Fließtext */
+  --fs-md:   1.125rem;   /* 18 px  Unterabschnitt (h3) */
+  --fs-lg:   1.5rem;     /* 24 px  Abschnitt (h2), Aufgabentitel */
+  --fs-xl:   2rem;       /* 32 px  Seitentitel (h1) */
+  --fs-2xl:  2.5rem;     /* 40 px  nur Titelfolie (Bestand) */
 
   /* Zeilenhöhen */
   --lh-body:    1.65;
   --lh-heading: 1.25;
   --lh-code:    1.6;
 
-  /* DHBW Farben */
-  --red:          #E2001A;
-  --red-dark:     #B50016;
-  --red-tint:     #FAE5E8;
+  /* Farben: Alle Farbwerte der Seiten stehen hier (DESIGN.md, Farbrollen). Andere Dateien benutzen nur diese Variablen;
+     feste Farbwerte gibt es dort nur in eigenen Variablen-Definitionen mit dunkler Variante (app/skripte/tests/design.test.mjs).
+     Dunkle Werte: Block „Dunkle Darstellung“ unten. Eine Farbe, eine Bedeutung:
+     Rot = Marke, Hauptknopf, aktiver Zustand, Akzentlinie. Fehler = --k-bad, immer mit Symbol. */
+  color-scheme: light dark;
+
+  /* Marke und Akzent */
+  --red:          #E2001A;   /* Flächen und Linien der Marke */
+  --red-dark:     #B50016;   /* Hauptknopf (Fläche), Text darauf: --auf-farbe */
+  --red-druck:    #8F0012;     /* Hauptknopf beim Überfahren */
+  --akzent-text:  #B50016;   /* roter Text: aktive Einträge, Termin-Nummern (Links sind Textfarbe mit roter Linie) */
+  --red-tint:     #FAE5E8;   /* aktiver Eintrag, Auswahl */
+  --red-hauch:    #FFF7F8;   /* sehr heller Akzent-Hintergrund */
   --red-mid:      #F0B3BB;
+  --link-linie:   #E2001A;   /* Unterstreichung der Links */
 
   /* Neutrale Farben */
   --text:         #1A1A1A;
-  --text-sec:     #6B7280;
-  --border:       #D1D5DB;
+  --k-muted:      #4B5563;   /* Sekundärtext, Kontrast >= 7:1 */
+  --text-sec:     #646B78;   /* Nebeninfo, Kontrast >= 4.5:1 auch auf --canvas */
+  --text-aus:     #C4C8CF;   /* deaktiviert, nur mit Text daneben */
+  --auf-farbe:    #FFFFFF;   /* Text auf farbigen Flächen (Rot, Grün, Code) */
+  --surface:      #FFFFFF;   /* Seite, Panel */
+  --papier:       #FFFFFF;   /* Grund für Grafiken, in beiden Darstellungen weiß */
+  --flaeche-hoch: #FFFFFF;   /* schwebende Ebene: Menüs, Dialoge, Popover */
   --canvas:       #F5F5F5;
-  --surface:      #FFFFFF;
+  --flaeche-leise:#F7F8FA;   /* Hover, ruhige Flächen */
+  --flaeche-grau: #F3F4F6;   /* Felder, Werte, Tabellenköpfe */
+  --k-line:       #E5E7EB;   /* Trennlinien */
+  --border:       #D1D5DB;   /* Rahmen */
+  --linie-stark:  #9CA3AF;   /* Rahmen beim Überfahren */
+  --linie-feld:   #6B7280;   /* Rahmen von Eingabefeldern, Kontrast >= 3:1 */
+  --k-focus:      #1A1A1A;
 
-  /* Code */
+  /* Status: Text, heller Hintergrund, Linie; Fläche = gefüllt mit --auf-farbe */
+  --k-ok:         #0B6B3A;
+  --k-ok-bg:      #EEF8F2;
+  --k-ok-stark:   #064427;
+  --ok-flaeche:   #0B6B3A;
+  --k-bad:        #9B1213;
+  --k-bad-bg:     #FDF0F1;
+  --k-bad-stark:  #5E0B0C;
+  --bad-flaeche:  #9B1213;
+  --k-warn:       #6B4A00;
+  --k-warn-line:  #B07A00;
+  --k-warn-bg:    #FFF9EC;
+  --k-warn-ring:  #FFD166;
+  --k-info:       #164B8C;
+  --k-info-bg:    #F2F7FC;
+  --k-info-hell:  #E6F0FA;
+  --info-flaeche: #164B8C;   /* gefüllt, Text darauf: --auf-farbe */
+  --warn-flaeche: #B45309;
+  --k-blitz:      #FFF1B8;   /* kurzes Aufleuchten geänderter Werte */
+  --meldung-bg:   #1F2937;   /* Meldungen unten links, Text: --auf-farbe */
+  --bit-e:        #FFE3B3;   /* Bit-Gruppen: Exponent */
+  --bit-m:        #CFE3FA;   /* Bit-Gruppen: Mantisse */
+  --lampe-an:     #FFD43B;
+  --lampe-schein: #FFF3BF;
+
+  /* Code: in beiden Darstellungen dunkel */
   --code-bg:      #1E2936;
+  --code-bg-2:    #18222E;   /* Kopf- und Fußleisten */
+  --code-out-bg:  #0F1720;   /* Ausgabe */
+  --code-rand:    #1E2936;   /* Rahmen der Editoren (dunkel: heller, damit sie sich von der Seite abheben) */
+  --code-linie:   #2C3B4B;
+  --code-rand-knopf:#52667A;
   --code-bg-in:   #E8F0F7;
   --code-text:    #E8EFF5;
+  --code-sub:     #B8C9D8;
+  --code-dim:     #9CB0C2;
   --code-comment: #7A9CB3;
   --code-kw:      #F97316;
   --code-str:     #22C55E;
   --code-num:     #A78BFA;
   --code-fn:      #60A5FA;
   --code-type:    #34D399;
+  --code-bi:      #F9A8D4;
+  --code-err:     #FFB3B3;
+  --code-mark:    #FF6B7D;   /* aktuelle Zeile */
+  --code-jetzt-bg:#3B2A2D;
+  --code-prev:    #6BA6D9;
+  --code-bp:      #FF4D5E;
+  --code-cur-bg:  #35506B;
+  --code-neu:     #FFF3C4;
+  --code-link:    #BFE0FF;
+  --code-hinweis: #FFD479;
+  --code-exam-bg: #3A2A12;
+  --code-exam-text:#FFE2A8;
+  --code-ok:      #86EFAC;   /* Erfolg auf Code-Grund */
+  --code-gelb:    #FACC15;
+  --code-cur-linie:#FFD166;   /* aktuelle Zeile im Ablauf */
+  --code-gelb-hell:#FDE68A;
+  --code-blau:    #93C5FD;
+  --code-fehler-bg:#5A1E24;
+  --video-bg:     #111111;
 
   /* Abstände */
   --sp-1:  4px;
@@ -93,6 +167,86 @@
   --max-w:      1200px;
   --slide-w:    900px;
   --gutter:     clamp(16px, 4vw, 48px);
+}
+
+/* ── 2a. Dunkle Darstellung (folgt der Systemeinstellung, kein Schalter in der App; Druck bleibt hell) ── */
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    --red:          #E8142E;   /* weiß darauf 4.6:1, auf der Seite 3.9:1 */
+    --red-dark:     #C8102E;
+    --red-druck:    #A50E24;
+    --akzent-text:  #FF7A85;
+    --red-tint:     #3A1A1F;
+    --red-hauch:    #241619;
+    --red-mid:      #6B2A33;
+    --link-linie:   #FF5A66;
+
+    --text:         #ECEEF1;
+    --k-muted:      #B4BAC3;
+    --text-sec:     #9AA1AB;
+    --text-aus:     #4A5058;
+    --auf-farbe:    #FFFFFF;
+    --surface:      #16181C;
+    --flaeche-hoch: #22262C;
+    --canvas:       #1C1F24;
+    --flaeche-leise:#1F2228;
+    --flaeche-grau: #262A30;
+    --k-line:       #2E333A;
+    --border:       #3D434B;
+    --linie-stark:  #6B737E;
+    --linie-feld:   #8A929C;
+    --k-focus:      #ECEEF1;
+
+    --k-ok:         #5BD08F;
+    --k-ok-bg:      #14281D;
+    --k-ok-stark:   #A7E8C2;
+    --ok-flaeche:   #0B6B3A;
+    --k-bad:        #FF8A8A;
+    --k-bad-bg:     #2E1719;
+    --k-bad-stark:  #FFC2C2;
+    --bad-flaeche:  #A3181B;
+    --k-warn:       #F2C46B;
+    --k-warn-line:  #C99A2E;
+    --k-warn-bg:    #2A2312;
+    --k-warn-ring:  #8A6A1E;
+    --k-info:       #8CB8F0;
+    --k-info-bg:    #15203A;
+    --k-info-hell:  #1C2B45;
+    --info-flaeche: #2B5C9E;
+    --warn-flaeche: #9A4A08;
+    --k-blitz:      #4A3F12;
+    --meldung-bg:   #3A3F47;
+    --bit-e:        #4A3714;
+    --bit-m:        #1E3654;
+    --lampe-schein: #5A4A10;
+
+    --code-bg-in:   #24303D;
+    --code-rand:    #34465A;
+  }
+  /* Bilder im Inhalt (Grafiken mit transparentem Grund und dunklen Linien): auf hellem Papier zeigen */
+  :where(main, .l-content, .app-inhalt) img:not([src$=".jpg"]):not([src$=".jpeg"]):not([src$=".webp"]):not(.k-ohne-papier) {
+    background: var(--papier); border-radius: var(--r-base); color-scheme: light;
+  }
+}
+
+/* ── 2b. Erhöhter Kontrast (Systemeinstellung „Kontrast erhöhen“) ── */
+@media (prefers-contrast: more) {
+  :root {
+    --k-line:      #9CA3AF;
+    --border:      #6B7280;
+    --linie-stark: #4B5563;
+    --text-sec:    #4B5563;
+    --k-muted:     #374151;
+  }
+}
+@media screen and (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root {
+    --k-line:      #6B737E;
+    --border:      #8A929C;
+    --linie-stark: #B4BAC3;
+    --text-sec:    #C9CED5;
+    --k-muted:     #D6DAE0;
+  }
 }
 
 /* ── 3. Reset ───────────────────────────────────────────────── */
@@ -126,8 +280,8 @@ li + li { margin-top: var(--sp-2); }
 li      { line-height: var(--lh-body); }
 
 strong  { font-weight: var(--dhbw-fw-semi); }
-a       { color: var(--red); }
-a:hover { color: var(--red-dark); text-decoration: underline; }
+a       { color: var(--text); text-decoration-color: var(--link-linie); }
+a:hover { color: var(--akzent-text); text-decoration: underline; }
 
 sup, sub { font-size: 0.75em; }
 
@@ -158,7 +312,7 @@ sup, sub { font-size: 0.75em; }
 .dhbw-header__logo-text {
   font-size:   var(--fs-md);
   font-weight: var(--dhbw-fw-bold);
-  color:       var(--red);
+  color:       var(--akzent-text);
   letter-spacing: -0.01em;
 }
 .dhbw-header__nav {
@@ -177,14 +331,14 @@ sup, sub { font-size: 0.75em; }
 }
 .dhbw-header__nav-link:hover,
 .dhbw-header__nav-link--active {
-  color:              var(--red);
+  color:              var(--akzent-text);
   border-bottom-color: var(--red);
 }
 
 /* ── 5. Hero / Titelfolie ───────────────────────────────────── */
 .dhbw-hero {
   background: var(--red);
-  color:      #fff;
+  color:      var(--auf-farbe);
   padding:    var(--sp-7) var(--gutter);
 }
 .dhbw-hero__inner {
@@ -194,8 +348,6 @@ sup, sub { font-size: 0.75em; }
 .dhbw-hero__label {
   font-size:      var(--fs-sm);
   font-weight:    var(--dhbw-fw-semi);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   opacity:        0.85;
   margin-bottom:  var(--sp-3);
 }
@@ -204,7 +356,7 @@ sup, sub { font-size: 0.75em; }
   font-weight:   var(--dhbw-fw-bold);
   line-height:   1.15;
   margin-bottom: var(--sp-3);
-  color:         #fff;
+  color:         var(--auf-farbe);
 }
 .dhbw-hero__subtitle {
   font-size:     var(--fs-lg);
@@ -243,7 +395,7 @@ sup, sub { font-size: 0.75em; }
 .dhbw-slide__number {
   font-size:   var(--fs-2xl);
   font-weight: var(--dhbw-fw-bold);
-  color:       var(--red);
+  color:       var(--akzent-text);
   line-height: 1;
   min-width:   2.5ch;
   flex-shrink: 0;
@@ -277,9 +429,7 @@ sup, sub { font-size: 0.75em; }
   display:        block;
   font-size:      var(--fs-sm);
   font-weight:    var(--dhbw-fw-bold);
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color:          var(--red);
+  color:          var(--akzent-text);
   margin-bottom:  var(--sp-2);
 }
 .dhbw-callout p  { margin: 0; }
@@ -287,29 +437,29 @@ sup, sub { font-size: 0.75em; }
 .dhbw-callout ul { margin-top: var(--sp-2); }
 
 .dhbw-callout--tip {
-  background:   #ECFDF5;
-  border-color: #059669;
+  background:   var(--k-ok-bg);
+  border-color: var(--k-ok);
 }
-.dhbw-callout--tip .dhbw-callout__label { color: #065F46; }
+.dhbw-callout--tip .dhbw-callout__label { color: var(--k-ok); }
 
 .dhbw-callout--example {
-  background:   #EFF6FF;
-  border-color: #3B82F6;
+  background:   var(--k-info-bg);
+  border-color: var(--k-info);
 }
-.dhbw-callout--example .dhbw-callout__label { color: #1D4ED8; }
+.dhbw-callout--example .dhbw-callout__label { color: var(--k-info); }
 
 .dhbw-callout--praxis {
-  background:   #FFF7ED;
-  border-color: #F97316;
+  background:   var(--k-warn-bg);
+  border-color: var(--k-warn-line);
 }
-.dhbw-callout--praxis .dhbw-callout__label { color: #C2410C; }
+.dhbw-callout--praxis .dhbw-callout__label { color: var(--k-warn); }
 
 .dhbw-callout--merksatz {
   background:   var(--red-tint);
   border-color: var(--red-dark);
   border-left-width: 6px;
 }
-.dhbw-callout--merksatz .dhbw-callout__label { color: var(--red-dark); }
+.dhbw-callout--merksatz .dhbw-callout__label { color: var(--akzent-text); }
 
 /* ── 8. Karten / Cards ──────────────────────────────────────── */
 .dhbw-card {
@@ -321,7 +471,7 @@ sup, sub { font-size: 0.75em; }
 .dhbw-card__title {
   font-size:     var(--fs-md);
   font-weight:   var(--dhbw-fw-semi);
-  color:         var(--red);
+  color:         var(--akzent-text);
   margin-bottom: var(--sp-3);
 }
 
@@ -345,7 +495,7 @@ sup, sub { font-size: 0.75em; }
   background: var(--surface);
 }
 .dhbw-columns__item h3 {
-  color:         var(--red);
+  color:         var(--akzent-text);
   margin-bottom: var(--sp-3);
   font-size:     var(--fs-md);
 }
@@ -374,7 +524,7 @@ sup, sub { font-size: 0.75em; }
 .dhbw-code .st { color: var(--code-str); }
 .dhbw-code .nm { color: var(--code-num); }
 .dhbw-code .cm { color: var(--code-comment); font-style: italic; }
-.dhbw-code .bi { color: #F9A8D4; }
+.dhbw-code .bi { color: var(--code-bi); }
 
 /* Code ohne Schrift-Ligaturen: Fira Code zeigt sonst >= als ≥, <= als ≤ und == als Doppelstrich.
    Studierende sollen sehen, was sie tippen. pruefe-seiten.mjs prüft jedes Element mit Fira Code. */
@@ -387,7 +537,7 @@ code, pre, kbd, samp, textarea, input, .pk-formel, .dhbw-code, .cm-editor, .cm-c
 
 code.dhbw-inline {
   background:    var(--code-bg-in);
-  color:         var(--red-dark);
+  color:         var(--akzent-text);
   font-family:   var(--dhbw-font-mono);
   font-size:     0.875em;
   padding:       0.1em 0.4em;
@@ -403,7 +553,7 @@ code.dhbw-inline {
 }
 .dhbw-table thead tr {
   background: var(--red);
-  color:      #fff;
+  color:      var(--auf-farbe);
 }
 .dhbw-table th {
   padding:        var(--sp-3) var(--sp-4);
@@ -424,11 +574,9 @@ code.dhbw-inline {
 .dhbw-badge {
   display:        inline-block;
   background:     var(--red-tint);
-  color:          var(--red-dark);
+  color:          var(--akzent-text);
   font-size:      var(--fs-xs);
   font-weight:    var(--dhbw-fw-semi);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   padding:        2px 8px;
   border-radius:  var(--r-sm);
 }
@@ -444,7 +592,7 @@ code.dhbw-inline {
 .dhbw-goals__title {
   font-size:     var(--fs-md);
   font-weight:   var(--dhbw-fw-bold);
-  color:         var(--red);
+  color:         var(--akzent-text);
   margin-bottom: var(--sp-4);
   display:       flex;
   align-items:   center;
@@ -455,7 +603,7 @@ code.dhbw-inline {
 
 /* ── 14. Footer ─────────────────────────────────────────────── */
 .dhbw-footer {
-  background:  var(--text);
+  background:  var(--meldung-bg);
   color:       rgba(255,255,255,0.75);
   padding:     var(--sp-6) var(--gutter);
   font-size:   var(--fs-sm);
@@ -472,7 +620,7 @@ code.dhbw-inline {
 }
 .dhbw-footer__brand {
   font-weight: var(--dhbw-fw-semi);
-  color:       var(--red);
+  color:       var(--auf-farbe);
 }
 
 /* ── 15. Utility ────────────────────────────────────────────── */
@@ -481,7 +629,7 @@ code.dhbw-inline {
 .mt-6  { margin-top: var(--sp-6); }
 .mt-7  { margin-top: var(--sp-7); }
 .mb-5  { margin-bottom: var(--sp-5); }
-.text-red  { color: var(--red); }
+.text-red  { color: var(--akzent-text); }
 .text-sec  { color: var(--text-sec); }
 .font-semi { font-weight: var(--dhbw-fw-semi); }
 .font-mono { font-family: var(--dhbw-font-mono); }

@@ -7,12 +7,12 @@
 .v02-knoepfe { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0 0 var(--sp-4); }
 .v02-knopf {
   font: inherit; font-weight: 600; font-size: var(--fs-sm); min-height: 44px; min-width: 44px; padding: 6px 16px;
-  border: 2px solid var(--red-dark); border-radius: var(--r-base); background: #fff; color: var(--red-dark); cursor: pointer;
+  border: 2px solid var(--red-dark); border-radius: var(--r-base); background: var(--surface); color: var(--akzent-text); cursor: pointer;
   font-variant-numeric: tabular-nums;
 }
 .v02-knopf.is-code { font-family: var(--dhbw-font-mono); min-width: 56px; }
 .v02-knopf:hover { background: var(--red-tint); }
-.v02-knopf[aria-pressed="true"] { background: var(--red-dark); color: #fff; }
+.v02-knopf[aria-pressed="true"] { background: var(--red-dark); color: var(--auf-farbe); }
 
 /* 1. Reicht das Geld? */
 .v02-vergleich { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-4) var(--sp-5); align-items: start; }
@@ -36,12 +36,12 @@
 .v02-weiche { display: grid; grid-template-columns: minmax(300px, 1.15fr) minmax(0, 1fr); gap: var(--sp-5); align-items: start; }
 .v02-pap .pap-n .pap-shape, .v02-pap .pap-line, .v02-pap .pap-ah, .v02-pap .pap-t { transition: none; }
 .v02-pap .pap-n.is-nebenweg { opacity: .55; }
-.v02-pap .pap-n.is-nebenweg .pap-shape { stroke: #6B7280; stroke-dasharray: 5 4; }
-.v02-pap .pap-n.is-weg .pap-shape { fill: var(--red-tint); stroke: #E2001A; stroke-width: 3.2; }
+.v02-pap .pap-n.is-nebenweg .pap-shape { stroke: var(--text-sec); stroke-dasharray: 5 4; }
+.v02-pap .pap-n.is-weg .pap-shape { fill: var(--red-tint); stroke: var(--red); stroke-width: 3.2; }
 .v02-pap .pap-e.is-nebenweg { opacity: .55; }
-.v02-pap .pap-e.is-nebenweg .pap-line { stroke: #6B7280; stroke-dasharray: 5 4; }
-.v02-pap .pap-e.is-weg .pap-line { stroke: #E2001A; stroke-width: 3.4; }
-.v02-pap .pap-e.is-weg .pap-ah { fill: #E2001A; }
+.v02-pap .pap-e.is-nebenweg .pap-line { stroke: var(--text-sec); stroke-dasharray: 5 4; }
+.v02-pap .pap-e.is-weg .pap-line { stroke: var(--red); stroke-width: 3.4; }
+.v02-pap .pap-e.is-weg .pap-ah { fill: var(--red); }
 .v02-fragen, .v02-ausgaben { margin: 0 0 var(--sp-4); padding-left: 1.4em; }
 .v02-fragen li, .v02-ausgaben li { margin-bottom: var(--sp-1); font-variant-numeric: tabular-nums; }
 .v02-fragen li.is-wahr { color: var(--k-ok); }

@@ -542,13 +542,13 @@
     if (cssDa) return; cssDa = true;
     var s = document.createElement('style');
     s.textContent =
-      'dialog.ka-dialog{margin:auto;border:0;border-top:3px solid var(--red,#E2001A);border-radius:var(--r-card,8px);padding:24px 28px;width:min(34rem,calc(100vw - 48px));box-sizing:border-box;color:var(--text,#1A1A1A);background:#fff;box-shadow:0 10px 36px rgba(0,0,0,.28)}' +
+      'dialog.ka-dialog{margin:auto;border:0;border-top:3px solid var(--red,#E2001A);border-radius:var(--r-card,8px);padding:24px 28px;width:min(34rem,calc(100vw - 48px));box-sizing:border-box;color:var(--text,#1A1A1A);background:var(--flaeche-hoch,#fff);box-shadow:0 10px 36px rgba(0,0,0,.28)}' +
       'dialog.ka-dialog::backdrop{background:rgba(0,0,0,.45)}' +
       '.ka-dialog h2{margin:0 0 12px;font-size:1.25rem}.ka-dialog p{margin:0 0 12px;max-width:none}' +
       '.ka-dialog__knoepfe{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end;margin-top:20px}' +
-      '.ka-statusknopf{font:inherit;font-weight:700;color:var(--red-dark,#B50016);background:none;border:1px solid var(--red-dark,#B50016);border-radius:4px;min-height:32px;padding:0 10px;margin-left:8px;cursor:pointer}' +
+      '.ka-statusknopf{font:inherit;font-weight:700;color:var(--akzent-text,#B50016);background:none;border:1px solid var(--red-dark,#B50016);border-radius:4px;min-height:32px;padding:0 10px;margin-left:8px;cursor:pointer}' +
       '.ka-statusknopf:hover{background:var(--red-tint,#FAE5E8)}' +
-      '.ka-punkt{position:absolute;top:8px;left:calc(50% + 7px);width:9px;height:9px;border-radius:50%;background:var(--k-ok,#1B7F3B);border:2px solid #fff;box-sizing:content-box}' +
+      '.ka-punkt{position:absolute;top:8px;left:calc(50% + 7px);width:9px;height:9px;border-radius:50%;background:var(--k-ok,#1B7F3B);border:2px solid var(--surface,#fff);box-sizing:content-box}' +
       '.ka-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}';
     document.head.appendChild(s);
   }

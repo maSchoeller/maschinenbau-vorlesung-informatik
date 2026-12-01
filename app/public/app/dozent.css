@@ -14,9 +14,9 @@
 .dz-wahl label { font-weight: 600; font-size: var(--fs-sm); }
 .dz-wahl select {
   font: inherit; min-height: 44px; min-width: 22em; max-width: 100%; padding: 0 var(--sp-3);
-  border: 1px solid #6B7280; border-radius: var(--r-base); background: #fff; color: var(--text);
+  border: 1px solid var(--linie-feld); border-radius: var(--r-base); background: var(--surface); color: var(--text);
 }
-.dz-wahl select:focus-visible { outline: 3px solid var(--k-focus, #1A1A1A); outline-offset: 2px; }
+.dz-wahl select:focus-visible { outline: 3px solid var(--k-focus); outline-offset: 2px; }
 .dz-stand { margin: 0 auto var(--sp-2) 0; }
 .dz-wenig { margin-top: var(--sp-5); max-width: var(--k-measure); padding: var(--sp-3) var(--sp-4); border-left: 3px solid var(--k-info); background: var(--k-info-bg); }
 

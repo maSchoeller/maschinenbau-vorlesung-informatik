@@ -6,17 +6,17 @@
 
 /* ── PAP als inline-SVG (Grundregeln, identisch zu v05.css) ───── */
 .pap-wrap { overflow-x: auto; margin: var(--k-block-gap) 0; padding: 2px 2px 6px; max-width: 100%; }
-.pap { --pap-line: #1A1A1A; display: block; width: 100%; height: auto; min-width: var(--pap-min, 0); max-width: var(--pap-max, 100%); margin: 0 auto; color: var(--text); font-family: inherit; }
-.pap .pap-shape { fill: #fff; stroke: var(--pap-line); stroke-width: 1.8; stroke-linejoin: round; }
+.pap { --pap-line: var(--text); display: block; width: 100%; height: auto; min-width: var(--pap-min, 0); max-width: var(--pap-max, 100%); margin: 0 auto; color: var(--text); font-family: inherit; }
+.pap .pap-shape { fill: var(--surface); stroke: var(--pap-line); stroke-width: 1.8; stroke-linejoin: round; }
 .pap .pap-line { fill: none; stroke: var(--pap-line); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: butt; }
 .pap .pap-line--in { stroke-width: 1.5; }
 .pap .pap-ah { fill: var(--pap-line); stroke: none; }
 .pap .pap-hit { fill: none; stroke: transparent; stroke-width: 14; pointer-events: none; }
 .pap text { font-family: inherit; font-size: 13.5px; fill: var(--text); pointer-events: none; }
 .pap .pap-lab { font-size: 12.5px; font-weight: 700; }
-.pap .pap-badge circle { fill: #4B5563; stroke: none; }
-.pap .pap-badge text { fill: #fff; font-size: 11px; font-weight: 700; }
-.pap-n.is-gap .pap-shape { fill: #FAFAFA; stroke-dasharray: 6 4; }
+.pap .pap-badge circle { fill: var(--k-muted); stroke: none; }
+.pap .pap-badge text { fill: var(--surface); font-size: 11px; font-weight: 700; }
+.pap-n.is-gap .pap-shape { fill: var(--flaeche-leise); stroke-dasharray: 6 4; }
 .pap-n.is-gap .pap-t { fill: var(--k-muted); font-style: italic; }
 
 /* ── Editor-Baustein ─────────────────────────────────────────── */
@@ -27,24 +27,24 @@
 .ped-zoomlab { min-width: 3.6em; text-align: center; font-size: var(--fs-sm); color: var(--k-muted); font-variant-numeric: tabular-nums; }
 
 /* Zeichenfläche: eigener Scrollbereich, Plan in Originalgröße (Zoom über --ped-zoom) */
-.ped-pap { overflow: auto; background: #fff; border: 1px solid var(--k-line); border-radius: var(--r-base); padding: var(--sp-2) var(--sp-3) var(--sp-4); max-height: min(78vh, 900px); min-height: 11rem; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.ped-pap { overflow: auto; background: var(--surface); border: 1px solid var(--k-line); border-radius: var(--r-base); padding: var(--sp-2) var(--sp-3) var(--sp-4); max-height: min(78vh, 900px); min-height: 11rem; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
 .ped-pap .pap { width: calc(var(--pap-max, 300px) * var(--ped-zoom, 1)); max-width: none; min-width: 0; margin: 0 auto; }
 .ped-plan { margin-top: var(--sp-4); padding-top: var(--sp-2); border-top: 1px dashed var(--k-line); }
 .ped-plan:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
-.ped-plan__title, .pap-plan__title { margin: 0 0 var(--sp-1); font-size: var(--fs-sm, .875rem); font-weight: 600; color: var(--k-muted); text-align: center; }
+.ped-plan__title, .pap-plan__title { margin: 0 0 var(--sp-1); font-size: var(--fs-sm); font-weight: 600; color: var(--k-muted); text-align: center; }
 .pap--edit .pap-n { cursor: pointer; }
-.pap--edit .pap-n:hover .pap-shape { fill: #F3F4F6; }
+.pap--edit .pap-n:hover .pap-shape { fill: var(--flaeche-grau); }
 .pap--edit .pap-n:focus { outline: none; }
 .pap--edit .pap-n:focus-visible .pap-shape { stroke: var(--k-focus); stroke-width: 4; }
-.pap--edit .pap-n.is-sel .pap-shape { fill: var(--red-tint); stroke: #E2001A; stroke-width: 3.4; }
-.pap--edit .pap-n.is-sel:focus-visible .pap-shape { stroke: #E2001A; stroke-width: 4.6; }
+.pap--edit .pap-n.is-sel .pap-shape { fill: var(--red-tint); stroke: var(--red); stroke-width: 3.4; }
+.pap--edit .pap-n.is-sel:focus-visible .pap-shape { stroke: var(--red); stroke-width: 4.6; }
 .pap--edit .pap-n.is-sel.is-gap .pap-shape { stroke-dasharray: 6 4; }
 
 /* Einfügemarken: kleines +, Trefferfläche 40 px */
 .ped-mark { cursor: pointer; }
 .ped-mark-hit { fill: transparent; stroke: none; }
-.ped-mark-dot { fill: #fff; stroke: #6B7280; stroke-width: 1.6; }
-.ped-mark-plus { fill: none; stroke: #4B5563; stroke-width: 1.9; stroke-linecap: round; }
+.ped-mark-dot { fill: var(--surface); stroke: var(--text-sec); stroke-width: 1.6; }
+.ped-mark-plus { fill: none; stroke: var(--k-muted); stroke-width: 1.9; stroke-linecap: round; }
 .ped-mark:hover .ped-mark-dot { fill: var(--red-tint); stroke: var(--red-dark); }
 .ped-mark:hover .ped-mark-plus { stroke: var(--red-dark); }
 .ped-mark:focus { outline: none; }
@@ -61,11 +61,11 @@
 .ped-actions .k-btn--small { min-height: 44px; }
 
 /* Einfügemenü (Popover; auf dem Handy als Blatt am unteren Rand) */
-.ped-menu { position: fixed; z-index: 400; width: 280px; max-height: calc(100vh - 16px); overflow: auto; background: #fff; border: 2px solid #4B5563; border-radius: var(--r-base); box-shadow: 0 8px 28px rgba(0, 0, 0, .2); padding: var(--sp-2); display: grid; gap: 2px; }
-.ped-menu__title { margin: 0; padding: var(--sp-1) var(--sp-2); font-size: var(--fs-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--k-muted); }
+.ped-menu { position: fixed; z-index: 400; width: 280px; max-height: calc(100vh - 16px); overflow: auto; background: var(--flaeche-hoch); border: 2px solid var(--k-muted); border-radius: var(--r-base); box-shadow: 0 8px 28px rgba(0, 0, 0, .2); padding: var(--sp-2); display: grid; gap: 2px; }
+.ped-menu__title { margin: 0; padding: var(--sp-1) var(--sp-2); font-size: var(--fs-xs); font-weight: 700; color: var(--k-muted); }
 .ped-menu__seg { margin: var(--sp-1) var(--sp-2) var(--sp-2); display: flex; }
 .ped-menu__seg button { flex: 1; }
-.ped-menu__item { display: grid; text-align: left; min-height: 48px; padding: 6px var(--sp-3); border: 0; border-radius: var(--r-base); background: #fff; font: inherit; color: var(--text); cursor: pointer; }
+.ped-menu__item { display: grid; text-align: left; min-height: 48px; padding: 6px var(--sp-3); border: 0; border-radius: var(--r-base); background: transparent; font: inherit; color: var(--text); cursor: pointer; }
 .ped-menu__item span { font-size: var(--fs-sm); color: var(--k-muted); }
 .ped-menu__item:hover, .ped-menu__item:focus-visible { background: var(--red-tint); }
 @media (max-width: 640px) {
@@ -87,7 +87,7 @@
 .ped-status.is-ok { color: var(--k-ok); font-weight: 600; }
 .ped-warn { color: var(--k-warn); font-weight: 600; }
 .ped-open { margin-top: var(--sp-2); }
-.ped-open summary, .ped-details summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--red-dark); }
+.ped-open summary, .ped-details summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--akzent-text); }
 .ped-files { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-1); }
 .ped-files li { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; padding: 2px 0; border-bottom: 1px solid var(--k-line); }
 .ped-files__name { flex: 1 1 12rem; font-weight: 600; }

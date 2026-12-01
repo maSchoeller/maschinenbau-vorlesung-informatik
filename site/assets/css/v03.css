@@ -5,22 +5,22 @@
 .v03-schalterreihe { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-bottom: var(--sp-4); }
 .v03-schalter {
   display: grid; justify-items: center; gap: var(--sp-2); min-width: 128px; min-height: 44px; padding: var(--sp-3) var(--sp-4);
-  font: inherit; font-weight: 600; color: var(--text); background: #fff; cursor: pointer;
+  font: inherit; font-weight: 600; color: var(--text); background: var(--surface); cursor: pointer;
   border: 2px solid var(--text); border-radius: var(--r-base);
 }
-.v03-schalter__hebel { position: relative; width: 56px; height: 28px; border-radius: 14px; background: #E5E7EB; border: 2px solid var(--text); }
+.v03-schalter__hebel { position: relative; width: 56px; height: 28px; border-radius: 14px; background: var(--k-line); border: 2px solid var(--text); }
 .v03-schalter__hebel::after { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: var(--text); }
 .v03-schalter.is-an { border-color: var(--red-dark); background: var(--red-tint); }
 .v03-schalter.is-an .v03-schalter__hebel { background: var(--red-dark); border-color: var(--red-dark); }
-.v03-schalter.is-an .v03-schalter__hebel::after { left: 30px; background: #fff; }
+.v03-schalter.is-an .v03-schalter__hebel::after { left: 30px; background: var(--surface); }
 .v03-schalter__zustand { font-variant-numeric: tabular-nums; }
 .v03-schalter__name { font-size: var(--fs-sm); }
 
 .v03-lampen { display: flex; flex-wrap: wrap; gap: var(--sp-4); }
 .v03-lampe { display: grid; justify-items: center; gap: var(--sp-1); min-width: 128px; padding: var(--sp-3); border-top: 3px solid var(--k-line); background: var(--canvas); }
-.v03-lampe__licht { width: 44px; height: 44px; border-radius: 50%; border: 3px solid #6B7280; background: #fff; }
+.v03-lampe__licht { width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--linie-feld); background: var(--surface); }
 .v03-lampe.is-an { border-top-color: var(--red); }
-.v03-lampe.is-an .v03-lampe__licht { background: #FFD43B; border-color: #B45309; box-shadow: 0 0 0 4px #FFF3BF; }
+.v03-lampe.is-an .v03-lampe__licht { background: var(--lampe-an); border-color: var(--k-warn-line); box-shadow: 0 0 0 4px var(--lampe-schein); }
 .v03-lampe__name { font-size: var(--fs-sm); font-weight: 600; }
 .v03-lampe__zustand { font-variant-numeric: tabular-nums; }
 
@@ -32,7 +32,7 @@
 
 .v03-auswahlzeile { display: grid; gap: var(--sp-1); margin-bottom: var(--sp-4); }
 .v03-auswahlzeile label { font-size: var(--fs-sm); font-weight: 600; }
-.v03-auswahl { font: inherit; min-height: 44px; padding: var(--sp-2) var(--sp-3); color: var(--text); background: #fff; border: 2px solid var(--text); border-radius: var(--r-base); max-width: 100%; }
+.v03-auswahl { font: inherit; min-height: 44px; padding: var(--sp-2) var(--sp-3); color: var(--text); background: var(--surface); border: 2px solid var(--text); border-radius: var(--r-base); max-width: 100%; }
 .v03-drei-tabelle { overflow-x: auto; }
 .v03-tabelle td.v03-ergebnis { font-weight: 700; }
 .v03-drei-bau .v03-schalter { min-width: 104px; }
