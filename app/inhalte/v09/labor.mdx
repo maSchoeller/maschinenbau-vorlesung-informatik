@@ -1,6 +1,6 @@
 ---
 titel: "Termin 09 · Programmierlabor · Informatik Maschinenbau"
-beschreibung: "Programmierlabor zu Termin 09: ein Programm in Funktionen zerlegen, den Hauptplan mit Unterprogrammen zeichnen, eine Zufallszahl mit random.randint ziehen, der Spielzeug-Rechner Befehl für Befehl. Mit Training zum Spielzeug-Rechner, zu Medaillen, zum Zahlenraten und zum Zerlegen für zu Hause."
+beschreibung: "Programmierlabor zu Termin 09: ein Programm in Funktionen zerlegen, den Hauptplan mit Unterprogrammen zeichnen, eine Zufallszahl mit random.randint ziehen, der Spielzeug-Rechner Befehl für Befehl. Mit Training zum Spielzeug-Rechner, zu Medaillen, zum Zahlenraten und zum Zerlegen für zu Hause und einer freiwilligen Vertiefung: Pasch-Jagd entwerfen."
 body:
   data-lesson: V09
   data-page: labor
@@ -341,6 +341,60 @@ Rückgabe: text
 1. Lies zuerst den Plan der Funktion: Was geht in `bewerte` hinein, was kommt heraus?
 2. `import random` ist die erste Zeile. Die Funktion steht vor dem Hauptprogramm, wo sie benutzt wird.
 3. Die Aufgabe „Lücken füllen: Ein Tipp“: Du hast das fast genauso schon geschrieben.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="a-vertiefung-entwurf" titel="Vertiefung: Pasch-Jagd entwerfen" teil="A" sterne="1" min="6" extra="freiwillig">
+
+<p class="l-task__intro">Diese Station gehört zur Vertiefung im Termin und zählt nicht in deinem Fortschritt. Hier wird nichts programmiert, nur entworfen: Aus einer Spielregel werden Funktionen mit Parametern und Rückgabe.</p>
+
+Das Spiel: Der Rechner wirft immer wieder zwei Würfel, bis ein Pasch kommt, also zwei gleiche Augenzahlen. Ein Wurf sind beide Würfel zusammen. Am Ende zeigt er, wie viele Würfe es waren. Beispiel: Die Würfe 3 und 5, dann 2 und 6, dann 4 und 4 ergeben `Würfe bis zum Pasch: 3`.
+
+Zwei Aufgaben haben etwas, das hineingeht, und etwas, das herauskommt. Sie werden Funktionen:
+
+<div class="k-tablewrap">
+<table class="k-types">
+<thead><tr><th scope="col">Funktion</th><th scope="col">Aufgabe</th></tr></thead>
+<tbody>
+<tr><td><code>wuerfel()</code></td><td>wirft einen Würfel und gibt die Augenzahl zurück</td></tr>
+<tr><td><code>ist_pasch(a, b)</code></td><td>sagt, ob zwei Augenzahlen gleich sind</td></tr>
+</tbody>
+</table>
+</div>
+
+Das Zählen und die Ausgabe bleiben im Hauptprogramm. Schreib auf Papier, wie viele Parameter jede Funktion hat und was sie zurückgibt. Dann prüf hier. Trag nur die Zahl oder das Wort ein.
+
+<Aufgabe art="trace" id="w-pasch-entwurf" data-count="0">
+
+<Daten datei="labor/w-pasch-entwurf.daten.json" />
+
+</Aufgabe>
+
+</Station>
+
+<Station id="a-vertiefung-pasch" titel="Vertiefung: Pasch-Jagd, Hauptplan" teil="A" sterne="2" min="12" extra="freiwillig">
+
+<p class="l-task__intro">Diese Station gehört zur Vertiefung im Termin und zählt nicht in deinem Fortschritt. Die zwei Funktionen aus der vorigen Station stehen schon im Plan, gezeichnet wird nur der Hauptplan. „Prüfen“ führt deinen Plan mit Beispielwerten aus.</p>
+
+<Aufgabe art="pap-zeichnen" id="w-pasch" titel="Pasch-Jagd" data-count="0" data-timeout="8000" data-erlaubt="out,op,while,call">
+
+Der Rechner wirft immer wieder zwei Würfel, bis ein Pasch kommt, und zählt die Würfe (ein Wurf sind beide Würfel). Danach gibt er zum Beispiel `Würfe bis zum Pasch: 3` aus, mit der Zahl der Würfe an der Stelle der 3. Die Funktionen `wuerfel()` und `ist_pasch(a, b)` stehen schon da, die Zeile `import random` auch. Zeichne den übrigen Hauptplan: Beide Würfel werden mit `wuerfel()` geworfen, die Prüfung macht `ist_pasch`. Den Code dazu musst du nicht schreiben. Unter dem Plan steht er, falls du ihn ansehen und ausführen willst.
+
+<Python rolle="tests" datei="labor/w-pasch.tests.py" />
+
+<Daten datei="labor/w-pasch.start.json" rolle="start" />
+
+<Daten datei="labor/w-pasch.solution.json" rolle="solution" />
+
+<Tipps>
+
+1. Was passiert in jeder Runde? Was steht vor der Schleife?
+2. Zwei Zahlen vor der Schleife: die Zahl der Würfe und ein Wert für „Pasch“, der am Anfang noch nicht stimmt. Die Schleife läuft, solange das noch nicht stimmt.
+3. In der Schleife stehen drei Rechtecke mit Doppellinien (zwei Würfel, die Prüfung) und ein Rechteck, das die Würfe um 1 erhöht. Die Ausgabe steht nach der Schleife.
 
 </Tipps>
 

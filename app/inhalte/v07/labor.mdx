@@ -1,6 +1,6 @@
 ---
 titel: "Termin 07 · Programmierlabor · Informatik Maschinenbau"
-beschreibung: "Programmierlabor zu Termin 07: eigene Funktionen mit def und return, ein Funktionsplan im Editor, Kommazahlen vor dem Vergleich runden, Wertebereich und Überlauf. Mit Training zu Zählern, Blättern, Preisen und einem Zylinder für zu Hause."
+beschreibung: "Programmierlabor zu Termin 07: eigene Funktionen mit def und return, ein Funktionsplan im Editor, Kommazahlen vor dem Vergleich runden, Wertebereich und Überlauf. Mit zwei freiwilligen Vertiefungen (Funktion in der Schleife, Probeaufrufe) und Training zu Zählern, Blättern, Preisen und einem Zylinder für zu Hause."
 body:
   data-lesson: V07
   data-page: labor
@@ -360,6 +360,68 @@ Rückgabe: betrag - rabatt
 </Aufgabe>
 
 <p class="k-small k-muted">Für Schnelle: Ruf `endpreis` ein zweites Mal auf, mit dem Endpreis und 10 Prozent, und gib vor der Endpreis-Zeile eine Zeile `Sonderpreis: …` aus. Die Tests lesen nur die Zeile, die mit `Endpreis` beginnt.</p>
+
+</Station>
+
+<Station id="a-vertiefung-tabelle" titel="Vertiefung: Umrechnungstabelle" teil="A" sterne="2" min="10" extra="freiwillig">
+
+<p class="l-task__intro">Diese Station gehört zur Vertiefung im Termin und zählt nicht in deinem Fortschritt. Du rufst die Funktion `fahrenheit` aus dem vorgerechneten Beispiel nicht nur einmal auf, sondern in einer Schleife.</p>
+
+<Aufgabe art="code" id="w-vertiefung-tabelle" titel="Umrechnungstabelle" data-count="0" data-mode="programm">
+
+<div class="a-task__text">
+
+Das Programm soll eine Tabelle von -20 bis 40 Grad Celsius in 10er-Schritten ausgeben, je Temperatur eine Zeile, zum Beispiel `20 Grad Celsius = 68.0 Grad Fahrenheit`. Die Funktion `fahrenheit(c)` steht schon in der Vorlage. Du schreibst die Schleife darunter: Sie zählt mit `range` die Temperaturen durch, ruft die Funktion auf und gibt die Zeile aus. Sieben Zeilen entstehen: -20, -10, 0, 10, 20, 30 und 40 Grad.
+
+</div>
+
+<Editor datei="labor/w-vertiefung-tabelle.vorlage.py" aria-label="Python-Code: Umrechnungstabelle" />
+
+<Python rolle="tests" datei="labor/w-vertiefung-tabelle.tests.py" />
+
+<Python rolle="solution" datei="labor/w-vertiefung-tabelle.solution.py" />
+
+<Tipps>
+
+1. Die Schleife aus Termin 06: `range(start, stopp, schritt)`. Der Stoppwert gehört nie dazu. Wie lautet er, damit die 40 noch dabei ist?
+2. In der Schleife steht in `c` jeweils die Temperatur. Ruf `fahrenheit(c)` auf und speichere das Ergebnis in einer Variablen.
+3. Die Ausgabe ist ein f-String mit `{c}` und `{f:.1f}`. Aufruf und Ausgabe stehen eingerückt unter `for`.
+
+</Tipps>
+
+</Aufgabe>
+
+<p class="k-small k-muted">Für Schnelle: Gib die Tabelle in Schritten von 5 Grad aus oder zähl rückwärts von 40 nach -20 (Schritt -10).</p>
+
+</Station>
+
+<Station id="a-vertiefung-probe" titel="Vertiefung: Probeaufruf und Fehler" teil="A" sterne="2" min="10" extra="freiwillig">
+
+<p class="l-task__intro">Diese Station gehört zur Vertiefung im Termin und zählt nicht in deinem Fortschritt. Eine Funktion testest du, bevor du ihr traust: mit einem Probeaufruf, dessen Ergebnis du kennst.</p>
+
+<Aufgabe art="code" id="w-vertiefung-probe" titel="Probeaufruf und Fehler" data-count="0" data-mode="programm">
+
+<div class="a-task__text">
+
+Bekannt ist: 0 Grad Celsius sind 32 Grad Fahrenheit und 100 Grad sind 212. Ein Probeaufruf vergleicht, was du **erwartest**, mit dem, was du **bekommst**. In der Vorlage stehen zwei solche Probeaufrufe und eine Tabelle für 0, 50 und 100 Grad. Führ das Programm aus und lies, was erwartet wird und was herauskommt. Zwei Fehler stecken darin. Den einen findest du an der Zeile `None`, den anderen nur, weil der Probeaufruf `32.0` erwartet. Behebe beide, bis die Tabelle `0 Grad Celsius = 32.0 Grad Fahrenheit`, `50 Grad Celsius = 122.0 Grad Fahrenheit` und `100 Grad Celsius = 212.0 Grad Fahrenheit` zeigt.
+
+</div>
+
+<Editor datei="labor/w-vertiefung-probe.vorlage.py" aria-label="Python-Code: Probeaufruf und Fehler" />
+
+<Python rolle="tests" datei="labor/w-vertiefung-probe.tests.py" />
+
+<Python rolle="solution" datei="labor/w-vertiefung-probe.solution.py" />
+
+<Tipps>
+
+1. Vergleich erwartet und bekommen: Beim Probeaufruf `fahrenheit(0)` wird 32.0 erwartet. Was steht links vor dem Wort „erwartet“, und welche Zahl erscheint schon eine Zeile davor?
+2. Steht `None` da, gibt die Funktion nichts zurück. Sie zeigt mit `print` nur an. Erinnere dich an Abschnitt 3 der Lerneinheit.
+3. Läuft `None` nicht mehr, aber bei 0 Grad erscheint nicht 32.0, stimmt die Formel nicht. Vergleich sie mit der Formel aus dem vorgerechneten Beispiel: Wo steht die Klammer?
+
+</Tipps>
+
+</Aufgabe>
 
 </Station>
 

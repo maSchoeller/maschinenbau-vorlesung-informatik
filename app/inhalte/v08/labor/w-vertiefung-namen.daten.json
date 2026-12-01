@@ -1,0 +1,87 @@
+{
+ "typhinweis": false,
+ "code": [
+  "def ist_teilbar(zahl, teiler):",
+  "    if zahl % teiler == 0:",
+  "        return True",
+  "    else:",
+  "        return False",
+  "",
+  "def buzz(zahl):",
+  "    if ist_teilbar(zahl, 3) or ist_teilbar(zahl, 5):",
+  "        return \"Buzz\"",
+  "    return \"nichts\"",
+  "",
+  "zahl = 10",
+  "wort = buzz(zahl)",
+  "print(wort)"
+ ],
+ "vars": [
+  "zahl draußen",
+  "zahl in buzz",
+  "zahl in ist_teilbar",
+  "teiler",
+  "Rückgabe"
+ ],
+ "steps": [
+  {
+   "line": 12,
+   "set": { "zahl draußen": "10" },
+   "hint": "zahl draußen bekommt den Wert 10."
+  },
+  {
+   "line": 13,
+   "set": { "zahl in buzz": "10" },
+   "frage": "Zeile 13 ruft buzz auf. Die Funktion läuft jetzt los. Trag ein, welchen Wert ihre zahl dabei bekommt.",
+   "hint": "Der Aufruf gibt der zahl in buzz den Wert von zahl draußen. Es ist ein eigener Platz."
+  },
+  {
+   "line": 8,
+   "set": { "zahl in ist_teilbar": "10", "teiler": "3" },
+   "frage": "Zeile 8 ruft zuerst ist_teilbar(zahl, 3) auf. Trag ein, welche Werte zahl in ist_teilbar und teiler dabei bekommen.",
+   "hint": "Die Funktion bekommt zwei Werte: die zahl aus buzz und die 3."
+  },
+  {
+   "line": 5,
+   "set": { "Rückgabe": "False" },
+   "frage": "10 % 3 ist 1, nicht 0. Also läuft der else-Zweig. Trag in die Spalte Rückgabe ein, was ist_teilbar zurückgibt (True oder False, ohne Anführungszeichen).",
+   "hint": "Der Rest ist 1, die Bedingung in Zeile 2 ist falsch, Zeile 5 gibt False zurück."
+  },
+  {
+   "line": 8,
+   "set": { "zahl in ist_teilbar": "weg", "teiler": "weg" },
+   "frage": "Zeile 8 ist noch einmal dran: Der erste Aufruf von ist_teilbar ist zu Ende, die Bedingung ist wegen or noch offen. Was ist mit zahl in ist_teilbar und teiler passiert? Einen Namen, den es nicht mehr gibt, trägst du als weg ein.",
+   "hint": "Die Namen der Funktion gibt es nur, solange sie läuft. Nach dem Ende sind sie weg."
+  },
+  {
+   "line": 8,
+   "set": { "zahl in ist_teilbar": "10", "teiler": "5" },
+   "frage": "Wegen or kommt jetzt ist_teilbar(zahl, 5). Ein neuer Aufruf, neue Plätze. Trag ein, welche Werte zahl in ist_teilbar und teiler jetzt haben.",
+   "hint": "Wieder bekommt die Funktion die zahl aus buzz, jetzt zusammen mit der 5."
+  },
+  {
+   "line": 3,
+   "set": { "Rückgabe": "True" },
+   "frage": "10 % 5 ist 0. Also läuft der if-Zweig in Zeile 3. Trag in die Spalte Rückgabe ein, was ist_teilbar zurückgibt (True oder False, ohne Anführungszeichen).",
+   "hint": "Der Rest ist 0, die Bedingung in Zeile 2 ist wahr, Zeile 3 gibt True zurück."
+  },
+  {
+   "line": 9,
+   "set": { "zahl in ist_teilbar": "weg", "teiler": "weg", "Rückgabe": "Buzz" },
+   "frage": "Die Bedingung in Zeile 8 stimmt, Zeile 9 läuft. Was gibt buzz zurück? Und was ist mit zahl in ist_teilbar und teiler passiert? Trag Buzz ohne Anführungszeichen ein und weg für Namen, die es nicht mehr gibt.",
+   "hint": "buzz gibt den Text Buzz zurück. ist_teilbar ist längst fertig, ihre Namen sind weg."
+  },
+  {
+   "line": 13,
+   "set": { "zahl in buzz": "weg" },
+   "frage": "Zeile 13 ist noch einmal dran: buzz ist zu Ende, und das Ergebnis steht jetzt in wort. Was ist mit zahl in buzz passiert? Einen Namen, den es nicht mehr gibt, trägst du als weg ein.",
+   "hint": "Auch die zahl in buzz gehörte nur der Funktion. Draußen gilt weiter die zahl draußen."
+  },
+  {
+   "line": 14,
+   "out": "Buzz",
+   "frage": "Zeile 14 gibt wort aus. Trag die Ausgabe ein, ohne Anführungszeichen.",
+   "hint": "In wort steht, was buzz zurückgegeben hat."
+  }
+ ]
+}

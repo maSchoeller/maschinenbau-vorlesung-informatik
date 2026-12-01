@@ -467,3 +467,20 @@ Belegt heißt: im Code gelesen. Nicht ausprobiert ist ausdrücklich gesagt.
 5. **Endlosschleife live.** Station 8 lässt Python 8 Sekunden laufen, bis die Seite abbricht (neu starten dauert; bei 25 Laptops gleichzeitig unschön). Empfehlung: nur am Beamer vorführen, die Studierenden lesen den Fehler und tragen ihn ein. Das ist auch die Voraussetzung dafür, dass Technische Voraussetzung 1 nicht vor dem Termin fertig sein muss.
 6. **Knobelaufgaben.** Empfehlung: „Streichholzspiel für zwei“ bauen (zeigt äußere und innere Schleife und Eingabeprüfung mit drei `or`), „Genau zwei von drei Tastern“ nur bei Bedarf. Beide gelten als freiwillig und zählen nicht im Fortschritt.
 7. **Presse im Programmieren.** Außer im Training 5 (Druck prüfen, dasselbe Bauteil wie in der Theorie) bleibt Programmieren im Alltag. Empfehlung: so, weil in Termin 04 zwei neue Dinge zugleich laufen (Logik, Schleifen) und vertraute Welten das Programmieren entlasten. Wenn auch dort Maschinenbau gewollt ist, würden „Countdown“ zu „Hübe bis Werkzeugwechsel“ und „Einkauf“ zu „Stückzahlen je Palette“; die Pläne bleiben gleich.
+
+---
+
+# Vertiefungen (2026-12-01)
+
+Anlass und Regeln: `briefing/vertiefung-semester-1.md`. In Termin 04 laufen zwei Vertiefungen von je etwa 20 Minuten, wenn die Gruppe zügig ist. Nicht klausurrelevant, keine neuen Selbstcheck-Fragen, zählen nicht im Fortschritt, das Pflichttraining (zusammen mit dem Selbstcheck 57 Minuten) bleibt unverändert. Kein neues Python.
+
+**Theorie: Von der Tabelle zur Formel (Lerneinheit, Abschnitt 5, ca. 20 Minuten).** Der Selbstcheck rückt auf Abschnitt 6.
+- Inhalt: rückwärts arbeiten. Zwei Flurschalter, Lampe an bei „genau einer“ (Zeilen 01 und 10). Rezept in drei Schritten: Zeilen mit Ergebnis 1 suchen, je Zeile eine UND-Kette (bei einer 0 steht NICHT vor der Variablen), alle Ketten mit ODER verbinden. Ergebnis Y = ((NICHT A) UND B) ODER (A UND (NICHT B)); der Name XOR fällt einmal als Vorblick auf Termin 06. Dann eine kürzere Formel aus dem Satz „mindestens einer, aber nicht beide“: Y2 = (A ODER B) UND (NICHT (A UND B)), per Tabelle als gleichwertig bestätigt (Brücke zu Abschnitt 2).
+- Aufgaben: Vorhersage „Das Rezept anwenden“ (Zeilen 00 und 11, Antwort ((NICHT A) UND (NICHT B)) ODER (A UND B); die zweite Antwort ist eine gleichwertige Form von „genau einer“ als Falle). Übung `trace` `formel` (Daten `lerneinheit/formel.daten.json`): Tabelle für Y2 mit den Hilfsspalten A ODER B und NICHT (A UND B). Lösung: Spalte Y = 0 1 1 0, gleich der Wunschtabelle.
+- Wo im Termin: Ende des Blocks 40–70; dort wird die zweite Tabelle zum Vorrang nur an der Tafel gerechnet.
+
+**Praxis: Wann endet die Schleife? (Labor, Teil A nach „Fehler finden: Becken füllen“, zwei Stationen, ca. 18 Minuten, `extra="freiwillig"`).**
+- Station `a-vertiefung-spiel` (1 Stern, 8 Minuten): Ablauf verfolgen mit drei Variablen (`leben`, `punkte`, `runde`) und der Bedingung `leben > 0 and punkte < 10`, jede Runde +5 Punkte und −1 Leben; `trace` `w-vertiefung-spiel` (Daten `labor/w-vertiefung-spiel.daten.json`). Lösung: zwei Runden, Ausgabe `2 10 1`, das Spiel endet durch `punkte`. Danach die Ende-Bedingung nach De Morgan: `leben <= 0 or punkte >= 10`.
+- Station `a-vertiefung-ende` (2 Sterne, 10 Minuten): Code reparieren mit Tests, `w-vertiefung-ende`. Dosenwerfen mit Eingaben Würfe und Zielpunkte, 5 Punkte je Wurf; die Vorlage hat `or` statt `and` und läuft eine Runde zu viel. Lösung: `while wuerfe > 0 and punkte < ziel:`. Tests: (3, 10), (2, 20), (3, 5), (4, 12), (1, 100) und der Grenzfall 0 Würfe. Dateien `labor/w-vertiefung-ende.vorlage.py`, `.tests.py`, `.solution.py`.
+- Wo im Termin: Ende des Blocks 100–125; dafür entfällt „Becken füllen“ am Beamer und der Lückentext wird gemeinsam gelöst. Wenn die Zeit nicht für beide reicht, hat die Praxis Vorrang.
+- Bewusst nicht: Endlosschleife als eigene Aufgabe (nur im Merksatz erwähnt; die steht in „Becken füllen“), `random`, `%`, Listen.

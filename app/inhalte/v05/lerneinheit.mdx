@@ -1,6 +1,6 @@
 ---
 titel: "Termin 05 · Genau so oft: Zweiersystem und Zählschleifen · Lerneinheit · Informatik Maschinenbau"
-beschreibung: "Das Zweiersystem mit der Stellenwerttabelle in beide Richtungen, Bit und Byte, die Zählschleife for mit range, Aufsummieren mit Mittelwert und if ohne else im Rumpf. Mit Schaltern, range von Hand und einer Summe Schritt für Schritt zum Ausprobieren."
+beschreibung: "Das Zweiersystem mit der Stellenwerttabelle in beide Richtungen, Bit und Byte, die Zählschleife for mit range, Aufsummieren mit Mittelwert und if ohne else im Rumpf. Mit Schaltern, range von Hand und einer Summe Schritt für Schritt zum Ausprobieren. Dazu eine Vertiefung: Bilder sind Bits."
 body:
   data-lesson: V05
   data-page: lerneinheit
@@ -408,7 +408,85 @@ Der Aufbau eines Schleifenprogramms: vor der Schleife die Startwerte, im Rumpf e
 
 </Abschnitt>
 
-<Abschnitt id="selbstcheck" nr="5" titel="Selbstcheck">
+<Abschnitt id="vertiefung-theorie" nr="5" titel="Bilder sind Bits" zusatz="Vertiefung, etwa 20 Minuten">
+
+Diese Vertiefung ist nicht klausurrelevant und zählt nicht im Fortschritt. Sie zeigt, was die Stellenwerttabelle noch kann: Auch ein Bild besteht am Ende aus Nullen und Einsen.
+
+Ein Schwarz-Weiß-Bild ist ein Raster aus Punkten, den Pixeln. Jedes Pixel ist schwarz oder weiß, das sind zwei Zustände, also ein Bit. Wir legen fest: schwarz ist 1, weiß ist 0. In einem Raster mit acht Pixeln je Zeile gehören acht Bit zu einer Zeile, und das ist genau ein Byte. Ein Bild aus 8 × 8 Pixeln sind acht solche Zeilen, also acht Byte.
+
+Eine Zeile als Beispiel, `.` ist weiß, `#` ist schwarz:
+
+<div class="k-tablewrap">
+<table class="k-types">
+<thead><tr><th scope="col">Stellenwert</th><th scope="col">128</th><th scope="col">64</th><th scope="col">32</th><th scope="col">16</th><th scope="col">8</th><th scope="col">4</th><th scope="col">2</th><th scope="col">1</th></tr></thead>
+<tbody>
+<tr><th scope="row">Pixel</th><td>.</td><td>.</td><td>#</td><td>#</td><td>#</td><td>#</td><td>.</td><td>.</td></tr>
+<tr><th scope="row">Bit</th><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+</tbody>
+</table>
+</div>
+
+Die Zeile `..####..` ist das Byte `0011 1100`, also 32 + 16 + 8 + 4 = **60**. Rückwärts geht es genauso: Aus der 60 wird `0011 1100`, und daraus werden vier schwarze Kästchen in der Mitte. Ein Bild speichern heißt also: pro Zeile eine Zahl von 0 bis 255 aufschreiben.
+
+Mit mehr Bit je Pixel gibt es mehr als schwarz und weiß. 2 Bit ergeben 2² = 4 Helligkeitsstufen, 8 Bit ergeben 2⁸ = **256 Graustufen**, von 0 (schwarz) bis 255 (weiß). Dieselbe Rechnung wie beim Byte: n Bit ergeben 2ⁿ Werte.
+
+Wie viel Speicher ein Bild braucht, rechnest du so: Breite mal Höhe mal Bit je Pixel ergibt die Zahl der Bit, geteilt durch 8 ergibt die Byte.
+
+<div class="k-tablewrap">
+<table class="k-types">
+<thead><tr><th scope="col">Bild</th><th scope="col">Rechnung</th><th scope="col">Bit</th><th scope="col">Byte</th></tr></thead>
+<tbody>
+<tr><th scope="row">8 × 8, schwarz-weiß</th><td>8 · 8 · 1</td><td>64</td><td>8</td></tr>
+<tr><th scope="row">8 × 8, 256 Graustufen</th><td>8 · 8 · 8</td><td>512</td><td>64</td></tr>
+<tr><th scope="row">10 × 10, 256 Graustufen</th><td>10 · 10 · 8</td><td>800</td><td>100</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="k-try">
+
+### Vorhersage: Wie viel Speicher?
+
+<Vorhersage>
+
+Ein Schwarz-Weiß-Bild hat 16 × 16 Pixel, ein Bit je Pixel. Wie viele Byte braucht es?
+
+- 16
+- [x] 32
+- 256
+- 2048
+
+16 · 16 = 256 Pixel mit je einem Bit sind 256 Bit. Geteilt durch 8 sind das **32 Byte**. Die 256 ist die Zahl der Pixel, nicht der Byte. Die 2048 wäre die Zahl der Bit bei 8 Bit je Pixel (Graustufen).
+
+</Vorhersage>
+
+</div>
+
+<div class="k-try">
+
+### Übung: Ein Bild in acht Zahlen
+
+Unten stehen die acht Zeilen eines Bildes mit 8 × 8 Pixeln. Rechne jede Zeile um: erst die acht Bit, dann die Zahl. Trag beides ohne Anführungszeichen ein. Erst auf Papier, dann hier prüfen. Wenn du die acht Zeilen untereinander ansiehst, erkennst du ein Gesicht.
+
+<Aufgabe art="trace" id="bildzeilen" titel="Acht Zeilen, acht Byte" data-count="0">
+
+<Daten datei="lerneinheit/bild.daten.json" />
+
+</Aufgabe>
+
+Das ganze Bild sind diese acht Zahlen, acht Byte. Mehr muss der Rechner nicht speichern. Zum Gegenprobieren malst du ein Raster von 8 × 8 Kästchen auf Karopapier, schreibst die acht Zahlen als Bit neben die Zeilen und schwärzt jedes Kästchen mit einer 1.
+
+</div>
+
+<Hinweis art="merke">
+
+Ein Bild ist ein Raster aus Pixeln. Bei einem Bit je Pixel gehört zu jeder Achterzeile ein Byte. n Bit je Pixel ergeben 2ⁿ Helligkeitsstufen. Speicherbedarf: Breite mal Höhe mal Bit je Pixel, geteilt durch 8 ergibt Byte.
+
+</Hinweis>
+
+</Abschnitt>
+
+<Abschnitt id="selbstcheck" nr="6" titel="Selbstcheck">
 
 Sechs Fragen in den Formen der Klausur: umrechnen, Werte zählen, Durchläufe zählen, Ausgabe bestimmen, `for` oder `while`. Die Reihenfolge der Fragen und Antworten ist bei jedem Aufruf anders. Rechne im Kopf oder auf Papier, nicht im Editor.
 
@@ -530,6 +608,8 @@ Jetzt bist du dran. Im Labor zeichnest du die Einmaleins-Reihe als Plan mit Zäh
 </tbody>
 </table>
 </div>
+
+<p class="k-small k-muted"><strong>Vertiefungen (je etwa 20 Minuten, wenn die Gruppe zügig ist).</strong> Zuerst die Theorie „Bilder sind Bits“ (Abschnitt 5 der Lerneinheit), gleich nach dem Block 10–40, solange die Stellenwerttabelle frisch ist: Zeile und Graustufen erklären, Tabelle zum Speicher, Vorhersage, dann die Übung „Ein Bild in acht Zahlen“ auf Papier und hier prüfen. Dafür das Warm-up auf 6 Minuten kürzen (nur die Tabelle, ohne die Auflösung der Hilfsspalten) und im Block 10–40 die Übung „Stellenwerttabelle“ nur an der Tafel auflösen. Danach die Praxis im letzten Block, nach „Sechsen zählen“ und vor dem Auftrag für zu Hause: Station „Sparen mit Zinsen“ (10) und, wenn die Zeit reicht, „Abkühlender Kaffee“ (10), mit der Kernfrage „for oder while?“ zum Schluss. „Sommertage“ und der Baustein „Summe Schritt für Schritt“ werden dafür Hausaufgabe. Bei knapper Zeit entfällt zuerst die Station „Abkühlender Kaffee“, dann die ganze Praxis; die Theorie läuft nur, wenn der Block 10–40 spätestens bei Minute 36 fertig ist, sonst bleibt der Abschnitt zum Nachlesen. Beides ist nicht klausurrelevant und zählt nicht im Fortschritt. Der Auftrag für zu Hause (48 Minuten) und das Training bleiben unverändert.</p>
 
 <p class="k-small k-muted">Wenn die Zeit knapp wird: Im Block 10–40 entfällt zuerst das Prüfen in der Übung (Hausaufgabe), die 200 wird nur auf Papier gerechnet und an der Tafel aufgelöst. Im Block 40–70 wird „Einmaleins“ gemeinsam am Beamer gezeichnet statt einzeln. Im Block 70–100 wird die Pendelzeit nur gezeigt (ein Lauf), der Versuch mit 0 Tagen bleibt Selbsterklärung zu Hause. Im letzten Block entfällt zuerst „Sommertage“ (Hausaufgabe), dann der Baustein; „Sechsen zählen“ hat Vorrang, weil es die Klausurform „Plan in Code übertragen“ im Termin ist.</p>
 

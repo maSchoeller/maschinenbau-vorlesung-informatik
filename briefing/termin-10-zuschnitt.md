@@ -681,3 +681,11 @@ T10-6. Aus Termin 08: `%` ist eingeführt und darf benutzt werden; `//` nicht. A
 # Offene Fragen an den Dozenten
 
 Keine. Alle 6 Fragen sind am 2026-11-27 beantwortet und eingearbeitet (Frage 1 → T10-1, Frage 2 → T10-2, Frage 3 und 4 → T10-3, Frage 5 → T10-4, Frage 6 → T10-5: Der Knopf „Meinen Code laden“ wird gebaut; T10-6 übernimmt Festlegungen aus Termin 08 und 09).
+
+# Vertiefungen (2026-12-01)
+
+Zwei Vertiefungen von je etwa 20 Minuten, freiwillig, nicht klausurrelevant, ohne Fortschritt, kein neues Python. Regeln: `briefing/vertiefung-semester-1.md`.
+
+**Theorie: Komprimieren von Hand** (Lerneinheit, Abschnitt 5 `vertiefung-theorie`, Selbstcheck wird Abschnitt 6, etwa 20 Minuten). Der Smiley aus Termin 05 (Bytes 60, 66, 165, 129, 195, 189, 66, 60) als Lauflängen-Kodierung (Weiß zuerst, 0 bei Zeilenbeginn mit Schwarz): 38 Zahlen statt 64 Felder. Schaubild `v10-lauflaenge-smiley.svg`, Rückgriff auf Byte und Zeichen (`AAAAAAAAAAB` zu `10A1B`). Schachbrettzeile `10101010` wird mit 9 Zahlen länger (Vorhersage); Foto und ZIP; ehrliche Einschränkung (Zahlen sind keine Bits). Übung `lauflaenge`: Zeile 4 gleich `0 1 6 1`, Zeile 6 gleich `0 1 1 4 1 1`, Gesamtzahl 38, Dekodieren `1 1 3 1 1 1` gleich `01000101`. Daten: `lerneinheit/lauflaenge.daten.json`.
+
+**Praxis: Fremden Code beurteilen** (Labor, Teil A nach Ausbau B, zwei freiwillige Stationen, 10 + 8 Minuten). `a-vertiefung-fassungen`: drei Fassungen mit festem `geheim = 42` und Tipps 60, 10, 42 als Vorhersagen: A Zähler startet bei 1 (`Versuche: 4`), B Tipp nur vor der Schleife gelesen (Endlosschleife), C umständlich, aber richtig (`fertig`-Variable, doppelte Hinweise). `a-vertiefung-reparatur`: Fassung B mit Zufallszahl reparieren (eine `input`-Zeile im Rumpf), Aufgabe `w-fassung-b`, Tests mit `mit_zufall`. Keine Doppelung mit Training t-4 (dort Zufallszahl in der Schleife und fehlender Doppelpunkt).

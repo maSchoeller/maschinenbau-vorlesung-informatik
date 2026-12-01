@@ -613,3 +613,42 @@ Alle drei Fragen unten sind mit der Empfehlung beantwortet: (1) vorwärts zähle
 1. **Countdown mit `for`.** Das Konzept will den Countdown aus Termin 04 als `for` zeigen. Das braucht `range(5, 0, -1)`, also die Schrittweite, die für Termin 06 vorgesehen ist. Empfehlung: In Termin 05 vorwärts zählen („Fünf Runden“, Abschnitt 2), der Countdown wird das erste Beispiel für die Schrittweite in Termin 06. Alternative: Schrittweite hier nur an diesem einen Beispiel zeigen, ohne Übung; dann hätte Block 2 fünf Kerninhalte.
 2. **Schreibweise der Binärzahlen in App und Klausur.** Vorschlag (Festlegung 2): ein Byte immer mit 8 Stellen in zwei Vierergruppen (`0010 1101`), Index ₂ nur bei Verwechslungsgefahr, kein `0b` vor Termin 06; in Eingabefeldern zählt das Leerzeichen nicht. Empfehlung: so, und in der Klausur dieselbe Schreibweise, weil sie zu den Hex-Vierergruppen in Termin 06 führt. Wenn lieber ohne Lücke geschrieben werden soll, entfällt Technische Voraussetzung 3.
 3. **`range` mit einer Zahl.** `range(5)` (beginnt bei 0) steht im Konzept. Empfehlung: nur lesen (Vorhersage in Abschnitt 2, Karte 1, Selbstcheck), selbst geschrieben wird immer `range(start, stopp)`, für 1 bis n also `range(1, n + 1)`, weil das zur Raute „i von 1 bis n?“ passt und die Eingabeaufforderungen ab 1 zählen. In der Klausur käme `range(n)` dann nur in „Ausgabe bestimmen“ vor. Alternative: beide Formen auch schreiben lassen; dann braucht es eine weitere Übung und die Regel, wann welche Form.
+
+
+---
+
+# Vertiefungen (2026-12-01)
+
+Anlass und Regeln: `briefing/vertiefung-semester-1.md`. Zwei Vertiefungen von je etwa 20 Minuten, nicht klausurrelevant, zählen nicht im Fortschritt (`data-count="0"`, `extra="freiwillig"`), kein neues Python. Das Pflichtpensum zu Hause (48 Minuten) bleibt.
+
+## Theorie: Bilder sind Bits (Lerneinheit, Abschnitt 5, `vertiefung-theorie`, 20 Min)
+
+Der Selbstcheck rückt auf Abschnitt 6.
+
+- **Inhalt:** Ein Schwarz-Weiß-Bild ist ein Raster aus Pixeln, schwarz = 1, weiß = 0. Eine Zeile aus 8 Pixeln ist ein Byte, ein Bild aus 8 × 8 Pixeln sind 8 Byte. Beispielzeile `..####..` = `0011 1100` = 60 mit Stellenwerttabelle, auch rückwärts. Graustufen: n Bit je Pixel ergeben 2ⁿ Stufen, 8 Bit = 256 Graustufen (0 bis 255). Speicherbedarf = Breite × Höhe × Bit je Pixel, geteilt durch 8 ergibt Byte (Tabelle: 8 × 8 s/w = 8 Byte, 8 × 8 mit 256 Graustufen = 64 Byte, 10 × 10 mit 256 Graustufen = 100 Byte). Kein KB/MB, kein Farbbild (RGB und Hex kommen erst in Termin 06).
+- **Vorhersage:** 16 × 16 Pixel schwarz-weiß: wie viele Byte? Antwort 32 (256 Bit geteilt durch 8). Falsche Wege: 256 (Pixel), 2048 (8 Bit je Pixel), 16.
+- **Übung (`trace`, `lerneinheit/bild.daten.json`, id `bildzeilen`, `data-count="0"`):** Acht Zeilen eines Bildes, je Zeile die acht Bit und die Zahl eintragen (Schalter `leerzeichen: false`, `ausgabe: false`).
+- **Das Pixelbild (Smiley), acht Bytes für Termin 10:**
+
+| Zeile | Muster | Bits | Byte |
+|---|---|---|---|
+| 1 | `..####..` | 0011 1100 | 60 |
+| 2 | `.#....#.` | 0100 0010 | 66 |
+| 3 | `#.#..#.#` | 1010 0101 | 165 |
+| 4 | `#......#` | 1000 0001 | 129 |
+| 5 | `##....##` | 1100 0011 | 195 |
+| 6 | `#.####.#` | 1011 1101 | 189 |
+| 7 | `.#....#.` | 0100 0010 | 66 |
+| 8 | `..####..` | 0011 1100 | 60 |
+
+  Also **60, 66, 165, 129, 195, 189, 66, 60**; schwarz = `#` = 1, weiß = `.` = 0. Termin 10 greift dieses Bild für die Lauflängen-Kodierung wieder auf (zeilenweise, Zeile 1 etwa „2 weiß, 4 schwarz, 2 weiß“).
+- **Dozentenplan:** Theorie gleich nach Block 10–40 (Warm-up auf 6 Minuten, Übung „Stellenwerttabelle“ nur an der Tafel); Praxis im letzten Block statt „Sommertage“ und Baustein „Summe“; bei Zeitmangel zuerst „Abkühlender Kaffee“ weg, dann die ganze Praxis; Theorie nur, wenn Block 10–40 bis Minute 36 fertig ist.
+
+## Praxis: Rechnen in Schritten (Labor, Teil A nach „Sommertage“, vor Teil B, 2 × 10 Min)
+
+Beide Stationen `extra="freiwillig"`, erster Satz nennt die Vertiefung und dass sie nicht im Fortschritt zählt.
+
+- **Station „Sparen mit Zinsen“** (`a-vertiefung-sparen`, ★★, 10 Min, Aufgabe `w-vertiefung-sparen`): Eingelesen werden Startbetrag und Zinssatz in Prozent (ganze Zahlen, Zins mindestens 1). `while geld < 1000: geld = geld * (1 + zins / 100)`, Jahre zählen. Ausgabe `Jahre: 5, Stand: 1021.03 Euro` (`:.2f`). Plan steht in der Aufgabe. Lösung `labor/w-vertiefung-sparen.solution.py`, Tests prüfen Jahre und Stand: 800/5 → 5 Jahre; 900/10 → 2; 999/1 → 1; Grenzfall 1000 → 0 Jahre; 500/20 → 4; 200/50 → 4.
+- **Station „Abkühlender Kaffee“** (`a-vertiefung-kaffee`, ★★, 10 Min, Aufgabe `w-vertiefung-kaffee`): Eingelesen wird die Starttemperatur (ganze Zahl). `for i in range(1, 11): t = t - 0.1 * (t - 20)`, je Minute `Minute 1: 83.0 Grad` (`:.1f`). Tests: 90, 100, 50 und Grenzfall 20 (bleibt 20.0), je zehn Zeilen mit Toleranz 0,06. Danach die Kernfrage „Welche Schleife passt wohin?“ mit aufklappbarer Auflösung: Sparen `while` (Ende hängt vom Kontostand ab), Kaffee `for` (zehn Minuten stehen vorher fest).
+- **Vorgriff:** Kleine Schritte, immer vom letzten Stand aus: so rechnen Simulationen.
+- **Prüfung:** Beide Musterlösungen bestehen ihre Tests, beide Vorlagen (nur Kommentar) nicht.

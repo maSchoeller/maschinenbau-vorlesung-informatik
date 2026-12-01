@@ -1,6 +1,6 @@
 ---
 titel: "Termin 03 · Programmierlabor · Informatik Maschinenbau"
-beschreibung: "Programmierlabor zu Termin 03: drei Wege mit elif, Plan mit zwei Rauten zeichnen, zwei Vergleiche mit and und or, Schere-Stein-Papier, Wahrheitstabellen. Mit Training für zu Hause."
+beschreibung: "Programmierlabor zu Termin 03: drei Wege mit elif, Plan mit zwei Rauten zeichnen, zwei Vergleiche mit and und or, Schere-Stein-Papier, Wahrheitstabellen. Mit Training für zu Hause und einer freiwilligen Vertiefung zu Testfällen und der Reihenfolge der Fragen."
 body:
   data-lesson: V03
   data-page: labor
@@ -359,6 +359,85 @@ else:
 Probe: 70, 65 und 4 ergeben `Eintritt frei`, 6 und 12 ergeben `3 Euro`, 18 und 30 ergeben `5 Euro`.
 
 </Fehlersuche>
+
+</Station>
+
+<Station id="a-vertiefung-testfaelle" titel="Vertiefung: Jeden Weg einmal testen" teil="A" sterne="1" min="8" extra="freiwillig">
+
+<p class="l-task__intro">Diese Station gehört zur Vertiefung im Termin und zählt nicht in deinem Fortschritt. Eine `elif`-Kette hat mehrere Wege. Ein Test ist erst gut, wenn jeder Weg einmal läuft, und zwar auch an den Grenzen: mit dem letzten Wert vor einer Grenze und dem ersten dahinter.</p>
+
+Eine Akku-Anzeige gibt `Voll` ab 80 Prozent aus, `Okay` ab 20 Prozent, `Niedrig` ab 5 Prozent und sonst `Kritisch`. Das Programm ist richtig. Probier es mit ein paar Werten aus, bevor du weiterliest.
+
+```python data-stdin="50"
+prozent = int(input("Akku in Prozent: "))
+if prozent >= 80:
+    print("Voll")
+elif prozent >= 20:
+    print("Okay")
+elif prozent >= 5:
+    print("Niedrig")
+else:
+    print("Kritisch")
+```
+
+<div class="k-try">
+
+### Vorhersage: Die besten Testwerte
+
+<Vorhersage>
+
+Du hast Platz für sechs Testwerte. Welche prüfen jeden der vier Wege und jede der drei Grenzen von beiden Seiten?
+
+- [x] 4, 5, 19, 20, 79, 80
+- 0, 10, 50, 90
+- 5, 20, 80
+- 0, 4, 100
+
+Die Grenzen sind 5, 20 und 80, und es gibt vier Wege. Je Grenze brauchst du beide Seiten: 4 und 5, 19 und 20, 79 und 80. Mit 5, 20 und 80 allein läuft der Weg `Kritisch` nie. Mit 0, 10, 50 und 90 läuft zwar jeder Weg, aber ein falsch geschriebenes `>` statt `>=` fiele nicht auf.
+
+</Vorhersage>
+
+</div>
+
+Jetzt spiel die sechs Testfälle durch: Welches Wort gibt das Programm aus? Danach siehst du: Jeder Weg ist mindestens einmal dran.
+
+<Aufgabe art="trace" id="w-vertiefung-testfaelle" titel="Sechs Testfälle" data-count="0">
+
+<Daten datei="labor/w-vertiefung-testfaelle.daten.json" />
+
+</Aufgabe>
+
+</Station>
+
+<Station id="a-vertiefung-reihenfolge" titel="Vertiefung: Ein Weg wird nie erreicht" teil="A" sterne="2" min="10" extra="freiwillig">
+
+<p class="l-task__intro">Diese Station gehört zur Vertiefung im Termin und zählt nicht in deinem Fortschritt. Python meldet hier keinen Fehler, das Programm läuft. Nur zwei Wege kommen nie dran. So einen Fehler findest du mit Testfällen an den Grenzen, wie in der Station davor.</p>
+
+<Aufgabe art="code" id="w-vertiefung-reihenfolge" titel="Tageszeit" data-count="0" data-mode="programm" data-inputs="14">
+
+<div class="a-task__text">
+
+Das Programm liest die Stunde (ganze Zahl von 0 bis 23) ein und gibt die Tageszeit aus: `Nacht` von 0 bis 5, `Vormittag` von 6 bis 11, `Nachmittag` von 12 bis 17 und `Abend` ab 18. Beispiel: Bei 14 soll `Nachmittag` kommen. Das Programm gibt etwas anderes aus. Probier die Grenzwerte 5, 6, 11, 12, 17 und 18 und repariere es.
+
+</div>
+
+<Editor datei="labor/w-vertiefung-reihenfolge.vorlage.py" aria-label="Python-Code: Tageszeit" />
+
+<Python rolle="tests" datei="labor/w-vertiefung-reihenfolge.tests.py" />
+
+<Python rolle="solution" datei="labor/w-vertiefung-reihenfolge.solution.py" />
+
+<Tipps>
+
+1. Probier 14: Welche Zeile ist die erste, die wahr wird? Gefragt wird von oben nach unten, das erste Ja gewinnt.
+2. `stunde >= 6` ist auch für 14 und 20 wahr. Wie viele Werte lässt jede Frage durch?
+3. Die Frage, die die wenigsten Werte durchlässt, muss zuerst kommen. Hier ist das `stunde >= 18`.
+
+</Tipps>
+
+</Aufgabe>
+
+<p class="k-small k-muted">Merke: Die engste Frage steht oben, die weiteste unten. Sonst fängt eine frühe Frage alles ab, und spätere Wege laufen nie.</p>
 
 </Station>
 

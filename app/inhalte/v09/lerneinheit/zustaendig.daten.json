@@ -1,0 +1,67 @@
+{
+ "sprache": "tabelle",
+ "leerzeichen": false,
+ "ausgabe": false,
+ "typhinweis": false,
+ "code": [
+  "Aufgabe = Das Spiel von der SSD in den Arbeitsspeicher laden",
+  "Aufgabe = Festlegen, dass bei einem Pasch gewürfelt wird, bis es klappt",
+  "Aufgabe = Entscheiden, welches von drei laufenden Programmen als Nächstes den Prozessor bekommt",
+  "Aufgabe = Zwei Zahlen addieren",
+  "Aufgabe = Sich merken, in welchem Ordner eine Datei liegt und welche Stellen der SSD sie belegt",
+  "Aufgabe = Den Spielstand bis zum Ausschalten festhalten"
+ ],
+ "vars": [
+  "Nummer"
+ ],
+ "steps": [
+  {
+   "line": 1,
+   "set": {
+    "Nummer": "1"
+   },
+   "frage": "Zeile 1: Wer ist zuständig? Trag die Nummer ein: 1 Betriebssystem, 2 Programm, 3 Hardware.",
+   "hint": "Das Betriebssystem startet Programme: Es holt sie von der SSD und gibt ihnen Platz und Rechenzeit."
+  },
+  {
+   "line": 2,
+   "set": {
+    "Nummer": "2"
+   },
+   "frage": "Zeile 2: Wer ist zuständig? Trag die Nummer ein: 1 Betriebssystem, 2 Programm, 3 Hardware.",
+   "hint": "Die Regeln des Spiels stehen im Programm selbst. Das Betriebssystem kennt dein Spiel nicht."
+  },
+  {
+   "line": 3,
+   "set": {
+    "Nummer": "1"
+   },
+   "frage": "Zeile 3: Wer ist zuständig? Trag die Nummer ein: 1 Betriebssystem, 2 Programm, 3 Hardware.",
+   "hint": "Die Rechenzeit verteilt das Betriebssystem, nicht das einzelne Programm."
+  },
+  {
+   "line": 4,
+   "set": {
+    "Nummer": "3"
+   },
+   "frage": "Zeile 4: Wer ist zuständig? Trag die Nummer ein: 1 Betriebssystem, 2 Programm, 3 Hardware.",
+   "hint": "Gerechnet wird im Prozessor, also in der Hardware."
+  },
+  {
+   "line": 5,
+   "set": {
+    "Nummer": "1"
+   },
+   "frage": "Zeile 5: Wer ist zuständig? Trag die Nummer ein: 1 Betriebssystem, 2 Programm, 3 Hardware.",
+   "hint": "Dateien und Ordner verwaltet das Betriebssystem."
+  },
+  {
+   "line": 6,
+   "set": {
+    "Nummer": "3"
+   },
+   "frage": "Zeile 6: Wer ist zuständig? Trag die Nummer ein: 1 Betriebssystem, 2 Programm, 3 Hardware.",
+   "hint": "Der Arbeitsspeicher hält Daten, solange Strom da ist. Er ist ein Bauteil, also Hardware."
+  }
+ ]
+}

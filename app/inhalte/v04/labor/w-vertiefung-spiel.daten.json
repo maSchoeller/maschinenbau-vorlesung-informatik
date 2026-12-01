@@ -1,0 +1,110 @@
+{
+ "typhinweis": false,
+ "code": [
+  "leben = 3",
+  "punkte = 0",
+  "runde = 0",
+  "while leben > 0 and punkte < 10:",
+  "    punkte = punkte + 5",
+  "    leben = leben - 1",
+  "    runde = runde + 1",
+  "print(runde, punkte, leben)"
+ ],
+ "vars": [
+  "leben",
+  "punkte",
+  "runde",
+  "Bedingung"
+ ],
+ "steps": [
+  {
+   "line": 1,
+   "set": {
+    "leben": "3"
+   }
+  },
+  {
+   "line": 2,
+   "set": {
+    "punkte": "0"
+   }
+  },
+  {
+   "line": 3,
+   "set": {
+    "runde": "0"
+   }
+  },
+  {
+   "line": 4,
+   "set": {
+    "Bedingung": "True"
+   },
+   "frage": "Zeile 4 prüft die Bedingung zum ersten Mal. Trag True oder False ein, ohne Anführungszeichen.",
+   "hint": "leben ist 3 und punkte ist 0. Prüf beide Vergleiche einzeln: 3 > 0 und 0 < 10. Bei and müssen beide stimmen. Schreib True, ohne Anführungszeichen."
+  },
+  {
+   "line": 5,
+   "set": {
+    "punkte": "5"
+   },
+   "hint": "punkte war 0, jetzt kommen 5 dazu."
+  },
+  {
+   "line": 6,
+   "set": {
+    "leben": "2"
+   },
+   "hint": "leben war 3, jetzt geht eins ab."
+  },
+  {
+   "line": 7,
+   "set": {
+    "runde": "1"
+   },
+   "hint": "runde war 0, jetzt kommt 1 dazu."
+  },
+  {
+   "line": 4,
+   "set": {
+    "Bedingung": "True"
+   },
+   "frage": "Zeile 4 prüft die Bedingung zum zweiten Mal. Trag True oder False ein, ohne Anführungszeichen.",
+   "hint": "leben ist 2 und punkte ist 5. Prüf beide Vergleiche einzeln: 2 > 0 und 5 < 10. Bei and müssen beide stimmen. Schreib True, ohne Anführungszeichen."
+  },
+  {
+   "line": 5,
+   "set": {
+    "punkte": "10"
+   },
+   "hint": "punkte war 5, jetzt kommen 5 dazu."
+  },
+  {
+   "line": 6,
+   "set": {
+    "leben": "1"
+   },
+   "hint": "leben war 2, jetzt geht eins ab."
+  },
+  {
+   "line": 7,
+   "set": {
+    "runde": "2"
+   },
+   "hint": "runde war 1, jetzt kommt 1 dazu."
+  },
+  {
+   "line": 4,
+   "set": {
+    "Bedingung": "False"
+   },
+   "frage": "Zeile 4 prüft die Bedingung zum dritten Mal. Trag True oder False ein, ohne Anführungszeichen.",
+   "hint": "leben ist 1 und punkte ist 10. 1 > 0 ist wahr, aber 10 < 10 ist falsch. Bei and genügt ein falscher Vergleich: Die Schleife ist zu Ende. Schreib False, ohne Anführungszeichen."
+  },
+  {
+   "line": 8,
+   "out": "2 10 1",
+   "hint": "print schreibt die drei Werte mit Leerzeichen dazwischen: erst runde, dann punkte, dann leben."
+  }
+ ]
+}
