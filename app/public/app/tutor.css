@@ -61,11 +61,9 @@
 @keyframes tutor-dreh { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .tutor-status--laeuft::before { animation: none; border-top-color: var(--k-line); } }
 
-/* Gesperrt: nicht angemeldet, nicht eingerichtet */
-.tutor-sperre {
-  position: sticky; bottom: calc(-1 * var(--sp-4)); margin: auto calc(-1 * var(--sp-5)) calc(-1 * var(--sp-4));
-  padding: var(--sp-4) var(--sp-5); background: var(--surface); border-top: 1px solid var(--app-linie, var(--k-line));
-}
+/* Gesperrt (nicht angemeldet, Kurscode, nicht eingerichtet): Leerzustand ganz oben im Panel */
+.tutor-sperre { padding: var(--sp-4) 0 var(--sp-2); max-width: 72ch; }
+.tutor-sperre__titel { margin: 0 0 var(--sp-2); font-size: var(--fs-lg); line-height: 1.25; color: var(--text); }
 .tutor-sperre[hidden] { display: none; }
 .tutor-sperre p { margin: 0 0 var(--sp-3); }
 .tutor-anmelden { display: inline-flex; align-items: center; gap: var(--sp-2); }

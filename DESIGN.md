@@ -21,13 +21,14 @@ Am Ende ein kurzer Abschnitt „Videos zur Nachbereitung“ (Liste aller Videos 
 ### 2. Programmierlabor `lektionen/vXX-labor.html` – selbst programmieren
 Arbeitsumgebung wie eine IDE: immer **eine Aufgabe** im Blick statt einer langen Seite.
 - Teil A „Im Labor“ (Präsenz): Werkzeugkasten (Syntax-Karten) · Vorgerechnetes Beispiel · Ablauf verfolgen · Zeilen ordnen · Lücken füllen · Erste eigene Aufgabe · Code-Review (KI-Spiegel) · Typische Fehlermeldungen
-- Teil B „Training zu Hause“ (~60 Min): gestufte Aufgaben (1 bis 4 Sterne), eine Wiederholungsaufgabe, eine Klausur-Modus-Aufgabe, Notebook-Link
+- Teil B „Training zu Hause“: gestufte Aufgaben (1 bis 4 Sterne), eine Wiederholungsaufgabe, eine Klausur-Modus-Aufgabe, Notebook-Link
 
-Layout Desktop (≥ 1100 px), drei Spalten:
-- links (ca. 260 px, sticky): Aufgabenliste in zwei Gruppen (Im Labor / Training zu Hause) mit Status (Symbole) offen · begonnen · gelöst, Sterne (SVG), Gesamtfortschritt
-- Mitte: aktuelle Aufgabe – Titel, Aufgabenstellung, ggf. eingeklappter Werkzeugkasten-Hinweis, Editor, Knöpfe (Ausführen · Prüfen · Tipp · Lösung), Ausgabe/Testergebnisse; unten „← Zurück · Weiter →“
-- rechts (ca. 340 px): Befehls-Bibliothek angedockt (nicht als Overlay), einklappbar
-Die Aufgabenliste lässt sich über den Knopf in ihrem Kopf zu einem schmalen Streifen (ca. 52 px, mit Knopf und Fortschritt wie „3/11“) einklappen; der Zustand wird je Gerät gemerkt, der gewonnene Platz geht an die Aufgabe. Das Tutor-Panel ist an der linken Kante ziehbar (320 px bis zur vollen Breite neben der Leiste, Doppelklick = 380 px, auch per Pfeiltasten). Tablet: Bibliothek als Overlay.
+Layout Desktop (≥ 1100 px): Leiste · Aufgabenliste · Aufgabe · Befehls-Bibliothek:
+- links (ca. 230–260 px, sticky): Aufgabenliste in zwei Gruppen (Im Labor / Training zu Hause, ohne Minutenangaben) mit Status (Symbole) offen · begonnen · gelöst, Sterne (SVG), Gesamtfortschritt. Der Knopf im Kopf klappt sie zu einem schmalen Streifen (ca. 52 px, mit Knopf und Fortschritt wie „3/11“) ein; der Zustand wird je Gerät gemerkt, der gewonnene Platz geht an die Aufgabe.
+- Mitte: genau eine Aufgabe; unten „← Zurück · Weiter →“. **Programmierstationen** (Code-Aufgabe mit Ausführen/Prüfen, art="code" oder "run") haben ab ca. 880 px Breite der Aufgabenspalte (Container-Query) zwei Spalten: links die Aufgabenstellung (Titel, Text, Bilder, Plan; Bilder skalieren auf Spaltenbreite), rechts Editor, Knopfleiste, Ausgabe und Testergebnis. Die rechte Spalte klebt unter der Kopfzeile und endet am unteren Fensterrand, die Knopfleiste bleibt darin oben sichtbar. Darunter (und bei Stationen ohne Editor, etwa Video, Werkzeugkasten, Zeilen ordnen, Lücken) bleibt alles untereinander.
+- Knopfleiste: Ausführen · Schritt für Schritt · Prüfen · Zurücksetzen (nur wenn der Code vom Ausgangsstand abweicht) · Tipp; „Musterlösung ansehen“ bleibt ein ruhiger Link. „Prüfen“ ist der rote Hauptknopf, bis die Aufgabe gelöst ist; danach wird „Weiter“ der rote Hauptknopf und „Prüfen“ zweitrangig. Direkt in der Leiste steht das Kurzergebnis (Symbol und „2 von 3 Tests bestanden“ bzw. „Alle Tests bestanden“, role="status"); liegt die Ergebnisliste nicht im Bild, ist es ein Knopf, der sie ins Bild holt und den Fokus dorthin setzt.
+- rechts (ca. 340 px, beim ersten Besuch eingeklappt zu einem 52-px-Streifen; „Befehle“ in der Kopfzeile öffnet sie): Befehls-Bibliothek angedockt (nicht als Overlay), einklappbar.
+Das Tutor-Panel ist an der linken Kante ziehbar (320 px bis zur vollen Breite neben der Leiste, Doppelklick = 380 px, auch per Pfeiltasten). Tablet (768–1099 px): zwei Spalten ohne Bibliothek (sie öffnet als Overlay); Programmierstationen stehen untereinander.
 Arbeitsfläche ca. 90 % der Fensterbreite (zentriert); die Editor-Spalte bekommt den Zuwachs, Editor mindestens ca. 18 Zeilen hoch.
 Jede Aufgabe hat einen Anker (`#a-werkzeugkasten`, `#t-3` …) – Deep-Links und Zurück-Taste funktionieren.
 

@@ -4,6 +4,9 @@
    Element mit data-nr="V01" (Kennung, nie sichtbar; eigene Seiten eines Termins; Material aus stoff gibt es zurzeit nicht) bekommt Stand
    und Zahlen. Eine Lektion kann bei mehreren Terminen stehen. Ohne JavaScript bleibt die Liste
    vollständig benutzbar.
+   Je Zeile: erledigt = kompakt mit „Erledigt“, begonnen = „3 von 11“, noch nicht freigegeben = ausgegraut mit
+   „ab 08.12.“, freigegeben ohne Beginn = kein Statustext, aktuell = „Jetzt dran“ hervorgehoben.
+   Semester: das aktuelle ist offen, ein späteres eingeklappt; Anker (#v05, #termin-12) öffnen ihr Semester.
    ============================================================= */
 (function () {
   'use strict';
@@ -12,48 +15,65 @@
   if (!A || !seite) return;
 
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
-  function plural(n, e, m) { return n + ' ' + (n === 1 ? e : m); }
   var TEXT = {
     offen: { icon: 'circle', text: 'Offen' },
     begonnen: { icon: 'half', text: 'Begonnen' },
-    fertig: { icon: 'done', text: 'Fertig' }
+    fertig: { icon: 'done', text: 'Erledigt' }
   };
+  function marke(m, art, icon, text) {
+    m.className = 'np-stand np-stand--' + art;
+    m.textContent = '';
+    m.appendChild(A.icon(icon));
+    var sp = document.createElement('span'); sp.textContent = text; m.appendChild(sp);
+  }
 
   function zeichnen(lektionen) {
     var S = window.KursStand;
     var st = S.alle(lektionen);
     var akt = S.aktuell(lektionen, st);
     var heute = S.heuteIso();
-
-    lektionen.forEach(function (t, i) {
-      var s = st[i];
-      $$('[data-nr="' + t.nr + '"]', seite).forEach(function (ort) {
-        var marke = ort.querySelector('[data-stand]');
-        if (marke) {
-          marke.className = 'np-stand np-stand--' + s.status;
-          marke.textContent = '';
-          marke.appendChild(A.icon(TEXT[s.status].icon));
-          var sp = document.createElement('span'); sp.textContent = TEXT[s.status].text; marke.appendChild(sp);
-        }
-        var z = ort.querySelector('[data-zahlen]');
-        if (z) {
-          var teile = [];
-          if (s.verstehen.gesamt) teile.push(s.verstehen.fertig + ' von ' + plural(s.verstehen.gesamt, 'Abschnitt', 'Abschnitten'));
-          if (s.labor.vorhanden) teile.push(s.labor.geloest + ' von ' + plural(s.labor.gesamt, 'Aufgabe', 'Aufgaben') + ' gelöst');
-          z.textContent = s.begonnen ? teile.join(' · ') : '';
-        }
-      });
-    });
-
-    /* Freigabedaten, die schon erreicht sind, ausblenden */
-    $$('[data-frei]', seite).forEach(function (n) { n.hidden = S.freigegeben(n.getAttribute('data-frei'), heute); });
+    var aktNr = akt ? lektionen[akt.index].nr : null;
 
     /* „Jetzt dran“: der erste Termin, bei dem die aktuelle Lektion steht */
-    var aktNr = akt ? lektionen[akt.index].nr : null;
-    var ort = aktNr ? seite.querySelector('[data-nr="' + aktNr + '"]') : null;
-    var ziel = ort ? ort.closest('.lp-station') : null;
+    var ortAkt = aktNr ? seite.querySelector('[data-nr="' + aktNr + '"]') : null;
+    var ziel = ortAkt ? ortAkt.closest('.lp-station') : null;
+
     $$('.lp-station', seite).forEach(function (li) {
+      var ort = li.querySelector('.lp-seite[data-nr]');
+      var frei = li.getAttribute('data-freigabe');
+      var ausstehend = !!frei && !S.freigegeben(frei, heute);
       var ist = li === ziel;
+      var s = null;
+      if (ort) {
+        var nr = ort.getAttribute('data-nr');
+        for (var i = 0; i < lektionen.length; i++) if (lektionen[i].nr === nr) s = st[i];
+      }
+      var art = s ? s.status : 'offen';
+
+      var m = ort && ort.querySelector('[data-stand]');
+      if (m) {
+        var zeigen = true;
+        if (art === 'fertig') marke(m, 'fertig', TEXT.fertig.icon, TEXT.fertig.text);
+        else if (art === 'begonnen') marke(m, 'begonnen', TEXT.begonnen.icon, TEXT.begonnen.text);
+        else if (ausstehend) marke(m, 'offen', TEXT.offen.icon, S.freigabeText(frei));
+        else zeigen = false;
+        m.hidden = !zeigen;
+      }
+      var z = ort && ort.querySelector('[data-zahlen]');
+      if (z) {
+        var teile = [];
+        if (s && art === 'begonnen') {
+          if (s.verstehen.gesamt) teile.push(s.verstehen.fertig + ' von ' + s.verstehen.gesamt);
+          if (s.labor.vorhanden) teile.push(s.labor.geloest + ' von ' + s.labor.gesamt);
+        }
+        z.textContent = teile.join(' · ');
+        /* Vorleseform: die Kurzform „3 von 11“ allein sagt nicht, wovon */
+        if (teile.length) z.setAttribute('aria-label', 'Verstehen ' + s.verstehen.fertig + ' von ' + s.verstehen.gesamt + (s.labor.vorhanden ? ', Labor ' + s.labor.geloest + ' von ' + s.labor.gesamt + ' gelöst' : ''));
+        else z.removeAttribute('aria-label');
+      }
+
+      li.classList.toggle('is-fertig', art === 'fertig' && !ist);
+      li.classList.toggle('is-spaeter', ausstehend && !ist && art === 'offen');
       li.classList.toggle('is-aktuell', ist);
       if (ist) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
       var kopf = li.querySelector('.lp-aktuell');
@@ -83,6 +103,28 @@
     return ziel;
   }
 
+  /* Semester: das aktuelle und frühere offen, ein späteres eingeklappt; ohne aktuellen Termin alle offen.
+     Nur beim ersten Zeichnen, damit die Wahl der Lernenden bei späteren Aktualisierungen bleibt. */
+  function semesterZustand(ziel) {
+    var sem = ziel ? ziel.closest('.lp-phase') : null;
+    var aktSem = sem ? Number(sem.getAttribute('data-semester')) : null;
+    $$('.lp-phase', seite).forEach(function (d) {
+      d.open = aktSem == null || Number(d.getAttribute('data-semester')) <= aktSem;
+    });
+  }
+  /* Ein Anker (#v05, #termin-12) in einem eingeklappten Semester öffnet es und wird angesteuert */
+  function ankerOeffnen() {
+    var id = '';
+    try { id = decodeURIComponent((location.hash || '').slice(1)); } catch (e) { id = ''; }
+    var n = id ? document.getElementById(id) : null;
+    var d = n ? n.closest('details') : null;
+    if (!d) return false;
+    if (!d.open) d.open = true;
+    n.scrollIntoView({ block: 'start' });
+    return true;
+  }
+  window.addEventListener('hashchange', ankerOeffnen);
+
   var erstes = true;
   function start() {
     A.kurs().then(function (d) {
@@ -90,8 +132,10 @@
       var ziel = zeichnen(lektionen);
       if (erstes) {
         erstes = false;
+        semesterZustand(ziel);
+        var angesteuert = ankerOeffnen();
         /* Beim Öffnen den aktuellen Termin in den Blick holen, außer ein Anker wurde ausdrücklich angesteuert */
-        if (ziel && !location.hash) {
+        if (ziel && !location.hash && !angesteuert) {
           var r = ziel.getBoundingClientRect();
           if (r.top < 120 || r.bottom > window.innerHeight - 20) {
             var ruhig = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

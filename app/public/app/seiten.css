@@ -35,18 +35,12 @@
 .np-gross__text { overflow-wrap: anywhere; }
 .np-start .np-gross { margin: var(--sp-3) 0 var(--sp-4); }
 
-.np-schritte { list-style: none; margin: var(--sp-4) 0 0; padding: 0; max-width: 760px; }
-.np-schritt { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: var(--sp-4); padding: var(--sp-4) 0; border-top: 1px solid var(--k-line); }
-.np-schritt:last-child { border-bottom: 1px solid var(--k-line); }
-.np-schritt__nr {
-  display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%;
-  border: 2px solid var(--k-line); color: var(--k-muted); font-weight: 700; font-size: var(--fs-sm);
-}
-.np-schritt.is-naechster .np-schritt__nr { border-color: var(--red); color: var(--akzent-text); }
-.np-schritt h3 { margin: 0 0 2px; font-size: var(--fs-md); }
-.np-schritt p { margin: 0; }
-.np-schritt .k-btn { white-space: nowrap; }
-.np-schritt .k-btn .k-ic { margin-left: var(--sp-2); }
+/* Teile des Termins als Statuszeilen mit Trennlinie, der Link ist schlichter Text (der eine Hauptknopf steht darüber) */
+.np-zeilen { list-style: none; margin: var(--sp-5) 0 0; padding: 0; max-width: 640px; border-bottom: 1px solid var(--k-line); }
+.np-zeile { display: grid; grid-template-columns: 7em minmax(0, 1fr) auto; align-items: center; gap: var(--sp-4); padding: var(--sp-3) 0; border-top: 1px solid var(--k-line); }
+.np-zeile__name { font-weight: 600; font-size: var(--fs-md); }
+.np-zeile__stand { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); min-width: 0; font-size: var(--fs-sm); }
+.np-zeile__link { color: var(--text); font-weight: 600; min-height: 32px; display: inline-flex; align-items: center; }
 
 .np-warmup { list-style: none; margin: var(--sp-4) 0 0; padding: 0; display: grid; gap: var(--sp-2); max-width: 760px; }
 .np-aufgabe {
@@ -72,15 +66,39 @@
 
 /* ── Lernpfad ───────────────────────────────────────────────── */
 .lp-phase { margin-top: var(--k-section-gap); }
-.lp-phase__kopf { margin-bottom: var(--sp-4); }
+.lp-phase__kopf { display: flex; align-items: flex-start; gap: var(--sp-4); margin-bottom: var(--sp-4); cursor: pointer; list-style: none; }
+.lp-phase__kopf::-webkit-details-marker { display: none; }
+.lp-phase__kopf:focus-visible { outline: 3px solid var(--k-focus); outline-offset: 2px; }
+.lp-phase__titel { flex: 1; min-width: 0; }
+.lp-phase__titel > * { display: block; }
 .lp-phase__kopf h2 { margin: 0 0 var(--sp-1); font-size: var(--fs-lg); }
-.lp-phase__kopf p:last-child { margin: 0; max-width: var(--k-measure); }
+.lp-phase__satz { max-width: var(--k-measure); }
+.lp-phase__zahl { flex: none; padding-top: var(--sp-1); white-space: nowrap; }
+.lp-phase__pfeil { flex: none; width: 24px; height: 24px; margin-top: var(--sp-1); color: var(--k-muted); transition: transform .15s; }
+.lp-phase[open] > .lp-phase__kopf .lp-phase__pfeil { transform: rotate(180deg); }
+.lp-phase:not([open]) > .lp-phase__kopf { margin-bottom: 0; padding-bottom: var(--sp-4); border-bottom: 1px solid var(--k-line); }
 /* Termine als Listenzeilen mit Trennlinie (keine Karte mit Knöpfen darin, DESIGN.md Regel 1). Rot nur beim aktuellen Termin. */
 .lp-liste { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--k-line); }
 .lp-station {
-  display: grid; grid-template-columns: 64px minmax(0, 1fr) 280px; gap: var(--sp-4) var(--sp-5); align-items: start;
+  position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr) 280px; gap: var(--sp-4) var(--sp-5); align-items: start;
   padding: var(--sp-4) var(--sp-4); border-top: 1px solid var(--k-line);
 }
+/* Die ganze Zeile ist anklickbar: der Titel ist der eine echte Link, sein ::after deckt die Zeile ab */
+.lp-titel__link { color: var(--text); text-decoration: none; }
+.lp-titel__link::after { content: ''; position: absolute; inset: 0; }
+.lp-station:hover { background: var(--app-flaeche); }
+.lp-station:hover .lp-titel__link { text-decoration: underline; }
+.lp-station:has(.lp-titel__link:focus-visible) { outline: 3px solid var(--k-focus); outline-offset: -3px; }
+.lp-titel__link:focus-visible { outline: none; }
+.lp-labor { position: relative; z-index: 1; color: var(--text); font-size: var(--fs-sm); font-weight: 600; text-decoration: underline; min-height: 32px; display: inline-flex; align-items: center; }
+.lp-labor:focus-visible { outline: 3px solid var(--k-focus); outline-offset: 2px; }
+/* erledigt: eine kompakte Zeile; noch nicht freigegeben: gedämpft */
+.lp-station.is-fertig { padding-top: var(--sp-2); padding-bottom: var(--sp-2); align-items: center; }
+.lp-station.is-fertig .lp-teil, .lp-station.is-fertig .lp-zahlen { display: none; }
+.lp-station.is-fertig .lp-text h3 { margin: 0; font-weight: 600; }
+.lp-station.is-fertig .lp-seite { flex-direction: row; align-items: center; gap: var(--sp-4); }
+.lp-station.is-spaeter .lp-text, .lp-station.is-spaeter .lp-text h3, .lp-station.is-spaeter .lp-titel__link, .lp-station.is-spaeter .lp-nr, .lp-station.is-spaeter .lp-labor { color: var(--text-sec); }
+.lp-station.is-aktuell:hover { background: var(--red-hauch); }
 .lp-station.is-aktuell { box-shadow: inset 3px 0 0 var(--red); background: var(--red-hauch); }
 .lp-nr { font-weight: 700; font-size: var(--fs-md); color: var(--k-muted); font-variant-numeric: tabular-nums; padding-top: 2px; }
 .is-aktuell .lp-nr { color: var(--akzent-text); }
@@ -89,7 +107,6 @@
 .lp-text p { margin: 0; }
 .lp-hook { color: var(--text); }
 .lp-python { margin-top: var(--sp-2) !important; }
-.lp-frei { margin-top: var(--sp-2) !important; color: var(--k-warn); font-weight: 600; }
 .lp-seite { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-2); }
 .lp-seite p { margin: 0; }
 .lp-zahlen:empty { display: none; }
@@ -106,14 +123,14 @@
 .lp-material .np-stand { grid-column: 1; font-weight: 400; }
 .lp-material .lp-zahlen { grid-column: 1 / -1; }
 .lp-pause { max-width: none; margin: var(--k-section-gap) 0 0; padding: var(--sp-3) 0; border-top: 1px solid var(--k-line); border-bottom: 1px solid var(--k-line); text-align: center; font-size: var(--fs-sm); font-weight: 600; letter-spacing: .04em; }
-.lp-ziele { display: flex; gap: var(--sp-2); flex-wrap: wrap; margin-top: var(--sp-1); }
 
 @media (max-width: 1099px) {
   .lp-station { grid-template-columns: 56px minmax(0, 1fr); }
   .lp-seite { grid-column: 2; flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-4); }
   .lp-material { max-width: 420px; }
   .lp-material__ziel, .lp-material__labor { min-height: 44px; }
-  .lp-ziele { margin-top: 0; }
+  .lp-station.is-fertig { grid-template-columns: 56px minmax(0, 1fr); }
+  .lp-labor { min-height: 44px; }
 }
 
 /* ── Glossar ────────────────────────────────────────────────── */
@@ -149,7 +166,7 @@
 }
 
 
-@media (prefers-reduced-motion: reduce) { .np-wurzel, .np-aufgabe { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .np-wurzel, .np-aufgabe, .lp-phase__pfeil { transition: none; } }
 @media print { .gl-kopf { position: static; } }
 
 /* Tablet und Touch: Buchstaben als 44-px-Ziele (Leiste bricht dann in zwei Zeilen um) */

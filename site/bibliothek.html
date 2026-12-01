@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Befehls-Bibliothek · Informatik Maschinenbau · DHBW Stuttgart Campus Horb</title>
+  <title>Befehle · Informatik Maschinenbau · DHBW Stuttgart Campus Horb</title>
   <meta name="description" content="Alle Python-Konzepte des Kurses zum Nachschlagen: Schreibweise, Beispiel, Transfer auf andere Situationen, typische Fehler – plus Spickzettel zum Drucken.">
   <link rel="stylesheet" href="assets/css/dhbw-base.css">
   <link rel="stylesheet" href="assets/css/kurs.css">
@@ -25,7 +25,7 @@
         <a href="index.html#termin">Ablauf</a>
         <span>Termin 03 Lerneinheit</span>
         <span>Termin 03 Labor</span>
-        <a href="bibliothek.html" aria-current="page">Bibliothek</a>
+        <a href="bibliothek.html" aria-current="page">Befehle</a>
         <a href="pap-editor.html">PAP-Editor</a>
       </nav>
     </div>
@@ -35,8 +35,8 @@
     <section class="bib-hero" aria-labelledby="h-bib">
       <div class="bib-hero__inner">
         <p class="bib-hero__label">Nachschlagen · Transfer · Spickzettel</p>
-        <h1 id="h-bib">Befehls-Bibliothek</h1>
-        <p>Jedes Python-Konzept aus dem Kurs mit Schreibweise, lauffähigem Beispiel und Hinweisen, wo es dir noch hilft. Stell unten deinen Stand ein, dann sind spätere Themen als „kommt in Vxx“ markiert.</p>
+        <h1 id="h-bib">Befehle</h1>
+        <p>Jedes Python-Konzept aus dem Kurs mit Schreibweise, lauffähigem Beispiel und Hinweisen, wo es dir noch hilft. Standardmäßig siehst du nur, was bis zu deinem Termin dran war; über „Mein Stand“ kannst du alles einblenden.</p>
       </div>
     </section>
 
@@ -63,7 +63,7 @@
           <div class="bib-mode" role="group" aria-label="Ansicht">
             <button type="button" class="k-btn k-btn--small k-btn--ghost" id="bib-m-cards" aria-pressed="true">Karten</button>
             <button type="button" class="k-btn k-btn--small k-btn--ghost" id="bib-m-sheet" aria-pressed="false">Spickzettel</button>
-            <button type="button" class="k-btn k-btn--small" id="bib-print">Spickzettel drucken</button>
+            <button type="button" class="k-btn k-btn--small k-btn--ghost" id="bib-print">Spickzettel drucken</button>
           </div>
         </div>
       </div>
@@ -87,7 +87,7 @@ print(&quot;Hallo, Welle!&quot;)"></textarea>
   <footer class="dhbw-footer k-footer">
     <div class="dhbw-footer__inner">
       <span><span class="dhbw-footer__brand">DHBW Stuttgart</span> · Campus Horb</span>
-      <span><a href="index.html">Zurück zum Lernpfad</a> · Befehls-Bibliothek</span>
+      <span><a href="index.html">Zurück zum Lernpfad</a> · Befehle</span>
     </div>
   </footer>
 
@@ -101,9 +101,33 @@ print(&quot;Hallo, Welle!&quot;)"></textarea>
     if (!KE) return;
     var L = KE.lib;
     var $ = function (s) { return document.getElementById(s); };
-    var state = { q: '', stand: null, ampel: '', kat: '', mode: 'cards', open: null };
+    var state = { q: '', stand: null, ampel: '', kat: '', mode: 'cards', open: null, weitere: false };
     var STAND_PFAD = 'inf-mb/bibliothek/stand';
-    try { var sv = window.KursSpeicher.sofort.lesen(STAND_PFAD); if (sv && sv !== 'alle') state.stand = parseInt(sv, 10); } catch (e) {}
+    var KAT_SICHTBAR = 8;     // so viele Kategorien stehen gleich da, der Rest hinter „Weitere Kategorien“
+    var gespeichert = null;
+    try { var sv = window.KursSpeicher.sofort.lesen(STAND_PFAD); if (sv) { gespeichert = sv; if (sv !== 'alle') state.stand = parseInt(sv, 10); } } catch (e) {}
+
+    /* Dein aktueller Termin wie in der App (Heute, Lernpfad): dort, wo du zuletzt gearbeitet hast; ist er fertig, der nächste,
+       sobald er freigegeben ist. Ohne Kursdaten oder Fortschritt: null (dann zeigt die Seite alles). */
+    function aktuellerTermin() {
+      var A = window.KursApp;
+      if (!A || !A.kurs || !A.fortschritt) return Promise.resolve(null);
+      return A.kurs().then(function (d) {
+        var termine = (d && d.lektionen) || [];
+        if (!termine.length) return null;
+        var st = termine.map(function (t) { return A.fortschritt.termin(t); });
+        var hoechste = -1;
+        st.forEach(function (s, i) { if (s.gearbeitet) hoechste = i; });
+        var idx = hoechste < 0 ? 0 : hoechste;
+        if (hoechste >= 0 && st[hoechste].status === 'fertig' && hoechste + 1 < termine.length) {
+          var n = termine[hoechste + 1];
+          var frei = !n.freigabe || String(n.freigabe) <= (window.KursStand ? window.KursStand.heuteIso() : new Date().toISOString().slice(0, 10));
+          if (frei) idx = hoechste + 1;
+        }
+        var m = /(\d+)/.exec(String(termine[idx].nr || ''));
+        return m ? parseInt(m[1], 10) : null;
+      }).catch(function () { return null; });
+    }
     var view = $('bib-view'), sheet = $('bib-sheet'), count = $('bib-count');
 
     function el(tag, attrs, kids) {
@@ -113,7 +137,8 @@ print(&quot;Hallo, Welle!&quot;)"></textarea>
       return n;
     }
 
-    Promise.all([L.load(), L.loadBundle().catch(function () { return null; })]).then(function () {
+    Promise.all([L.load(), L.loadBundle().catch(function () { return null; }), aktuellerTermin()]).then(function (erg) {
+      if (gespeichert === null && erg[2]) state.stand = Math.min(20, erg[2]);   // Standard: bis zu deinem Termin
       var entries = L.entries;
       var cats = [];
       entries.forEach(function (e) { if (cats.indexOf(e.kategorie) < 0) cats.push(e.kategorie); });
@@ -124,22 +149,37 @@ print(&quot;Hallo, Welle!&quot;)"></textarea>
       for (var i = 1; i <= 20; i++) sel.appendChild(el('option', { value: String(i), text: 'bis ' + L.lessonName(i) }));
       sel.value = state.stand ? String(Math.min(20, state.stand)) : 'alle';
 
-      // Kategorie-Knöpfe
+      // Kategorie-Knöpfe: nur Kategorien mit Treffern; mehr als KAT_SICHTBAR liegen hinter „Weitere Kategorien“
       var catBox = $('bib-cats');
       function catBtn(label, val) {
-        var b = el('button', { type: 'button', class: 'bib-cat', 'aria-pressed': val === state.kat ? 'true' : 'false', text: label });
-        b.addEventListener('click', function () {
-          state.kat = val;
-          Array.prototype.forEach.call(catBox.children, function (c) { c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); });
-          render();
-        });
-        catBox.appendChild(b);
+        var b = el('button', { type: 'button', class: 'bib-cat', 'data-val': val, 'aria-pressed': val === state.kat ? 'true' : 'false', text: label });
+        b.addEventListener('click', function () { state.kat = val; state.open = null; render(); });
+        return b;
       }
-      catBtn('Alle', '');
-      cats.forEach(function (c) { catBtn(c, c); });
+      function renderCats() {
+        var vorhanden = filtered(true).map(function (e) { return e.kategorie; });
+        var liste = cats.filter(function (c) { return vorhanden.indexOf(c) >= 0; });
+        if (state.kat && liste.indexOf(state.kat) < 0) state.kat = '';
+        var zuviele = liste.length > KAT_SICHTBAR;
+        var aktivVersteckt = zuviele && liste.indexOf(state.kat) >= KAT_SICHTBAR;
+        var alle = state.weitere || aktivVersteckt;
+        var focusId = document.activeElement && catBox.contains(document.activeElement) ? document.activeElement.getAttribute('data-val') : null;
+        catBox.innerHTML = '';
+        catBox.appendChild(catBtn('Alle', ''));
+        (zuviele && !alle ? liste.slice(0, KAT_SICHTBAR) : liste).forEach(function (c) { catBox.appendChild(catBtn(c, c)); });
+        if (zuviele) {
+          var w = el('button', { type: 'button', class: 'bib-cat bib-cat--mehr', 'data-val': '#weitere', 'aria-expanded': alle ? 'true' : 'false', text: alle ? 'Weniger Kategorien' : 'Weitere Kategorien (' + (liste.length - KAT_SICHTBAR) + ')' });
+          if (aktivVersteckt) w.disabled = true;
+          w.addEventListener('click', function () { state.weitere = !alle; renderCats(); });
+          catBox.appendChild(w);
+        }
+        if (focusId !== null && focusId !== undefined) { var f = Array.prototype.filter.call(catBox.children, function (c) { return c.getAttribute('data-val') === focusId; })[0]; if (f && f !== document.activeElement) f.focus(); }
+      }
 
-      function filtered() {
-        return L.search(state.q, { kategorie: state.kat, ampel: state.ampel });
+      /* Treffer nach Suche, Ampel und Stand (ohne Kategorie, wenn ohneKat); spätere Themen fallen weg, solange ein Stand gilt */
+      function filtered(ohneKat) {
+        return L.search(state.q, { kategorie: ohneKat ? '' : state.kat, ampel: state.ampel })
+          .filter(function (e) { return !state.stand || !L.isLater(e, state.stand); });
       }
 
       function renderCards(items) {
@@ -169,7 +209,7 @@ print(&quot;Hallo, Welle!&quot;)"></textarea>
         });
         view.appendChild(ul);
         if (!items.length) view.appendChild(el('p', { class: 'kb-note', text: 'Nichts gefunden. Versuche ein anderes Stichwort.' }));
-        count.textContent = items.length + (items.length === 1 ? ' Eintrag' : ' Einträge') + (state.stand ? ' – spätere Themen sind markiert' : '');
+        count.textContent = items.length + (items.length === 1 ? ' Eintrag' : ' Einträge') + (state.stand ? ' bis ' + L.lessonName(Math.min(20, state.stand)) : '');
       }
 
       function renderSheet(items) {
@@ -201,6 +241,7 @@ print(&quot;Hallo, Welle!&quot;)"></textarea>
       }
 
       function render() {
+        renderCats();
         var items = filtered();
         var cardsOn = state.mode === 'cards';
         view.hidden = !cardsOn;
@@ -225,7 +266,11 @@ print(&quot;Hallo, Welle!&quot;)"></textarea>
 
       var h = decodeURIComponent((location.hash || '').slice(1));
       if (h === 'spickzettel') state.mode = 'sheet';
-      else if (h && L.byId(h)) state.open = h;
+      else if (h && L.byId(h)) {
+        state.open = h;
+        /* Verweis (z. B. aus der Suche) auf ein späteres Thema: Stand-Filter für diesen Besuch aufheben, damit der Eintrag erscheint */
+        if (state.stand && L.isLater(L.byId(h), state.stand)) { state.stand = null; $('bib-stand').value = 'alle'; }
+      }
       render();
     });
   });

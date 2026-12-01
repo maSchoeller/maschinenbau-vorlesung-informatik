@@ -56,6 +56,8 @@ let browser;
 /* Kontext mit Beobachtung: Konsolenfehler, Skriptfehler, fehlgeschlagene Anfragen */
 async function kontext(name, opt = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'de-DE', serviceWorkers: opt.sw ? 'allow' : 'block', permissions: ['clipboard-read', 'clipboard-write'] });
+  /* Abschnitte nicht nebenbei automatisch abhaken (kurs.js, Lesezeit): Prüfungen zählen den Stand selbst */
+  await ctx.addInitScript(() => { window.KURS_LESEZEIT = 1e9; });
   const k = { name, ctx, probleme: [], offline: false };
   ctx.on('page', (p) => beobachte(k, p));
   k.page = await ctx.newPage();
@@ -242,7 +244,8 @@ async function gast() {
 
   /* „Werkbank“ am Codeblock legt ein Programm an und öffnet die Werkbank */
   const wb = runner.locator('a, button', { hasText: 'Werkbank' }).first();
-  pruefe(await wb.count() === 1, 'Lerneinheit: Knopf „Werkbank“ am Codeblock');
+  pruefe(await wb.count() === 1, 'Lerneinheit: Eintrag „In der Werkbank öffnen“ am Codeblock (im Menü „Mehr“)');
+  await runner.locator('.k-mehr__btn').click();
   await wb.click();
   await p.waitForURL(/werkbank\.html#p[a-z0-9]{6}/, { timeout: 10000 });
   programmId = new URL(p.url()).hash.slice(1);
@@ -280,8 +283,8 @@ async function gast() {
 
   /* Heute: Stand und „Weiter“ */
   await p.goto(BASIS + '/index.html');
-  await p.waitForSelector('.np-schritte');
-  const heute = await p.locator('.np-schritte').innerText();
+  await p.waitForSelector('.np-zeilen');
+  const heute = await p.locator('.np-zeilen').innerText();
   const weiter = await p.locator('a.np-gross').getAttribute('href').catch(() => null);
   pruefe(/1 von 5 Abschnitten/.test(heute) && /1 von \d+ Aufgaben gelöst/.test(heute), 'Heute: V01 mit Stand', zahlen(heute));
   pruefe(/v01-labor\.html/.test(weiter || ''), 'Heute: „Weiter, wo du warst“ führt ins Labor', weiter);
@@ -357,8 +360,8 @@ async function konto() {
   await anmelden(B.page);
   await abgleichFertig(B.page);
   await B.page.goto(BASIS + '/index.html');
-  await B.page.waitForSelector('.np-schritte');
-  pruefe(/1 von 5 Abschnitten/.test(await B.page.locator('.np-schritte').innerText()), 'Gerät B: Heute zeigt den Fortschritt aus Gerät A');
+  await B.page.waitForSelector('.np-zeilen');
+  pruefe(/1 von 5 Abschnitten/.test(await B.page.locator('.np-zeilen').innerText()), 'Gerät B: Heute zeigt den Fortschritt aus Gerät A');
   await B.page.goto(BASIS + '/werkbank.html#' + programmId);
   await B.page.waitForSelector('#wb-liste a');
   pruefe(/^Termin 01 · /.test(await B.page.inputValue('#wb-titel')), 'Gerät B: Werkbank-Programm aus Gerät A ist da');

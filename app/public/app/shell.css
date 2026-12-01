@@ -193,6 +193,11 @@ body.app--panel .kb-toggle:not(.kb-toggle--dock):not(.kb-toggle--bar) { right: c
 .app-inhalt { --lab-w: min(100%, 2400px); }
 .app .lab__list { top: var(--app-oben); max-height: calc(100vh - var(--app-oben) - var(--sp-4)); }
 .app .lab__dock { top: var(--app-oben); height: calc(100vh - var(--app-oben) - var(--sp-4)); }
+/* Programmierstationen (zwei Spalten, ab ca. 880 px Breite der Aufgabenspalte, labor.css): rechte Spalte klebt unter der Kopfzeile und endet am unteren Fensterrand.
+   Nur innerhalb der Container-Abfrage, sonst überlappt die gestapelte Spalte den Inhalt darunter. */
+@container labmain (min-width: 880px) {
+  .app .l-task__split > .l-task__werk { top: var(--app-oben); max-height: calc(100vh - var(--app-oben) - var(--sp-4)); }
+}
 /* labor.js scrollt beim Aufgabenwechsel auf die Oberkante der Arbeitsfläche: Platz für die Kopfzeile lassen */
 .app .lab { padding-top: var(--app-bar-h); margin-top: calc(-1 * var(--app-bar-h)); }
 @media (min-width: 1100px) and (max-width: 1439px) {

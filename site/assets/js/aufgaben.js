@@ -80,6 +80,7 @@
   }
   function addBadge(root) {
     var head = $('.a-task__head', root);
+    if (!head) { var stat = root.closest ? root.closest('.l-task') : null; head = stat ? $('.a-task__head', stat) : null; }   // im Labor steht der Kopf links neben dem Editor
     if (head && !$('.a-badge', head)) head.appendChild(el('span', { class: 'a-badge' }, [window.KIcon('check'), 'gelöst']));
   }
 
@@ -736,6 +737,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
     ui.status = el('span', { class: 'a-status', role: 'status', 'aria-live': 'polite' });
     ui.out = null;
     ui.results = el('div', { class: 'a-results', 'aria-live': 'polite' });
+    ui.sum = el('span', { class: 'a-sum' });   // Kurzergebnis in der Knopfleiste (angesagt wird die Ergebnisliste .a-results, nicht doppelt)
     ui.attempted = false;
 
     // Hinweise (gestuft)
@@ -787,6 +789,53 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       ui.refreshSolution();
     };
     return ui;
+  }
+
+  /* Kurzergebnis in der Knopfleiste: Symbol und ein Satz. Liegt die Ergebnisliste nicht im Bild, ist es ein Knopf,
+     der sie ins Bild holt und den Fokus dorthin setzt. */
+  function imBild(node) {
+    var top = 0, bot = window.innerHeight, r = node.getBoundingClientRect();
+    for (var p = node.parentElement; p && p !== document.body; p = p.parentElement) {
+      var oy = window.getComputedStyle(p).overflowY;
+      if (oy === 'auto' || oy === 'scroll' || oy === 'hidden') { var pr = p.getBoundingClientRect(); top = Math.max(top, pr.top); bot = Math.min(bot, pr.bottom); }
+    }
+    return r.top >= top - 1 && r.bottom <= bot + 1;
+  }
+  function zeigeSumme(ui, r, all) {
+    var s = ui.sum;
+    if (!s) return;
+    var text, gut = false;
+    if (r.loadError) text = 'Python startet nicht';
+    else if (r.timedOut) text = 'Zu lange gelaufen';
+    else if (r.jsError) text = 'Prüfung nicht möglich';
+    else if (r.fatal) text = 'Dein Code läuft noch nicht';
+    else if (!r.results || !r.results.length) text = 'Keine Tests gefunden';
+    else {
+      var ok = r.results.filter(function (t) { return t.ok; }).length;
+      gut = all;
+      text = all ? 'Alle Tests bestanden' : ok + ' von ' + r.results.length + ' Tests bestanden';
+    }
+    s.textContent = '';
+    s.className = 'a-sum ' + (gut ? 'is-ok' : 'is-bad');
+    var inhalt = [window.KIcon(gut ? 'check' : 'x'), el('span', { text: text })];
+    function aufbauen(knopf) {
+      s.textContent = '';
+      if (!knopf) { inhalt.forEach(function (n) { s.appendChild(n); }); return; }
+      var b = el('button', { type: 'button', class: 'a-sum__btn' }, inhalt.concat([el('span', { class: 'k-sr', text: ', zu den Meldungen springen' })]));
+      b.addEventListener('click', function () {
+        var z = ui.results;
+        z.setAttribute('tabindex', '-1');
+        var leise = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        z.scrollIntoView({ block: 'start', behavior: leise ? 'auto' : 'smooth' });
+        try { z.focus({ preventScroll: true }); } catch (e) { z.focus(); }
+      });
+      s.appendChild(b);
+    }
+    aufbauen(false);
+    requestAnimationFrame(function () {
+      var erstes = ui.results.firstElementChild;
+      if (erstes && !imBild(erstes)) aufbauen(true);
+    });
   }
 
   function renderResults(ui, r, root, timeout) {
@@ -974,9 +1023,11 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
     if (kind === 'code') checkBtn = el('button', { type: 'button', class: 'k-btn k-btn--small', text: 'Prüfen' });
     if (kind === 'klausur') submitBtn = el('button', { type: 'button', class: 'k-btn k-btn--small', text: 'Abgeben und prüfen' });
     resetBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--link', text: kind === 'klausur' ? 'Neu schreiben' : 'Zurücksetzen' });
+    if (kind !== 'klausur') resetBtn.hidden = true;   // erscheint erst, wenn sich der Code vom Ausgangsstand unterscheidet
     var startSpec = kind !== 'klausur' ? Startcode.parse(root.getAttribute('data-start-aus'), lessonId()) : null;
     if (startSpec) ladeBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--ghost', text: 'Meinen Code laden' });
     [runBtn, stepBtn, abortBtn, checkBtn, submitBtn, ladeBtn, resetBtn, ui.hintBtn, ui.solBtn].forEach(function (b) { if (b) ui.bar.appendChild(b); });
+    ui.bar.appendChild(ui.sum);
     if (kind !== 'klausur' && KP && KP.modusSchalter) {
       schalter = KP.modusSchalter(function () { syncInputs(); });
       ui.bar.appendChild(schalter.el);
@@ -984,6 +1035,21 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
     ui.bar.appendChild(ui.status);
     syncInputs();
     ta.addEventListener('input', syncInputs);
+    /* „Zurücksetzen“ nur zeigen, wenn es etwas zurückzusetzen gibt; „Prüfen“ ist der rote Hauptknopf, bis die Aufgabe gelöst ist */
+    function syncReset() {
+      if (kind === 'klausur') return;
+      var geaendert = codeText() !== original || (inputsTa ? inputsTa.value !== startInputs : false);
+      resetBtn.hidden = !geaendert;
+    }
+    function syncPruefen() { if (checkBtn) checkBtn.classList.toggle('k-btn--ghost', root.classList.contains('is-solved')); }
+    ta.addEventListener('input', syncReset);
+    if (inputsTa) inputsTa.addEventListener('input', syncReset);
+    /* Code geändert: das Kurzergebnis gilt nicht mehr */
+    function summeWeg() { if (ui.sum && ui.sum.firstChild) { ui.sum.textContent = ''; ui.sum.className = 'a-sum'; } }
+    ta.addEventListener('input', summeWeg);
+    if (inputsTa) inputsTa.addEventListener('input', summeWeg);
+    document.addEventListener('kurs:progress', syncPruefen);
+    syncPruefen();
 
     var anchor = ui.inputBox || editorBox;
     anchor.insertAdjacentElement('afterend', ui.bar);
@@ -1095,8 +1161,9 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
         busy(false);
         var all = renderResults(ui, r, root, timeout);
         if (!r.loadError && !r.timedOut) ui.unlockSolution();
-        ui.status.textContent = all ? 'bestanden' : 'geprüft';
-        if (all) { markSolved(root); addBadge(root); if (abhaken) { abhaken.zeigeSchema(); speichern(); } }
+        ui.status.textContent = '';   // das Ergebnis steht im Kurzergebnis der Knopfleiste
+        zeigeSumme(ui, r, all);
+        if (all) { markSolved(root); addBadge(root); syncPruefen(); if (abhaken) { abhaken.zeigeSchema(); speichern(); } }
         if (afterwards) afterwards(all, r);
       });
     }
@@ -1132,7 +1199,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
         if (term) { term.abort(null); vizNachLauf = false; }
         setValue(ta, w.code);
         ladeZurueck();
-        ui.results.textContent = '';
+        ui.results.textContent = ''; ui.sum.textContent = '';
         ui.status.textContent = w.quelle === 'eigen' ? 'Dein Code aus der letzten Aufgabe ist geladen.' : 'Du hast die letzte Aufgabe nicht bearbeitet. Geladen ist die Musterlösung.';
       });
     }
@@ -1144,9 +1211,11 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       if (abhaken) abhaken.leeren();
       if (inputsTa) inputsTa.value = startInputs;
       if (ui.out) { ui.out.textContent = ''; ui.out.hidden = true; }
-      ui.results.innerHTML = '';
+      ui.results.innerHTML = ''; ui.sum.textContent = '';
       ui.status.textContent = 'zurückgesetzt';
+      syncReset();
       st.loeschen();
+      if (runBtn) runBtn.focus();   // der Knopf selbst verschwindet gerade
     });
 
     /* Bearbeitungsstand: code:<kennung> = {v, code, eingaben?, ab?, haken?} (ab/haken nur bei der Klausuraufgabe) */
@@ -1176,6 +1245,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
         syncInputs();
         if (kl && w.ab) kl.stelle(w);
         if (abhaken) abhaken.stelle(w);
+        syncReset();
       } finally { stelleWieder = false; }
     });
   }

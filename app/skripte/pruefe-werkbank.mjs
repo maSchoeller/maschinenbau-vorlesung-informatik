@@ -453,7 +453,7 @@ async function main() {
       const lek = await ctx.newPage(); konsole(lek, fk);
       await lek.goto(BASIS + 'lektionen/v01-ablauf-und-erste-programme.html');
       await lek.waitForSelector('.k-runner .k-runner__bar');
-      await lek.waitForSelector('.wb-knopf');
+      await lek.waitForSelector('.wb-knopf', { state: 'attached' });   // liegt im Menü „Mehr“, bis es geöffnet wird
       const stat = await lek.evaluate(() => {
         const boxen = Array.from(document.querySelectorAll('.k-runner'));
         return {
@@ -476,7 +476,15 @@ async function main() {
       await lek.screenshot({ path: path.join(FOTOS, g.n + '-lerneinheit-knopf.png') });
       const ersterCode = await lek.evaluate(() => { const b = document.querySelector('.k-runner .wb-knopf').closest('.k-runner'); return window.KursEditor.getValue(b._kRunner.ta); });
       const anzahlVor = await lek.evaluate(() => window.KursSpeicher.sofort ? Object.keys(window.KursSpeicher.exportieren().eintraege).filter((k) => k.startsWith('inf-mb/werkbank/prog:')).length : -1);
-      await Promise.all([lek.waitForURL(/werkbank\.html#p/), lek.locator('.k-runner .wb-knopf').first().click()]);
+      /* Menü „Mehr“: öffnet per Klick, Escape schließt und gibt den Fokus zurück, Pfeil unten springt zum Eintrag */
+      const mehrKnopf = lek.locator('.k-runner:has(.wb-knopf) .k-mehr__btn').first();
+      await mehrKnopf.click();
+      pruefe(await mehrKnopf.getAttribute('aria-expanded') === 'true' && await lek.locator('.k-runner .wb-knopf').first().isVisible(), 'Menü „Mehr“ öffnet und zeigt „In der Werkbank öffnen“');
+      await lek.keyboard.press('Escape');
+      pruefe(await mehrKnopf.getAttribute('aria-expanded') === 'false' && await mehrKnopf.evaluate((e) => e === document.activeElement), 'Escape schließt das Menü, Fokus kehrt zum Knopf zurück');
+      await mehrKnopf.focus(); await lek.keyboard.press('ArrowDown');
+      pruefe(await lek.evaluate(() => document.activeElement && document.activeElement.classList.contains('wb-knopf')), 'Pfeil unten öffnet das Menü und fokussiert den ersten Eintrag');
+      await Promise.all([lek.waitForURL(/werkbank\.html#p/), lek.keyboard.press('Enter')]);
       await lek.waitForSelector('#wb-arbeit:not([hidden])');
       await lek.waitForFunction(() => document.querySelector('#wb-runner .cm-content'));
       const t = await lek.inputValue('#wb-titel');
@@ -495,8 +503,9 @@ async function main() {
 
       const bib = await ctx.newPage(); konsole(bib, fk);
       await bib.goto(BASIS + 'bibliothek.html');
-      await bib.waitForSelector('.bib-playground .wb-knopf');
+      await bib.waitForSelector('.bib-playground .wb-knopf', { state: 'attached' });
       pruefe(await bib.locator('.bib-playground .wb-knopf').count() === 1, 'Bibliothek: Spielwiese hat den Knopf');
+      await bib.locator('.bib-playground .k-mehr__btn').click();
       await bib.locator('.bib-playground .wb-knopf').click();
       pruefe(/noch kein Code/.test(await bib.locator('.app-meldungen').innerText()), 'Bibliothek: leere Spielwiese legt nichts an, sondern sagt es');
       await bib.close();

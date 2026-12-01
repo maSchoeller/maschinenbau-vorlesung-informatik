@@ -38,6 +38,8 @@ async function bis(fn, ms = 15000, schritt = 150) {
 let browser;
 async function kontext(name) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'de-DE', serviceWorkers: 'block' });
+  /* Abschnitte nicht nebenbei automatisch abhaken (kurs.js, Lesezeit): Prüfungen zählen den Stand selbst */
+  await ctx.addInitScript(() => { window.KURS_LESEZEIT = 1e9; });
   const k = { name, ctx, probleme: [] };
   const beobachte = (page) => {
     page.on('pageerror', (e) => k.probleme.push('Skriptfehler: ' + String(e.message || e).slice(0, 160)));
@@ -607,7 +609,7 @@ async function quiz(k) {
   const eintraege = await schluessel(p, 'frage:');
   pruefe(eintraege.length === 3, 'Je beantworteter Frage ein Eintrag', eintraege);
   const sym = await lies(p, 'frage:v01.symbol'), aus = await lies(p, 'frage:v01.ausgabe');
-  pruefe(sym.p === 2 && sym.ok === 1 && Array.isArray(sym.a) && aus.p === 0 && aus.ok === 0 && aus.a === '-123', 'Punkte im ersten Versuch und Antwort stehen im Eintrag', { sym, aus });
+  pruefe(sym.p === 2 && sym.ok === 1 && Array.isArray(sym.a) && aus.p === 0 && aus.ok === 0 && aus.s === 1 && aus.a === '-123', 'Punkte im ersten Versuch, Antwort und „Lösung noch verborgen“ (s) stehen im Eintrag', { sym, aus });
   pruefe((await lies(p, 'quiz-v01')) === undefined, 'Gesamtergebnis quiz-v01 gibt es erst, wenn alle Fragen beantwortet sind');
   const vorher = await quizZustand(p), pVorher = await punkte(p);
   /* Reihenfolge mischt bei jedem Laden: mehrfach laden, Zuordnung nach Kennung bleibt */
@@ -622,10 +624,13 @@ async function quiz(k) {
   }
   pruefe(gleich, 'Nach Neuladen (3×): Auswertung, gewählte Antworten, Sperre je Frage und Punkte wie vorher', { richtig: vorher.symbol.kopf, falsch: vorher.ausgabe.kopf, punkte: pVorher.slice(0, 30) });
   pruefe(reihen.size >= 2, 'Die Fragen stehen weiterhin in zufälliger Reihenfolge', reihen.size + ' verschiedene Reihenfolgen');
-  pruefe(vorher.symbol.kopf === 'Richtig.' && vorher.ausgabe.kopf === 'Nicht ganz.' && vorher.ausgabe.gesperrt, 'Richtig und „Nicht ganz.“ sind unterschieden und gesperrt', vorher);
+  pruefe(vorher.symbol.kopf === 'Richtig.' && vorher.ausgabe.kopf === 'Nicht ganz. Versuch es noch einmal.' && vorher.ausgabe.gesperrt, 'Richtig und „Nicht ganz. Versuch es noch einmal.“ sind unterschieden und gesperrt', vorher);
 
-  /* Nochmal versuchen (offen), dann alle Fragen beantworten */
+  /* Erster Fehlversuch verrät nichts: keine Erklärung, „Lösung zeigen“ und „Nochmal versuchen“ angeboten */
   const q = p.locator('.k-quiz .k-q[data-id="ausgabe"]');
+  const stufe1 = await q.evaluate((e) => ({ erkl: e.querySelectorAll('.k-q__fb div').length, richtig: e.querySelectorAll('.is-right').length, loesung: [...e.querySelectorAll('button')].some((b) => b.textContent === 'Lösung zeigen' && !b.hidden) }));
+  pruefe(stufe1.erkl === 0 && stufe1.richtig === 0 && stufe1.loesung, 'Nach dem ersten Fehlversuch weder Erklärung noch Lösung, „Lösung zeigen“ da', stufe1);
+  /* Nochmal versuchen (offen), dann alle Fragen beantworten */
   await q.locator('button', { hasText: 'Nochmal versuchen' }).click();
   await warteStand(p, 'frage:v01.ausgabe', (x) => x.o === 1);
   await p.reload();

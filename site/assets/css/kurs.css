@@ -140,8 +140,12 @@ a:hover { color: var(--akzent-text); text-decoration-thickness: 2px; }
 .k-section h3 + * { margin-top: var(--sp-3); }
 .k-section h4 { margin-top: var(--k-block-gap); font-size: var(--fs-base); }
 .k-section p + p { margin-top: var(--sp-3); }
-.k-done { margin-top: var(--sp-5); display: flex; gap: var(--sp-3); align-items: center; flex-wrap: wrap; }
-.k-done button[aria-pressed="true"] { color: var(--k-ok); }
+/* Ende des Abschnitts: leise Statuszeile statt großem Knopf (Erledigt-Markierung läuft automatisch, siehe kurs.js) */
+.k-done { margin-top: var(--sp-5); }
+.k-done__status { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sp-1); font-size: var(--fs-sm); color: var(--k-muted); }
+.k-done__status .k-btn--link { padding-inline: 4px; }
+.k-done__status.is-done { color: var(--k-ok); }
+.k-done__status .k-ic { margin-right: .35em; }
 
 .k-next { margin-top: var(--k-section-gap); }
 .k-next > * + * { margin-top: var(--sp-3); }

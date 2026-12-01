@@ -26,18 +26,24 @@ const anker = (nr: string) => { if (gesehen.has(nr)) return undefined; gesehen.a
 
     {semester.map((s) => (
       <>
-        <section class="lp-phase" aria-labelledby={`h-semester-${s.nr}`}>
-          <header class="lp-phase__kopf">
-            <p class="np-kicker">{s.bereich}</p>
-            <h2 id={`h-semester-${s.nr}`}>{s.name}</h2>
-            <p class="k-muted">{s.leitsatz}</p>
-          </header>
+        <details class="lp-phase" data-semester={s.nr} open={s.nr === 1}>
+          <summary class="lp-phase__kopf">
+            <div class="lp-phase__titel">
+              <span class="np-kicker">{s.bereich}</span>
+              <h2 id={`h-semester-${s.nr}`}>{s.name}</h2>
+              <span class="lp-phase__satz k-muted">{s.leitsatz}</span>
+            </div>
+            <span class="lp-phase__zahl k-small k-muted">{termine.filter((t) => t.semester === s.nr).length} Termine</span>
+            <Icon id="chevron-down" basis="" klasse="lp-phase__pfeil" />
+          </summary>
           <ol class="lp-liste">
             {termine.filter((t) => t.semester === s.nr).map((t) => (
               <li class="lp-station" id={`termin-${t.kennung}`} data-termin={t.kennung} data-freigabe={t.freigabe || undefined}>
                 <span class="lp-nr" aria-hidden="true">{t.kennung}</span>
                 <div class="lp-text">
-                  <h3 class="np-sr">Termin {t.kennung}</h3>
+                  {t.lektion
+                    ? <h3 class="lp-titel"><a class="lp-titel__link" href={`lektionen/${lektion(t.lektion)!.lerneinheit}`}><span class="np-sr">Termin {t.kennung}: </span>{lektion(t.lektion)!.kurz}</a></h3>
+                    : <h3 class="np-sr">Termin {t.kennung}</h3>}
                   {['theorie', 'programmieren'].map((strang) => namen(t, strang).length > 0 && (
                     <p class="lp-teil">
                       <span class="lp-teil__art">{strang === 'theorie' ? 'Theorie' : 'Programmieren'}</span>
@@ -47,16 +53,13 @@ const anker = (nr: string) => { if (gesehen.has(nr)) return undefined; gesehen.a
                     </p>
                   ))}
                   {t.puffer > 0 && <p class="lp-teil"><span class="lp-teil__art">Puffer</span><span>Zeit zum Aufholen und Wiederholen</span></p>}
-                  {t.freigabe && <p class="lp-frei k-small" data-frei={t.freigabe}>Freigabe {ab(t.freigabe)}</p>}
                 </div>
                 {t.lektion ? (
                   <div class="lp-seite" id={anker(t.lektion)} data-nr={t.lektion}>
-                    <p class="np-stand np-stand--offen" data-stand><Icon id="circle" basis="" /><span>Offen</span></p>
+                    {/* Ohne JavaScript steht nur das Freigabedatum; app/lernpfad.js setzt den Stand je Zeile */}
+                    <p class="np-stand np-stand--offen" data-stand hidden={!t.freigabe}><Icon id="circle" basis="" /><span>{ab(t.freigabe)}</span></p>
                     <p class="lp-zahlen k-small k-muted" data-zahlen></p>
-                    <div class="lp-ziele">
-                      <a class="k-btn k-btn--ghost k-btn--small" href={`lektionen/${lektion(t.lektion)!.lerneinheit}`}>Verstehen <span class="np-sr">Termin {t.kennung}</span></a>
-                      {lektion(t.lektion)!.labor && <a class="k-btn k-btn--ghost k-btn--small" href={`lektionen/${lektion(t.lektion)!.labor}`}>Labor <span class="np-sr">Termin {t.kennung}</span></a>}
-                    </div>
+                    {lektion(t.lektion)!.labor && <a class="lp-labor" href={`lektionen/${lektion(t.lektion)!.labor}`}>Labor <span class="np-sr">Termin {t.kennung}</span></a>}
                   </div>
                 ) : t.stoff.length > 0 ? (
                   <div class="lp-seite">
@@ -78,7 +81,7 @@ const anker = (nr: string) => { if (gesehen.has(nr)) return undefined; gesehen.a
               </li>
             ))}
           </ol>
-        </section>
+        </details>
         {s.nr === 1 && semester.length > 1 && <p class="lp-pause k-muted">Praxisphase, rund drei Monate</p>}
       </>
     ))}
