@@ -133,7 +133,7 @@ test('Labor: Teil B zeigt keine Minuten an, zuhause="…" bleibt Datenattribut u
   const js = fs.readFileSync(path.join(SITE, 'assets', 'js', 'labor.js'), 'utf8');
   assert.ok(!/\(45 Min, Pflicht\)/.test(js), 'labor.js enthält „(45 Min, Pflicht)“ fest');
   assert.ok(!/' Min[ ,)'`]|\d+ Min\b| Minuten/.test(js), 'labor.js zeigt Minuten an');
-  for (const [v, min] of [['v01', '45'], ['v02', '48'], ['v03', '57'], ['v04', '59']]) {
+  for (const [v, min] of [['v01', '45'], ['v02', '48'], ['v03', '83'], ['v04', '59']]) {
     const mdx = fs.readFileSync(path.join(WURZEL, 'app', 'inhalte', v, 'labor.mdx'), 'utf8');
     assert.match(mdx, new RegExp(`<Labor [^>]*zuhause="${min}"`), `${v}: zuhause="${min}" fehlt`);
     const intro = /Das Training gehört zum Termin:[^<]*/.exec(mdx);
