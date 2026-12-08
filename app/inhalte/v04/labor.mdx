@@ -24,7 +24,7 @@ skripte:
   - ../assets/js/labor.js
 ---
 
-<Labor nr="V04" zuhause="59" name="Termin 04" lerneinheit="v04-formeln-und-schleifen.html">
+<Labor nr="V04" zuhause="85" name="Termin 04" lerneinheit="v04-formeln-und-schleifen.html">
 
 <Station id="a-werkzeugkasten" titel="Werkzeugkasten" teil="A" min="3">
 
@@ -492,6 +492,96 @@ Die Presse braucht einen Hydraulikdruck von 150 bis 210 bar, die Grenzen sind er
 1. Zeichne zuerst den Plan: Eingabe, Zähler auf 0, Schleife, im Rumpf zählen und neu einlesen.
 2. Ungültig heißt zu klein ODER zu groß. 150 und 210 selbst sind gültig.
 3. Die Eingabeschleife kennst du von „Monat eintragen“, den Zähler von „Sparziel“: `fehler = 0` vor der Schleife, `fehler = fehler + 1` im Rumpf.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="t-5" titel="Kassenzettel: Summe und teuerster Artikel" teil="B" sterne="2" min="8">
+
+<p class="l-task__intro">Ohne vorgegebenen Plan. Die Schleife kennst du vom Einkauf, neu ist ein `if` im Rumpf.</p>
+
+<Aufgabe art="code" id="tr-5" titel="Kassenzettel" data-mode="programm" data-inputs="2.5|7.5|4.5|0">
+
+<div class="a-task__text">
+
+An der Kasse werden die Preise der Artikel eingelesen (Kommazahlen in Euro), so lange, bis 0 kommt. Ausgegeben werden die Summe und der Preis des teuersten Artikels, beide mit zwei Nachkommastellen, in dieser Reihenfolge, zum Beispiel `Summe: 14.50 Euro, teuerster Artikel: 7.50 Euro`. Den Satz darfst du anders formulieren. Beispiel: Die Preise 2.5, 7.5, 4.5 und dann 0 ergeben Summe 14.50 und teuerster Artikel 7.50. Kommt sofort 0, sind beide Werte 0.00.
+
+</div>
+
+<Editor datei="labor/tr-5.vorlage.py" aria-label="Python-Code: Kassenzettel" />
+
+<Python rolle="tests" datei="labor/tr-5.tests.py" />
+
+<Python rolle="solution" datei="labor/tr-5.solution.py" />
+
+<Tipps>
+
+1. Zwei Werte wachsen in der Schleife: die Summe und der teuerste Preis. Beide brauchen einen Startwert vor der Schleife.
+2. Die Summe wird in jeder Runde größer. Der teuerste Preis ändert sich nur, wenn der neue Preis größer ist als der bisher größte. Das ist eine Frage im Rumpf.
+3. Wer `teuerster = preis` in jeder Runde schreibt, merkt sich den letzten Preis. Probier 7.5, 2, 3. Ausgegeben wird mit `:.2f` im f-String.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="t-6" titel="Münzautomat" teil="B" sterne="2" min="8">
+
+<p class="l-task__intro">Ohne vorgegebenen Plan. Du zählst und summierst in derselben Schleife, am Ende rechnest du das Rückgeld.</p>
+
+<Aufgabe art="code" id="tr-6" titel="Münzautomat" data-mode="programm" data-inputs="1|0.5|0.5">
+
+<div class="a-task__text">
+
+Der Kaffee kostet 2 Euro. Der Automat fragt Münzen ab (0.5, 1 oder 2 Euro, als Kommazahl), so lange, bis mindestens 2 Euro eingeworfen sind. Ausgegeben werden die Zahl der Münzen und das Rückgeld mit zwei Nachkommastellen, in dieser Reihenfolge, zum Beispiel `3 Münzen, Rückgeld: 0.00 Euro`. Den Satz darfst du anders formulieren. Beispiel: Die Münzen 1 und 2 ergeben 2 Münzen und 1.00 Euro Rückgeld.
+
+</div>
+
+<Editor datei="labor/tr-6.vorlage.py" aria-label="Python-Code: Münzautomat" />
+
+<Python rolle="tests" datei="labor/tr-6.tests.py" />
+
+<Python rolle="solution" datei="labor/tr-6.solution.py" />
+
+<Tipps>
+
+1. Zwei Werte laufen mit: das Geld im Automaten und die Zahl der Münzen. Beide beginnen bei 0.
+2. Die Schleife läuft, solange das Geld kleiner ist als 2. Bei genau 2 Euro ist der Kaffee bezahlt: Soll die Schleife dann noch einmal laufen?
+3. Das Rückgeld rechnest du erst nach der Schleife: eingeworfenes Geld minus 2. Ausgegeben wird mit `{rueckgeld:.2f}` im f-String.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="t-7" titel="PIN mit drei Versuchen" teil="B" sterne="3" min="10">
+
+<p class="l-task__intro">Ohne vorgegebenen Plan. Zeichne zuerst auf Papier: Eingabe, Zähler, Schleife mit zwei Bedingungen, danach die Entscheidung. Dann schreib das Programm.</p>
+
+<Aufgabe art="code" id="tr-7" titel="PIN mit drei Versuchen" data-mode="programm" data-inputs="1234|4711">
+
+<div class="a-task__text">
+
+Die richtige PIN ist 4711. Das Programm liest die PIN als ganze Zahl ein und fragt neu, solange sie falsch ist, aber höchstens dreimal insgesamt. Danach gibt es `Zugang` aus, wenn die PIN gestimmt hat, sonst `Gesperrt`. Beispiel: Die Eingaben 1234 und 4711 ergeben `Zugang`. Die Eingaben 1, 2 und 3 ergeben `Gesperrt`, ein vierter Versuch wird nicht mehr abgefragt.
+
+</div>
+
+<Editor datei="labor/tr-7.vorlage.py" aria-label="Python-Code: PIN mit drei Versuchen" />
+
+<Python rolle="tests" datei="labor/tr-7.tests.py" />
+
+<Python rolle="solution" datei="labor/tr-7.solution.py" />
+
+<Tipps>
+
+1. Es gibt zwei Gründe, die Schleife zu beenden: Die PIN stimmt, oder die drei Versuche sind verbraucht. Die Schleife läuft, solange keiner davon eintrifft.
+2. Die Bedingung hat zwei Teile mit `and`: `pin != 4711` und `versuche < 3`. Zähl die Versuche ab 1, denn die erste Eingabe ist schon ein Versuch.
+3. Nach der Schleife weißt du nicht, warum sie endete. Frag nicht nach der Zahl der Versuche, sondern nach der PIN. Probier 1, 2, 4711: Beim dritten Versuch stimmt die PIN noch.
 
 </Tipps>
 
