@@ -24,7 +24,7 @@ skripte:
   - ../assets/js/labor.js
 ---
 
-<Labor nr="V03" zuhause="57" name="Termin 03" lerneinheit="v03-und-oder-drei-wege.html">
+<Labor nr="V03" zuhause="83" name="Termin 03" lerneinheit="v03-und-oder-drei-wege.html">
 
 <Station id="a-werkzeugkasten" titel="Werkzeugkasten" teil="A" min="3">
 
@@ -555,6 +555,96 @@ Die geheime Zahl ist 7. Das Programm liest einen Tipp ein (ganze Zahl) und gibt 
 1. Drei Ausgaben, also zwei Fragen. Im Plan steht die zweite Raute im nein-Weg der ersten.
 2. Erste Frage: tipp == 7? Im nein-Weg weißt du schon, dass der Tipp nicht 7 ist. Eine Frage genügt, um „zu niedrig“ und „zu hoch“ zu trennen.
 3. Die Form steht auf Karte 1: if, elif, else. Für „Zu hoch“ brauchst du keine eigene Bedingung.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="t-6" titel="Wellendurchmesser prüfen" teil="B" sterne="2" min="8">
+
+<p class="l-task__intro">Ohne vorgegebenen Plan. Drei Ausgaben, also zwei Fragen. Die erste Frage hat zwei Vergleiche.</p>
+
+<Aufgabe art="code" id="tr-6" titel="Wellendurchmesser prüfen" data-mode="programm" data-inputs="21">
+
+<div class="a-task__text">
+
+Eine Welle soll 20 mm dick sein, erlaubt sind 0,5 mm mehr oder weniger. Das Programm liest den gemessenen Durchmesser in mm ein (Kommazahl) und gibt `Gut` aus, wenn er von 19,5 bis 20,5 mm liegt. Ist die Welle dicker, kommt `Nacharbeit`, ist sie dünner, kommt `Ausschuss`. Beispiel: Bei 21 kommt `Nacharbeit`.
+
+</div>
+
+<Editor datei="labor/tr-6.vorlage.py" aria-label="Python-Code: Wellendurchmesser prüfen" />
+
+<Python rolle="tests" datei="labor/tr-6.tests.py" />
+
+<Python rolle="solution" datei="labor/tr-6.solution.py" />
+
+<Tipps>
+
+1. Drei Fälle: im Bereich, zu dick, zu dünn. Welcher Fall braucht zwei Vergleiche?
+2. Gut ist, wenn der Wert mindestens 19.5 ist und höchstens 20.5. Welches Wort verbindet die beiden Vergleiche?
+3. Im nein-Weg der ersten Frage bleiben zwei Fälle: zu dick oder zu dünn. Eine Frage genügt, der Rest ist `else`.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="t-7" titel="Schraubenbestellung mit Mengenrabatt" teil="B" sterne="2" min="8">
+
+<p class="l-task__intro">Ohne vorgegebenen Plan. Hier kommt Rechnen aus Termin 01 und der f-String aus Termin 02 wieder vor. Überleg, welche Frage zuerst kommen muss.</p>
+
+<Aufgabe art="code" id="tr-7" titel="Schraubenbestellung mit Mengenrabatt" data-mode="programm" data-inputs="100|0.5">
+
+<div class="a-task__text">
+
+Eine Werkstatt bestellt Schrauben. Eingelesen werden zuerst die Stückzahl (ganze Zahl), dann der Preis je Schraube in Euro (Kommazahl). Ab 100 Stück gibt es 5 % Rabatt auf den ganzen Betrag, ab 500 Stück 10 %. Ausgegeben wird der Gesamtpreis mit zwei Nachkommastellen, zum Beispiel `Gesamt: 47.50 Euro`. Beispiel: 100 Stück zu 0.5 Euro ergeben 50 Euro, minus 5 % sind 47.50 Euro.
+
+</div>
+
+<Editor datei="labor/tr-7.vorlage.py" aria-label="Python-Code: Schraubenbestellung mit Mengenrabatt" />
+
+<Python rolle="tests" datei="labor/tr-7.tests.py" />
+
+<Python rolle="solution" datei="labor/tr-7.solution.py" />
+
+<Tipps>
+
+1. Rechne zuerst den Preis ohne Rabatt aus: Stückzahl mal Preis. Drei Fälle: kein Rabatt, 5 %, 10 %.
+2. Bei 500 Stück stimmen beide Bedingungen, `>= 100` und `>= 500`. Die Frage mit der höheren Grenze muss zuerst kommen.
+3. 5 % Rabatt heißt: Der Betrag wird mit 0.95 multipliziert. Beim Fall ohne Rabatt bleibt der Betrag, wie er ist. Ausgegeben wird mit `{summe:.2f}` im f-String.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="t-8" titel="Bergbahn: Betrieb bei Wind und Gewitter" teil="B" sterne="3" min="10">
+
+<p class="l-task__intro">Ohne vorgegebenen Plan. Überleg zuerst, welche Fälle es gibt und welche Frage zuerst kommen muss. Wenn es dir hilft, skizzier den Plan auf Papier. Dann schreib das Programm.</p>
+
+<Aufgabe art="code" id="tr-8" titel="Bergbahn: Betrieb bei Wind und Gewitter" data-mode="programm" data-inputs="50|0">
+
+<div class="a-task__text">
+
+Eine Bergbahn entscheidet morgens, ob sie fährt. Eingelesen werden zuerst die Windgeschwindigkeit in km/h (ganze Zahl), dann ob ein Gewitter gemeldet ist (1 = ja, 0 = nein). Bei mehr als 60 km/h oder bei einem Gewitter wird der Betrieb gesperrt: Ausgabe `Gesperrt`. Bei mehr als 40 km/h fährt die Bahn eingeschränkt: Ausgabe `Eingeschränkt`. Sonst läuft sie normal: Ausgabe `Normal`. Beispiel: Bei 50 km/h ohne Gewitter kommt `Eingeschränkt`.
+
+</div>
+
+<Editor datei="labor/tr-8.vorlage.py" aria-label="Python-Code: Bergbahn" />
+
+<Python rolle="tests" datei="labor/tr-8.tests.py" />
+
+<Python rolle="solution" datei="labor/tr-8.solution.py" />
+
+<Tipps>
+
+1. Drei Ausgaben, also zwei Fragen. Welche Ausgabe gilt, auch wenn der Wind schwach ist?
+2. Gesperrt wird bei starkem Wind oder bei Gewitter. Einer von beiden genügt, also braucht die erste Frage `or`. Das Gewitter prüfst du mit `gewitter == 1`.
+3. Wer bei 70 km/h `Eingeschränkt` ausgibt, hat die Fragen vertauscht: Bei 70 stimmen beide Bedingungen, das erste Ja gewinnt.
 
 </Tipps>
 
