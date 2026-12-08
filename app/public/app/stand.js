@@ -4,6 +4,10 @@
      .von(termin)            -> { verstehen:{fertig,gesamt,offenAnker}, labor:{geloest,gesamt,offenAnker}, status, begonnen }
      .alle(termine)          -> Liste der Stände in Kursreihenfolge
      .aktuell(termine, st, heuteDatum) -> { index, wartet } | null (null = alles fertig)
+                              Hat die Dozentin oder der Dozent einen Termin angehakt (/api/kurs/aktuell), gilt dieser.
+     .ladeWahl()             -> Promise; holt den angehakten Termin (kurz im Netz, sonst der zuletzt bekannte)
+     .wahl()                 -> 'V03' | null (die Wahl der Dozentin oder des Dozenten, falls bekannt)
+     .setzeWahl(nr)          -> merkt die Wahl (nach dem Anhaken auf der Dozentenseite)
      .offeneAufgaben(termin) -> offene, prüfbare Laborstationen
      .freigabeText(iso)      -> 'ab 03.12.' | ''
      .freigegeben(iso, heute)-> true, wenn kein Datum oder Datum erreicht
@@ -30,11 +34,37 @@
     return m ? 'ab ' + m[2] + '.' + m[1] + '.' : '';
   }
 
+  /* Die Wahl der Dozentin oder des Dozenten: „diese Vorlesung ist jetzt dran“. Sie ersetzt die Schätzung nach Lernstand.
+     Ohne Netz gilt die zuletzt bekannte Wahl; ohne jede Wahl bleibt es bei der Schätzung. */
+  var WAHL_SCHLUESSEL = 'inf-mb-app:aktuelle-vorlesung';   /* nur dieses Gerät, nicht im Abgleich */
+  var dozentWahl = null;
+  try { var gemerkt = localStorage.getItem(WAHL_SCHLUESSEL); if (/^V\d{2}$/.test(gemerkt || '')) dozentWahl = gemerkt; } catch (e) { /* egal */ }
+  function setzeWahl(nr) {
+    dozentWahl = /^V\d{2}$/.test(nr || '') ? nr : null;
+    try { if (dozentWahl) localStorage.setItem(WAHL_SCHLUESSEL, dozentWahl); else localStorage.removeItem(WAHL_SCHLUESSEL); } catch (e) { /* egal */ }
+  }
+  function wahl() { return dozentWahl; }
+  var wahlAnfrage = null;
+  function ladeWahl() {
+    if (wahlAnfrage) return wahlAnfrage;
+    var stop = Promise.race([
+      window.KursApp.api('kurs/aktuell'),
+      new Promise(function (_, nein) { setTimeout(function () { nein(new Error('zu langsam')); }, 3000); })
+    ]);
+    wahlAnfrage = stop.then(function (d) { setzeWahl(d && d.aktuell); }, function () { /* zuletzt bekannte Wahl bleibt */ });
+    return wahlAnfrage;
+  }
+
   /* Aktuelle Lektion: dort, wo du zuletzt gearbeitet hast (höchste Lektion mit Abschnitten, Aufgaben oder Versuchen).
      Ist sie fertig, die nächste (wartet: true, solange deren Freigabedatum noch nicht erreicht ist).
      Noch nichts getan: die erste Lektion. Alles fertig: null.
      Offene Aufgaben früherer Lektionen kommen als Warm-up wieder vor. */
   function aktuell(termine, st, heute) {
+    if (dozentWahl) {
+      for (var w = 0; w < termine.length; w++) {
+        if (termine[w].nr === dozentWahl) return { index: w, wartet: !freigegeben(termine[w].freigabe, heute), vomDozent: true };
+      }
+    }
     var hoechste = -1;
     st.forEach(function (s, i) { if (s.gearbeitet) hoechste = i; });
     if (hoechste < 0) return { index: 0, wartet: !freigegeben(termine[0].freigabe, heute) };
@@ -46,6 +76,7 @@
 
   window.KursStand = {
     von: von, alle: alle, aktuell: aktuell, offeneAufgaben: offeneAufgaben,
+    ladeWahl: ladeWahl, wahl: wahl, setzeWahl: setzeWahl,
     freigabeText: freigabeText, freigegeben: freigegeben, heuteIso: heuteIso
   };
 })();
