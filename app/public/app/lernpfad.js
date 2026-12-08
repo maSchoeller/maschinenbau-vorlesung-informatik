@@ -127,7 +127,8 @@
 
   var erstes = true;
   function start() {
-    A.kurs().then(function (d) {
+    Promise.all([A.kurs(), window.KursStand.ladeWahl()]).then(function (r) {
+      var d = r[0];
       var lektionen = d.lektionen || [];
       var ziel = zeichnen(lektionen);
       if (erstes) {

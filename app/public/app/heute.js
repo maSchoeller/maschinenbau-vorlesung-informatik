@@ -224,7 +224,8 @@
 
   function start() {
     var sicherheit = setTimeout(function () { wurzel.removeAttribute('data-laedt'); }, 2500);
-    A.kurs().then(function (d) {
+    Promise.all([A.kurs(), window.KursStand.ladeWahl()]).then(function (r) {
+      var d = r[0];
       termine = d.lektionen || [];   /* Lektionen mit Seiten; die 20 Termine des Plans zeigt der Lernpfad */
       planOffen = (d.termine || []).some(function (t) { return !t.lektion; });
       clearTimeout(sicherheit);

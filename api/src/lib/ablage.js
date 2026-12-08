@@ -734,6 +734,29 @@ function fachlich(be) {
       wirf(503, 'konflikt', 'Das Profil wird gerade gleichzeitig geändert. Bitte versuche es noch einmal.');
     },
 
+    // ---- Kurseinstellung (eine Zeile für alle): der aktuelle Termin, vom Dozenten gesetzt.
+    // Liegt als Dokument 'kurs-einstellung' im Container benutzer (keine 32 Hex-Zeichen, kollidiert mit keinem Konto).
+
+    /** → {aktuell: 'V03' | null} */
+    async kursEinstellungLesen() {
+      const cur = await be.bLesen('kurs-einstellung');
+      return { aktuell: cur && typeof cur.doc.aktuell === 'string' ? cur.doc.aktuell : null };
+    },
+
+    async kursEinstellungSetzen(aktuell) {
+      for (let versuch = 0; versuch < 5; versuch++) {
+        const cur = await be.bLesen('kurs-einstellung');
+        const doc = { id: 'kurs-einstellung', aktuell, geaendert: new Date().toISOString() };
+        try {
+          if (cur) await be.bErsetzen(doc, cur.etag); else await be.bAnlegen(doc);
+          return { aktuell };
+        } catch (err) {
+          if (!(err instanceof Konflikt)) throw err;
+        }
+      }
+      wirf(503, 'konflikt', 'Die Einstellung wird gerade gleichzeitig geändert. Bitte versuche es noch einmal.');
+    },
+
     // ---- Geteilt
 
     /** Legt einen unveränderlichen Schnappschuss an (Grenze 50 atomar). → {id, erstellt} oder null (Grenze) */

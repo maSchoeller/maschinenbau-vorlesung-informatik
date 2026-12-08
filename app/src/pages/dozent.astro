@@ -3,7 +3,7 @@
    Nur Anteile der Gruppe, nie einzelne Personen. app/dozent.js füllt die Seite aus /api/dozent/uebersicht. */
 import App from '../layouts/App.astro';
 ---
-<App pfad="dozent.html" art="dozent" titel="Kursübersicht" beschreibung="Für Dozierende: Wie weit ist die Gruppe in einer Lektion, und an welcher Aufgabe hängt sie?" css={['seiten']}>
+<App pfad="dozent.html" art="dozent" titel="Kursübersicht" beschreibung="Für Dozierende: Wie weit ist die Gruppe in einer Lektion, und an welcher Aufgabe hängt sie?" css={['seiten']} skripte={['stand']}>
   <main id="inhalt" class="app-seite np-seite dz">
     <h1>Kursübersicht</h1>
     <p class="np-lead">Wie weit ist die Gruppe, und wo hängt sie? Du siehst Anteile über alle Konten, keine einzelnen Personen.</p>
@@ -25,6 +25,15 @@ import App from '../layouts/App.astro';
     <section class="dz-block" data-dz-block="fehler" hidden>
       <p data-dz-fehler></p>
       <p><button type="button" class="k-btn k-btn--ghost" data-dz-aktion="neu">Erneut versuchen</button></p>
+    </section>
+
+    <section class="dz-block dz-aktuell" data-dz-aktuell aria-labelledby="dz-h-aktuell" hidden>
+      <h2 id="dz-h-aktuell">Aktuelle Vorlesung</h2>
+      <p class="k-small k-muted">Hake an, welche Vorlesung jetzt dran ist. Im Lernpfad und auf „Heute“ sehen alle Studierenden diese Vorlesung als „Jetzt dran“. Ohne Auswahl richtet sich die Anzeige nach dem eigenen Lernstand.</p>
+      <fieldset class="dz-aktuell__liste" data-dz-aktuell-liste>
+        <legend class="np-sr">Aktuelle Vorlesung</legend>
+      </fieldset>
+      <p class="dz-status k-small" role="status" aria-live="polite" data-dz-aktuell-status></p>
     </section>
 
     <div data-dz-block="bild" hidden>

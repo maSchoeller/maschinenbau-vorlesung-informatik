@@ -193,12 +193,51 @@
     block('bild');
   }
 
+  /* ── Aktuelle Vorlesung anhaken ──────────────────────────── */
+  var aktuellOrt = $('[data-dz-aktuell]');
+  function aktuellStatus(text) { $('[data-dz-aktuell-status]').textContent = text || ''; }
+  function zeichneAktuell(gewaehlteNr) {
+    var liste = $('[data-dz-aktuell-liste]');
+    Array.prototype.slice.call(liste.querySelectorAll('label')).forEach(function (n) { liste.removeChild(n); });
+    var eintraege = [{ nr: '', text: 'Keine Auswahl (nach Lernstand)' }];
+    kurs.lektionen.forEach(function (t) { eintraege.push({ nr: t.nr, text: KA.termin.lang(t.nr) + ' · ' + t.kurz }); });
+    eintraege.forEach(function (e) {
+      var l = el('label', 'dz-aktuell__zeile');
+      var r = document.createElement('input');
+      r.type = 'radio'; r.name = 'dz-aktuell'; r.value = e.nr;
+      r.checked = (gewaehlteNr || '') === e.nr;
+      l.appendChild(r);
+      l.appendChild(el('span', null, ' ' + e.text));
+      liste.appendChild(l);
+    });
+    aktuellOrt.hidden = false;
+  }
+  function ladeAktuell() {
+    return KA.api('kurs/aktuell').then(function (d) { zeichneAktuell(d && d.aktuell); },
+      function () { zeichneAktuell(null); aktuellStatus('Die Auswahl konnte nicht gelesen werden.'); });
+  }
+  aktuellOrt.addEventListener('change', function (e) {
+    var r = e.target;
+    if (!r || r.name !== 'dz-aktuell') return;
+    var nr = r.value || null;
+    aktuellStatus('Wird gespeichert …');
+    KA.api('kurs/aktuell', { method: 'PUT', body: { aktuell: nr } }).then(function (d) {
+      if (window.KursStand) window.KursStand.setzeWahl(d && d.aktuell);
+      aktuellStatus(d && d.aktuell ? KA.termin.lang(d.aktuell) + ' ist jetzt als aktuelle Vorlesung gesetzt.' : 'Keine Auswahl: die Anzeige richtet sich wieder nach dem Lernstand.');
+    }, function (err) {
+      aktuellStatus(err && err.offline ? 'Keine Verbindung. Die Auswahl wurde nicht gespeichert.' : 'Die Auswahl wurde nicht gespeichert.');
+      ladeAktuell();
+    });
+  });
+
   /* ── Laden ───────────────────────────────────────────────── */
   function laden() {
     block('laedt');
+    aktuellOrt.hidden = true;
     KA.konto.status().then(function (s) {
       if (!s || !s.angemeldet) { block('gast'); return null; }
       if (!s.dozent) { zeigeFremd(s); return null; }
+      KA.kurs().then(function (k) { kurs = k; return ladeAktuell(); });
       return Promise.all([KA.kurs(), KA.api('dozent/uebersicht')]).then(function (r) {
         kurs = r[0]; bild = r[1];
         zeichne();
