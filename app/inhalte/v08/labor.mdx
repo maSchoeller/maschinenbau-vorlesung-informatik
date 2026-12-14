@@ -24,7 +24,7 @@ skripte:
   - ../assets/js/labor.js
 ---
 
-<Labor nr="V08" zuhause="57" name="Termin 08" lerneinheit="v08-text-namen-und-funktionen.html">
+<Labor nr="V08" zuhause="87" name="Termin 08" lerneinheit="v08-text-namen-und-funktionen.html">
 
 <Station id="a-werkzeugkasten" titel="Werkzeugkasten" teil="A" min="5">
 
@@ -591,6 +591,96 @@ Ein Jahr ist ein Schaltjahr, wenn es durch 4 teilbar ist, außer es ist durch 10
 1. `ist_gerade` aus der Lerneinheit ist `ist_teilbar` mit dem Teiler 2: Der Rest beim Teilen durch den Teiler muss 0 sein.
 2. Die Regel in dieser Reihenfolge: durch 400, dann durch 100, dann durch 4.
 3. Zeichne drei Rauten untereinander: durch 400? durch 100? durch 4? Jeder Ausgang setzt `antwort` auf `True` oder `False`, am Ende steht die Rückgabe `antwort`. Im Code darfst du in jedem Zweig gleich `return` schreiben.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="t-5" titel="Gerecht teilen" teil="B" sterne="2" min="8">
+
+<p class="l-task__intro">Ohne vorgegebenen Plan. Du brauchst `%`, `int` und eine Funktion, die `True` oder `False` zurückgibt.</p>
+
+<Aufgabe art="code" id="tr-5" titel="Gerecht teilen" data-mode="programm" data-inputs="14|4">
+
+<div class="a-task__text">
+
+Eingelesen werden die Zahl der Kekse und die Zahl der Personen (ganze Zahlen, mindestens 1 Person). Jede Person bekommt gleich viele ganze Kekse. Ausgegeben werden zuerst eine Zeile mit den Keksen je Person und den übrigen Keksen, in dieser Reihenfolge, etwa `Jede Person bekommt 3, übrig bleiben 2`, dann in der letzten Zeile `Es geht auf` oder `Es geht nicht auf`. Schreib dafür eine Funktion `geht_auf(kekse, personen)`, die `True` oder `False` zurückgibt. Beispiel: 14 Kekse und 4 Personen ergeben 3 je Person und 2 übrig, also `Es geht nicht auf`.
+
+</div>
+
+<Editor datei="labor/tr-5.vorlage.py" aria-label="Python-Code: Gerecht teilen" />
+
+<Python rolle="tests" datei="labor/tr-5.tests.py" />
+
+<Python rolle="solution" datei="labor/tr-5.solution.py" />
+
+<Tipps>
+
+1. Ganze Kekse je Person: `int(kekse / personen)`. Was übrig bleibt: der Rest beim Teilen.
+2. Es geht auf, wenn der Rest 0 ist. In der Funktion steht in jedem Zweig ein `return`.
+3. Die Funktion rufst du direkt in der Bedingung auf: `if geht_auf(kekse, personen):`.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="t-6" titel="Bonuskarte im Café" teil="B" sterne="3" min="10">
+
+<p class="l-task__intro">Ohne vorgegebenen Plan. In der Schleife stehen mehrere Fragen nacheinander. Überleg, welche zuerst kommen muss.</p>
+
+<Aufgabe art="code" id="tr-6" titel="Bonuskarte im Café" data-mode="programm" data-inputs="10">
+
+<div class="a-task__text">
+
+In einem Café kostet ein Kaffee 2.50 Euro. Jeder fünfte Kaffee ist gratis, und bei jedem zehnten gibt es zum Gratiskaffee noch ein Stück Kuchen. Schreib eine Funktion `ist_teilbar(zahl, teiler)`, die `True` oder `False` zurückgibt. Eingelesen wird die Zahl der Kaffees. Ausgegeben werden in einer Zeile die Kosten mit zwei Nachkommastellen, die Zahl der Gratiskaffees und die Zahl der Kuchenstücke, in dieser Reihenfolge, etwa `Kosten: 20.00 Euro, gratis: 2, Kuchen: 1`. Den Satz darfst du anders formulieren. Beispiel: 10 führt zu dieser Zeile.
+
+</div>
+
+<Editor datei="labor/tr-6.vorlage.py" aria-label="Python-Code: Bonuskarte im Café" />
+
+<Python rolle="tests" datei="labor/tr-6.tests.py" />
+
+<Python rolle="solution" datei="labor/tr-6.solution.py" />
+
+<Tipps>
+
+1. Geh die Kaffees mit `for` von 1 bis n durch. Jeder Kaffee ist entweder gratis oder bezahlt.
+2. Der zehnte ist auch ein fünfter. Die Frage nach der 10 muss deshalb vor der Frage nach der 5 stehen.
+3. Drei Fälle: durch 10 teilbar (gratis und Kuchen), sonst durch 5 teilbar (gratis), sonst bezahlt. Die Kosten gibst du mit `:.2f` aus.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="t-7" titel="Wecker" teil="B" sterne="4" min="12">
+
+<p class="l-task__intro">Ohne vorgegebenen Plan. Zeichne zuerst auf Papier: Rechne alles in Minuten, dann zurück in Stunden und Minuten.</p>
+
+<Aufgabe art="code" id="tr-7" titel="Wecker" data-mode="programm" data-inputs="6|30|35">
+
+<div class="a-task__text">
+
+Eine Uhr soll nach einer Dauer wecken. Eingelesen werden die Startstunde (0 bis 23), die Startminute (0 bis 59) und die Dauer in Minuten (ganze Zahlen). Ausgegeben wird die Weckzeit in der letzten Zeile in der Form `Wecker: 07:05`, mit zwei Stellen für Stunde und Minute. Die Zeit läuft über Mitternacht weiter: Nach 23:59 kommt 00:00. Schreib dafür eine Funktion `zweistellig(zahl)`, die die Zahl als Text mit führender Null zurückgibt. Beispiel: 6, 30 und 35 ergeben `Wecker: 07:05`.
+
+</div>
+
+<Editor datei="labor/tr-7.vorlage.py" aria-label="Python-Code: Wecker" />
+
+<Python rolle="tests" datei="labor/tr-7.tests.py" />
+
+<Python rolle="solution" datei="labor/tr-7.solution.py" />
+
+<Tipps>
+
+1. Rechne zuerst alles in Minuten: Stunde mal 60 plus Minute plus Dauer.
+2. Die Minuten der Weckzeit sind der Rest beim Teilen durch 60. Die Stunden sind `int(gesamt / 60)`, und davon der Rest beim Teilen durch 24.
+3. Ist eine Zahl kleiner als 10, gibt die Funktion `"0" + str(zahl)` zurück, sonst `str(zahl)`. Den Text setzt du mit `+` zusammen.
 
 </Tipps>
 
