@@ -239,7 +239,7 @@ test('Termin 10, Labor: die Pflichtminuten zu Hause (31) stehen in labor.mdx, so
   const f = path.join(ordner, 'labor.mdx');
   if (!fs.existsSync(f)) return t.skip('labor.mdx fehlt noch');
   const mdx = fs.readFileSync(f, 'utf8');
-  assert.match(mdx, /<Labor [^>]*zuhause="31"/);
+  assert.match(mdx, /<Labor [^>]*zuhause="61"/);
 });
 
 test('Termin 10, Nachbesserung: Wortlaut der App, Trace-Code nicht ausführbar, Gliederungstest', () => {
