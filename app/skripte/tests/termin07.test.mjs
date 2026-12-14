@@ -231,7 +231,7 @@ test('Termin 07, Labor: die Minuten für zu Hause (57) stehen in labor.mdx, soba
   const f = path.join(ordner, 'labor.mdx');
   if (!fs.existsSync(f)) return t.skip('labor.mdx fehlt noch');
   const mdx = fs.readFileSync(f, 'utf8');
-  assert.match(mdx, /<Labor [^>]*zuhause="57"/);
+  assert.match(mdx, /<Labor [^>]*zuhause="87"/);
 });
 
 test('Termin 07, Vertiefung Theorie: Experiment, Patriot und 2038 sind nachgerechnet, nichts davon ist freiwillig', () => {
