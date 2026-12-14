@@ -24,7 +24,7 @@ skripte:
   - ../assets/js/labor.js
 ---
 
-<Labor nr="V10" zuhause="31" training="freiwillig" name="Termin 10" lerneinheit="v10-speicher-und-zahlenraten.html">
+<Labor nr="V10" zuhause="61" training="freiwillig" name="Termin 10" lerneinheit="v10-speicher-und-zahlenraten.html">
 
 <Station id="a-werkzeugkasten" titel="Werkzeugkasten" teil="A" min="5">
 
@@ -479,6 +479,96 @@ Das Programm zieht eine Zahl von 1 bis 100 und fragt, bis der Tipp stimmt. Am En
 </Aufgabe>
 
 <p class="k-small k-muted"><strong>Zum Schluss: Spiel sichern.</strong> Klick am Editor auf „Kopieren“ und füge dein fertiges Spiel aus Station 5 in eine eigene Datei ein, oder schick es dir per Mail. Die App merkt sich deinen Stand nur in diesem Browser.</p>
+
+</Station>
+
+<Station id="t-5" titel="Kopfrechentrainer" teil="B" sterne="2" min="8">
+
+<p class="l-task__intro">Ohne vorgegebenen Plan. Zwei Schleifen ineinander: außen „Noch einmal?“, innen „bis die Antwort stimmt“.</p>
+
+<Aufgabe art="code" id="tr-5" titel="Kopfrechentrainer" data-mode="programm" data-inputs="7|nein">
+
+<div class="a-task__text">
+
+Der Rechner stellt Plusaufgaben. Er zieht zwei Zahlen mit `random.randint(1, 10)` und fragt nach ihrer Summe. Ist die Antwort falsch, fragt er neu, bis sie stimmt. Danach fragt er `Noch einmal? (ja/nein)`. Bei `ja` gibt es eine neue Aufgabe mit neuen Zahlen. Am Ende wird in einer Zeile ausgegeben, wie viele Aufgaben gelöst wurden und wie viele Antworten falsch waren, in dieser Reihenfolge, etwa `Aufgaben: 2, Fehler: 1`. Die Zahlen sind Zufall, die Tests legen sie fest.
+
+</div>
+
+<Editor datei="labor/tr-5.vorlage.py" aria-label="Python-Code: Kopfrechentrainer" />
+
+<Python rolle="tests" datei="labor/tr-5.tests.py" />
+
+<Python rolle="solution" datei="labor/tr-5.solution.py" />
+
+<Tipps>
+
+1. Die äußere Schleife läuft, solange `weiter == "ja"` ist. Darin werden zwei neue Zahlen gezogen.
+2. Die innere Schleife fragt neu, solange die Antwort nicht der Summe entspricht. Jeder neue Versuch ist ein Fehler.
+3. Die Zähler für Aufgaben und Fehler stehen vor der äußeren Schleife.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="t-6" titel="Würfeln bis zur Gefahr" teil="B" sterne="3" min="10">
+
+<p class="l-task__intro">Ohne vorgegebenen Plan. Die Schleife hat zwei Gründe zu enden, wie beim begrenzten Raten.</p>
+
+<Aufgabe art="code" id="tr-6" titel="Würfeln bis zur Gefahr" data-mode="programm" data-inputs="ja|nein">
+
+<div class="a-task__text">
+
+Du würfelst und sammelst Punkte. Schreib eine Funktion `wuerfeln()`, die `random.randint(1, 6)` zurückgibt. Nach jedem Wurf, der keine 1 ist, fragt das Programm `Weiter? (ja/nein)`. Bei `nein` ist Schluss. Eine 1 löscht alle Punkte und beendet das Spiel sofort, ohne Frage. Zum Schluss steht die Zeile mit dem Wort Ergebnis, etwa `Ergebnis: 9 Punkte`. Beispiel: Die Würfe 4 und 5 mit den Antworten `ja`, `nein` ergeben `Ergebnis: 9 Punkte`.
+
+</div>
+
+<Editor datei="labor/tr-6.vorlage.py" aria-label="Python-Code: Würfeln bis zur Gefahr" />
+
+<Python rolle="tests" datei="labor/tr-6.tests.py" />
+
+<Python rolle="solution" datei="labor/tr-6.solution.py" />
+
+<Tipps>
+
+1. Die Schleife läuft, solange du weiter willst und der letzte Wurf keine 1 war. Beide Bedingungen brauchen einen Startwert vor der Schleife.
+2. Bei einer 1 werden die Punkte auf 0 gesetzt, sonst kommt der Wurf dazu.
+3. Gefragt wird nur, wenn keine 1 gewürfelt wurde. Ohne Frage nach der 1 endet die Schleife trotzdem, weil die Bedingung mit `and` falsch wird.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="t-7" titel="Bankautomat" teil="B" sterne="4" min="12">
+
+<p class="l-task__intro">Ohne vorgegebenen Plan. Zeichne zuerst auf Papier: die Schleife, die Fälle für die Befehle und die Funktion fürs Abheben.</p>
+
+<Aufgabe art="code" id="tr-7" titel="Bankautomat" data-mode="programm" data-inputs="einzahlen|100|abheben|30|ende">
+
+<div class="a-task__text">
+
+Ein Konto beginnt bei 0 Euro. Das Programm liest Befehle als Text ein: `einzahlen`, `abheben` oder `ende`. Nach `einzahlen` und `abheben` wird der Betrag in ganzen Euro eingelesen (mindestens 1). Bei `ende` ist Schluss. Schreib eine Funktion `abheben(kontostand, betrag)`, die den neuen Kontostand zurückgibt. Reicht das Geld nicht, bleibt der Stand gleich und das Programm gibt `Nicht genug Geld` aus. Am Ende steht eine Zeile mit dem Wort Kontostand, dem Betrag und der Zahl der Buchungen, etwa `Kontostand: 70 Euro, Buchungen: 2`. Abgelehnte Abhebungen zählen nicht als Buchung.
+
+</div>
+
+<Editor datei="labor/tr-7.vorlage.py" aria-label="Python-Code: Bankautomat" />
+
+<Python rolle="tests" datei="labor/tr-7.tests.py" />
+
+<Python rolle="solution" datei="labor/tr-7.solution.py" />
+
+<Tipps>
+
+1. Der erste Befehl wird vor der Schleife gelesen, der nächste am Ende des Rumpfs. Die Schleife läuft, solange `befehl != "ende"`.
+2. Alles abzuheben ist erlaubt. Die Funktion rechnet nur, wenn `betrag <= kontostand`, sonst gibt sie den alten Stand zurück.
+3. Ist der neue Stand gleich dem alten, wurde abgelehnt: Dann die Meldung ausgeben und keine Buchung zählen.
+
+</Tipps>
+
+</Aufgabe>
 
 </Station>
 
