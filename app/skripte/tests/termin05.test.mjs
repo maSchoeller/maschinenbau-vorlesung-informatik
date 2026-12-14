@@ -113,7 +113,7 @@ test('Termin 05, Labor: die Minuten von Teil B (48) stehen in labor.mdx, sobald 
   const f = path.join(ordner, 'labor.mdx');
   if (!fs.existsSync(f)) return t.skip('labor.mdx fehlt noch');
   const mdx = fs.readFileSync(f, 'utf8');
-  assert.match(mdx, /<Labor [^>]*zuhause="50"/);
+  assert.match(mdx, /<Labor [^>]*zuhause="76"/);
   const intro = /Das Training gehört zum Termin:[^<]*/.exec(mdx);
   assert.ok(intro && !/\d+ Minuten/.test(intro[0]), 'Einleitungssatz des Trainings nennt Minuten');
 });
