@@ -671,7 +671,7 @@
     var hintBox = el('div', { class: 'a-hintbox' }), solBox = null, bHint = null, bSol = null;
     var codeDet = el('details', { class: 'ped-details' }, [el('summary', { text: 'Erzeugten Python-Code ansehen und ausführen' })]);
     var codeHost = el('div'); codeDet.appendChild(codeHost);
-    var attempted = false, running = false, cp = null;
+    var running = false, cp = null;
 
     box.appendChild(edHost); box.appendChild(bar); box.appendChild(results); box.appendChild(hintBox);
     /* data-ohne-code: der erzeugte Code bleibt verborgen (die Aufgabe liefert ihn nicht vorab, z. B. wenn er die nächste Station löst) */
@@ -687,6 +687,7 @@
         if (shown >= items.length) return;
         var b = el('div', { class: 'a-hint' }, [el('strong', { text: 'Tipp ' + (shown + 1) + ': ' })]);
         var sp = el('span'); sp.innerHTML = items[shown].innerHTML; b.appendChild(sp); hintBox.appendChild(b); shown++;
+        protokoll('tipp', shown);
         bHint.textContent = shown >= items.length ? 'Keine weiteren Tipps' : 'Tipp ' + (shown + 1) + ' von ' + items.length;
         if (shown >= items.length) bHint.disabled = true;
       });
@@ -699,20 +700,34 @@
       solBox.appendChild(fig);
       /* data-ohne-code gilt auch für die Musterlösung: kein erzeugter Python-Code */
       if (!box.hasAttribute('data-ohne-code')) solBox.appendChild(el('pre', { class: 'k-code', 'data-run': 'no', text: K.toText(solTree) }));
-      bSol = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--link', text: 'Musterlösung ansehen', 'aria-disabled': 'true', title: 'Erst einen Versuch prüfen, dann kannst du die Musterlösung aufdecken.' });
+      bSol = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--link', text: 'Musterlösung ansehen' });
+      /* Lösungsfreigabe (app/loesungen.js; ohne sie ist alles sichtbar) */
+      var L = root.KursLoesung;
+      var sperre = function () {
+        var frei = !L || L.frei();
+        bSol.setAttribute('aria-disabled', frei ? 'false' : 'true');
+        bSol.title = frei ? '' : L.abText();
+        if (!frei) { solBox.hidden = true; bSol.textContent = 'Musterlösung ansehen'; }
+      };
+      sperre(); if (L) L.an(sperre);
       bSol.addEventListener('click', function () {
-        if (!attempted) { status.textContent = 'Erst einen eigenen Versuch prüfen, dann die Musterlösung.'; return; }
+        if (L && !L.frei()) { status.textContent = L.abText(); return; }
         solBox.hidden = !solBox.hidden; bSol.textContent = solBox.hidden ? 'Musterlösung ansehen' : 'Musterlösung verbergen';
+        if (!solBox.hidden) protokoll('loesungGesehen');
       });
       bar.insertBefore(bSol, status); box.appendChild(solBox);
     }
-    function unlock() { attempted = true; if (bSol) { bSol.setAttribute('aria-disabled', 'false'); bSol.title = ''; } }
-
     /* Code anzeigen (läuft erst beim Öffnen, spart Editor-Aufbau) */
     function syncCode() { if (cp) cp.set(ctl.codeText()); }
     codeDet.addEventListener('toggle', function () { if (codeDet.open) { if (!cp) cp = codePanel(codeHost); syncCode(); } });
 
     function A() { return root.KursAufgaben; }
+    /* Lernprotokoll (app/protokoll.js; fehlt es, passiert nichts) */
+    function protokoll(was, info) {
+      var P = root.KursProtokoll;
+      if (!P || !P[was]) return;
+      try { P[was](doc.body.getAttribute('data-lesson'), tid, info); } catch (e) { /* weiter */ }
+    }
     function markStarted() { var a = A(); if (a && a.store && a.store.setStarted) { try { if (a.store.setStarted(lessonKey(), tid) && a.update) a.update(); } catch (e) { /* weiter */ } } }
     function markSolved() {
       var a = A();
@@ -765,10 +780,15 @@
       if (!tests) { banner(false, 'Für diese Aufgabe sind keine Tests hinterlegt.'); return; }
       running = true; bCheck.disabled = true; status.textContent = '';
       status.appendChild(el('span', { class: 'k-spinner', 'aria-hidden': 'true' })); status.appendChild(doc.createTextNode(root.KursPy && !root.KursPy.worker ? 'Python wird geladen (einmalig, ca. 10 MB) …' : 'läuft …'));
-      a.runPython('test', ctl.codeText(), [], tests, 'programm', timeout).then(function (r) {
+      var geprueft = ctl.codeText();
+      a.runPython('test', geprueft, [], tests, 'programm', timeout).then(function (r) {
         running = false; bCheck.disabled = false; status.textContent = '';
         var all = showResults(r);
-        if (!r.loadError && !r.timedOut) unlock();
+        if (!r.loadError && !r.jsError) {
+          var res = r.results || [], rot = res.filter(function (t) { return !t.ok; })[0];
+          protokoll('versuch', { ok: all, code: geprueft, gesamt: res.length, bestanden: res.filter(function (t) { return t.ok; }).length,
+            fehler: all ? null : (r.timedOut ? 'Zeitlimit' : (r.fatal || (rot && rot.m) || 'Ergebnis')) });
+        }
         status.textContent = all ? 'bestanden' : 'geprüft';
         if (all) { markSolved(); persist(true); }
       });

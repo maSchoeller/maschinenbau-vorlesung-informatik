@@ -9,13 +9,13 @@ const { gebremst } = limits;
 const zugang = require('../lib/zugang');
 const { istDozent } = require('../lib/dozent');
 
-// GET /api/ich: ohne Login {angemeldet:false}; mit Login {angemeldet:true, benutzerId, anzeigename, neu, freigeschaltet, dozent}
+// GET /api/ich: ohne Login {angemeldet:false}; mit Login {angemeldet:true, benutzerId, anzeigename, neu, freigeschaltet, dozent, kursname, zustimmung, loeschenOffen}
 async function ichLesen(request) {
   const b = benutzerOderNull(request);
   if (!b) return ok({ angemeldet: false });
   return gebremst(b.benutzerId, request, async () => {
     const { profil, neu } = await ablage().benutzerHolenOderAnlegen(b.benutzerId);
-    return ok({ angemeldet: true, benutzerId: b.benutzerId, anzeigename: profil.anzeigename || '', neu, freigeschaltet: zugang.freigeschaltet(profil), dozent: istDozent(b.benutzerId) });
+    return ok({ angemeldet: true, benutzerId: b.benutzerId, anzeigename: profil.anzeigename || '', neu, freigeschaltet: zugang.freigeschaltet(profil), dozent: istDozent(b.benutzerId), kursname: profil.kursname || '', zustimmung: profil.zustimmung || null, loeschenOffen: Boolean(profil.loeschenOffen) });
   });
 }
 
@@ -27,6 +27,19 @@ async function ichAendern(request) {
     const name = pruefen.anzeigename(body.anzeigename);
     const profil = await ablage().anzeigenameSetzen(b.benutzerId, name);
     return ok({ angemeldet: true, benutzerId: b.benutzerId, anzeigename: profil.anzeigename });
+  });
+}
+
+// PUT /api/ich/zustimmung {kursname} → {kursname, zustimmung} · DELETE → Widerruf, löscht Akten und Startcheck
+async function zustimmung(request) {
+  const b = verlangeBenutzer(request);
+  return gebremst(b.benutzerId, request, async () => {
+    if (request.method === 'DELETE') {
+      pruefen.aenderndeAnfrage(request);
+      return ok(await ablage().zustimmungWiderrufen(b.benutzerId));
+    }
+    const body = await pruefen.body(request);
+    return ok(await ablage().zustimmungSetzen(b.benutzerId, pruefen.kursname(body.kursname)));
   });
 }
 
@@ -50,6 +63,7 @@ async function ich(request, context) {
 }
 
 app.http('ich', { methods: ['GET', 'PUT'], authLevel: 'anonymous', route: 'ich', handler: sicher(ich) });
+app.http('ichZustimmung', { methods: ['PUT', 'DELETE'], authLevel: 'anonymous', route: 'ich/zustimmung', handler: sicher(zustimmung) });
 app.http('ichFreischalten', { methods: ['POST'], authLevel: 'anonymous', route: 'ich/freischalten', handler: sicher(freischalten) });
 
-module.exports = { ich, freischalten };
+module.exports = { ich, freischalten, zustimmung };

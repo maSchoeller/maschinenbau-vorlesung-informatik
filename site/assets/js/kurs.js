@@ -48,6 +48,13 @@
   }
   function kurzHash(t) { return window.KursSpeicher && window.KursSpeicher.hash ? window.KursSpeicher.hash(t) : String(String(t).length); }
 
+  /* ── Lernprotokoll (app/protokoll.js; fehlt es, passiert nichts) ── */
+  function protokoll(was, id, info) {
+    var P = window.KursProtokoll;
+    if (!P || !P[was]) return;
+    try { P[was](document.body.getAttribute('data-lesson'), id, info); } catch (e) { /* die Aufgabe läuft auch ohne */ }
+  }
+
   /* ── Fortschritt pro Abschnitt ───────────────────────────── */
   function doneSections(lesson) { return Store.get(lesson, 'done') || {}; }
 
@@ -199,6 +206,16 @@
     });
   }
 
+  /* ── Lösungsfreigabe (app/loesungen.js; ohne sie ist alles sichtbar) ── */
+  function loesungFrei() { var L = window.KursLoesung; return !L || L.frei(); }
+  function abText() { var L = window.KursLoesung; return L ? L.abText() : ''; }
+  function beiFreigabe(fn) { var L = window.KursLoesung; if (L) L.an(fn); }
+  function sperrKnopf(b) {
+    var frei = loesungFrei();
+    b.setAttribute('aria-disabled', frei ? 'false' : 'true');
+    b.title = frei ? '' : abText();
+  }
+
   /* ── (d) Aufdeck-Knöpfe ──────────────────────────────────── */
   function initReveal() {
     $$('[data-reveal]').forEach(function (btn) {
@@ -209,7 +226,16 @@
       btn.setAttribute('aria-expanded', 'false');
       btn.setAttribute('aria-controls', target.id);
       target.hidden = true;
+      var sperre = el('span', { class: 'loes-sperre', role: 'status' });
+      btn.parentNode.insertBefore(sperre, btn.nextSibling);
+      function stelle() {
+        sperrKnopf(btn);
+        sperre.textContent = loesungFrei() ? '' : abText();
+        if (!loesungFrei()) { target.hidden = true; btn.setAttribute('aria-expanded', 'false'); btn.textContent = showTxt; }
+      }
+      stelle(); beiFreigabe(stelle);
       btn.addEventListener('click', function () {
+        if (!loesungFrei()) return;
         var open = target.hidden;
         target.hidden = !open;
         btn.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -273,6 +299,8 @@
       var type = q.getAttribute('data-type');
       var pts = parseFloat(q.getAttribute('data-points') || '1');
       var id = q.getAttribute('data-id') || ('q' + idx);
+      var akteId = 'quiz.' + quizId + '.' + id;
+      q.setAttribute('data-akte', akteId);
       state[id] = { answered: false, pts: 0, tries: 0 };
       var explSrc = $('.k-q__expl', q);
       var explHTML = explSrc ? explSrc.innerHTML : '';
@@ -360,6 +388,7 @@
          verborgen, damit man sich erst erinnern muss). Erst das zweite Prüfen oder „Lösung zeigen“ löst auf.
          phase 0 = frisch, 1 = erster Versuch falsch, 2 = aufgelöst. Punkte zählen nur für den ersten Versuch. */
       var letzter = null, offen = false, phase = 0;
+      var wartet = null;   // Ergebnis, das aufgelöst werden soll, sobald die Lösungen freigegeben sind
       function frageStand() {
         if (!state[id].answered || !letzter) return null;
         var o = { v: 1, f: frageF, p: state[id].pts, ok: letzter.ok ? 1 : 0 };
@@ -380,16 +409,24 @@
       function nurFalsches() {
         if (type === 'mc') markWrongOnly(); else markOptions(false);
       }
+      /* Solange gesperrt ist, steht der Satz mit dem Tag gleich in der Rückmeldung (nichts springt beim Klick) */
+      function sperrZeile() {
+        var z = $('.k-q__sperre', fb);
+        if (loesungFrei()) { if (z) fb.removeChild(z); if (!fb.firstChild) fb.hidden = true; return; }
+        if (!z) fb.appendChild(z = el('p', { class: 'k-q__sperre k-small k-muted' }));
+        z.textContent = 'Lösung: ' + abText();
+      }
       /* Erster Versuch falsch: nur Falsches markieren, kein Hinweis auf die Lösung */
       function ersterFehler(pointsTxt) {
         phase = 1; offen = false;
         lockInputs(true); nurFalsches();
         koepfe('Nicht ganz. Versuch es noch einmal.', false, pointsTxt);
+        sperrZeile();
         checkBtn.hidden = true; retryBtn.hidden = false; loesungBtn.hidden = false;
       }
       /* Aufgelöst: richtige Antworten und Erklärung zeigen. art: erst | zweit | loesung */
       function aufloesen(res, art, pointsTxt) {
-        phase = 2; offen = false;
+        phase = 2; offen = false; wartet = null;
         lockInputs(true); markOptions(res.ok);
         var text = res.ok ? (art === 'erst' ? 'Richtig.' : 'Richtig im zweiten Versuch.') : (art === 'loesung' ? 'So sieht die Lösung aus.' : 'Nicht ganz.');
         koepfe(text, res.ok, pointsTxt);
@@ -404,8 +441,10 @@
       /* Eingabe wieder frei und leer: zweiter Versuch */
       function neuerVersuch() {
         lockInputs(false); leereAntwort();
-        fb.hidden = true; retryBtn.hidden = true; checkBtn.hidden = false; loesungBtn.hidden = false;
-        offen = true;
+        fb.hidden = true; fb.innerHTML = ''; retryBtn.hidden = true; checkBtn.hidden = false; loesungBtn.hidden = false;
+        offen = true; wartet = null;
+        /* gesperrt: Der Satz mit dem Tag steht schon da, „Lösung zeigen“ verschiebt dann nichts */
+        if (!loesungFrei()) { fb.hidden = false; fb.className = 'k-q__fb'; sperrZeile(); }
       }
 
       checkBtn.addEventListener('click', function () {
@@ -414,13 +453,15 @@
         if (res.invalid) { fb.hidden = false; fb.className = 'k-q__fb is-wrong'; fb.textContent = 'Das ist keine Zahl. Beispiel: 3,5 oder 1e-3.'; return; }
         state[id].tries++;
         letzter = { ok: res.ok, a: res.a };
+        protokoll('versuch', akteId, { ok: res.ok, bestanden: res.ok ? 1 : 0, gesamt: 1, fehler: res.ok ? null : 'Ergebnis' });
+        if (phase !== 0 && !res.ok && loesungFrei()) protokoll('loesungGesehen', akteId);   // zweites falsches Prüfen löst auf
         if (phase === 0) {
           state[id].answered = true; state[id].pts = res.ok ? pts : 0;
           if (res.ok) aufloesen(res, 'erst', ' +' + pts + ' P.');
           else ersterFehler(' 0 von ' + pts + ' P. (erster Versuch).');
-        } else {
+        } else if (res.ok || loesungFrei()) {
           aufloesen(res, 'zweit');
-        }
+        } else ersterFehler('');   // gesperrt: weiter probieren, nichts auflösen
         renderScore();
         sichere();
       });
@@ -431,10 +472,23 @@
       });
       loesungBtn.addEventListener('click', function () {
         if (phase !== 1) return;
+        if (!loesungFrei()) { fb.hidden = false; if (!fb.firstChild) fb.className = 'k-q__fb'; sperrZeile(); return; }
+        protokoll('loesungGesehen', akteId);
         if (letzter && letzter.a != null) setAnswer(letzter.a);   // die eigene (falsche) Antwort neben der Lösung zeigen
         letzter = { ok: false, a: letzter ? letzter.a : null };
         aufloesen({ ok: false }, 'loesung');
         sichere();
+      });
+      sperrKnopf(loesungBtn);
+      beiFreigabe(function () {
+        sperrKnopf(loesungBtn);
+        if (loesungFrei()) {
+          sperrZeile();
+          if (wartet) aufloesen(wartet, 'zweit');
+        } else if (phase === 2 && letzter && !letzter.ok) {   // nachträglich gesperrt: Aufgelöstes zurücknehmen
+          wartet = { ok: false, a: letzter.a };
+          lockInputs(false); ersterFehler('');
+        } else if (phase === 1 && !offen) sperrZeile();
       });
       stFrage.wiederherstellen(function (w) {
         if (!w || w.f !== frageF || state[id].answered || !(w.p >= 0 && w.p <= pts)) return false;
@@ -457,6 +511,7 @@
           }
           letzter = { ok: res.ok, a: res.a };
           if (w.s && !res.ok) ersterFehler('');
+          else if (!res.ok && !loesungFrei()) { wartet = res; ersterFehler(''); }
           else aufloesen(res, res.ok ? (w.p > 0 || pts === 0 ? 'erst' : 'zweit') : 'zweit');
           renderScore();
         } finally { stelleWieder = false; }
@@ -1672,15 +1727,18 @@ _result
     if (!btn) return;
     /* Bearbeitungsstand: fehler:<Kennung des Inhalts> = {v, s (markierte Zeilen, ab 0), a (aufgelöst)} */
     var kopf = $('h3', m);
-    var st = stand('fehler:' + kurzHash((kopf ? kopf.textContent : '') + '\n' + lines.map(function (l) { return l.textContent; }).join('\n') + '\n' + lines.map(function (l) { return l.getAttribute('data-bug') || ''; }).join(',')));
+    var mirrorF = kurzHash((kopf ? kopf.textContent : '') + '\n' + lines.map(function (l) { return l.textContent; }).join('\n') + '\n' + lines.map(function (l) { return l.getAttribute('data-bug') || ''; }).join(','));
+    var st = stand('fehler:' + mirrorF), akteId = 'fehler.' + mirrorF;
+    m.setAttribute('data-akte', akteId);
     var aufgeloest = false, stelleWieder = false;
+    var wartet = false;   // gemerkt als aufgelöst, zurzeit aber gesperrt
     var neuBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--link', text: 'Von vorn beginnen', hidden: '' });
     btn.insertAdjacentElement('afterend', neuBtn);
     function gewaehlt() { return lines.map(function (l, i) { return l.getAttribute('aria-pressed') === 'true' || (aufgeloest && (l.classList.contains('is-hit') || l.classList.contains('is-false'))) ? i : -1; }).filter(function (i) { return i >= 0; }); }
     function mirrorStand() {
       var g = gewaehlt();
       neuBtn.hidden = !g.length && !aufgeloest;
-      return g.length || aufgeloest ? { v: 1, s: g, a: aufgeloest ? 1 : 0 } : null;
+      return g.length || aufgeloest ? { v: 1, s: g, a: aufgeloest || wartet ? 1 : 0 } : null;
     }
     function speichern() { if (!stelleWieder) st.aendern(mirrorStand); neuBtn.hidden = !gewaehlt().length && !aufgeloest; }
     lines.forEach(function (l) {
@@ -1692,14 +1750,22 @@ _result
       });
     });
     function vonVorn() {
-      aufgeloest = false;
+      aufgeloest = false; wartet = false;
       lines.forEach(function (l) {
         l.classList.remove('is-hit', 'is-miss', 'is-false'); l.removeAttribute('data-locked'); l.removeAttribute('aria-label');
         l.setAttribute('aria-pressed', 'false');
       });
-      if (verdict) { verdict.textContent = ''; verdict.hidden = true; }
       $$('[data-mirror-after]', m).forEach(function (n) { n.hidden = true; });
       btn.hidden = false; neuBtn.hidden = true;
+      sperrSatz();
+    }
+    /* Solange gesperrt ist, steht der Satz von Anfang an da (nichts springt beim Klick) */
+    function sperrSatz(markiert) {
+      sperrKnopf(btn);
+      if (!verdict || aufgeloest) return;
+      var frei = loesungFrei();
+      verdict.textContent = frei ? '' : (markiert ? 'Deine Markierungen sind gemerkt. Auflösung: ' : 'Auflösung: ') + abText();
+      verdict.hidden = frei;
     }
     neuBtn.addEventListener('click', function () { vonVorn(); st.loeschen(); if (lines[0]) lines[0].focus(); });
     function aufloesen() {
@@ -1722,17 +1788,39 @@ _result
       }
       $$('[data-mirror-after]', m).forEach(function (n) { n.hidden = false; });
       btn.hidden = true;
+      return { ok: nf === nb && !falseAlarms, bestanden: nf, gesamt: nb, fehler: nf === nb && !falseAlarms ? null : 'Ergebnis' };
     }
-    btn.addEventListener('click', function () { aufloesen(); speichern(); });
+    btn.addEventListener('click', function () {
+      if (!loesungFrei()) { sperrSatz(gewaehlt().length > 0); return; }
+      var erg = aufloesen();
+      protokoll('versuch', akteId, erg);
+      protokoll('loesungGesehen', akteId);
+      speichern();
+    });
     st.wiederherstellen(function (w) {
       if (!w || !Array.isArray(w.s) || !w.s.every(function (i) { return i >= 0 && i < lines.length && i === Math.floor(i); })) return false;
       stelleWieder = true;
       try {
         vonVorn();
         w.s.forEach(function (i) { lines[i].setAttribute('aria-pressed', 'true'); });
-        if (w.a) aufloesen();
+        if (w.a) { if (loesungFrei()) aufloesen(); else wartet = true; }
         neuBtn.hidden = !w.s.length && !w.a;
       } finally { stelleWieder = false; }
+    });
+    sperrSatz();
+    beiFreigabe(function () {
+      if (loesungFrei()) {
+        sperrSatz();
+        if (wartet) { wartet = false; stelleWieder = true; try { aufloesen(); } finally { stelleWieder = false; } }
+        return;
+      }
+      if (aufgeloest) {   // nachträglich gesperrt: Markierungen behalten, Auflösung zurücknehmen
+        var g = lines.map(function (l) { return l.classList.contains('is-hit') || l.classList.contains('is-false'); });
+        stelleWieder = true;
+        try { vonVorn(); lines.forEach(function (l, i) { l.setAttribute('aria-pressed', g[i] ? 'true' : 'false'); }); } finally { stelleWieder = false; }
+        wartet = true; neuBtn.hidden = false;
+      }
+      sperrSatz();
     });
   }
 

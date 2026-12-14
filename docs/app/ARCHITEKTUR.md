@@ -263,6 +263,11 @@ Allgemein:
 | `DELETE /api/geteilt/{id}` | ja | nur eigene |
 | `POST /api/tutor` | ja | siehe Abschnitt 10 |
 | `GET /api/dozent/uebersicht` | ja, Dozent | Gruppenbild, siehe Abschnitt 14 |
+| `PUT`, `DELETE /api/ich/zustimmung` | ja | freiwillig mitmachen (Kursname) oder aufhören; löscht dann Akten und Startcheck-Antworten (`FORTSCHRITT.md`, Abschnitt 2) |
+| `GET`, `PUT /api/kurs/aktuell` | GET nein, PUT Dozent | `{aktuell, loesungen, heute}`: aktuelle Vorlesung, Übersteuerung der Lösungsfreigabe, Servertag (Europe/Berlin) |
+| `GET /api/dozent/kurs`, `GET /api/dozent/student` | ja, Dozent | Auswertung je Person, nur mit Zustimmung (`FORTSCHRITT.md`, Abschnitt 4) |
+| `GET`, `PUT /api/dozent/startcheck`, `GET /api/dozent/startcheck/ergebnis` | ja, Dozent | Startcheck bearbeiten, öffnen, auswerten (`FORTSCHRITT.md`, Abschnitt 5) |
+| `GET`, `POST /api/startcheck` | ja | offenen Startcheck lesen und einmal abgeben; nie mit Antworten oder Bewertung |
 
 **Nachtrag 2026-11-23 (nach der Sicherheitsprüfung der API; maßgeblich sind die Details in `docs/app/uebergaben/api.md`, Abschnitte 2, 3 und 7):**
 - `POST /api/abgleich` liefert zusätzlich `abgelehnt: [{pfad, fehler, meldung}]`; ungültige Einträge werden einzeln abgelehnt, der Rest wird angewendet.
@@ -381,6 +386,8 @@ Ausnahme: Beim Umzug einer Lektion nach MDX (Abschnitt 15) werden ihre beiden Se
 
 ## 14. Kursübersicht für Dozierende (Gruppenbild)
 
+**Stand 2026-12-13:** Neben dem Gruppenbild (Reiter „Gruppe“) zeigt `dozent.html` mit Zustimmung der Studierenden auch die Auswertung je Person. Maßgeblich dafür sowie für Lernprotokoll, Startcheck und Lösungsfreigabe ist `docs/app/FORTSCHRITT.md`; die folgenden Regeln gelten weiter für das anonyme Gruppenbild.
+
 Zweck: Vor einem Termin drei Fragen beantworten. Wie viele haben das Training der Lektion gemacht? An welcher Aufgabe hängt die Gruppe? Wie lief der Selbstcheck? Die Seite zeigt **nur Anzahlen über alle Konten, nie einzelne Personen** (Entscheidung des Dozenten vom 2026-11-23: Gruppenbild statt Kontrolle je Person).
 
 Regeln:
@@ -405,7 +412,7 @@ Regeln:
 
 Seite `dozent.html` (`dozent.js`): Lektionswahl (Vorauswahl aus der Adresse `#v01`, sonst die späteste Lektion, in der mindestens ein Viertel der Konten aktiv ist), dann drei Abschnitte: „Wie weit ist die Gruppe?“ (vier Kennzahlen), „Wo hängt es?“ (die drei am häufigsten begonnenen, nicht gelösten Aufgaben und die Tabelle aller Stationen mit Verweis ins Labor), „Lerneinheit“ (abgehakte Abschnitte). Titel und Reihenfolge kommen aus `kurs.json`. Die Seite ruft die API nur, wenn `/api/ich` das Konto als Dozent meldet; Gäste sehen den Anmelde-Hinweis. Kein Eintrag in der Leiste: Der Weg führt über den Verweis auf der Kontoseite, den nur Dozierende sehen.
 
-Nicht umgesetzt (bewusst): Ansicht je Person, Verlauf über die Zeit, Auswertung je Quizfrage (gespeichert wird nur das Gesamtergebnis je Quiz), Live-Modus für die Präsenz.
+Das Gruppenbild selbst bleibt ohne Personenbezug. Ansicht je Person, Verlauf, Auswertung je Quizfrage und die Ansicht „Jetzt“ für die Präsenz stehen in `FORTSCHRITT.md`, Abschnitt 7.
 
 ## 15. Lektionen als MDX
 

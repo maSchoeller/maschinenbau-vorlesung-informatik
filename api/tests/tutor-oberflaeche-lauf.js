@@ -117,7 +117,7 @@ async function breiteUndLeiste(page, g, basis, breite) {
   const SCHL = 'inf-mb-app:panelbreite', LISTE = 'inf-mb-app:aufgabenleiste';
   const tablet = breite < 1100;
   const hoehe = breite === 1440 ? 900 : 768;
-  const maxFuer = (b) => b - 76 - (b >= 1100 ? 520 : 0);   /* ab 1100 px bleibt dem Inhalt mindestens 520 px */
+  const maxFuer = (b) => b - 92 - (b >= 1100 ? 520 : 0);   /* ab 1100 px bleibt dem Inhalt mindestens 520 px */
   const max = maxFuer(breite);
   const pw = () => page.evaluate(() => Math.round(document.querySelector('.app-panel').getBoundingClientRect().width));
   const quer = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

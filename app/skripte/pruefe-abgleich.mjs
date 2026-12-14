@@ -215,7 +215,7 @@ async function t4() {
   const n1 = posts(B); await warte(1500);
   pruefe('t4 Server weg: wachsender Abstand (kein sofortiger Wiederholungslauf)', posts(B) === n1);
   await B.page.goto(BASIS + '/lernpfad.html', { waitUntil: 'domcontentloaded' });
-  const ueberlebt = await B.page.evaluate(() => Object.keys(localStorage).filter((k) => k.indexOf('inf-mb-app:offen:') === 0));
+  const ueberlebt = await B.page.evaluate(() => Object.keys(localStorage).filter((k) => k.indexOf('inf-mb-app:offen:') === 0 && !k.endsWith('inf-mb/app/zuletzt')));   /* „zuletzt geöffnet“ schreibt jede Seite selbst */
   pruefe('t4 offene Änderung überlebt das Neuladen', ueberlebt.length === 1 && ueberlebt[0].endsWith('inf-mb/v05/code:t-9'), ueberlebt.join(','));
   await B.ctx.unroute('**/api/abgleich');
   await B.page.goto(BASIS + '/lernpfad.html', { waitUntil: 'domcontentloaded' });

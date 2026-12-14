@@ -5,6 +5,7 @@ const { verlangeBenutzer } = require('../lib/auth');
 const pruefen = require('../lib/pruefen');
 const { ablage, eintragAusgabe } = require('../lib/ablage');
 const { gebremst } = require('../lib/limits');
+const aufzeichnung = require('../lib/aufzeichnung');
 
 function pfadAusRoute(request) {
   let p = request.params && request.params.pfad;
@@ -45,7 +46,9 @@ async function setzen(request) {
     const body = await pruefen.body(request);
     const wert = pruefen.eintragWert(body.wert);
     const geaendert = pruefen.geaendert(body.geaendert, Date.now());
-    const r = await ablage().eintragSetzen(b.benutzerId, { pfad, wert, geaendert, geloescht: false });
+    const ein = { pfad, wert, geaendert, geloescht: false };
+    if ((await aufzeichnung.filtern(b.benutzerId, [ein])).verworfen.length) return ok({ eintrag: eintragAusgabe(ein) });
+    const r = await ablage().eintragSetzen(b.benutzerId, ein);
     return antwortAufErgebnis(r);
   });
 }

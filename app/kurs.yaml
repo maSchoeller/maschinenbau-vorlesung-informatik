@@ -21,7 +21,7 @@
 #            Precache des Service Workers; pruefe-loesungen.mjs prüft sie trotzdem.
 #            Zurzeit ist keine Lektion abgeschaltet; V01 bis V13 sind veröffentlicht (V06 bis V13 seit 2026-12-01).
 #            Wochentakt (2026-12-01): jeden Dienstag ein Termin weiter, Termin 02 am 2026-12-01 bis Termin 10 am 2027-02-16,
-#            dann Praxisphase. Weihnachtspause: letzte Vorlesung 2026-12-15, weiter am 2027-01-12 (22.12., 29.12., 05.01. fallen aus). Termin 03 bis 10 tragen das Datum unter termine und lektionen; Termin 11 bis 13 haben noch keins.
+#            dann Praxisphase. Weihnachtspause: letzte Vorlesung 2026-12-15, weiter am 2027-01-12 (22.12., 29.12., 05.01. fallen aus). Termin 01 bis 10 tragen das Datum unter termine und lektionen; Termin 11 bis 13 haben noch keins.
 
 semester:
   - nr: 1
@@ -58,8 +58,8 @@ einheiten:
   T11: { name: Klausurtraining Theorieteil, kurz: Klausurtraining Theorie, bloecke: 2 }
 
 termine:
-  - { nr: 1,  theorie: { T1: 2 },        programmieren: { P1: 2 }, lektion: V01 }
-  - { nr: 2,  theorie: { T2: 1 },        programmieren: { P1: 1, P2: 2 }, lektion: V02 }
+  - { nr: 1,  theorie: { T1: 2 },        programmieren: { P1: 2 }, lektion: V01, freigabe: 2026-11-24 }
+  - { nr: 2,  theorie: { T2: 1 },        programmieren: { P1: 1, P2: 2 }, lektion: V02, freigabe: 2026-12-01 }
   - { nr: 3,  theorie: { T2: 2 },        programmieren: { P2: 2 }, lektion: V03, freigabe: 2026-12-08 }
   - { nr: 4,  theorie: { T2: 2 },        programmieren: { P3: 2 }, lektion: V04, freigabe: 2026-12-15 }
   - { nr: 5,  theorie: { T3: 1 },        programmieren: { P3: 3 }, lektion: V05, freigabe: 2027-01-12 }
@@ -89,7 +89,7 @@ lektionen:
     lerneinheit: v01-ablauf-und-erste-programme.html
     labor: v01-labor.html
     notebook: null
-    freigabe: null
+    freigabe: 2026-11-24
   - nr: V02
     titel: "Wahr oder falsch: Programme, die entscheiden"
     kurz: Entscheiden
@@ -99,7 +99,7 @@ lektionen:
     lerneinheit: v02-entscheiden.html
     labor: v02-labor.html
     notebook: null
-    freigabe: null
+    freigabe: 2026-12-01
   - nr: V03
     titel: "Und, oder: mehr als zwei Wege"
     kurz: "Und, oder, drei Wege"

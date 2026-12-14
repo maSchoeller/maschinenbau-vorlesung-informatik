@@ -11,7 +11,7 @@ import Kopfzeile from '../components/huelle/Kopfzeile.astro';
 import Icon from '../components/Icon.astro';
 import { seiteInfo, basisVon } from '../lib/navigation.mjs';
 import { appDateien, appUrl, gibtPublic, lektionsKontext } from '../lib/huelle.mjs';
-import { ladeKurs } from '../lib/kurs.mjs';
+import { ladeKurs, loesungenAb } from '../lib/kurs.mjs';
 
 interface Props {
   pfad: string;                 // Pfad der Seite relativ zur Wurzel, z. B. 'lektionen/v01-labor.html'
@@ -52,6 +52,9 @@ for (const a of (p.bodyAttribute ?? [{ name: 'data-page', wert: p.art }])) {
   else attrs[a.name] = a.wert == null ? true : a.wert;
 }
 if (!attrs['data-page']) attrs['data-page'] = p.art;
+/* Lösungsfreigabe (app/loesungen.js): ab wann die Lösungen dieser Lektion sichtbar sind; ohne Datum gesperrt */
+const ab = p.termin ? loesungenAb(p.termin.nr) : null;
+if (ab) attrs['data-loesungen-ab'] = ab;
 const manifest = gibtPublic('manifest.webmanifest');
 const touchIcon = gibtPublic('app/icons/apple-touch-icon.png');
 ---

@@ -34,6 +34,76 @@
       }
     }
     abgleichZeigen();
+    mitZeigen(s);
+  }
+
+  /* ── Mitmachen (Zustimmung) ──────────────────────────────── */
+  var ankerGezeigt = false;
+  function mitZeigen(s) {
+    var form = $('[data-mit-form]'); if (!form) return;
+    var drin = !!(s && s.angemeldet), dabei = drin && !!s.zustimmung;
+    var gast = $('[data-mit-gast]'); if (gast) gast.hidden = drin;
+    form.hidden = !drin;
+    var feld = $('#k-kursname');
+    if (feld && document.activeElement !== feld) feld.value = drin ? (s.kursname || '') : '';
+    var seit = dabei && s.zustimmung.am ? new Date(s.zustimmung.am).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
+    var rest = drin && !dabei && !!s.loeschenOffen;   /* Widerruf nicht zu Ende gelaufen */
+    setze('[data-mit-stand]', dabei ? 'Du machst mit als „' + s.kursname + '“' + (seit ? ' (seit ' + seit + ')' : '') + '.'
+      : (rest ? 'Noch ist nicht alles gelöscht. Drücke bitte noch einmal „Aufhören“.' : (drin ? 'Du machst zurzeit nicht mit.' : '')));
+    setze('[data-mit-senden]', dabei ? 'Name ändern' : 'Mitmachen');
+    var auf = $('[data-konto-aktion="aufhoeren"]'); if (auf) auf.hidden = !dabei && !rest;
+    /* Sprung zum Abschnitt erst, wenn die Blöcke darüber stehen */
+    if (!ankerGezeigt && location.hash === '#mitmachen') { ankerGezeigt = true; var a = $('#mitmachen'); if (a) a.scrollIntoView(); }
+  }
+  function mitStatus(t, fehler) { var n = $('[data-mit-status]'); n.textContent = t; n.className = 'konto-status' + (fehler ? ' konto-status--fehler' : ''); }
+  var mitForm = $('[data-mit-form]');
+  if (mitForm) mitForm.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var feld = $('#k-kursname'), wert = feld.value.trim().replace(/\s+/g, ' ');
+    if (wert.length < 2 || wert.length > 30 || !/^[\p{L}\p{N} _.\-]+$/u.test(wert)) {
+      mitStatus('Der Name braucht 2 bis 30 Zeichen: Buchstaben, Ziffern, Leerzeichen sowie - _ und .', true); feld.focus(); return;
+    }
+    mitStatus('Wird gespeichert …');
+    KA.api('ich/zustimmung', { method: 'PUT', body: { kursname: wert } }).then(function () {
+      return KA.konto.status(true).then(function (s) { mitStatus('Gespeichert.'); feld.value = s.kursname || wert; zeige(s); });
+    }, function (e) {
+      var c = String((e && e.daten && e.daten.fehler) || '');
+      mitStatus(e && e.status === 400 && c.indexOf('reserviert') < 0 ? 'Dieser Name passt nicht. Erlaubt sind 2 bis 30 Zeichen: Buchstaben, Ziffern, Leerzeichen sowie - _ und .' : nameFehler(c.indexOf('reserviert') < 0 ? e : { daten: { fehler: 'anzeigename-reserviert' } }), true);
+      feld.focus();
+    });
+  });
+  /* Aufzeichnungen dieses Geräts entfernen, damit der Abgleich sie nicht wieder hochlädt */
+  function akteLokalWeg() {
+    if (window.KursProtokoll) window.KursProtokoll.verwerfen();
+    Object.keys(KS.exportieren().eintraege).forEach(function (p) { if (/^inf-mb\/[a-z0-9-]+\/akte:/.test(p)) KS.sofort.loeschen(p); });
+  }
+  function aufhoeren() {
+    AB.frage({
+      titel: 'Nicht mehr mitmachen?',
+      absaetze: ['Dein Kursname, alle Aufzeichnungen zu den Aufgaben und deine Antworten im Startcheck werden gelöscht. Das lässt sich nicht rückgängig machen.',
+        'Dein Lernstand und deine Programme bleiben.'],
+      fokus: 1,
+      knoepfe: [{ text: 'Aufhören und löschen', wert: 'ja', art: 'primaer' }, { text: 'Abbrechen', wert: null, art: 'leise' }]
+    }).then(function (w) {
+      if (w !== 'ja') return;
+      mitStatus('Wird gelöscht …');
+      return KA.api('ich/zustimmung', { method: 'DELETE' }).then(function () {
+        akteLokalWeg();
+        return KA.konto.status(true).then(function (s) { mitStatus('Gelöscht. Du machst nicht mehr mit.'); zeige(s); });
+      }, function (e) {
+        if (e && e.offline) { mitStatus('Gerade keine Verbindung. Es wurde nichts gelöscht.', true); return; }
+        /* Der Widerruf kann mittendrin abgebrochen sein: Die Meldung richtet sich nach dem neu geholten Stand */
+        var abgelaufen = 'Deine Sitzung ist abgelaufen. Melde dich bitte neu an.';
+        return KA.konto.status(true).then(function (s) {
+          zeige(s);
+          if ((e && e.status === 401) || !s || !s.angemeldet) { mitStatus(abgelaufen, true); return; }
+          if (s.zustimmung) { mitStatus('Es wurde nichts gelöscht, versuch es noch einmal.', true); return; }
+          akteLokalWeg();
+          if (s.loeschenOffen) mitStatus('Das Löschen ist nicht vollständig durchgelaufen. Bitte drücke noch einmal „Aufhören“.', true);
+          else mitStatus('Gelöscht. Du machst nicht mehr mit.');
+        });
+      });
+    });
   }
 
   /* ── Abgleich-Status ─────────────────────────────────────── */
@@ -158,7 +228,7 @@
   function loeschen() {
     AB.frage({
       titel: 'Konto und Daten löschen?',
-      absaetze: ['Gelöscht werden auf dem Server: dein Lernstand, deine Programme, deine geteilten Links (sie funktionieren danach nicht mehr) und dein Anzeigename. Das lässt sich nicht rückgängig machen.',
+      absaetze: ['Gelöscht werden auf dem Server: dein Lernstand, deine Programme, deine geteilten Links (sie funktionieren danach nicht mehr), dein Anzeigename, dein Kursname und die Aufzeichnungen für den Dozenten. Das lässt sich nicht rückgängig machen.',
         'Der Stand in diesem Browser bleibt, wenn du das nicht ausdrücklich anders willst. Auf deinen anderen Geräten meldest du dich danach bitte ebenfalls ab und entfernst den Stand.'],
       fokus: 1,
       knoepfe: [{ text: 'Weiter', wert: 'weiter', art: 'primaer' }, { text: 'Abbrechen', wert: null, art: 'leise' }]
@@ -189,7 +259,7 @@
   /* ── Knöpfe ──────────────────────────────────────────────── */
   var aktionen = {
     anmelden: function () { KA.konto.anmelden(); }, abmelden: abmelden, sichern: sichern, laden: laden,
-    export: exportieren, loeschen: loeschen,
+    export: exportieren, loeschen: loeschen, aufhoeren: aufhoeren,
     jetzt: function () { setze('[data-konto-abgleich]', 'Abgleich läuft …'); AB.jetzt().then(function () { abgleichZeigen(); }); }
   };
   $$('[data-konto-aktion]').forEach(function (b) {

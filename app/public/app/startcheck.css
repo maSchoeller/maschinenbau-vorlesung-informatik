@@ -1,0 +1,22 @@
+/* app/startcheck.css – startcheck.html und der Verweis darauf auf „Heute“ (docs/app/FORTSCHRITT.md, Abschnitt 5).
+   Ruhiger DHBW-Stil (DESIGN.md), nur Desktop und Tablet. Eigene Klassen: sc-. */
+.sc { max-width: 860px; }
+.sc [hidden] { display: none !important; }
+.sc section > p { max-width: var(--k-measure); }
+.sc-lead { font-size: var(--fs-md); }
+.sc-frage { margin-top: var(--sp-6); }
+.sc-frage h2 { margin: 0 0 var(--sp-2); font-size: var(--fs-md); }
+.sc-frage__text { white-space: pre-wrap; overflow-wrap: anywhere; max-width: var(--k-measure); }
+.sc-code { margin: 0 0 var(--sp-3); max-height: 24em; overflow: auto; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-base); background: var(--code-bg); color: var(--code-text); }
+.sc-code code { background: none; color: inherit; padding: 0; white-space: pre; }
+.sc-frage label { display: block; margin-bottom: var(--sp-1); font-weight: 600; font-size: var(--fs-sm); }
+.sc-frage input { font: inherit; width: 100%; max-width: 30em; box-sizing: border-box; min-height: 44px; padding: 0 var(--sp-3); border: 1px solid var(--linie-feld); border-radius: var(--r-base); background: var(--surface); color: var(--text); }
+.sc-frage input:focus-visible { outline: 3px solid var(--k-focus); outline-offset: 2px; }
+/* zwei Zeilen reserviert: die Meldung verschiebt den Knopf nicht */
+.sc-status { min-height: 3em; margin: var(--sp-4) 0 var(--sp-2); font-weight: 600; }
+
+/* Verweis auf „Heute“: der Platz ist immer da, damit beim Erscheinen nichts springt */
+.sc-hinweis { min-height: 3.5rem; max-width: 860px; }
+.sc-hinweis p { margin: 0; padding: var(--sp-3) var(--sp-4); border-left: 3px solid var(--k-info); background: var(--k-info-bg); }
+.sc-hinweis a { color: var(--text); font-weight: 600; }
+.sc-hinweis + .np-wurzel > .np-block:first-child { margin-top: 0; }
