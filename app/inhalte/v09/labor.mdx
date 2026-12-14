@@ -24,7 +24,7 @@ skripte:
   - ../assets/js/labor.js
 ---
 
-<Labor nr="V09" zuhause="50" name="Termin 09" lerneinheit="v09-rechneraufbau-und-zufall.html">
+<Labor nr="V09" zuhause="80" name="Termin 09" lerneinheit="v09-rechneraufbau-und-zufall.html">
 
 <Station id="a-werkzeugkasten" titel="Werkzeugkasten" teil="A" min="5">
 
@@ -564,6 +564,96 @@ print(f"Gesamt mit Trinkgeld: {gesamt:.2f} Euro")
 1. Was geht hinein, was kommt heraus?
 2. Die drei Zweige wandern in die Funktion. Sie geben die Zahl mit `return` zurück, in jedem Zweig oder einmal am Ende.
 3. Im Hauptprogramm bleibt `satz = rabatt_satz(betrag)`.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="t-5" titel="Münzwurf-Duell" teil="B" sterne="2" min="8">
+
+<p class="l-task__intro">Ohne vorgegebenen Plan. Eine Funktion wirft die Münze, das Hauptprogramm zählt und entscheidet.</p>
+
+<Aufgabe art="code" id="tr-5" titel="Münzwurf-Duell" data-mode="programm" data-inputs="5">
+
+<div class="a-task__text">
+
+Zwei Freunde werfen um die Wette eine Münze. Schreib eine Funktion `muenze()`, die mit `random.randint(1, 2)` würfelt: 1 ist Kopf, 2 ist Zahl. Eingelesen wird, wie oft geworfen wird. Ausgegeben werden in einer Zeile die Zahl für Kopf und für Zahl, in dieser Reihenfolge, etwa `Kopf: 3, Zahl: 2`, und in der letzten Zeile `Kopf gewinnt`, `Zahl gewinnt` oder `Unentschieden`. Die Würfe sind Zufall, deshalb kommt beim Ausführen jedes Mal etwas anderes. Die Tests legen die Würfe fest.
+
+</div>
+
+<Editor datei="labor/tr-5.vorlage.py" aria-label="Python-Code: Münzwurf-Duell" />
+
+<Python rolle="tests" datei="labor/tr-5.tests.py" />
+
+<Python rolle="solution" datei="labor/tr-5.solution.py" />
+
+<Tipps>
+
+1. Vergiss `import random` ganz oben nicht. Die Funktion gibt die gezogene Zahl mit `return` zurück.
+2. In der Schleife wird bei jedem Durchlauf neu geworfen. Wer die Münze vor der Schleife wirft, hat immer dasselbe Ergebnis.
+3. Zwei Zähler, beide vorher 0. Nach der Schleife drei Fälle: Kopf öfter, Zahl öfter, gleich oft.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="t-6" titel="Tombola" teil="B" sterne="3" min="10">
+
+<p class="l-task__intro">Ohne vorgegebenen Plan. Schreib zuerst die Funktion, die zu einer Losnummer den Gewinn liefert.</p>
+
+<Aufgabe art="code" id="tr-6" titel="Tombola" data-mode="programm" data-inputs="3">
+
+<div class="a-task__text">
+
+Bei einer Tombola kostet jedes Los 1 Euro. Ein Los zieht mit `random.randint(1, 100)` eine Zahl. Bei 1 bis 5 gibt es 50 Euro, bei 6 bis 25 gibt es 2 Euro, sonst nichts. Schreib eine Funktion `gewinn(los)`, die den Betrag zurückgibt. Eingelesen wird die Zahl der Lose. Ausgegeben werden zwei Zeilen, etwa `Gewinn: 54 Euro` und `Bilanz: 50 Euro`. Die Bilanz ist der Gewinn minus der Einsatz und kann negativ sein. Die Wörter Gewinn und Bilanz gehören in die Zeilen.
+
+</div>
+
+<Editor datei="labor/tr-6.vorlage.py" aria-label="Python-Code: Tombola" />
+
+<Python rolle="tests" datei="labor/tr-6.tests.py" />
+
+<Python rolle="solution" datei="labor/tr-6.solution.py" />
+
+<Tipps>
+
+1. Die Funktion hat drei Fälle. Welche Grenzen gehören noch dazu: die 5 und die 25?
+2. In der Schleife ziehst du für jedes Los neu und addierst den Gewinn der Funktion.
+3. Der Einsatz ist 1 Euro je Los, also die Zahl der Lose. Die Bilanz steht nach der Schleife.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="t-7" titel="Würfelduell mit Pasch" teil="B" sterne="4" min="12">
+
+<p class="l-task__intro">Ohne vorgegebenen Plan. Zeichne zuerst auf Papier: die Funktion für die Punkte, die Schleife über die Runden, die Entscheidungen.</p>
+
+<Aufgabe art="code" id="tr-7" titel="Würfelduell mit Pasch" data-mode="programm" data-inputs="1">
+
+<div class="a-task__text">
+
+Anna und Ben spielen mehrere Runden. Jede Runde würfelt zuerst Anna zwei Würfel, dann Ben zwei Würfel, jeweils mit `random.randint(1, 6)`. Die Punkte sind die Summe der zwei Würfel, bei einem Pasch (beide gleich) das Doppelte. Wer mehr Punkte hat, gewinnt die Runde, bei Gleichstand keiner. Schreib eine Funktion `punkte(w1, w2)`. Eingelesen wird die Zahl der Runden. Ausgegeben werden in einer Zeile die gewonnenen Runden von Anna und von Ben, in dieser Reihenfolge, etwa `Anna: 2, Ben: 1`, und in der letzten Zeile `Anna gewinnt`, `Ben gewinnt` oder `Unentschieden`. Die Reihenfolge der Würfe ist wichtig, die Tests legen sie fest.
+
+</div>
+
+<Editor datei="labor/tr-7.vorlage.py" aria-label="Python-Code: Würfelduell mit Pasch" />
+
+<Python rolle="tests" datei="labor/tr-7.tests.py" />
+
+<Python rolle="solution" datei="labor/tr-7.solution.py" />
+
+<Tipps>
+
+1. Ein Pasch ist, wenn beide Würfel gleich sind. Dann gibt die Funktion das Doppelte der Summe zurück.
+2. In jeder Runde würfelst du viermal: zuerst zwei Würfel für Anna, dann zwei für Ben.
+3. Die Zähler für gewonnene Runden stehen vor der Schleife. Bei gleichen Punkten zählt die Runde für niemanden. Danach entscheidest du wie beim Münzwurf.
 
 </Tipps>
 

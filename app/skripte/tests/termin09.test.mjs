@@ -252,7 +252,7 @@ test('Termin 09, Labor: die Minuten zu Hause (50) stehen in labor.mdx, sobald es
   const f = path.join(ordner, 'labor.mdx');
   if (!fs.existsSync(f)) return t.skip('labor.mdx fehlt noch');
   const mdx = fs.readFileSync(f, 'utf8');
-  assert.match(mdx, /<Labor [^>]*zuhause="50"/);
+  assert.match(mdx, /<Labor [^>]*zuhause="80"/);
 });
 
 test('Termin 09, Vertiefung Sprung: Countdown des Spielzeug-Rechners mit Sprungbefehl ist nachgerechnet', () => {
