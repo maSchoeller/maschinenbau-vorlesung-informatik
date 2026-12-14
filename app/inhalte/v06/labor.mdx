@@ -24,7 +24,7 @@ skripte:
   - ../assets/js/labor.js
 ---
 
-<Labor nr="V06" zuhause="49" name="Termin 06" lerneinheit="v06-hexadezimal-xor-und-schleifen.html">
+<Labor nr="V06" zuhause="77" name="Termin 06" lerneinheit="v06-hexadezimal-xor-und-schleifen.html">
 
 <Station id="a-werkzeugkasten" titel="Werkzeugkasten" teil="A" min="4">
 
@@ -469,6 +469,96 @@ Eine Platte ist so breit und so hoch wie eingelesen (in mm). Löcher sitzen im e
 1. Zeichne zuerst den Plan: drei Eingaben, Zähler auf 0, Zählschleife für die Reihen, darin die Zählschleife für die Löcher einer Reihe, im inneren Rumpf Ausgabe und Zählen, danach die Anzahl.
 2. Von 0 in Schritten von `abstand` bis `breite`. Der Stoppwert gehört nicht dazu: Was muss deshalb hinter `breite` stehen?
 3. Die Form kennst du von „Würfelpaare“ und von Karte 2: Zähler vor beiden Schleifen, innen `anzahl = anzahl + 1`.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="t-5" titel="Dosenpyramide" teil="B" sterne="2" min="8">
+
+<p class="l-task__intro">Ohne vorgegebenen Plan. Du zählst rückwärts und addierst dabei mit.</p>
+
+<Aufgabe art="code" id="tr-5" titel="Dosenpyramide" data-mode="programm" data-inputs="4">
+
+<div class="a-task__text">
+
+Im Supermarkt werden Dosen als Pyramide gestapelt: Jede Reihe hat eine Dose weniger als die Reihe darunter, oben steht eine Dose. Eingelesen wird die Zahl der Dosen in der untersten Reihe (mindestens 1). Ausgegeben wird jede Reihe von unten nach oben mit ihrer Dosenzahl und zuletzt die Gesamtzahl, etwa `Gesamt: 10`. Beispiel: Bei 4 erscheinen die Reihen 4, 3, 2, 1 und dann `Gesamt: 10`. Den Satz darfst du anders formulieren, in der letzten Zeile steht das Wort Gesamt.
+
+</div>
+
+<Editor datei="labor/tr-5.vorlage.py" aria-label="Python-Code: Dosenpyramide" />
+
+<Python rolle="tests" datei="labor/tr-5.tests.py" />
+
+<Python rolle="solution" datei="labor/tr-5.solution.py" />
+
+<Tipps>
+
+1. Die Schleife läuft rückwärts: vom eingelesenen Wert bis 1. Dafür braucht `range` den Schritt `-1`.
+2. Der Stoppwert gehört nie dazu. Welcher Stoppwert sorgt dafür, dass die 1 noch kommt und die 0 nicht?
+3. Die Summe beginnt vor der Schleife bei 0, im Rumpf kommt die Dosenzahl der Reihe dazu, ausgegeben wird sie nach der Schleife.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="t-6" titel="Hausnummern" teil="B" sterne="2" min="8">
+
+<p class="l-task__intro">Ohne vorgegebenen Plan. Hier braucht `range` eine Schrittweite.</p>
+
+<Aufgabe art="code" id="tr-6" titel="Hausnummern" data-mode="programm" data-inputs="1|7">
+
+<div class="a-task__text">
+
+Eine Postbotin geht eine Straßenseite ab. Auf einer Seite sind alle Nummern gerade oder alle ungerade. Eingelesen werden zuerst die erste, dann die letzte Hausnummer dieser Seite (beide gerade oder beide ungerade, die erste nicht größer als die letzte). Ausgegeben werden alle Nummern dieser Seite und zuletzt ihre Anzahl, etwa `Anzahl: 4`. Gib nur die Hausnummern und die Anzahl aus. Beispiel: Die Eingaben 1 und 7 führen zu 1, 3, 5, 7 und `Anzahl: 4`.
+
+</div>
+
+<Editor datei="labor/tr-6.vorlage.py" aria-label="Python-Code: Hausnummern" />
+
+<Python rolle="tests" datei="labor/tr-6.tests.py" />
+
+<Python rolle="solution" datei="labor/tr-6.solution.py" />
+
+<Tipps>
+
+1. Von einer Nummer zur nächsten derselben Seite sind es immer 2. Das ist die dritte Zahl in `range`.
+2. Die letzte Nummer gehört dazu. Denk an den Stoppwert.
+3. Die Anzahl zählst du in der Schleife mit: vor der Schleife 0, im Rumpf um 1 erhöhen.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="t-7" titel="Ausflugsbudget" teil="B" sterne="4" min="12">
+
+<p class="l-task__intro">Ohne vorgegebenen Plan. Zeichne zuerst auf Papier: zwei Schleifen ineinander, innen eine Frage, und überleg, welche Werte du dir merken musst.</p>
+
+<Aufgabe art="code" id="tr-7" titel="Ausflugsbudget" data-mode="programm" data-inputs="30">
+
+<div class="a-task__text">
+
+Ein Ausflug kostet für Erwachsene 9 Euro, für Kinder 4 Euro. Eingelesen wird ein Budget in ganzen Euro. Gib jede Kombination aus 1 bis 5 Erwachsenen und 0 bis 5 Kindern aus, die ins Budget passt, je eine Zeile mit erst den Erwachsenen, dann den Kindern, zum Beispiel `2 Erwachsene, 1 Kinder: 22 Euro`. Die Reihenfolge: zuerst 1 Erwachsener mit 0, 1, 2 … Kindern, dann 2 Erwachsene. Danach folgt eine Zeile mit der Anzahl, etwa `Möglichkeiten: 11`. Gibt es mindestens eine, kommt zuletzt die Kombination mit den meisten Personen, etwa `Meiste Personen: 1 Erwachsene, 5 Kinder`. Bei gleich vielen Personen zählt die zuerst gefundene. Passt nichts, erscheint nur `Möglichkeiten: 0`.
+
+</div>
+
+<Editor datei="labor/tr-7.vorlage.py" aria-label="Python-Code: Ausflugsbudget" />
+
+<Python rolle="tests" datei="labor/tr-7.tests.py" />
+
+<Python rolle="solution" datei="labor/tr-7.solution.py" />
+
+<Tipps>
+
+1. Außen laufen die Erwachsenen von 1 bis 5, innen die Kinder von 0 bis 5. Im inneren Rumpf rechnest du die Kosten aus und fragst, ob sie ins Budget passen.
+2. Passt genau das Budget, gilt das als möglich. Die Anzahl zählst du in der `if` mit.
+3. Für die meisten Personen merkst du dir die bisher größte Personenzahl und die zwei Werte dazu. Ändere sie nur, wenn die neue Zahl größer ist, nicht schon bei Gleichstand.
 
 </Tipps>
 

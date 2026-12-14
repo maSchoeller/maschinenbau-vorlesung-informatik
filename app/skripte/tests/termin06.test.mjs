@@ -206,7 +206,7 @@ test('Termin 06, Labor: die Minuten von Teil B (49) stehen in labor.mdx, sobald 
   const f = path.join(ordner, 'labor.mdx');
   if (!fs.existsSync(f)) return t.skip('labor.mdx fehlt noch');
   const mdx = fs.readFileSync(f, 'utf8');
-  assert.match(mdx, /<Labor [^>]*zuhause="49"/);
+  assert.match(mdx, /<Labor [^>]*zuhause="77"/);
 });
 
 test('Termin 06, Vermutungen: die Antwort steht nicht schon im Text davor', () => {
