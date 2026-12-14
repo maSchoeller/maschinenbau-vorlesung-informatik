@@ -1,0 +1,29 @@
+# Geprüft werden beide Zahlen in einer Zeile und der Sieger in der letzten Zeile. Die Würfe sind für den Test festgelegt.
+
+def _pruefe(wuerfe, sieger):
+    z, aufrufe = mit_zufall(wuerfe, [len(wuerfe)])
+    if aufrufe != [(1, 2)] * len(wuerfe):
+        fehler("%d Würfe erwartet, %d-mal gezogen" % (len(wuerfe), len(aufrufe)), tipp="Zieh bei jedem Wurf neu mit random.randint(1, 2).")
+    kopf = wuerfe.count(1)
+    zahl = wuerfe.count(2)
+    if not any(zahlen(zeile) == [kopf, zahl] for zeile in z):
+        fehler("Eine Zeile mit %d (Kopf) und %d (Zahl) fehlt" % (kopf, zahl), ausgabe=z[-1] if z else "")
+    letzte = z[-1] if z else ""
+    if sieger.lower() not in letzte.lower():
+        fehler("In der letzten Zeile fehlt „%s“" % sieger, ausgabe=letzte)
+
+def test_kopf():
+    """Würfe 1, 1, 2, 1, 2: Kopf 3, Zahl 2, Kopf gewinnt"""
+    _pruefe([1, 1, 2, 1, 2], "Kopf gewinnt")
+
+def test_zahl():
+    """Würfe 2, 2, 1: Zahl gewinnt"""
+    _pruefe([2, 2, 1], "Zahl gewinnt")
+
+def test_grenzfall_gleich():
+    """Grenzfall 1, 2, 2, 1: Unentschieden"""
+    _pruefe([1, 2, 2, 1], "Unentschieden")
+
+def test_ein_wurf():
+    """Ein Wurf mit 2: Zahl gewinnt"""
+    _pruefe([2], "Zahl gewinnt")
