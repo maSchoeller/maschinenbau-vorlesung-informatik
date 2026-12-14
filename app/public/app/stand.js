@@ -5,7 +5,8 @@
      .alle(termine)          -> Liste der Stände in Kursreihenfolge
      .aktuell(termine, st, heuteDatum) -> { index, wartet } | null (null = alles fertig)
                               Hat die Dozentin oder der Dozent einen Termin angehakt (/api/kurs/aktuell), gilt dieser.
-     .ladeWahl()             -> Promise; holt den angehakten Termin (kurz im Netz, sonst der zuletzt bekannte)
+     .ladeWahl()             -> Promise; holt den angehakten Termin und die verschobenen Daten (kurz im Netz,
+                                sonst die zuletzt bekannten)
      .wahl()                 -> 'V03' | null (die Wahl der Dozentin oder des Dozenten, falls bekannt)
      .setzeWahl(nr)          -> merkt die Wahl (nach dem Anhaken auf der Dozentenseite)
      .offeneAufgaben(termin) -> offene, prüfbare Laborstationen
@@ -51,7 +52,10 @@
       window.KursApp.api('kurs/aktuell'),
       new Promise(function (_, nein) { setTimeout(function () { nein(new Error('zu langsam')); }, 3000); })
     ]);
-    wahlAnfrage = stop.then(function (d) { setzeWahl(d && d.aktuell); }, function () { /* zuletzt bekannte Wahl bleibt */ });
+    wahlAnfrage = stop.then(function (d) {
+      setzeWahl(d && d.aktuell);
+      window.KursApp.termine.merke(d && d.termine);   /* verschobene Termine kommen mit derselben Antwort */
+    }, function () { /* zuletzt bekannte Wahl bleibt */ });
     return wahlAnfrage;
   }
 

@@ -18,7 +18,8 @@
     var MIT_TERMIN = ['jetzt', 'matrix', 'aufgaben', 'hausaufgaben', 'gruppe'];
     var MIT_NAMEN = ['jetzt', 'matrix', 'hausaufgaben', 'person', 'startcheck'];
 
-    var kurs = null;           /* kurs.json */
+    var kurs = null;           /* kurs.json mit den verschobenen Terminen */
+    var kursGeplant = null;    /* kurs.json, wie geplant */
     var bild = null;           /* /api/dozent/uebersicht */
     var daten = {};            /* je Termin: /api/dozent/kurs */
     var zuletzt = {};          /* je Ansicht: gezeichneter Inhalt, damit beim Nachladen nichts neu aufgebaut wird */
@@ -28,7 +29,7 @@
     var bereit = false;
     var person = { id: null, daten: null };
     var check = { doc: null, fragen: [], termin: null, vorher: null, ergebnis: null };
-    var einstellung = { aktuell: null, loesungen: {}, heute: null };
+    var einstellung = { aktuell: null, loesungen: {}, termine: {}, heute: null };
     var lauf = 0;
 
     function $(s) { return seite.querySelector(s); }
@@ -556,8 +557,15 @@
         liste.appendChild(l);
       });
     }
+    /* kurs trägt immer die geltenden Daten, kursGeplant die aus kurs.yaml */
+    function uebernehmeTermine(map) {
+      einstellung.termine = map || {};
+      KA.termine.merke(einstellung.termine);
+      kurs = KA.termine.anwenden(kursGeplant);
+    }
     function merkeEinstellung(d) {
       einstellung = { aktuell: (d && d.aktuell) || null, loesungen: (d && d.loesungen) || {}, heute: (d && d.heute) || null };
+      uebernehmeTermine(d ? d.termine : KA.termine.gemerkt());
     }
     function ladeEinstellung() {
       return KA.api('kurs/aktuell').then(function (d) {
@@ -585,50 +593,114 @@
       });
     });
 
+    /* ── Termine verschieben, Lösungen freigeben ─────────────── */
+    function tagDanach(iso) {
+      var d = new Date(iso + 'T00:00:00Z');
+      d.setUTCDate(d.getUTCDate() + 1);
+      return d.toISOString().slice(0, 10);
+    }
+    function geplant(nr) { return R.terminDaten(kursGeplant, nr).vorlesung || ''; }
+    function vorlesungAm(nr) { return R.terminDaten(kurs, nr).vorlesung || ''; }
+    function loesungenAm(nr) {
+      var t = einstellung.termine[nr] || {}, tag = vorlesungAm(nr);
+      return t.loesungenAb || (tag ? tagDanach(tag) : '');
+    }
     function freigabeLage(nr) {
       var wahl = einstellung.loesungen[nr];
       if (wahl === 'frei') return 'sichtbar';
       if (wahl === 'zu') return 'gesperrt';
-      var tag = R.terminDaten(kurs, nr).vorlesung;
+      var tag = loesungenAm(nr);
       if (!tag) return 'gesperrt (kein Datum)';
-      return heuteTag() > tag ? 'sichtbar' : 'gesperrt bis nach dem ' + R.kurzDatum(tag);
+      return heuteTag() >= tag ? 'sichtbar' : 'gesperrt bis ' + R.kurzDatum(tag);
+    }
+    /* Nur Werte der Zeile nachziehen, nie die Tabelle neu bauen: der Fokus bleibt im Feld */
+    function stelleZeile(nr) {
+      var ort = $('[data-dz-inhalt-freigabe]');
+      function setze(art, wert) {
+        var feld = ort.querySelector('[' + art + '="' + nr + '"]');
+        if (feld && feld.value !== wert) feld.value = wert;
+      }
+      setze('data-dz-ab', vorlesungAm(nr));
+      setze('data-dz-loes-ab', loesungenAm(nr));
+      setze('data-dz-frei', einstellung.loesungen[nr] || '');
+      ort.querySelector('[data-dz-lage="' + nr + '"]').textContent = freigabeLage(nr);
+      ort.querySelector('[data-dz-standard="' + nr + '"]').disabled = !einstellung.termine[nr];
     }
     function zeichneFreigabe() {
       var ort = $('[data-dz-inhalt-freigabe]');
       leeren(ort);
-      var tab = tabelle(['Termin', 'Vorlesung', 'Lösungen', 'Zurzeit'], 'dz-tabelle--freigabe');
-      kurs.lektionen.forEach(function (l) {
+      var tab = tabelle(['Termin', 'Vorlesung am', 'Lösungen ab', 'Lösungen', 'Zurzeit', 'Geplant'], 'dz-tabelle--freigabe');
+      function datumsFeld(art, nr, name) {
+        var i = el('input', 'dz-frei-datum');
+        i.type = 'date';
+        i.setAttribute(art, nr);
+        i.setAttribute('aria-label', name + ' ' + KA.termin.lang(nr));
+        return i;
+      }
+      var nummern = kurs.lektionen.map(function (l) { return l.nr; });
+      nummern.forEach(function (nr) {
         var sel = el('select', 'dz-frei-wahl');
-        sel.setAttribute('aria-label', 'Lösungen ' + KA.termin.lang(l.nr));
-        sel.setAttribute('data-dz-frei', l.nr);
+        sel.setAttribute('aria-label', 'Lösungen ' + KA.termin.lang(nr));
+        sel.setAttribute('data-dz-frei', nr);
         [['', 'nach Datum'], ['frei', 'frei'], ['zu', 'gesperrt']].forEach(function (o) {
           var n = el('option', null, o[1]); n.value = o[0];
           sel.appendChild(n);
         });
-        sel.value = einstellung.loesungen[l.nr] || '';
-        var lage = el('span', null, freigabeLage(l.nr));
-        lage.setAttribute('data-dz-lage', l.nr);
-        var tag = R.terminDaten(kurs, l.nr).vorlesung;
-        zeile(tab.tbody, [terminName(l.nr), tag ? R.kurzDatum(tag) : '', sel, lage]);
+        var lage = el('span');
+        lage.setAttribute('data-dz-lage', nr);
+        var zurueck = el('button', 'k-btn k-btn--ghost k-btn--small', geplant(nr) ? R.kurzDatum(geplant(nr)) : 'ohne Datum');
+        zurueck.type = 'button';
+        zurueck.title = 'Auf den geplanten Termin zurücksetzen';
+        zurueck.setAttribute('aria-label', KA.termin.lang(nr) + ' auf den geplanten Termin zurücksetzen');
+        zurueck.setAttribute('data-dz-standard', nr);
+        zeile(tab.tbody, [terminName(nr), datumsFeld('data-dz-ab', nr, 'Vorlesung am'), datumsFeld('data-dz-loes-ab', nr, 'Lösungen ab'), sel, lage, zurueck]);
       });
       ort.appendChild(tab.wrap);
+      nummern.forEach(stelleZeile);
     }
-    $('[data-dz-inhalt-freigabe]').addEventListener('change', function (e) {
-      var nr = e.target && e.target.getAttribute('data-dz-frei');
-      if (!nr) return;
-      var sel = e.target, status = $('[data-dz-frei-status]'), aendern = {};
-      aendern[nr] = sel.value || null;
+    function speichereZeile(nr, body) {
+      var status = $('[data-dz-frei-status]');
       status.textContent = 'Wird gespeichert …';
-      KA.api('kurs/aktuell', { method: 'PUT', body: { loesungen: aendern } }).then(function (d) {
+      KA.api('kurs/aktuell', { method: 'PUT', body: body }).then(function (d) {
         einstellung.loesungen = (d && d.loesungen) || {};
         if (d && d.heute) einstellung.heute = d.heute;
-        sel.value = einstellung.loesungen[nr] || '';
-        $('[data-dz-lage="' + nr + '"]').textContent = freigabeLage(nr);
-        status.textContent = KA.termin.lang(nr) + ': Lösungen ' + freigabeLage(nr).replace(/\.?$/, '.');
+        uebernehmeTermine(d && d.termine);
+        stelleZeile(nr);
+        status.textContent = KA.termin.lang(nr) + ': gespeichert, Lösungen ' + freigabeLage(nr).replace(/\.?$/, '.');
       }, function (err) {
-        sel.value = einstellung.loesungen[nr] || '';
+        stelleZeile(nr);
         status.textContent = err && err.offline ? 'Keine Verbindung. Nicht gespeichert.' : 'Nicht gespeichert.';
       });
+    }
+    /* Eintrag der Lektion speichern; was dem Plan entspricht, wird nicht festgehalten */
+    function speichereTermin(nr, ab, loesungenAb) {
+      var t = {}, aendern = {};
+      if (ab && ab !== geplant(nr)) t.ab = ab;
+      var tag = ab || geplant(nr);
+      if (loesungenAb && loesungenAb !== (tag ? tagDanach(tag) : '')) t.loesungenAb = loesungenAb;
+      aendern[nr] = t.ab || t.loesungenAb ? t : null;
+      speichereZeile(nr, { termine: aendern });
+    }
+    $('[data-dz-inhalt-freigabe]').addEventListener('change', function (e) {
+      var feld = e.target, wert = feld.value, nr;
+      if ((nr = feld.getAttribute('data-dz-frei'))) {
+        var aendern = {};
+        aendern[nr] = wert || null;
+        speichereZeile(nr, { loesungen: aendern });
+        return;
+      }
+      /* Beim Tippen der Jahreszahl meldet das Feld Zwischenstände wie 0002 */
+      if (wert && !/^20\d\d-/.test(wert)) return;
+      /* Neues Vorlesungsdatum: die Lösungen rücken auf den Folgetag mit */
+      if ((nr = feld.getAttribute('data-dz-ab'))) speichereTermin(nr, wert, '');
+      else if ((nr = feld.getAttribute('data-dz-loes-ab'))) speichereTermin(nr, (einstellung.termine[nr] || {}).ab || '', wert);
+    });
+    $('[data-dz-inhalt-freigabe]').addEventListener('click', function (e) {
+      var k = e.target.closest ? e.target.closest('[data-dz-standard]') : null;
+      if (!k) return;
+      var nr = k.getAttribute('data-dz-standard'), aendern = {};
+      aendern[nr] = null;
+      speichereZeile(nr, { termine: aendern });
     });
 
     function exportiere() {
@@ -824,7 +896,7 @@
         if (!s || !s.angemeldet) { block('gast'); return null; }
         if (!s.dozent) { zeigeFremd(s); return null; }
         return Promise.all([KA.kurs(), KA.api('kurs/aktuell').catch(function () { return null; })]).then(function (r) {
-          kurs = r[0];
+          kursGeplant = r[0];
           merkeEinstellung(r[1]);
           gewaehlt = vorauswahl();
           fuelle($('[data-dz-lektion]'), gewaehlt);

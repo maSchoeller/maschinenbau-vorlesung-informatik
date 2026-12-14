@@ -470,7 +470,21 @@ function einstellung(doc) {
   for (const [nr, wahl] of Object.entries((doc && doc.loesungen) || {})) {
     if (wahl === 'frei' || wahl === 'zu') loesungen[nr] = wahl;
   }
-  return { aktuell: doc && typeof doc.aktuell === 'string' ? doc.aktuell : null, loesungen };
+  const termine = {};
+  for (const [nr, t] of Object.entries((doc && doc.termine) || {})) {
+    const sauber = terminDaten(t);
+    if (sauber) termine[nr] = sauber;
+  }
+  return { aktuell: doc && typeof doc.aktuell === 'string' ? doc.aktuell : null, loesungen, termine };
+}
+
+/** Verschobener Termin: nur die Daten ab und loesungenAb im Format JJJJ-MM-TT; ohne beide null. */
+function terminDaten(t) {
+  const sauber = {};
+  for (const feld of ['ab', 'loesungenAb']) {
+    if (t && typeof t[feld] === 'string' && /^\d{4}-\d\d-\d\d$/.test(t[feld])) sauber[feld] = t[feld];
+  }
+  return Object.keys(sauber).length ? sauber : null;
 }
 
 function fachlich(be) {
@@ -795,13 +809,18 @@ function fachlich(be) {
       return einstellung(cur && cur.doc);
     },
 
-    /** Ändert nur die genannten Felder. loesungen: {V04: 'frei'|'zu'|null}; null = wieder nach Datum. */
-    async kursEinstellungSetzen({ aktuell, loesungen }) {
+    /** Ändert nur die genannten Felder. loesungen: {V04: 'frei'|'zu'|null}; null = wieder nach Datum.
+        termine: {V04: {ab?, loesungenAb?}|null} ersetzt den Eintrag der Lektion; null = wieder wie in kurs.yaml. */
+    async kursEinstellungSetzen({ aktuell, loesungen, termine }) {
       const doc = await this.dokumentAendern('kurs-einstellung', (alt) => {
         const neu = einstellung(alt);
         if (aktuell !== undefined) neu.aktuell = aktuell;
         for (const [nr, wahl] of Object.entries(loesungen || {})) {
           if (wahl === null) delete neu.loesungen[nr]; else neu.loesungen[nr] = wahl;
+        }
+        for (const [nr, t] of Object.entries(termine || {})) {
+          const sauber = terminDaten(t);
+          if (sauber) neu.termine[nr] = sauber; else delete neu.termine[nr];
         }
         return neu;
       });
