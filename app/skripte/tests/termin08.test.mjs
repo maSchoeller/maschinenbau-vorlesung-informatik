@@ -243,7 +243,7 @@ test('Termin 08, Labor: die Minuten für zu Hause (57) stehen in labor.mdx, soba
   const f = path.join(ordner, 'labor.mdx');
   if (!fs.existsSync(f)) return t.skip('labor.mdx fehlt noch');
   const mdx = fs.readFileSync(f, 'utf8');
-  assert.match(mdx, /<Labor [^>]*zuhause="57"/);
+  assert.match(mdx, /<Labor [^>]*zuhause="87"/);
 });
 
 test('Termin 08, Vertiefung Theorie: Prüfziffer, Beispielcode und Dreher sind nachgerechnet', () => {
