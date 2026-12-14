@@ -24,7 +24,7 @@ skripte:
   - ../assets/js/labor.js
 ---
 
-<Labor nr="V07" zuhause="57" name="Termin 07" lerneinheit="v07-datentypen-und-funktionen.html">
+<Labor nr="V07" zuhause="87" name="Termin 07" lerneinheit="v07-datentypen-und-funktionen.html">
 
 <Station id="a-werkzeugkasten" titel="Werkzeugkasten" teil="A" min="5">
 
@@ -551,6 +551,96 @@ Das Volumen eines Zylinders ist 3.14 mal Radius mal Radius mal Höhe. Eingelesen
 1. Was geht in die Funktion hinein, was kommt heraus? Das sind die Parameter und der Rückgabewert.
 2. Die Rechnung steht in der Funktion, Eingabe und Ausgabe im Hauptprogramm.
 3. Die Form kennst du von „Rabatt“: Funktion zuerst, `return`, der Aufruf in einer eigenen Zeile, dann ausgeben.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="t-5" titel="Parkhauskasse" teil="B" sterne="2" min="8">
+
+<p class="l-task__intro">Ohne vorgegebenen Plan. Du schreibst eine Funktion und rufst sie in der Schleife für jedes Auto auf.</p>
+
+<Aufgabe art="code" id="tr-5" titel="Parkhauskasse" data-mode="programm" data-inputs="3|45|10|200">
+
+<div class="a-task__text">
+
+Ein Parkhaus verlangt bis 30 Minuten nichts, bis 120 Minuten 2 Euro und darüber 5 Euro. Schreib eine Funktion `gebuehr(minuten)`, die die Gebühr zurückgibt. Eingelesen werden die Zahl der Autos, dann die Parkdauer jedes Autos in Minuten (ganze Zahlen). Ausgegeben wird die Summe aller Gebühren, etwa `Tageseinnahme: 7 Euro`. Den Satz darfst du anders formulieren, das Wort Tageseinnahme gehört in die Zeile. Beispiel: Die Eingaben 3, 45, 10, 200 führen zu dieser Zeile.
+
+</div>
+
+<Editor datei="labor/tr-5.vorlage.py" aria-label="Python-Code: Parkhauskasse" />
+
+<Python rolle="tests" datei="labor/tr-5.tests.py" />
+
+<Python rolle="solution" datei="labor/tr-5.solution.py" />
+
+<Tipps>
+
+1. Die Funktion bekommt die Minuten und gibt mit `return` eine Zahl zurück. Drei Fälle, also `if`, `elif`, `else`.
+2. 30 Minuten sind noch frei, 120 Minuten kosten noch 2 Euro. Welches Vergleichszeichen passt dazu?
+3. In der Schleife addierst du den Rückgabewert: `summe = summe + gebuehr(minuten)`.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="t-6" titel="Stromtarif-Vergleich" teil="B" sterne="3" min="10">
+
+<p class="l-task__intro">Ohne vorgegebenen Plan. Du schreibst eine Funktion und rufst sie zweimal mit verschiedenen Werten auf. Achte beim Vergleich auf Kommazahlen.</p>
+
+<Aufgabe art="code" id="tr-6" titel="Stromtarif-Vergleich" data-mode="programm" data-inputs="3000|0.3|120|0.35|60">
+
+<div class="a-task__text">
+
+Zwei Stromtarife bestehen aus einem Preis je Kilowattstunde und einer jährlichen Grundgebühr. Schreib eine Funktion `jahreskosten(kwh, preis, grundgebuehr)`, die die Kosten zurückgibt. Eingelesen werden nacheinander: der Verbrauch in kWh (ganze Zahl), dann Preis und Grundgebühr von Tarif A, dann Preis und Grundgebühr von Tarif B (Kommazahlen in Euro). Ausgegeben werden beide Beträge mit zwei Nachkommastellen, etwa `Tarif A: 1020.00 Euro`, und in der letzten Zeile `A ist günstiger`, `B ist günstiger` oder `Gleich teuer`. Runde beide Beträge vor dem Vergleich. Beispiel: 3000, 0.3, 120, 0.35, 60 ergibt `A ist günstiger`.
+
+</div>
+
+<Editor datei="labor/tr-6.vorlage.py" aria-label="Python-Code: Stromtarif-Vergleich" />
+
+<Python rolle="tests" datei="labor/tr-6.tests.py" />
+
+<Python rolle="solution" datei="labor/tr-6.solution.py" />
+
+<Tipps>
+
+1. Die Funktion rechnet `kwh * preis + grundgebuehr` und gibt das Ergebnis zurück. Du rufst sie einmal für A und einmal für B auf.
+2. Kommazahlen sind nicht immer genau: Zwei Beträge, die auf dem Papier gleich sind, können sich in der letzten Stelle unterscheiden. Rund beide mit `round(…, 2)`, bevor du vergleichst.
+3. Drei Fälle: `a < b`, `b < a`, sonst gleich teuer. Probier 1500, 0.28, 60, 0.31, 15.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="t-7" titel="Museumskasse" teil="B" sterne="4" min="12">
+
+<p class="l-task__intro">Ohne vorgegebenen Plan. Zeichne zuerst auf Papier: die Funktion, die Schleife und die Frage nach dem Gruppenrabatt. Überleg, was nach der Schleife passiert.</p>
+
+<Aufgabe art="code" id="tr-7" titel="Museumskasse" data-mode="programm" data-inputs="4|5|6|17|18">
+
+<div class="a-task__text">
+
+Ein Museum verlangt für Kinder unter 6 nichts, unter 18 Jahren 3 Euro, sonst 8 Euro. Schreib eine Funktion `eintritt(alter)`, die den Preis zurückgibt. Eingelesen werden die Zahl der Personen, dann das Alter jeder Person (ganze Zahlen). Ab 10 Personen gibt es 10 % Rabatt auf die Summe. Ausgegeben werden die Personenzahl und der zu zahlende Betrag mit zwei Nachkommastellen, in dieser Reihenfolge, etwa `Personen: 4, zu zahlen: 14.00 Euro`. Den Satz darfst du anders formulieren. Beispiel: Die Eingaben 4, 5, 6, 17, 18 führen zu dieser Zeile.
+
+</div>
+
+<Editor datei="labor/tr-7.vorlage.py" aria-label="Python-Code: Museumskasse" />
+
+<Python rolle="tests" datei="labor/tr-7.tests.py" />
+
+<Python rolle="solution" datei="labor/tr-7.solution.py" />
+
+<Tipps>
+
+1. Die Funktion hat drei Fälle. Die Grenzen: mit 6 kostet es schon 3 Euro, mit 18 schon 8 Euro.
+2. In der Schleife addierst du `eintritt(alter)` zur Summe. Der Rabatt kommt erst nach der Schleife, wenn die ganze Summe feststeht.
+3. 10 Personen bekommen den Rabatt schon. Er bedeutet: Summe mal 0.9. Ausgegeben wird mit `:.2f`.
 
 </Tipps>
 
