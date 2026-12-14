@@ -40,6 +40,7 @@ export const UNTEN = [
    Lektionsseiten (lektionen/*.html) gehören zum Bereich Kurs ohne Reiter (Lektionsleiste). */
 export const SEITEN = {
   'index.html': { bereich: 'heute', reiter: null, titel: 'Heute' },
+  'startcheck.html': { bereich: 'heute', reiter: null, titel: 'Startcheck' },
   'lernpfad.html': { bereich: 'kurs', reiter: null, titel: 'Lernpfad' },
   'glossar.html': { bereich: 'nachschlagen', reiter: 'glossar', titel: 'Glossar' },
   'kurs.html': { bereich: 'kurs', reiter: null, titel: 'Über den Kurs' },

@@ -13,8 +13,12 @@
 //
 // Dokumente:
 //   eintraege  (Partition /benutzerId)  {id: pfad mit '/'→'|', benutzerId, pfad, wert?, groesse, geaendert,
-//                                        geschrieben, geloescht, ttl?}   Löschmarken verfallen nach 180 Tagen (ttl)
-//   benutzer   (Partition /id)          {id: benutzerId, anzeigename, angelegt, letzterZugriff}
+//                                        geschrieben, geloescht, ttl?}   Löschmarken verfallen nach 180 Tagen (ttl),
+//                                        Akten und Startcheck-Antworten am 30.09.2027 (ttl)
+//   benutzer   (Partition /id)          {id: benutzerId, anzeigename, angelegt, letzterZugriff,
+//                                        kursname?, zustimmung?: {version, am}, widerrufen?, loeschenOffen?}
+//                                       dazu 'kurs-einstellung' {aktuell, loesungen} und 'startcheck'
+//                                       {offen, termin, fragen, gestellt, durchgang, seit}
 //   geteilt    (Partition /id)          {id, benutzerId, titel, code, lektion, autor, erstellt}
 //   zaehler    (Partition /id)          Tageszähler {id, benutzerId|null, n}  (verfallen über die Container-TTL, 8 Tage)
 //                                       Kontozähler {id: 'konto:<benutzerId>', n, b, g, geprueft, ttl: -1, geloeschtAm?}
@@ -45,6 +49,8 @@ const PARALLEL = 10;                         // gleichzeitige Schreibvorgänge j
 const LOESCHMARKE_TTL_S = 180 * 24 * 3600;   // Löschmarken verfallen nach 180 Tagen
 const KONTO_VERMERK_TTL_S = 30 * 24 * 3600;  // Löschvermerk eines gelöschten Kontos
 const NACHZAEHLEN_MS = 10 * 60 * 1000;
+const AUFZEICHNUNG_ENDE_MS = Date.parse('2027-09-30T00:00:00Z');   // dann verfallen Akten und Startcheck-Antworten
+const ZUSTIMMUNG_VERSION = 1;
 const FEHLT = Symbol('fehlt');
 
 function seitSicherheitMs() {
@@ -59,6 +65,11 @@ class Konflikt extends Error {
 // ---------------------------------------------------------------- Hilfen
 
 function idAusPfad(p) { return p.replace(/\//g, '|'); }
+/** Akte je Aufgabe und Gerät: inf-mb/<lektion>/akte:<aufgabenId>:<geraet> */
+const istAkte = (p) => String(p).split('/')[2]?.startsWith('akte:') === true;
+/** Startcheck-Antworten: schreibt und liest nur der Server, sie gehen nie an den Browser der Studierenden. */
+const istStartcheck = (p) => String(p).startsWith('inf-mb/startcheck/');
+const restTtlSekunden = () => Math.max(1, Math.floor((AUFZEICHNUNG_ENDE_MS - Date.now()) / 1000));
 function kontoId(bid) { return `konto:${bid}`; }
 
 function ohneSystemfelder(doc) {
@@ -182,7 +193,21 @@ function speicherBackend({ datei = null } = {}) {
       }
       return treffer;
     },
+    async eNachIds(pfade) { return this.eNachPfaden(pfade); },
+    async eNachPraefix(praefix, bids) {
+      const treffer = [];
+      for (const bid of bids) {
+        for (const d of Object.values(stand.eintraege[bid] || {})) {
+          if (!d.geloescht && d.pfad.startsWith(praefix)) treffer.push({ benutzerId: d.benutzerId, pfad: d.pfad, wert: kopie(d.wert) });
+        }
+      }
+      return treffer;
+    },
 
+    async bMitZustimmung() {
+      return Object.values(stand.benutzer).filter((d) => d.zustimmung && typeof d.zustimmung === 'object')
+        .map((d) => kopie({ id: d.id, kursname: d.kursname, zustimmung: d.zustimmung }));
+    },
     async bLesen(id) {
       const d = stand.benutzer[id];
       return d ? { doc: kopie(ohneSystemfelder(d)), etag: d._etag } : null;
@@ -340,10 +365,26 @@ function cosmosBackend(client, datenbank = 'lernapp') {
       return ids.length;
     },
     async eNachPfaden(pfade) {
-      // partitionsübergreifend, nur für das Gruppenbild (Dozent): feste Pfadliste, /pfad ist indiziert
+      // partitionsübergreifend, nur für das Gruppenbild (Dozent): feste Pfadliste; /pfad ist laut cosmos.bicep nicht indiziert
       if (pfade.length === 0) return [];
       return abfrage(cE, 'SELECT c.benutzerId, c.pfad, c.wert FROM c WHERE c.geloescht = false AND ARRAY_CONTAINS(@pfade, c.pfad)',
         [{ name: '@pfade', value: pfade }]);
+    },
+    async eNachIds(pfade) {
+      // wie eNachPfaden, aber über die id (immer indiziert): die Dozentenseite fragt alle 20 s
+      if (pfade.length === 0) return [];
+      return abfrage(cE, 'SELECT c.benutzerId, c.pfad, c.wert FROM c WHERE ARRAY_CONTAINS(@ids, c.id) AND c.geloescht = false',
+        [{ name: '@ids', value: pfade.map(idAusPfad) }]);
+    },
+    async eNachPraefix(praefix, bids) {
+      // partitionsübergreifend, Präfix auf der id (indiziert), nur die genannten Konten
+      if (bids.length === 0) return [];
+      return abfrage(cE, 'SELECT c.benutzerId, c.pfad, c.wert FROM c WHERE STARTSWITH(c.id, @p) AND c.geloescht = false AND ARRAY_CONTAINS(@b, c.benutzerId)',
+        [{ name: '@p', value: idAusPfad(praefix) }, { name: '@b', value: bids }]);
+    },
+
+    async bMitZustimmung() {
+      return abfrage(cB, 'SELECT c.id, c.kursname, c.zustimmung FROM c WHERE IS_OBJECT(c.zustimmung)', []);
     },
 
     async bLesen(id) {
@@ -422,6 +463,15 @@ function cosmosBackend(client, datenbank = 'lernapp') {
 }
 
 // ---------------------------------------------------------------- Fachliche Schnittstelle
+
+/** Kurseinstellung aus dem gespeicherten Dokument, auf bekannte Werte beschränkt. */
+function einstellung(doc) {
+  const loesungen = {};
+  for (const [nr, wahl] of Object.entries((doc && doc.loesungen) || {})) {
+    if (wahl === 'frei' || wahl === 'zu') loesungen[nr] = wahl;
+  }
+  return { aktuell: doc && typeof doc.aktuell === 'string' ? doc.aktuell : null, loesungen };
+}
 
 function fachlich(be) {
   const KGRENZEN = { n: MAX_EINTRAEGE, b: MAX_KONTO_BYTES, g: MAX_GETEILT };
@@ -569,6 +619,7 @@ function fachlich(be) {
         geloescht: Boolean(ein.geloescht),
       };
       if (ein.geloescht) { doc.groesse = 0; doc.ttl = LOESCHMARKE_TTL_S; } else { doc.wert = ein.wert; doc.groesse = wertGroesse(ein.wert); }
+      if (!ein.geloescht && (istAkte(ein.pfad) || istStartcheck(ein.pfad))) doc.ttl = restTtlSekunden();
       try {
         await be.eSchreiben(bid, doc, cur ? cur.etag : null);
         k.freigeben(negativ(bed));
@@ -609,7 +660,7 @@ function fachlich(be) {
     async eintraegeSeit(bid, seit) {
       const serverzeit = serverzeitJetzt();
       const docs = await be.eSeit(bid, seitMs(seit));
-      return { eintraege: docs.map(eintragAusgabe), serverzeit };
+      return { eintraege: docs.filter((d) => !istStartcheck(d.pfad)).map(eintragAusgabe), serverzeit };
     },
 
     /**
@@ -664,6 +715,7 @@ function fachlich(be) {
 
       const serverzeit = serverzeitJetzt();
       for (const d of await be.eSeit(bid, seitMs(seit))) {
+        if (istStartcheck(d.pfad)) continue;
         if (erledigt.has(d.pfad)) {
           // nur zurückgeben, wenn inzwischen jemand anderes Neueres geschrieben hat
           const gesendet = proPfad.get(d.pfad);
@@ -737,24 +789,148 @@ function fachlich(be) {
     // ---- Kurseinstellung (eine Zeile für alle): der aktuelle Termin, vom Dozenten gesetzt.
     // Liegt als Dokument 'kurs-einstellung' im Container benutzer (keine 32 Hex-Zeichen, kollidiert mit keinem Konto).
 
-    /** → {aktuell: 'V03' | null} */
+    /** → {aktuell: 'V03' | null, loesungen: {V04: 'frei'|'zu'}} */
     async kursEinstellungLesen() {
       const cur = await be.bLesen('kurs-einstellung');
-      return { aktuell: cur && typeof cur.doc.aktuell === 'string' ? cur.doc.aktuell : null };
+      return einstellung(cur && cur.doc);
     },
 
-    async kursEinstellungSetzen(aktuell) {
+    /** Ändert nur die genannten Felder. loesungen: {V04: 'frei'|'zu'|null}; null = wieder nach Datum. */
+    async kursEinstellungSetzen({ aktuell, loesungen }) {
+      const doc = await this.dokumentAendern('kurs-einstellung', (alt) => {
+        const neu = einstellung(alt);
+        if (aktuell !== undefined) neu.aktuell = aktuell;
+        for (const [nr, wahl] of Object.entries(loesungen || {})) {
+          if (wahl === null) delete neu.loesungen[nr]; else neu.loesungen[nr] = wahl;
+        }
+        return neu;
+      });
+      return einstellung(doc);
+    },
+
+    /** Ein Dokument im Container benutzer konfliktsicher ändern: bauen(alt|null) → neue Felder. */
+    async dokumentAendern(id, bauen) {
       for (let versuch = 0; versuch < 5; versuch++) {
-        const cur = await be.bLesen('kurs-einstellung');
-        const doc = { id: 'kurs-einstellung', aktuell, geaendert: new Date().toISOString() };
+        const cur = await be.bLesen(id);
+        const doc = { ...bauen(cur ? cur.doc : null), id, geaendert: new Date().toISOString() };
         try {
           if (cur) await be.bErsetzen(doc, cur.etag); else await be.bAnlegen(doc);
-          return { aktuell };
+          return doc;
         } catch (err) {
           if (!(err instanceof Konflikt)) throw err;
         }
       }
       wirf(503, 'konflikt', 'Die Einstellung wird gerade gleichzeitig geändert. Bitte versuche es noch einmal.');
+    },
+
+    // ---- Zustimmung zur Auswertung je Person (docs/app/FORTSCHRITT.md, Abschnitt 2)
+
+    /** Setzt den Namen; der Zeitpunkt der Zustimmung bleibt beim ersten Mal stehen. → {kursname, zustimmung} */
+    async zustimmungSetzen(bid, kursname) {
+      await this.benutzerHolenOderAnlegen(bid);
+      // Nach einem Widerruf kann ein gleichzeitig laufender Abgleich noch eine Akte angelegt haben: weg damit,
+      // bevor die Zustimmung wieder gilt und der alte Stand bei den Dozierenden auftauchen könnte.
+      const vorher = await be.bLesen(bid);
+      if (vorher && !vorher.doc.zustimmung && vorher.doc.widerrufen) await this.aufzeichnungenLoeschen(bid);
+      for (let versuch = 0; versuch < 5; versuch++) {
+        const cur = await be.bLesen(bid);
+        if (!cur) { await this.benutzerHolenOderAnlegen(bid); continue; }
+        const jetzt = new Date().toISOString();
+        const zustimmung = cur.doc.zustimmung || { version: ZUSTIMMUNG_VERSION, am: jetzt };
+        const doc = { ...cur.doc, kursname, zustimmung, loeschenOffen: undefined, letzterZugriff: jetzt };
+        try { await be.bErsetzen(doc, cur.etag); return { kursname, zustimmung }; } catch (err) {
+          if (!(err instanceof Konflikt)) throw err;
+        }
+      }
+      wirf(503, 'konflikt', 'Das Profil wird gerade gleichzeitig geändert. Bitte versuche es noch einmal.');
+    },
+
+    /**
+     * Widerruf: erst Name und Zustimmung weg (ab dann gibt es keine Daten je Person mehr), dann Löschmarken
+     * über alle Akten und Startcheck-Antworten. Wiederholbar, falls die Anfrage dazwischen abbricht.
+     * 'widerrufen' merkt sich den Zeitpunkt, damit alte Geräte ältere Akten nicht wieder hochladen.
+     */
+    async zustimmungWiderrufen(bid) {
+      await this.profilSetzen(bid, { kursname: '', zustimmung: null, widerrufen: new Date().toISOString(), loeschenOffen: true });
+      await this.aufzeichnungenLoeschen(bid);
+      await this.profilSetzen(bid, { loeschenOffen: undefined });
+      return { kursname: '', zustimmung: null };
+    },
+
+    /** Löschmarken über alle Akten und Startcheck-Antworten eines Kontos. */
+    async aufzeichnungenLoeschen(bid) {
+      const docs = (await be.eSeit(bid, null)).filter((d) => !d.geloescht && (istAkte(d.pfad) || istStartcheck(d.pfad)));
+      const k = kontingent(bid);
+      try {
+        await parallel(docs, PARALLEL, (d) => {
+          // auch ein Stand mit vordatiertem Zeitstempel muss weg
+          const ms = Math.max(Date.now(), Date.parse(d.geaendert) + 1);
+          return eintragAnwenden(bid, { pfad: d.pfad, geaendert: new Date(ms).toISOString(), geloescht: true }, undefined, k);
+        });
+      } finally {
+        await k.abschliessen();
+      }
+    },
+
+    /** Alle Konten mit Zustimmung: [{id, kursname, zustimmung}]. */
+    async kontenMitZustimmung() {
+      return (await be.bMitZustimmung()).map((d) => ({ id: d.id, kursname: d.kursname || '', zustimmung: d.zustimmung }));
+    },
+
+    /** Lebende Einträge aller Konten zu festen Pfaden, über die id gelesen. */
+    async eintraegeNachIds(pfade) { return be.eNachIds(pfade); },
+
+    /** Lebende Einträge der genannten Konten, deren Pfad so beginnt: [{benutzerId, pfad, wert}]. */
+    async eintraegeNachPraefix(praefix, bids) { return be.eNachPraefix(praefix, bids); },
+
+    /** Alle lebenden Einträge eines Kontos, auch die Startcheck-Antworten (nur für Server und Dozent). */
+    async eintraegeEinesKontos(bid) { return (await be.eSeit(bid, null)).filter((d) => !d.geloescht); },
+
+    // ---- Startcheck
+
+    async startcheckLesen() {
+      const cur = await be.bLesen('startcheck');
+      return cur ? cur.doc : null;
+    },
+
+    /** Lebt die Abgabe dieses Kontos für den Durchgang? */
+    async startcheckAbgegeben(bid, durchgang) {
+      const pfad = `inf-mb/startcheck/${durchgang}`;
+      const d = (await be.eLesenViele(bid, [pfad])).get(pfad);
+      return Boolean(d && !d.doc.geloescht);
+    },
+
+    /**
+     * Speichert die Abgabe genau einmal (Anlegen bzw. Ersetzen einer Löschmarke mit ETag).
+     * → 'gespeichert' | 'schon-abgegeben' | 'grenze'
+     */
+    async startcheckAbgeben(bid, durchgang, wert) {
+      const pfad = `inf-mb/startcheck/${durchgang}`;
+      const k = kontingent(bid);
+      try {
+        for (let versuch = 0; versuch < 4; versuch++) {
+          const cur = (await be.eLesenViele(bid, [pfad])).get(pfad) || null;
+          if (cur && !cur.doc.geloescht) return 'schon-abgegeben';
+          const bedarfHier = { n: 1, b: wertGroesse(wert) };
+          if (!(await k.nehmen(bedarfHier))) return 'grenze';
+          const jetzt = new Date().toISOString();
+          const doc = {
+            id: idAusPfad(pfad), benutzerId: bid, pfad, wert, groesse: bedarfHier.b,
+            geaendert: jetzt, geschrieben: jetzt, geloescht: false, ttl: restTtlSekunden(),
+          };
+          try {
+            await be.eSchreiben(bid, doc, cur ? cur.etag : null);
+            k.geschrieben();
+            return 'gespeichert';
+          } catch (err) {
+            k.zurueck(bedarfHier);
+            if (!(err instanceof Konflikt)) throw err;
+          }
+        }
+        return 'schon-abgegeben';
+      } finally {
+        await k.abschliessen();
+      }
     },
 
     // ---- Geteilt
@@ -800,8 +976,14 @@ function fachlich(be) {
       }));
       return {
         exportiert: new Date().toISOString(),
-        profil: profil ? { benutzerId: bid, anzeigename: profil.anzeigename, angelegt: profil.angelegt, letzterZugriff: profil.letzterZugriff } : { benutzerId: bid },
-        eintraege: docs.map(eintragAusgabe),
+        profil: profil ? {
+          benutzerId: bid, anzeigename: profil.anzeigename, kursname: profil.kursname || '', zustimmung: profil.zustimmung || null,
+          angelegt: profil.angelegt, letzterZugriff: profil.letzterZugriff,
+        } : { benutzerId: bid },
+        // Startcheck: die eigenen Antworten ja, die Bewertung nicht (Studierende sehen kein Ergebnis)
+        eintraege: docs.map((d) => (istStartcheck(d.pfad) && !d.geloescht
+          ? eintragAusgabe({ ...d, wert: { termin: d.wert.termin, antworten: d.wert.antworten, am: d.wert.am } })
+          : eintragAusgabe(d))),
         geteilt,
       };
     },
@@ -863,6 +1045,6 @@ function ablageArt() {
 function _setzeBackend(be) { aktuell = be ? fachlich(be) : null; }
 
 module.exports = {
-  ablage, ablageArt, speicherBackend, cosmosBackend, Konflikt, idAusPfad, eintragAusgabe,
+  ablage, ablageArt, speicherBackend, cosmosBackend, Konflikt, idAusPfad, eintragAusgabe, istAkte, istStartcheck,
   MAX_EINTRAEGE, MAX_GETEILT, MAX_KONTO_BYTES, LOESCHMARKE_TTL_S, _setzeBackend,
 };

@@ -25,6 +25,20 @@ const zwei = (n) => String(n).padStart(2, '0');
    Die Anzeige kommt aus der Terminnummer, die kurs.yaml der Lektion zuordnet (termine[].lektion), nicht aus den Ziffern
    der Kennung. Jede Lektion trägt terminNr, terminLang und terminKurz; Hülle, index-bauen.mjs und die Browserseiten
    (window.KursTermine, kern.js) benutzen nur diese Felder. */
+/* Lösungen sind ab dem Kalendertag nach der Vorlesung sichtbar: '2026-12-15' -> '2026-12-16'; ohne Datum null (gesperrt) */
+export function tagDanach(iso) {
+  if (!iso) return null;
+  const d = new Date(iso + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
+/* Wert für data-loesungen-ab am body einer Lektionsseite: aus dem Datum des Termins, der auf die Lektion zeigt */
+export function loesungenAb(nr) {
+  const t = ladeKurs().termine.find((x) => x.lektion === nr || x.entwurf === nr);
+  return tagDanach(t && t.freigabe);
+}
+
 export const terminLangVon = (nr) => 'Termin ' + zwei(nr);
 export const terminKurzVon = (nr) => 'T' + zwei(nr);
 

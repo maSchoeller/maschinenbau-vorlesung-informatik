@@ -126,7 +126,7 @@ async function zeilenOrdnenErsterKlick(page) {
       await zeile().focus();
       const hoehe = () => root.locator('.a-p-ans').evaluate((e) => Math.round(e.getBoundingClientRect().height));
       const vorher = await hoehe();
-      const knopf = root.getByRole('button', { name: 'Prüfen' });
+      const knopf = root.locator('[data-a="parsons"]').getByRole('button', { name: 'Prüfen' });   // eine Station kann mehrere Aufgaben haben
       await knopf.scrollIntoViewIfNeeded();
       await knopf.hover();
       await page.mouse.down();
@@ -413,7 +413,8 @@ async function main() {
           for (const o of document.querySelectorAll('.a-trace--tabelle')) {
             const id = (o.closest('[data-id]') || o).getAttribute('data-id');
             const koepfe = [...o.querySelectorAll('thead th')].map((t) => t.textContent.trim());
-            if (koepfe.includes('Schritt') || koepfe.includes('Zeile')) r.push('Tabelle „' + id + '“: Kopf zeigt Schritt/Zeile statt der Spalten der Wahrheitstabelle (' + koepfe.join(' | ') + ')');
+            /* Die Vorgabe wäre „Schritt | Zeile“; eine gefragte Spalte darf „Zeile“ heißen (Prüfbit-Feld) */
+            if (koepfe.includes('Schritt')) r.push('Tabelle „' + id + '“: Kopf zeigt Schritt/Zeile statt der Spalten der Wahrheitstabelle (' + koepfe.join(' | ') + ')');
             const tw = o.querySelector('.a-trace__tw');
             if (tw && tw.scrollWidth > tw.clientWidth + 1) r.push('Tabelle „' + id + '“ muss seitlich gescrollt werden (' + tw.scrollWidth + ' > ' + tw.clientWidth + ')');
             const ol = o.querySelector('.a-trace__code'), b = ol && ol.getBoundingClientRect(), tb = tw && tw.getBoundingClientRect();

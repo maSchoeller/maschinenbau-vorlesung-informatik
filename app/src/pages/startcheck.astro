@@ -1,0 +1,46 @@
+---
+/* Startcheck für Studierende (docs/app/FORTSCHRITT.md, Abschnitt 5): kurze Fragen ohne Hilfen zu Beginn
+   eines Termins. app/startcheck.js füllt die Seite aus /api/startcheck. Das Ergebnis sehen Studierende nicht. */
+import App from '../layouts/App.astro';
+---
+<App pfad="startcheck.html" art="startcheck" titel="Startcheck" beschreibung="Kurze Fragen zu Beginn des Termins." css={['seiten']}>
+  <main id="inhalt" class="app-seite np-seite sc">
+    <h1>Startcheck</h1>
+
+    <p class="k-muted" data-sc-laedt role="status">Einen Moment …</p>
+
+    <section data-sc-block="gast" hidden>
+      <p>Für den Startcheck musst du angemeldet sein.</p>
+      <p><button type="button" class="k-btn" data-sc-aktion="anmelden">Mit GitHub anmelden</button></p>
+    </section>
+
+    <section data-sc-block="ohne" hidden>
+      <p>Abgeben kannst du erst, wenn du mitmachst. Dabei wählst du einen Namen oder Fantasienamen.</p>
+      <p><a class="k-btn" href="konto.html#mitmachen">Mitmachen</a></p>
+    </section>
+
+    <section data-sc-block="zu" hidden>
+      <p>Gerade ist kein Startcheck offen.</p>
+      <p><a href="index.html">Zurück zu „Heute“</a></p>
+    </section>
+
+    <section data-sc-block="fertig" hidden>
+      <p data-sc-fertig tabindex="-1">Abgegeben. Danke.</p>
+      <p><a href="index.html">Zurück zu „Heute“</a></p>
+    </section>
+
+    <section data-sc-block="fehler" hidden>
+      <p data-sc-fehler></p>
+      <p><button type="button" class="k-btn k-btn--ghost" data-sc-aktion="neu">Erneut versuchen</button></p>
+    </section>
+
+    <section data-sc-block="offen" hidden>
+      <p class="sc-lead">Beantworte die Fragen aus dem Kopf, ohne Hilfen. Dein Dozent sieht, was du abgibst. Du gibst nur einmal ab.</p>
+      <form data-sc-form novalidate>
+        <div data-sc-fragen></div>
+        <p class="sc-status" role="status" aria-live="polite" data-sc-status></p>
+        <p><button type="submit" class="k-btn" data-sc-senden>Abgeben</button></p>
+      </form>
+    </section>
+  </main>
+</App>

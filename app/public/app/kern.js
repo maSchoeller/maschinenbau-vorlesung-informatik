@@ -181,7 +181,7 @@
 
   /* ── Konto ───────────────────────────────────────────────── */
   var KONTO_SCHLUESSEL = 'inf-mb-app:konto';   /* nur dieses Gerät, nicht im Abgleich */
-  var NICHT_ANGEMELDET = { angemeldet: false, anzeigename: null, benutzerId: null };
+  var NICHT_ANGEMELDET = { angemeldet: false, anzeigename: null, benutzerId: null, kursname: '', zustimmung: null };
   function kontoGemerkt() {
     try { var r = JSON.parse(localStorage.getItem(KONTO_SCHLUESSEL) || 'null'); if (r && typeof r.angemeldet === 'boolean') return r; } catch (e) {}
     return null;
@@ -264,17 +264,21 @@
     var alt = kontoStand;
     kontoStand = s; kontoMerken(s);
     if (s.angemeldet) { lsSetzen(DAUER_SCHLUESSEL, '1'); lsSetzen(ERNEUERT_SCHLUESSEL, null); }
-    if (!alt || alt.angemeldet !== s.angemeldet || alt.benutzerId !== s.benutzerId || alt.anzeigename !== s.anzeigename || !!alt.dozent !== !!s.dozent) sende('konto', s);
+    if (!alt || alt.angemeldet !== s.angemeldet || alt.benutzerId !== s.benutzerId || alt.anzeigename !== s.anzeigename || !!alt.dozent !== !!s.dozent ||
+      (alt.kursname || '') !== (s.kursname || '') || (alt.zustimmung && alt.zustimmung.am) !== (s.zustimmung && s.zustimmung.am) || !!alt.loeschenOffen !== !!s.loeschenOffen) sende('konto', s);
     return s;
   }
   var konto = {
+    /* letzter bekannter Stand, ohne Anfrage (auch der gemerkte von einer früheren Seite); sonst null */
+    stand: function () { return kontoStand; },
     status: function (neu) {
       if (kontoAnfrage && !neu) return kontoAnfrage;
       if (!neu && gastBekannt()) { kontoAnfrage = Promise.resolve(kontoSetzen(NICHT_ANGEMELDET)); return kontoAnfrage; }
       kontoAnfrage = api('ich').then(function (d) {
         if (!d || !d.angemeldet) { gastMerken(); var gast = kontoSetzen(NICHT_ANGEMELDET); erneuern(); return gast; }
         gastVergessen();
-        return kontoSetzen({ angemeldet: true, anzeigename: d.anzeigename || null, benutzerId: d.benutzerId || null, neu: !!d.neu, dozent: !!d.dozent });
+        return kontoSetzen({ angemeldet: true, anzeigename: d.anzeigename || null, benutzerId: d.benutzerId || null, neu: !!d.neu, dozent: !!d.dozent,
+          kursname: d.kursname || '', zustimmung: d.zustimmung || null, loeschenOffen: !!d.loeschenOffen });
       }, function (e) {
         if (e && e.offline) { kontoAnfrage = null; return kontoStand || NICHT_ANGEMELDET; }
         return kontoSetzen(NICHT_ANGEMELDET);   /* 401, 404 (API fehlt), 5xx: als nicht angemeldet behandeln */
@@ -484,7 +488,7 @@
   var INHALT_MIN = 520, PANEL_MIN = 320, PANEL_STANDARD = 380, PANEL_SCHLUESSEL = 'inf-mb-app:panelbreite';
   var panelWunsch = PANEL_STANDARD, panelIst = PANEL_STANDARD;
   function panelMax() {
-    var wurzel = document.documentElement, rail = 76;   /* = --app-rail-w in shell.css */
+    var wurzel = document.documentElement, rail = 92;   /* = --app-rail-w in shell.css */
     var breit = (wurzel && wurzel.clientWidth) || 10000;
     /* ab 1100 px steht das Panel neben dem Inhalt: dem Inhalt bleibt mindestens INHALT_MIN; darunter liegt es darüber */
     return Math.max(PANEL_MIN, Math.floor(breit - rail - (breit >= 1100 ? INHALT_MIN : 0)));

@@ -109,6 +109,61 @@ export function stationDaten(s) {
   return { a, ids, knobel };
 }
 
+/* Kennung einer „Fehler finden“-Aufgabe, wie sie assets/js/kurs.js (initMirror) aus dem Inhalt bildet; der Hash ist
+   KursSpeicher.hash aus assets/js/speicher.js. */
+function kurzHash(t) {
+  let a = 5381, b = 52711;
+  for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = ((a * 33) ^ c) >>> 0; b = ((b * 31 + c) ^ (b >>> 7)) >>> 0; }
+  return a.toString(36) + b.toString(36);
+}
+export function fehlersuchen(dom, ort) {
+  return (dom ? dom.querySelectorAll('.k-mirror') : []).map((m) => {
+    const kopf = m.querySelector('h3'), zeilen = m.querySelectorAll('.k-line');
+    const text = (kopf ? kopf.textContent : '') + '\n' + zeilen.map((l) => l.textContent).join('\n') + '\n' + zeilen.map((l) => l.getAttribute('data-bug') || '').join(',');
+    const s = ort === 'labor' ? m.closest('section.l-task') : null;
+    const teil = ort === 'lerneinheit' ? 'L' : (s && s.getAttribute('data-part')) || 'A';
+    return { id: 'fehler.' + kurzHash(text), titel: 'Fehler finden: ' + leer(kopf?.textContent), teil, ...(s ? { anker: s.getAttribute('id') } : {}) };
+  });
+}
+
+/* Fragetexte des Selbstchecks {Kennung der Akte: Text}, in der Reihenfolge der Seite */
+export function quizFragen(...seiten) {
+  const fragen = {};
+  for (const dom of seiten) {
+    for (const quiz of dom ? dom.querySelectorAll('.k-quiz') : []) {
+      for (const q of quiz.querySelectorAll('.k-q[data-id]')) {
+        /* Codeblöcke stehen als Rohtext im <pre>: Tags weg, Entitäten auflösen */
+        const titel = leer(klartext(q.querySelector('.k-q__text')).replace(/<\/?(pre|code|span)\b[^>]*>/g, ' ')
+          .replace(/&(lt|gt|quot|#39|#x27|amp);/g, (_, e) => ({ lt: '<', gt: '>', quot: '"', amp: '&' })[e] || "'"));
+        if (titel) fragen[`quiz.${quiz.getAttribute('data-quiz') || 'quiz'}.${q.getAttribute('data-id')}`] = kuerzen(titel, 80);
+      }
+    }
+  }
+  return fragen;
+}
+
+/* Prüfbare Aufgaben außerhalb der gezählten Stationen (Lerneinheit, Knobelaufgaben, data-count="0"): Auch an ihnen kann
+   „Ich hänge“ gedrückt werden (app/protokoll.js, dieselbe Liste der Arten), darum braucht die Dozentenansicht Titel und Ort. */
+const PRUEFARTEN = ['code', 'klausur', 'gap', 'trace', 'parsons', 'pap-zeichnen'];
+export function weitereAufgaben(le, lab, stationen) {
+  const gezaehlt = new Set(stationen.flatMap((s) => s.pruefbar));
+  const liste = [];
+  const sammle = (dom, ort) => dom && dom.querySelectorAll('[data-a][data-id]').forEach((n) => {
+    const id = n.getAttribute('data-id');
+    if (!PRUEFARTEN.includes(n.getAttribute('data-a')) || gezaehlt.has(id)) return;
+    const s = ort === 'labor' ? n.closest('section.l-task') : null;
+    const titel = leer(n.querySelector('.a-task__title')?.textContent) || leer(n.getAttribute('data-title')) || (s && leer(s.getAttribute('data-title'))) || id;
+    const teil = ort === 'lerneinheit' ? 'L' : s && s.hasAttribute('data-knobel') ? 'K' : (s && s.getAttribute('data-part')) || 'A';
+    gezaehlt.add(id);
+    liste.push({ id, titel, teil, ...(s ? { anker: s.getAttribute('id') } : {}) });
+  });
+  sammle(le, 'lerneinheit');
+  liste.push(...fehlersuchen(le, 'lerneinheit'));
+  sammle(lab, 'labor');
+  liste.push(...fehlersuchen(lab, 'labor'));
+  return liste;
+}
+
 export default function indexBauen() {
   const { semester, einheiten, termine: plan, lektionen: termine } = ladeKurs();
   const suche = [];
@@ -141,8 +196,9 @@ export default function indexBauen() {
     });
 
     let aufgaben = [];
+    let lab = null;
     if (t.labor) {
-      const lab = lies(`lektionen/${t.labor}`);
+      lab = lies(`lektionen/${t.labor}`);
       const labUrl = `lektionen/${t.labor}`;
       if (t.aktiv) begriffe(lab, labUrl, t.nr);
       aufgaben = lab.querySelectorAll('section.l-task').map((s) => {
@@ -163,7 +219,7 @@ export default function indexBauen() {
     return {
       nr: t.nr, terminNr: t.terminNr, terminLang: t.terminLang, terminKurz: t.terminKurz, aktiv: t.aktiv, titel: t.titel, kurz: t.kurz, hook: t.hook, python: t.python, semester: t.semester, freigabe: t.freigabe,
       lerneinheit: leUrl, labor: t.labor ? `lektionen/${t.labor}` : null, notebook: t.notebook ? `notebooks/${t.notebook}` : null,
-      abschnitte, aufgaben,
+      abschnitte, aufgaben, weitere: weitereAufgaben(le, lab, aufgaben), fragen: quizFragen(le, lab),
     };
   });
 

@@ -257,7 +257,7 @@ test('Termin 10, Nachbesserung: Wortlaut der App, Trace-Code nicht ausführbar, 
   assert.match(fs.readFileSync(path.join(l, 'w-stufe4.tests.py'), 'utf8'), /def test_gliederung/);
 });
 
-test('Termin 10, gemeinsame Werkzeuge: freiwilliges Training, Musterlösung ohne Code, Lösung nach allen Tipps', () => {
+test('Termin 10, gemeinsame Werkzeuge: freiwilliges Training, Musterlösung ohne Code, Freigabe nach Datum', () => {
   const lese = (p) => fs.readFileSync(path.join(WURZEL, p), 'utf8');
   const labor = fs.readFileSync(path.join(ordner, 'labor.mdx'), 'utf8');
   assert.match(labor, /<Labor [^>]*training="freiwillig"/, 'Termin 10 kennzeichnet das Training als freiwillig');
@@ -269,8 +269,9 @@ test('Termin 10, gemeinsame Werkzeuge: freiwilliges Training, Musterlösung ohne
   const pap = lese('site/assets/js/pap-editor.js');
   assert.match(pap, /if \(!box\.hasAttribute\('data-ohne-code'\)\) solBox\.appendChild/, 'data-ohne-code gilt auch für die Musterlösung');
   const auf = lese('site/assets/js/aufgaben.js');
-  assert.match(auf, /data-loesung-nach-tipps/);
-  assert.match(auf, /ui\.alleTipps = true/);
+  // Vertrag FORTSCHRITT.md, Abschnitt 6: Die Sperre bis zum Tag nach der Vorlesung ersetzt „erst nach Versuch und Tipps“
+  assert.match(auf, /if \(!loesungFrei\(\)\) \{ ui\.status\.textContent = abText\(\); return; \}/, 'Musterlösung nur, wenn freigegeben');
+  assert.ok(!/alleTipps|ui\.attempted/.test(auf), 'nach der Freigabe braucht es weder Versuch noch Tipps');
   const andere = fs.readdirSync(path.join(WURZEL, 'app/inhalte')).filter((d) => /^v\d\d$/.test(d) && d !== 'v10');
   for (const d of andere) {
     const f = path.join(WURZEL, 'app/inhalte', d, 'labor.mdx');

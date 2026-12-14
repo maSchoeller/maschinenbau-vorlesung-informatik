@@ -34,6 +34,8 @@ function pfad(p) {
   if (typeof p !== 'string' || !PFAD_RE.test(p)) {
     wirf(400, 'pfad-ungueltig', 'Der Pfad des Eintrags ist ungültig.');
   }
+  // Startcheck-Antworten schreibt nur der Server (sonst ließe sich „nur einmal“ umgehen)
+  if (p.startsWith('inf-mb/startcheck/')) wirf(403, 'pfad-gesperrt', 'Dieser Pfad ist dem Server vorbehalten.');
   return p;
 }
 
@@ -88,6 +90,25 @@ function anzeigename(n) {
     wirf(400, 'anzeigename-reserviert', 'Wörter wie Prof, Dozent, Tutor oder Admin sind im Anzeigenamen nicht erlaubt.');
   }
   return t;
+}
+
+/** Name für den Dozenten (Zustimmung): dieselben Regeln wie der Anzeigename, eigene Meldungen. */
+function kursname(n) {
+  const t = typeof n === 'string' ? n.trim().replace(/\s+/g, ' ') : '';
+  if (!ANZEIGENAME_RE.test(t)) {
+    wirf(400, 'name-ungueltig', 'Der Name muss 2 bis 30 Zeichen lang sein (Buchstaben, Ziffern, Leerzeichen, - _ .).');
+  }
+  if (RESERVIERT_RE.test(t)) wirf(400, 'name-reserviert', 'Wörter wie Prof, Dozent, Tutor oder Admin sind im Namen nicht erlaubt.');
+  return t;
+}
+
+/** Mehrzeiliger Text mit Längenbereich in Zeichen (Startcheck). Zeilenenden werden zu \n. */
+function text(wert, { min = 0, max, feld }) {
+  const s = typeof wert === 'string' ? wert.replace(/\r\n?/g, '\n') : null;
+  if (s === null || [...s].length > max || [...s.trim()].length < min || STEUERZEICHEN_RE.test(s)) {
+    wirf(400, 'text-ungueltig', `Das Feld '${feld}' braucht ${min} bis ${max} Zeichen.`);
+  }
+  return s;
 }
 
 function titel(t) {
@@ -168,6 +189,6 @@ async function body(request, { leerErlaubt = false, maxBytes = GRENZEN.BODY_BYTE
 }
 
 module.exports = {
-  GRENZEN, PFAD_RE, pfad, iso, geaendert, geaendertGeprueft, seit, eintragWert, anzeigename, titel, code, eingaben, lektion,
+  GRENZEN, PFAD_RE, pfad, iso, geaendert, geaendertGeprueft, seit, eintragWert, anzeigename, kursname, text, titel, code, eingaben, lektion,
   geteiltId, aenderndeAnfrage, body, bytes,
 };

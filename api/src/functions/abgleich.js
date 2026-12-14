@@ -5,6 +5,7 @@ const { verlangeBenutzer } = require('../lib/auth');
 const pruefen = require('../lib/pruefen');
 const { ablage } = require('../lib/ablage');
 const { gebremst } = require('../lib/limits');
+const aufzeichnung = require('../lib/aufzeichnung');
 
 /** Prüft einen Eintrag; wirft ApiFehler (400/413) bei Ungültigem. */
 function eintragPruefen(e, jetzt) {
@@ -45,7 +46,10 @@ async function abgleich(request) {
         abgelehnt.push({ pfad, fehler: err.fehler, meldung: err.message });
       }
     }
-    return ok(await ablage().abgleich(b.benutzerId, liste, seit, abgelehnt));
+    const { speichern, verworfen } = await aufzeichnung.filtern(b.benutzerId, liste);
+    const antwort = await ablage().abgleich(b.benutzerId, speichern, seit, abgelehnt);
+    antwort.uebernommen += verworfen.length;
+    return ok(antwort);
   });
 }
 

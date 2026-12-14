@@ -4,6 +4,7 @@
    Ohne Stand bleibt der statisch gerenderte Einstieg („Starte mit Termin 01“) stehen. Kennungen („V01“) bleiben Schlüssel;
    angezeigt wird immer KursApp.termin.lang/kurz (kern.js).
    Liest den Stand über KursStand (stand.js), die letzte Seite aus inf-mb/app/zuletzt.
+   Darüber: Verweis auf den Startcheck, solange einer offen und noch nicht abgegeben ist (eigener, reservierter Platz).
    ============================================================= */
 (function () {
   'use strict';
@@ -200,6 +201,25 @@
     return null;
   }
 
+  /* ── Offener Startcheck ──────────────────────────────────── */
+  /* Der Platz steht in index.astro schon bereit: beim Erscheinen verschiebt sich nichts */
+  var startcheckOrt = document.querySelector('[data-startcheck-hinweis]');
+  var STARTCHECK_TAKT = 30000;
+  function startcheckZeigen(offen) {
+    if (!offen === !startcheckOrt.firstChild) return;   /* unverändert: Fokus nicht verlieren */
+    startcheckOrt.textContent = '';
+    if (offen) startcheckOrt.appendChild(el('p', {}, [
+      el('span', { text: 'Der Startcheck ist offen. ' }),
+      el('a', { href: A.url('startcheck.html'), text: 'Zum Startcheck' })
+    ]));
+  }
+  function startcheckPruefen() {
+    if (!startcheckOrt) return;
+    if (kontoStatus === false) { startcheckZeigen(false); return; }
+    if (!kontoStatus || document.visibilityState === 'hidden') return;
+    A.api('startcheck').then(function (d) { startcheckZeigen(!!(d && d.offen && !d.abgegeben)); }, function () { /* offline oder gebremst: so lassen */ });
+  }
+
   /* ── Zusammenbau ─────────────────────────────────────────── */
   function zeichnen() {
     var S = window.KursStand;
@@ -238,6 +258,7 @@
       if (!termine) return;
       hinweis = hinweisWaehlen();
       zeichnen();
+      startcheckPruefen();
     }).catch(function () {
       clearTimeout(sicherheit);
       wurzel.removeAttribute('data-laedt');
@@ -247,7 +268,9 @@
     var zeit = null;
     function neu() { clearTimeout(zeit); zeit = setTimeout(function () { if (termine) zeichnen(); }, 400); }
     try { if (KS && KS.abonnieren) KS.abonnieren('inf-mb/', neu); } catch (e) { /* egal */ }
-    A.an('konto', function (k) { kontoStatus = !!(k && k.angemeldet); hinweis = hinweisWaehlen(); neu(); });
+    A.an('konto', function (k) { kontoStatus = !!(k && k.angemeldet); hinweis = hinweisWaehlen(); neu(); startcheckPruefen(); });
+    setInterval(startcheckPruefen, STARTCHECK_TAKT);
+    document.addEventListener('visibilitychange', startcheckPruefen);
   }
 
   /* Die deferred Skripte (stand.js) sind erst bei DOMContentLoaded alle da */

@@ -5,7 +5,7 @@ import { PUBLIC, PUBLIC_APP, PLATZHALTER_VERSION } from './pfade.mjs';
 import { ladeKurs, nachbar } from './kurs.mjs';
 
 /* Globale Skripte laut Vertrag 4.3; eingebunden nur, wenn die Datei beim Build existiert. */
-export const GLOBAL_FRUEH = ['speicher-azure'];                                   /* nach kern.js, vor dem Bestand */
+export const GLOBAL_FRUEH = ['speicher-azure', 'loesungen', 'protokoll'];                      /* nach kern.js, vor dem Bestand */
 export const GLOBAL_DEFER = ['shell', 'darstellung', 'suche', 'tutor', 'pwa', 'werkbank-knopf']; /* mit defer, nach dem Bestand */
 
 export function gibtApp(datei) { return fs.existsSync(path.join(PUBLIC_APP, datei)); }
@@ -28,7 +28,7 @@ export function appDateien({ art, neu, skripte = [], css = [] }) {
   return {
     frueh: GLOBAL_FRUEH.filter((n) => gibtApp(n + '.js')).map((n) => n + '.js'),
     defer: [...GLOBAL_DEFER, ...seitenJs].filter((n) => gibtApp(n + '.js')).map((n) => n + '.js'),
-    css: eindeutig([...GLOBAL_DEFER, ...seitenCss]).filter((n) => gibtApp(n + '.css')).map((n) => n + '.css'),
+    css: eindeutig([...GLOBAL_FRUEH, ...GLOBAL_DEFER, ...seitenCss]).filter((n) => gibtApp(n + '.css')).map((n) => n + '.css'),
   };
 }
 

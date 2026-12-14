@@ -1,12 +1,16 @@
 ---
-/* Kursübersicht für Dozierende: Gruppenbild je Lektion (Vertrag Abschnitt 14).
-   Nur Anteile der Gruppe, nie einzelne Personen. app/dozent.js füllt die Seite aus /api/dozent/uebersicht. */
+/* Dozentenansicht (docs/app/FORTSCHRITT.md, Abschnitt 7): Reiter „Jetzt“, „Matrix“, „Aufgaben“, „Hausaufgaben“,
+   „Person“, „Startcheck“, „Einstellungen“ und das anonyme Gruppenbild „Gruppe“.
+   app/dozent.js füllt die Seite, app/dozent-auswertung.js rechnet. */
 import App from '../layouts/App.astro';
+const reiter = [
+  ['jetzt', 'Jetzt'], ['matrix', 'Matrix'], ['aufgaben', 'Aufgaben'], ['hausaufgaben', 'Hausaufgaben'],
+  ['person', 'Person'], ['startcheck', 'Startcheck'], ['einstellungen', 'Einstellungen'], ['gruppe', 'Gruppe'],
+];
 ---
-<App pfad="dozent.html" art="dozent" titel="Kursübersicht" beschreibung="Für Dozierende: Wie weit ist die Gruppe in einer Lektion, und an welcher Aufgabe hängt sie?" css={['seiten']} skripte={['stand']}>
+<App pfad="dozent.html" art="dozent" titel="Kursübersicht" beschreibung="Für Dozierende: Wer hat was gemacht, wo hängt es, und wie weit ist die Gruppe?" css={['seiten']} skripte={['stand', 'dozent-auswertung']}>
   <main id="inhalt" class="app-seite np-seite dz">
     <h1>Kursübersicht</h1>
-    <p class="np-lead">Wie weit ist die Gruppe, und wo hängt sie? Du siehst Anteile über alle Konten, keine einzelnen Personen.</p>
 
     <p class="dz-laedt" data-dz-laedt role="status">Einen Moment …</p>
 
@@ -24,72 +28,161 @@ import App from '../layouts/App.astro';
 
     <section class="dz-block" data-dz-block="fehler" hidden>
       <p data-dz-fehler></p>
-      <p><button type="button" class="k-btn k-btn--ghost" data-dz-aktion="neu">Erneut versuchen</button></p>
-    </section>
-
-    <section class="dz-block dz-aktuell" data-dz-aktuell aria-labelledby="dz-h-aktuell" hidden>
-      <h2 id="dz-h-aktuell">Aktuelle Vorlesung</h2>
-      <p class="k-small k-muted">Hake an, welche Vorlesung jetzt dran ist. Im Lernpfad und auf „Heute“ sehen alle Studierenden diese Vorlesung als „Jetzt dran“. Ohne Auswahl richtet sich die Anzeige nach dem eigenen Lernstand.</p>
-      <fieldset class="dz-aktuell__liste" data-dz-aktuell-liste>
-        <legend class="np-sr">Aktuelle Vorlesung</legend>
-      </fieldset>
-      <p class="dz-status k-small" role="status" aria-live="polite" data-dz-aktuell-status></p>
+      <p><button type="button" class="k-btn k-btn--ghost" data-dz-aktion="start">Erneut versuchen</button></p>
     </section>
 
     <div data-dz-block="bild" hidden>
+      <nav class="dz-reiter" aria-label="Ansichten">
+        <ul>
+          {reiter.map(([id, name]) => <li><a href={'#' + id} data-dz-reiter={id}>{name}</a></li>)}
+        </ul>
+      </nav>
+
+      <p class="k-small k-muted dz-hinweis">Aus dem Browser gemeldet, nicht überprüft. Die Angaben sind Hinweise, keine Noten.</p>
+
       <div class="dz-kopf">
         <div class="dz-wahl">
-          <label for="dz-lektion">Lektion</label>
+          <label for="dz-lektion">Termin</label>
           <select id="dz-lektion" data-dz-lektion></select>
         </div>
+        <label class="dz-schalter" data-dz-namen-ort><input type="checkbox" data-dz-namen> Namen zeigen</label>
         <p class="dz-stand k-small k-muted" role="status" aria-live="polite" data-dz-stand></p>
         <button type="button" class="k-btn k-btn--ghost k-btn--small" data-dz-aktion="neu">Aktualisieren</button>
       </div>
+      <p class="dz-status k-small" role="status" aria-live="polite" data-dz-meldung></p>
 
-      <p class="dz-wenig" data-dz-wenig hidden></p>
+      <section data-dz-ansicht="jetzt" aria-labelledby="dz-h-jetzt" hidden>
+        <h2 id="dz-h-jetzt">Jetzt im Hörsaal</h2>
+        <p class="k-small k-muted" data-dz-ohne></p>
+        <div data-dz-inhalt-jetzt></div>
+      </section>
 
-      <div data-dz-inhalt>
-        <section class="dz-abschnitt" aria-labelledby="dz-h-gruppe">
-          <h2 id="dz-h-gruppe">Wie weit ist die Gruppe?</h2>
-          <dl class="dz-zahlen" data-dz-zahlen></dl>
-        </section>
+      <section data-dz-ansicht="matrix" aria-labelledby="dz-h-matrix" hidden>
+        <h2 id="dz-h-matrix">Wer hat was</h2>
+        <div data-dz-inhalt-matrix></div>
+      </section>
 
-        <section class="dz-abschnitt" aria-labelledby="dz-h-haengt">
-          <h2 id="dz-h-haengt">Wo hängt es?</h2>
-          <p data-dz-haenger></p>
-          <div class="k-tablewrap">
-            <table class="dz-tabelle">
-              <thead>
-                <tr>
-                  <th scope="col">Aufgabe</th>
-                  <th scope="col">Teil</th>
-                  <th scope="col">Gelöst</th>
-                  <th scope="col" class="dz-zahl">Begonnen, nicht gelöst</th>
-                </tr>
-              </thead>
-              <tbody data-dz-aufgaben></tbody>
-            </table>
+      <section data-dz-ansicht="aufgaben" aria-labelledby="dz-h-aufgaben" hidden>
+        <h2 id="dz-h-aufgaben">Wo hakt es</h2>
+        <p class="k-small k-muted">Oben steht, woran die meisten noch sitzen. Quote und Mediane beziehen sich auf die, die an der Aufgabe gearbeitet haben.</p>
+        <div data-dz-inhalt-aufgaben></div>
+      </section>
+
+      <section data-dz-ansicht="hausaufgaben" aria-labelledby="dz-h-haus" hidden>
+        <h2 id="dz-h-haus">Hausaufgaben (Training)</h2>
+        <p class="k-small k-muted" data-dz-haus-daten></p>
+        <div data-dz-inhalt-hausaufgaben></div>
+      </section>
+
+      <section data-dz-ansicht="person" aria-labelledby="dz-h-person" hidden>
+        <h2 id="dz-h-person">Eine Person</h2>
+        <div class="dz-feld">
+          <label for="dz-person">Person</label>
+          <select id="dz-person" data-dz-person-wahl></select>
+        </div>
+        <div data-dz-inhalt-person></div>
+      </section>
+
+      <section data-dz-ansicht="startcheck" aria-labelledby="dz-h-check" hidden>
+        <h2 id="dz-h-check">Startcheck</h2>
+        <p class="dz-check__lage" role="status" data-dz-check-lage></p>
+        <form data-dz-check-form novalidate>
+          <div class="dz-feld">
+            <label for="dz-check-termin">Startcheck zu Beginn von</label>
+            <select id="dz-check-termin" data-dz-check-termin></select>
           </div>
+          <div data-dz-check-fragen></div>
+          <p class="dz-knoepfe">
+            <button type="button" class="k-btn k-btn--ghost k-btn--small" data-dz-aktion="frage-neu">Frage hinzufügen</button>
+            <button type="button" class="k-btn k-btn--ghost k-btn--small" data-dz-aktion="vorschlaege">Vorschläge übernehmen</button>
+            <button type="button" class="k-btn k-btn--link k-btn--small" data-dz-aktion="rueckgaengig" data-dz-rueckgaengig hidden>Rückgängig</button>
+          </p>
+          <p class="dz-status k-small" role="status" aria-live="polite" data-dz-check-status></p>
+          <p class="dz-knoepfe">
+            <button type="button" class="k-btn" data-dz-aktion="oeffnen">Speichern und öffnen</button>
+            <button type="button" class="k-btn k-btn--ghost" data-dz-aktion="speichern">Speichern</button>
+            <button type="button" class="k-btn k-btn--ghost" data-dz-aktion="schliessen">Schließen</button>
+          </p>
+        </form>
+        <h3>Ergebnisse</h3>
+        <div data-dz-check-ergebnis></div>
+      </section>
+
+      <section data-dz-ansicht="einstellungen" aria-labelledby="dz-h-einst" hidden>
+        <h2 id="dz-h-einst">Einstellungen</h2>
+
+        <section class="dz-aktuell" data-dz-aktuell aria-labelledby="dz-h-aktuell">
+          <h3 id="dz-h-aktuell">Aktuelle Vorlesung</h3>
+          <p class="k-small k-muted">Hake an, welche Vorlesung jetzt dran ist. Im Lernpfad und auf „Heute“ sehen alle Studierenden diese Vorlesung als „Jetzt dran“. Ohne Auswahl richtet sich die Anzeige nach dem eigenen Lernstand.</p>
+          <fieldset class="dz-aktuell__liste" data-dz-aktuell-liste>
+            <legend class="np-sr">Aktuelle Vorlesung</legend>
+          </fieldset>
+          <p class="dz-status k-small" role="status" aria-live="polite" data-dz-aktuell-status></p>
         </section>
 
-        <section class="dz-abschnitt" aria-labelledby="dz-h-verstehen">
-          <h2 id="dz-h-verstehen">Lerneinheit</h2>
-          <p data-dz-quiz></p>
-          <div class="k-tablewrap">
-            <table class="dz-tabelle dz-tabelle--schmal">
-              <thead>
-                <tr>
-                  <th scope="col">Abschnitt</th>
-                  <th scope="col">Abgehakt</th>
-                </tr>
-              </thead>
-              <tbody data-dz-abschnitte></tbody>
-            </table>
-          </div>
+        <section aria-labelledby="dz-h-frei">
+          <h3 id="dz-h-frei">Lösungen freigeben</h3>
+          <p class="k-small k-muted">Ohne Eingriff sind die Lösungen ab dem Tag nach der Vorlesung sichtbar. Die Sperre ist ein Sichtschutz in der Oberfläche, kein Schutz.</p>
+          <div data-dz-inhalt-freigabe></div>
+          <p class="dz-status k-small" role="status" aria-live="polite" data-dz-frei-status></p>
         </section>
-      </div>
 
-      <p class="dz-fuss k-small k-muted">Gezählt wird nur, wer mit Konto lernt; wer ohne Anmeldung arbeitet, fehlt hier. Zahlen gibt es erst ab <span data-dz-mindest>5</span> Konten mit Lernstand.</p>
+        <section aria-labelledby="dz-h-csv">
+          <h3 id="dz-h-csv">Export</h3>
+          <p class="k-small k-muted">Alle Termine als Tabelle (CSV, Trennzeichen Semikolon). Die Datei enthält die Namen, auch wenn sie hier verborgen sind.</p>
+          <p><button type="button" class="k-btn k-btn--ghost" data-dz-aktion="csv">CSV herunterladen</button></p>
+          <p class="dz-status k-small" role="status" aria-live="polite" data-dz-csv-status></p>
+        </section>
+      </section>
+
+      <section data-dz-ansicht="gruppe" aria-labelledby="dz-h-gruppe-reiter" hidden>
+        <h2 id="dz-h-gruppe-reiter">Gruppenbild ohne Namen</h2>
+        <p class="k-muted dz-lead">Anteile über alle Konten, keine einzelnen Personen.</p>
+        <p class="dz-wenig" data-dz-wenig hidden></p>
+
+        <div data-dz-inhalt>
+          <section class="dz-abschnitt" aria-labelledby="dz-h-gruppe">
+            <h3 id="dz-h-gruppe">Wie weit ist die Gruppe?</h3>
+            <dl class="dz-zahlen" data-dz-zahlen></dl>
+          </section>
+
+          <section class="dz-abschnitt" aria-labelledby="dz-h-haengt">
+            <h3 id="dz-h-haengt">Wo hängt es?</h3>
+            <p data-dz-haenger></p>
+            <div class="k-tablewrap">
+              <table class="dz-tabelle">
+                <thead>
+                  <tr>
+                    <th scope="col">Aufgabe</th>
+                    <th scope="col">Teil</th>
+                    <th scope="col">Gelöst</th>
+                    <th scope="col" class="dz-zahl">Begonnen, nicht gelöst</th>
+                  </tr>
+                </thead>
+                <tbody data-dz-aufgaben></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="dz-abschnitt" aria-labelledby="dz-h-verstehen">
+            <h3 id="dz-h-verstehen">Lerneinheit</h3>
+            <p data-dz-quiz></p>
+            <div class="k-tablewrap">
+              <table class="dz-tabelle dz-tabelle--schmal">
+                <thead>
+                  <tr>
+                    <th scope="col">Abschnitt</th>
+                    <th scope="col">Abgehakt</th>
+                  </tr>
+                </thead>
+                <tbody data-dz-abschnitte></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <p class="dz-fuss k-small k-muted">Gezählt wird nur, wer mit Konto lernt; wer ohne Anmeldung arbeitet, fehlt hier. Zahlen gibt es erst ab <span data-dz-mindest>5</span> Konten mit Lernstand.</p>
+      </section>
     </div>
   </main>
 </App>

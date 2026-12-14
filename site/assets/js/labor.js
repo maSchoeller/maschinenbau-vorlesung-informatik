@@ -301,9 +301,13 @@
   window.addEventListener('hashchange', function () { fromHash(false); });
   if (select) select.addEventListener('change', function () { location.hash = '#' + select.value; });
   document.addEventListener('kurs:progress', refreshStatus);
-  // Code-Review gilt erst nach „Auflösen“ als erledigt
+  // Code-Review gilt erst nach „Auflösen“ als erledigt. Ist die Auflösung noch gesperrt, zählt das abgegebene Markieren.
   $$('[data-seen="manual"] [data-mirror-check]', lab).forEach(function (b) {
-    b.addEventListener('click', function () { var sec = b.closest('.l-task'); if (sec && markSeen(sec.id)) refreshStatus(); });
+    b.addEventListener('click', function () {
+      var m = b.closest('.k-mirror');
+      if (b.getAttribute('aria-disabled') === 'true' && m && !m.querySelector('.k-line[aria-pressed="true"]')) return;
+      var sec = b.closest('.l-task'); if (sec && markSeen(sec.id)) refreshStatus();
+    });
   });
 
   refreshStatus();

@@ -45,6 +45,8 @@
 
 .a-bar { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; margin-top: var(--sp-3); }
 .a-status { font-size: var(--fs-sm); color: var(--k-muted); margin-left: auto; }
+/* Lücken, PAP zeichnen, Klausur: Die Zeile hat ihren Platz von Anfang an, damit der Sperrsatz der Lösung (beim Klick) nichts verschiebt */
+.a-task[data-a="gap"] .a-status, .a-task[data-a="pap-zeichnen"] .a-status, .a-task[data-a="klausur"] .a-status { flex: 1 1 16rem; line-height: 1.5; min-height: 1.5em; text-align: right; }
 .a-timer { font-size: var(--fs-sm); font-variant-numeric: tabular-nums; color: var(--k-muted); }
 .a-out { margin-top: var(--sp-2); border-radius: var(--r-base); }
 .a-hintbox { display: grid; gap: var(--sp-2); margin-top: var(--sp-3); }
@@ -104,6 +106,8 @@
 .a-trace--tabelle .a-trace__code { width: max-content; max-width: 100%; }
 .a-trace--tabelle .a-trace__table th { white-space: nowrap; }
 .a-trace--tabelle .a-trace__table .a-trace__line { font-family: var(--dhbw-font-mono); font-weight: 400; }
+.a-trace--breit .a-trace__table th, .a-trace--breit .a-trace__table td { padding-left: 3px; padding-right: 3px; }
+.a-trace.a-trace--breit .a-trace__in { width: 3.5em; }
 .a-trace__table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
 .a-trace__table th, .a-trace__table td { border-bottom: 1px solid var(--border); padding: 4px 6px; text-align: left; vertical-align: middle; }
 .a-trace__table thead th { border-bottom-width: 2px; }

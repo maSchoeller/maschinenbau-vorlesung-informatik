@@ -159,13 +159,16 @@ async function bremseZaehlen(benutzerId, bytesGesamt) {
  * @param {string|null} benutzerId  null = anonym
  * @param {import('@azure/functions').HttpRequest} request
  * @param {() => Promise<object>} arbeit  liefert die HTTP-Antwort
+ * @param {{ohneAntwort?: boolean}} [o]  Antwortgröße nicht mitzählen. Nur für die Leserouten der
+ *   Dozentenseite: Sie laden alle 20 s den Stand des Kurses und würden sonst mitten in der Vorlesung
+ *   an der Grenze je Konto hängen bleiben. Jede Anfrage zählt weiter 1 Punkt.
  */
-async function gebremst(benutzerId, request, arbeit) {
+async function gebremst(benutzerId, request, arbeit, o = {}) {
   bremsePruefen(benutzerId);
   let antwortBytes = 0;
   try {
     const antwort = await arbeit();
-    antwortBytes = antwort && typeof antwort.body === 'string' ? Buffer.byteLength(antwort.body) : 0;
+    antwortBytes = !o.ohneAntwort && antwort && typeof antwort.body === 'string' ? Buffer.byteLength(antwort.body) : 0;
     return antwort;
   } finally {
     const anfrageBytes = Number(request && request.headers && request.headers.get('content-length')) || 0;

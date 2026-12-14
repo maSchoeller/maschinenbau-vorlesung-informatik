@@ -1,0 +1,3 @@
+/* Gesperrte Lösungen (app/loesungen.js): der Satz steht in derselben Zeile wie die Überschrift, nichts springt. */
+.loes-sperre { margin-left: .6em; font-weight: 400; color: var(--k-muted); }
+summary[aria-disabled="true"] { cursor: default; }
