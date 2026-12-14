@@ -40,7 +40,8 @@
 
     $$('.lp-station', seite).forEach(function (li) {
       var ort = li.querySelector('.lp-seite[data-nr]');
-      var frei = li.getAttribute('data-freigabe');
+      /* Im HTML steht das geplante Datum (kurs.yaml); ein verschobener Termin geht vor */
+      var frei = A.termine.eintrag('V' + li.getAttribute('data-termin')).ab || li.getAttribute('data-freigabe');
       var ausstehend = !!frei && !S.freigegeben(frei, heute);
       var ist = li === ziel;
       var s = null;
@@ -128,7 +129,7 @@
   var erstes = true;
   function start() {
     Promise.all([A.kurs(), window.KursStand.ladeWahl()]).then(function (r) {
-      var d = r[0];
+      var d = A.termine.anwenden(r[0]);
       var lektionen = d.lektionen || [];
       var ziel = zeichnen(lektionen);
       if (erstes) {

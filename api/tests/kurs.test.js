@@ -31,7 +31,7 @@ for (const [name, fabrik] of Object.entries(backends)) {
     it('ohne Wahl: null, auch ohne Login lesbar', async () => {
       const r = await lesen();
       assert.equal(r.status, 200);
-      assert.deepEqual(r.daten, { aktuell: null, loesungen: {}, heute: tag() });
+      assert.deepEqual(r.daten, { aktuell: null, loesungen: {}, termine: {}, heute: tag() });
     });
 
     it('Lösungsfreigabe übersteuern: setzen, mischen, zurücknehmen', async () => {
@@ -50,6 +50,26 @@ for (const [name, fabrik] of Object.entries(backends)) {
         assert.equal((await put({ loesungen }, DOZ)).status, 400, JSON.stringify(loesungen));
       }
       assert.deepEqual((await lesen()).daten.loesungen, { V05: 'zu' });
+    });
+
+    it('Termine verschieben: setzen, ersetzen, zurücknehmen; andere Einstellungen bleiben', async () => {
+      const put = (body, benutzer) => h.aufruf('PUT', '/api/kurs/aktuell', { benutzer, body });
+      assert.equal((await put({ aktuell: 'V04', loesungen: { V04: 'zu' } }, DOZ)).status, 200);
+      const erst = { V05: { ab: '2027-01-14' }, V06: { ab: '2027-01-21', loesungenAb: '2027-01-28' } };
+      assert.equal((await put({ termine: erst }, DOZ)).status, 200);
+      let d = (await lesen()).daten;
+      assert.deepEqual(d.termine, erst);
+      assert.equal(d.aktuell, 'V04');
+      assert.deepEqual(d.loesungen, { V04: 'zu' });
+      assert.equal((await put({ termine: { V05: null, V06: { loesungenAb: '2027-01-22' } } }, DOZ)).status, 200);
+      d = (await lesen()).daten;
+      assert.deepEqual(d.termine, { V06: { loesungenAb: '2027-01-22' } });
+      assert.equal((await put({ termine: { V05: { ab: '2027-01-14' } } }, 'student')).status, 403);
+      for (const termine of [null, [], { v05: null }, { V05: '2027-01-14' }, { V05: { ab: '14.01.2027' } },
+        { V05: { ab: '2027-02-30' } }, { V05: { ab: null } }, { V05: { von: '2027-01-14' } }]) {
+        assert.equal((await put({ termine }, DOZ)).status, 400, JSON.stringify(termine));
+      }
+      assert.deepEqual((await lesen()).daten.termine, { V06: { loesungenAb: '2027-01-22' } });
     });
 
     it('Dozent setzt, alle lesen, Dozent ändert und löscht', async () => {

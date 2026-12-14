@@ -4,7 +4,9 @@
      .frei()    -> true, wenn Lösungen gezeigt werden dürfen
      .abText()  -> „Ab Mittwoch, 16.12. sichtbar.“ (Satz am gesperrten Knopf)
      .an(fn)    -> fn(), sobald sich daran etwas ändert (Antwort des Servers, Anmeldung, neuer Tag)
-   Regel: Lektionsseiten tragen data-loesungen-ab (Tag nach der Vorlesung) am body; fehlt er, ist gesperrt.
+   Regel: Lektionsseiten tragen data-loesungen-ab (Tag nach der Vorlesung laut kurs.yaml) am body. Zur Laufzeit
+   verschoben (/api/kurs/aktuell, Feld termine) gilt: loesungenAb, sonst der Tag nach ab, sonst das Attribut.
+   Ohne jedes Datum ist gesperrt.
    Seiten ohne data-lesson der Form V04 sind frei (auch die Werkbank mit „PAP“). Die Dozentin oder der Dozent kann je Lektion 'frei' oder 'zu' wählen
    und sieht selbst immer alles.
    Nur ein Sichtschutz in der Oberfläche, kein Schutz: Die Lösungen bleiben im HTML.
@@ -30,7 +32,7 @@
   }
 
   /* Gemerkt: Übersteuerungen und der Servertag samt dem Gerätetag, an dem er kam */
-  var gemerkt = { loesungen: {}, heute: null, geraet: null };
+  var gemerkt = { loesungen: {}, termine: {}, heute: null, geraet: null };
   try {
     var g = JSON.parse(window.localStorage.getItem(SCHLUESSEL) || 'null');
     if (g && g.loesungen && typeof g.loesungen === 'object') gemerkt = g;
@@ -40,6 +42,15 @@
   function heute() {
     var t = geraetTag();
     return gemerkt.heute && gemerkt.geraet === t ? gemerkt.heute : t;
+  }
+  function tagDanach(iso) {
+    var d = new Date(iso + 'T00:00:00Z');
+    d.setUTCDate(d.getUTCDate() + 1);
+    return d.toISOString().slice(0, 10);
+  }
+  function datum() {
+    var t = (gemerkt.termine || {})[String(lektion).toUpperCase()] || {};
+    return t.loesungenAb || (t.ab ? tagDanach(t.ab) : ab);
   }
   function wahl() {
     var w = gemerkt.loesungen[String(lektion).toUpperCase()];
@@ -51,12 +62,14 @@
     if (!lektion) return true;
     var w = wahl();
     if (w) return w === 'frei';
-    return !!ab && heute() >= ab;
+    var d = datum();
+    return !!d && heute() >= d;
   }
   function abText() {
     if (wahl() === 'zu') return 'Zurzeit gesperrt.';
-    if (!ab) return 'Noch nicht freigegeben.';
-    var t = ab.split('-').map(Number);
+    var d = datum();
+    if (!d) return 'Noch nicht freigegeben.';
+    var t = d.split('-').map(Number);
     var tag = TAGE[new Date(Date.UTC(t[0], t[1] - 1, t[2])).getUTCDay()];
     return 'Ab ' + tag + ', ' + zwei(t[2]) + '.' + zwei(t[1]) + '. sichtbar.';
   }
@@ -77,7 +90,7 @@
     geladen = Date.now();
     KA.api('kurs/aktuell').then(function (d) {
       if (!d || !d.heute) return;
-      gemerkt = { loesungen: d.loesungen || {}, heute: d.heute, geraet: geraetTag() };
+      gemerkt = { loesungen: d.loesungen || {}, termine: d.termine || {}, heute: d.heute, geraet: geraetTag() };
       try { window.localStorage.setItem(SCHLUESSEL, JSON.stringify(gemerkt)); } catch (e) { /* privat: gilt für diese Seite */ }
       pruefen();
     }, function () { /* ohne Netz: gemerkter Stand und Gerätedatum */ });

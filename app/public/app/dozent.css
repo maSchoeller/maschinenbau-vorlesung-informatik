@@ -122,5 +122,8 @@
 .dz-frage button { align-self: flex-start; margin-top: var(--sp-2); }
 .dz-knoepfe { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; }
 
-.dz-tabelle--freigabe { max-width: 860px; }
-.dz-tabelle--freigabe td:last-child { min-width: 14em; }
+.dz-tabelle--freigabe { max-width: 1000px; }
+.dz-frei-datum { font: inherit; color: inherit; background: transparent; border: 1px solid var(--k-line); border-radius: 6px; min-height: 2.5rem; padding: 0 var(--sp-2); }
+.dz-frei-datum:focus-visible { outline: 3px solid var(--k-focus); outline-offset: 2px; }
+.dz-tabelle--freigabe td:nth-child(5) { white-space: nowrap; }
+.dz-tabelle--freigabe .dz-frei-wahl { width: 10rem; min-width: 0; max-width: none; }

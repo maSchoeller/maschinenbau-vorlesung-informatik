@@ -313,6 +313,34 @@
     } catch (e) {}
   }
 
+  /* ── Verschobene Termine ─────────────────────────────────
+     kurs.yaml trägt die geplanten Daten; die Dozentin oder der Dozent verschiebt sie zur Laufzeit
+     (/api/kurs/aktuell, Feld termine: {V05: {ab?, loesungenAb?}}). Gemerkt je Gerät, damit sie ohne Netz gelten.
+     Die Lösungsfreigabe rechnet loesungen.js selbst. */
+  var TERMINE_SCHLUESSEL = 'inf-mb-app:termine';
+  var verschoben = {};
+  try { verschoben = JSON.parse(localStorage.getItem(TERMINE_SCHLUESSEL)) || {}; } catch (e) { /* dann gilt kurs.yaml */ }
+  var termine = {
+    merke: function (t) {
+      if (!t || typeof t !== 'object') return;
+      verschoben = t;
+      try { localStorage.setItem(TERMINE_SCHLUESSEL, JSON.stringify(t)); } catch (e) { /* privat: gilt für diese Seite */ }
+    },
+    gemerkt: function () { return verschoben; },
+    eintrag: function (nr) { return verschoben[nr] || {}; },
+    /* Kursdaten aus kurs.json mit den verschobenen Daten (Kopie; das Original bleibt unverändert) */
+    anwenden: function (d) {
+      function mit(x, nr) {
+        var ab = termine.eintrag(nr).ab;
+        return ab ? Object.assign({}, x, { freigabe: ab }) : x;
+      }
+      return Object.assign({}, d, {
+        termine: ((d && d.termine) || []).map(function (t) { return mit(t, t.lektion || 'V' + t.kennung); }),
+        lektionen: ((d && d.lektionen) || []).map(function (l) { return mit(l, l.nr); })
+      });
+    }
+  };
+
   /* ── Kursdaten ───────────────────────────────────────────── */
   var kursAnfrage = null;
   function kurs() {
@@ -607,6 +635,7 @@
   window.KursApp = {
     seite: seite,
     termin: termin,
+    termine: termine,
     url: url,
     wurzel: WURZEL,
     kurs: kurs,

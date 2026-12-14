@@ -264,7 +264,7 @@ Allgemein:
 | `POST /api/tutor` | ja | siehe Abschnitt 10 |
 | `GET /api/dozent/uebersicht` | ja, Dozent | Gruppenbild, siehe Abschnitt 14 |
 | `PUT`, `DELETE /api/ich/zustimmung` | ja | freiwillig mitmachen (Kursname) oder aufhören; löscht dann Akten und Startcheck-Antworten (`FORTSCHRITT.md`, Abschnitt 2) |
-| `GET`, `PUT /api/kurs/aktuell` | GET nein, PUT Dozent | `{aktuell, loesungen, heute}`: aktuelle Vorlesung, Übersteuerung der Lösungsfreigabe, Servertag (Europe/Berlin) |
+| `GET`, `PUT /api/kurs/aktuell` | GET nein, PUT Dozent | `{aktuell, loesungen, termine, heute}`: aktuelle Vorlesung, Übersteuerung der Lösungsfreigabe, verschobene Termine, Servertag (Europe/Berlin) |
 | `GET /api/dozent/kurs`, `GET /api/dozent/student` | ja, Dozent | Auswertung je Person, nur mit Zustimmung (`FORTSCHRITT.md`, Abschnitt 4) |
 | `GET`, `PUT /api/dozent/startcheck`, `GET /api/dozent/startcheck/ergebnis` | ja, Dozent | Startcheck bearbeiten, öffnen, auswerten (`FORTSCHRITT.md`, Abschnitt 5) |
 | `GET`, `POST /api/startcheck` | ja | offenen Startcheck lesen und einmal abgeben; nie mit Antworten oder Bewertung |

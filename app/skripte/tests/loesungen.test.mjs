@@ -40,6 +40,23 @@ test('Freigabe: am Vorlesungstag gesperrt, ab dem Tag danach sichtbar, ohne Datu
   assert.equal(seite({ lektion: null, ab: null }).L.frei(), true, 'Seiten ohne data-lesson sind frei');
 });
 
+test('Freigabe: Ein verschobener Termin geht vor dem Datum aus kurs.yaml', async () => {
+  const mit = async (termine, jetzt) => {
+    const s = seite({ jetzt, antwort: { loesungen: {}, termine, heute: jetzt.slice(0, 10) } });
+    await warten();
+    return s;
+  };
+  const spaeter = { V04: { ab: '2026-12-17' } };
+  assert.equal((await mit(spaeter, '2026-12-17T12:00:00')).L.frei(), false, 'am neuen Vorlesungstag noch gesperrt');
+  assert.equal((await mit(spaeter, '2026-12-17T12:00:00')).L.abText(), 'Ab Freitag, 18.12. sichtbar.');
+  const s = await mit(spaeter, '2026-12-18T12:00:00');
+  assert.equal(s.L.frei(), true);
+  assert.equal(seite({ jetzt: '2026-12-16T12:00:00', speicher: Object.fromEntries(s.daten) }).L.frei(), false, 'ohne Netz gilt der gemerkte Termin');
+  const eigen = { V04: { ab: '2026-12-17', loesungenAb: '2026-12-22' } };
+  assert.equal((await mit(eigen, '2026-12-21T12:00:00')).L.frei(), false);
+  assert.equal((await mit(eigen, '2026-12-22T12:00:00')).L.frei(), true);
+});
+
 test('Freigabe: Dozentenkonten sehen alles', () => {
   assert.equal(seite({ konto: { angemeldet: true, dozent: true } }).L.frei(), true);
   assert.equal(seite({ konto: { angemeldet: true, dozent: false } }).L.frei(), false);
