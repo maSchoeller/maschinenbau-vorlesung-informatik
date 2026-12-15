@@ -333,8 +333,8 @@ export function bausteine({ ordner = null, datei = 'MDX' } = {}) {
         h('ol', { class: 'k-codelines', 'aria-label': 'Programm, Zeilen anklickbar' },
           zeilen.map((z, n) => h('li', null, h('button', { type: 'button', class: 'k-line', 'data-bug': falsch.includes(n + 1) ? 'z' + (n + 1) : null }, z === '' ? ' ' : z)))),
         h('div', { class: 'k-mirror__task' },
-          h('p', null, h('strong', null, falsch.length === 1 ? 'Welche Zeile ist falsch?' : `Welche ${falsch.length} Zeilen sind falsch?`), ' Klick sie an und löse dann auf.'),
-          h('button', { type: 'button', class: 'k-btn', 'data-mirror-check': true }, 'Auflösen'),
+          h('p', null, h('strong', null, falsch.length === 1 ? 'Welche Zeile ist falsch?' : `Welche ${falsch.length} Zeilen sind falsch?`), ' Klick sie an und prüfe dann.'),
+          h('button', { type: 'button', class: 'k-btn', 'data-mirror-check': true }, 'Prüfen'),
           h('p', { class: 'k-verdict', role: 'status', hidden: true }),
           h('div', { 'data-mirror-after': true, hidden: true }, k.slice(i + 1))));
     },

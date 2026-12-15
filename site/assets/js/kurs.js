@@ -1732,6 +1732,7 @@ _result
     m.setAttribute('data-akte', akteId);
     var aufgeloest = false, stelleWieder = false;
     var wartet = false;   // gemerkt als aufgelöst, zurzeit aber gesperrt
+    var teilText = '';    // Rückmeldung der Prüfung, solange die Auflösung gesperrt ist
     var neuBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--link', text: 'Von vorn beginnen', hidden: '' });
     btn.insertAdjacentElement('afterend', neuBtn);
     function gewaehlt() { return lines.map(function (l, i) { return l.getAttribute('aria-pressed') === 'true' || (aufgeloest && (l.classList.contains('is-hit') || l.classList.contains('is-false'))) ? i : -1; }).filter(function (i) { return i >= 0; }); }
@@ -1746,11 +1747,12 @@ _result
       l.addEventListener('click', function () {
         if (l.hasAttribute('data-locked')) return;
         l.setAttribute('aria-pressed', l.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+        if (teilText) { teilText = ''; lines.forEach(function (x) { x.classList.remove('is-hit', 'is-false'); }); sperrSatz(true); }
         speichern();
       });
     });
     function vonVorn() {
-      aufgeloest = false; wartet = false;
+      aufgeloest = false; wartet = false; teilText = '';
       lines.forEach(function (l) {
         l.classList.remove('is-hit', 'is-miss', 'is-false'); l.removeAttribute('data-locked'); l.removeAttribute('aria-label');
         l.setAttribute('aria-pressed', 'false');
@@ -1761,10 +1763,10 @@ _result
     }
     /* Solange gesperrt ist, steht der Satz von Anfang an da (nichts springt beim Klick) */
     function sperrSatz(markiert) {
-      sperrKnopf(btn);
       if (!verdict || aufgeloest) return;
       var frei = loesungFrei();
-      verdict.textContent = frei ? '' : (markiert ? 'Deine Markierungen sind gemerkt. Auflösung: ' : 'Auflösung: ') + abText();
+      if (frei) teilText = '';
+      verdict.textContent = frei ? '' : (teilText ? teilText + ' ' : markiert ? 'Deine Markierungen sind gemerkt. ' : '') + 'Erklärung: ' + abText();
       verdict.hidden = frei;
     }
     neuBtn.addEventListener('click', function () { vonVorn(); st.loeschen(); if (lines[0]) lines[0].focus(); });
@@ -1790,8 +1792,29 @@ _result
       btn.hidden = true;
       return { ok: nf === nb && !falseAlarms, bestanden: nf, gesamt: nb, fehler: nf === nb && !falseAlarms ? null : 'Ergebnis' };
     }
+    /* Gesperrt: prüfen, ohne aufzulösen. Treffer und Fehlalarme werden gezeigt, Übersehenes und die Erklärung nicht. */
+    function nurPruefen() {
+      var nb = 0, nf = 0, fa = 0;
+      lines.forEach(function (l) {
+        var b = l.getAttribute('data-bug'), sel = l.getAttribute('aria-pressed') === 'true';
+        l.classList.remove('is-hit', 'is-false');
+        if (b) nb++;
+        if (b && sel) { nf++; l.classList.add('is-hit'); } else if (!b && sel) { fa++; l.classList.add('is-false'); }
+      });
+      if (nf === nb && !fa) return aufloesen();
+      teilText = nf + ' von ' + nb + ' Fehlern gefunden' + (fa ? ', ' + fa + ' Fehlalarm' + (fa > 1 ? 'e' : '') + ' (durchgestrichen)' : '') + '. Ändere deine Markierungen und prüfe erneut.';
+      sperrSatz(true);
+      return { ok: false, bestanden: nf, gesamt: nb, fehler: 'Ergebnis' };
+    }
     btn.addEventListener('click', function () {
-      if (!loesungFrei()) { sperrSatz(gewaehlt().length > 0); return; }
+      if (!loesungFrei()) {
+        if (!gewaehlt().length) { teilText = ''; sperrSatz(false); verdict.textContent = 'Markiere erst Zeilen. Erklärung: ' + abText(); return; }
+        var e0 = nurPruefen();
+        protokoll('versuch', akteId, e0);
+        if (e0.ok) { protokoll('loesungGesehen', akteId); }
+        speichern();
+        return;
+      }
       var erg = aufloesen();
       protokoll('versuch', akteId, erg);
       protokoll('loesungGesehen', akteId);
