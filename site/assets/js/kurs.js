@@ -1807,17 +1807,11 @@ _result
       return { ok: false, bestanden: nf, gesamt: nb, fehler: 'Ergebnis' };
     }
     btn.addEventListener('click', function () {
-      if (!loesungFrei()) {
-        if (!gewaehlt().length) { teilText = ''; sperrSatz(false); verdict.textContent = 'Markiere erst Zeilen. Erklärung: ' + abText(); return; }
-        var e0 = nurPruefen();
-        protokoll('versuch', akteId, e0);
-        if (e0.ok) { protokoll('loesungGesehen', akteId); }
-        speichern();
-        return;
-      }
-      var erg = aufloesen();
+      var frei = loesungFrei();
+      if (!frei && !gewaehlt().length) { teilText = ''; sperrSatz(false); verdict.textContent = 'Markiere erst Zeilen. Erklärung: ' + abText(); return; }
+      var erg = frei ? aufloesen() : nurPruefen();
       protokoll('versuch', akteId, erg);
-      protokoll('loesungGesehen', akteId);
+      if (frei || erg.ok) protokoll('loesungGesehen', akteId);
       speichern();
     });
     st.wiederherstellen(function (w) {
