@@ -1,11 +1,9 @@
+# Geprüft wird die Summe als Zahl in der Ausgabe, nicht der Wortlaut. Zusätzliche Zahlen (zum Beispiel das n im Satz
+# „Die Summe von 1 bis 4 ist 10“) sind erlaubt; zählen darf aber nur die Summe, nicht jeder Zwischenstand.
+
 def _pruefe(n, soll):
-    z = zeilen(run_program([str(n)]))
-    letzte = z[-1] if z else ""
-    werte = zahlen(letzte)
-    if len(werte) != 1:
-        fehler("%d Zahlen in der letzten Zeile statt 1" % len(werte), ausgabe=letzte, tipp="Zuletzt nur die Summe ausgeben, nicht jeden Zwischenstand.")
-    if werte[0] != float(soll):
-        fehler("%g statt %g" % (werte[0], soll), ausgabe=letzte)
+    pruefe_ausgabe([n], zahlen=[soll], ungeordnet=True,
+                   bei="Bei n = %s" % n, beispiel="Summe: %s" % soll)
 
 def test_vier():
     """n = 4: Summe 10"""
