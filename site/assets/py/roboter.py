@@ -474,7 +474,7 @@ class _Pruefung:
         n = _anzahl_befehle(self.quelle)
         if n > hoechstens:
             self.melde("Dein Programm hat %d Befehlszeilen, erlaubt sind höchstens %d." % (n, hoechstens),
-                       tipp="Was wiederholt sich? Eine Schleife oder eine eigene Funktion spart Zeilen.")
+                       tipp="Was wiederholt sich? Eine Schleife spart Zeilen.")
 
     def spuren(self):
         """Alle Fahrten für die Ansicht."""

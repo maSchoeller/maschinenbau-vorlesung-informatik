@@ -271,7 +271,7 @@
         svg('text', { x: p.x + 10, y: p.y + 24, class: 'kr-farbe__kuerzel' }, t.farben, FARBKUERZEL[f]);
       });
       leeren(t.pakete);
-      Object.keys(z.pakete).forEach(function (k) { var p = zelle(k); zeichnePaket(t.pakete, p.x + 50, p.y + 50); });
+      Object.keys(z.pakete).forEach(function (k) { var p = zelle(k); zeichnePaket(t.pakete, p.x + 50, p.y + (w.schilder[k] === undefined ? 50 : 32)); });   /* über einem Schild höher, damit die Schrift lesbar bleibt */
       Object.keys(t.zielKnoten).forEach(function (k) { t.zielKnoten[k].classList.toggle('is-belegt', !!z.pakete[k]); });
       t.spur.setAttribute('points', stand.slice(0, i + 1).map(function (s) { return mitte(s.s) + ',' + mitte(s.y); }).join(' '));
       t.figur.f.style.transform = 'translate(' + mitte(z.s) + 'px,' + mitte(z.y) + 'px) rotate(' + z.winkel + 'deg)';
