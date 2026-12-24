@@ -24,7 +24,7 @@ Grundsätze:
 ```
 site/                    Inhalte (Bestand). Nur die in Abschnitt 11 genannten Dateien dürfen geändert werden.
 app/                     Astro-Projekt (Hülle, neue Seiten, Build)
-  kurs.yaml              eine Quelle für den Kurs: Semester, Einheiten, 20 Termine, Lektionen mit Seiten (Abschnitt 16)
+  kurs.yaml              eine Quelle für den Kurs: Semester, Einheiten, 22 Termine, Lektionen mit Seiten (Abschnitt 16)
   inhalte/vNN/           Lektionen: lerneinheit.mdx, labor.mdx und ihre Python-/JSON-Dateien (Abschnitt 15)
   astro.config.mjs       output static, build.format 'file', outDir dist
   src/layouts/App.astro  die Hülle (Leiste, Kopfzeile, Panel, Skript-Reihenfolge)
@@ -229,7 +229,7 @@ Die Zeitangaben („Minuten“) von Labor und Training stehen nur an Pflichtstat
 ## 5. Seiten der App (neu)
 
 - **Heute** (`index.html`): 1. „Weiter, wo du warst“ (ein großer Knopf zur letzten Seite). 2. Die aktuelle Lektion (erste nicht abgeschlossene bzw. nach Freigabedatum) mit ihren zwei Schritten Verstehen und Labor und deren Stand. 3. „Warm-up“: drei offene Aufgaben aus früheren, bereits begonnenen Lektionen (Wiederholung). 4. Dezent: Hinweis auf Installation und Konto, solange nicht geschehen. Kein Dashboard, keine Statistikflut.
-- **Lernpfad** (`lernpfad.html`): die 20 Termine des Plans in zwei Semestern (Abschnitt 16). Je Termin Theorie und Programmieren mit „Teil x von y“, wenn eine Einheit über mehrere Termine läuft. Rechts die eigenen Seiten des Termins mit Stand und den Zielen Verstehen/Labor; solange es sie nicht gibt, das bisherige Material (Lektionen, aus denen der Termin entsteht) mit Stand. Freigabedaten (Feld `freigabe`) erscheinen als „ab TT.MM.“, gesperrt wird nichts.
+- **Lernpfad** (`lernpfad.html`): die 22 Termine des Plans in zwei Semestern (Abschnitt 16). Je Termin Theorie und Programmieren mit „Teil x von y“, wenn eine Einheit über mehrere Termine läuft. Rechts die eigenen Seiten des Termins mit Stand und den Zielen Verstehen/Labor; solange es sie nicht gibt, das bisherige Material (Lektionen, aus denen der Termin entsteht) mit Stand. Freigabedaten (Feld `freigabe`) erscheinen als „ab TT.MM.“, gesperrt wird nichts.
 - **Über den Kurs** (`kurs.html`): Leitidee, Ablauf eines Termins, „Startklar“ (Inhalte der bisherigen Startseite `site/index.html`, redaktionell unverändert).
 - **Glossar** (`glossar.html`): alle Begriffe A bis Z mit Erklärung und Link zur Lektion der ersten Einführung; Filterfeld.
 - **Suche** (Dialog, Strg+K): durchsucht `suche.json`; Gruppen Lektionen, Aufgaben, Bibliothek, Glossar; Pfeiltasten und Enter.
@@ -426,22 +426,22 @@ Zweck: Die Lektionen sind 3,5 MB handgeschriebenes HTML aus wiederkehrenden Baus
 
 Stand 2026-11-23: Termin 01 (V01, Lerneinheit und Labor) ist die einzige MDX-Lektion. Offen: Prüfung im Build, dass kein Konstrukt vor seiner Einführung vorkommt.
 
-## 16. Kursplan: 20 Termine
+## 16. Kursplan: 22 Termine
 
-Seit 2026-11-23 gilt der Plan aus `KONZEPT.md` (Herleitung und Zuordnung des alten Materials: `KONZEPT-MIGRATION.md`): 20 Termine in zwei Semestern, je Termin 4 Blöcke à 30 Minuten. Der Stoff ist in Einheiten gegliedert (Programmierstrang P1–P11, Theoriestrang T1–T11), die über mehrere Termine laufen. Die Seiten folgen den Terminen: je Termin eine Lerneinheit und ein Programmierlabor.
+Es gilt der Plan aus `KONZEPT.md` und `briefing/umbau-22-termine.md` (Herleitung und Zuordnung des alten Materials: `KONZEPT-MIGRATION.md`): 22 Termine in zwei Semestern, je Termin 4 Blöcke à 30 Minuten. Der Stoff ist in Einheiten gegliedert (Programmierstrang P1–P13, Theoriestrang T1–T13), die über mehrere Termine laufen. Die Seiten folgen den Terminen: je Termin eine Lerneinheit und ein Programmierlabor.
 
 `app/kurs.yaml` ist die eine Quelle und hat vier Abschnitte:
 
 | Abschnitt | Inhalt |
 |---|---|
 | `semester` | die zwei Semester (Name, Bereich, Leitsatz) |
-| `einheiten` | P1–P11 und T1–T11 mit Name, Kurzname, Zahl der Blöcke und `stoff`: ursprünglich den Lektionen des alten Kurses, aus denen die Einheit entstehen sollte (diese Lektionen sind entfernt, die Einheit wird neu gebaut) |
-| `termine` | die 20 Termine in Reihenfolge: Blöcke je Einheit unter `theorie` und `programmieren`, `puffer`, optional `freigabe` und `lektion` (Kennung der eigenen Seiten, sobald es sie gibt) |
-| `lektionen` | Seiten, die es gibt (Kennung, Titel, Dateien, Notebook). Derzeit V01 bis V05 (Termin 01 bis 05, alle aktiv; V02 freigeschaltet am 2026-11-25, V03 bis V05 am 2026-11-27), Seiten unter `app/inhalte/v01/` bis `v05/`; zurzeit kein Entwurf |
+| `einheiten` | P1–P13 und T1–T13 mit Name, Kurzname, Zahl der Blöcke und `stoff`: ursprünglich den Lektionen des alten Kurses, aus denen die Einheit entstehen sollte (diese Lektionen sind entfernt, die Einheit wird neu gebaut) |
+| `termine` | die 22 Termine in Reihenfolge: Blöcke je Einheit unter `theorie` und `programmieren`, `puffer`, optional `freigabe` und `lektion` (Kennung der eigenen Seiten, sobald es sie gibt) |
+| `lektionen` | Seiten, die es gibt (Kennung, Titel, Dateien, Notebook). Derzeit V01 bis V10 und V12 bis V14 (Termin 11 folgt), Seiten unter `app/inhalte/vNN/`; zurzeit kein Entwurf |
 
-Der Build (`src/lib/kurs.mjs`) prüft den Plan: genau 20 Termine, je Termin 4 Blöcke, die Blöcke jeder Einheit in den Terminen ergeben ihre Gesamtzahl, jede genannte Einheit und Lektion gibt es. Er berechnet „Teil x von y“ und je Termin das bisherige Material (Vereinigung des `stoff` seiner Einheiten).
+Der Build (`src/lib/kurs.mjs`) prüft den Plan: genau 22 Termine, je Termin 4 Blöcke, die Blöcke jeder Einheit in den Terminen ergeben ihre Gesamtzahl, jede genannte Einheit und Lektion gibt es. Er berechnet „Teil x von y“ und je Termin das bisherige Material (Vereinigung des `stoff` seiner Einheiten).
 
-`kurs.json` für den Browser: `semester`, `einheiten`, `termine` (die 20 Termine des Plans) und `lektionen` (Seiten mit Abschnitten und Aufgaben). Lektionswähler, Heute, Fortschritt, Suche und die Kursübersicht für Dozierende arbeiten mit `lektionen`; nur der Lernpfad zeigt die Termine. In der Hülle heißt eine Lektion an einigen Stellen noch „termin“ (`terminZuDatei`, `KursApp.fortschritt.termin`); gemeint ist dort immer ein Eintrag aus `lektionen`.
+`kurs.json` für den Browser: `semester`, `einheiten`, `termine` (die 22 Termine des Plans) und `lektionen` (Seiten mit Abschnitten und Aufgaben). Lektionswähler, Heute, Fortschritt, Suche und die Kursübersicht für Dozierende arbeiten mit `lektionen`; nur der Lernpfad zeigt die Termine. In der Hülle heißt eine Lektion an einigen Stellen noch „termin“ (`terminZuDatei`, `KursApp.fortschritt.termin`); gemeint ist dort immer ein Eintrag aus `lektionen`.
 
 Entwürfe: Ein Termin darf mit `lektion: V02` auf eine Lektion zeigen, die `aktiv: false` hat (gebaut, aber noch nicht freigeschaltet). `kurs.mjs` (`terminLektion`) liefert für ihn `lektion: null` und `entwurf: 'V02'`; der Lernpfad zeigt ihn wie einen Termin ohne Seiten („Seiten folgen.“, kein Verweis). `kurs.json` nennt die abgeschalteten Lektionen nur unter `entwuerfe` (`nr`, `lerneinheit`, `labor`); Kursstruktur der Dozierenden, Suche, Glossar und Lektionswähler kennen sie nicht, die Tutor-Daten (`api/daten/aufgaben.json`) enthalten sie. Der Service Worker nimmt ihre Seiten nicht in den Precache; direkt aufrufbar bleiben sie (so sieht der Dozent sie durch). `pruefe-loesungen.mjs` prüft aktive Lektionen und Entwürfe und kennzeichnet Entwürfe; `pruefe-seiten` läuft über alle gebauten Seiten, Navigation und Offline-Prüfung arbeiten nur mit `lektionen` und überspringen Entwürfe. Freischalten heißt `aktiv: false` streichen.
 
