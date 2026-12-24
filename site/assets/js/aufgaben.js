@@ -1164,9 +1164,13 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
     if (ui.hintBox) { cursor.insertAdjacentElement('afterend', ui.hintBox); cursor = ui.hintBox; }
     if (ui.solBox) { cursor.insertAdjacentElement('afterend', ui.solBox); cursor = ui.solBox; }
 
+    var hatteFokus = null;
     function busy(on, text) {
+      if (on && !running) hatteFokus = [runBtn, checkBtn, submitBtn].indexOf(document.activeElement) >= 0 ? document.activeElement : null;
       running = on;
       [runBtn, checkBtn, submitBtn].forEach(function (b) { if (b) b.disabled = on; });
+      /* Ein gesperrter Knopf verliert den Tastaturfokus: nach dem Lauf zurückgeben, wenn er nirgends sonst steht */
+      if (!on && hatteFokus) { if (document.activeElement === document.body) hatteFokus.focus({ preventScroll: true }); hatteFokus = null; }
       ui.status.innerHTML = '';
       if (on) { ui.status.appendChild(el('span', { class: 'k-spinner', 'aria-hidden': 'true' })); ui.status.appendChild(document.createTextNode(text)); }
     }
@@ -1501,6 +1505,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
     checkBtn.addEventListener('click', function () {
       if (running) return;
       if (gaps.some(function (g) { return !g.inp.value.trim(); })) { ui.status.textContent = 'Fülle erst alle Lücken.'; return; }
+      var hatteFokus = document.activeElement === checkBtn;
       running = true; checkBtn.disabled = true; ui.status.innerHTML = '';
       ui.status.appendChild(el('span', { class: 'k-spinner', 'aria-hidden': 'true' }));
       ui.status.appendChild(document.createTextNode(window.KursPy && !window.KursPy.worker ? 'Python lädt (einmalig 10 MB) …' : 'läuft …'));
@@ -1508,6 +1513,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       var geprueft = assemble();
       runPython('test', geprueft, [], tests, mode, timeout, { files: window.KursPy && window.KursPy.parseFiles ? window.KursPy.parseFiles(root.getAttribute('data-files')) : [] }).then(function (r) {
         running = false; checkBtn.disabled = false; ui.status.textContent = '';
+        if (hatteFokus && document.activeElement === document.body) checkBtn.focus({ preventScroll: true });   // gesperrte Knöpfe verlieren den Fokus
         var all = renderResults(ui, r, root, timeout);
         protokollLauf(root, r, all, geprueft);
         gaps.forEach(function (g) {

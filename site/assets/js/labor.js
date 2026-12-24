@@ -74,6 +74,9 @@
       /* „Prüfen“ zuerst */
       var haupt = kinder(leiste).filter(function (b) { return /^(Prüfen|Abgeben und prüfen|Zeile prüfen)$/.test(b.textContent); })[0];
       if (haupt) leiste.insertBefore(haupt, leiste.firstChild);
+      /* „Von vorn“ zuletzt: Solange es fehlt, bleibt keine Lücke zwischen den Knöpfen */
+      var vorn = $('.a-trace__vorn', leiste);
+      if (vorn) leiste.appendChild(vorn);
       werk.appendChild(leiste);
     }
     if (art === 'trace') anhaengen(melde, [$('.a-trace__msg', feld)]);
@@ -95,7 +98,10 @@
     function zeige(n) {
       if (!n) return;
       rollt.scrollTop += n.getBoundingClientRect().top - rollt.getBoundingClientRect().top - 4;
-      if (werk.classList.contains('l-werk--frei') && n.getBoundingClientRect().bottom > window.innerHeight - 12) n.scrollIntoView({ block: 'nearest' });
+      if (!werk.classList.contains('l-werk--frei')) return;
+      /* Nur bis zur Zusammenfassung und dem ersten nicht bestandenen Test: So bleiben die Felder darüber im Bild */
+      if (n.classList.contains('a-results')) n = $('.a-tests > .is-bad', n) || n.firstElementChild || n;
+      if (n.getBoundingClientRect().bottom > window.innerHeight - 12) n.scrollIntoView({ block: 'nearest' });
     }
     new MutationObserver(function (liste) {
       var ziel = null;

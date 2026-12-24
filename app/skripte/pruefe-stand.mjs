@@ -638,7 +638,28 @@ async function vorhersage(k) {
   pruefe(await verdeckt(), '„Zurücksetzen“ vor der Antwort verrät die Ausgabe nicht', await karte.locator('.k-runner__out').textContent());
   pruefe(await p.evaluate(() => document.activeElement !== document.body), 'Nach „Zurücksetzen“ geht der Fokus nicht verloren');
   await karte.locator('.k-predict__opts button').first().click();
-  pruefe(await karte.locator('.k-runner__bar button', { hasText: 'Ausführen' }).isEnabled() && await hoehe() === h0, 'Nach der Antwort ist das Programm frei und die Karte gleich hoch', [h0, await hoehe()]);
+  const frei = await bis(() => karte.locator('.k-runner__bar button', { hasText: 'Ausführen' }).isEnabled(), 5000, 50);
+  pruefe(frei && await hoehe() === h0, 'Nach der Antwort ist das Programm frei und die Karte gleich hoch', [frei, h0, await hoehe()]);
+
+  /* Theorie: „Schritt für Schritt“ zeigt die Ausgabe und ist deshalb vor der Antwort genauso gesperrt wie „Ausführen“ */
+  await p.goto(BASIS + '/lektionen/v02-entscheiden.html');
+  const theorie = p.locator('#wahr-falsch .k-karte--lauf', { has: p.locator('.k-predict') }).first();
+  await theorie.locator('.cm-content').waitFor({ timeout: 30000 });
+  const knopf = (t) => theorie.locator('.k-runner__bar button', { hasText: t });
+  const links = (t) => knopf(t).evaluate((e) => Math.round(e.getBoundingClientRect().left));
+  pruefe(await knopf('Ausführen').isDisabled() && await knopf('Schritt für Schritt').isDisabled(), 'Theorie: Vor der Antwort sind „Ausführen“ und „Schritt für Schritt“ gesperrt');
+  const x0 = [await links('Ausführen'), await links('Schritt für Schritt')];
+  const antworten = theorie.locator('.k-predict__opts button');
+  const falsch = theorie.locator('.k-predict__opts button:not([data-correct])').first(), richtig = theorie.locator('.k-predict__opts button[data-correct]').first();
+  await falsch.click();
+  pruefe(await antworten.count() > 1 && await knopf('Zurücksetzen').isVisible() && JSON.stringify([await links('Ausführen'), await links('Schritt für Schritt')]) === JSON.stringify(x0), 'Knöpfe bleiben stehen, wenn „Zurücksetzen“ erscheint', x0);
+  await knopf('Ausführen').click();
+  await bis(async () => /sieht anders aus/.test(await theorie.locator('.k-predict__result').textContent()) && await knopf('Ausführen').isEnabled(), 60000, 100);
+  pruefe(await bis(() => knopf('Ausführen').evaluate((e) => e === document.activeElement), 2000, 50), 'Nach dem Lauf steht der Fokus wieder auf „Ausführen“');
+  await p.reload();
+  await theorie.locator('.cm-content').waitFor({ timeout: 30000 });
+  await richtig.click();
+  pruefe(/stimmt/.test(await theorie.locator('.k-predict__result').textContent()), 'Neue Antwort nach dem Neuladen ersetzt die alte Auswertung', await theorie.locator('.k-predict__result').textContent());
   sauber(k, 'Vorhersage');
 }
 

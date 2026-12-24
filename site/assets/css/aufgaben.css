@@ -8,7 +8,7 @@
 /* ── Syntax-Karten („Merken“): Rahmen, Kopf und Spalten kommen aus .k-karte (kurs.css) ──────────── */
 .a-syntax-list { display: grid; gap: var(--k-block-gap); }
 .a-syntax-list > .k-karte { margin: 0; }
-.a-syntax pre { background: var(--code-bg); color: var(--code-text); font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); line-height: var(--lh-code); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-base); overflow-x: auto; white-space: pre; max-width: 100%; margin: var(--sp-2) 0; }
+.a-syntax pre:not(.k-runner__out) { background: var(--code-bg); color: var(--code-text); font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); line-height: var(--lh-code); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-base); overflow-x: auto; white-space: pre; max-width: 100%; margin: var(--sp-2) 0; }
 .a-syntax ul { margin: 0; padding-left: 1.2em; font-size: var(--fs-sm); }
 .a-syntax li + li { margin-top: 6px; }
 .a-syntax p { font-size: var(--fs-sm); margin: 0; }

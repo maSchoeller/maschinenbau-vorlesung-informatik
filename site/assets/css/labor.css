@@ -131,7 +131,6 @@ html.teiler-zu .l-lese { visibility: hidden; }
 .l-neben > .k-btn:last-child:not(.kp-haengt) { min-width: 11.5em; justify-content: center; }
 .l-neben > button[hidden] { display: inline-flex !important; visibility: hidden; }   /* Platz bleibt, auch gegen [hidden] aus kurs.css */
 .l-melde > .a-p-fb, .l-melde > .a-trace__msg { margin: 0; font-size: var(--fs-sm); }
-.l-werk > .a-bar > .a-trace__vorn { order: 9; }   /* zuletzt: solange er fehlt, bleibt keine Lücke zwischen den Knöpfen */
 .a-task[data-a="trace"] .l-melde { margin-bottom: 11px; }
 .l-melde > .a-p-fb.is-ok, .l-melde > .a-p-fb.is-bad { padding: var(--sp-2) var(--sp-3); }
 .l-rollt { flex: 1 1 0; min-height: 0; overflow: auto; overscroll-behavior: contain; position: relative; outline: none; }
@@ -195,6 +194,9 @@ html.teiler-zu .l-lese { visibility: hidden; }
   .a-task.l-split:has(> .l-werk--frei) > .l-lese > .l-fuss { order: 2; }
   .a-task.l-split > .l-werk--frei { order: 1; flex: none; padding-left: 0; margin-top: var(--sp-4); }
   .l-werk--frei > .a-bar { position: sticky; top: 0; z-index: 4; padding: var(--sp-2) 0; background: var(--surface); }
+  /* Ablauf: Die Rückmeldung haftet unter der Knopfleiste, sonst steht sie bei langen Tabellen außerhalb des Bilds */
+  .a-task[data-a="trace"] > .l-werk--frei .l-melde { position: sticky; top: 60px; z-index: 3; margin-bottom: 0; padding-bottom: 11px; background: var(--surface); }
+  .a-task[data-a="trace"] > .l-werk--frei .a-trace__in { scroll-margin-top: 150px; }
   .l-werk--frei > .l-unten, .l-werk--frei .l-rollt { flex: none; overflow: visible; }
   .l-werk--frei .a-trace { grid-template-columns: minmax(0, 1fr); }
 }

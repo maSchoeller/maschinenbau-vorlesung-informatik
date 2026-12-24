@@ -1449,7 +1449,8 @@ _result
 
     /* Knopfleiste über dem Editor. Links Ausführen und Schritt für Schritt (immer), dahinter erst bei Bedarf Abbrechen
        (beim Warten) und Zurücksetzen (nach einer Änderung); rechts der Eingabe-Umschalter (nur bei input()) und
-       „Werkbank“ (werkbank-knopf.js). Der Status füllt den Platz dazwischen, damit rechts nichts springt. */
+       „Werkbank“ (werkbank-knopf.js). Der Status füllt den Platz dazwischen, damit rechts nichts springt.
+       Im Fuß einer Karte ist es umgekehrt, siehe imFuss. */
     var runBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--ghost' });
     runBtn.appendChild(window.KIcon('play')); runBtn.appendChild(document.createTextNode('Ausführen'));
     var stepBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--ghost' });
@@ -1457,7 +1458,9 @@ _result
     var resetBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--link', text: 'Zurücksetzen', hidden: '' });
     var abortBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--ghost k-term__abbruch', text: 'Abbrechen', hidden: '' });
     var status = el('span', { class: 'k-runner__status', role: 'status', 'aria-live': 'polite' });
-    var bar = el('div', { class: 'k-runner__bar' }, [runBtn, stepBtn, abortBtn, resetBtn, status]);
+    /* Fuß einer Karte: Was zeitweise erscheint, steht links der festen Knöpfe. „Ausführen“ und „Schritt für Schritt“ bleiben am rechten Rand stehen. */
+    var imFuss = !!box.closest('.k-karte--lauf');
+    var bar = el('div', { class: 'k-runner__bar' }, imFuss ? [status, resetBtn, abortBtn, runBtn, stepBtn] : [runBtn, stepBtn, abortBtn, resetBtn, status]);
     var out = el('pre', { class: 'k-runner__out', 'aria-live': 'polite', 'aria-label': 'Ausgabe' });
 
     // Eingaben für input(): im Terminal (Dialog in der Ausgabe) oder vorab im Feld „Eingaben“ über der Ausgabe
@@ -1470,7 +1473,7 @@ _result
     function fitStdin() { stdinTa.rows = Math.min(6, Math.max(2, stdinTa.value.split('\n').length)); }
     function curCode() { return window.KursEditor && window.KursEditor.getValue ? window.KursEditor.getValue(ta) : ta.value; }
     var schalter = Py.modusSchalter(function () { syncStdinBox(); });
-    bar.appendChild(schalter.el);
+    bar.insertBefore(schalter.el, imFuss ? bar.firstChild : null);
     function syncStdinBox() {
       if (!schalter) return;
       var hat = INPUT_RE.test(ta.value);
@@ -1507,15 +1510,16 @@ _result
     var stVorhersage = KEIN_STAND, vorhersageLief = false;
     if (predict) {
       predict._kRunner = box;
-      runBtn.disabled = true;
-      status.textContent = 'Tipp erst deine Vermutung an, dann ausführen.';
+      status.textContent = 'Tipp deine Vermutung an.';
       var expl = $('.k-predict__expl', predict);
       if (expl) expl.hidden = true;
       var result = $('.k-predict__result', predict) || el('div', { class: 'k-predict__result' });
       if (!result.parentNode) predict.appendChild(result);
       var optsOrig = $$('.k-predict__opts button', predict);
       var opts = mische(optsOrig.slice());
-      platzVorab(result, opts, expl, ' Die Ausgabe sieht anders aus. ');
+      /* Mit eigenen Eingaben kann die Ausgabe von der Frage abweichen: dann nicht auf die Ausgabe zeigen */
+      var falschText = INPUT_RE.test(original) ? ' Das stimmt nicht. ' : ' Die Ausgabe sieht anders aus. ';
+      platzVorab(result, opts, expl, falschText);
       /* Bearbeitungsstand: tipp:<Kennung des Inhalts> = {v, t (gewählte Antwort), g (Programm lief danach)} */
       var frage = $('.k-predict__q', predict);
       stVorhersage = stand('tipp:' + kurzHash((frage ? frage.textContent : '') + '\n' + optsOrig.map(function (b) { return b.textContent + (b.hasAttribute('data-correct') ? '+' : ''); }).join('\n') + '\n' + original));
@@ -1525,8 +1529,9 @@ _result
         b.addEventListener('click', function () {
           opts.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
           predicted = b;
-          runBtn.disabled = false;
-          status.textContent = 'Tipp gespeichert. Jetzt ausführen.';
+          if (vorhersageLief) zeigeTipp();   // das Programm lief schon: neue Antwort gleich auswerten
+          if (!running) status.textContent = vorhersageLief ? '' : 'Tipp gespeichert. Jetzt ausführen.';
+          knoepfe();
           syncStdinBox(); syncReset();
           stVorhersage.aendern(tippStand);
         });
@@ -1535,7 +1540,7 @@ _result
         var good = predicted.hasAttribute('data-correct');
         var res = $('.k-predict__result', predict);
         platzFrei(res);
-        res.appendChild(el('strong', { text: good ? 'Dein Tipp „' + predicted.textContent + '“ stimmt. ' : 'Dein Tipp war „' + predicted.textContent + '“. Die Ausgabe sieht anders aus. ' }));
+        res.appendChild(el('strong', { text: good ? 'Dein Tipp „' + predicted.textContent + '“ stimmt. ' : 'Dein Tipp war „' + predicted.textContent + '“.' + falschText }));
         var ex = $('.k-predict__expl', predict);
         if (ex) { var c = el('span'); c.innerHTML = ex.innerHTML; res.appendChild(c); }
       };
@@ -1544,8 +1549,7 @@ _result
         neu: function () {
           predicted = null; vorhersageLief = false;
           opts.forEach(function (o) { o.setAttribute('aria-pressed', 'false'); });
-          platzVorab(result, opts, expl, ' Die Ausgabe sieht anders aus. ');
-          runBtn.disabled = true;
+          platzVorab(result, opts, expl, falschText);
         }
       };
       stVorhersage.wiederherstellen(function (w) {
@@ -1553,9 +1557,10 @@ _result
         var b = opts.filter(function (o) { return o.textContent === w.t; })[0];
         if (!b) return false;
         opts.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
-        predicted = b; runBtn.disabled = false;
-        status.textContent = 'Tipp gespeichert. Jetzt ausführen.';
+        predicted = b;
+        status.textContent = w.g ? '' : 'Tipp gespeichert. Jetzt ausführen.';
         if (w.g) { vorhersageLief = true; zeigeTipp(); }
+        knoepfe();
         syncStdinBox(); syncReset();
       });
     }
@@ -1571,10 +1576,29 @@ _result
     if (/^\s*(from|import) roboter\b/m.test(original)) box.style.setProperty('--k-aus-hoehe', '25rem');   // Halle samt Bedienleiste
     else if (zeilen) box.style.setProperty('--k-aus-hoehe', 'calc(' + Math.min(14, Math.max(2, zeilen)) + ' * 1lh + 2 * var(--sp-3))');
     syncStdinBox();
-    if (warte) { runBtn.disabled = true; stepBtn.disabled = true; status.textContent = 'Tipp deine Vermutung an.'; }
+    if (warte) status.textContent = 'Tipp deine Vermutung an.';
     else if (!predict) zeigeVorab();
 
-    var running = false;
+    var running = false, hatteFokus = null;
+    /* Vor der Antwort sind beide Knöpfe gesperrt, denn auch „Schritt für Schritt“ zeigt die Ausgabe. „Zurücksetzen“ wartet das Ende
+       eines Laufs ab, sonst erschiene dessen Ausgabe danach. In einer Vorhersage ist „Ausführen“ nach der Antwort der Hauptknopf. */
+    function knoepfe() {
+      var zu = !!warte || !!(predict && !predicted);
+      runBtn.disabled = !!running || zu;
+      stepBtn.disabled = zu;
+      resetBtn.disabled = !!running;
+      runBtn.classList.toggle('k-btn--ghost', !(predict && predicted && !vorhersageLief));
+    }
+    knoepfe();
+    /* Ein gesperrter Knopf verliert den Tastaturfokus: nach dem Lauf zurückgeben, wenn er nirgends sonst steht */
+    function laeuft(an) {
+      if (an && !running) hatteFokus = [runBtn, stepBtn].indexOf(document.activeElement) >= 0 ? document.activeElement : null;
+      running = an; knoepfe();
+      if (!an && hatteFokus) {
+        if (!document.activeElement || document.activeElement === document.body) hatteFokus.focus({ preventScroll: true });
+        hatteFokus = null;
+      }
+    }
     function busyStatus(text) {
       status.innerHTML = '';
       status.appendChild(el('span', { class: 'k-spinner', 'aria-hidden': 'true' }));
@@ -1608,21 +1632,21 @@ _result
           }, rich)).then(function (r) { rich.finish(); return r; }, function (e) { rich.finish(); throw e; });
         },
         onWait: function () {
-          running = false; runBtn.disabled = false; abortBtn.hidden = false;
+          laeuft(false); abortBtn.hidden = false;
           status.textContent = vizNachLauf ? 'Tippe die Eingaben, danach startet Schritt für Schritt.' : 'wartet auf Eingabe';
         },
-        onResume: function () { running = true; runBtn.disabled = true; abortBtn.hidden = true; busyStatus('läuft …'); },
+        onResume: function () { laeuft(true); abortBtn.hidden = true; busyStatus('läuft …'); },
         onEnd: function (r) {
           abortBtn.hidden = true;
           if (r.fail) loadFail(r.fail); else finish(r, term.hasOutput());
-          running = false; runBtn.disabled = false;
+          laeuft(false);
           var viz = vizNachLauf; vizNachLauf = false;
           if (viz && !r.fail && !r.timedOut) openViz(termCode, { inputs: term.inputs() });
         },
         onAbort: function (text) {
           abortBtn.hidden = true; vizNachLauf = false;
           if (text) { append('(' + text + ')\n', 'sys'); status.textContent = text; }
-          running = false; runBtn.disabled = !!(predict && !predicted);
+          laeuft(false);
         }
       });
       return term;
@@ -1636,7 +1660,7 @@ _result
       if (term) term.stop();
       vizNachLauf = !!(opt && opt.viz);
       abortBtn.hidden = true;
-      running = true; runBtn.disabled = true; out.textContent = '';
+      laeuft(true); out.textContent = '';
       busyStatus(!Py.worker ? 'Python lädt (einmalig 10 MB) …' : 'läuft …');
       var code = curCode();
       if (termMode(code)) { termCode = code; getTerm().start(); return; }
@@ -1652,7 +1676,7 @@ _result
       }).catch(function (err) {
         rich.finish();
         loadFail(err);
-      }).then(function () { running = false; runBtn.disabled = false; });
+      }).then(function () { laeuft(false); });
     }
     function openViz(code, o) {
       status.textContent = '';
@@ -1683,10 +1707,10 @@ _result
       if (window.KursEditor && window.KursEditor.setValue) { try { window.KursEditor.setValue(ta, original); } catch (e) { /* Textfeld genügt */ } }
       out.textContent = ''; status.textContent = 'zurückgesetzt';
       if (out._kRich) out._kRich.textContent = '';
-      if (predict) { box._kVorhersage.neu(); stVorhersage.loeschen(); status.textContent = 'Tipp erst deine Vermutung an, dann ausführen.'; }
+      if (predict) { box._kVorhersage.neu(); stVorhersage.loeschen(); status.textContent = 'Tipp deine Vermutung an.'; }
       else if (warte) status.textContent = 'Tipp deine Vermutung an.';   // die Ausgabe bliebe sonst nicht verborgen
       else zeigeVorab();
-      syncStdinBox(); syncReset();
+      knoepfe(); syncStdinBox(); syncReset();
       /* Mit Vorhersage ist „Ausführen“ jetzt gesperrt: Fokus auf die erste Antwort, sonst auf „Ausführen“ */
       var fokus = runBtn.disabled ? $('.k-predict__opts button:not([disabled]), .k-predict input:not([disabled])', box.closest('.k-try') || box) : runBtn;
       if (fokus) fokus.focus();
@@ -1694,8 +1718,8 @@ _result
     function frei() {
       if (!warte) return;
       warte = false; box.removeAttribute('data-warte');
-      runBtn.disabled = false; stepBtn.disabled = false; status.textContent = '';
-      syncStdinBox(); zeigeVorab(); syncReset();
+      status.textContent = '';
+      knoepfe(); syncStdinBox(); zeigeVorab(); syncReset();
     }
     box._kRunner = { run: run, frei: frei, ta: ta, stdinTa: stdinTa, out: out, terminal: function () { return term; } };
   }
