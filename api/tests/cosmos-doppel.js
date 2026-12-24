@@ -33,9 +33,9 @@ const ABFRAGEN = {
   'SELECT c.benutzerId, c.pfad, c.wert FROM c WHERE STARTSWITH(c.id, @p) AND c.geloescht = false AND ARRAY_CONTAINS(@b, c.benutzerId)': (docs, p) => docs
     .filter((d) => d.geloescht === false && d.id.startsWith(p['@p']) && p['@b'].includes(d.benutzerId))
     .map((d) => ({ benutzerId: d.benutzerId, pfad: d.pfad, wert: d.wert })),
-  'SELECT c.id, c.kursname, c.zustimmung FROM c WHERE IS_OBJECT(c.zustimmung)': (docs) => docs
+  'SELECT c.id, c.kursname, c.zustimmung, c.angelegt FROM c WHERE IS_OBJECT(c.zustimmung)': (docs) => docs
     .filter((d) => d.zustimmung && typeof d.zustimmung === 'object' && !Array.isArray(d.zustimmung))
-    .map((d) => ({ id: d.id, kursname: d.kursname, zustimmung: d.zustimmung })),
+    .map((d) => ({ id: d.id, kursname: d.kursname, zustimmung: d.zustimmung, angelegt: d.angelegt })),
   'SELECT VALUE c.id FROM c WHERE c.benutzerId = @b': (docs, p) => docs.filter((d) => d.benutzerId === p['@b']).map((d) => d.id),
 };
 

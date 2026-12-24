@@ -15,7 +15,7 @@ const dozentFn = require('../src/functions/dozent');
 
 const KURS = [
   {
-    nr: 'V07', quiz: 'v07', abschnitte: ['warum', 'theorie', 'deep'],
+    nr: 'V07', quizze: ['v07'], abschnitte: ['warum', 'theorie', 'deep'],
     stationen: [
       { id: 'a-werkzeugkasten', teil: 'A', pruefbar: [] },             // nur ansehen: zählt nicht
       { id: 'a-luecken', teil: 'A', pruefbar: ['gap-1', 'gap-2'] },    // zwei prüfbare Teile
@@ -23,7 +23,7 @@ const KURS = [
       { id: 't-2', teil: 'B', pruefbar: ['t-2'] },
     ],
   },
-  { nr: 'V08', quiz: null, abschnitte: ['warum'], stationen: [{ id: 't-1', teil: 'B', pruefbar: ['t-1'] }] },
+  { nr: 'V08', quizze: [], abschnitte: ['warum'], stationen: [{ id: 't-1', teil: 'B', pruefbar: ['t-1'] }] },
 ];
 const DOZ = 'dozentin';
 const T0 = '2026-11-01T10:00:00.000Z';
