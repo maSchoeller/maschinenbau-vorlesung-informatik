@@ -1,10 +1,11 @@
 def eintritt(alter):
     if alter < 6:
-        return 0
+        preis = 0
     elif alter < 18:
-        return 3
+        preis = 3
     else:
-        return 8
+        preis = 8
+    return preis
 
 personen = int(input("Wie viele Personen? "))
 summe = 0

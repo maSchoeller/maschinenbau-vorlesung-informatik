@@ -269,3 +269,8 @@ html.kb-open .kb-toggle { display: none; }
 .bib-sheet th:nth-child(1) { width: 24%; }
 .bib-sheet th:nth-child(2) { width: 42%; }
 .bib-sheet td { overflow-wrap: anywhere; }
+
+/* Code einer Vorhersage, der erst nach der Antwort läuft: schon vorher dunkel wie jeder Codeblock (kurs.js färbt ihn für dunklen Grund) */
+pre[data-run="nach-antwort"]:not(.k-code) { background: var(--code-bg); color: var(--code-text); font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); line-height: var(--lh-code); padding: var(--sp-4) var(--sp-5); border-radius: var(--r-base); overflow-x: auto; margin: var(--sp-4) 0; white-space: pre; max-width: 100%; }
+/* Finger: mindestens 44 px */
+@media (pointer: coarse) { html .kb__sel, html .k-imodus__btn { min-height: 44px; } }

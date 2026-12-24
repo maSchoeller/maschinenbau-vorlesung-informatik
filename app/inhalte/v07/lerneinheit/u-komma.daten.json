@@ -1,0 +1,23 @@
+{
+ "sprache": "tabelle",
+ "ausgabe": false,
+ "typhinweis": false,
+ "gross": false,
+ "code": [
+  "Zahl = 0.5",
+  "Zahl = 0.1",
+  "Zahl = 0.25",
+  "Zahl = 0.3",
+  "Vergleich = 0.1 + 0.2 == 0.3",
+  "Vergleich = round(0.1 + 0.2, 2) == 0.3"
+ ],
+ "vars": ["Antwort"],
+ "steps": [
+  { "line": 1, "set": { "Antwort": "ja" }, "frage": "Passt 0.5 genau in den Speicher? Trag ja oder nein ein, ohne Anführungszeichen.", "hint": "0.5 ist ein Halbes. Halbe passen genau." },
+  { "line": 2, "set": { "Antwort": "nein" }, "frage": "Passt 0.1 genau? Trag ja oder nein ein, ohne Anführungszeichen.", "hint": "Zehntel hören im Zweiersystem nie auf." },
+  { "line": 3, "set": { "Antwort": "ja" }, "frage": "Passt 0.25 genau? Trag ja oder nein ein, ohne Anführungszeichen.", "hint": "0.25 ist ein Viertel, die Hälfte einer Hälfte." },
+  { "line": 4, "set": { "Antwort": "nein" }, "frage": "Passt 0.3 genau? Trag ja oder nein ein, ohne Anführungszeichen.", "hint": "0.3 sind drei Zehntel." },
+  { "line": 5, "set": { "Antwort": "False" }, "frage": "Was ergibt der Vergleich? Trag True oder False ein, ohne Anführungszeichen.", "hint": "Schau auf Zeile 2 und 4: Passen Zehntel genau?" },
+  { "line": 6, "set": { "Antwort": "True" }, "frage": "Was ergibt der Vergleich? Trag True oder False ein, ohne Anführungszeichen.", "hint": "round macht aus 0.30000000000000004 wieder 0.3." }
+ ]
+}

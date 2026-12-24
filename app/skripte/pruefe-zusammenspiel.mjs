@@ -27,6 +27,12 @@ const NUR = (() => { const i = args.indexOf('--nur'); return i >= 0 ? args[i + 1
 const LAUF = Date.now().toString(36);
 const NUTZER = 'zs-' + LAUF;
 
+/* Auf Terminseiten liegt die App-Leiste hinter dem Menüknopf */
+async function tutorOeffnen(p) {
+  if (await p.locator('[data-app-menue]').count()) await p.click('[data-app-menue]');
+  await p.click('[data-app-aktion="tutor"]');
+}
+
 const ok = [], fehler = [];
 function pruefe(bedingung, text, info) {
   const z = text + (info !== undefined && info !== '' ? ' – ' + (typeof info === 'string' ? info : JSON.stringify(info)) : '');
@@ -90,10 +96,20 @@ function sauber(k, wo) {
   pruefe(p.length === 0, `${k.name}: keine Konsolenfehler und keine fehlgeschlagenen Anfragen (${wo})`, p.slice(0, 4).join(' | '));
 }
 
+/* Der Startdialog („Wie heißt du im Kurs?“) fragt jedes neue Konto und läge hier über der Seite.
+   Er hat eigene Prüfungen in pruefe-dozent.mjs (t3); hier lehnt das Testkonto ihn gleich ab. */
+async function startdialogAblehnen(page) {
+  const r = await page.context().request.get(BASIS + '/.auth/me');
+  if (!(r.ok() && (await r.json()).clientPrincipal)) throw new Error('Anmeldung fehlgeschlagen');
+  await page.waitForFunction(() => window.KursApp && window.KursApp.api, null, { timeout: 15000 });
+  await page.evaluate(() => window.KursApp.api('ich/zustimmung', { method: 'PUT', body: { ablehnen: true } }));
+  await page.reload();   /* er kann auf dieser Seite schon offen sein; danach fragt der Server nicht mehr */
+}
 async function anmelden(page, userId = NUTZER) {
   await page.waitForURL(/\.auth\/login\/github/, { timeout: 15000 }).catch(() => page.goto(BASIS + '/.auth/login/github'));
   for (const [sel, w] of [['#userId', userId], ['#userDetails', 'Test ' + userId]]) { const f = page.locator(sel); await f.fill(w); await f.dispatchEvent('keyup'); }
   await Promise.all([page.waitForURL((u) => !u.pathname.startsWith('/.auth/'), { timeout: 20000 }), page.locator('#submit').click()]);
+  await startdialogAblehnen(page);
 }
 async function dialogJa(page) {
   const da = await page.waitForSelector('dialog.ka-dialog[open]', { timeout: 8000 }).then(() => true, () => false);
@@ -491,7 +507,7 @@ async function tutor() {
   p.on('request', hoer);
   await p.goto(BASIS + '/lektionen/v01-labor.html#t-1');
   await p.waitForSelector('.a-task[data-id="tr-1"] .cm-content', { timeout: 20000 });
-  await p.click('[data-app-aktion="tutor"]');
+  await tutorOeffnen(p);
   await p.waitForSelector('#tutor-frage');
   pruefe(await p.evaluate(() => document.activeElement && document.activeElement.id === 'tutor-frage'), 'Tutor: Panel offen, Fokus im Eingabefeld');
   const schalter = p.locator('#tutor-code-schalter');
@@ -522,7 +538,7 @@ async function tutor() {
   anfragen.length = 0;
   await p.goto(BASIS + '/werkbank.html#' + programmId);
   await p.waitForSelector('#wb-runner .cm-content', { timeout: 20000 });
-  await p.click('[data-app-aktion="tutor"]');
+  await tutorOeffnen(p);
   await p.waitForSelector('#tutor-frage');
   await p.focus('#tutor-frage');
   pruefe(/Programm und die letzte Ausgabe/.test(await p.locator('[data-app-slot="panel"]').innerText()), 'Tutor in der Werkbank: Hinweis „Dein Programm … wird mitgeschickt“');
@@ -545,7 +561,7 @@ async function tutor() {
     return r.continue();
   });
   A.erlaubt = (u, st) => /\/api\/tutor$/.test(u) && /403/.test(String(st));
-  await p.click('[data-app-aktion="tutor"]');
+  await tutorOeffnen(p);
   await p.fill('#tutor-frage', 'Was ist eine Variable?');
   await p.click('.tutor-senden');
   const feld = await p.waitForSelector('#tutor-kurscode', { timeout: 8000 }).then(() => true, () => false);
@@ -569,7 +585,7 @@ async function tutor() {
   await T.page.click('[data-konto-aktion="anmelden"]');
   await anmelden(T.page, NUTZER + '-ta');
   await T.page.goto(BASIS + '/lektionen/v01-labor.html#t-1');
-  await T.page.click('[data-app-aktion="tutor"]');
+  await tutorOeffnen(T.page);
   await T.page.fill('#tutor-frage', 'Ich heiße Anna Beispiel');
   await T.page.click('.tutor-senden');
   await T.page.waitForSelector('.tutor-verlauf .tutor-beitrag--tutor', { timeout: 20000 }).catch(() => {});
@@ -580,7 +596,7 @@ async function tutor() {
   await bis(async () => { const r = await T.ctx.request.get(BASIS + '/.auth/me').then((x) => x.json()); return !r.clientPrincipal; }, 15000);
   await T.page.goto(BASIS + '/lektionen/v01-labor.html#t-1');
   const reste = await T.page.evaluate(() => Object.keys(sessionStorage).filter((k) => k.startsWith('inf-mb-app:tutor:') && /Anna/.test(sessionStorage.getItem(k))));
-  await T.page.click('[data-app-aktion="tutor"]');
+  await tutorOeffnen(T.page);
   await T.page.waitForSelector('.tutor-anmelden', { timeout: 8000 }).catch(() => {});
   const sichtbar = /Anna/.test(await T.page.locator('[data-app-slot="panel"]').innerText());
   pruefe(reste.length === 0 && !sichtbar, 'Tutor: nach Abmelden kein Verlauf mehr im Tab (Gast sieht nichts)', { reste, sichtbar });
@@ -589,7 +605,7 @@ async function tutor() {
   await T.page.click('.tutor-anmelden');
   await anmelden(T.page, NUTZER + '-tb');
   await dialogJa(T.page);
-  await T.page.click('[data-app-aktion="tutor"]');
+  await tutorOeffnen(T.page);
   await T.page.fill('#tutor-frage', 'Frage von B');
   await T.page.click('.tutor-senden');
   await bis(() => tb.length > 0, 15000);
@@ -600,7 +616,7 @@ async function tutor() {
 
   const G = await kontext('Gast D');
   await G.page.goto(BASIS + '/lektionen/v01-labor.html#t-1');
-  await G.page.click('[data-app-aktion="tutor"]');
+  await tutorOeffnen(G.page);
   pruefe(await G.page.waitForSelector('.tutor-anmelden', { timeout: 8000 }).then(() => true, () => false), 'Tutor als Gast: Hinweis mit „Mit GitHub anmelden“');
   await G.page.keyboard.press('Escape');
   sauber(G, 'Tutor Gast');

@@ -96,7 +96,12 @@ for (const [name, fabrik] of Object.entries(backends)) {
         assert.equal(r1.daten.neu, true);
         assert.equal(r1.daten.anzeigename, '');
         assert.match(r1.daten.benutzerId, /^[0-9a-f]{32}$/);
-        assert.ok(!JSON.stringify(r1.daten).includes('test-u1'), 'userDetails darf nicht erscheinen');
+        const { nameVorschlag, ...rest } = r1.daten;
+        assert.equal(nameVorschlag, 'test-u1', 'userDetails nur als Vorschlag für das eigene Konto');
+        assert.ok(!JSON.stringify(rest).includes('test-u1'), 'userDetails darf sonst nicht erscheinen');
+        const export_ = await h.aufruf('GET', '/api/konto/export', { benutzer: 'u1' });
+        assert.equal(export_.status, 200);
+        assert.ok(!JSON.stringify(export_.daten).includes('test-u1'), 'und wird nicht gespeichert');
         const r2 = await h.aufruf('GET', '/api/ich', { benutzer: 'u1' });
         assert.equal(r2.daten.neu, false);
         assert.equal(r2.daten.benutzerId, r1.daten.benutzerId);

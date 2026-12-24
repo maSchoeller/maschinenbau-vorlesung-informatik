@@ -151,7 +151,7 @@ async function knobel(k) {
   await p.evaluate((i) => window.KursAufgaben.store.setSolved('V01', i), k0.aufgabe);
   await p.goto(LABOR + '#' + k0.station);
   await p.reload();
-  await p.waitForSelector('.lab__item', { timeout: 30000 });
+  await p.waitForSelector('.lab__item', { state: 'attached', timeout: 30000 });
   const status = await p.locator('.lab__item[href="#' + k0.station + '"]').getAttribute('data-status');
   pruefe(status === 'done', 'Die Liste zeigt die gelöste Knobelaufgabe als gelöst', status);
   pruefe((await lies(p, 'aufg'))[k0.aufgabe] === 1, 'aufg enthält die Knobel-Kennung (kein neues Speicherformat)');
@@ -185,11 +185,11 @@ async function klausur(k) {
     abgegeben: a.classList.contains('is-submitted'),
     gesperrt: a.querySelector('textarea').readOnly,
     haken: [...a.querySelectorAll('.a-scheme__item input')].map((c) => (c.checked ? 1 : 0)),
-    abgabeKnopf: [...a.querySelectorAll('button')].filter((b) => /Abgeben/.test(b.textContent)).every((b) => b.hidden),
+    verbessern: [...a.querySelectorAll('button')].some((b) => /Verbessern/.test(b.textContent) && !b.hidden),
     neu: [...a.querySelectorAll('button')].some((b) => /Neu schreiben/.test(b.textContent) && !b.hidden),
     text: a.querySelector('.a-scheme__score').textContent
   }));
-  pruefe(zustand.abgegeben && zustand.gesperrt && zustand.abgabeKnopf && zustand.neu, 'Nach dem Neuladen: abgegeben, Code gesperrt, „Neu schreiben“ da', zustand);
+  pruefe(zustand.abgegeben && zustand.gesperrt && zustand.verbessern && zustand.neu, 'Nach dem Neuladen: abgegeben, Code gesperrt, „Verbessern“ und „Neu schreiben“ da', zustand);
   pruefe(zustand.haken[0] === 1 && zustand.haken.slice(1).every((h) => h === 0) && /Du gibst dir \d+ von \d+ Punkten/.test(zustand.text), 'Haken und Punktestand sind wieder da', zustand.haken.join(','));
   pruefe(/verdienst/.test(await editorText(p, 'tr-4')), 'Der abgegebene Code ist wieder da');
   await t.locator('button', { hasText: 'Neu schreiben' }).click();
@@ -658,12 +658,22 @@ async function quiz(k) {
 }
 
 /* ─────────────────────────────────────────────────────────── konto */
+/* Der Startdialog („Wie heißt du im Kurs?“) fragt jedes neue Konto und läge hier über der Seite.
+   Er hat eigene Prüfungen in pruefe-dozent.mjs (t3); hier lehnt das Testkonto ihn gleich ab. */
+async function startdialogAblehnen(page) {
+  const r = await page.context().request.get(BASIS + '/.auth/me');
+  if (!(r.ok() && (await r.json()).clientPrincipal)) throw new Error('Anmeldung fehlgeschlagen');
+  await page.waitForFunction(() => window.KursApp && window.KursApp.api, null, { timeout: 15000 });
+  await page.evaluate(() => window.KursApp.api('ich/zustimmung', { method: 'PUT', body: { ablehnen: true } }));
+  await page.reload();   /* er kann auf dieser Seite schon offen sein; danach fragt der Server nicht mehr */
+}
 async function anmelden(page, userId) {
   await page.goto(BASIS + '/konto.html');
   await page.click('[data-konto-aktion="anmelden"]');
   await page.waitForURL(/\.auth\/login\/github/, { timeout: 15000 }).catch(() => page.goto(BASIS + '/.auth/login/github'));
   for (const [sel, w] of [['#userId', userId], ['#userDetails', 'Test ' + userId]]) { const f = page.locator(sel); await f.fill(w); await f.dispatchEvent('keyup'); }
   await Promise.all([page.waitForURL((u) => !u.pathname.startsWith('/.auth/'), { timeout: 20000 }), page.locator('#submit').click()]);
+  await startdialogAblehnen(page);
   const da = await page.waitForSelector('dialog.ka-dialog[open]', { timeout: 6000 }).then(() => true, () => false);
   if (da) { await page.locator('dialog.ka-dialog[open] button', { hasText: 'Ja, übernehmen' }).click(); await page.waitForSelector('dialog.ka-dialog[open]', { state: 'detached', timeout: 5000 }).catch(() => {}); }
 }

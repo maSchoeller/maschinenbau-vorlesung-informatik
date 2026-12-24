@@ -2,7 +2,7 @@
 und dem Bestwert, die Falle bestwert = 0).
 Aufruf: python render.py [text|zeiten|scan|probe [Ordner]|stills t1 t2 ..]
 Vertonung (tts) sowie full und mux startet nur der Orchestrator.
-Der Code muss zeichengleich mit der Loesung der Station 7 sein (briefing/termin-11-zuschnitt.md, Abschnitt F, Station 6 und 7;
+Der Code muss zeichengleich mit der Loesung der Station 7 sein (briefing/termin-12-zuschnitt.md, Abschnitt F, Station 6 und 7;
 app/inhalte/v11/labor/w-haupt.solution.py, sobald es sie gibt). Der Plan ist der Plan der Station 6 ohne die vorgegebene Zeile import random."""
 import os, sys, math, io, contextlib, random
 HERE = os.path.dirname(os.path.abspath(__file__))

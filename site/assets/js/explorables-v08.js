@@ -1,5 +1,6 @@
 /* =============================================================
    explorables-v08.js – interaktive Bausteine für Termin 08 (Zahl oder Text, lokale Namen, Funktionen mit Antwort)
+     data-explorable="lesarten"  „Ein Byte, vier Lesarten“: acht Schalter, daneben Zahl ohne und mit Vorzeichen, Grauwert, Zeichen
      data-explorable="umwandler" „Umwandler“: Teil 1 int, float, str auf 5, "5" oder 3.7 anwenden (Ausgabe und Typ);
                                  Teil 2 zwei Werte mit + zusammensetzen, je als Zahl oder als Text (bei Text plus Zahl die Meldung von Python)
      data-explorable="raeume"   „Zwei Räume“: Programm A (quadrat, NameError draußen) oder B (x an zwei Plätzen) Schritt für Schritt,
@@ -16,6 +17,19 @@
   'use strict';
 
   var NICHTS = 'Noch nichts ausgeführt. Vermute, wähle und drück auf Ausführen.';
+
+  /* ── Rechenkern: Lesarten eines Bytes ─────────────────────── */
+  var LES_START = 65;
+  var LES_STELLEN = [128, 64, 32, 16, 8, 4, 2, 1];
+  function lesBits(n) { var s = (n & 255).toString(2); while (s.length < 8) s = '0' + s; return s; }
+  function lesarten(n) {
+    var zeichen = n === 32 ? 'Leerzeichen' : (n >= 33 && n <= 126) ? String.fromCharCode(n) : 'keins';
+    return { bits: lesBits(n), ohne: n, mit: n >= 128 ? n - 256 : n, grau: n, zeichen: zeichen };
+  }
+  function satzLesarten(r) {
+    return 'Byte ' + r.bits.slice(0, 4) + ' ' + r.bits.slice(4) + '. Ohne Vorzeichen ' + r.ohne + ', mit Vorzeichen ' + r.mit +
+      ', Grauwert ' + r.grau + ', Zeichen ' + r.zeichen + '.';
+  }
 
   /* ── Rechenkern: Umwandler ────────────────────────────────── */
   /* Werte zur Auswahl (so, wie sie im Code stehen) */
@@ -163,6 +177,7 @@
 
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
+      LES_START: LES_START, lesarten: lesarten, satzLesarten: satzLesarten,
       NICHTS: NICHTS, UMW_WERTE: UMW_WERTE, UMW_FUNKTIONEN: UMW_FUNKTIONEN, UMW: UMW, umwandle: umwandle, satzUmwandle: satzUmwandle,
       SUM_ERSTE: SUM_ERSTE, SUM_ZWEITE: SUM_ZWEITE, SUM: SUM, summe: summe, satzSumme: satzSumme, MELDUNG_ABBRUCH: MELDUNG_ABBRUCH,
       RAEUME_NAMEN: RAEUME_NAMEN, raeumeProgramm: raeumeProgramm, raeumeSchritte: raeumeSchritte, raeumeStand: raeumeStand, MELDUNG_NAMEERROR: MELDUNG_NAMEERROR,
@@ -208,6 +223,51 @@
     }
     setze(start);
     return { host: host, setze: setze };
+  }
+
+  /* ── lesarten ─────────────────────────────────────────────── */
+  function initLesarten(host) {
+    host.textContent = '';
+    var n = LES_START;
+    var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
+    var schalter = LES_STELLEN.map(function (w) {
+      var ziffer = el('span', { class: 'v08-bit__ziffer' });
+      var b = el('button', { type: 'button', class: 'v08-knopf v08-bit', role: 'switch', 'aria-checked': 'false', 'aria-label': 'Stellenwert ' + w }, [
+        el('span', { class: 'v08-bit__wert', 'aria-hidden': 'true', text: String(w) }), ziffer
+      ]);
+      ziffer.setAttribute('aria-hidden', 'true');
+      b.addEventListener('click', function () { n = n ^ w; zeige(true); });
+      return { knopf: b, ziffer: ziffer, wert: w };
+    });
+    function karte(titel, zusatz) {
+      var wert = el('p', { class: 'v08-art__wert' });
+      var box = el('div', { class: 'v08-art' }, [el('p', { class: 'v08-titel', text: titel }), wert, el('p', { class: 'v08-art__zusatz', text: zusatz })]);
+      return { box: box, wert: wert };
+    }
+    var ohne = karte('Ohne Vorzeichen', '0 bis 255'), mit = karte('Mit Vorzeichen', '-128 bis 127'),
+      grau = karte('Grauwert', '0 schwarz, 255 weiß'), zeichen = karte('Zeichen', 'aus der Tabelle');
+    var feld = el('span', { class: 'v08-grau', 'aria-hidden': 'true' }), grauZahl = el('span', {});
+    grau.wert.appendChild(feld); grau.wert.appendChild(grauZahl);
+    function zeige(ansagen) {
+      var r = lesarten(n);
+      schalter.forEach(function (s) {
+        var an = (n & s.wert) !== 0;
+        s.knopf.setAttribute('aria-checked', an ? 'true' : 'false'); s.knopf.classList.toggle('is-an', an); s.ziffer.textContent = an ? '1' : '0';
+      });
+      ohne.wert.textContent = String(r.ohne);
+      mit.wert.textContent = String(r.mit);
+      feld.style.backgroundColor = 'rgb(' + r.grau + ',' + r.grau + ',' + r.grau + ')';
+      grauZahl.textContent = String(r.grau);
+      zeichen.wert.textContent = r.zeichen;
+      zeichen.wert.classList.toggle('is-wort', r.zeichen.length > 1);
+      if (ansagen) status.textContent = satzLesarten(r);
+    }
+    zeige(false);
+    host.appendChild(el('div', { class: 'v08-lesarten' }, [
+      el('div', { class: 'v08-bits', role: 'group', 'aria-label': 'Die acht Bits' }, schalter.map(function (s) { return s.knopf; })),
+      el('div', { class: 'v08-arten' }, [ohne.box, mit.box, grau.box, zeichen.box]),
+      status
+    ]));
   }
 
   /* ── umwandler ────────────────────────────────────────────── */
@@ -332,8 +392,8 @@
         el('p', { class: 'v08-titel', text: cfg.titelWahl }), auswahl.host, codeEl, el('div', { class: 'v08-aktionen' }, [einer, zurueck])
       ]),
       el('div', { class: 'v08-lauf__rechts' }, [
-        satzEl, el('p', { class: 'v08-titel', text: cfg.titelStapel }), stapelEl, pfeilEl,
-        el('p', { class: 'v08-titel', text: 'Ausgabe' }), ausEl, meldEl, status
+        satzEl, el('p', { class: 'v08-titel', text: 'Ausgabe' }), ausEl,
+        el('p', { class: 'v08-titel', text: cfg.titelStapel }), stapelEl, pfeilEl, meldEl, status
       ])
     ]));
   }
@@ -355,7 +415,7 @@
   }
 
   function init() {
-    var map = { umwandler: initUmwandler, raeume: initRaeume, kette: initKette };
+    var map = { lesarten: initLesarten, umwandler: initUmwandler, raeume: initRaeume, kette: initKette };
     Object.keys(map).forEach(function (k) {
       Array.prototype.forEach.call(document.querySelectorAll('[data-explorable="' + k + '"]'), function (host) {
         if (host._v08) return;

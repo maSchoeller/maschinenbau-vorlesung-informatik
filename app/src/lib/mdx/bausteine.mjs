@@ -12,28 +12,38 @@
      <Icon n="head" />                            Symbol aus dem Sprite
      <Hinweis art="merke|achtung|warum">          die drei Hinweis-Typen
      <Abschnitt id nr titel [zusatz] [kopf]>      Abschnitt einer Lerneinheit
-     <Labor nr name lerneinheit [zuhause] [training]>  [zuhause] = Minuten Training zu Hause für die Überschrift von Teil B; training="freiwillig" macht Teil B freiwillig (Überschrift, zählt nicht im Fortschritt)
-     <Station id titel teil [sterne] [min] [extra]>  Station im Labor
-     <Knobel id titel>                            freiwillige Knobelaufgabe, ganz am Ende des Labors (Regeln: INHALTE.md)
+     <Labor nr name lerneinheit [zuhause] [training]>  Seite „Programmieren“; [zuhause] = Minuten zu Hause (wird nicht angezeigt); training="freiwillig" macht „Zu Hause“ freiwillig (zählt nicht im Fortschritt)
+     <Station id titel teil [art] [sterne] [min] [extra]>  Station der Seite „Programmieren“; art = lernen | ueben | anwenden
+     <Uebung id="u-…" titel teil [sterne]>        gezählte Übung auf der Theorieseite, genau eine <Aufgabe>
+     <Extra id titel [sterne]>                    freiwillige Station am Listenende, höchstens 5 je Termin (zusammen mit <Knobel>)
+     <Knobel id titel>                            ältere Form von <Extra> (V01 bis V04, V12 bis V14)
+     <Dozent titel>                               Ablaufplan; steht nicht auf der Seite, sondern in api/daten/ablauf.json
      <Vorhersage>  Frage, Liste der Antworten ([x] = richtig), Auflösung
-     <Quiz id> mit <Frage id typ punkte titel [antwort] [tol]> … <Erklaerung>
+     <Quiz id [titel]> mit <Frage id typ punkte titel [antwort] [tol]> … <Erklaerung>
      <Explorable name titel> Einleitung … <Ohne>Text ohne JavaScript</Ohne>
      <Python rolle="tests|solution|…" datei="x.py" />   Python aus einer Datei neben der MDX-Datei
      <Editor datei="x.py" … />                    Editor mit Startcode aus einer Datei
      <Daten datei="x.json" [rolle] />             JSON-Angaben einer Aufgabe
+     <Roboter welt="labor/a.welt.txt [b.welt.txt]" />  Lager einer Roboteraufgabe, vor dem <Editor> (docs/ROBOTER.md)
      <Html>{`…`}</Html>                           unverändertes HTML (Notbehelf; neu schreibt man so nichts)
    ============================================================= */
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { SITE } from '../pfade.mjs';
-import { h, roh, istElement, hatKlasse, ohneLeerraum, textVon } from './knoten.mjs';
+import { h, roh, zuHtml, istElement, hatKlasse, ohneLeerraum, textVon } from './knoten.mjs';
 
 /* Dieselbe Zeichenroutine wie im Browser (reines JS ohne DOM), damit Pläne im Text und in Aufgaben gleich aussehen */
 let pap = null;
 function papEngine() {
   if (!pap) pap = createRequire(path.join(SITE, 'assets', 'js', 'x.js'))('./pap-engine.js');
   return pap;
+}
+
+/* Lagerkarten prüft beim Bauen dieselbe Leseroutine wie im Browser (ohne DOM) */
+function lagerLesen(text) {
+  if (!globalThis.KursRoboter) createRequire(path.join(SITE, 'assets', 'js', 'x.js'))('./roboter.js');
+  return globalThis.KursRoboter.lies(text);
 }
 
 /* Ablauf eines <Plan> (Text, eine Zeile je Symbol) -> Beschreibung für die Zeichenroutine.
@@ -145,6 +155,9 @@ function auswahl(li) {
    Sie zählen nirgends als Fortschritt; der feste Satz steht auf jeder Knobel-Station. */
 export const KNOBEL_SATZ = 'Diese Aufgaben sind eine Zugabe für alle, die mit dem Rest durch sind und Lust auf mehr haben. Sie zählen nicht zu deinem Fortschritt, und in der Klausur kommen sie nicht vor. Wenn du sie auslässt, fehlt dir nichts.';
 export const KNOBEL_MAX = 2;
+export const EXTRA_MAX = 5;
+export const EXTRA_SATZ = 'Eine Zugabe, wenn du Lust auf mehr hast. Sie zählt nicht zu deinem Fortschritt. Wenn du sie auslässt, fehlt dir nichts.';
+export const ARTEN = ['lernen', 'ueben', 'anwenden'];
 const KNOBEL_AUFGABE = /^k-([1-9])$/;
 /* alle Aufgaben-Elemente (data-a + data-id) unterhalb von kinder */
 function aufgabenIn(kinder, ziel = []) {
@@ -158,7 +171,14 @@ function aufgabenIn(kinder, ziel = []) {
 const TEIL = (name) => ({ kinder }) => ({ tag: 'x-' + name, attrs: {}, kinder });
 const istTeil = (k, name) => istElement(k, 'x-' + name);
 
-export function bausteine({ ordner = null, datei = 'MDX' } = {}) {
+/* Kopf einer Station (Art, Titel, Angaben); labor.js füllt Kicker und Angaben */
+const stationsKopf = (id, titel) => h('header', { class: 'l-task__head' },
+  h('p', { class: 'l-task__kicker' }),
+  h('h2', { class: 'l-task__title', id: 'h-' + id, tabindex: '-1' }, titel),
+  h('p', { class: 'l-task__meta' }));
+
+/* dozent: Sammelliste für die <Dozent>-Blöcke der Datei (sie stehen nicht auf der Seite) */
+export function bausteine({ ordner = null, datei = 'MDX', dozent = null } = {}) {
   function lies(name) {
     if (!ordner) throw new Error(`Baustein mit datei="${name}" braucht den Ordner der MDX-Datei`);
     if (!/^[A-Za-z0-9._/-]+$/.test(String(name)) || String(name).includes('..')) throw new Error(`ungültiger Dateiname "${name}"`);
@@ -224,13 +244,13 @@ export function bausteine({ ordner = null, datei = 'MDX' } = {}) {
         return h('li', null, h('a', { href: '#' + s.attrs.id }, h('span', { class: 'k-toc__n' }, textVon(h2.kinder[0])), String(h2.kinder[1]).trim()));
       };
       return h('div', { class: 'l-page' },
-        h('nav', { class: 'k-toc', 'aria-label': 'Inhalt dieser Lerneinheit' },
-          h('p', { class: 'k-toc__title' }, 'Lerneinheit ' + name),
+        h('nav', { class: 'k-toc', 'aria-label': 'Inhalt dieser Seite' },
+          h('p', { class: 'k-toc__title' }, 'Theorie ' + name),
           h('ol', { class: 'k-toc__list' }, abschnitte.map(eintrag)),
           h('div', { class: 'k-progress', 'data-progress-for': nr },
             h('span', { class: 'k-progress__bar' }, h('span', { class: 'k-progress__fill' })),
             h('span', { class: 'k-progress__text' }, `0 von ${abschnitte.length} Abschnitten`)),
-          labor ? h('a', { class: 'k-toc__lab', href: labor }, 'Weiter ins Programmierlabor →') : null),
+          labor ? h('a', { class: 'k-toc__lab', href: labor }, 'Weiter zum Programmieren →') : null),
         h('main', { id: 'inhalt', class: 'l-content' }, k));
     },
     /* Seitenkopf: erster Absatz = Vorspann, Liste = Lernziele, weitere Absätze = kleiner Hinweis */
@@ -239,17 +259,19 @@ export function bausteine({ ordner = null, datei = 'MDX' } = {}) {
       const liste = k.find((x) => istElement(x, 'ul'));
       const absaetze = k.filter((x) => istElement(x, 'p'));
       return h('header', { class: 'k-title' },
-        h('p', { class: 'k-title__label' }, marke),
+        h('p', { class: 'k-title__label' }, String(marke).replace(/ · Lerneinheit$/, ' · Theorie')),
         h('h1', { id: 'h-titel' }, titel),
         absaetze[0] ? h('p', { class: 'k-title__lead' }, absaetze[0].kinder) : null,
-        liste ? [h('p', { class: 'k-title__goals' }, 'Nach dieser Lerneinheit kannst du:'), h('ul', { class: 'k-title__list' }, liste.kinder)] : null,
+        liste ? [h('p', { class: 'k-title__goals' }, 'Danach kannst du:'), h('ul', { class: 'k-title__list' }, liste.kinder)] : null,
         absaetze.slice(1).map((p) => h('p', { class: 'k-small k-muted' }, p.kinder)));
     },
-    Weiter: ({ ziel, knopf = 'Weiter ins Programmierlabor →', kinder }) => h('section', { class: 'k-next', 'aria-labelledby': 'h-next' },
+    Weiter: ({ ziel, knopf = 'Weiter zum Programmieren →', kinder }) => h('section', { class: 'k-next', 'aria-labelledby': 'h-next' },
       h('h2', { id: 'h-next' }, 'Wie geht es weiter?'), ohneLeerraum(kinder), h('p', null, h('a', { class: 'k-btn', href: ziel }, knopf))),
-    Dozent: ({ titel, kinder }) => h('section', { class: 'k-section k-section--dozent', 'aria-labelledby': 'h-doz' },
-      h('h2', { id: 'h-doz', class: 'k-sr' }, 'Für Dozierende'),
-      h('details', { class: 'k-dozent' }, h('summary', null, titel), h('div', { class: 'k-dozent__body' }, ohneLeerraum(kinder)))),
+    /* Ablaufplan für den Dozenten: nicht auf der Seite (index-bauen.mjs schreibt ihn nach api/daten/ablauf.json) */
+    Dozent({ titel, kinder }) {
+      if (dozent) dozent.push({ titel: String(titel || 'Ablaufplan'), html: zuHtml(ohneLeerraum(kinder)) });
+      return null;
+    },
     /* Erklärvideo mit Untertiteln und dem Ersatztext „Video folgt“ */
     Video({ name, id, titel, fehlt = 'Video folgt.', kinder }) {
       /* Gibt es die Datei beim Bauen noch nicht, steht nur der sichtbare Platzhalter da: ohne <video>, <source> und
@@ -268,44 +290,38 @@ export function bausteine({ ordner = null, datei = 'MDX' } = {}) {
         h('figcaption', null, kinder.length ? ausgepackt(kinder) : titel));
     },
 
-    /* Labor: Aufgabenliste, Kopfzeile mit Auswahl und Werkzeugkasten-Knopf, Stationen, Blättern */
-    Labor({ nr, name, lerneinheit, zuhause, training, kinder }) {
+    /* Seite „Programmieren“: Aufgabenliste (Überlagerung, ihr Knopf steht in der Kopfzeile), Stationen, Blättern */
+    Labor({ name, zuhause, training, kinder }) {
       if (training !== undefined && training !== 'freiwillig') throw new Error(`<Labor>: training ist "freiwillig" oder fehlt, nicht "${training}"`);
       const k = ohneLeerraum(kinder);
       const stationen = k.filter((x) => hatKlasse(x, 'l-task'));
-      const knobel = stationen.filter((x) => x.attrs['data-knobel']);
+      const frei = stationen.filter((x) => x.attrs['data-knobel']);
       const pflicht = stationen.filter((x) => !x.attrs['data-knobel']);
       if (pflicht.length < 2) throw new Error('<Labor>: mindestens zwei <Station> erwartet');
-      if (knobel.length > KNOBEL_MAX) throw new Error(`<Labor>: höchstens ${KNOBEL_MAX} <Knobel> je Termin, gefunden ${knobel.length}`);
-      if (knobel.length && stationen.slice(pflicht.length).some((x) => !x.attrs['data-knobel'])) throw new Error('<Labor>: <Knobel> steht als letzte Gruppe, nach allen <Station>');
-      const doppelt = knobel.map((x) => x.attrs.id).filter((id, i, l) => l.indexOf(id) !== i);
-      if (doppelt.length) throw new Error(`<Labor>: <Knobel id="${doppelt[0]}"> kommt doppelt vor`);
-      if (stationen[0].attrs['data-knobel'] || !stationen[0].kinder.some((x) => hatKlasse(x, 'lab__toolbox'))) throw new Error('<Labor>: die erste <Station> muss den <Werkzeugkasten> enthalten');
+      if (frei.filter((x) => hatKlasse(x, 'l-task--knobel')).length > KNOBEL_MAX) throw new Error(`<Labor>: höchstens ${KNOBEL_MAX} <Knobel> je Termin`);
+      if (frei.length > EXTRA_MAX) throw new Error(`<Labor>: höchstens ${EXTRA_MAX} <Extra> je Termin (mit <Knobel>), gefunden ${frei.length}`);
+      if (stationen.slice(pflicht.length).some((x) => !x.attrs['data-knobel'])) throw new Error('<Labor>: <Extra> und <Knobel> stehen als letzte Gruppe, nach allen <Station>');
+      const doppelt = stationen.map((x) => x.attrs.id).filter((id, i, l) => l.indexOf(id) !== i);
+      if (doppelt.length) throw new Error(`<Labor>: die Station id="${doppelt[0]}" kommt doppelt vor`);
       /* training="freiwillig": die Aufgaben in Teil B zählen nirgends mit (data-freiwillig an der Aufgabe) */
       if (training === 'freiwillig') stationen.filter((x) => x.attrs['data-part'] === 'B').forEach((x) => aufgabenIn(x.kinder).forEach((a) => { a.attrs['data-freiwillig'] = true; }));
-      const zeichen = (n, text) => h('span', null, h('svg', { class: 'k-ic', 'aria-hidden': 'true', focusable: 'false' }, h('use', { href: `../assets/img/icons.svg#i-${n}` })), ' ' + text);
+      const symbol = (n) => h('svg', { class: 'k-ic', 'aria-hidden': 'true', focusable: 'false' }, h('use', { href: `../assets/img/icons.svg#i-${n}` }));
+      const zeichen = (n, text) => h('span', null, symbol(n), ' ' + text);
       return h('div', { class: 'lab', 'data-lab': true, 'data-zuhause': zuhause, 'data-training': training },
-        h('nav', { class: 'lab__list', 'aria-label': 'Aufgabenliste' },
+        h('nav', { class: 'lab__list', id: 'lab-liste', 'aria-label': 'Aufgabenliste' },
           h('div', { class: 'lab__listhead' },
-            h('button', { type: 'button', class: 'lab__fold', 'data-lab-fold': true, 'aria-expanded': 'true', 'aria-label': 'Aufgabenliste einklappen' },
-              h('svg', { class: 'k-ic', 'aria-hidden': 'true', focusable: 'false' }, h('use', { href: '../assets/img/icons.svg#i-chevron-left' }))),
-            h('p', { class: 'lab__title' }, 'Programmierlabor ' + String(name).replace(/^Termin (?=\d)/, 'Termin ')), h('a', { class: 'lab__back', href: lerneinheit }, '← Lerneinheit')),
-          h('p', { class: 'lab__count', 'data-lab-count': true }),
+            h('p', { class: 'lab__title' }, 'Aufgaben · ' + name),
+            h('button', { type: 'button', class: 'lab__zu', 'data-lab-zu': true, 'aria-label': 'Aufgabenliste schließen' }, symbol('x'))),
           h('div', { class: 'a-progress', 'data-a-progress': true },
             h('span', { class: 'a-progress__bar' }, h('span', { class: 'a-progress__fill' })),
             h('span', { class: 'a-progress__text' }, '0 Aufgaben gelöst')),
           h('p', { class: 'lab__legend k-small k-muted' }, zeichen('circle', 'offen'), zeichen('half', 'begonnen'), zeichen('done', 'gelöst')),
           h('div', { 'data-lab-items': true })),
         h('main', { id: 'inhalt', class: 'lab__main', tabindex: '-1' },
-          h('div', { class: 'lab__bar' },
-            h('div', { class: 'lab__select' }, h('label', { for: 'lab-select' }, 'Aufgabe'), h('select', { id: 'lab-select' })),
-            h('button', { type: 'button', class: 'k-btn k-btn--ghost k-btn--small', id: 'lab-toolbox-btn', 'aria-expanded': 'false', 'aria-controls': 'lab-drawer' }, 'Werkzeugkasten')),
-          h('section', { class: 'lab__drawer', id: 'lab-drawer', 'aria-label': 'Werkzeugkasten', hidden: true }),
           k,
           h('nav', { class: 'lab__pager', 'aria-label': 'Zwischen Aufgaben wechseln' },
             h('a', { class: 'k-btn k-btn--ghost', id: 'lab-prev', href: '#' + stationen[0].attrs.id }, '← Zurück'),
-            h('a', { class: 'k-btn k-btn--ghost', id: 'lab-next', href: '#' + stationen[1].attrs.id }, 'Weiter →'))),
-        h('div', { class: 'lab__dock', 'data-library-dock': true, 'data-state': 'off' }));
+            h('a', { class: 'k-btn k-btn--ghost', id: 'lab-next', href: '#' + stationen[1].attrs.id }, 'Weiter →'))));
     },
     Werkzeugkasten: ({ kinder }) => h('div', { class: 'lab__toolbox', id: 'lab-toolbox' }, h('div', { class: 'a-syntax-list' }, ohneLeerraum(kinder))),
     Syntaxkarte: ({ id, nr, titel, kinder }) => h('article', { class: 'a-syntax', 'aria-labelledby': id },
@@ -339,16 +355,35 @@ export function bausteine({ ordner = null, datei = 'MDX' } = {}) {
           h('div', { 'data-mirror-after': true, hidden: true }, k.slice(i + 1))));
     },
 
-    Station({ id, titel, teil, sterne = '', min = '', extra = '', kinder, ...rest }) {
-      if (!['A', 'B'].includes(teil)) throw new Error(`<Station id="${id}">: teil ist A oder B (Knobelaufgaben stehen in <Knobel>), nicht "${teil}"`);
+    Station({ id, titel, teil, art, sterne = '', min = '', extra = '', kinder, ...rest }) {
+      if (!['A', 'B'].includes(teil)) throw new Error(`<Station id="${id}">: teil ist A oder B (Freiwilliges steht in <Extra>), nicht "${teil}"`);
+      if (art !== undefined && !ARTEN.includes(art)) throw new Error(`<Station id="${id}">: art ist ${ARTEN.join(', ')} oder fehlt, nicht "${art}"`);
       const falsch = aufgabenIn(kinder).find((a) => KNOBEL_AUFGABE.test(a.attrs['data-id']));
       if (falsch) throw new Error(`<Station id="${id}">: die Aufgabenkennung "${falsch.attrs['data-id']}" ist für Knobelaufgaben reserviert (<Knobel>)`);
-      return h('section', { class: 'l-task', id, 'data-title': titel, 'data-part': teil, 'data-stars': sterne, 'data-min': min, 'data-extra': extra, 'aria-labelledby': 'h-' + id, hidden: true, ...rest },
-        h('header', { class: 'l-task__head' },
-          h('p', { class: 'l-task__kicker' }),
-          h('h2', { class: 'l-task__title', id: 'h-' + id, tabindex: '-1' }, titel),
-          h('p', { class: 'l-task__meta' })),
-        ohneLeerraum(kinder));
+      /* „Vertiefung“ erscheint in der Oberfläche nicht mehr (ältere Seiten behalten die Angabe in der Quelle) */
+      return h('section', { class: 'l-task', id, 'data-title': titel, 'data-part': teil, 'data-art': art, 'data-stars': sterne, 'data-min': min, 'data-extra': extra === 'Vertiefung' ? '' : extra, 'aria-labelledby': 'h-' + id, hidden: true, ...rest },
+        stationsKopf(id, titel), ohneLeerraum(kinder));
+    },
+
+    /* Übung auf der Theorieseite: zählt zum Fortschritt, enthält genau eine <Aufgabe> */
+    Uebung({ id, titel, teil, sterne, kinder }) {
+      if (!/^u-[a-z0-9-]+$/.test(String(id || ''))) throw new Error(`<Uebung id="${id}">: die Kennung beginnt mit u-`);
+      if (!titel) throw new Error(`<Uebung id="${id}">: titel fehlt`);
+      if (!['A', 'B'].includes(teil)) throw new Error(`<Uebung id="${id}">: teil ist A oder B, nicht "${teil}"`);
+      const aufgaben = aufgabenIn(kinder);
+      if (aufgaben.length !== 1) throw new Error(`<Uebung id="${id}">: erwartet genau eine <Aufgabe>, gefunden ${aufgaben.length}`);
+      return h('section', { class: 'k-uebung', id, 'data-title': titel, 'data-part': teil, 'data-stars': sterne, 'aria-labelledby': 'h-' + id },
+        h('h3', { class: 'k-uebung__title', id: 'h-' + id }, titel), ohneLeerraum(kinder));
+    },
+
+    /* Freiwillige Station am Ende der Liste; technisch wie <Knobel> (data-knobel: zählt nirgends), Kennung der Aufgabe frei */
+    Extra({ id, titel, sterne = '', kinder }) {
+      if (!id || !titel) throw new Error(`<Extra id="${id}">: id und titel sind Pflicht`);
+      const aufgaben = aufgabenIn(kinder);
+      if (aufgaben.length !== 1) throw new Error(`<Extra id="${id}">: erwartet genau eine <Aufgabe>, gefunden ${aufgaben.length}`);
+      aufgaben[0].attrs['data-knobel'] = true;
+      return h('section', { class: 'l-task l-task--extra', id, 'data-title': titel, 'data-part': 'K', 'data-knobel': true, 'data-stars': sterne, 'aria-labelledby': 'h-' + id, hidden: true },
+        stationsKopf(id, titel), h('p', { class: 'l-task__knobel' }, EXTRA_SATZ), ohneLeerraum(kinder));
     },
 
     /* Knobelaufgabe: eine freiwillige Station, ganz am Ende des Labors. id="kn-1" oder "kn-2"; darin genau eine
@@ -365,12 +400,7 @@ export function bausteine({ ordner = null, datei = 'MDX' } = {}) {
       if (aufgaben[0].attrs['data-count'] !== undefined) throw new Error(`<Knobel id="${id}">: data-count ist hier nicht nötig (Knobelaufgaben zählen ohnehin nicht)`);
       aufgaben[0].attrs['data-knobel'] = true;
       return h('section', { class: 'l-task l-task--knobel', id, 'data-title': titel, 'data-part': 'K', 'data-knobel': true, 'aria-labelledby': 'h-' + id, hidden: true, ...rest },
-        h('header', { class: 'l-task__head' },
-          h('p', { class: 'l-task__kicker' }),
-          h('h2', { class: 'l-task__title', id: 'h-' + id, tabindex: '-1' }, titel),
-          h('p', { class: 'l-task__meta' })),
-        h('p', { class: 'l-task__knobel' }, KNOBEL_SATZ),
-        ohneLeerraum(kinder));
+        stationsKopf(id, titel), h('p', { class: 'l-task__knobel' }, KNOBEL_SATZ), ohneLeerraum(kinder));
     },
 
     /* Frage, Liste der Antworten ([x] = richtig), danach die Auflösung */
@@ -387,7 +417,7 @@ export function bausteine({ ordner = null, datei = 'MDX' } = {}) {
         h('div', { class: 'k-predict__expl', hidden: true }, ausgepackt(k.slice(liste + 1))));
     },
 
-    Quiz: ({ id, kinder }) => h('div', { class: 'k-quiz', 'data-quiz': id }, ohneLeerraum(kinder), h('div', { class: 'k-score', 'data-score': true, 'aria-live': 'polite' })),
+    Quiz: ({ id, titel, kinder }) => h('div', { class: 'k-quiz', 'data-quiz': id, 'data-titel': titel }, ohneLeerraum(kinder), h('div', { class: 'k-score', 'data-score': true, 'aria-live': 'polite' })),
     Erklaerung: TEIL('erklaerung'),
     Frage({ id, typ, punkte, titel, antwort, tol, kinder, ...rest }) {
       const k = ohneLeerraum(kinder);
@@ -413,6 +443,24 @@ export function bausteine({ ordner = null, datei = 'MDX' } = {}) {
         einleitung[0] ? h('p', { class: 'k-explorable__lead' }, einleitung[0].kinder) : null,
         h('div', { 'data-explorable': name, ...rest }),
         ohne ? h('noscript', null, ohneLeerraum(ohne.kinder)) : null);
+    },
+
+    /* Roboter im Lager: Die Welten stehen als Text in der Seite, roboter.js zeichnet sie schon vor dem ersten Lauf */
+    Roboter({ welt }) {
+      const namen = String(welt || '').split(/[\s,]+/).filter(Boolean);
+      if (!namen.length) throw new Error('<Roboter welt="…">: mindestens eine Weltdatei');
+      const welten = namen.map((name) => {
+        const text = lies(name).replace(/^\n+|\s+$/g, '');
+        try { return { text, ...lagerLesen(text) }; } catch (e) { throw new Error(`<Roboter> ${name}: ${e.message}`); }
+      });
+      const spalten = Math.max(...welten.map((w) => w.spalten));
+      const zeilen = Math.max(spalten / 2.4, ...welten.map((w) => w.zeilen));
+      return [
+        h('link', { rel: 'stylesheet', href: '../assets/css/roboter.css' }),
+        h('script', { src: '../assets/js/roboter.js' }),
+        h('div', { class: 'k-roboter', 'data-roboter': true, style: `--kr-sp:${spalten};--kr-ze:${zeilen}` },
+          welten.map((w) => h('script', { type: 'text/plain', 'data-role': 'welt' }, '\n' + w.text + '\n'))),
+      ];
     },
 
     Python: ({ rolle, datei: name }) => h('script', { type: 'text/x-python', 'data-role': rolle }, '\n' + lies(name).replace(/\s+$/, '') + '\n'),

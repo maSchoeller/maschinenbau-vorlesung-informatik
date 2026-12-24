@@ -1,0 +1,17 @@
+from roboter import *
+
+vor()
+vor()
+vor()
+vor()
+vor()
+vor()
+vor()
+vor()
+nimm()
+rechts()
+vor()
+vor()
+vor()
+vor()
+ablegen()

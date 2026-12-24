@@ -1,6 +1,7 @@
 /* =============================================================
    app/heute.js – Seite „Heute“ (Rolle Navigation)
-   Rangfolge: 1 Dein nächster Schritt (ein Block, ein Hauptknopf) · 2 Warm-up · 3 ein dezenter Hinweis.
+   Rangfolge: 1 Dein nächster Schritt (ein Block, ein Hauptknopf) · 2 Zu Hause offen · 3 ein dezenter Hinweis.
+   Der Platz für die Kurs-Challenge (data-app-slot="lager", index.astro) gehört app/lager.js.
    Ohne Stand bleibt der statisch gerenderte Einstieg („Starte mit Termin 01“) stehen. Kennungen („V01“) bleiben Schlüssel;
    angezeigt wird immer KursApp.termin.lang/kurz (kern.js).
    Liest den Stand über KursStand (stand.js), die letzte Seite aus inf-mb/app/zuletzt.
@@ -12,6 +13,7 @@
   var wurzel = document.querySelector('[data-heute]');
   if (!A || !wurzel) return;
 
+  var ZUHAUSE_HOECHSTENS = 5;
   var HINWEIS_SCHLUESSEL = 'inf-mb-app:heute-hinweise';
   var termine = null, hinweis = null, kontoStatus, planOffen = false;
 
@@ -79,26 +81,27 @@
   function lektionBlock(t, s, wartet, z) {
     var v = s.verstehen, l = s.labor;
     var beginn = hatLaborBeginn(t);
-    var vStand = v.ganz ? (v.gesamt ? 'fertig' : 'offen') : (v.fertig ? 'begonnen' : 'offen');
+    var vStand = v.ganz ? (v.gesamt || v.aufgaben ? 'fertig' : 'offen') : (v.fertig || v.geloest ? 'begonnen' : 'offen');
     var lStand = !l.vorhanden ? 'offen' : (l.ganz ? 'fertig' : (l.geloest || beginn ? 'begonnen' : 'offen'));
-    var vText = v.gesamt ? v.fertig + ' von ' + plural(v.gesamt, 'Abschnitt', 'Abschnitten') : '';
+    var vText = [v.gesamt ? v.fertig + ' von ' + plural(v.gesamt, 'Abschnitt', 'Abschnitten') : '',
+      v.aufgaben ? v.geloest + ' von ' + plural(v.aufgaben, 'Aufgabe', 'Aufgaben') : ''].filter(Boolean).join(' · ');
     var lText = l.gesamt ? l.geloest + ' von ' + plural(l.gesamt, 'Aufgabe', 'Aufgaben') + ' gelöst' : '';
 
-    var vLink = t.lerneinheit + (v.offenAnker && v.fertig ? '#' + v.offenAnker : '');
+    var vLink = t.lerneinheit + (v.offenAnker && (v.fertig || v.geloest) ? '#' + v.offenAnker : '');
     var lLink = (t.labor || t.lerneinheit) + (l.offenAnker && (l.geloest || beginn) ? '#' + l.offenAnker : '');
 
     /* Der eine Hauptknopf: zuerst die zuletzt geöffnete Seite dieses Termins (wenn ihr Teil nicht fertig ist),
-       sonst der erste unfertige Teil, Verstehen vor Labor */
+       sonst der erste unfertige Teil, Theorie vor Programmieren */
     var zuHier = z && z.lektion === t.nr;
     var zuPfad = zuHier ? z.url.split('#')[0] : '';
     var zuLabor = zuHier && !!t.labor && (zuPfad === t.labor || zuPfad.slice(-(t.labor.length + 1)) === '/' + t.labor);
     var knopf;
     if (zuHier && ((zuLabor && l.vorhanden && !l.ganz) || (!zuLabor && !v.ganz))) {
-      knopf = { text: zuLabor ? 'Weiter im Labor' : 'Weiter mit Verstehen', href: z.url };
+      knopf = { text: zuLabor ? 'Weiter mit Programmieren' : 'Weiter mit Theorie', href: z.url };
     } else if (!v.ganz) {
-      knopf = { text: v.fertig ? 'Weiter mit Verstehen' : 'Verstehen starten', href: vLink };
+      knopf = { text: v.fertig || v.geloest ? 'Weiter mit Theorie' : 'Theorie starten', href: vLink };
     } else if (l.vorhanden && !l.ganz) {
-      knopf = { text: l.geloest || beginn ? 'Weiter im Labor' : 'Labor starten', href: lLink };
+      knopf = { text: l.geloest || beginn ? 'Weiter mit Programmieren' : 'Programmieren starten', href: lLink };
     } else {
       knopf = { text: 'Nochmal lesen', href: vLink };
     }
@@ -110,15 +113,16 @@
       wartet ? el('p', { class: 'k-small k-muted', text: 'Dieser Termin ist erst ' + window.KursStand.freigabeText(t.freigabe).replace(/^ab /, 'ab dem ') + ' freigegeben. Du kannst schon hineinschauen.' }) : null,
       el('a', { class: 'k-btn np-gross', href: A.url(knopf.href) }, [el('span', { class: 'np-gross__text', text: knopf.text }), ic('chevron-right')]),
       el('ul', { class: 'np-zeilen' }, [
-        zeile('Verstehen', vStand, vText, A.url(vLink)),
-        l.vorhanden ? zeile('Labor', lStand, lText, A.url(lLink)) : null
+        zeile('Theorie', vStand, vText, A.url(vLink)),
+        l.vorhanden ? zeile('Programmieren', lStand, lText, A.url(lLink)) : null
       ]),
       z && !zuHier ? zuletztZeile(z, t) : null
     ]);
   }
   function hatLaborBeginn(t) {
-    /* Nur prüfbare Teile des Labors zählen als Beginn: nicht Knobelaufgaben (freiwillig), nicht Übungen aus der Lerneinheit */
-    try { var b = window.KursApp.fortschritt.nurPruefbare(t, KS.sofort.lesen(KS.pfad(t.nr, 'begonnen')) || {}); return Object.keys(b).length > 0; } catch (e) { return false; }
+    /* Nur prüfbare Teile der Seite „Programmieren“ zählen als ihr Beginn: nicht Extra, nicht Übungen der Theorie */
+    var seite = { aufgaben: (t.aufgaben || []).filter(function (a) { return a.seite !== 'theorie'; }) };
+    try { var b = window.KursApp.fortschritt.nurPruefbare(seite, KS.sofort.lesen(KS.pfad(t.nr, 'begonnen')) || {}); return Object.keys(b).length > 0; } catch (e) { return false; }
   }
 
   function fertigBlock(z) {
@@ -139,37 +143,34 @@
     ]);
   }
 
-  /* Warm-up: bis zu drei offene Aufgaben aus früheren, begonnenen Lektionen.
-     Je Lektion höchstens zwei (die besten), danach über alle Lektionen ranken: angefangen vor neu,
-     Training (Teil B) vor Labor, leichter vor schwerer; bei Gleichstand die nähere Lektion zuerst. */
-  function warmupWahl(aktIndex, st) {
-    var kandidaten = [];
-    for (var i = aktIndex - 1; i >= 0; i--) {
-      if (!st[i].begonnen || st[i].status === 'fertig') continue;
-      var offen = window.KursStand.offeneAufgaben(termine[i]);
-      offen.map(function (a, k) { return { a: a, k: k, t: termine[i], nah: aktIndex - i, rang: warmupRang(a) }; })
-        .sort(function (x, y) { return x.rang - y.rang || x.k - y.k; })
-        .slice(0, 2).forEach(function (c) { kandidaten.push(c); });
+  /* Zu Hause offen: ungelöste Aufgaben aus Teil B („Zu Hause“) der Termine bis zum aktuellen, neueste zuerst, in der
+     Reihenfolge der Seiten. Ein Termin zählt, sobald du dort etwas getan hast oder sein Datum erreicht ist. */
+  function zuHauseOffen(aktIndex, st) {
+    var liste = [], S = window.KursStand;
+    for (var i = Math.min(aktIndex, termine.length - 1); i >= 0; i--) {
+      var t = termine[i];
+      if (!st[i].begonnen && !(t.freigabe && S.freigegeben(t.freigabe))) continue;
+      S.offeneAufgaben(t).forEach(function (a) { if (a.teil === 'B') liste.push({ a: a, t: t }); });
     }
-    kandidaten.sort(function (x, y) { return x.rang - y.rang || x.nah - y.nah || x.k - y.k; });
-    return kandidaten.slice(0, 3);
+    return liste;
   }
-  function warmupRang(a) { return (a.angefangen ? 0 : 10) + (a.teil === 'B' ? 0 : 5) + (a.sterne || 0); }
-  function warmupBlock(liste) {
+  function zuHauseBlock(liste) {
     if (!liste.length) return null;
-    return el('section', { class: 'np-block', 'aria-labelledby': 'h-warmup' }, [
-      el('h2', { id: 'h-warmup', text: 'Warm-up' }),
-      el('p', { class: 'k-muted', text: 'Kurz wiederholen, was du schon angefangen hast.' }),
-      el('ul', { class: 'np-warmup' }, liste.map(function (w) {
-        var meta = [w.a.teil === 'B' ? 'Training' : 'Labor', w.a.sterne ? 'Stufe ' + w.a.sterne + ' von 4' : ''].filter(Boolean).join(' · ');
+    var rest = liste.length - ZUHAUSE_HOECHSTENS;
+    return el('section', { class: 'np-block', 'aria-labelledby': 'h-zuhause' }, [
+      el('h2', { id: 'h-zuhause', text: 'Zu Hause offen' }),
+      el('ul', { class: 'np-zuhause' }, liste.slice(0, ZUHAUSE_HOECHSTENS).map(function (w) {
+        var theorie = w.a.seite === 'theorie';
+        var meta = [theorie ? 'Theorie' : 'Programmieren', w.a.sterne ? 'Stufe ' + w.a.sterne + ' von 4' : ''].filter(Boolean).join(' · ');
         return el('li', {}, [
-          el('a', { class: 'np-aufgabe', href: A.url(w.t.labor + '#' + w.a.id) }, [
+          el('a', { class: 'np-aufgabe', href: A.url((theorie ? w.t.lerneinheit : w.t.labor) + '#' + w.a.id) }, [
             el('span', { class: 'np-aufgabe__lektion', text: window.KursApp.termin.kurz(w.t.nr) }),
             el('span', { class: 'np-aufgabe__text' }, [el('strong', { text: w.a.titel }), el('span', { class: 'k-small k-muted', text: meta })]),
             ic('chevron-right')
           ])
         ]);
-      }))
+      })),
+      rest > 0 ? el('p', { class: 'k-small k-muted', text: 'Und ' + plural(rest, 'weitere Aufgabe', 'weitere Aufgaben') + '.' }) : null
     ]);
   }
 
@@ -235,7 +236,7 @@
     } else {
       teile.push(fertigBlock(z));
     }
-    teile.push(warmupBlock(warmupWahl(akt ? akt.index : termine.length, st)));
+    teile.push(zuHauseBlock(zuHauseOffen(akt ? akt.index : termine.length - 1, st)));
     teile.push(hinweisBlock(hinweis));
     wurzel.textContent = '';
     teile.forEach(function (t) { if (t) wurzel.appendChild(t); });
@@ -246,7 +247,7 @@
     var sicherheit = setTimeout(function () { wurzel.removeAttribute('data-laedt'); }, 2500);
     Promise.all([A.kurs(), window.KursStand.ladeWahl()]).then(function (r) {
       var d = A.termine.anwenden(r[0]);
-      termine = d.lektionen || [];   /* Lektionen mit Seiten; die 20 Termine des Plans zeigt der Lernpfad */
+      termine = d.lektionen || [];   /* Lektionen mit Seiten; die 22 Termine des Plans zeigt der Lernpfad */
       planOffen = (d.termine || []).some(function (t) { return !t.lektion; });
       clearTimeout(sicherheit);
       hinweis = null;

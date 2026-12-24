@@ -1,218 +1,166 @@
 /* =============================================================
-   explorables-v12.js – interaktive Bausteine für Termin 12 (KI aus Beispielen, Listen durchgehen)
-     data-explorable="nachbar"  „Nächster Nachbar“: zehn ausgedachte Lieder (Tempo, Lautstärke, Klasse Lernen oder Sport) im Feld von 0 bis 10,
-                                zwei Regler oder ein Klick ins Feld setzen das neue Lied, Umschalter 1 oder 3 Nachbarn, Linien mit Abstand,
-                                darunter der Vorschlag. Im Ausgangszustand ist kein neues Lied gesetzt, es gibt keinen Vorschlag.
-     data-explorable="merker"   „Der Merker“: eine Liste von Zahlen Element für Element durchgehen, der Merker kleinste und der Zähler
-                                „neu gesetzt“. Im Ausgangszustand ist der Merker leer, der Zähler steht auf 0, ein Ergebnis fehlt.
-     data-explorable="wort"     „Das nächste Wort“: Mini-Sprachmodell, das nur aufs letzte Wort schaut. Trainingstext mit sechs Sätzen immer
-                                sichtbar, Startwort wählen, Wort für Wort oder ganzen Satz ziehen, Balken mit Anzahl und Prozent, Zähler
-                                „Sätze: n, davon falsch: m“. Im Ausgangszustand ist kein Startwort gewählt.
+   explorables-v12.js – interaktive Bausteine für Termin 12 (Auffrischer, Bestwert, erste Liste)
+     data-explorable="bytewerk"  „Byte-Werkstatt“: zwei Bytes A und B als je acht Kippschalter (Stellenwerte 128 bis 1), Knöpfe UND, ODER, XOR
+                                 und „B wie A“. Die Ergebniszeile zeigt „?“, bis eine Verknüpfung gewählt ist; dann Bits, dezimal und hexadezimal.
+     data-explorable="bestwert"  „Bestwert merken“: das Hauptprogramm des Spiels mit Startwert 1000 oder 0, drei Runden mit einstellbaren
+                                 Versuchen, Tabelle für anzahl und bestwert, Ausgabe je Runde. Feste Schrittliste, keine Python-Ausführung.
+     data-explorable="fach"      „Liste mit Fächern“: punkte = [7, 3, 9, 4] als vier Fächer; Lesen, Ändern, len. Die Nummern der Fächer
+                                 erscheinen erst nach dem ersten Lesen. Eine Nummer ab 4 gibt die Meldung von Python (IndexError).
    Eigenständig wie alle explorables-vNN.js: keine Bibliothek, Texte per textContent.
    Der Rechenkern steht oben und ist ohne Browser prüfbar (module.exports, app/skripte/tests/explorables-v12.test.mjs).
-   Alle Daten sind ausgedacht. Echte Systeme nutzen sehr viele Beispiele, viele Merkmale und viel mehr Text.
-   Meldungstexte ohne Gedankenstrich. Zustand steht immer auch als Wort, Form oder Linienstärke da, nie nur als Farbe.
+   Im Ausgangszustand steht keine Lösung: kein Ergebnis der Byte-Verknüpfung, kein Verlauf des Bestwerts, keine Nummern der Fächer, keine Länge.
+   Meldungstexte ohne Gedankenstrich. Zustand steht immer auch als Wort, Zeichen oder Linienstärke da, nie nur als Farbe.
    ============================================================= */
 (function () {
   'use strict';
 
-  var MINUS = '−';
-  function komma(x, stellen) { return x.toFixed(stellen).replace('.', ','); }
-
-  /* ── Rechenkern: nächster Nachbar ─────────────────────────── */
-  /* Zehn ausgedachte Lieder, Beispiel 10 ist falsch einsortiert (langsam, aber bei Sport gelandet) */
-  var BEISPIELE = [
-    { nr: 1, tempo: 3.2, laut: 3.6, klasse: 'Lernen' },
-    { nr: 2, tempo: 4.7, laut: 1.9, klasse: 'Lernen' },
-    { nr: 3, tempo: 2.0, laut: 1.8, klasse: 'Lernen' },
-    { nr: 4, tempo: 1.4, laut: 3.7, klasse: 'Lernen' },
-    { nr: 5, tempo: 1.1, laut: 1.3, klasse: 'Lernen' },
-    { nr: 6, tempo: 8.5, laut: 6.4, klasse: 'Sport' },
-    { nr: 7, tempo: 7.0, laut: 8.4, klasse: 'Sport' },
-    { nr: 8, tempo: 5.9, laut: 9.4, klasse: 'Sport' },
-    { nr: 9, tempo: 6.9, laut: 6.9, klasse: 'Sport' },
-    { nr: 10, tempo: 2.6, laut: 5.9, klasse: 'Sport' }
-  ];
-  var KLASSEN = ['Lernen', 'Sport'];
-  var MAX_WERT = 10;
-  var HINWEIS_NACHBAR = 'Ausgedachte Lieder. Echte Systeme haben sehr viele Beispiele und viele Merkmale statt zwei.';
-  var NACHBAR_START = 'Noch kein neues Lied gesetzt. Stell Tempo und Lautstärke ein oder klick ins Feld.';
-  function abstand(b, punkt) { return Math.hypot(b.tempo - punkt.tempo, b.laut - punkt.laut); }
-  function ganzGrenze(x) {
-    var n = Math.round(Number(x));
-    if (!isFinite(n)) return 0;
-    return Math.max(0, Math.min(MAX_WERT, n));
-  }
-  /* Die k nächsten Beispiele (bei gleichem Abstand gewinnt die kleinere Nummer) und die Mehrheit ihrer Klassen. k ist 1 oder 3, also nie Gleichstand. */
-  function vorschlag(beispiele, punkt, k) {
-    var sortiert = beispiele.map(function (b) { return { b: b, d: abstand(b, punkt) }; });
-    sortiert.sort(function (a, c) { return a.d - c.d || a.b.nr - c.b.nr; });
-    var nachbarn = sortiert.slice(0, k).map(function (x) { return { nr: x.b.nr, klasse: x.b.klasse, abstand: x.d, tempo: x.b.tempo, laut: x.b.laut }; });
-    var stimmen = {};
-    nachbarn.forEach(function (n) { stimmen[n.klasse] = (stimmen[n.klasse] || 0) + 1; });
-    var klasse = KLASSEN[0];
-    KLASSEN.forEach(function (c) { if ((stimmen[c] || 0) > (stimmen[klasse] || 0)) klasse = c; });
-    return { klasse: klasse, nachbarn: nachbarn, stimmen: stimmen };
-  }
-  function abstandText(x) { return komma(x, 2); }
-  function satzVorschlag(v) { return 'Vorschlag: ' + v.klasse; }
-  function satzNachbarn(v, k) {
-    var teile = v.nachbarn.map(function (n) { return 'Beispiel ' + n.nr + ' (' + n.klasse + '), Abstand ' + abstandText(n.abstand); });
-    return (k === 1 ? 'Der nächste Nachbar ist ' : 'Die drei nächsten Nachbarn sind ') + teile.join('; ') + '.';
+  function ganz(text) {
+    var t = String(text === undefined || text === null ? '' : text).trim();
+    return /^\d+$/.test(t) ? Number(t) : null;
   }
 
-  /* ── Rechenkern: der Merker ───────────────────────────────── */
-  var LISTEN = [
-    { schluessel: 'gemischt', name: 'gemischt', werte: [5, 3, 8, 1, 9, 2] },
-    { schluessel: 'aufsteigend', name: 'aufsteigend', werte: [1, 2, 3, 5, 8, 9] },
-    { schluessel: 'absteigend', name: 'absteigend', werte: [9, 8, 5, 3, 2, 1] },
-    { schluessel: 'doppelt', name: 'mit Doppeltem', werte: [5, 3, 8, 3, 9, 1] }
-  ];
-  var MERKER_START = 'Noch nicht gestartet. Der Merker ist leer.';
-  function listeVon(schluessel) {
-    for (var i = 0; i < LISTEN.length; i++) if (LISTEN[i].schluessel === schluessel) return LISTEN[i];
-    return LISTEN[0];
+  /* ── Rechenkern: Byte-Werkstatt ───────────────────────────── */
+  var STELLEN = [128, 64, 32, 16, 8, 4, 2, 1];
+  var VERKNUEPFUNGEN = ['UND', 'ODER', 'XOR'];
+  var START_A = 92;  /* 0101 1100 */
+  var START_B = 54;  /* 0011 0110 */
+  function istByte(n) { return typeof n === 'number' && isFinite(n) && Math.floor(n) === n && n >= 0 && n <= 255; }
+  function bit(n, stelle) { return (n & stelle) ? 1 : 0; }
+  function bits(n) { return STELLEN.map(function (s) { return bit(n, s); }); }
+  /* „0101 1100“ */
+  function bitsText(n) {
+    var b = bits(n).join('');
+    return b.slice(0, 4) + ' ' + b.slice(4);
   }
-  /* Zustand vor dem ersten Schritt: noch kein Element angesehen, Merker leer */
-  function merkerNeu(werte) { return { werte: werte.slice(), index: -1, merker: null, zaehler: 0, neu: false, fertig: false }; }
-  /* Ein Schritt: Das erste Element wird der Merker (zählt nicht), danach nur bei einem kleineren Wert (<, nicht <=) */
-  function merkerSchritt(s) {
-    if (s.fertig) return s;
-    var i = s.index + 1, w = s.werte[i], merker = s.merker, zaehler = s.zaehler, neu = false;
-    if (i === 0) merker = w;
-    else if (w < merker) { merker = w; zaehler += 1; neu = true; }
-    return { werte: s.werte, index: i, merker: merker, zaehler: zaehler, neu: neu, fertig: i === s.werte.length - 1 };
+  function hex(n) { var h = n.toString(16).toUpperCase(); return h.length < 2 ? '0' + h : h; }
+  /* Kippt das Bit mit dem Stellenwert; mehr als ein Byte entsteht nie */
+  function kippe(n, stelle) { return (n ^ stelle) & 255; }
+  function verknuepfe(art, a, b) {
+    if (art === 'UND') return (a & b) & 255;
+    if (art === 'ODER') return (a | b) & 255;
+    if (art === 'XOR') return (a ^ b) & 255;
+    return null;
   }
-  function merkerLauf(werte) {
-    var s = merkerNeu(werte);
-    while (!s.fertig) s = merkerSchritt(s);
-    return s;
+  /* Ergebnisanzeige: ohne Verknüpfung nur Fragezeichen, kein Ergebnis */
+  function ergebnis(art, a, b) {
+    if (VERKNUEPFUNGEN.indexOf(art) < 0) return { gewaehlt: false, bits: null, text: '?', dez: '?', hex: '?', satz: 'Noch keine Verknüpfung gewählt. Das Ergebnis zeigt „?“.' };
+    var r = verknuepfe(art, a, b);
+    return {
+      gewaehlt: true, wert: r, bits: bits(r), text: bitsText(r), dez: String(r), hex: hex(r),
+      satz: 'A ' + art + ' B ergibt ' + bitsText(r) + ', dezimal ' + r + ', hexadezimal ' + hex(r) + '.'
+    };
   }
-  function malWort(n) { return n === 1 ? '1-mal' : n + '-mal'; }
-  function satzZaehler(n) { return 'Der Merker wurde ' + malWort(n) + ' neu gesetzt'; }
-  function satzMerker(s) {
-    if (s.index < 0) return MERKER_START;
-    var w = s.werte[s.index], t;
-    if (s.index === 0) t = 'Das erste Element ' + w + ' wird der Merker.';
-    else if (s.neu) t = w + ' ist kleiner als der Merker. Der Merker ist jetzt ' + s.merker + '.';
-    else t = w + ' ist nicht kleiner als der Merker ' + s.merker + '. Der Merker bleibt.';
-    if (s.fertig) t += ' Die Liste ist zu Ende. Die kleinste Zahl ist ' + s.merker + '. ' + satzZaehler(s.zaehler) + '.';
-    return t;
-  }
+  function satzByte(name, n) { return name + ' ist ' + bitsText(n) + ', dezimal ' + n + ', hexadezimal ' + hex(n) + '.'; }
 
-  /* ── Rechenkern: das nächste Wort ─────────────────────────── */
-  var TEXT = [
-    'Paris ist die Hauptstadt von Frankreich .',
-    'Berlin ist die Hauptstadt von Deutschland .',
-    'Rom ist die Hauptstadt von Italien .',
-    'Paris ist eine große Stadt .',
-    'Berlin ist eine große Stadt .',
-    'Rom ist eine große Stadt .'
-  ];
-  var STARTWORTE = ['Paris', 'Berlin', 'Rom'];
-  var PAARE = { Paris: 'Frankreich', Berlin: 'Deutschland', Rom: 'Italien' };
-  var ENDE = '.';
-  var HINWEIS_WORT = 'Ausgedachter Text. Echte Sprachmodelle lesen sehr viel mehr Text und schauen auf viele Wörter davor. Das Urteil stimmt oder stimmt nicht kommt vom Baustein, nicht vom Modell.';
-  var WORT_START = 'Noch kein Startwort gewählt.';
-  function woerter(satz) { return satz.split(' '); }
-  /* modell: je Wort die Folgewörter mit Anzahl, in der Reihenfolge ihres ersten Auftretens */
-  function zaehleModell(saetze) {
-    var m = {};
-    saetze.forEach(function (satz) {
-      var w = woerter(satz), i, a, b, liste, j, gefunden;
-      for (i = 0; i < w.length - 1; i++) {
-        a = w[i]; b = w[i + 1];
-        if (!Object.prototype.hasOwnProperty.call(m, a)) m[a] = [];
-        liste = m[a]; gefunden = false;
-        for (j = 0; j < liste.length; j++) if (liste[j].wort === b) { liste[j].anzahl += 1; gefunden = true; }
-        if (!gefunden) liste.push({ wort: b, anzahl: 1 });
-      }
-    });
-    return m;
+  /* ── Rechenkern: Bestwert merken ──────────────────────────── */
+  var RUNDEN = 3, VERS_MIN = 1, VERS_MAX = 7;
+  var START_WERTE = [1000, 0];
+  var START_VERSUCHE = [6, 4, 7];
+  function klemme(n) { return Math.max(VERS_MIN, Math.min(VERS_MAX, n)); }
+  function aendereVersuche(n, delta) { return klemme(n + delta); }
+  /* Das Hauptprogramm; Zeile 0 hängt vom Startwert ab (Station 6 und 7 im Labor) */
+  function programm(start) {
+    return [
+      { text: 'bestwert = ' + start, ein: 0 },
+      { text: 'weiter = "ja"', ein: 0 },
+      { text: 'while weiter == "ja":', ein: 0 },
+      { text: 'anzahl = spiel()', ein: 1 },
+      { text: 'if anzahl < bestwert:', ein: 1 },
+      { text: 'bestwert = anzahl', ein: 2 },
+      { text: 'print("Bestwert:", bestwert)', ein: 1 }
+    ];
   }
-  /* Wahrscheinlichkeit gleich Anzahl durch Summe */
-  function folgen(modell, wort) {
-    var liste = Object.prototype.hasOwnProperty.call(modell, wort) ? modell[wort] : [];
-    var summe = liste.reduce(function (s, x) { return s + x.anzahl; }, 0);
-    return liste.map(function (x) { return { wort: x.wort, anzahl: x.anzahl, summe: summe, anteil: x.anzahl / summe, prozent: Math.round(100 * x.anzahl / summe) }; });
+  var Z_ERSETZEN = 5;
+  function neuerLauf(start) { return { start: start, bestwert: start, runden: [] }; }
+  function fertigLauf(l) { return l.runden.length >= RUNDEN; }
+  /* Eine Runde; anzahlen sind die Versuche der drei Runden. Ist der Lauf fertig, bleibt alles, wie es ist. */
+  function spieleRunde(l, anzahlen) {
+    if (fertigLauf(l)) return { lauf: l, ignoriert: true };
+    var i = l.runden.length, anzahl = anzahlen[i];
+    var ersetzt = anzahl < l.bestwert;
+    var bw = ersetzt ? anzahl : l.bestwert;
+    var runde = { nr: i + 1, anzahl: anzahl, ersetzt: ersetzt, bestwert: bw, ausgabe: 'Bestwert: ' + bw };
+    return { lauf: { start: l.start, bestwert: bw, runden: l.runden.concat([runde]) }, ignoriert: false };
   }
-  /* Zieht das nächste Wort mit einer Zufallszahl r aus [0, 1): die Anteile liegen hintereinander auf dem Strahl */
-  function ziehe(modell, wort, r) {
-    var f = folgen(modell, wort), grenze = 0, i;
-    if (!f.length) return null;
-    for (i = 0; i < f.length; i++) {
-      grenze += f[i].anteil;
-      if (r < grenze - 1e-12) return f[i].wort;
-    }
-    return f[f.length - 1].wort;
+  /* Der ganze Verlauf von bestwert für gegebene Versuche (für den Test; der Baustein zeigt ihn Runde für Runde) */
+  function verlauf(start, anzahlen) {
+    var l = neuerLauf(start), r;
+    while (!fertigLauf(l)) { r = spieleRunde(l, anzahlen); l = r.lauf; }
+    return l.runden.map(function (x) { return x.bestwert; });
   }
-  /* Ganzer Satz ab dem Startwort; zufall liefert Zahlen aus [0, 1) */
-  function ziehSatz(modell, start, zufall) {
-    var satz = [start], w = start, n = 0;
-    while (w !== ENDE && n < 50) { w = ziehe(modell, w, zufall()); satz.push(w); n += 1; }
-    return satz;
+  /* Welche Zeilen in dieser Runde liefen: Zeile 0 und 1 nur in der ersten, Zeile 5 nur bei einer neuen Bestmarke */
+  function zeilenLauf(runde) {
+    var z = [];
+    if (runde.nr === 1) z.push(0, 1);
+    z.push(2, 3, 4);
+    if (runde.ersetzt) z.push(Z_ERSETZEN);
+    z.push(6, 7);
+    return z;
   }
-  function satzText(woerterListe) { return woerterListe.join(' '); }
-  /* Stimmt ein Hauptstadt-Satz? Andere Sätze (eine große Stadt) werden nicht bewertet: null */
-  function bewerte(woerterListe) {
-    if (woerterListe[1] !== 'ist' || woerterListe[2] !== 'die' || woerterListe[3] !== 'Hauptstadt' || woerterListe[4] !== 'von') return null;
-    return PAARE[woerterListe[0]] === woerterListe[5];
+  /* Satz je Runde: sagt, ob bestwert ersetzt wurde, und nennt den vorherigen Wert als Zahl */
+  function satzRundeVoll(l, i) {
+    var r = l.runden[i], vorher = i === 0 ? l.start : l.runden[i - 1].bestwert;
+    if (r.ersetzt) return 'Runde ' + r.nr + ': anzahl ist ' + r.anzahl + '. ' + r.anzahl + ' ist kleiner als ' + vorher + ', also wird bestwert ' + r.anzahl + '. Ausgabe: Bestwert: ' + r.bestwert + '.';
+    return 'Runde ' + r.nr + ': anzahl ist ' + r.anzahl + '. ' + r.anzahl + ' ist nicht kleiner als ' + vorher + ', also bleibt bestwert ' + r.bestwert + '. Ausgabe: Bestwert: ' + r.bestwert + '.';
   }
-  function wortNeu() { return { start: null, satz: [], fertig: false, gezogen: [], anzahl: 0, falsch: 0 }; }
-  function wortWaehle(s, start) {
-    return { start: start, satz: [start], fertig: false, gezogen: s.gezogen, anzahl: s.anzahl, falsch: s.falsch };
+  var BESTWERT_START = 'Noch keine Runde gelaufen. Die Tabelle ist leer.';
+
+  /* ── Rechenkern: Liste mit Fächern ────────────────────────── */
+  var LISTE_START = [7, 3, 9, 4];
+  var MAX_NR = 9, MAX_WERT = 999;
+  var MELDUNG_NR = 'Schreib eine Nummer von 0 bis ' + MAX_NR + '.';
+  var MELDUNG_NEG = 'Hier zählt der Baustein von 0 an.';
+  var MELDUNG_WERT = 'Schreib eine ganze Zahl von 0 bis ' + MAX_WERT + '.';
+  /* Wörtlich die Meldungen von Python 3.13: beim Lesen und beim Zuweisen */
+  var INDEX_LESEN = 'IndexError: list index out of range';
+  var INDEX_AENDERN = 'IndexError: list assignment index out of range';
+  function pruefeNr(text) {
+    var t = String(text === undefined || text === null ? '' : text).trim();
+    if (/^-\d+$/.test(t)) return { ok: false, meldung: MELDUNG_NEG };
+    var n = ganz(t);
+    if (n === null || n > MAX_NR) return { ok: false, meldung: MELDUNG_NR };
+    return { ok: true, zahl: n };
   }
-  /* Ein Wort ziehen. Ist der letzte Satz fertig, beginnt ein neuer beim Startwort. */
-  function wortSchritt(modell, s, zufall) {
-    if (s.start === null) return s;
-    var satz = s.fertig ? [s.start] : s.satz.slice();
-    var w = ziehe(modell, satz[satz.length - 1], zufall());
-    satz.push(w);
-    var fertig = w === ENDE, gezogen = s.gezogen, anzahl = s.anzahl, falsch = s.falsch, b;
-    if (fertig) {
-      b = bewerte(satz);
-      gezogen = gezogen.concat([{ text: satzText(satz), urteil: b }]);
-      anzahl += 1; if (b === false) falsch += 1;
-    }
-    return { start: s.start, satz: satz, fertig: fertig, gezogen: gezogen, anzahl: anzahl, falsch: falsch };
+  function pruefeWert(text) {
+    var n = ganz(text);
+    if (n === null || n > MAX_WERT) return { ok: false, meldung: MELDUNG_WERT };
+    return { ok: true, zahl: n };
   }
-  /* Ganzen Satz ziehen: einen angefangenen Satz zu Ende, sonst einen neuen */
-  function wortSatz(modell, s, zufall) {
-    if (s.start === null) return s;
-    var t = s.fertig ? wortSchritt(modell, { start: s.start, satz: [s.start], fertig: false, gezogen: s.gezogen, anzahl: s.anzahl, falsch: s.falsch }, zufall) : wortSchritt(modell, s, zufall);
-    var n = 0;
-    while (!t.fertig && n < 50) { t = wortSchritt(modell, t, zufall); n += 1; }
-    return t;
+  function listeText(liste) { return 'punkte = [' + liste.join(', ') + ']'; }
+  /* punkte[nr] lesen: bei einer Nummer ab len(liste) steht die Meldung von Python */
+  function lesen(liste, nr) {
+    var code = 'punkte[' + nr + ']';
+    if (nr >= liste.length) return { ok: false, code: code, meldung: INDEX_LESEN };
+    return { ok: true, code: code, wert: liste[nr], ausgabe: String(liste[nr]) };
   }
-  function satzZahl(s) { return 'Sätze: ' + s.anzahl + ', davon falsch: ' + s.falsch; }
-  function urteilWort(b) { return b === true ? 'stimmt' : (b === false ? 'stimmt nicht' : ''); }
-  function satzWort(s) {
-    if (s.start === null) return WORT_START;
-    var t = 'Der Satz lautet: ' + satzText(s.satz) + '.';
-    if (s.fertig) { var b = bewerte(s.satz); t = 'Der Satz ist zu Ende: ' + satzText(s.satz) + (b === null ? '' : ' (' + urteilWort(b) + ')') + '. ' + satzZahl(s) + '.'; }
-    return t;
+  function aendern(liste, nr, wert) {
+    var code = 'punkte[' + nr + '] = ' + wert;
+    if (nr >= liste.length) return { ok: false, code: code, liste: liste, meldung: INDEX_AENDERN };
+    var neu = liste.slice(); neu[nr] = wert;
+    return { ok: true, code: code, liste: neu };
   }
-  function balkenFrage(wort) { return 'Wie geht es nach ' + wort + ' weiter?'; }
-  function balkenText(f) { return f.wort + ': ' + f.anzahl + ' von ' + f.summe + ' (' + f.prozent + ' %)'; }
+  function laenge(liste) { return liste.length; }
+  function satzLesen(r) { return r.code + (r.ok ? ' ergibt ' + r.ausgabe + '.' : ' ergibt die Meldung ' + r.meldung + '.'); }
+  function satzAendern(r) { return r.ok ? r.code + '. Jetzt gilt ' + listeText(r.liste) + '.' : r.code + ' ergibt die Meldung ' + r.meldung + '.'; }
+  var FACH_START = 'Noch nichts gelesen. Die Länge zeigt „?“.';
 
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
-      MINUS: MINUS, komma: komma,
-      BEISPIELE: BEISPIELE, KLASSEN: KLASSEN, MAX_WERT: MAX_WERT, HINWEIS_NACHBAR: HINWEIS_NACHBAR, NACHBAR_START: NACHBAR_START,
-      abstand: abstand, ganzGrenze: ganzGrenze, vorschlag: vorschlag, abstandText: abstandText, satzVorschlag: satzVorschlag, satzNachbarn: satzNachbarn,
-      LISTEN: LISTEN, MERKER_START: MERKER_START, listeVon: listeVon, merkerNeu: merkerNeu, merkerSchritt: merkerSchritt, merkerLauf: merkerLauf,
-      malWort: malWort, satzZaehler: satzZaehler, satzMerker: satzMerker,
-      TEXT: TEXT, STARTWORTE: STARTWORTE, PAARE: PAARE, ENDE: ENDE, HINWEIS_WORT: HINWEIS_WORT, WORT_START: WORT_START,
-      zaehleModell: zaehleModell, folgen: folgen, ziehe: ziehe, ziehSatz: ziehSatz, satzText: satzText, bewerte: bewerte,
-      wortNeu: wortNeu, wortWaehle: wortWaehle, wortSchritt: wortSchritt, wortSatz: wortSatz, satzZahl: satzZahl, urteilWort: urteilWort,
-      satzWort: satzWort, balkenFrage: balkenFrage, balkenText: balkenText
+      ganz: ganz,
+      STELLEN: STELLEN, VERKNUEPFUNGEN: VERKNUEPFUNGEN, START_A: START_A, START_B: START_B, istByte: istByte, bit: bit, bits: bits, bitsText: bitsText,
+      hex: hex, kippe: kippe, verknuepfe: verknuepfe, ergebnis: ergebnis, satzByte: satzByte,
+      RUNDEN: RUNDEN, VERS_MIN: VERS_MIN, VERS_MAX: VERS_MAX, START_WERTE: START_WERTE, START_VERSUCHE: START_VERSUCHE, aendereVersuche: aendereVersuche,
+      programm: programm, Z_ERSETZEN: Z_ERSETZEN, neuerLauf: neuerLauf, fertigLauf: fertigLauf, spieleRunde: spieleRunde, verlauf: verlauf,
+      zeilenLauf: zeilenLauf, satzRundeVoll: satzRundeVoll, BESTWERT_START: BESTWERT_START,
+      LISTE_START: LISTE_START, MAX_NR: MAX_NR, MAX_WERT: MAX_WERT, MELDUNG_NR: MELDUNG_NR, MELDUNG_NEG: MELDUNG_NEG, MELDUNG_WERT: MELDUNG_WERT,
+      INDEX_LESEN: INDEX_LESEN, INDEX_AENDERN: INDEX_AENDERN, pruefeNr: pruefeNr, pruefeWert: pruefeWert, listeText: listeText,
+      lesen: lesen, aendern: aendern, laenge: laenge, satzLesen: satzLesen, satzAendern: satzAendern, FACH_START: FACH_START
     };
   }
   if (typeof document === 'undefined') return;
 
   /* ── DOM-Hilfen ───────────────────────────────────────────── */
   var nr = 0;
-  var SVGNS = 'http://www.w3.org/2000/svg';
   function el(tag, attrs, kinder) {
     var n = document.createElement(tag);
     Object.keys(attrs || {}).forEach(function (k) {
@@ -223,229 +171,262 @@
     (kinder || []).forEach(function (c) { if (c) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
     return n;
   }
-  function sv(tag, attrs, text) {
-    var n = document.createElementNS(SVGNS, tag);
-    Object.keys(attrs || {}).forEach(function (k) { n.setAttribute(k, attrs[k]); });
-    if (text !== undefined) n.textContent = text;
-    return n;
-  }
   function aktion(text, leise) { return el('button', { type: 'button', class: 'v12-aktion' + (leise ? ' v12-aktion--leise' : ''), text: text }); }
   function sperre(b, aus) { b.setAttribute('aria-disabled', aus ? 'true' : 'false'); b.classList.toggle('is-aus', !!aus); }
-  function prozent(x) { return (Math.round(x * 1000) / 10) + '%'; }
+  function gesperrt(b) { return b.getAttribute('aria-disabled') === 'true'; }
 
-  /* ── nachbar ──────────────────────────────────────────────── */
-  var FELD = 440, RAND = 36;
-  function px(x) { return RAND + (x / MAX_WERT) * (FELD - 2 * RAND); }
-  function py(y) { return FELD - RAND - (y / MAX_WERT) * (FELD - 2 * RAND); }
-  function marke(b, klein) {
-    /* Kreis für Lernen, Quadrat für Sport */
-    var r = klein ? 7 : 9, x = px(b.tempo), y = py(b.laut);
-    return b.klasse === 'Lernen'
-      ? sv('circle', { cx: x, cy: y, r: r, class: 'v12-m v12-m--lernen' })
-      : sv('rect', { x: x - r, y: y - r, width: 2 * r, height: 2 * r, class: 'v12-m v12-m--sport' });
-  }
-  function initNachbar(host) {
-    var id = 'v12-nachbar-' + (++nr);
-    var punkt = null, k = 1;
+  /* ── bytewerk ─────────────────────────────────────────────── */
+  function initBytewerk(host) {
+    var id = 'v12-bytewerk-' + (++nr);
+    var wert = { A: START_A, B: START_B }, art = null;
     host.textContent = '';
-    var tempo = el('input', { type: 'range', id: id + '-tempo', class: 'v12-regler', min: '0', max: String(MAX_WERT), step: '1', value: '5' });
-    var laut = el('input', { type: 'range', id: id + '-laut', class: 'v12-regler', min: '0', max: String(MAX_WERT), step: '1', value: '5' });
-    var tempoWert = el('output', { class: 'v12-wert', 'for': id + '-tempo', text: '–' });
-    var lautWert = el('output', { class: 'v12-wert', 'for': id + '-laut', text: '–' });
-    var knopf1 = el('button', { type: 'button', class: 'v12-wahl', 'aria-pressed': 'true', text: '1 Nachbar' });
-    var knopf3 = el('button', { type: 'button', class: 'v12-wahl', 'aria-pressed': 'false', text: '3 Nachbarn' });
-    var svg = sv('svg', { viewBox: '0 0 ' + FELD + ' ' + FELD, class: 'v12-feld', role: 'img', 'aria-label': 'Feld mit zehn Beispielliedern. Klick setzt ein neues Lied.' });
-    var ebeneLinien = sv('g', {}), ebeneBeispiele = sv('g', {}), ebeneNeu = sv('g', {});
-    var i;
-    for (i = 0; i <= MAX_WERT; i += 2) {
-      svg.appendChild(sv('line', { x1: px(i), y1: py(0), x2: px(i), y2: py(MAX_WERT), class: 'v12-gitter' }));
-      svg.appendChild(sv('line', { x1: px(0), y1: py(i), x2: px(MAX_WERT), y2: py(i), class: 'v12-gitter' }));
-      svg.appendChild(sv('text', { x: px(i), y: FELD - RAND + 18, class: 'v12-achse', 'text-anchor': 'middle' }, String(i)));
-      svg.appendChild(sv('text', { x: RAND - 8, y: py(i) + 4, class: 'v12-achse', 'text-anchor': 'end' }, String(i)));
+    var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
+    var zeilen = {};
+    function reihe(name) {
+      var knoepfe = STELLEN.map(function (s) {
+        var k = el('button', { type: 'button', class: 'v12-bit', 'aria-pressed': 'false', 'aria-label': name + ', Stellenwert ' + s + ', Bit ist 0' });
+        k.appendChild(el('span', { class: 'v12-bit__wert', text: String(s), 'aria-hidden': 'true' }));
+        k.appendChild(el('span', { class: 'v12-bit__zahl', text: '0', 'aria-hidden': 'true' }));
+        k.addEventListener('click', function () { wert[name] = kippe(wert[name], s); zeige(true, satzByte(name, wert[name])); });
+        return k;
+      });
+      var dez = el('span', { class: 'v12-zahlen' });
+      var zeile = el('div', { class: 'v12-reihe', role: 'group', 'aria-label': 'Byte ' + name }, [
+        el('span', { class: 'v12-reihe__name', text: name }),
+        el('div', { class: 'v12-bits' }, knoepfe), dez
+      ]);
+      zeilen[name] = { knoepfe: knoepfe, dez: dez };
+      return zeile;
     }
-    svg.appendChild(sv('rect', { x: px(0), y: py(MAX_WERT), width: px(MAX_WERT) - px(0), height: py(0) - py(MAX_WERT), class: 'v12-rahmen' }));
-    svg.appendChild(sv('text', { x: FELD / 2, y: FELD - 4, class: 'v12-achse v12-achse--name', 'text-anchor': 'middle' }, 'Tempo'));
-    svg.appendChild(sv('text', { x: 10, y: FELD / 2, class: 'v12-achse v12-achse--name', 'text-anchor': 'middle', transform: 'rotate(-90 10 ' + (FELD / 2) + ')' }, 'Lautstärke'));
-    svg.appendChild(ebeneLinien); svg.appendChild(ebeneBeispiele); svg.appendChild(ebeneNeu);
-    BEISPIELE.forEach(function (b) {
-      var g = sv('g', {});
-      g.appendChild(marke(b, false));
-      g.appendChild(sv('text', { x: px(b.tempo) + 12, y: py(b.laut) - 10, class: 'v12-beschr' }, b.nr + ' ' + b.klasse));
-      ebeneBeispiele.appendChild(g);
+    var rA = reihe('A'), rB = reihe('B');
+    var opKnoepfe = VERKNUEPFUNGEN.map(function (v) {
+      var k = el('button', { type: 'button', class: 'v12-aktion', 'aria-pressed': 'false', text: v });
+      k.addEventListener('click', function () { art = v; zeige(true, ergebnis(art, wert.A, wert.B).satz); });
+      return k;
     });
-    var legende = el('p', { class: 'v12-legende k-small' }, [
-      'Kreis: Lernen. Quadrat: Sport. Raute: das neue Lied.'
+    var gleich = aktion('B wie A', true);
+    gleich.addEventListener('click', function () { wert.B = wert.A; zeige(true, 'B ist jetzt gleich A. ' + satzByte('B', wert.B)); });
+    var ergZellen = STELLEN.map(function () { return el('span', { class: 'v12-erg__bit', text: '?' }); });
+    var ergZahlen = el('span', { class: 'v12-zahlen' });
+    var ergReihe = el('div', { class: 'v12-reihe v12-reihe--erg', role: 'group', 'aria-label': 'Ergebnis' }, [
+      el('span', { class: 'v12-reihe__name', text: 'Ergebnis' }),
+      el('div', { class: 'v12-bits' }, ergZellen), ergZahlen
     ]);
-    var hinweis = el('p', { class: 'k-small k-muted v12-hinweis-klein', text: HINWEIS_NACHBAR });
-    var ergebnis = el('p', { class: 'v12-ergebnis', text: '' });
-    var liste = el('ul', { class: 'v12-nachbarn', 'aria-label': 'Die gewählten Nachbarn' });
-    var jetzt = el('p', { class: 'v12-jetzt', text: NACHBAR_START });
-    var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
-    function zeige(ansagen) {
-      ebeneLinien.textContent = ''; ebeneNeu.textContent = ''; liste.textContent = '';
-      knopf1.setAttribute('aria-pressed', k === 1 ? 'true' : 'false'); knopf3.setAttribute('aria-pressed', k === 3 ? 'true' : 'false');
-      if (!punkt) {
-        ergebnis.textContent = ''; ergebnis.hidden = true; jetzt.textContent = NACHBAR_START;
-        tempoWert.textContent = '–'; lautWert.textContent = '–';
-        if (ansagen) status.textContent = NACHBAR_START;
-        return;
-      }
-      var v = vorschlag(BEISPIELE, punkt, k);
-      v.nachbarn.forEach(function (n) {
-        var x1 = px(punkt.tempo), y1 = py(punkt.laut), x2 = px(n.tempo), y2 = py(n.laut);
-        ebeneLinien.appendChild(sv('line', { x1: x1, y1: y1, x2: x2, y2: y2, class: 'v12-linie' }));
-        var t = sv('text', { x: (x1 + x2) / 2 + 6, y: (y1 + y2) / 2 - 6, class: 'v12-abst' }, abstandText(n.abstand));
-        ebeneLinien.appendChild(t);
-        liste.appendChild(el('li', { class: 'v12-nachbarn__zeile' }, [
-          el('span', { class: 'v12-nachbarn__nr', text: 'Beispiel ' + n.nr }), el('span', { text: n.klasse }), el('span', { class: 'v12-nachbarn__abst', text: 'Abstand ' + abstandText(n.abstand) })
-        ]));
-      });
-      var cx = px(punkt.tempo), cy = py(punkt.laut), r = 11;
-      ebeneNeu.appendChild(sv('polygon', { points: [cx + ',' + (cy - r), (cx + r) + ',' + cy, cx + ',' + (cy + r), (cx - r) + ',' + cy].join(' '), class: 'v12-m v12-m--neu' }));
-      tempoWert.textContent = String(punkt.tempo); lautWert.textContent = String(punkt.laut);
-      ergebnis.hidden = false; ergebnis.textContent = satzVorschlag(v);
-      jetzt.textContent = 'Neues Lied: Tempo ' + punkt.tempo + ', Lautstärke ' + punkt.laut + '. ' + (k === 1 ? '1 Nachbar.' : '3 Nachbarn.');
-      if (ansagen) status.textContent = jetzt.textContent + ' ' + satzNachbarn(v, k) + ' ' + satzVorschlag(v) + '.';
-    }
-    function setze(t, l) {
-      punkt = { tempo: ganzGrenze(t), laut: ganzGrenze(l) };
-      tempo.value = String(punkt.tempo); laut.value = String(punkt.laut);
-      zeige(true);
-    }
-    tempo.addEventListener('input', function () { setze(tempo.value, laut.value); });
-    laut.addEventListener('input', function () { setze(tempo.value, laut.value); });
-    svg.addEventListener('click', function (e) {
-      var r = svg.getBoundingClientRect();
-      if (!r.width) return;
-      var fx = (e.clientX - r.left) / r.width * FELD, fy = (e.clientY - r.top) / r.height * FELD;
-      setze((fx - RAND) / (FELD - 2 * RAND) * MAX_WERT, (FELD - RAND - fy) / (FELD - 2 * RAND) * MAX_WERT);
-    });
-    knopf1.addEventListener('click', function () { k = 1; zeige(true); });
-    knopf3.addEventListener('click', function () { k = 3; zeige(true); });
-    zeige(false);
-    host.appendChild(el('div', { class: 'v12-nachbar' }, [
-      el('div', { class: 'v12-nachbar__links' }, [
-        el('div', { class: 'v12-reglerzeile' }, [el('label', { for: id + '-tempo', text: 'Tempo (0 bis ' + MAX_WERT + ')' }), tempo, tempoWert]),
-        el('div', { class: 'v12-reglerzeile' }, [el('label', { for: id + '-laut', text: 'Lautstärke (0 bis ' + MAX_WERT + ')' }), laut, lautWert]),
-        el('div', { class: 'v12-wahlgruppe', role: 'group', 'aria-label': 'Wie viele Nachbarn zählen' }, [knopf1, knopf3]),
-        jetzt, ergebnis, liste, hinweis, status
-      ]),
-      el('div', { class: 'v12-nachbar__rechts' }, [svg, legende])
-    ]));
-  }
-
-  /* ── merker ───────────────────────────────────────────────── */
-  function initMerker(host) {
-    var id = 'v12-merker-' + (++nr);
-    var gewaehlt = LISTEN[0], s = merkerNeu(gewaehlt.werte);
-    host.textContent = '';
-    var auswahl = el('select', { id: id + '-liste', class: 'v12-auswahl' });
-    LISTEN.forEach(function (l) { auswahl.appendChild(el('option', { value: l.schluessel, text: l.name })); });
-    var weiter = aktion('Nächstes Element'), vonVorn = aktion('Von vorn', true);
-    var kaesten = el('ol', { class: 'v12-kaesten', 'aria-label': 'Die Liste' });
-    var merkerWert = el('span', { class: 'v12-merker__wert' });
-    var merkerKasten = el('div', { class: 'v12-merker' }, [el('span', { class: 'v12-merker__name', text: 'kleinste' }), merkerWert]);
-    var zaehler = el('p', { class: 'v12-zaehler' });
     var satz = el('p', { class: 'v12-jetzt' });
-    var ergebnis = el('p', { class: 'v12-ergebnis', hidden: '' });
-    var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
-    function zeige(ansagen, vorsatz) {
-      kaesten.textContent = '';
-      s.werte.forEach(function (w, i) {
-        var klassen = 'v12-kasten' + (i === s.index ? ' is-jetzt' : '') + (i < s.index ? ' is-gesehen' : '');
-        var li = el('li', { class: klassen }, [el('span', { class: 'v12-kasten__wert', text: String(w) }), el('span', { class: 'v12-kasten__nr', text: 'Index ' + i })]);
-        if (i === s.index) li.setAttribute('aria-current', 'step');
-        kaesten.appendChild(li);
+    function zeige(ansagen, text) {
+      ['A', 'B'].forEach(function (n) {
+        var b = bits(wert[n]);
+        zeilen[n].knoepfe.forEach(function (k, i) {
+          k.setAttribute('aria-pressed', b[i] ? 'true' : 'false');
+          k.classList.toggle('is-an', !!b[i]);
+          k.querySelector('.v12-bit__zahl').textContent = String(b[i]);
+          k.setAttribute('aria-label', n + ', Stellenwert ' + STELLEN[i] + ', Bit ist ' + b[i]);
+        });
+        zeilen[n].dez.textContent = 'dezimal ' + wert[n] + ', hex ' + hex(wert[n]);
       });
-      merkerWert.textContent = s.merker === null ? 'leer' : String(s.merker);
-      merkerKasten.classList.toggle('is-leer', s.merker === null);
-      merkerKasten.classList.toggle('is-neu', !!s.neu);
-      zaehler.textContent = satzZaehler(s.zaehler);
-      satz.textContent = satzMerker(s);
-      ergebnis.hidden = !s.fertig;
-      if (s.fertig) ergebnis.textContent = 'Die kleinste Zahl ist ' + s.merker + '.';
-      sperre(weiter, s.fertig);
-      if (ansagen) status.textContent = (vorsatz || '') + satzMerker(s);
+      opKnoepfe.forEach(function (k) { k.setAttribute('aria-pressed', k.textContent === art ? 'true' : 'false'); k.classList.toggle('is-gewaehlt', k.textContent === art); });
+      var e = ergebnis(art, wert.A, wert.B);
+      ergZellen.forEach(function (z, i) { z.textContent = e.gewaehlt ? String(e.bits[i]) : '?'; z.classList.toggle('is-leer', !e.gewaehlt); });
+      ergZahlen.textContent = e.gewaehlt ? 'dezimal ' + e.dez + ', hex ' + e.hex : 'dezimal ?, hex ?';
+      satz.textContent = e.satz;
+      if (ansagen) status.textContent = text || e.satz;
     }
-    weiter.addEventListener('click', function () { if (weiter.getAttribute('aria-disabled') === 'true') return; s = merkerSchritt(s); zeige(true); });
-    vonVorn.addEventListener('click', function () { s = merkerNeu(gewaehlt.werte); zeige(true, 'Von vorn. '); });
-    auswahl.addEventListener('change', function () { gewaehlt = listeVon(auswahl.value); s = merkerNeu(gewaehlt.werte); zeige(true, 'Neue Liste. '); });
     zeige(false);
-    host.appendChild(el('div', { class: 'v12-merkerbox' }, [
-      el('div', { class: 'v12-feldzeile' }, [el('label', { for: id + '-liste', text: 'Liste' }), auswahl]),
-      kaesten, merkerKasten, zaehler,
-      el('div', { class: 'v12-aktionen' }, [weiter, vonVorn]),
-      satz, ergebnis, status
+    host.appendChild(el('div', { class: 'v12-werk', id: id }, [
+      el('p', { class: 'v12-titel', text: 'Zwei Bytes. Ein Klick auf ein Bit kippt es.' }),
+      rA, rB,
+      el('div', { class: 'v12-aktionen', role: 'group', 'aria-label': 'Verknüpfung' }, opKnoepfe.concat([gleich])),
+      ergReihe, satz, status
     ]));
   }
 
-  /* ── wort ─────────────────────────────────────────────────── */
-  function initWort(host) {
-    var modell = zaehleModell(TEXT), s = wortNeu();
+  /* ── bestwert ─────────────────────────────────────────────── */
+  function initBestwert(host) {
+    var start = START_WERTE[0], versuche = START_VERSUCHE.slice(), lauf = neuerLauf(start);
     host.textContent = '';
-    var textListe = el('ol', { class: 'v12-trainingstext', 'aria-label': 'Der Trainingstext' });
-    TEXT.forEach(function (t) { textListe.appendChild(el('li', { text: t })); });
-    var startKnoepfe = STARTWORTE.map(function (w) {
-      var b = el('button', { type: 'button', class: 'v12-wahl', 'aria-pressed': 'false', text: w });
-      b.addEventListener('click', function () { s = wortWaehle(s, w); zeige(true); });
-      return b;
-    });
-    var ziehWort = aktion('Nächstes Wort ziehen'), ziehGanz = aktion('Ganzen Satz ziehen'), vonVorn = aktion('Von vorn', true);
-    var satzEl = el('p', { class: 'v12-satz' });
-    var balkenKopf = el('p', { class: 'v12-titel' });
-    var balken = el('ul', { class: 'v12-balken', 'aria-label': 'Wie es weitergeht' });
-    var zaehler = el('p', { class: 'v12-zaehler', hidden: '' });
-    var gezogen = el('ol', { class: 'v12-gezogen', 'aria-label': 'Die letzten gezogenen Sätze' });
-    var hinweis = el('p', { class: 'k-small k-muted v12-hinweis-klein', text: HINWEIS_WORT });
     var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
-    function zeige(ansagen, vorsatz) {
-      var f, letzte;
-      STARTWORTE.forEach(function (w, i) { startKnoepfe[i].setAttribute('aria-pressed', s.start === w ? 'true' : 'false'); });
-      satzEl.textContent = s.start === null ? WORT_START : satzText(s.satz);
-      satzEl.classList.toggle('is-leer', s.start === null);
-      balken.textContent = ''; gezogen.textContent = '';
-      if (s.start === null || s.fertig) {
-        balkenKopf.textContent = s.fertig ? 'Der Satz ist zu Ende.' : '';
-        balkenKopf.hidden = s.start === null;
-      } else {
-        letzte = s.satz[s.satz.length - 1];
-        f = folgen(modell, letzte);
-        balkenKopf.hidden = false; balkenKopf.textContent = balkenFrage(letzte);
-        f.forEach(function (x) {
-          balken.appendChild(el('li', { class: 'v12-balken__zeile' }, [
-            el('span', { class: 'v12-balken__wort', text: x.wort }),
-            el('span', { class: 'v12-balken__spur', 'aria-hidden': 'true' }, [el('span', { class: 'v12-balken__fuell', style: 'width:' + prozent(x.anteil) })]),
-            el('span', { class: 'v12-balken__zahl', text: x.anzahl + ' von ' + x.summe + ' (' + x.prozent + ' %)' })
-          ]));
-        });
-      }
-      zaehler.hidden = s.anzahl === 0;
-      zaehler.textContent = s.anzahl ? satzZahl(s) : '';
-      s.gezogen.slice(-6).reverse().forEach(function (g) {
-        var u = urteilWort(g.urteil);
-        gezogen.appendChild(el('li', { class: 'v12-gezogen__zeile' + (g.urteil === false ? ' is-falsch' : '') }, [
-          el('span', { text: g.text }), u ? el('span', { class: 'v12-gezogen__urteil', text: u }) : null
-        ]));
+    /* Startwert */
+    var startKnoepfe = START_WERTE.map(function (w) {
+      var k = el('button', { type: 'button', class: 'v12-aktion v12-aktion--leise', 'aria-pressed': 'false', text: 'bestwert = ' + w });
+      k.addEventListener('click', function () {
+        if (w === start) return;
+        start = w; lauf = neuerLauf(start); zeige(true, 'Startwert ' + w + ' gewählt. ' + BESTWERT_START);
       });
-      sperre(ziehWort, s.start === null); sperre(ziehGanz, s.start === null);
-      if (ansagen) status.textContent = (vorsatz || '') + satzWort(s);
+      return k;
+    });
+    /* Versuche je Runde */
+    var stufen = [];
+    var versuchBox = el('div', { class: 'v12-versuche', role: 'group', 'aria-label': 'Versuche je Runde' });
+    function aender(i, d, knopf) {
+      if (gesperrt(knopf)) return;
+      versuche[i] = aendereVersuche(versuche[i], d);
+      zeige(true, 'Runde ' + (i + 1) + ': ' + versuche[i] + ' Versuche.');
     }
-    ziehWort.addEventListener('click', function () { if (ziehWort.getAttribute('aria-disabled') === 'true') return; s = wortSchritt(modell, s, Math.random); zeige(true); });
-    ziehGanz.addEventListener('click', function () { if (ziehGanz.getAttribute('aria-disabled') === 'true') return; s = wortSatz(modell, s, Math.random); zeige(true); });
-    vonVorn.addEventListener('click', function () { s = wortNeu(); zeige(true, 'Von vorn. '); });
+    function baueStufe(i) {
+      var minus = el('button', { type: 'button', class: 'v12-schritt', text: '−', 'aria-label': 'Runde ' + (i + 1) + ': ein Versuch weniger' });
+      var plus = el('button', { type: 'button', class: 'v12-schritt', text: '+', 'aria-label': 'Runde ' + (i + 1) + ': ein Versuch mehr' });
+      var zahl = el('output', { class: 'v12-versuche__zahl', 'aria-label': 'Versuche in Runde ' + (i + 1) });
+      minus.addEventListener('click', function () { aender(i, -1, minus); });
+      plus.addEventListener('click', function () { aender(i, 1, plus); });
+      stufen.push({ minus: minus, plus: plus, zahl: zahl });
+      versuchBox.appendChild(el('div', { class: 'v12-versuche__zeile' }, [el('span', { class: 'v12-versuche__name', text: 'Runde ' + (i + 1) }), minus, zahl, plus, el('span', { class: 'k-small k-muted', text: 'Versuche' })]));
+    }
+    for (var i = 0; i < RUNDEN; i++) baueStufe(i);
+    var eine = aktion('Eine Runde'), vonVorn = aktion('Von vorn', true);
+    eine.addEventListener('click', function () {
+      if (gesperrt(eine)) return;
+      var r = spieleRunde(lauf, versuche); lauf = r.lauf;
+      zeige(true, satzRundeVoll(lauf, lauf.runden.length - 1));
+    });
+    vonVorn.addEventListener('click', function () { lauf = neuerLauf(start); zeige(true, 'Von vorn. ' + BESTWERT_START); });
+    /* Programm */
+    var codeEl = el('ol', { class: 'v12-code', 'aria-label': 'Das Hauptprogramm' });
+    var zeilenEl = [];
+    function baueCode() {
+      codeEl.textContent = '';
+      zeilenEl = programm(start).map(function (z) {
+        var tag = el('span', { class: 'v12-code__tag' });
+        var li = el('li', { class: 'v12-code__zeile', style: 'padding-left:' + (z.ein * 1.6 + 0.6) + 'em' }, [el('code', { text: z.text }), tag]);
+        codeEl.appendChild(li);
+        return { li: li, tag: tag };
+      });
+    }
+    var tabKopf = el('tr', null, [el('th', { scope: 'col', text: 'Runde' }), el('th', { scope: 'col', text: 'anzahl' }), el('th', { scope: 'col', text: 'bestwert danach' })]);
+    var tabKoerper = el('tbody');
+    var tabelle = el('table', { class: 'v12-tabelle' }, [el('caption', { class: 'k-sr', text: 'Werte je Runde' }), el('thead', null, [tabKopf]), tabKoerper]);
+    var leer = el('p', { class: 'v12-leer k-muted', text: BESTWERT_START });
+    var ausgabe = el('pre', { class: 'v12-ausgabe', 'aria-label': 'Ausgabe des Programms' });
+    var satz = el('p', { class: 'v12-jetzt', hidden: '' });
+    function zeige(ansagen, text) {
+      var letzte = lauf.runden.length ? lauf.runden[lauf.runden.length - 1] : null;
+      baueCode();
+      startKnoepfe.forEach(function (k, j) { k.setAttribute('aria-pressed', START_WERTE[j] === start ? 'true' : 'false'); k.classList.toggle('is-gewaehlt', START_WERTE[j] === start); });
+      var lief = letzte ? zeilenLauf(letzte) : [];
+      zeilenEl.forEach(function (z, j) {
+        var an = lief.indexOf(j) >= 0;
+        z.li.classList.toggle('is-lauf', an);
+        z.tag.textContent = an ? 'lief' : (letzte && j === Z_ERSETZEN ? 'übersprungen' : '');
+      });
+      stufen.forEach(function (s, j) {
+        s.zahl.textContent = String(versuche[j]);
+        var gespielt = j < lauf.runden.length;
+        sperre(s.minus, gespielt || versuche[j] <= VERS_MIN);
+        sperre(s.plus, gespielt || versuche[j] >= VERS_MAX);
+      });
+      tabKoerper.textContent = '';
+      lauf.runden.forEach(function (r) {
+        tabKoerper.appendChild(el('tr', { class: r.ersetzt ? 'is-neu' : '' }, [el('td', { text: String(r.nr) }), el('td', { text: String(r.anzahl) }), el('td', { text: String(r.bestwert) + (r.ersetzt ? ' (neu)' : '') })]));
+      });
+      tabelle.hidden = !lauf.runden.length;
+      leer.hidden = !!lauf.runden.length;
+      ausgabe.textContent = lauf.runden.map(function (r) { return r.ausgabe; }).join('\n');
+      ausgabe.hidden = !lauf.runden.length;
+      satz.hidden = !letzte;
+      if (letzte) satz.textContent = satzRundeVoll(lauf, lauf.runden.length - 1) + (fertigLauf(lauf) ? ' Das waren drei Runden.' : '');
+      sperre(eine, fertigLauf(lauf));
+      if (ansagen) status.textContent = text || '';
+    }
     zeige(false);
-    host.appendChild(el('div', { class: 'v12-wortbox' }, [
-      el('p', { class: 'v12-titel', text: 'Der Trainingstext (das hat der Rechner gelesen)' }), textListe,
-      el('p', { class: 'v12-titel', text: 'Startwort' }),
-      el('div', { class: 'v12-wahlgruppe', role: 'group', 'aria-label': 'Startwort' }, startKnoepfe),
-      el('div', { class: 'v12-aktionen' }, [ziehWort, ziehGanz, vonVorn]),
-      satzEl, balkenKopf, balken, zaehler,
-      el('p', { class: 'v12-titel', text: 'Gezogene Sätze' }), gezogen, hinweis, status
+    host.appendChild(el('div', { class: 'v12-best' }, [
+      el('div', { class: 'v12-best__links' }, [
+        el('p', { class: 'v12-titel', text: 'Startwert' }),
+        el('div', { class: 'v12-aktionen', role: 'group', 'aria-label': 'Startwert' }, startKnoepfe),
+        el('p', { class: 'v12-titel', text: 'Das Hauptprogramm' }), codeEl
+      ]),
+      el('div', { class: 'v12-best__rechts' }, [
+        el('p', { class: 'v12-titel', text: 'Versuche in den drei Runden' }), versuchBox,
+        el('div', { class: 'v12-aktionen' }, [eine, vonVorn]),
+        satz, leer, tabelle, el('p', { class: 'v12-titel', text: 'Ausgabe' }), ausgabe, status
+      ])
+    ]));
+  }
+
+  /* ── fach ─────────────────────────────────────────────────── */
+  function initFach(host) {
+    var id = 'v12-fach-' + (++nr);
+    var liste = LISTE_START.slice(), nummern = false, laengeZeigen = false, markiert = -1, markText = '', protokoll = [];
+    host.textContent = '';
+    var feldNr = el('input', { type: 'text', id: id + '-nr', class: 'v12-feld v12-feld--eng', inputmode: 'numeric', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': id + '-meld' });
+    var feldWert = el('input', { type: 'text', id: id + '-wert', class: 'v12-feld v12-feld--eng', inputmode: 'numeric', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': id + '-meld' });
+    var lesenK = aktion('Lesen'), aendernK = aktion('Ändern'), lenK = aktion('len', true), neu = aktion('Von vorn', true);
+    var meld = el('p', { id: id + '-meld', class: 'v12-meldung', role: 'alert', hidden: '' });
+    var fachListe = el('ul', { class: 'v12-faecher', 'aria-label': 'Die Fächer der Liste punkte' });
+    var listeEl = el('p', { class: 'v12-listentext' });
+    var lenEl = el('p', { class: 'v12-len' });
+    var ausgabe = el('pre', { class: 'v12-ausgabe', 'aria-label': 'Ausgabe', hidden: '' });
+    var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
+    function fehler(feld, text) {
+      feld.setAttribute('aria-invalid', 'true'); meld.textContent = text; meld.hidden = false; status.textContent = text;
+    }
+    function frei() {
+      feldNr.removeAttribute('aria-invalid'); feldWert.removeAttribute('aria-invalid'); meld.hidden = true;
+    }
+    function zeige() {
+      fachListe.textContent = '';
+      liste.forEach(function (w, i) {
+        var li = el('li', { class: 'v12-fach' + (i === markiert ? ' is-an' : '') }, [
+          el('span', { class: 'v12-fach__nr', text: nummern ? String(i) : '', 'aria-hidden': 'true' }),
+          el('span', { class: 'v12-fach__wert', text: String(w) }),
+          el('span', { class: 'v12-fach__tag', text: i === markiert ? markText : '' })
+        ]);
+        li.setAttribute('aria-label', (nummern ? 'Fach ' + i + ', ' : 'Fach ') + 'enthält ' + w);
+        fachListe.appendChild(li);
+      });
+      listeEl.textContent = listeText(liste);
+      lenEl.textContent = 'len(punkte) ergibt: ' + (laengeZeigen ? laenge(liste) : '?');
+      ausgabe.textContent = protokoll.slice(-6).join('\n');
+      ausgabe.hidden = !protokoll.length;
+    }
+    function lies() {
+      frei();
+      var p = pruefeNr(feldNr.value);
+      if (!p.ok) { fehler(feldNr, p.meldung); return; }
+      var r = lesen(liste, p.zahl);
+      nummern = true;
+      markiert = r.ok ? p.zahl : -1; markText = r.ok ? 'gelesen' : '';
+      protokoll.push('>>> ' + r.code); protokoll.push(r.ok ? r.ausgabe : r.meldung);
+      zeige(); status.textContent = satzLesen(r);
+    }
+    function aenderKlick() {
+      frei();
+      var p = pruefeNr(feldNr.value);
+      if (!p.ok) { fehler(feldNr, p.meldung); return; }
+      var w = pruefeWert(feldWert.value);
+      if (!w.ok) { fehler(feldWert, w.meldung); return; }
+      var r = aendern(liste, p.zahl, w.zahl);
+      liste = r.liste;
+      markiert = r.ok ? p.zahl : -1; markText = r.ok ? 'geändert' : '';
+      protokoll.push('>>> ' + r.code); if (!r.ok) protokoll.push(r.meldung);
+      zeige(); status.textContent = satzAendern(r);
+    }
+    lesenK.addEventListener('click', lies);
+    aendernK.addEventListener('click', aenderKlick);
+    lenK.addEventListener('click', function () {
+      frei(); laengeZeigen = true; protokoll.push('>>> len(punkte)'); protokoll.push(String(laenge(liste)));
+      zeige(); status.textContent = 'len(punkte) ergibt ' + laenge(liste) + '.';
+    });
+    neu.addEventListener('click', function () {
+      liste = LISTE_START.slice(); nummern = false; laengeZeigen = false; markiert = -1; markText = ''; protokoll = [];
+      feldNr.value = ''; feldWert.value = ''; frei(); zeige(); status.textContent = 'Von vorn. ' + FACH_START;
+    });
+    feldNr.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); lies(); } });
+    feldWert.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); aenderKlick(); } });
+    feldNr.addEventListener('input', frei); feldWert.addEventListener('input', frei);
+    zeige();
+    host.appendChild(el('div', { class: 'v12-fachbau' }, [
+      listeEl, fachListe,
+      el('div', { class: 'v12-felder' }, [
+        el('div', { class: 'v12-feldzeile' }, [el('label', { for: id + '-nr', text: 'Nummer' }), feldNr]),
+        el('div', { class: 'v12-feldzeile' }, [el('label', { for: id + '-wert', text: 'Neue Zahl (zum Ändern)' }), feldWert])
+      ]),
+      meld,
+      el('div', { class: 'v12-aktionen' }, [lesenK, aendernK, lenK, neu]),
+      lenEl, ausgabe, status
     ]));
   }
 
   function init() {
-    var map = { nachbar: initNachbar, merker: initMerker, wort: initWort };
+    var map = { bytewerk: initBytewerk, bestwert: initBestwert, fach: initFach };
     Object.keys(map).forEach(function (k) {
       Array.prototype.forEach.call(document.querySelectorAll('[data-explorable="' + k + '"]'), function (host) {
         if (host._v12) return;

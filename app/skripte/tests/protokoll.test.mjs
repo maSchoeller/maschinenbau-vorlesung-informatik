@@ -43,7 +43,7 @@ function seite({ konto = ZUGESTIMMT, lektion = 'V04', lokal = ablage() } = {}) {
     P, speicher, lokal, uhren, document,
     vor: (sek) => { jetzt += sek * 1000; },
     kontoSetzen: (s) => { stand = s; },
-    ausloesen: (typ) => (hoerer[typ] || []).forEach((fn) => fn({ target: null })),
+    ausloesen: (typ, target = null) => (hoerer[typ] || []).forEach((fn) => fn({ type: typ, target })),
     geschrieben: () => geschrieben,
     pfade: () => Object.keys(speicher),
     akte: (id, l = 'v04') => {
@@ -136,8 +136,25 @@ test('Tipp, Musterlösung, gelöst ohne Prüflauf, „Ich hänge“ und Einschä
   assert.equal(s.akte('t-2').m, 'schwer');
   s.P.einschaetzung('V04', 't-2', 'quatsch');
   assert.equal(s.akte('t-2').m, null);
-  s.P.geloest('V04', 't-2', 'code');
-  assert.deepEqual([s.akte('t-2').n, s.akte('t-2').nl, s.akte('t-2').c], [0, 0, 'code']);
+  assert.equal(s.P.geloest, undefined, 'gelöst wird nur durch einen bestandenen Prüflauf');
+});
+
+test('Antippen allein legt keine Akte an; die Zeit davor zählt, sobald etwas geändert wird', () => {
+  const s = seite();
+  const ziel = { closest: (sel) => (sel.startsWith('button') ? {} : sel.includes('data-a') ? { closest: () => null, getAttribute: (n) => (n === 'data-id' ? 't-1' : null) } : null) };
+  s.ausloesen('pointerup', ziel); s.vor(8); s.ausloesen('keydown', ziel);
+  s.uhren[0].fn(); s.ausloesen('pagehide');
+  assert.deepEqual(s.pfade(), [], 'nur angetippt');
+  s.vor(4); s.ausloesen('input', ziel); s.ausloesen('pagehide');
+  assert.equal(s.akte('t-1').a, 12);
+});
+
+test('gelöst zählt in der Klausuraufgabe nur mit bestandenen Tests; „begonnen“ nicht durch Tipp oder Musterlösung', () => {
+  const a = fs.readFileSync(path.join(SITE, 'assets', 'js', 'aufgaben.js'), 'utf8');
+  const klausur = a.slice(a.indexOf('function initKlausur'), a.indexOf('/* ── Typ: gap'));
+  assert.equal((klausur.match(/markSolved\(/g) || []).length, 1, 'nur nach dem Prüflauf');
+  assert.match(klausur, /if \(all\) \{ markSolved\(root\)/);
+  assert.equal((a.match(/'data-ansicht': ''/g) || []).length, 2, 'Tipp und Musterlösung');
 });
 
 test('Aktive Zeit: nur Abstände bis 120 s in derselben Aufgabe bei sichtbarem Tab, gebündelt geschrieben', () => {
@@ -163,6 +180,19 @@ test('Aktive Zeit: nur Abstände bis 120 s in derselben Aufgabe bei sichtbarem T
   s.vor(4); s.P.eingabe('V04', 't-1');
   s.P.versuch('V04', 't-1', { ok: false });       /* Prüfversuch schreibt sofort, mit der offenen Zeit */
   assert.equal(s.akte('t-1').a, 19);
+});
+
+test('Wischen und ein Tipp auf Text zählen nicht einmal als Zeit; Loslassen auf einem Knopf zählt, die Akte kommt mit dem Prüfen', () => {
+  const s = seite();
+  const ziel = (bedienbar) => ({ closest: (sel) => (sel.startsWith('[data-akte]') ? { closest: () => null, getAttribute: (n) => (n === 'data-akte' ? 'fehler.x' : null) } : sel.startsWith('button') ? bedienbar : null) });
+  const zeige = (typ, t) => { s.ausloesen(typ, t); s.vor(5); s.ausloesen(typ, t); s.P.sichern(); };
+  zeige('pointerdown', ziel(true));    /* so beginnt auch jedes Wischen zum Rollen */
+  zeige('pointerup', ziel(false));     /* Tipp auf Text */
+  assert.deepEqual(s.pfade(), []);
+  zeige('pointerup', ziel(true));
+  assert.deepEqual(s.pfade(), [], 'markieren allein ist noch nicht „in Arbeit“');
+  s.P.versuch('V04', 'fehler.x', { ok: false });
+  assert.equal(s.akte('fehler.x').a, 5, 'nur die Zeit zwischen den beiden Knopfdrücken');
 });
 
 test('eine Akte von einer früheren Zustimmung wird verworfen, samt offener Zeit', () => {

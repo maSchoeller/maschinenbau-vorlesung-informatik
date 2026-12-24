@@ -2,6 +2,9 @@
 
 def _pruefe(start, soll):
     erwartet = ", ".join([str(x) for x in soll] + ["Los"])
+    vorab = [int(x) for x in zahlen(run_program([str(start)])[run_program.__globals__.get("_NACH_EINGABE", [0])[0]:])]
+    if soll and soll == vorab + [1]:
+        fehler("Die 1 fehlt", ausgabe=", ".join(str(x) for x in vorab), tipp="Der Stoppwert gehört nicht dazu. Welche Zahl kommt nach der 1?")
     text = pruefe_ausgabe([start], zahlen=soll, woerter=["Los"], zusammen=True,
                           bei="Beim Start %s" % start, beispiel=erwartet)
     ist = [int(x) for x in zahlen(text)]

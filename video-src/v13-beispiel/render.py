@@ -2,7 +2,7 @@
 die Ausgabe mit i + 1).
 Aufruf: python render.py [text|zeiten|scan|probe [Ordner]|stills t1 t2 ..]
 Vertonung (tts) sowie full und mux startet nur der Orchestrator.
-Der Code muss zeichengleich mit der Musterlösung der Station 3 im Zuschnitt sein (briefing/termin-13-zuschnitt.md, Abschnitt F, Station 3)
+Der Code muss zeichengleich mit der Musterlösung der Station 3 im Zuschnitt sein (briefing/termin-14-zuschnitt.md, Abschnitt F, Station 3)
 und mit der vorgerechneten Seite, sobald es sie gibt (app/inhalte/v13/labor/w-code.solution.py)."""
 import os, sys, math
 HERE = os.path.dirname(os.path.abspath(__file__))

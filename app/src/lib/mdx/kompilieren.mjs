@@ -37,8 +37,9 @@ export function trenne(text, datei = 'MDX') {
   return { kopf, rumpf: text.slice(m[0].length), kopfZeilen: m[0].split('\n').length - 1 };
 }
 
-/** MDX-Rumpf zu HTML. ordner: Ordner der Datei (für Bausteine, die Dateien einlesen). */
-export function mdxZuHtml(rumpf, { ordner = null, datei = 'MDX' } = {}) {
+/** MDX-Rumpf zu HTML. ordner: Ordner der Datei (für Bausteine, die Dateien einlesen).
+    dozent: Liste, in die die <Dozent>-Blöcke wandern (sie stehen nicht im HTML). */
+export function mdxZuHtml(rumpf, { ordner = null, datei = 'MDX', dozent = null } = {}) {
   let modul;
   try {
     modul = evaluateSync(rumpf, {
@@ -53,7 +54,7 @@ export function mdxZuHtml(rumpf, { ordner = null, datei = 'MDX' } = {}) {
     throw new Error(`${datei}${wo}: ${e && e.reason ? e.reason : e && e.message ? e.message : e}`);
   }
   try {
-    return zuHtml(modul.default({ components: bausteine({ ordner, datei }) }));
+    return zuHtml(modul.default({ components: bausteine({ ordner, datei, dozent }) }));
   } catch (e) {
     throw new Error(`${datei}: ${e && e.message ? e.message : e}`);
   }
@@ -68,7 +69,8 @@ export function kompiliere(datei, relPfad) {
   const text = fs.readFileSync(datei, 'utf8');
   const { kopf, rumpf } = trenne(text, datei);
   for (const k of ['titel', 'body', 'stile', 'skripte']) if (kopf[k] == null) throw new Error(`${datei}: Feld ${k} fehlt im Kopf`);
-  const inhalt = mdxZuHtml(rumpf, { ordner: path.dirname(datei), datei });
+  const dozent = [];
+  const inhalt = mdxZuHtml(rumpf, { ordner: path.dirname(datei), datei, dozent });
   if (!/\bid="inhalt"/.test(inhalt)) throw new Error(`${datei}: Element mit id="inhalt" fehlt im Inhalt`);
   const skripte = kopf.skripte.map((s) => {
     const roh = skriptTag(s);
@@ -78,7 +80,9 @@ export function kompiliere(datei, relPfad) {
   return {
     relPfad,
     mdx: datei,
-    titel: String(kopf.titel),
+    /* Browsertitel: die Seiten heißen „Theorie“ und „Programmieren“ (ältere Köpfe nennen noch die alten Wörter) */
+    titel: String(kopf.titel).replace(' · Lerneinheit · ', ' · Theorie · ').replace(' · Programmierlabor · ', ' · Programmieren · '),
+    dozent,
     beschreibung: String(kopf.beschreibung || ''),
     stylesheets: kopf.stile.map(String),
     kopfStile: (kopf.kopfStile || []).map(String),

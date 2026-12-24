@@ -24,7 +24,7 @@ Grundsätze:
 ```
 site/                    Inhalte (Bestand). Nur die in Abschnitt 11 genannten Dateien dürfen geändert werden.
 app/                     Astro-Projekt (Hülle, neue Seiten, Build)
-  kurs.yaml              eine Quelle für den Kurs: Semester, Einheiten, 20 Termine, Lektionen mit Seiten (Abschnitt 16)
+  kurs.yaml              eine Quelle für den Kurs: Semester, Einheiten, 22 Termine, Lektionen mit Seiten (Abschnitt 16)
   inhalte/vNN/           Lektionen: lerneinheit.mdx, labor.mdx und ihre Python-/JSON-Dateien (Abschnitt 15)
   astro.config.mjs       output static, build.format 'file', outDir dist
   src/layouts/App.astro  die Hülle (Leiste, Kopfzeile, Panel, Skript-Reihenfolge)
@@ -57,7 +57,7 @@ Dateizuständigkeit ist strikt. Wer etwas außerhalb seines Bereichs braucht, ä
 | Konto und Abgleich | `public/app/speicher-azure.js`, `konto.js`, `konto.css`, `src/pages/konto.astro` |
 | Werkbank | `src/pages/werkbank.astro`, `geteilt.astro`, `public/app/werkbank.js`, `geteilt.js`, `werkbank.css` |
 | Tutor | `api/src/functions/tutor.js`, `api/src/lib/tutor/`, `api/tests/tutor*.js` (Tests, Angriffs- und Oberflächenlauf), `api/tests/tutor-angriffe.json`, `public/app/tutor.js`, `tutor.css` |
-| Dozent | `api/src/functions/dozent.js`, `api/src/lib/dozent.js`, `gruppenbild.js`, `kursstruktur.js`, `api/tests/dozent.test.js`, `src/pages/dozent.astro`, `public/app/dozent.js`, `dozent.css`, `skripte/pruefe-dozent.mjs` (Abschnitt 14) |
+| Dozent | `api/src/functions/dozent.js`, `api/src/lib/dozent.js`, `gruppenbild.js`, `kursstruktur.js`, `api/tests/dozent.test.js`, `src/pages/dozent.astro`, `public/app/dozent*.js`, `dozent.css`, `lager.js`, `startdialog.js`, `skripte/pruefe-dozent.mjs` (`FORTSCHRITT.md`, Abschnitt 7) |
 | Inhalte (MDX) | `app/inhalte/`, `app/src/lib/mdx/`, `app/skripte/tests/mdx.test.mjs`, `docs/app/INHALTE.md` (Abschnitt 15) |
 | Integration | Zusammenspiel über alle Bereiche: `app/skripte/pruefe-alles.mjs`, `pruefe-zusammenspiel.mjs`, `skripte/tests/kern.test.mjs`, `docs/app/uebergaben/integration.md`; darf für das Zusammenspiel in `app/`, `api/`, `infra/`, `docs/app/` ändern |
 | Tests | `tests/e2e/`, `playwright.config.*`, Wurzel-`package.json` (nur Test-Skripte) |
@@ -78,10 +78,11 @@ Dateizuständigkeit ist strikt. Wer etwas außerhalb seines Bereichs braucht, ä
 3. **`skripte/nach-build.mjs`** (läuft nach Astro, ruft der Reihe nach):
    - `assets-kopieren.mjs`: `site/assets/**` → `dist/assets/**`, `site/notebooks/**` → `dist/notebooks/**`. Mit gesetztem `VIDEO_BASIS` werden `*.mp4` ausgelassen.
    - `index-bauen.mjs`: erzeugt aus `kurs.yaml` und den `site/`-Seiten
-     - `dist/app/daten/kurs.json` (Termine, je Lektion Abschnitte und Aufgaben mit id, Titel, Teil, Sternen, Minuten),
+     - `dist/app/daten/kurs.json` (Termine; je Lektion `abschnitte`, `aufgaben` **beider** Seiten in Lesereihenfolge, Theorie zuerst, je `{id, titel, seite: 'theorie'|'programmieren', teil: 'A'|'B'|'K', art: 'lernen'|'ueben'|'anwenden'|null, sterne, minuten, pruefbar: [ids], knobel?}`, `quizze: [{id, seite, titel}]`, `quiz` = erste Kennung),
      - `dist/app/daten/suche.json` (Lektionen, Abschnitte, Aufgaben, Bibliothekseinträge, Glossarbegriffe),
      - `dist/app/daten/glossar.json` (aus allen `abbr.k-begriff[data-erklaerung]`, je Begriff die erste Lektion),
-     - `api/daten/aufgaben.json` (je Aufgabe: Lektion, id, Titel, Aufgabentext als Klartext, Musterlösung aus `script[data-role="solution"]`, erlaubte Konstrukte bis zu dieser Lektion) und im Feld `kurs` die Kursstruktur für das Gruppenbild (je Lektion Abschnitte, Quiz, Stationen mit prüfbaren Teilen; Abschnitt 14). Diese Datei wird nicht nach `dist/` geschrieben.
+     - `api/daten/aufgaben.json` (je Aufgabe: Lektion, id, Titel, Aufgabentext als Klartext, Musterlösung aus `script[data-role="solution"]`, erlaubte Konstrukte bis zu dieser Lektion) und im Feld `kurs` die Kursstruktur für das Gruppenbild (je Lektion Abschnitte, `quiz`, `quizze`, Stationen mit `seite`, `art` und prüfbaren Teilen; Abschnitt 14). Diese Datei wird nicht nach `dist/` geschrieben,
+     - `api/daten/ablauf.json` (`{"V05": {titel, html}}`: die `<Dozent>`-Ablaufpläne; sie stehen auf keiner Seite, die API gibt sie nur Dozierenden). `api/daten/` steht nicht in Git und wird mit dem API-Paket ausgeliefert.
    - `pyodide-holen.mjs` (PWA): lädt die in `docs/app/recherche/03-pyodide-dateien.json` gelisteten Dateien einmalig nach `app/.cache/pyodide/` und kopiert sie nach `dist/pyodide/`.
    - `sw-bauen.mjs` (PWA): schreibt `dist/sw.js` mit Precache-Liste und Versions-Hash.
    Solange ein Skript der PWA-Rolle fehlt, überspringt `nach-build.mjs` es mit einem Hinweis.
@@ -110,18 +111,19 @@ Dateizuständigkeit ist strikt. Wer etwas außerhalb seines Bereichs braucht, ä
 |---|---|---|
 | Heute | keine | `index.html` |
 | Kurs | Lernpfad · Glossar · Über den Kurs | `lernpfad.html`, `glossar.html`, `kurs.html` |
-| Kurs, in einer Lektion | Lektionswähler „V01 · Erst der Ablauf, dann der Code“ (öffnet Liste aller Lektionen mit Fortschritt, nach Semester) · Pfeile vorige/nächste Lektion · Umschalter Verstehen / Labor · „Notebook“ als Link | `lektionen/vXX-*.html` |
+| Kurs, in einer Lektion | Lektionswähler „V01 · Erst der Ablauf, dann der Code“ (öffnet Liste aller Lektionen mit Fortschritt, nach Semester) · Umschalter Verstehen / Labor · „Notebook“ als Link | `lektionen/vXX-*.html` |
 | Werkbank | Programme · PAP-Editor · 3D-Vorschau | `werkbank.html`, `pap-editor.html`, `werkzeuge/3d-vorschau.html` |
 | Bibliothek | keine | `bibliothek.html` |
 | Klausur | entfernt (2026-11-25): Klausurtrainer und Probeklausur des alten Kurses | Stand im Tag `altbestand-alter-kurs` |
-| Konto | keine | `konto.html`, `dozent.html` (Kursübersicht, nur über den Verweis auf der Kontoseite) |
+| Konto | keine | `konto.html`, `dozent.html` (Eintrag „Dozent“ in der Leiste und Verweis auf der Kontoseite, nur für Dozierende) |
 
-- Pfeile vorige/nächste Lektion bleiben in derselben Ansicht (Labor → Labor der Nachbarlektion; hat die Nachbarlektion kein Labor, dann ihre Lerneinheit). Am Ende jeder Lerneinheit und jedes Labors steht ein klarer nächster Schritt (Lerneinheit → Labor → nächste Lektion); die Hülle ergänzt ihn, falls der Inhalt ihn nicht hat.
+- Zum Nachbartermin führt der Lektionswähler; er bleibt in derselben Ansicht. Die Pfeile der Kopfzeile blättern innerhalb der Seite (Abschnitte bzw. Aufgaben). Am Ende jeder Lerneinheit und jedes Labors steht ein klarer nächster Schritt (Lerneinheit → Labor → nächste Lektion); die Hülle ergänzt ihn, falls der Inhalt ihn nicht hat.
 - Die Hülle merkt sich die zuletzt besuchte Seite samt Anker unter `inf-mb/app/zuletzt` (über `KursSpeicher`), damit „Heute“ und andere Geräte daran anknüpfen.
 - Tablet: gleiche Leiste; das Panel liegt über dem Inhalt statt daneben.
 - Panelbreite: Der Griff `.app-panel__griff` (role="separator", Pfeiltasten ±24 px, Umschalt ±96 px, Pos1 = 320 px, Ende = größte Breite, Eingabetaste oder Doppelklick = 380 px) setzt `--app-panel-w` (Logik in `kern.js`). Die gemerkte Breite wird nur angezeigt, soweit das Fenster sie zulässt. Ab 1100 px Fensterbreite (Panel neben dem Inhalt) bleiben dem Inhalt mindestens 520 px: größte Breite = Fenster − 76 − 520. Darunter liegt das Panel über dem Inhalt (größte Breite = Fenster − 76). Wird `.app-inhalt` schmaler als 860 px, setzt `kern.js` `html.app-eng`; dann stapeln sich Inhaltsleiste und Plan/Programm-Blöcke wie unter 1000 bzw. 1100 px (kurs.css, v01.css). `.app-inhalt` schneidet Überstand ab, die Seite scrollt nie quer; die Prüfung misst deshalb die rechte Kante der Bedienelemente.
-- Aufgabenleiste im Labor (`nav.lab__list`): Knopf `[data-lab-fold]` klappt sie zu einem 52-px-Streifen mit Knopf und Fortschritt („3/11“) ein; Zustand je Gerät unter `inf-mb-app:aufgabenleiste` (`labor.js`), Klasse `html.lab-liste-zu` setzt `--lab-liste` für alle Raster-Regeln (`labor.css`, `shell.css`). Die ausgeblendete Liste ist nicht per Tab erreichbar. Das Inhaltsverzeichnis der Lerneinheit bleibt unverändert.
+- Terminseiten (Theorie und Programmieren, `body.app--termin`): Die App-Leiste (☰) und die Liste der Seite öffnen als Überlagerung. Theorie (`shell.js`): „2/6“ öffnet die Abschnittsliste, daneben zum vorigen und nächsten Abschnitt; Text steht in Lesebreite (44rem), Bausteine, Tabellen und Übungen nutzen bis 66rem. Seite „Programmieren“ (`labor.js`, `labor.css`): feste Höhe, Aufgabenliste als Überlagerung (`[data-lab-liste]` in der Kopfzeile), Stationen mit Arbeitsfeld in zwei Spalten (`.a-task.l-split`: `.l-lese` | `.l-griff` | `.l-werk`), Teiler rastet bei 0/40/60 % und wird je Gerät unter `inf-mb-app:teiler` gemerkt. Unter 700 px nutzbarer Breite stehen Auftrag und Arbeitsfeld übereinander. Bei offener Bildschirmtastatur (`html.kbd-offen`) bleibt das Arbeitsfeld mit der Zeichenzeile `.l-zeichen`.
 - Tastatur: Sprunglink „Zum Inhalt“, sichtbarer Fokus, alle Ziele per Tab erreichbar, Strg+K Suche, Esc schließt Panel und Dialoge.
+- Beamer-Modus (Terminseiten, `assets/js/beamer.js` + `assets/css/beamer.css`): an über `?beamer=1` oder „Beamer“ im Menü, aus mit Esc oder dem Kreuz. Ein Abschnitt (davor der Seitenkopf) bzw. eine Station je Ansicht; Pfeiltasten, Bild auf/ab oder Tippen am Rand. Die Wurzelschrift wächst mit der Breite (1920 px: Text 27 px). Leisten, Meldungen und persönliche Stände (gelöst, Fortschritt, erledigt) sind ausgeblendet. In Feldern und im Editor gehören die Tasten dem Feld; dort verlässt das erste Esc das Feld.
 - Druck: Leiste, Kopfzeile, Panel ausgeblendet.
 
 ### 4.2 DOM-Vertrag der Hülle
@@ -175,7 +177,7 @@ KursApp.melde(text, {art:'info'|'ok'|'fehler', aktion:{text, fn}})   // kurze Me
 KursApp.panel.oeffnen(id) / schliessen() / istOffen()
 KursApp.fortschritt.lektion('V01')   // Promise<{abschnitte:{fertig,gesamt}, aufgaben:{geloest,gesamt}, status, …}>
                          // eine Zählregel für alle Anzeigen: Pflichtabschnitte (Deep Dive „freiwillig“ zählt nicht),
-                         // Aufgaben je prüfbarem Teil; synchron: fortschritt.termin(terminAusKursJson)
+                         // Aufgaben je prüfbarem Teil, Teil A und B beider Seiten (Extra/Knobel nie); synchron: fortschritt.termin(terminAusKursJson)
 KursApp.termin.lang('V01')  // 'Termin 01' (Anzeige); .kurz('V01') → 'T01'; .text(satz) ersetzt Kennungen in einem Satz
 KursApp.icon(id)         // SVG-Element aus dem Sprite
 ```
@@ -208,7 +210,7 @@ Prüfung: `app/skripte/pruefe-stand.mjs` (Teil von `pruefe-alles`).
 
 ### 4.4b Knobelaufgaben (freiwillig): was wo zählt
 
-Je Termin 1 bis 2 freiwillige Aufgaben am Ende des Labors (Schreibweise: `docs/app/INHALTE.md`, „Knobelaufgaben“). Sie haben Status und Bearbeitung wie jede Aufgabe, zählen aber nirgends. Der Speichereintrag `aufg` (Kennung → gelöst, ein Eintrag je Lektion) genügt unverändert; es gibt kein neues Format. Entscheidend ist, dass jede Stelle, die zählt, die Knobel-Kennungen (`k-1`, `k-2`) ausschließt:
+Freiwillige Aufgaben am Ende der Programmieren-Seite: `<Extra>` (höchstens 5) und das ältere `<Knobel>` (höchstens 2); technisch gleich (Schreibweise: `docs/app/INHALTE.md`). Sie haben Status und Bearbeitung wie jede Aufgabe, zählen aber nirgends. Der Speichereintrag `aufg` (Kennung → gelöst, ein Eintrag je Lektion) genügt unverändert; es gibt kein neues Format. Entscheidend ist, dass jede Stelle, die zählt, die Knobel-Kennungen (`k-1`, `k-2`) ausschließt:
 
 | Stelle | Datei | Wie ausgeschlossen |
 |---|---|---|
@@ -229,7 +231,7 @@ Die Zeitangaben („Minuten“) von Labor und Training stehen nur an Pflichtstat
 ## 5. Seiten der App (neu)
 
 - **Heute** (`index.html`): 1. „Weiter, wo du warst“ (ein großer Knopf zur letzten Seite). 2. Die aktuelle Lektion (erste nicht abgeschlossene bzw. nach Freigabedatum) mit ihren zwei Schritten Verstehen und Labor und deren Stand. 3. „Warm-up“: drei offene Aufgaben aus früheren, bereits begonnenen Lektionen (Wiederholung). 4. Dezent: Hinweis auf Installation und Konto, solange nicht geschehen. Kein Dashboard, keine Statistikflut.
-- **Lernpfad** (`lernpfad.html`): die 20 Termine des Plans in zwei Semestern (Abschnitt 16). Je Termin Theorie und Programmieren mit „Teil x von y“, wenn eine Einheit über mehrere Termine läuft. Rechts die eigenen Seiten des Termins mit Stand und den Zielen Verstehen/Labor; solange es sie nicht gibt, das bisherige Material (Lektionen, aus denen der Termin entsteht) mit Stand. Freigabedaten (Feld `freigabe`) erscheinen als „ab TT.MM.“, gesperrt wird nichts.
+- **Lernpfad** (`lernpfad.html`): die 22 Termine des Plans in zwei Semestern (Abschnitt 16). Je Termin Theorie und Programmieren mit „Teil x von y“, wenn eine Einheit über mehrere Termine läuft. Rechts die eigenen Seiten des Termins mit Stand und den Zielen Verstehen/Labor; solange es sie nicht gibt, das bisherige Material (Lektionen, aus denen der Termin entsteht) mit Stand. Freigabedaten (Feld `freigabe`) erscheinen als „ab TT.MM.“, gesperrt wird nichts.
 - **Über den Kurs** (`kurs.html`): Leitidee, Ablauf eines Termins, „Startklar“ (Inhalte der bisherigen Startseite `site/index.html`, redaktionell unverändert).
 - **Glossar** (`glossar.html`): alle Begriffe A bis Z mit Erklärung und Link zur Lektion der ersten Einführung; Filterfeld.
 - **Suche** (Dialog, Strg+K): durchsucht `suche.json`; Gruppen Lektionen, Aufgaben, Bibliothek, Glossar; Pfeiltasten und Enter.
@@ -372,7 +374,7 @@ Ausnahme: Beim Umzug einer Lektion nach MDX (Abschnitt 15) werden ihre beiden Se
 ## 12. Tests und Abnahme
 
 - `api/tests`: jede Route (Erfolg, ohne Login, fremde Daten, Grenzen, Konfliktregel), mit `ABLAGE=speicher`.
-- Ende-zu-Ende-Prüfungen (Playwright, Chromium, 1440×900 und 1024×768; umgesetzt als `app/skripte/pruefe-*.mjs`, gesammelt über `npm run pruefen:alles`, siehe `docs/app/uebergaben/integration.md`; einen eigenen Ordner `tests/e2e` gibt es nicht): Navigation (Leiste, Lektionswähler, vor/zurück, Suche), eine Lerneinheit und ein Labor laufen wie im Bestand (Python ausführen über lokales Pyodide, Aufgabe prüfen, Fortschritt sichtbar), Login über den Emulator, Abgleich zwischen zwei Browser-Kontexten, Werkbank speichern und teilen, geteilten Link ohne Login öffnen, Offline (nach Installation des Service Workers: Lektion neu laden, Python läuft), Tutor mit Modell-Doppel, Kursübersicht für Dozierende (`pruefe-dozent.mjs`: Gast, fremdes Konto, unter fünf Konten, Gruppenbild gegen angelegten Lernstand, Tablet).
+- Ende-zu-Ende-Prüfungen (Playwright, Chromium, 1440×900 und 1024×768; umgesetzt als `app/skripte/pruefe-*.mjs`, gesammelt über `npm run pruefen:alles`, siehe `docs/app/uebergaben/integration.md`; einen eigenen Ordner `tests/e2e` gibt es nicht): Navigation (Leiste, Lektionswähler, vor/zurück, Suche), eine Lerneinheit und ein Labor laufen wie im Bestand (Python ausführen über lokales Pyodide, Aufgabe prüfen, Fortschritt sichtbar), Login über den Emulator, Abgleich zwischen zwei Browser-Kontexten, Werkbank speichern und teilen, geteilten Link ohne Login öffnen, Offline (nach Installation des Service Workers: Lektion neu laden, Python läuft), Tutor mit Modell-Doppel, Dozentenansicht und Startdialog (`pruefe-dozent.mjs`: Gast, fremdes Konto, Startdialog, die vier Bereiche gegen angelegten Lernstand, Tablet).
 - Bestandsprüfung (`pruefe-seiten.mjs`): alle veröffentlichten Seiten laden ohne Konsolenfehler und ohne fehlgeschlagene Anfragen; je Seite, dass die Bausteine initialisiert sind (Quiz, Explorables, Begriffs-Erklärungen, Labor-Liste), eine h1 und auf dem Tablet Ziele ab 44 px.
 - Ports: Jeder Agent benutzt die ihm zugewiesenen Ports und beendet seine Prozesse am Ende.
 
@@ -410,7 +412,7 @@ Regeln:
 ```
 `konten` (oben) = Konten mit Lernstand in irgendeiner Lektion; je Lektion = dort aktive Konten. `teile.X.alle` = Konten, die alle Stationen des Teils gelöst haben, `begonnen` = angefangen, aber nicht alle. `quiz.anteil` = Mittel aus erreichten durch mögliche Punkte. 401 ohne Login; 403 `kein-dozent`; 503 `nicht-eingerichtet`, wenn die Kursstruktur fehlt.
 
-Seite `dozent.html` (`dozent.js`): Lektionswahl (Vorauswahl aus der Adresse `#v01`, sonst die späteste Lektion, in der mindestens ein Viertel der Konten aktiv ist), dann drei Abschnitte: „Wie weit ist die Gruppe?“ (vier Kennzahlen), „Wo hängt es?“ (die drei am häufigsten begonnenen, nicht gelösten Aufgaben und die Tabelle aller Stationen mit Verweis ins Labor), „Lerneinheit“ (abgehakte Abschnitte). Titel und Reihenfolge kommen aus `kurs.json`. Die Seite ruft die API nur, wenn `/api/ich` das Konto als Dozent meldet; Gäste sehen den Anmelde-Hinweis. Kein Eintrag in der Leiste: Der Weg führt über den Verweis auf der Kontoseite, den nur Dozierende sehen.
+Die Oberfläche `dozent.html` zeigt dieses Gruppenbild nicht mehr; sie ist in `FORTSCHRITT.md`, Abschnitt 7, beschrieben.
 
 Das Gruppenbild selbst bleibt ohne Personenbezug. Ansicht je Person, Verlauf, Auswertung je Quizfrage und die Ansicht „Jetzt“ für die Präsenz stehen in `FORTSCHRITT.md`, Abschnitt 7.
 
@@ -418,7 +420,7 @@ Das Gruppenbild selbst bleibt ohne Personenbezug. Ansicht je Person, Verlauf, Au
 
 Zweck: Die Lektionen sind 3,5 MB handgeschriebenes HTML aus wiederkehrenden Bausteinen. Als MDX stehen Fließtext als Markdown, die Bausteine als Elemente mit Namen und der Python-Code der Aufgaben in eigenen Dateien. Anleitung zum Schreiben und Umziehen: `docs/app/INHALTE.md`.
 
-- **Quelle:** `app/inhalte/vNN/lerneinheit.mdx` und `labor.mdx`, daneben Unterordner `lerneinheit/` und `labor/` mit Python (`<kennung>.tests.py`, `.solution.py`, `.vorlage.py`) und JSON. Adressen und Dateinamen der Seiten bleiben wie in `kurs.yaml`. Gibt es die MDX-Datei, ist sie die einzige Quelle der Seite.
+- **Quelle:** `app/inhalte/vNN/lerneinheit.mdx` (Theorie) und `labor.mdx` (Programmieren), daneben Unterordner (z. B. `theorie/`, `labor/`) mit Python (`<kennung>.tests.py`, `.solution.py`, `.vorlage.py`) und JSON. Adressen und Dateinamen der Seiten bleiben wie in `kurs.yaml`. Gibt es die MDX-Datei, ist sie die einzige Quelle der Seite.
 - **Übersetzen** (`src/lib/mdx/`): `@mdx-js/mdx` übersetzt die Datei beim Build; statt React entsteht ein Baum aus schlichten Knoten (`knoten.mjs`), den die Bausteine (`bausteine.mjs`) zu genau dem HTML machen, das `kurs.js`, `labor.js`, `aufgaben.js` und das CSS erwarten. Kein Framework im Browser, das Ergebnis ist statisches HTML wie bisher. `quelle.mjs` liefert für eine MDX-Lektion dieselben Felder wie für eine `site/`-Seite; Hülle, Index, Glossar, Suche und die Tutor-Daten lesen das übersetzte HTML und merken keinen Unterschied.
 - **Umzug alter Seiten entfällt:** Den Konverter `html-nach-mdx.mjs` gibt es nicht mehr; jeder Termin wird neu als MDX geschrieben.
 - **Fehler brechen den Build ab:** unbekannter Baustein, fehlende Code-Datei, `<Vorhersage>` ohne richtige Antwort, Kopf ohne Pflichtfeld. Die Meldung nennt Datei und Zeile.
@@ -426,22 +428,22 @@ Zweck: Die Lektionen sind 3,5 MB handgeschriebenes HTML aus wiederkehrenden Baus
 
 Stand 2026-11-23: Termin 01 (V01, Lerneinheit und Labor) ist die einzige MDX-Lektion. Offen: Prüfung im Build, dass kein Konstrukt vor seiner Einführung vorkommt.
 
-## 16. Kursplan: 20 Termine
+## 16. Kursplan: 22 Termine
 
-Seit 2026-11-23 gilt der Plan aus `KONZEPT.md` (Herleitung und Zuordnung des alten Materials: `KONZEPT-MIGRATION.md`): 20 Termine in zwei Semestern, je Termin 4 Blöcke à 30 Minuten. Der Stoff ist in Einheiten gegliedert (Programmierstrang P1–P11, Theoriestrang T1–T11), die über mehrere Termine laufen. Die Seiten folgen den Terminen: je Termin eine Lerneinheit und ein Programmierlabor.
+Es gilt der Plan aus `KONZEPT.md` und `briefing/umbau-22-termine.md` (Herleitung und Zuordnung des alten Materials: `KONZEPT-MIGRATION.md`): 22 Termine in zwei Semestern, je Termin 4 Blöcke à 30 Minuten. Der Stoff ist in Einheiten gegliedert (Programmierstrang P1–P13, Theoriestrang T1–T13), die über mehrere Termine laufen. Die Seiten folgen den Terminen: je Termin eine Theorie- und eine Programmieren-Seite.
 
 `app/kurs.yaml` ist die eine Quelle und hat vier Abschnitte:
 
 | Abschnitt | Inhalt |
 |---|---|
 | `semester` | die zwei Semester (Name, Bereich, Leitsatz) |
-| `einheiten` | P1–P11 und T1–T11 mit Name, Kurzname, Zahl der Blöcke und `stoff`: ursprünglich den Lektionen des alten Kurses, aus denen die Einheit entstehen sollte (diese Lektionen sind entfernt, die Einheit wird neu gebaut) |
-| `termine` | die 20 Termine in Reihenfolge: Blöcke je Einheit unter `theorie` und `programmieren`, `puffer`, optional `freigabe` und `lektion` (Kennung der eigenen Seiten, sobald es sie gibt) |
-| `lektionen` | Seiten, die es gibt (Kennung, Titel, Dateien, Notebook). Derzeit V01 bis V05 (Termin 01 bis 05, alle aktiv; V02 freigeschaltet am 2026-11-25, V03 bis V05 am 2026-11-27), Seiten unter `app/inhalte/v01/` bis `v05/`; zurzeit kein Entwurf |
+| `einheiten` | P1–P13 und T1–T13 mit Name, Kurzname, Zahl der Blöcke und `stoff`: ursprünglich den Lektionen des alten Kurses, aus denen die Einheit entstehen sollte (diese Lektionen sind entfernt, die Einheit wird neu gebaut) |
+| `termine` | die 22 Termine in Reihenfolge: Blöcke je Einheit unter `theorie` und `programmieren`, `puffer`, optional `freigabe` und `lektion` (Kennung der eigenen Seiten, sobald es sie gibt) |
+| `lektionen` | Seiten, die es gibt (Kennung, Titel, Dateien, Notebook). Derzeit V01 bis V10 und V12 bis V14 (Termin 11 folgt), Seiten unter `app/inhalte/vNN/`; zurzeit kein Entwurf |
 
-Der Build (`src/lib/kurs.mjs`) prüft den Plan: genau 20 Termine, je Termin 4 Blöcke, die Blöcke jeder Einheit in den Terminen ergeben ihre Gesamtzahl, jede genannte Einheit und Lektion gibt es. Er berechnet „Teil x von y“ und je Termin das bisherige Material (Vereinigung des `stoff` seiner Einheiten).
+Der Build (`src/lib/kurs.mjs`) prüft den Plan: genau 22 Termine, je Termin 4 Blöcke, die Blöcke jeder Einheit in den Terminen ergeben ihre Gesamtzahl, jede genannte Einheit und Lektion gibt es. Er berechnet „Teil x von y“ und je Termin das bisherige Material (Vereinigung des `stoff` seiner Einheiten).
 
-`kurs.json` für den Browser: `semester`, `einheiten`, `termine` (die 20 Termine des Plans) und `lektionen` (Seiten mit Abschnitten und Aufgaben). Lektionswähler, Heute, Fortschritt, Suche und die Kursübersicht für Dozierende arbeiten mit `lektionen`; nur der Lernpfad zeigt die Termine. In der Hülle heißt eine Lektion an einigen Stellen noch „termin“ (`terminZuDatei`, `KursApp.fortschritt.termin`); gemeint ist dort immer ein Eintrag aus `lektionen`.
+`kurs.json` für den Browser: `semester`, `einheiten`, `termine` (die 22 Termine des Plans) und `lektionen` (Seiten mit Abschnitten und Aufgaben). Lektionswähler, Heute, Fortschritt, Suche und die Kursübersicht für Dozierende arbeiten mit `lektionen`; nur der Lernpfad zeigt die Termine. In der Hülle heißt eine Lektion an einigen Stellen noch „termin“ (`terminZuDatei`, `KursApp.fortschritt.termin`); gemeint ist dort immer ein Eintrag aus `lektionen`.
 
 Entwürfe: Ein Termin darf mit `lektion: V02` auf eine Lektion zeigen, die `aktiv: false` hat (gebaut, aber noch nicht freigeschaltet). `kurs.mjs` (`terminLektion`) liefert für ihn `lektion: null` und `entwurf: 'V02'`; der Lernpfad zeigt ihn wie einen Termin ohne Seiten („Seiten folgen.“, kein Verweis). `kurs.json` nennt die abgeschalteten Lektionen nur unter `entwuerfe` (`nr`, `lerneinheit`, `labor`); Kursstruktur der Dozierenden, Suche, Glossar und Lektionswähler kennen sie nicht, die Tutor-Daten (`api/daten/aufgaben.json`) enthalten sie. Der Service Worker nimmt ihre Seiten nicht in den Precache; direkt aufrufbar bleiben sie (so sieht der Dozent sie durch). `pruefe-loesungen.mjs` prüft aktive Lektionen und Entwürfe und kennzeichnet Entwürfe; `pruefe-seiten` läuft über alle gebauten Seiten, Navigation und Offline-Prüfung arbeiten nur mit `lektionen` und überspringen Entwürfe. Freischalten heißt `aktiv: false` streichen.
 

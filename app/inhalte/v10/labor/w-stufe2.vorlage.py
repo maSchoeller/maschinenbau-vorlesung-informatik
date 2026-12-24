@@ -8,8 +8,9 @@ def hinweis(geraten, geheim):
     else:
         return "Richtig!"
 
-# Zieh die Zufallszahl von 1 bis 100 und speichere sie in geheim.
-# Setze geraten auf 0, damit die Schleife starten kann.
+# Zieh geheim: eine Zahl
+# von 1 bis 100.
+# geraten braucht den Startwert 0.
 # Solange geraten nicht geheim ist:
 #     lies einen Tipp ein
 #     zeig den Hinweis

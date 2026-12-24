@@ -1,3 +1,3 @@
-# Händedruck-Runde: Jedes Paar gibt sich einmal die Hand.
-n = int(input("Wie viele Personen? "))
+# Händedruck-Runde
+n = int(input("Personen: "))
 # Ab hier entscheidest du.

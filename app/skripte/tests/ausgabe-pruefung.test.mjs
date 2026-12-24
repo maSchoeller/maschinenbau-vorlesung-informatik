@@ -20,10 +20,13 @@ const INHALTE = path.join(APP, 'inhalte');
 const py = ['python', 'python3'].find((c) => spawnSync(c, ['--version']).status === 0);
 const mitPython = { skip: py ? false : 'kein Python im PATH' };
 
-function lauf(src, tests, mode = 'programm') {
+/* welten: Texte der Lager aus <Roboter welt="…"/>; module: site/assets/py (roboter, bauteil3d) wie im Browser einbinden */
+function lauf(src, tests, mode = 'programm', welten = [], module = false) {
   const args = ['test', src, [], tests, mode].map((v) => JSON.stringify(v)).join(', ');
   /* über die Standardeingabe: mit -c wird die Kommandozeile unter Windows bei langen Tests zu lang (ENAMETOOLONG) */
-  const r = spawnSync(py, ['-I', '-X', 'utf8', '-'], { input: PRELUDE + '\n_main(' + args + ')\n', encoding: 'utf8', timeout: 120000 });
+  const kopf = module || welten.length ? `import sys\nsys.dont_write_bytecode = True\nsys.path.insert(0, ${JSON.stringify(path.join(SITE, 'assets', 'py'))})\n` : '';
+  const lager = welten.length ? `\nimport roboter\n_WELTEN = ${JSON.stringify(welten)}\n` : '';
+  const r = spawnSync(py, ['-I', '-X', 'utf8', '-'], { input: kopf + PRELUDE + lager + '\n_main(' + args + ')\n', encoding: 'utf8', timeout: 120000 });
   assert.equal(r.status, 0, String(r.stderr || r.error));
   const zeilen = r.stdout.split('\n').filter((l) => l.startsWith('\x1e')).map((l) => JSON.parse(l.slice(1)));
   const fatal = zeilen.find((z) => z.fatal);
@@ -112,6 +115,7 @@ function codeAufgaben() {
       liste.push({
         name: `${v}/${tests[1]}`, art: (kopf.match(/art="([^"]+)"/) || [])[1], modus, tests: p(tests[1]),
         loesung: loesung && p(loesung[1]), vorlage: vorlage && !/data-vorlage-fertig/.test(kopf) && p(vorlage[1]), dateien: /data-files=/.test(kopf),
+        welten: ((rumpf.match(/<Roboter [^>]*welt="([^"]+)"/) || [])[1] || '').split(/\s+/).filter(Boolean).map((w) => lies(p(w)).replace(/^\n+|\s+$/g, '')),
       });
     }
   }
@@ -123,11 +127,11 @@ for (const a of AUFGABEN) {
   const stamm = a.tests.replace(/\.tests\.py$/, '');
   const ordner = path.dirname(stamm), basis = path.basename(stamm);
   const extra = fs.readdirSync(ordner).filter((f) => f.startsWith(basis + '.') && /\.(variante|falsch)-\d+\.py$/.test(f)).sort();
-  if (!extra.length || a.art !== 'code') continue;
+  if (!extra.length || !['code', 'klausur'].includes(a.art)) continue;
   test(`Robustheit ${a.name}: Lösung und Varianten bestehen, Fehlerbilder und Vorlage nicht`, mitPython, () => {
     const tests = lies(a.tests);
     const pruefe = (datei, soll) => {
-      const { fatal, ergebnisse } = lauf(lies(datei), tests, a.modus);
+      const { fatal, ergebnisse } = lauf(lies(datei), tests, a.modus, a.welten, a.dateien);
       const ok = !fatal && ergebnisse.length > 0 && ergebnisse.every((e) => e.ok);
       const detail = fatal ? fatal.fatal : ergebnisse.filter((e) => !e.ok).map((e) => `${e.t}: ${e.m}`).join('\n');
       assert.equal(ok, soll, `${path.basename(datei)} soll ${soll ? 'bestehen' : 'scheitern'}${soll ? '\n' + detail : ''}`);

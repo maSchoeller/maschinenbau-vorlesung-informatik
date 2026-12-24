@@ -15,39 +15,39 @@ const keinStrich = (s) => assert.ok(!/[–—]/.test(s), 'kein Gedankenstrich: '
 
 /* Python 3.13: [Getränk, Geld, Ausgabe beider Programme] */
 const PYTHON_AUSGABEN = [
-  [1, 0, "Es fehlen 2.50 Euro"],
-  [1, 0.5, "Es fehlen 2.00 Euro"],
-  [1, 1, "Es fehlen 1.50 Euro"],
-  [1, 1.5, "Es fehlen 1.00 Euro"],
-  [1, 2, "Es fehlen 0.50 Euro"],
-  [1, 2.5, "Bitte sehr. Wechselgeld: 0.00 Euro"],
-  [1, 3, "Bitte sehr. Wechselgeld: 0.50 Euro"],
-  [1, 3.5, "Bitte sehr. Wechselgeld: 1.00 Euro"],
-  [1, 4, "Bitte sehr. Wechselgeld: 1.50 Euro"],
-  [1, 4.5, "Bitte sehr. Wechselgeld: 2.00 Euro"],
-  [1, 5, "Bitte sehr. Wechselgeld: 2.50 Euro"],
-  [2, 0, "Es fehlen 1.00 Euro"],
-  [2, 0.5, "Es fehlen 0.50 Euro"],
-  [2, 1, "Bitte sehr. Wechselgeld: 0.00 Euro"],
-  [2, 1.5, "Bitte sehr. Wechselgeld: 0.50 Euro"],
-  [2, 2, "Bitte sehr. Wechselgeld: 1.00 Euro"],
-  [2, 2.5, "Bitte sehr. Wechselgeld: 1.50 Euro"],
-  [2, 3, "Bitte sehr. Wechselgeld: 2.00 Euro"],
-  [2, 3.5, "Bitte sehr. Wechselgeld: 2.50 Euro"],
-  [2, 4, "Bitte sehr. Wechselgeld: 3.00 Euro"],
-  [2, 4.5, "Bitte sehr. Wechselgeld: 3.50 Euro"],
-  [2, 5, "Bitte sehr. Wechselgeld: 4.00 Euro"],
-  [3, 0, "Es fehlen 2.00 Euro"],
-  [3, 0.5, "Es fehlen 1.50 Euro"],
-  [3, 1, "Es fehlen 1.00 Euro"],
-  [3, 1.5, "Es fehlen 0.50 Euro"],
-  [3, 2, "Bitte sehr. Wechselgeld: 0.00 Euro"],
-  [3, 2.5, "Bitte sehr. Wechselgeld: 0.50 Euro"],
-  [3, 3, "Bitte sehr. Wechselgeld: 1.00 Euro"],
-  [3, 3.5, "Bitte sehr. Wechselgeld: 1.50 Euro"],
-  [3, 4, "Bitte sehr. Wechselgeld: 2.00 Euro"],
-  [3, 4.5, "Bitte sehr. Wechselgeld: 2.50 Euro"],
-  [3, 5, "Bitte sehr. Wechselgeld: 3.00 Euro"]
+  [1, 0, "Fehlt: 2.50"],
+  [1, 0.5, "Fehlt: 2.00"],
+  [1, 1, "Fehlt: 1.50"],
+  [1, 1.5, "Fehlt: 1.00"],
+  [1, 2, "Fehlt: 0.50"],
+  [1, 2.5, "Rest: 0.00"],
+  [1, 3, "Rest: 0.50"],
+  [1, 3.5, "Rest: 1.00"],
+  [1, 4, "Rest: 1.50"],
+  [1, 4.5, "Rest: 2.00"],
+  [1, 5, "Rest: 2.50"],
+  [2, 0, "Fehlt: 1.00"],
+  [2, 0.5, "Fehlt: 0.50"],
+  [2, 1, "Rest: 0.00"],
+  [2, 1.5, "Rest: 0.50"],
+  [2, 2, "Rest: 1.00"],
+  [2, 2.5, "Rest: 1.50"],
+  [2, 3, "Rest: 2.00"],
+  [2, 3.5, "Rest: 2.50"],
+  [2, 4, "Rest: 3.00"],
+  [2, 4.5, "Rest: 3.50"],
+  [2, 5, "Rest: 4.00"],
+  [3, 0, "Fehlt: 2.00"],
+  [3, 0.5, "Fehlt: 1.50"],
+  [3, 1, "Fehlt: 1.00"],
+  [3, 1.5, "Fehlt: 0.50"],
+  [3, 2, "Rest: 0.00"],
+  [3, 2.5, "Rest: 0.50"],
+  [3, 3, "Rest: 1.00"],
+  [3, 3.5, "Rest: 1.50"],
+  [3, 4, "Rest: 2.00"],
+  [3, 4.5, "Rest: 2.50"],
+  [3, 5, "Rest: 3.00"]
 ];
 
 /* ── bauteile ── */
@@ -144,10 +144,10 @@ test('zerlegen: beide Programme geben für alle 33 Eingaben die Ausgabe von Pyth
     assert.equal(V9.ausgabeLang(w, g), text, `lang ${w} ${g}`);
     assert.equal(V9.ausgabeZerlegt(w, g), text, `zerlegt ${w} ${g}`);
   }
-  assert.equal(V9.ausgabeLang(3, 1.5), 'Es fehlen 0.50 Euro');
-  assert.equal(V9.ausgabeZerlegt(3, 1.5), 'Es fehlen 0.50 Euro');
-  assert.equal(V9.ausgabeZerlegt(1, 3), 'Bitte sehr. Wechselgeld: 0.50 Euro');
-  assert.equal(V9.ausgabeZerlegt(2, 1), 'Bitte sehr. Wechselgeld: 0.00 Euro');
+  assert.equal(V9.ausgabeLang(3, 1.5), 'Fehlt: 0.50');
+  assert.equal(V9.ausgabeZerlegt(3, 1.5), 'Fehlt: 0.50');
+  assert.equal(V9.ausgabeZerlegt(1, 3), 'Rest: 0.50');
+  assert.equal(V9.ausgabeZerlegt(2, 1), 'Rest: 0.00');
   assert.equal(V9.GETRAENKE.length * V9.GELD_WERTE.length, 33);
 });
 
@@ -160,7 +160,7 @@ test('zerlegen: das lange Programm hat 14 Zeilen, das Hauptprogramm 4, alle drei
   assert.equal(V9.LANG.filter((z) => z.gruppe === 'preis').length, 6);
   assert.equal(V9.LANG.filter((z) => z.gruppe === 'antwort').length, 6);
   assert.deepEqual(V9.ZERLEGT.filter((z) => z.teil === 'haupt').map((z) => z.text), [
-    'wahl = int(input("Getränk (1 Cola, 2 Wasser, 3 Saft): "))', 'geld = float(input("Geld in Euro: "))', 'preis = preis_von(wahl)', 'print(antwort(geld, preis))'
+    'wahl = int(input("Getränk 1-3: "))', 'geld = float(input("Geld: "))', 'preis = preis_von(wahl)', 'print(antwort(geld, preis))'
   ]);
   assert.equal(V9.einr(V9.LANG[3]), '    preis = 2.5');
   assert.equal(V9.einr(V9.ZERLEGT[2]), '        return 2.5');
@@ -281,4 +281,24 @@ test('spielzeug: Sätze ohne Gedankenstrich und ohne Umrechnung in Sekunden', ()
     keinStrich(V9.takt(z).satz);
   }
   assert.equal(V9.TAKTE_PRO_BEFEHL, 3);
+});
+
+/* ── zufall und tipp ── */
+test('zufall: jeder Wurf zählt genau einmal, die Grenzen 1 und 6 kommen vor', () => {
+  assert.equal(V9.ganz(1, 6, () => 0), 1);
+  assert.equal(V9.ganz(1, 6, () => 0.999999), 6);
+  let k = 0;
+  const z = V9.wuerfle(V9.startWuerfel(), 60, () => ((k++ % 6) + 0.5) / 6);
+  assert.equal(z.anzahl, 60);
+  assert.deepEqual(z.zaehler, [10, 10, 10, 10, 10, 10]);
+  assert.equal(z.letzter, 6);
+  assert.deepEqual(V9.startWuerfel().zaehler, [0, 0, 0, 0, 0, 0], 'der Ausgangszustand bleibt leer');
+});
+
+test('tipp: Antworten und erlaubte Eingaben', () => {
+  assert.equal(V9.tippText(30, 42), 'Zu klein');
+  assert.equal(V9.tippText(77, 42), 'Zu groß');
+  assert.equal(V9.tippText(42, 42), 'Richtig!');
+  for (const gut of ['1', '100', ' 7 ']) assert.ok(V9.tippGueltig(gut), gut);
+  for (const schlecht of ['', '0', '101', '4.5', '-3', 'zehn']) assert.ok(!V9.tippGueltig(schlecht), schlecht);
 });

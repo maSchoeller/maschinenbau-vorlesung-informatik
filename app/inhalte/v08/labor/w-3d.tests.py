@@ -23,7 +23,7 @@ def test_gross():
     if _gleich(b[0], 80) and _gleich(b[2], 50):
         fehler("%s statt 20 x 20 x 50 mm" % _misst(b), tipp="Der erste Parameter ist der Durchmesser, der zweite die Länge.")
     if _gleich(b[0], 20) and _gleich(b[2], 40):
-        fehler("%s statt 20 x 20 x 50 mm" % _misst(b), tipp="Der Schaft steckt im Kopf: Er muss um die Kopfhöhe d nach oben.")
+        fehler("%s statt 20 x 20 x 50 mm" % _misst(b), tipp="Der Schaft steckt im Kopf: Er muss um die Kopfhöhe d nach oben. Speichere, was verschiebe zurückgibt.")
     if _gleich(b[0], 25) and _gleich(b[2], 40):
         fehler("%s statt 20 x 20 x 50 mm" % _misst(b), tipp="Der Schaft ist zur Seite geschoben: verschiebe(…, 0, 0, d).")
     if not (_gleich(b[0], 20) and _gleich(b[1], 20) and _gleich(b[2], 50)):

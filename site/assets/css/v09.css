@@ -1,5 +1,5 @@
 /* =============================================================
-   v09.css – Stile der Bausteine von Termin 09 (bauteile, zerlegen, spielzeug in explorables-v09.js, Präfix v09-)
+   v09.css – Stile der Bausteine von Termin 09 (bauteile, zerlegen, zufall, tipp, spielzeug in explorables-v09.js, Präfix v09-)
    Baut auf kurs.css auf. Rot nur für den aktiven Zustand.
    Zustand steht immer auch als Wort, Zeichen oder Linienstärke da, nie nur als Farbe. Nur Desktop und Tablet (ab 768 px).
    ============================================================= */
@@ -43,7 +43,7 @@
 .v09-zeile.is-jetzt.v09-gruppe--eingabe, .v09-zeile.is-jetzt.v09-gruppe--preis, .v09-zeile.is-jetzt.v09-gruppe--antwort { border-left-color: var(--code-mark); }
 .v09-teilkopf { padding: 4px var(--sp-3); font-family: var(--font-sans, system-ui, sans-serif); font-size: var(--fs-xs); font-weight: 700; color: var(--code-sub); background: var(--code-bg-2); }
 .v09-legende { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin: 0 0 var(--sp-3); padding: 0; list-style: none; }
-.v09-legende__punkt { padding: 2px var(--sp-3); font-size: var(--fs-sm); font-weight: 600; border-left: 6px solid var(--text); background: var(--surface); }
+.v09-legende__punkt { margin: 0; padding: 2px var(--sp-3); font-size: var(--fs-sm); font-weight: 600; border-left: 6px solid var(--text); background: var(--surface); }
 .v09-legende .v09-gruppe--eingabe { border-left-color: var(--k-info); }
 .v09-legende .v09-gruppe--preis { border-left-color: var(--k-warn-line); }
 .v09-legende .v09-gruppe--antwort { border-left-color: var(--k-ok); }
@@ -69,6 +69,15 @@
 .v09-zerl__spalten { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-4) var(--sp-5); align-items: start; }
 .v09-ausgabe { margin: 0 0 var(--sp-3); padding: var(--sp-3); background: var(--surface); border: 2px solid var(--k-line); border-left: 6px solid var(--text); border-radius: var(--r-base); overflow: auto; }
 
+/* Zwei Programme nebeneinander: enger gesetzt, damit keine Zeile abgeschnitten ist */
+.v09-zerl__spalten .v09-prog { font-size: calc(var(--fs-sm) * .92); }
+.v09-zerl__spalten .v09-zeile { gap: var(--sp-1); }
+.v09-zerl__spalten .v09-zeile__tag { padding-left: var(--sp-1); }
+
+/* Pläne neben dem Editor passen in die Spalte */
+.a-task[data-id="w-wuerfel"] .pap { min-width: 0; }
+@media (min-width: 1000px) { .a-task[data-id="w-luecken"] .pap { min-width: 0; } }
+
 /* spielzeug */
 .v09-spiel__spalten { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-4) var(--sp-5); align-items: start; }
 .v09-feld-gruppe { margin-bottom: var(--sp-4); }
@@ -86,6 +95,18 @@
 .v09-zelle__name { font-size: var(--fs-sm); font-weight: 700; color: var(--k-muted); }
 .v09-zelle__wert { font-size: 1.6em; font-weight: 700; font-variant-numeric: tabular-nums; }
 
+/* zufall und tipp: feste Höhen, damit beim Bedienen nichts springt */
+.v09-zufall__kopf { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4); }
+.v09-wurf { width: 3em; margin: 0; padding: var(--sp-2) 0; text-align: center; font-size: 1.6em; font-weight: 700; border: 2px solid var(--text); border-radius: var(--r-base); background: var(--surface); }
+.v09-zufall__kopf .v09-jetzt { margin: 0; font-variant-numeric: tabular-nums; }
+.v09-augen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); margin-top: var(--sp-3); }
+.v09-raten__zeile { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-3); }
+.v09-raten__zeile input { width: 5em; min-height: 44px; font: inherit; font-size: max(16px, 1em); padding: var(--sp-2); border: 2px solid var(--text); border-radius: var(--r-base); background: var(--surface); color: var(--text); }
+.v09-raten .v09-satz { min-height: 3.2em; }
+.v09-verlauf { min-height: 3em; margin: 0; }
+
 @media (max-width: 1099px) { .v09-zerl__spalten, .v09-spiel__spalten { grid-template-columns: minmax(0, 1fr); } }
 /* Schmaler Inhalt (breites Tutor-Panel): einspaltig wie unter 1100 px */
 html.app-eng .v09-zerl__spalten, html.app-eng .v09-spiel__spalten { grid-template-columns: minmax(0, 1fr); }
+/* Saugroboter auf dem iPad quer: kleineres Lager, damit die Tasten darunter ohne Rollen sichtbar sind */
+@media (min-width: 1000px) and (max-height: 820px) { .k-roboter .kr-buehne { max-width: 270px; } }

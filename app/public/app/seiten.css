@@ -37,12 +37,12 @@
 
 /* Teile des Termins als Statuszeilen mit Trennlinie, der Link ist schlichter Text (der eine Hauptknopf steht darüber) */
 .np-zeilen { list-style: none; margin: var(--sp-5) 0 0; padding: 0; max-width: 640px; border-bottom: 1px solid var(--k-line); }
-.np-zeile { display: grid; grid-template-columns: 7em minmax(0, 1fr) auto; align-items: center; gap: var(--sp-4); padding: var(--sp-3) 0; border-top: 1px solid var(--k-line); }
+.np-zeile { display: grid; grid-template-columns: 8.5em minmax(0, 1fr) auto; align-items: center; gap: var(--sp-4); padding: var(--sp-3) 0; border-top: 1px solid var(--k-line); }
 .np-zeile__name { font-weight: 600; font-size: var(--fs-md); }
 .np-zeile__stand { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); min-width: 0; font-size: var(--fs-sm); }
 .np-zeile__link { color: var(--text); font-weight: 600; min-height: 32px; display: inline-flex; align-items: center; }
 
-.np-warmup { list-style: none; margin: var(--sp-4) 0 0; padding: 0; display: grid; gap: var(--sp-2); max-width: 760px; }
+.np-zuhause { list-style: none; margin: var(--sp-4) 0 0; padding: 0; display: grid; gap: var(--sp-2); max-width: 760px; }
 .np-aufgabe {
   display: grid; grid-template-columns: 52px minmax(0, 1fr) 24px; align-items: center; gap: var(--sp-3);
   padding: var(--sp-3) var(--sp-4); border: 1px solid var(--k-line); border-radius: var(--r-card);
@@ -110,7 +110,7 @@
 .lp-seite { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-2); }
 .lp-seite p { margin: 0; }
 .lp-zahlen:empty { display: none; }
-/* 20 Termine: je Termin Theorie und Programmieren, rechts die eigenen Seiten oder das bisherige Material */
+/* 22 Termine: je Termin Theorie und Programmieren, rechts die eigenen Seiten oder das bisherige Material */
 .lp-umbau { max-width: var(--k-measure); margin: 0 0 var(--k-block-gap); padding: var(--sp-3) var(--sp-4); border-left: 3px solid var(--k-info); background: var(--k-info-bg); }
 .lp-teil { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: var(--sp-3); }
 .lp-teil + .lp-teil { margin-top: var(--sp-1) !important; }
@@ -174,3 +174,6 @@
   .gl-buchstaben a { min-width: 44px; height: 44px; }
   .gl-gruppe, .gl-eintrag { scroll-margin-top: calc(var(--app-bar-h) + 112px); }
 }
+
+/* Finger: mindestens 44 px, auch auf dem Tablet quer */
+@media (pointer: coarse) { .lp-labor { min-height: 44px; } }

@@ -68,16 +68,16 @@
 
 /* maschine */
 .v07-prog { margin: var(--sp-3) 0; padding: var(--sp-2) 0; background: var(--code-bg); color: var(--code-text); border-radius: var(--r-base); overflow-x: auto; font-size: var(--fs-sm); }
-.v07-zeile { display: flex; gap: var(--sp-3); padding: 2px var(--sp-3); border-left: 6px solid transparent; white-space: pre; min-height: 1.5em; }
-.v07-zeile__nr { flex: none; width: 1.6em; text-align: right; color: var(--code-dim); font-variant-numeric: tabular-nums; }
+.v07-zeile { display: flex; gap: var(--sp-2); padding: 2px var(--sp-1); border-left: 4px solid transparent; white-space: pre; min-height: 1.5em; }
+.v07-zeile__nr { flex: none; width: 1.2em; text-align: right; color: var(--code-dim); font-variant-numeric: tabular-nums; }
 .v07-zeile.is-jetzt { background: var(--code-jetzt-bg); border-left-color: var(--code-mark); font-weight: 700; }
 .v07-zeile.is-jetzt .v07-zeile__nr { color: var(--auf-farbe); }
-.v07-kiste { display: flex; align-items: center; gap: var(--sp-3); margin: 0 0 var(--sp-3); }
-.v07-kiste__seite { display: grid; gap: var(--sp-1); min-width: 6em; text-align: center; }
+.v07-kiste { display: flex; align-items: center; gap: var(--sp-2); margin: 0 0 var(--sp-3); }
+.v07-kiste__seite { display: grid; gap: var(--sp-1); flex: 0 0 5.4em; min-width: 0; text-align: center; }
 .v07-kiste__titel { font-size: var(--fs-sm); font-weight: 600; color: var(--k-muted); }
-.v07-kiste__wert { min-height: 2.4em; padding: var(--sp-2) var(--sp-3); font-weight: 700; font-variant-numeric: tabular-nums; border: 2px solid var(--text); border-radius: var(--r-base); background: var(--surface); }
+.v07-kiste__wert { min-height: 2.4em; padding: var(--sp-2) var(--sp-1); overflow-wrap: anywhere; font-weight: 700; font-variant-numeric: tabular-nums; border: 2px solid var(--text); border-radius: var(--r-base); background: var(--surface); }
 .v07-kiste__wert.is-leer { border-style: dashed; border-color: var(--k-line); }
-.v07-kiste__mitte { flex: 1; padding: var(--sp-4) var(--sp-3); text-align: center; border: 4px solid var(--text); border-radius: var(--r-base); background: var(--canvas); }
+.v07-kiste__mitte { flex: 1; min-width: 0; padding: var(--sp-4) var(--sp-1); text-align: center; border: 4px solid var(--text); border-radius: var(--r-base); background: var(--canvas); }
 .v07-kiste__name { font-family: var(--font-mono, ui-monospace, Consolas, monospace); font-weight: 700; }
 .v07-kiste__pfeil { font-size: 1.6em; font-weight: 700; }
 .v07-tabelle-host { overflow: auto; margin-bottom: var(--sp-3); max-height: 18em; }
@@ -88,6 +88,11 @@
 .v07-tabelle tbody tr.is-jetzt th, .v07-tabelle tbody tr.is-jetzt td { background: var(--red-tint); font-weight: 700; box-shadow: inset 0 -2px 0 var(--red); }
 .v07-ausgabe { margin: 0 0 var(--sp-3); padding: var(--sp-3); min-height: 3em; background: var(--surface); border: 2px solid var(--k-line); border-radius: var(--r-base); overflow: auto; }
 .v07-ausgabe.is-leer { color: var(--k-muted); font-style: italic; }
+
+/* Platz für den längsten Satz, zwei Zeilen im Ausgang und zwei Ausgabezeilen steht von Anfang an da, nichts springt beim Schritt */
+.v07-maschine .v07-jetzt { min-height: 3.2em; }
+.v07-maschine .v07-kiste { min-height: 6.4em; }
+.v07-maschine .v07-ausgabe { min-height: 5.4em; }
 
 /* lupe */
 .v07-wahlzeile { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-2); }

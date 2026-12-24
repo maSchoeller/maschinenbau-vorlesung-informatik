@@ -1,304 +1,161 @@
-/* Selbsttest Termin 11 (npm run selbsttest): Lerneinheit V11 (Auffrischer, Zahlenraten mit Bestwert, erste Liste).
-   Prüft Zahlen und Programme der Lerneinheit gegen die Rechnung (mit Python 3.13 nachgerechnet), die zwei
-   Quiz (Auffrischer 20 Punkte, Selbstcheck 20 Punkte), die Zeitangaben im Ablaufplan und die Schreibregeln
-   (keine Pausen, kein Gedankenstrich, keine Antwort vor einer Vermutung). Die Bausteine prüft
-   explorables-v11.test.mjs, das Labor prüft sich selbst. */
+/* Selbsttest Termin 11 (npm run selbsttest): Geheimbotschaften, Kennung V11.
+   Prüft Reihenfolge und Zählung, die Kennungen mit g-, dass Klartext und Schlüssel der Rätselnachricht nirgends ausgeliefert
+   werden, Quizantworten und Übungsdaten gegen die Rechnung, den Rechenkern der Bausteine, Lücken und Klausuraufgabe mit
+   Python, die Schreibregeln und den Ablaufplan. Fehlerbilder und Varianten der Code-Aufgaben: ausgabe-pruefung.test.mjs. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { WURZEL } from '../../src/lib/pfade.mjs';
+import { spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { WURZEL, APP, SITE } from '../../src/lib/pfade.mjs';
 
-const ordner = path.join(WURZEL, 'app', 'inhalte', 'v11');
-const lerneinheit = fs.readFileSync(path.join(ordner, 'lerneinheit.mdx'), 'utf8');
-const app = lerneinheit.replace(/<Dozent[\s\S]*<\/Dozent>/, '');
-const ohneKopf = (s) => s.replace(/<Kopf[\s\S]*?<\/Kopf>/, '');
-const vor = (marke) => {
-  const i = lerneinheit.indexOf(marke);
-  assert.ok(i > 0, 'Marke fehlt: ' + marke);
-  return ohneKopf(lerneinheit.slice(0, i).replace(/^---[\s\S]*?---/, ''));
-};
-const quizDaten = (id) => {
-  const quiz = new RegExp(`<Quiz id="${id}">([\\s\\S]*?)</Quiz>`).exec(lerneinheit);
-  assert.ok(quiz, `Quiz ${id} fehlt`);
-  return { text: quiz[1], fragen: [...quiz[1].matchAll(/<Frage ([^>]*)>([\s\S]*?)<\/Frage>/g)] };
-};
+const ordner = path.join(APP, 'inhalte', 'v11');
+const lies = (p) => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
+const lerneinheit = lies(path.join(ordner, 'lerneinheit.mdx'));
+const labor = lies(path.join(ordner, 'labor.mdx'));
+const V11 = createRequire(path.join(SITE, 'assets', 'js', 'x.js'))('./explorables-v11.js');
+const py = ['python', 'python3'].find((c) => spawnSync(c, ['--version']).status === 0);
+const mitPython = { skip: py ? false : 'kein Python im PATH' };
+const RAETSEL = 'HPC OLD WTPDE VLYY ACZRCLXXTPCPY';
+const ids = (text) => [...text.matchAll(/<Aufgabe [^>]*id="([^"]+)"/g)].map((m) => m[1]);
 
-test('Termin 11, Auffrischer: Zahlen des Quiz sind nachgerechnet', () => {
-  // Frage "Zeilen der Tabelle": NICHT (A ODER B) ist nur bei A = B = 0 gleich 1
-  let zeilen = 0;
-  for (const a of [0, 1]) for (const b of [0, 1]) if (1 - (a | b) === 1) zeilen += 1;
-  assert.equal(zeilen, 1);
-  assert.equal(parseInt('11010110', 2), 214);
-  assert.equal(128 + 64 + 16 + 4 + 2, 214);
-  assert.equal((201).toString(16).toUpperCase(), 'C9');
-  assert.equal(parseInt('9C', 16), 156);
-  const bin = (n) => n.toString(2).padStart(8, '0').replace(/(\d{4})(\d{4})/, '$1 $2');
-  const x = parseInt('11100101', 2), y = parseInt('01010011', 2);
-  assert.equal(bin(x ^ y), '1011 0110');
-  assert.equal(bin(x & y), '0100 0001');
-  assert.equal(bin(x | y), '1111 0111');
-  assert.notEqual(bin(x ^ y), '0100 1001');
-  assert.equal((255 + 1) % 256, 0, 'Zähler mit 8 Bit');
-  assert.equal(2 ** 8, 256);
-  // 0.1 + 0.2 in Python wie in JavaScript (IEEE 754)
-  assert.equal(0.1 + 0.2 === 0.3, false);
-  assert.equal(String(0.1 + 0.2), '0.30000000000000004');
-  assert.equal(Math.round((0.1 + 0.2) * 100) / 100 === 0.3, true);
-  for (const z of ['`0.30000000000000004`', '`print(round(0.1 + 0.2, 2) == 0.3)`']) assert.ok(lerneinheit.includes(z), z);
+test('Termin 11: Reihenfolge, neun gezählte Aufgaben, vier Extra', () => {
+  const stationen = [...labor.matchAll(/<(Station|Extra) id="([^"]+)"[^>]*?>/g)];
+  assert.deepEqual(stationen.map((m) => m[2]), ['g-auftakt', 'g-text', 'g-botschaft', 'g-ord', 'g-weiter', 'g-verschluesseln', 'g-geknackt', 'g-deine', 'g-check', 'g-zaehlen', 'g-loeffel', 'g-x-schilder', 'g-x-bits', 'g-x-finden', 'g-x-wort']);
+  assert.deepEqual(ids(lerneinheit), ['g-codes', 'g-scheibe']);
+  assert.deepEqual(ids(labor), ['g-r1', 'g-1', 'g-2', 'g-3', 'g-4', 'g-5', 'g-6', 'g-r2', 'g-7', 'g-8', 'g-9']);
+  const teilB = stationen.filter((m) => /teil="B"/.test(m[0])).map((m) => m[2]);
+  assert.deepEqual(teilB, ['g-zaehlen', 'g-loeffel']);
 });
 
-test('Termin 11, Auffrischer-Quiz: sechs Fragen mit zusammen 20 Punkten, mischbar, jede mit Erklärung', () => {
-  const { text, fragen } = quizDaten('v11-auffrischer');
-  assert.equal(fragen.length, 6);
-  const punkte = fragen.map((f) => Number(/punkte="(\d+)"/.exec(f[1])[1]));
-  assert.deepEqual(punkte, [3, 3, 3, 3, 4, 4]);
-  assert.equal(punkte.reduce((a, b) => a + b, 0), 20);
-  for (const f of fragen) {
-    assert.match(f[2], /<Erklaerung>/, f[1]);
-    if (/typ="mc"/.test(f[1])) assert.equal([...f[2].matchAll(/^- \[x\]/gm)].length, 1, 'genau eine richtige Antwort: ' + f[1]);
-    if (/typ="num"/.test(f[1])) assert.match(f[1], /antwort="\d+"/);
-    const titel = /titel="([^"]+)"/.exec(f[1])[1];
-    assert.ok(!/\d/.test(titel), 'keine Nummer im Titel: ' + titel);
-    assert.ok(!/alle oben|oben genannt|Reihenfolge|Frage \d|Antwort [A-D]\b|Aufgabe davor/i.test(f[2]), 'kein Verweis auf die Reihenfolge: ' + titel);
-  }
-  assert.equal(new Set(fragen.map((f) => /id="([^"]+)"/.exec(f[1])[1])).size, 6);
-  const antwort = (id) => (/antwort="([^"]+)"/.exec(fragen.find((f) => new RegExp(`id="${id}"`).test(f[1]))[1]) || [])[1];
-  assert.equal(antwort('zeilen-der-tabelle'), '1');
-  assert.equal(antwort('binaer-in-dezimal'), '214');
-  for (const m of ['^- \\[x\\] `C9`$', '^- \\[x\\] `1011 0110`$', '^- \\[x\\] 0$', '^- \\[x\\] `print\\(round\\(0\\.1 \\+ 0\\.2, 2\\) == 0\\.3\\)`$']) assert.match(text, new RegExp(m, 'm'), m);
-  // die vier Falschen der letzten Frage ergeben alle False
-  assert.equal(0.1 + 0.2 === 0.30, false);
-  assert.equal(0.2 + 0.1 === 0.3, false);
+test('Termin 11: alle Kennungen beginnen mit g- (früheres V11 hatte anderen Inhalt)', () => {
+  const alle = lerneinheit + labor;
+  for (const m of alle.matchAll(/<(?:Abschnitt|Station|Extra|Aufgabe|Frage|Syntaxkarte)\b[^>]*?\sid="([^"]+)"/g)) assert.match(m[1], /^(sk-)?g-/, m[1]);
+  for (const m of alle.matchAll(/<Uebung id="([^"]+)"/g)) assert.match(m[1], /^u-g-/);
+  for (const m of alle.matchAll(/<Quiz id="([^"]+)"/g)) assert.match(m[1], /^v11-g-/);
 });
 
-test('Termin 11, Byte-Werkstatt: Ergebnisse von UND, ODER, XOR sind nachgerechnet', () => {
-  const a = 0b01011100, b = 0b00110110;
-  const bin = (n) => n.toString(2).padStart(8, '0').replace(/(\d{4})(\d{4})/, '$1 $2');
-  assert.equal(a, 92);
-  assert.equal(b, 54);
-  assert.equal(bin(a & b), '0001 0100');
-  assert.equal(a & b, 20);
-  assert.equal((a & b).toString(16).toUpperCase(), '14');
-  assert.equal(bin(a | b), '0111 1110');
-  assert.equal(a | b, 126);
-  assert.equal((a | b).toString(16).toUpperCase(), '7E');
-  assert.equal(bin(a ^ b), '0110 1010');
-  assert.equal(a ^ b, 106);
-  assert.equal((a ^ b).toString(16).toUpperCase(), '6A');
-  assert.equal(b.toString(16).toUpperCase(), '36', 'vierte Antwort der Vermutung ist B selbst');
-  assert.equal(a ^ a, 0);
-  assert.equal(((a ^ b) ^ b), a, 'zweimal XOR mit demselben Byte');
-  for (const z of ['`0001 0100`, das sind 20 oder `14`', '126 oder `7E`', '106 oder `6A`', '`0000 0000`', 'Geheimschrift aus Termin 06']) assert.ok(lerneinheit.includes(z), z);
-  for (const z of ['<td>UND</td>', '<td>ODER</td>', '<td>NICHT</td>', '<td>XOR</td>', '128, 64, 32, 16, 8, 4, 2, 1', '256 Werte von 0 bis 255']) assert.ok(lerneinheit.includes(z), z);
-});
-
-test('Termin 11, Zahlenraten: Schleife mit and, Rekord, Drei Runden sind nachgerechnet', () => {
-  // Schluss nach drei: geheim 57, Eingaben 10, 20, 30 und 10, 57
-  const lauf = (geheim, eingaben, grenze) => { let g = 0, v = 0, i = 0; while (g !== geheim && v < grenze) { g = eingaben[i++]; v += 1; } return v; };
-  assert.equal(lauf(57, [10, 20, 30], 3), 3);
-  assert.equal(lauf(57, [10, 57], 3), 2);
-  assert.match(lerneinheit, /^- \[x\] `3`$/m);
-  assert.ok(lerneinheit.includes('Mit den Eingaben 10 und 57 erscheint `2`'));
-  // Rekord: 40, 75, 60, 0 und 0
-  const rekord = (eingaben) => { let r = 0, z = -1, i = 0; while (z !== 0) { z = eingaben[i++]; if (z > r) r = z; } return r; };
-  assert.equal(rekord([40, 75, 60, 0]), 75);
-  assert.equal(rekord([0]), 0);
-  for (const z of ['`Rekord: 75`', '`Rekord: 0`']) assert.ok(lerneinheit.includes(z), z);
-  assert.match(lerneinheit, /```python data-stdin="40\\n75\\n60\\n0"/);
-  // Drei Runden: range(1, 4)
-  assert.deepEqual([1, 2, 3], Array.from({ length: 3 }, (_, i) => i + 1));
-  assert.match(lerneinheit, /^- \[x\] Dreimal$/m);
-  // Ausbau: nur Beschreibung, mit den festen Meldungen
-  assert.ok(lerneinheit.includes('`Gewonnen! Versuche: 4`') && lerneinheit.includes('`Verloren, die Zahl war 57`'));
-  assert.ok(lerneinheit.includes('`Noch einmal? (ja/nein)`'));
-  assert.ok(lerneinheit.includes('while geraten != geheim and versuche < 3'));
-  // Selbstcheck: höchstens 5 Tipps
-  assert.equal(lauf(1000, [1, 2, 3, 4, 5, 6, 7], 5), 5);
-});
-
-test('Termin 11, Bestwert: Verlauf mit Startwert 1000 und 0 ist nachgerechnet, Lösungen stehen nicht in der Lerneinheit', () => {
-  const verlauf = (start, runden) => { let best = start; return runden.map((anzahl) => { if (anzahl < best) best = anzahl; return best; }); };
-  assert.deepEqual(verlauf(1000, [6, 4, 7]), [6, 4, 4]);
-  assert.deepEqual(verlauf(0, [6, 4, 7]), [0, 0, 0]);
-  assert.ok(lerneinheit.includes('nacheinander 6, 4 und 4 im Bestwert'));
-  assert.ok(lerneinheit.includes('Mit dem Startwert 0 steht immer 0 da'));
-  assert.match(lerneinheit, /^- \[x\] Jede Versuchszahl ist kleiner und kann den Startwert ersetzen$/m);
-  assert.ok(!/def spiel|def hinweis|return versuche|Funktion: spiel\(\)/.test(lerneinheit), 'die Lösungen der Stationen stehen nicht in der Lerneinheit');
-  assert.ok(!/weiter = "ja"|bestwert = anzahl/.test(lerneinheit), 'das Hauptprogramm steht erst im Baustein und im Labor');
-});
-
-test('Termin 11, Liste: Beispiele sind nachgerechnet, nur ganze Zahlen, nur eingeführte Konstrukte', () => {
-  const punkte = [7, 3, 9];
-  assert.equal(punkte.length, 3);
-  assert.equal(punkte[punkte.length - 1], 9);
-  assert.equal(punkte[3], undefined, 'Index 3 gibt es nicht (Python: IndexError)');
-  const p2 = [7, 3, 9]; p2[1] = 5; assert.deepEqual(p2, [7, 5, 9]);
-  const p3 = [7, 3, 9]; p3[1] = p3[1] + 3; assert.equal(p3[1], 6);
-  const p4 = [7, 3, 9]; p4[1] = p4[0] + p4[2]; assert.deepEqual(p4, [7, 16, 9]);
-  assert.match(lerneinheit, /^- \[x\] `\[7, 16, 9\]`$/m);
-  const w = [4, 8, 15, 16]; assert.equal(w[2], 15);
-  const w2 = [4, 8, 15, 16]; w2[0] = w2[1] + 1; assert.deepEqual(w2, [9, 8, 15, 16]);
-  assert.equal([7, 3, 9, 4][1], 3);
-  for (const z of ['`IndexError: list index out of range`', 'punkte = [7, 3, 9]', 'print(punkte[len(punkte) - 1])', 'punkte[1] = punkte[1] + 3', '`len(punkte) - 1`']) assert.ok(lerneinheit.includes(z), z);
-  for (const m of lerneinheit.matchAll(/```python[^\n]*\n([\s\S]*?)```/g)) {
-    const code = m[1].replace(/f"[^"]*"/g, '').replace(/"[^"]*"/g, '');
-    assert.ok(!/\/\/|\+=|\bbreak\b|\bcontinue\b|while True|global|try:|\bin\s+\w+\s*:|\.append|\.remove|\.pop|\.sort|\bsorted\b|\bsum\(|\bmin\(|\bmax\(|\[\s*\]|\[-\d|\bimport\b/.test(code), 'nur eingeführte Konstrukte:\n' + m[1]);
-    assert.ok(!/def \w+\([^)]*,[^)]*,[^)]*\)/.test(code), 'höchstens zwei Parameter:\n' + m[1]);
-    assert.ok(!/\[[^\]]*\.\d[^\]]*\]/.test(code) && !/\[[^\]]*['"][^\]]*\]/.test(m[1].replace(/print\([^)]*\)/g, '')), 'nur ganze Zahlen in Listen:\n' + m[1]);
-  }
-  assert.ok(!/\bFach\b/.test(app.replace(/<Explorable[\s\S]*?<\/Explorable>/g, '').replace(/\*\*Was der Baustein zeigt\.\*\*[^\n]*/g, '')), '„Fach“ steht nur im Baustein');
-});
-
-test('Termin 11, Vermutungen: die Antwort steht nicht im Text davor', () => {
-  const kopf = /<Kopf[\s\S]*?<\/Kopf>/.exec(lerneinheit)[0];
-  assert.ok(!/\b14\b|7E|6A|1000|bei 0 (be|an)|Index (beginnt|ab) 0|ab 0\b/i.test(kopf), 'der Kopf verrät nichts');
-  const vorByte = vor('<Explorable name="bytewerk"').replace(/<Quiz[\s\S]*?<\/Quiz>/, '');
-  assert.ok(!/0001 0100|\b14\b|\b7E\b|\b6A\b|ergibt 0000|mit sich selbst/.test(vorByte), 'vor der Byte-Werkstatt steht kein Ergebnis');
-  const vorSchluss = vor('Vorhersage: Zwei Gründe aufzuhören');
-  assert.ok(!/endet, und `versuche` ist 3|Es reicht, wenn einer nicht stimmt/.test(vorSchluss), 'vor der Vorhersage „Zwei Gründe aufzuhören“ steht nicht die Auflösung');
-  const vorBestwert = vor('<Explorable name="bestwert"');
-  assert.ok(!/größer sein als alles|beim Kleinsten startet|Beim Kleinsten|immer 0|nie etwas|kleiner als 0/i.test(vorBestwert), 'vor dem Bestwert-Baustein steht die Regel nicht');
-  assert.ok(!/nacheinander 6, 4 und 4/.test(vorBestwert), 'vor dem Baustein steht der Verlauf nicht');
-  const vorDrei = vor('Vorhersage: for oder while');
-  assert.ok(!/genau drei Runden|zählt 1, 2, 3/.test(vorDrei));
-  const vorFach = vor('<Explorable name="fach"');
-  assert.ok(!/punkte\[0\]|punkte\[1\]|punkte\[2\]|beginnt bei 0|beginnen bei 0|len\(punkte\)|IndexError|ab 0\b/.test(vorFach.replace(/<Quiz[\s\S]*?<\/Quiz>/g, '')), 'vor dem Baustein „Liste mit Fächern“ steht weder Index noch len noch Fehler');
-  const vorAendern = vor('Vorhersage: Liste ändern');
-  assert.ok(!/rechte Seite wird zuerst|\[7, 16, 9\]/.test(vorAendern));
-  // Jede Vorhersage: genau eine richtige Antwort und vier Antworten
-  const vorh = [...lerneinheit.matchAll(/<Vorhersage>([\s\S]*?)<\/Vorhersage>/g)];
-  assert.equal(vorh.length, 3);
-  for (const v of vorh) {
-    assert.equal([...v[1].matchAll(/^- \[x\]/gm)].length, 1);
-    assert.equal([...v[1].matchAll(/^- /gm)].length, 4);
-  }
-  // Der Code steht vor der Frage und läuft nicht ohne Antwort
-  for (const t of ['Zwei Gründe aufzuhören', 'for oder while', 'Liste ändern']) {
-    const i = lerneinheit.indexOf('Vorhersage: ' + t);
-    const j = lerneinheit.indexOf('<Vorhersage>', i);
-    assert.match(lerneinheit.slice(i, j), /```python data-run="no"/, t + ': Code vor der Frage, nicht ausführbar');
-  }
-  // Vermutungen der Bausteine: Frage steht im Text, Antwortmöglichkeiten sind genannt
-  for (const [n, frage] of [['bytewerk', /Welche Hexzahl ergibt A UND B\? `14`, `7E`, `6A` oder `36`\?/], ['bestwert', /Was steht danach in `bestwert`\? 0, 4, 6 oder 7\?/], ['fach', /Welche Zahl liefert `punkte\[1\]`\? 7, 3, 9 oder 4\?/]]) {
-    const m = new RegExp(`<Explorable name="${n}"[^>]*>([\\s\\S]*?)</Explorable>`).exec(lerneinheit);
-    assert.ok(m, n);
-    assert.match(m[1], /Vermute zuerst/, n);
-    assert.match(m[1], frage, n);
-  }
-});
-
-test('Termin 11, Selbstcheck: sechs Fragen mit zusammen 20 Punkten, jede mit Erklärung und richtiger Antwort', () => {
-  const { text, fragen } = quizDaten('v11');
-  assert.equal(fragen.length, 6);
-  const punkte = fragen.map((f) => Number(/punkte="(\d+)"/.exec(f[1])[1]));
-  assert.deepEqual(punkte, [3, 3, 4, 3, 4, 3]);
-  assert.equal(punkte.reduce((a, b) => a + b, 0), 20);
-  for (const f of fragen) {
-    assert.match(f[2], /<Erklaerung>/, f[1]);
-    if (/typ="mc"/.test(f[1])) {
-      assert.equal([...f[2].matchAll(/^- \[x\]/gm)].length, 1, 'genau eine richtige Antwort: ' + f[1]);
-      assert.equal([...f[2].matchAll(/^- /gm)].length, 4, 'vier Antworten: ' + f[1]);
+test('Termin 11: Klartext und Schlüssel der Rätselnachricht werden nicht ausgeliefert', () => {
+  const klar = V11.verschluessle(RAETSEL, -11);
+  assert.ok(lerneinheit.includes(RAETSEL) && labor.includes(RAETSEL));
+  const dateien = [path.join(ordner, 'lerneinheit.mdx'), path.join(ordner, 'labor.mdx'), path.join(SITE, 'assets', 'js', 'explorables-v11.js')];
+  for (const u of ['labor', 'lerneinheit']) {
+    for (const f of fs.readdirSync(path.join(ordner, u))) {
+      if (!/\.(variante|falsch)-\d+\./.test(f)) dateien.push(path.join(ordner, u, f)); /* diese landen nicht auf der Seite */
     }
-    if (/typ="num"/.test(f[1])) assert.match(f[1], /antwort="\d+"/);
-    const titel = /titel="([^"]+)"/.exec(f[1])[1];
-    assert.ok(!/\d/.test(titel), 'keine Nummer im Titel: ' + titel);
-    assert.ok(!/alle oben|oben genannt|Reihenfolge|Frage \d|Antwort [A-D]\b|Aufgabe davor/i.test(f[2]), 'kein Verweis auf die Reihenfolge: ' + titel);
-    assert.ok(!/Fach/.test(f[2]), 'im Selbstcheck steht „Element“, nicht „Fach“: ' + titel);
   }
-  assert.equal(new Set(fragen.map((f) => /id="([^"]+)"/.exec(f[1])[1])).size, 6);
-  const antwort = (id) => (/antwort="([^"]+)"/.exec(fragen.find((f) => new RegExp(`id="${id}"`).test(f[1]))[1]) || [])[1];
-  assert.equal(antwort('element-lesen'), '15');
-  assert.equal(antwort('zwei-gruende-zum-aufhoeren'), '5');
-  assert.equal(antwort('element-aendern'), '[9, 8, 15, 16]|[9,8,15,16]', 'beide Schreibweisen, weil Leerzeichen zählen');
-  assert.match(text, /^- \[x\] `werte\[len\(werte\) - 1\]`$/m);
-  assert.match(text, /^- \[x\] `IndexError`$/m);
-  assert.match(text, /^- \[x\] Jede Versuchszahl ist kleiner und kann den Startwert ersetzen$/m);
-  // Länge der Antworten bei der Frage zum Startwert: richtige nicht auffällig länger
-  const start = fragen.find((f) => /startwert-des-bestwerts/.test(f[1]))[2];
-  const laengen = [...start.matchAll(/^- (?:\[x\] )?(.+)$/gm)].map((m) => m[1].length);
-  assert.ok(Math.max(...laengen) - Math.min(...laengen) <= 20, 'Antworten etwa gleich lang: ' + laengen);
-});
-
-test('Termin 11, Ablaufplan: vier Blöcke mit höchstens 28 verplanten Minuten, 45 Minuten Pflicht zu Hause, keine Pause in der App', () => {
-  const dozent = /<Dozent[\s\S]*<\/Dozent>/.exec(lerneinheit)[0];
-  assert.match(dozent, /Ablauf des Termins \(125 Minuten\)/);
-  for (const z of ['0–10', '10–40', '40–70', '70–100', '100–125']) assert.ok(dozent.includes(`<td>${z}</td>`), z);
-  assert.ok(!dozent.includes('<td>80–110</td>') && !dozent.includes('<td>110–135</td>'), 'in der App laufen die Minuten ohne Unterbrechung durch');
-  const verplant = [...dozent.matchAll(/Verplant: (\d+)/g)].map((m) => Number(m[1]));
-  assert.deepEqual(verplant, [27, 27, 27, 24]);
-  assert.ok(verplant.slice(0, 3).every((v) => v <= 28) && verplant[3] <= 24, 'verplant: ' + verplant);
-  const zeilen = [...dozent.matchAll(/<tr><td>(\d+–\d+)<\/td>[\s\S]*?<\/tr>/g)];
-  assert.equal(zeilen.length, 5);
-  const summen = zeilen.map((z) => [...z[0].replace(/<[^>]+>/g, '').matchAll(/\((\d+)\)/g)].map((m) => Number(m[1])).reduce((a, b) => a + b, 0));
-  assert.deepEqual(summen, [10, 27, 27, 27, 24], 'Minuten je Zeile stimmen mit „Verplant“ überein');
-  assert.equal(5 + 2 + 3, 10, 'Warm-up');
-  assert.equal(5 + 7 + 33, 45, 'Pflicht zu Hause: Werkzeugkasten, Selbstcheck, Training');
-  assert.match(lerneinheit, /Pflicht zu Hause: Werkzeugkasten, Selbstcheck und Training\./);
-  assert.match(dozent, /45 Minuten Pflicht, und Ausblick auf Termin 12 \(2\)/);
-  assert.equal(45 + 10, 55, 'Pflicht wächst auf 55 Minuten, wenn Station 7 nach Hause geht');
-  assert.match(dozent, /Pflicht zu Hause wächst dann auf 55 Minuten/);
-  assert.match(dozent, /Ausblick/);
-  assert.match(dozent, /Training 11, Aufgabe 3/);
-  assert.match(dozent, /Bestwert und verlorene Runde/);
-});
-
-test('Termin 11, Warm-up: Auflösung „wertung und for“ ist nachgerechnet', () => {
-  const wertung = (z) => (z === 6 ? 10 : z % 2 === 0 ? 2 : 0);
-  assert.equal(wertung(4), 2);
-  assert.equal(wertung(5), 0);
-  assert.equal(wertung(6), 10);
-  let summe = 0, n = 0;
-  for (let wurf = 1; wurf < 7; wurf++) { summe += wertung(wurf); n += 1; }
-  assert.equal(n, 6);
-  assert.equal(summe, 14);
-  assert.match(lerneinheit, /das Programm gibt 14 aus, nämlich 0 \+ 2 \+ 0 \+ 2 \+ 0 \+ 10/);
-  assert.match(lerneinheit, /<code>wertung\(4\)<\/code> ergibt 2, <code>wertung\(5\)<\/code> ergibt 0, <code>wertung\(6\)<\/code> ergibt 10/);
-});
-
-test('Termin 11, Schreibregeln: kein Gedankenstrich, keine Emojis, LF-Zeilenenden, keine Pause', () => {
-  assert.ok(!/ — | – /.test(lerneinheit.replace(/<td>\d+–\d+<\/td>/g, '').replace(/Block 10–40|Block 40–70|Block 70–100/g, '').replace(/Im Block \d+–\d+/g, '')), 'Gedankenstrich als Satzzeichen');
-  assert.ok(!/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(lerneinheit), 'keine Emojis');
-  assert.ok(!/\r/.test(lerneinheit), 'LF-Zeilenenden');
-  assert.ok(!/Pause|Pausen|Mittag/.test(lerneinheit), 'keine Pause in App-Texten');
-  assert.ok(!/\bsiehe oben\b|\bFrage \d\b/.test(lerneinheit), 'kein Verweis auf die Reihenfolge der Quizfragen');
-  assert.ok(!/ord\(|chr\(/.test(lerneinheit));
-});
-
-test('Termin 11, Einbindung: drei Bausteine mit Text ohne JavaScript, Adressen und Kennung', () => {
-  for (const n of ['bytewerk', 'bestwert', 'fach']) {
-    const m = new RegExp(`<Explorable name="${n}"[^>]*>([\\s\\S]*?)</Explorable>`).exec(lerneinheit);
-    assert.ok(m, n);
-    assert.match(m[1], /<Ohne>[\s\S]+<\/Ohne>/, n + ': Text ohne JavaScript');
-    assert.match(m[1], /Vermute zuerst/, n + ': Vermutung');
+  for (const f of dateien) {
+    const t = lies(f);
+    assert.ok(!t.includes(klar), f);
+    for (const wort of klar.split(' ').slice(1, 3)) assert.ok(!new RegExp('\\b' + wort + '\\b').test(t), f + ': ' + wort);
+    assert.ok(!/gefunden\s*=\s*11\b|[Ss]chl(ü|ue)ssel\w*\s*(=|ist|:)?\s*11\b|verschiebe\([^)]*,\s*-?11\)/.test(t), f);
   }
-  assert.equal([...lerneinheit.matchAll(/<Explorable /g)].length, 3, 'genau drei Bausteine');
-  assert.equal([...lerneinheit.matchAll(/<Quiz /g)].length, 2, 'zwei Quiz auf einer Seite');
-  assert.match(lerneinheit, /<Quiz id="v11-auffrischer">/);
-  assert.match(lerneinheit, /<Quiz id="v11">/);
-  assert.match(lerneinheit, /\.\.\/assets\/js\/explorables-v11\.js/);
-  assert.match(lerneinheit, /\.\.\/assets\/css\/v11\.css/);
-  assert.match(lerneinheit, /\.\.\/assets\/css\/v05\.css/);
-  assert.equal([...lerneinheit.matchAll(/<Video /g)].length, 0, 'Videos stehen im Labor, nicht in der Lerneinheit');
-  assert.match(lerneinheit, /<Weiter ziel="v11-labor\.html">/);
-  assert.match(lerneinheit, /<Lerneinheit nr="V11" name="Termin 11" labor="v11-labor\.html">/);
-  assert.match(lerneinheit, /data-lesson: V11/);
-  assert.equal([...lerneinheit.matchAll(/<Abschnitt /g)].length, 5, 'fünf Abschnitte');
 });
 
-test('Termin 11, kurs.yaml: Eintrag V11, sobald der Integrations-Schritt ihn gesetzt hat', (t) => {
-  const yaml = fs.readFileSync(path.join(WURZEL, 'app', 'kurs.yaml'), 'utf8');
-  if (!/nr: 11,[^\n]*lektion: V11/.test(yaml)) return t.skip('kurs.yaml noch ohne V11');
-  assert.match(yaml, /lerneinheit: v11-auffrischer-und-listen\.html/);
+test('Termin 11: Quizantworten und Vorhersagen nachgerechnet', () => {
+  const frage = (id) => new RegExp(`<Frage id="${id}"([^>]*)>([\\s\\S]*?)</Frage>`).exec(lerneinheit + labor);
+  const antwort = (id) => /antwort="([^"]+)"/.exec(frage(id)[1])[1];
+  const richtig = (id) => /^- \[x\] (.+)$/m.exec(frage(id)[2])[1];
+  assert.equal(antwort('g-code'), String('D'.charCodeAt(0)));
+  assert.equal(richtig('g-anzahl'), String(2 ** 7));
+  assert.equal(richtig('g-verschieben'), '`' + V11.verschluessle('ROT', 3) + '`');
+  assert.equal(V11.schiebe('E', Number(richtig('g-haeufig'))), 'H');
+  assert.equal(richtig('g-rest'), `${26 % 26} und ${28 % 26}`);
+  assert.equal(antwort('g-antwort'), String((5 < 6 ? 0 : 3) + (6 < 6 ? 0 : 3)));
+  assert.equal(antwort('g-zaehlen'), '4');
+  assert.equal(richtig('g-xor'), `${1 ^ 1} und ${1 ^ 0}`);
+  assert.equal(antwort('g-ordchr'), String.fromCharCode('C'.charCodeAt(0) + 2));
+  assert.equal(antwort('g-anhaengen'), 'BA');
+  assert.equal(antwort('g-minus'), String(V11.rest(-3)));
+  assert.equal(V11.schiebe('W', 4), 'A');
+  for (const m of (lerneinheit + labor).matchAll(/<Frage ([^>]*)>([\s\S]*?)<\/Frage>/g)) {
+    assert.match(m[2], /<Erklaerung>/, m[1]);
+    if (/typ="mc"/.test(m[1])) assert.equal((m[2].match(/^- \[x\]/gm) || []).length, 1, m[1]);
+  }
+});
+
+test('Termin 11: Übung „Von Hand“ stimmt mit der Rechnung überein', () => {
+  const d = JSON.parse(lies(path.join(ordner, 'lerneinheit', 'g-scheibe.daten.json')));
+  d.code.forEach((zeile, i) => {
+    const m = /^([A-Z]+) (ver|ent)schlüsseln, Schlüssel (\d+)$/.exec(zeile);
+    assert.ok(m, zeile);
+    assert.equal(d.steps[i].set.Ergebnis, V11.verschluessle(m[1], m[2] === 'ver' ? Number(m[3]) : -Number(m[3])), zeile);
+    assert.match(d.steps[i].frage, /ohne Anführungszeichen/);
+  });
+});
+
+test('Termin 11, Bausteine: Rechenkern', () => {
+  assert.equal(V11.verschluessle('GUT GEMACHT', 7), 'NBA NLTHJOA');
+  assert.equal(V11.verschluessle('NBA NLTHJOA', -7), 'GUT GEMACHT');
+  assert.equal(V11.saeubere('Hallo, Wält 12!', 12), 'HALLO WLT ');
+  assert.deepEqual(V11.karten('A5').map((k) => [k.code, k.bits, k.hex]), [[65, '0100 0001', '41'], [53, '0011 0101', '35']]);
+  assert.equal(V11.karten('Ä')[0].code, null);
+  assert.deepEqual(V11.runden('ABC').map((r) => r.neu), ['AA', 'AABB', 'AABBCC']);
+  assert.equal(V11.schritteAusWinkel(360 / 26 * 3), 3);
+});
+
+/* Lücken füllen bzw. Lösung nehmen und die Tests wie im Browser laufen lassen */
+const aufgaben = lies(path.join(SITE, 'assets', 'js', 'aufgaben.js'));
+const PRELUDE = aufgaben.slice(aufgaben.indexOf('String.raw`') + 11, aufgaben.indexOf('`;\n  /*PY-END*/'.replace(/\n/g, aufgaben.includes('\r\n') ? '\r\n' : '\n')));
+function besteht(src, tests, modus) {
+  const args = ['test', src, [], tests, modus].map((v) => JSON.stringify(v)).join(', ');
+  const r = spawnSync(py, ['-I', '-X', 'utf8', '-'], { input: PRELUDE + '\n_main(' + args + ')\n', encoding: 'utf8', timeout: 60000 });
+  assert.equal(r.status, 0, String(r.stderr));
+  const z = r.stdout.split('\n').filter((l) => l.startsWith('\x1e')).map((l) => JSON.parse(l.slice(1)));
+  const e = z.filter((x) => x.t !== undefined);
+  return !z.some((x) => x.fatal) && e.length > 0 && e.every((x) => x.ok);
+}
+const luecken = (text, id) => new RegExp(`id="${id}"[\\s\\S]*?\`\`\`text class="a-gap__src"[^\\n]*\\n([\\s\\S]*?)\`\`\``).exec(text)[1];
+
+test('Termin 11: Lückenaufgaben, richtig gefüllt besteht, typische Fehler nicht', mitPython, () => {
+  for (const [text, id, unter, falsch] of [
+    [lerneinheit, 'g-codes', 'lerneinheit', [['@@67@@', '66'], ['@@D@@', 'E']]],
+    [labor, 'g-1', 'labor', [['@@%@@', '-'], ['@@26@@', '25'], ['@@65@@', '64']]]
+  ]) {
+    const vorlage = luecken(text, id), tests = lies(path.join(ordner, unter, id + '.tests.py'));
+    const fuelle = (ersatz) => vorlage.replace(/@@(.*?)@@/g, (ganz, l) => (ganz in ersatz ? ersatz[ganz] : l));
+    assert.ok(besteht(fuelle({}), tests, 'code'), id);
+    for (const [stelle, wert] of falsch) assert.ok(!besteht(fuelle({ [stelle]: wert }), tests, 'code'), id + ' ' + stelle + ' ' + wert);
+  }
+});
+
+test('Termin 11, Plan in Code: Lösung und Variante bestehen, Fehlerbilder nicht', mitPython, () => {
+  const d = path.join(ordner, 'labor'), tests = lies(path.join(d, 'g-5.tests.py'));
+  for (const f of ['g-5.solution.py', 'g-5.variante-1.py']) assert.ok(besteht(lies(path.join(d, f)), tests, 'programm'), f);
+  for (const f of ['g-5.falsch-1.py', 'g-5.falsch-2.py', 'g-5.falsch-3.py']) assert.ok(!besteht(lies(path.join(d, f)), tests, 'programm'), f);
+});
+
+test('Termin 11: Ablaufplan mit vier Zeilen je höchstens 30 Wörter, höchstens zwei Streichungen', () => {
+  const [plan, knapp] = /<Dozent[^>]*>([\s\S]*?)<\/Dozent>/.exec(lerneinheit)[1].split('**Wird es knapp**');
+  const zeilen = plan.split('\n').filter((z) => /^\d\. /.test(z));
+  assert.equal(zeilen.length, 4);
+  for (const z of zeilen) {
+    const woerter = z.replace(/^\d\. /, '').replace(/\]\([^)]*\)/g, '').replace(/[*`[\]]/g, '').split(/\s+/).filter(Boolean);
+    assert.ok(woerter.length <= 30, woerter.length + ' Wörter: ' + z);
+  }
+  assert.ok(knapp.split('\n').filter((z) => z.startsWith('- ')).length <= 2);
+});
+
+test('Termin 11: Schreibregeln und Codezeilen', () => {
+  for (const [name, text] of [['Theorie', lerneinheit], ['Programmieren', labor]]) {
+    const sichtbar = text.replace(/<Dozent[\s\S]*<\/Dozent>/, '');
+    assert.doesNotMatch(sichtbar, / — | – /, name);
+    const worte = sichtbar.replace(/<\/?(Labor|Lerneinheit|Weiter)\b[^>]*>/g, '').replace(/\]\([^)]*\)/g, ']').replace(/\.\.\/assets\/[^\s]+/g, '');
+    assert.doesNotMatch(worte, /Teil [AB]\b|Training|Knobelaufgabe|Vertiefung|Pause|\bLabor\b|\bLerneinheit\b/, name);
+  }
+  for (const f of fs.readdirSync(path.join(ordner, 'labor')).filter((x) => /\.(vorlage|solution)\.py$/.test(x))) {
+    for (const z of lies(path.join(ordner, 'labor', f)).split('\n')) assert.ok(z.length <= 60, `${f}: ${z}`);
+  }
+});
+
+test('Termin 11: Adresse im Kurs, Videos in der richtigen Reihenfolge', () => {
+  const yaml = lies(path.join(WURZEL, 'app', 'kurs.yaml'));
+  assert.match(yaml, /nr: 11, .*lektion: V11 \}/);
+  assert.match(yaml, /lerneinheit: v11-geheimbotschaften\.html/);
   assert.match(yaml, /labor: v11-labor\.html/);
-  const v11 = yaml.split('nr: V11')[1];
-  assert.match(v11, /hook: "Vier Punktestände, eine Variable"/);
-  assert.match(v11, /kurz: "Auffrischer, Listen"/);
-});
-
-test('Termin 11, Labor: die Pflichtminuten von Teil B (45) stehen in labor.mdx, sobald es da ist', (t) => {
-  const f = path.join(ordner, 'labor.mdx');
-  if (!fs.existsSync(f)) return t.skip('labor.mdx fehlt noch');
-  const mdx = fs.readFileSync(f, 'utf8');
-  assert.match(mdx, /<Labor [^>]*zuhause="45"/);
+  assert.match(lerneinheit, /<Video name="v11-geheim-theorie"/);
+  assert.ok(labor.indexOf('<Video name="v11-geheim-python"') > labor.indexOf('id="g-4"'), 'das Video mit der Lösung kommt erst nach g-4');
+  assert.equal((labor.match(/<Video /g) || []).length, 1);
+  for (const n of ['v11-geheim-theorie', 'v11-geheim-python']) assert.ok(fs.existsSync(path.join(SITE, 'assets', 'video', n + '.mp4')), n);
 });

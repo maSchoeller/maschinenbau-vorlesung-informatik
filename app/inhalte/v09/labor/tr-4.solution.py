@@ -6,10 +6,11 @@ def rabatt_satz(betrag):
     else:
         return 0
 
-betrag = float(input("Einkauf in Euro: "))
+betrag = float(input("Euro: "))
 satz = rabatt_satz(betrag)
-nach_rabatt = betrag - betrag * satz / 100
-trinkgeld = nach_rabatt * 0.1
-gesamt = nach_rabatt + trinkgeld
-print(f"Rabatt: {satz} Prozent")
-print(f"Gesamt mit Trinkgeld: {gesamt:.2f} Euro")
+abzug = betrag * satz / 100
+neu = betrag - abzug
+trinkgeld = neu * 0.1
+gesamt = neu + trinkgeld
+print(f"Rabatt: {satz} %")
+print(f"Gesamt: {gesamt:.2f}")

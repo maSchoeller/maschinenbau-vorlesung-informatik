@@ -41,8 +41,8 @@
     if:     { name: 'Verzweigung', form: 'Raute mit ja/nein', label: 'Bedingung', ph: 'z. B. x < 0', def: 'x > 0' },
     while:  { name: 'Schleife, kopfgesteuert', form: 'Raute vor dem Rumpf', label: 'Schleife läuft, solange gilt', ph: 'z. B. x < 10', def: 'x < 10' },
     repeat: { name: 'Schleife, fußgesteuert', form: 'Raute nach dem Rumpf', label: 'Schleife wiederholt, solange gilt', ph: 'z. B. x < 10', def: 'x < 10' },
-    for:    { name: 'Zählschleife', form: 'Raute vor dem Rumpf', label: 'Schleife über Zahlen oder eine Liste (Python: for …)', ph: 'z. B. i in range(1, 6) oder p in punkte', def: 'i in range(1, 6)' },
-    call:   { name: 'Unterprogramm', form: 'Rechteck mit Doppellinien', label: 'Aufruf', ph: 'z. B. abs(-3)', def: 'abs(-3)' },
+    for:    { name: 'Zählschleife', form: 'Raute vor dem Rumpf', label: 'Zählschleife in Python (for …)', ph: 'z. B. i in range(1, 6)', def: 'i in range(1, 6)' },
+    call:   { name: 'Unterprogramm', form: 'Rechteck mit Doppellinien', label: 'Aufruf', ph: 'z. B. text = urteil(a, b)', def: 'ergebnis = funktion(x)' },
     def:    { name: 'Funktion', form: 'Start mit Namen, Ende mit Rückgabe', label: 'Funktionskopf', ph: 'z. B. umrechnen(x)', def: 'umrechnen(x)' }
   };
   var ORDER = ['in', 'out', 'op', 'if', 'while', 'repeat', 'for', 'call', 'def'];
@@ -688,7 +688,7 @@
         var b = el('div', { class: 'a-hint' }, [el('strong', { text: 'Tipp ' + (shown + 1) + ': ' })]);
         var sp = el('span'); sp.innerHTML = items[shown].innerHTML; b.appendChild(sp); hintBox.appendChild(b); shown++;
         protokoll('tipp', shown);
-        bHint.textContent = shown >= items.length ? 'Keine weiteren Tipps' : 'Tipp ' + (shown + 1) + ' von ' + items.length;
+        bHint.textContent = 'Tipp ' + Math.min(shown + 1, items.length) + ' von ' + items.length;
         if (shown >= items.length) bHint.disabled = true;
       });
       bar.insertBefore(bHint, status);
@@ -704,14 +704,14 @@
       /* Lösungsfreigabe (app/loesungen.js; ohne sie ist alles sichtbar) */
       var L = root.KursLoesung;
       var sperre = function () {
-        var frei = !L || L.frei();
+        var frei = !L || L.frei(box);
         bSol.setAttribute('aria-disabled', frei ? 'false' : 'true');
-        bSol.title = frei ? '' : L.abText();
+        bSol.title = frei ? '' : L.abText(box);
         if (!frei) { solBox.hidden = true; bSol.textContent = 'Musterlösung ansehen'; }
       };
       sperre(); if (L) L.an(sperre);
       bSol.addEventListener('click', function () {
-        if (L && !L.frei()) { status.textContent = L.abText(); return; }
+        if (L && !L.frei(box)) { status.textContent = L.abText(box); return; }
         solBox.hidden = !solBox.hidden; bSol.textContent = solBox.hidden ? 'Musterlösung ansehen' : 'Musterlösung verbergen';
         if (!solBox.hidden) protokoll('loesungGesehen');
       });
@@ -743,6 +743,7 @@
       syncCode();
       if (src !== 'user') return;
       markStarted();
+      protokoll('eingabe');
       clearTimeout(persistTimer); persistTimer = setTimeout(function () { persist(box.classList.contains('is-solved')); }, 600);
     });
     Spei.load(pfad).then(function (v) { if (v && v.baum && v.baum.length) { ctl.setJson(v.baum, { history: false }); status.textContent = 'Dein letzter Stand wurde geladen.'; } });

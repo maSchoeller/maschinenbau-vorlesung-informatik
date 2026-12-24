@@ -1,6 +1,6 @@
 ---
-titel: "Termin 13 · Programmierlabor · Informatik Maschinenbau"
-beschreibung: "Programmierlabor zu Termin 13: Würfel in einer Zählliste zählen, Funktionen, die eine Liste bekommen, sum, min und max als Abkürzung und eine gestufte Welle in 3D, gebaut aus einer Liste von Durchmessern. Mit Pflichttraining für zu Hause und zwei Knobelaufgaben."
+titel: "Termin 13 · Programmieren · Informatik Maschinenbau"
+beschreibung: "Programmieren zu Termin 13: eine Liste durchgehen, Durchschnitt, Würfe sammeln, kleinste und größte Temperatur mit dem Merker. Mit Aufgaben für zu Hause und den Knobelaufgaben „Die längste Serie“ und „Der zweitgrößte Wert“."
 body:
   data-lesson: V13
   data-page: labor
@@ -24,74 +24,81 @@ skripte:
   - ../assets/js/labor.js
 ---
 
-<Labor nr="V13" zuhause="47" name="Termin 13" lerneinheit="v13-ki-pruefen-und-listen.html">
+<Labor nr="V13" zuhause="44" name="Termin 13" lerneinheit="v13-ki-und-listen.html">
 
 <Station id="a-werkzeugkasten" titel="Werkzeugkasten" teil="A" min="5">
 
-<p class="l-task__intro">Vier Karten. Pflicht zu Hause: Ablauf verfolgen, Abkürzung, Selbstcheck und Training. Der Werkzeugkasten zählt nicht dazu. Alles aus Termin 02 bis 12 gilt weiter. Jeder Codeblock läuft: Ändere etwas und führ ihn aus. Den Werkzeugkasten erreichst du von jeder Aufgabe aus in der Befehls-Bibliothek oben rechts.</p>
+<p class="l-task__intro">Vier Karten. Pflicht zu Hause: Ablauf verfolgen: Summe über eine Liste, Fehler finden: Das größte Element, Selbstcheck und die Aufgaben unter „Zu Hause weiter“. Alles aus Termin 02 bis 12 gilt weiter. Jeder Codeblock läuft: Ändere etwas und führ ihn aus. Den Werkzeugkasten erreichst du von jeder Aufgabe aus in der Befehls-Bibliothek oben rechts.</p>
 
-<Video name="v13-python" titel="Python-Werkzeugkasten: Listen im Griff" fehlt="Video folgt. Bis dahin: Lies die Karten und probier jeden Codeblock aus.">
+<Video name="v12-python" titel="Python-Werkzeugkasten: Durch die Liste" fehlt="Video folgt. Bis dahin: Lies die Karten und probier jeden Codeblock aus.">
 
-Python-Werkzeugkasten: Listen im Griff. Untertitel sind eingeschaltet (Deutsch).
+Python-Werkzeugkasten: Durch die Liste. Untertitel sind eingeschaltet (Deutsch).
 
 </Video>
 
 <Werkzeugkasten>
 
-<Syntaxkarte id="sk-index" nr="1" titel="Index-Schleife">
+<Syntaxkarte id="sk-for-liste" nr="1" titel="Schleife über eine Liste">
 
 ```python
-temperaturen = [12, 15, 9]
-for i in range(len(temperaturen)):
-    print(i, temperaturen[i])
+punkte = [7, 3, 9]
+for p in punkte:
+    print(p + 1)
 ```
 
-- Ausgabe: `0 12`, `1 15` und `2 9`.
-- `i` ist der Index, `temperaturen[i]` der Wert an diesem Platz. Der erste Platz hat die Nummer 0.
+- Ausgabe: `8`, `4`, `10`.
+- Gelesen heißt `for p in punkte:` „für jedes p in punkte“. Der Rumpf läuft einmal je Element.
+- `p` ist der Wert des Elements, nicht sein Index.
 
 </Syntaxkarte>
 
-<Syntaxkarte id="sk-zaehlliste" nr="2" titel="Zählliste">
+<Syntaxkarte id="sk-mittelwert" nr="2" titel="Mittelwert">
 
 ```python
-zaehler = [0, 0, 0]
-zaehler[1] = zaehler[1] + 1
-print(zaehler)
+noten = [2, 1, 3, 2, 4]
+summe = 0
+for n in noten:
+    summe = summe + n
+schnitt = summe / len(noten)
+print(f"Durchschnitt: {schnitt:.2f}")
 ```
 
-- Ausgabe: `[0, 1, 0]`. Ein Platz zählt, die anderen bleiben.
-- Jeder Platz ist ein Zähler. Du liest ihn und schreibst ihn um 1 größer zurück.
-- Bei einem Würfel beginnen die Augenzahlen bei 1, die Liste bei 0.
+- Ausgabe: `Durchschnitt: 2.40`.
+- `len(noten)` ist die Zahl der Elemente.
+- `summe = 0` steht vor der Schleife. Die Division steht nach der Schleife.
+- Bei einer leeren Liste wäre `len(noten)` gleich 0, und Python meldet `ZeroDivisionError`.
 
 </Syntaxkarte>
 
-<Syntaxkarte id="sk-liste-funktion" nr="3" titel="Funktion mit einer Liste">
+<Syntaxkarte id="sk-append" nr="3" titel="Liste füllen">
 
 ```python
-def summe_liste(werte):
-    summe = 0
-    for w in werte:
-        summe = summe + w
-    return summe
-
-print(summe_liste([4, 6, 2]))
+zahlen = []
+zahlen.append(5)
+zahlen.append(2)
+print(zahlen)
 ```
 
-- Ausgabe: `12`. Die Funktion bekommt die Liste und gibt eine Zahl zurück.
-- `werte` ist der Name der Liste in der Funktion. `return` gibt das Ergebnis zurück, `print` zeigt nur an.
-- Der Name `werte` gilt nur in der Funktion.
+- Ausgabe: `[5, 2]`.
+- `[]` ist die leere Liste. `append` hängt einen Wert hinten an.
+- Eine Eingabe sammelst du in zwei Zeilen: erst `zahl = int(input("Zahl: "))`, dann `zahlen.append(zahl)`.
 
 </Syntaxkarte>
 
-<Syntaxkarte id="sk-sum-min-max" nr="4" titel="sum, min, max">
+<Syntaxkarte id="sk-merker" nr="4" titel="Merker">
 
 ```python
-print(sum([4, 6, 2]), min([4, 6, 2]), max([4, 6, 2]))
+werte = [5, 3, 8, 1, 9, 2]
+kleinste = werte[0]
+for w in werte:
+    if w < kleinste:
+        kleinste = w
+print(kleinste)
 ```
 
-- Ausgabe: `12 2 6`. Die Summe, der kleinste und der größte Wert der Liste.
-- Die Liste muss mindestens ein Element haben. Bei einer leeren Liste melden `min` und `max` einen Fehler. `sum([])` ist 0, der Mittelwert teilt dann durch 0.
-- `sum(punkte) / len(punkte)` ist der Mittelwert.
+- Ausgabe: `1`.
+- Der Merker beginnt mit dem ersten Element der Liste, nicht mit einer festen Zahl wie 0.
+- Er wird nur ersetzt, wenn ein Wert kleiner ist. Für das Maximum drehst du das Vergleichszeichen um.
 
 </Syntaxkarte>
 
@@ -99,25 +106,44 @@ print(sum([4, 6, 2]), min([4, 6, 2]), max([4, 6, 2]))
 
 </Station>
 
-<Station id="a-plan" titel="Plan zeichnen: Würfelstatistik" teil="A" sterne="2" min="7">
+<Station id="a-trace" titel="Ablauf verfolgen: Summe über eine Liste" teil="A" sterne="1" min="4">
 
-<p class="l-task__intro">Die Würfe stehen in einer Liste. Das Programm soll zählen, wie oft jede Augenzahl vorkommt. Die erste Operation steht schon im Editor. Gezeichnet wird der Rest. „Prüfen“ führt deinen Plan mit Beispielwerten aus.</p>
+<p class="l-task__intro">Das Programm summiert die Werte einer Liste. Verfolge es Durchlauf für Durchlauf: Trag nach jedem Durchlauf ein, welchen Wert `w` hat und wie groß `summe` ist.</p>
 
-<Aufgabe art="pap-zeichnen" id="w-plan" titel="Würfelstatistik" data-timeout="8000" data-erlaubt="op,out,for" data-ohne-code>
+```python data-run="no"
+werte = [6, 2, 9, 5]
+summe = 0
+for w in werte:
+    summe = summe + w
+```
 
-Das Programm zählt, wie oft jede Augenzahl in der Liste `wuerfe` vorkommt, und zeigt sechs Zeilen, zum Beispiel `2: 3 mal`. Die Zeilen darfst du anders formulieren. Geprüft werden je Augenzahl 1 bis 6 die Augenzahl und ihre Anzahl, in dieser Reihenfolge. Zeichne den Plan. Lass die Liste in der ersten Operation, wie sie ist: Die Tests setzen eigene Listen ein.
+<Aufgabe art="trace" id="l-trace" titel="Summe über eine Liste">
 
-<Python rolle="tests" datei="labor/w-plan.tests.py" />
+<Daten datei="labor/l-trace.daten.json" />
 
-<Daten datei="labor/w-plan.start.json" rolle="start" />
+</Aufgabe>
 
-<Daten datei="labor/w-plan.solution.json" rolle="solution" />
+</Station>
+
+<Station id="a-plan" titel="Plan zeichnen: Durchschnitt der Noten" teil="A" sterne="2" min="7">
+
+<p class="l-task__intro">Die Noten einer Klausur stehen in einer Liste. Die Liste steht schon im Editor. Du zeichnest den Rest des Plans. „Prüfen“ führt deinen Plan mit anderen Listen aus.</p>
+
+<Aufgabe art="pap-zeichnen" id="l-plan" titel="Durchschnitt der Noten" data-timeout="8000" data-erlaubt="op,out,for" data-ohne-code>
+
+Die Noten einer Klausur stehen in der Liste `noten`. Zeichne den Plan, der den Durchschnitt ausgibt, zum Beispiel `Durchschnitt: 2.40`. Die Liste in der ersten Operation ändert sich nicht.
+
+<Python rolle="tests" datei="labor/l-plan.tests.py" />
+
+<Daten datei="labor/l-plan.start.json" rolle="start" />
+
+<Daten datei="labor/l-plan.solution.json" rolle="solution" />
 
 <Tipps>
 
-1. Zwei Schleifen: erst zählen, dann ausgeben.
-2. Die Zählliste hat sechs Plätze, der Wurf `w` zählt an Platz `w - 1`.
-3. Die zweite Schleife läuft über die Indizes, `i + 1` ist die Augenzahl.
+1. Was passiert vor der Schleife, was für jedes Element, was danach?
+2. Die Raute heißt „n in noten“. In den Rumpf kommt nur das Aufsummieren.
+3. Der Mittelwert steht nach der Schleife und teilt durch `len(noten)`.
 
 </Tipps>
 
@@ -125,117 +151,65 @@ Das Programm zählt, wie oft jede Augenzahl in der Liste `wuerfe` vorkommt, und 
 
 </Station>
 
-<Station id="a-code" titel="Code zum Plan: Würfelstatistik" teil="A" sterne="2" min="8">
+<Station id="a-code" titel="Code zum Plan: Durchschnitt" teil="A" sterne="2" min="8">
 
-<p class="l-task__intro">Jetzt wird dein Plan zu Code. Mit „Ausführen“ siehst du die sechs Zeilen.</p>
+<p class="l-task__intro">Jetzt wird dein Plan zu Code. Zeile 1 steht schon da und bleibt, wie sie ist: Die Tests setzen eigene Listen ein. Das Gerüst sagt dir, was jede Zeile tun soll.</p>
 
-<Aufgabe art="code" id="w-code" titel="Würfelstatistik" data-mode="programm" data-loesung-nach-tipps="ja">
+<Aufgabe art="code" id="l-code" titel="Durchschnitt" data-mode="programm" data-loesung-nach-tipps="ja">
 
 <div class="a-task__text">
 
-Übertrag deinen Plan in Code. Es erscheinen sechs Zeilen, zum Beispiel `2: 3 mal`. Die Zeilen darfst du anders formulieren. Geprüft werden je Augenzahl 1 bis 6 die Augenzahl und ihre Anzahl. Zeile 1 bleibt, wie sie ist: Die Tests setzen eigene Listen ein. Die Zeile mit der Liste nicht ändern.
+Übertrage deinen Plan in Code. Die Zeile mit der Liste nicht ändern. Das Programm zeigt den Durchschnitt der Noten mit zwei Nachkommastellen, zum Beispiel `Durchschnitt: 2.40`.
 
 </div>
 
-<Editor datei="labor/w-code.vorlage.py" aria-label="Python-Code: Würfelstatistik" />
+<Editor datei="labor/l-code.vorlage.py" aria-label="Python-Code: Durchschnitt" />
 
-<Python rolle="tests" datei="labor/w-code.tests.py" />
+<Python rolle="tests" datei="labor/l-code.tests.py" />
 
-<Python rolle="solution" datei="labor/w-code.solution.py" />
+<Python rolle="solution" datei="labor/l-code.solution.py" />
 
 <Tipps>
 
-1. Der Plan von Station 2, Zeile für Zeile.
-2. Die Zählliste ist `[0, 0, 0, 0, 0, 0]`. Der Zähler für `w` ist `haeufigkeit[w - 1]`.
-3. Das Muster als Code in Abschnitt 2 der Lerneinheit.
+1. Der Plan von Station 3, Zeile für Zeile.
+2. Die Schleifenzeile heißt `for n in noten:` und endet mit einem Doppelpunkt.
+3. Der Plan „Durchschnitt der Punkte“ und der Code darunter in Abschnitt 2 der Theorie und Karte 2.
 
 </Tipps>
 
 </Aufgabe>
 
-<Video name="v13-beispiel" titel="Würfelstatistik Schritt für Schritt" fehlt="Video folgt. Bis dahin: Lies die Musterlösung Zeile für Zeile.">
+<Video name="v12-beispiel" titel="Durchschnitt Schritt für Schritt" fehlt="Video folgt. Bis dahin: Lies die Musterlösung Zeile für Zeile, sobald sie sich öffnet.">
 
-Würfelstatistik Schritt für Schritt. Schau das Video erst an, wenn du die Aufgabe selbst versucht hast. Untertitel sind eingeschaltet (Deutsch).
+Durchschnitt Schritt für Schritt. Schau das Video erst an, wenn du Station 4 selbst versucht hast. Untertitel sind eingeschaltet (Deutsch).
 
 </Video>
 
 </Station>
 
-<Station id="a-mittelwert" titel="Funktion mit einer Liste: Mittelwert" teil="A" sterne="2" min="9">
+<Station id="a-wuerfe" titel="Würfe sammeln" teil="A" sterne="1" min="5">
 
-<p class="l-task__intro">Jetzt schreibst du eine Funktion, die eine Liste bekommt. Es gibt kein Hauptprogramm: Die Tests rufen deine Funktion mit verschiedenen Listen auf.</p>
+<p class="l-task__intro">Der Rechner würfelt fünfmal und sammelt die Würfe in einer Liste. Setz die vier Lücken ein.</p>
 
-<Aufgabe art="code" id="w-mittelwert" titel="Mittelwert" data-mode="code" data-loesung-nach-tipps="ja">
+<Aufgabe art="gap" id="w-wuerfe" data-mode="programm">
 
-<div class="a-task__text">
+```text class="a-gap__src" data-run="no"
+import random
 
-Schreib die Funktion `mittelwert(werte)`. Sie bekommt eine Liste von Zahlen mit mindestens einem Element und gibt den Mittelwert zurück, nicht mit `print`. Die Liste darf sich dabei nicht ändern.
-
-</div>
-
-<Editor datei="labor/w-mittelwert.vorlage.py" aria-label="Python-Code: Mittelwert" />
-
-<Python rolle="tests" datei="labor/w-mittelwert.tests.py" />
-
-<Python rolle="solution" datei="labor/w-mittelwert.solution.py" />
-
-<Tipps>
-
-1. Die Schleife kennst du aus Termin 12, nur steht sie jetzt in einer Funktion.
-2. Die Liste kommt als Parameter `werte`. Am Ende steht `return`.
-3. Karte 3 und das Beispiel in Abschnitt 3 der Lerneinheit.
-
-</Tipps>
-
-</Aufgabe>
-
-</Station>
-
-<Station id="a-trace" titel="Ablauf verfolgen: Liste in der Funktion" teil="A" sterne="2" min="5">
-
-<p class="l-task__intro">Das Programm ändert eine Liste in einer Funktion. Verfolge es Durchlauf für Durchlauf. Trag nach jedem Durchlauf den Stand der Liste `punkte` ein, ohne Leerzeichen.</p>
-
-```python data-run="no"
-def verdopple(werte):
-    for i in range(len(werte)):
-        werte[i] = werte[i] * 2
-
-punkte = [2, 5, 3]
-verdopple(punkte)
-print(punkte)
+wuerfe = @@[]@@
+for i in range(@@5@@):
+    wurf = random.randint(1, 6)
+    wuerfe.@@append@@(wurf)
+print(@@wuerfe@@)
 ```
 
-<Aufgabe art="trace" id="w-trace" titel="Liste in der Funktion">
-
-<Daten datei="labor/w-trace.daten.json" />
-
-</Aufgabe>
-
-</Station>
-
-<Station id="a-schwankung" titel="Abkürzung: Schwankung" teil="A" sterne="1" min="5">
-
-<p class="l-task__intro">Die Funktion ist kurz, wenn du die Abkürzungen nutzt.</p>
-
-<Aufgabe art="code" id="w-schwankung" titel="Schwankung" data-mode="code">
-
-<div class="a-task__text">
-
-Schreib die Funktion `schwankung(werte)`: Sie gibt den Unterschied zwischen dem größten und dem kleinsten Wert zurück. Nimm `max` und `min`. Die Liste hat mindestens ein Element.
-
-</div>
-
-<Editor datei="labor/w-schwankung.vorlage.py" aria-label="Python-Code: Schwankung" />
-
-<Python rolle="tests" datei="labor/w-schwankung.tests.py" />
-
-<Python rolle="solution" datei="labor/w-schwankung.solution.py" />
+<Python rolle="tests" datei="labor/w-wuerfe.tests.py" />
 
 <Tipps>
 
-1. Zwei Werte aus der Liste, ein Unterschied.
-2. `max(werte)` und `min(werte)`.
-3. Abschnitt 3 der Lerneinheit, die Abkürzung `sum`, `min` und `max`.
+1. Eine leere Liste hat nichts zwischen den Klammern.
+2. Wie oft läuft die Schleife?
+3. Karte 3 und das Beispiel mit den drei Eingaben in Abschnitt 3 der Theorie.
 
 </Tipps>
 
@@ -243,90 +217,108 @@ Schreib die Funktion `schwankung(werte)`: Sie gibt den Unterschied zwischen dem 
 
 </Station>
 
-<Station id="a-welle" titel="3D: Eine gestufte Welle aus einer Liste" teil="A" sterne="2" min="12">
+<Station id="a-temperatur" titel="Kleinste und größte Temperatur" teil="A" sterne="2" min="9">
 
-<p class="l-task__intro">Eine Welle mit vier Stufen: Die Durchmesser stehen in einer Liste, und eine Schleife baut daraus den Körper. Mit „Ausführen“ erscheint die Welle in der 3D-Vorschau, die du mit der Maus drehen kannst.</p>
+<p class="l-task__intro">Jetzt gibt es nur ein Gerüst aus Kommentaren. Du sammelst erst, dann suchst du. Nimm weder `min` noch `max`: Das baust du jetzt selbst.</p>
 
-<Aufgabe art="code" id="w-welle" titel="Gestufte Welle" data-mode="code" data-files="../assets/py/bauteil3d.py" data-timeout="10000" data-loesung-nach-tipps="ja">
+<Aufgabe art="code" id="w-temperatur" titel="Kleinste und größte Temperatur" data-mode="programm" data-loesung-nach-tipps="ja">
 
 <div class="a-task__text">
 
-Die Welle hat vier Stufen mit den Durchmessern 30, 24, 18 und 12 mm, jede 20 mm lang, von unten nach oben. Die Durchmesser stehen in der Liste `durchmesser`. Baue mit einer Schleife für jeden Durchmesser einen Zylinder und schiebe ihn nach oben: Stufe `i` um `i * laenge`. Sammle alle Stufen in `teile` und verbinde sie mit `vereinige(teile)` zu `meine_welle`. Zeig die Welle. Die Zeile `durchmesser = …` bleibt eine Liste, die Tests setzen eigene ein.
-
-Die Werkzeuge:
-
-- `zylinder(durchmesser, laenge)` ist ein Zylinder mit diesem Durchmesser und dieser Länge.
-- `verschiebe(körper, dx, dy, dz)` setzt einen Körper um `dx` nach rechts, `dy` nach hinten und `dz` nach oben, immer mit allen drei Zahlen.
-- `vereinige(teile)` verbindet alle Körper der Liste `teile` zu einem.
-- `zeige(körper)` zeigt einen Körper in der Vorschau.
+Das Programm liest erst die Zahl der Tage, dann die Tageshöchsttemperatur jedes Tages (ganze Grad, auch unter 0). Es sammelt die Werte in einer Liste und zeigt zwei Zeilen. Bei 5 Tagen mit 4, -3, 8, 0 und 2 zeigt es zum Beispiel `Kleinste: -3` und `Größte: 8`. Geprüft werden die beiden Zahlen, nicht der Wortlaut. Der Merker beginnt mit dem ersten Element der Liste.
 
 </div>
 
-<Editor datei="labor/w-welle.vorlage.py" aria-label="Python-Code: Gestufte Welle" />
+<Editor datei="labor/w-temperatur.vorlage.py" aria-label="Python-Code: Kleinste und größte Temperatur" />
 
-<Python rolle="tests" datei="labor/w-welle.tests.py" />
+<Python rolle="tests" datei="labor/w-temperatur.tests.py" />
 
-<Python rolle="solution" datei="labor/w-welle.solution.py" />
+<Python rolle="solution" datei="labor/w-temperatur.solution.py" />
 
 <Tipps>
 
-1. Eine Stufe: Zylinder, schieben, anhängen. Die Schleife macht das für jede Zahl der Liste.
-2. Die Schleife läuft über die Indizes: `for i in range(len(durchmesser)):`.
-3. Drei Zeilen im Rumpf: `stufe = zylinder(durchmesser[i], laenge)`, dann `stufe = verschiebe(stufe, 0, 0, i * laenge)`, dann `teile.append(stufe)`.
+1. Zwei Schritte: erst sammeln, dann suchen.
+2. Karte 3 zum Sammeln, Karte 4 zum Suchen.
+3. Für das Maximum drehst du das Vergleichszeichen um.
 
 </Tipps>
 
 </Aufgabe>
 
-<p class="k-small k-muted">Für Schnelle: Ändere die Liste `durchmesser` und sieh, wie sich die Welle ändert. Setz eine fünfte Stufe dazu.</p>
+</Station>
+
+<Station id="a-fehler" titel="Fehler finden: Das größte Element" teil="A" sterne="2" min="5">
+
+<p class="l-task__intro">In diesem Programm stecken zwei Fehler: einer, den Python meldet, und einer, den du nur an der Ausgabe findest. Zeile 1 bleibt, wie sie ist: Die Tests setzen eigene Listen ein.</p>
+
+<Aufgabe art="code" id="w-fehler" titel="Das größte Element" data-mode="programm">
+
+<div class="a-task__text">
+
+Das Programm soll das größte Element der Liste zeigen, zum Beispiel `Größte: 8`. Den Satz darfst du anders formulieren. Geprüft wird das größte Element. Die Zeile mit der Liste nicht ändern. Behebe beide Fehler.
+
+</div>
+
+<Editor datei="labor/w-fehler.vorlage.py" aria-label="Python-Code: Das größte Element" />
+
+<Python rolle="tests" datei="labor/w-fehler.tests.py" />
+
+<Python rolle="solution" datei="labor/w-fehler.solution.py" />
+
+<Tipps>
+
+1. Führ das Programm aus und lies die Meldung von unten: In welcher Zeile fehlt etwas?
+2. Läuft es, probier die Liste mit den Minuszahlen: Steht die Antwort in der Liste?
+3. Mit welchem Wert muss der Merker beginnen? Karte 4 zeigt es.
+
+</Tipps>
+
+</Aufgabe>
 
 </Station>
 
-<Station id="t-1" titel="Funktion mit einer Liste von Hand" teil="B" sterne="1" min="6">
+<Station id="t-1" titel="Liste durchgehen von Hand" teil="B" sterne="1" min="6">
 
-<p class="l-task__intro">Das Training gehört zum Termin: Mach es zusammen mit Ablauf verfolgen, Abkürzung und dem Selbstcheck bis zum nächsten Mal. Termin 14 beginnt mit dieser Aufgabe. Rechne zuerst auf Papier, dann prüf hier. Das Programm:</p>
+<p class="l-task__intro">Die Aufgaben ab hier gehören zum Termin. Erst auf Papier, dann hier prüfen. Das Programm:</p>
 
 ```python data-run="no"
-def groesste(werte):
-    g = werte[0]
-    for w in werte:
-        if w > g:
-            g = w
-    return g
-
-zahlen = [4, 9, 2, 7, 5]
+werte = [5, 8, 2, 6]
+summe = 0
+for w in werte:
+    summe = summe + w
 ```
 
-<p class="l-task__intro">Trag die Zahl ein, ohne Leerzeichen.</p>
+<Aufgabe art="trace" id="l-tr-1" titel="Liste durchgehen von Hand">
 
-<Aufgabe art="trace" id="tr-1" titel="Funktion mit einer Liste von Hand">
-
-<Daten datei="labor/tr-1.daten.json" />
+<Daten datei="labor/l-tr-1.daten.json" />
 
 </Aufgabe>
 
 </Station>
 
-<Station id="t-2" titel="Plan in Code übertragen: Werte über der Grenze" teil="B" sterne="2" min="8">
+<Station id="t-2" titel="Plan in Code übertragen: Sechsen zählen" teil="B" sterne="2" min="8">
 
-<p class="l-task__intro">Klausurform „Plan in Code übertragen“: Schreib die Funktion wie auf Papier, ohne Ausführen und ohne Vorschläge des Editors. Dann abgeben und mit der Lösung vergleichen.</p>
+<p class="l-task__intro">Klausurform „Plan in Code übertragen“: Schreib das Programm wie auf Papier, ohne Ausführen und ohne Vorschläge des Editors. Dann abgeben und mit der Lösung vergleichen.</p>
 
-<Aufgabe art="klausur" id="tr-2" titel="Werte über der Grenze" data-mode="code" data-minutes="8">
+<Aufgabe art="klausur" id="l-tr-2" titel="Sechsen zählen" data-mode="programm" data-minutes="8">
 
 <div class="a-task__text">
 
-Schreib die Funktion `anzahl_ueber(werte, grenze)`: Sie gibt zurück, wie viele Werte der Liste größer als `grenze` sind. Sie gibt die Zahl zurück, sie zeigt sie nicht an.
+Übertrage den Plan in ein Python-Programm. Der Rechner würfelt sechsmal und sammelt die Würfe in einer Liste. Danach zählt das Programm, wie oft eine 6 dabei war, und zeigt als letzte Zeile zum Beispiel `Sechsen: 3`. Den Satz darfst du anders formulieren. Geprüft wird die Zahl der Sechsen.
 
-<Plan titel="Werte über der Grenze">
+<Plan titel="Sechsen zählen">
 
 ```text
-Funktion: anzahl_ueber(werte, grenze)
+wuerfe = []
+Schleife: i von 0 bis 5?
+  wurf = random.randint(1, 6)
+  wuerfe.append(wurf)
 anzahl = 0
-Schleife: w in werte?
-  Entscheidung: w > grenze?
+Schleife: w in wuerfe?
+  Entscheidung: w == 6?
     ja:
       anzahl = anzahl + 1
-Rückgabe: anzahl
+Ausgabe: "Sechsen:", anzahl
 ```
 
 </Plan>
@@ -335,17 +327,17 @@ Rückgabe: anzahl
 
 <Editor data-assist="off" aria-label="Python-Code von Hand schreiben, ohne Ausführen" />
 
-<Python rolle="tests" datei="labor/tr-2.tests.py" />
+<Python rolle="tests" datei="labor/l-tr-2.tests.py" />
 
-<Python rolle="solution" datei="labor/tr-2.solution.py" />
+<Python rolle="solution" datei="labor/l-tr-2.solution.py" />
 
-<Daten datei="labor/tr-2.scheme.json" rolle="scheme" />
+<Daten datei="labor/l-tr-2.scheme.json" rolle="scheme" />
 
 <Tipps>
 
-1. Lies im Plan, wann der Zähler wächst.
-2. Der Vergleich heißt „größer“, nicht „größer oder gleich“.
-3. Training 2 „Sechsen zählen“ aus Termin 12: Dort wächst der Zähler, wenn eine Bedingung stimmt.
+1. Zwei Schleifen: erst sammeln, dann zählen.
+2. Karte 3 und die Aufgabe „Würfe sammeln“ zeigen das Sammeln.
+3. Beim Zählen wächst `anzahl` nur, wenn `w` eine 6 ist.
 
 </Tipps>
 
@@ -353,48 +345,41 @@ Rückgabe: anzahl
 
 </Station>
 
-<Station id="t-3" titel="Zählliste verfolgen" teil="B" sterne="2" min="6">
+<Station id="t-3" titel="Nächstes Wort von Hand" teil="B" sterne="1" min="6">
 
-<p class="l-task__intro">Das Programm zählt vier Würfe in einer Zählliste mit drei Plätzen. Es gibt nur die Augenzahlen 1 bis 3. Trag nach jedem Wurf den Stand der Liste `zaehler` ein, ohne Leerzeichen.</p>
+<p class="l-task__intro">Ein einfaches Modell schaut nur auf das letzte Wort und zählt, welche Wörter im Text darauf folgten. Der Trainingstext hat vier Sätze: `der Hund läuft im Park .`, `der Hund schläft im Haus .`, `die Katze schläft im Haus .` und `der Hund schläft im Park .` Zähl, welche Wörter auf welche folgen. Trag die Zahl oder das Wort ein.</p>
 
-```python data-run="no"
-wuerfe = [3, 1, 3, 3]
-zaehler = [0, 0, 0]
-for w in wuerfe:
-    zaehler[w - 1] = zaehler[w - 1] + 1
-```
+<Aufgabe art="trace" id="l-tr-3" titel="Nächstes Wort von Hand">
 
-<Aufgabe art="trace" id="tr-3" titel="Zählliste verfolgen">
-
-<Daten datei="labor/tr-3.daten.json" />
+<Daten datei="labor/l-tr-3.daten.json" />
 
 </Aufgabe>
 
 </Station>
 
-<Station id="t-4" titel="Fehler finden: Würfelstatistik" teil="B" sterne="2" min="10">
+<Station id="t-4" titel="Fehler finden: Durchschnitt" teil="B" sterne="2" min="8">
 
-<p class="l-task__intro">In diesem Programm stecken zwei Fehler: einer, den Python meldet, und einer, den du nur an der Ausgabe findest.</p>
+<p class="l-task__intro">In diesem Programm stecken zwei Fehler: einer, den Python meldet, und einer, den du nur an der Ausgabe findest. Zeile 1 bleibt, wie sie ist: Die Tests setzen eigene Listen ein.</p>
 
-<Aufgabe art="code" id="tr-4" titel="Würfelstatistik" data-mode="programm">
+<Aufgabe art="code" id="l-tr-4" titel="Durchschnitt" data-mode="programm">
 
 <div class="a-task__text">
 
-Das Programm zählt, wie oft jede Augenzahl gewürfelt wurde, und zeigt sechs Zeilen von `1: … mal` bis `6: … mal`. Die Zeilen darfst du anders formulieren. Geprüft werden je Augenzahl 1 bis 6 die Augenzahl und ihre Anzahl. Behebe beide Fehler. Die Zeile mit der Liste nicht ändern.
+Das Programm soll den Durchschnitt der Punkte zeigen. Die Zeile mit der Liste nicht ändern. Behebe beide Fehler.
 
 </div>
 
-<Editor datei="labor/tr-4.vorlage.py" aria-label="Python-Code: Würfelstatistik mit Fehlern" />
+<Editor datei="labor/l-tr-4.vorlage.py" aria-label="Python-Code: Durchschnitt" />
 
-<Python rolle="tests" datei="labor/tr-4.tests.py" />
+<Python rolle="tests" datei="labor/l-tr-4.tests.py" />
 
-<Python rolle="solution" datei="labor/tr-4.solution.py" />
+<Python rolle="solution" datei="labor/l-tr-4.solution.py" />
 
 <Tipps>
 
-1. Führ das Programm aus und lies die Meldung von unten: Welcher Platz fehlt?
-2. Läuft es: Beginnen die Zeilen mit der Augenzahl 1?
-3. Abschnitt 2 der Lerneinheit: Platz = Wurf minus 1.
+1. Führ das Programm aus und lies die Meldung von unten.
+2. Läuft es: Passt die Summe zu den Zahlen?
+3. Wo steht `summe = 0`, vor oder in der Schleife?
 
 </Tipps>
 
@@ -402,60 +387,60 @@ Das Programm zählt, wie oft jede Augenzahl gewürfelt wurde, und zeigt sechs Ze
 
 </Station>
 
-<Knobel id="kn-1" titel="Die Liste umdrehen">
+<Extra id="kn-1" titel="Die längste Serie">
 
-<Aufgabe art="code" id="k-1" data-mode="code">
+<Aufgabe art="code" id="l-k-1" data-mode="programm">
 
 <div class="a-task__text">
 
-Schreib die Funktion `umkehren(werte)`: Sie dreht die Liste an Ort und Stelle um (das erste Element wird das letzte und so weiter) und gibt nichts zurück. Eine neue Liste zu bauen gilt nicht: Die Liste draußen soll sich ändern.
+Beim Würfeln fällt oft dieselbe Zahl mehrmals hintereinander. Die Liste `folge` enthält Würfe. Zeig, wie lang die längste Serie gleicher Zahlen ist, als einzige Ausgabe, zum Beispiel `3` für `[3, 3, 5, 5, 5, 2, 2]`. Die Liste hat mindestens ein Element. Die Zeile mit der Liste nicht ändern. Du darfst dir den vorherigen Wert merken.
 
 </div>
 
-<Editor datei="labor/k-1.vorlage.py" aria-label="Python-Code: Die Liste umdrehen" />
+<Editor datei="labor/l-k-1.vorlage.py" aria-label="Python-Code: Die längste Serie" />
 
-<Python rolle="tests" datei="labor/k-1.tests.py" />
+<Python rolle="tests" datei="labor/l-k-1.tests.py" />
 
-<Python rolle="solution" datei="labor/k-1.solution.py" />
+<Python rolle="solution" datei="labor/l-k-1.solution.py" />
 
 <Tipps>
 
-1. Das erste und das letzte Element tauschen Plätze, dann das zweite und das vorletzte.
-2. Das Gegenstück zu Platz `i` ist `n - 1 - i`, wenn `n` die Länge der Liste ist.
-3. Zum Tauschen brauchst du eine Hilfsvariable. Die Schleife läuft nur bis zur Hälfte: Die Hälfte von `n` als ganze Zahl ist `int(n / 2)`.
+1. Wann wird die Serie länger, wann beginnt eine neue?
+2. Du brauchst drei Merker: den vorherigen Wert, die aktuelle Serie, die beste Serie.
+3. Die beste Serie wird nach jedem Wert verglichen, nicht nur am Ende.
 
 </Tipps>
 
 </Aufgabe>
 
-</Knobel>
+</Extra>
 
-<Knobel id="kn-2" titel="Glätten">
+<Extra id="kn-2" titel="Der zweitgrößte Wert">
 
-<Aufgabe art="code" id="k-2" data-mode="code">
+<Aufgabe art="code" id="l-k-2" data-mode="programm">
 
 <div class="a-task__text">
 
-Messwerte schwanken. Schreib die Funktion `glatt(werte)`: Sie gibt eine neue Liste zurück, in der jeder Wert der Mittelwert von drei Nachbarn ist (Platz `i`, `i + 1` und `i + 2` der alten Liste), auf zwei Stellen gerundet. Die neue Liste ist zwei Elemente kürzer. Bei weniger als drei Werten ist sie leer. Die alte Liste bleibt unverändert.
+Die Liste `werte` hat mindestens zwei Werte, alle verschieden. Zeig den zweitgrößten Wert als einzige Ausgabe, ohne die Liste zu sortieren, zum Beispiel `7` für `[4, 9, 2, 7]`. Du darfst auch einen Satz drumherum schreiben, solange der zweitgrößte Wert die einzige Zahl bleibt. Die Zeile mit der Liste nicht ändern. Du darfst mit zwei Merkern arbeiten.
 
 </div>
 
-<Editor datei="labor/k-2.vorlage.py" aria-label="Python-Code: Glätten" />
+<Editor datei="labor/l-k-2.vorlage.py" aria-label="Python-Code: Der zweitgrößte Wert" />
 
-<Python rolle="tests" datei="labor/k-2.tests.py" />
+<Python rolle="tests" datei="labor/l-k-2.tests.py" />
 
-<Python rolle="solution" datei="labor/k-2.solution.py" />
+<Python rolle="solution" datei="labor/l-k-2.solution.py" />
 
 <Tipps>
 
-1. Wie viele Plätze hat die neue Liste?
-2. Der Stoppwert von `range` ist `len(werte) - 2`.
-3. `round(mittel, 2)` kennst du aus Termin 07.
+1. Wenn ein neuer größter Wert kommt, was wird aus dem alten größten?
+2. Zwei Merker, am Anfang aus den ersten zwei Elementen, in der richtigen Reihenfolge.
+3. Ein Wert, der kleiner als der größte, aber größer als der zweite ist, ersetzt den zweiten.
 
 </Tipps>
 
 </Aufgabe>
 
-</Knobel>
+</Extra>
 
 </Labor>

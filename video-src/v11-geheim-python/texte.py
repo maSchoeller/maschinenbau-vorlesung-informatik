@@ -1,0 +1,36 @@
+"""Sprechertext Termin 11, Video 2: Text durchgehen und verschieben: for, ord und chr, verschiebe (Quelltext mit Markup)."""
+SRC = [
+ ["Ein kleines Rätsel: Was zeigt dieses Programm? Überleg kurz.",
+  "[[for zeichen in text|for zeichen in text]] holt nacheinander jedes Zeichen aus dem Text. Erst das A, dann das [[B|Be]], dann das [[C|Ce]].",
+  "Die Variable [[neu|neu]] ist am Anfang ein leerer Text. Das Plus hängt etwas hinten an, hier jedes Zeichen zweimal.",
+  "Nach der ersten Runde steht in [[neu|neu]] zweimal A. Nach der zweiten kommt zweimal [[B|Be]] dazu.",
+  "Die Antwort ist also [[AABBCC|A, A, Be, Be, Ce, Ce]]."],
+ ["Zum Verschieben brauchen wir die Zahlen hinter den Zeichen. Dafür gibt es zwei Befehle.",
+  "[[ord|ord]] liefert zu einem Zeichen seine Zahl. Beim A ist das die 65, beim [[Z|Zett]] die 90.",
+  "Der zweite Befehl, [[chr|Ce Ha Er]], geht den Rückweg. Er macht aus einer Zahl wieder ein Zeichen. Aus 66 wird das [[B|Be]].",
+  "Beides zusammen: Nimm die Zahl vom A, zähle 1 dazu und mach wieder ein Zeichen daraus. Du bekommst das [[B|Be]]."],
+ ["Jetzt bauen wir die Funktion [[verschiebe|verschiebe]]. Sie bekommt ein Zeichen und den Schlüssel. Wir testen mit [[Z|Zett]] und 3.",
+  "Die erste Zeile im Inneren zieht 65 ab. Dann zählt das Alphabet von 0 bis 25. Das [[Z|Zett]] ist die 25.",
+  "Nun kommt der Schlüssel dazu: 28. So viele Buchstaben gibt es nicht. [[% 26|Prozent sechsundzwanzig]] nimmt den Rest beim Teilen durch 26. Es bleibt 2.",
+  "Zum Schluss zählen wir die 65 wieder dazu. 67 ist das [[C|Ce]].",
+  "Aus [[Z|Zett]] mit Schlüssel 3 wird also [[C|Ce]]. Das Alphabet läuft im Kreis."],
+ ["Nun der ganze Text. Wieder starten wir leer und gehen Zeichen für Zeichen durch.",
+  "Ist das Zeichen ein Leerzeichen, hängen wir es unverändert an. Sonst hängen wir das verschobene Zeichen an.",
+  "Das [[if|if]] prüft das zuerst, denn die Funktion versteht nur Buchstaben.",
+  "Die Funktion wird dabei für jeden Buchstaben einmal aufgerufen.",
+  "Aus [[GUT GEMACHT|gut gemacht]] wird mit Schlüssel 7: [[NBA NLTHJOA|Enn, Be, A. Und dann: Enn, Ell, Te, Ha, Jott, O, A]].",
+  "Diese Geheimnachricht kennst du vielleicht aus dem ersten Video."],
+ ["Und zurück? Dafür brauchst du keine neue Funktion. Du verschiebst um minus 7: [[verschiebe(zeichen, -7)|verschiebe von zeichen, minus sieben]].",
+  "Beim A entsteht dabei minus 7. Das ist kein Problem: In Python macht [[% 26|Prozent sechsundzwanzig]] daraus 19, und das ist das [[T|Te]].",
+  "Die Schleife bleibt dieselbe. Nur der Text und das Vorzeichen beim Schlüssel ändern sich.",
+  "So wird aus dem Geheimtext wieder [[GUT GEMACHT|gut gemacht]].",
+  "Jetzt bist du dran. Nimm nur große Buchstaben von A bis [[Z|Zett]], ohne Umlaute."],
+]
+
+SZENEN = [
+ "Code: for zeichen in text, neu = neu + zeichen + zeichen; rechts Tabelle der Runden; Ausgabe AABBCC.",
+ "Code mit ord und chr und die Ausgaben 65, 90, B; daneben A und 65 mit Pfeilen ord und chr.",
+ "Funktion verschiebe, Zeile für Zeile; rechts die Rechnung Z: 90, 25, 28, 2, 67, C.",
+ "Ganzes Programm mit Schleife und if für das Leerzeichen; Ausgabe NBA NLTHJOA.",
+ "Aufruf mit -7; Rechnung A: -7, % 26 ergibt 19, T; Ausgabe GUT GEMACHT; Hinweis: nur A bis Z.",
+]

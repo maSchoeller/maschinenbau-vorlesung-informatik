@@ -1,0 +1,35 @@
+"""Sprechertext Termin 11, Video 1: Geheimbotschaften: Zeichen als Zahlen, Verschieben, Knacken, Schlüssel (Quelltext mit Markup)."""
+SRC = [
+ ["Ein Rätsel zum Start. Auf dem Bildschirm steht eine Nachricht: [[NBA NLTHJOA|Enn, Be, A. Und dann: Enn, Ell, Te, Ha, Jott, O, A]].",
+  "Kannst du sie lesen? Wahrscheinlich nicht. Jemand hat sie verschlüsselt, also absichtlich unlesbar gemacht.",
+  "Verschlüsseln kennst du aus dem Alltag: Dein Handy macht das ständig, zum Beispiel beim Öffnen einer Webseite, nur viel stärker.",
+  "Am Ende dieses Videos liest du unsere Nachricht selbst."],
+ ["Zuerst das Wichtigste: Für den Rechner ist jedes Zeichen eine Zahl.",
+  "Das große A ist die 65, das [[B|Be]] ist die 66, das [[C|Ce]] ist die 67. So geht es weiter bis zum [[Z|Zett]] mit der 90.",
+  "Kleine Buchstaben haben eigene Zahlen. Wir nehmen heute nur die großen von A bis [[Z|Zett]], ohne Umlaute.",
+  "Mit Zahlen kann der Rechner rechnen. Also kann er auch mit Buchstaben rechnen."],
+ ["Jetzt verschieben wir. Oben steht das Alphabet, darunter noch einmal, aber um 7 Plätze versetzt.",
+  "Die 7 ist der Schlüssel. Er sagt, wie weit du weitergehst. Aus [[G|Ge]] wird [[N|Enn]], denn [[N|Enn]] steht 7 Plätze hinter [[G|Ge]].",
+  "Und am Ende? Nach dem [[Z|Zett]] fängt es wieder bei A an. Aus [[U|U]] wird so das [[B|Be]].",
+  "Die Leerzeichen lassen wir einfach stehen.",
+  "Wer den Schlüssel kennt, geht einfach 7 Plätze zurück. Das Verfahren heißt [[Cäsar|Zäsar]]-Verschlüsselung."],
+ ["Und wenn du den Schlüssel nicht kennst? Dann probierst du. Es gibt nur 25 Schlüssel, die etwas ändern.",
+  "Von Hand dauert das ein paar Minuten. Ein Rechner braucht dafür weniger als eine Sekunde.",
+  "Schlüssel 1, 2, 3: nur Buchstabensalat. Bei 7 steht plötzlich da: [[GUT GEMACHT|gut gemacht]]. Damit ist die Nachricht geknackt.",
+  "Es geht auch schlauer. In langen deutschen Texten ist das E der häufigste Buchstabe.",
+  "Kommt im Geheimtext das [[L|Ell]] am häufigsten vor, steht es wohl für E. Von E bis [[L|Ell]] sind es 7 Plätze. Bei kurzen Texten kann das aber täuschen."],
+ ["Wie wird es sicher? Jeder Buchstabe bekommt seine eigene Verschiebung.",
+  "Der Schlüssel muss zufällig sein, so lang wie die Nachricht, und du benutzt ihn nur einmal.",
+  "Der erste vielleicht um 3, der zweite um 19, der dritte um 8 Plätze.",
+  "Dann könnte hinter drei Geheimbuchstaben [[GUT|gut]] stecken, aber genauso [[ROT|rot]] oder [[WEG|Weg]]. Probieren hilft nicht mehr.",
+  "Du kennst das von [[XOR|Ex or]] aus Termin 6. Dort hatte der Schlüssel nur 5 Bit, also 32 Möglichkeiten. Das ist viel zu wenig.",
+  "Eine Frage bleibt offen: Wie kommt der Schlüssel zum Empfänger, ohne dass jemand mitliest?"],
+]
+
+SZENEN = [
+ "Die Geheimnachricht NBA NLTHJOA groß in Kästchen, Frage: Kannst du das lesen?",
+ "Buchstaben als Kästchen mit ihrer Zahl darunter: A 65, B 66, C 67 bis Z 90; Merksatz: Zeichen sind Zahlen.",
+ "Zwei Alphabetreihen untereinander, die untere um 7 versetzt; Markierung G zu N und U zu B (Umlauf nach Z); Name Cäsar-Verschlüsselung.",
+ "Durchprobieren: Schlüssel 1, 2, 3 ergeben Buchstabensalat, Schlüssel 7 ergibt GUT GEMACHT; dann der häufigste Buchstabe: L steht für E, Abstand 7.",
+ "Drei Geheimbuchstaben, drei verschiedene zufällige Schlüssel ergeben GUT, ROT, WEG; Regeln zufällig, so lang wie die Nachricht, nur einmal; Rückgriff XOR; offene Frage Schlüsselübergabe.",
+]

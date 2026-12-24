@@ -1,1 +1,2 @@
-# Gerecht teilen: Kekse auf Personen verteilen.
+# Gerecht teilen:
+# Kekse auf Personen verteilen.

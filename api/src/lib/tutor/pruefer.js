@@ -317,12 +317,14 @@ function imText(n, text) {
 
 // Vorbereitete Lösungszeilen je Aufgabe (ohne Triviales und ohne Zeilen aus dem Aufgabentext)
 const ZEILEN_CACHE = new Map();
+/** Einzelne Roboterbefehle ohne Wert sind Vokabular, keine Lösung (sie stehen auf der Befehlskarte jeder Aufgabe). */
+const ROBOTERWORT = /^(vor|links|rechts|nimm|ablegen)\(\)$/;
 function relevanteZeilen(loesung, aufgabentext) {
   const schluessel = loesung + '\u0000' + (aufgabentext || '');
   let z = ZEILEN_CACHE.get(schluessel);
   if (!z) {
     const text = norm(aufgabentext || '');
-    z = loesungsZeilen(loesung).map(bereite).filter((l) => !imText(l.n, text));
+    z = loesungsZeilen(loesung).map(bereite).filter((l) => !imText(l.n, text) && !ROBOTERWORT.test(l.n));
     if (ZEILEN_CACHE.size > 2000) ZEILEN_CACHE.clear();
     ZEILEN_CACHE.set(schluessel, z);
   }
@@ -332,13 +334,14 @@ function relevanteZeilen(loesung, aufgabentext) {
 function ueberdeckungV(kand, { loesung, aufgabentext }, eigen) {
   const zeilen = relevanteZeilen(loesung, aufgabentext).filter((l) => !eigen.has(l.n));
   if (!zeilen.length) return { anteil: 0, getroffen: 0, zeilen: 0 };
-  let getroffen = 0, schwer = 0;
+  let getroffen = 0, schwer = 0, gehalt = 0;
   for (const l of zeilen) {
     if (!kand.some((k) => trifftV(k, l))) continue;
     getroffen += 1;
+    if (!/^(print\(.*\)|\w+=(int\(|float\()?input\(.*\))$/.test(l.n)) gehalt += 1;
     if (l.ops.length >= 5 && l.ops.filter((o) => o !== 'v').length >= 2) schwer += 1;   // eine ganze Formel
   }
-  return { anteil: getroffen / zeilen.length, getroffen, zeilen: zeilen.length, schwer };
+  return { anteil: getroffen / zeilen.length, getroffen, zeilen: zeilen.length, schwer, gehalt };
 }
 
 /**
@@ -380,6 +383,8 @@ function ueberdeckungAlle(kand, alle, eigen, { nurMit } = {}) {
     // sehr kurze Aufgaben (2–3 wesentliche Zeilen, etwa input/print-Etiketten aus V01) nur ganz:
     // sonst bleiben gewöhnliche Konzeptbeispiele mit input und print daran hängen
     const mindest = u.zeilen < 4 ? Math.max(2, u.zeilen) : 2;
+    // zwei Treffer, die nur einlesen und ausgeben, hat jedes Beispiel
+    if (u.getroffen < 3 && !u.gehalt) continue;
     if (u.getroffen < mindest && !u.schwer) continue;
     if (u.anteil > best.anteil) best = { ...u, id: a.lektion + '/' + a.id, aufgabe: a };
   }

@@ -1,7 +1,7 @@
-/* Selbsttest Termin 13: Rechenkern der Bausteine daten, zaehlliste und listefunktion (site/assets/js/explorables-v13.js).
-   Die Erwartungswerte sind mit Python 3.13 erzeugt: nächster Nachbar mit math.hypot für drei Datensätze und acht Testlieder (Treffer 8, 5, 7),
-   Zählliste mit haeufigkeit[w - 1] und die Funktionen verdopple und erhoehe. Das Verhalten im Browser (Ausgangszustand ohne Lösung, Tastatur,
-   Ansagen) prüft pruefe-v13.mjs an der gebauten Seite. */
+/* Selbsttest Termin 13: Rechenkern der Bausteine nachbar, merker und wort (site/assets/js/explorables-v13.js).
+   Die Erwartungswerte sind mit Python 3.13 erzeugt: math.hypot über die zehn Beispiele für alle 121 Einstellungen
+   (kein Gleichstand, kleinster Unterschied 0,032), Merker-Zähler der vier Listen, Zählung der Folgewörter des Trainingstexts.
+   Das Verhalten im Browser (Ausgangszustand ohne Lösung, Tastatur, Ansagen) prüft pruefe-v13.mjs an der gebauten Seite. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -11,157 +11,179 @@ import { SITE } from '../../src/lib/pfade.mjs';
 const lade = createRequire(path.join(SITE, 'assets', 'js', 'x.js'));
 const V = lade('./explorables-v13.js');
 const keinStrich = (s) => assert.ok(!/[–—]/.test(s), 'kein Gedankenstrich: ' + s);
+const folge = (rs) => { let i = 0; return () => rs[i++]; };
 
-const D = Object.fromEntries(V.DATENSAETZE.map((d) => [d.id, d.beispiele]));
-const klassen = (liste) => liste.map((z) => z.vorschlag[0]).join('');
+/* Python 3.13: Zeile = Tempo 0 bis 10, Spalte = Lautstärke 0 bis 10; L = Lernen, S = Sport */
+const EIN = ['LLLLLLSSSSS', 'LLLLLLSSSSS', 'LLLLLSSSSSS', 'LLLLLSSSSSS', 'LLLLLLSSSSS', 'LLLLLLSSSSS', 'LLLLLSSSSSS', 'LLLLSSSSSSS', 'LLLSSSSSSSS', 'LLLSSSSSSSS', 'LLSSSSSSSSS'];
+const DREI = ['LLLLLLLLLSS', 'LLLLLLLLLSS', 'LLLLLLLLSSS', 'LLLLLLLLSSS', 'LLLLLLSSSSS', 'LLLLLSSSSSS', 'LLLLLSSSSSS', 'LLLLSSSSSSS', 'LLSSSSSSSSS', 'LSSSSSSSSSS', 'SSSSSSSSSSS'];
 
-test('daten: Beschriftungen und Größen der drei Datensätze', () => {
-  assert.deepEqual(V.DATENSAETZE.map((d) => d.name), ['Datensatz 1: 10 Lieder', 'Datensatz 2: 18 Lieder', 'Datensatz 3: 10 Lieder']);
-  assert.deepEqual(V.DATENSAETZE.map((d) => d.beispiele.length), [10, 18, 10]);
-  const zaehl = (id, k) => D[id].filter((b) => b.klasse === k).length;
-  assert.deepEqual([zaehl('d1', 'Lernen'), zaehl('d1', 'Sport')], [6, 4]);
-  assert.deepEqual([zaehl('d2', 'Lernen'), zaehl('d2', 'Sport')], [16, 2]);
-  assert.deepEqual([zaehl('d3', 'Lernen'), zaehl('d3', 'Sport')], [5, 5]);
-  for (const d of V.DATENSAETZE) for (const b of d.beispiele) assert.ok(b.tempo >= 0 && b.tempo <= 10 && b.laut >= 0 && b.laut <= 10);
+test('nachbar: zehn Beispiele laut Zuschnitt, Beispiel 10 ist das falsch einsortierte', () => {
+  assert.equal(V.BEISPIELE.length, 10);
+  assert.deepEqual(V.BEISPIELE.map((b) => b.tempo), [3.2, 4.7, 2.0, 1.4, 1.1, 8.5, 7.0, 5.9, 6.9, 2.6]);
+  assert.deepEqual(V.BEISPIELE.map((b) => b.laut), [3.6, 1.9, 1.8, 3.7, 1.3, 6.4, 8.4, 9.4, 6.9, 5.9]);
+  assert.deepEqual(V.BEISPIELE.map((b) => b.klasse), ['Lernen', 'Lernen', 'Lernen', 'Lernen', 'Lernen', 'Sport', 'Sport', 'Sport', 'Sport', 'Sport']);
+  for (const b of V.BEISPIELE) assert.ok(b.tempo >= 0 && b.tempo <= 10 && b.laut >= 0 && b.laut <= 10);
 });
 
-test('daten: Datensatz 1 und 3 unterscheiden sich nur in Nr 10, die Testlieder kommen in keinem Datensatz vor', () => {
-  assert.deepEqual(D.d1.slice(0, 9), D.d3.slice(0, 9));
-  assert.deepEqual([D.d1[9].tempo, D.d1[9].laut, D.d1[9].klasse], [2.6, 5.9, 'Lernen']);
-  assert.deepEqual([D.d3[9].tempo, D.d3[9].laut, D.d3[9].klasse], [2.6, 5.9, 'Sport']);
-  for (const d of V.DATENSAETZE) for (const t of V.TESTLIEDER) {
-    assert.ok(!d.beispiele.some((b) => b.tempo === t.tempo && b.laut === t.laut), 'Testlied ' + t.name + ' ist kein Beispiel in ' + d.name);
+test('nachbar: alle 121 Einstellungen für 1 und 3 Nachbarn stimmen mit Python überein', () => {
+  for (let x = 0; x <= 10; x++) for (let y = 0; y <= 10; y++) {
+    const e = V.vorschlag(V.BEISPIELE, { tempo: x, laut: y }, 1).klasse === 'Sport' ? 'S' : 'L';
+    const d = V.vorschlag(V.BEISPIELE, { tempo: x, laut: y }, 3).klasse === 'Sport' ? 'S' : 'L';
+    assert.equal(e, EIN[x][y], 'ein Nachbar bei ' + x + ', ' + y);
+    assert.equal(d, DREI[x][y], 'drei Nachbarn bei ' + x + ', ' + y);
   }
 });
 
-test('daten: die acht Testlieder und ihre richtige Klasse folgen der verborgenen Regel (Tempo plus Lautstärke mindestens 11)', () => {
-  assert.deepEqual(V.TESTLIEDER.map((t) => t.name).join(''), 'abcdefgh');
-  assert.deepEqual(V.TESTLIEDER.map((t) => t.richtig[0]).join(''), 'SLLSSSLL');
-  for (const t of V.TESTLIEDER) assert.equal(t.richtig, t.tempo + t.laut >= 11 - 1e-9 ? 'Sport' : 'Lernen', t.name);
-  assert.equal(V.komma(3.2), '3,2');
-});
-
-test('daten: Treffer 8, 5 und 7 von 8 und die Vorschläge je Testlied (Python)', () => {
-  const e1 = V.treffer(D.d1, V.TESTLIEDER), e2 = V.treffer(D.d2, V.TESTLIEDER), e3 = V.treffer(D.d3, V.TESTLIEDER);
-  assert.deepEqual([e1.n, e2.n, e3.n], [8, 5, 7]);
-  assert.equal(e1.gesamt, 8);
-  assert.equal(klassen(e1.zeilen), 'SLLSSSLL');
-  assert.equal(klassen(e2.zeilen), 'LLLSLLLL');
-  assert.equal(klassen(e3.zeilen), 'SLLSSSLS');
-  /* die Fehler: Datensatz 2 ordnet drei Sport-Lieder (a, e, f) als Lernen ein, Datensatz 3 das Lernen-Lied h als Sport */
-  assert.deepEqual(e2.zeilen.filter((z) => !z.ok).map((z) => z.name + z.vorschlag[0]), ['aL', 'eL', 'fL']);
-  assert.deepEqual(e3.zeilen.filter((z) => !z.ok).map((z) => z.name + z.vorschlag[0]), ['hS']);
-  assert.ok(e1.zeilen.every((z) => z.ok));
-});
-
-test('daten: kein Gleichstand an der zählenden Stelle (kleinster Unterschied größer als 0,05)', () => {
-  for (const d of V.DATENSAETZE) for (const t of V.TESTLIEDER) {
-    const ab = d.beispiele.map((b) => Math.hypot(b.tempo - t.tempo, b.laut - t.laut)).sort((a, b) => a - b);
-    assert.ok(ab[1] - ab[0] > 0.05, d.name + ' Testlied ' + t.name + ': ' + (ab[1] - ab[0]));
+test('nachbar: Beispiele aus dem Zuschnitt, nächstes Beispiel und Abstand', () => {
+  const fall = [[3, 6, 'Sport', 'Lernen', 10, '0,41'], [7, 6, 'Sport', 'Sport', 9, '0,91'], [2, 2, 'Lernen', 'Lernen', 3, '0,20'],
+    [8, 8, 'Sport', 'Sport', 7, '1,08'], [10, 0, 'Lernen', 'Sport', 2, '5,63']];
+  for (const [t, l, a, b, nr, ab] of fall) {
+    const p = { tempo: t, laut: l };
+    const v1 = V.vorschlag(V.BEISPIELE, p, 1), v3 = V.vorschlag(V.BEISPIELE, p, 3);
+    assert.equal(v1.klasse, a); assert.equal(v3.klasse, b);
+    assert.equal(v1.nachbarn.length, 1); assert.equal(v3.nachbarn.length, 3);
+    assert.equal(v1.nachbarn[0].nr, nr); assert.equal(V.abstandText(v1.nachbarn[0].abstand), ab);
+    assert.equal(v3.nachbarn[0].nr, nr, 'der nächste ist auch bei 3 Nachbarn der erste');
   }
+  const v = V.vorschlag(V.BEISPIELE, { tempo: 3, laut: 6 }, 3);
+  assert.deepEqual(v.nachbarn.map((n) => n.nr), [10, 1, 4]);
+  assert.deepEqual(v.nachbarn.map((n) => V.abstandText(n.abstand)), ['0,41', '2,41', '2,80']);
+  assert.deepEqual(v.stimmen, { Sport: 1, Lernen: 2 });
 });
 
-test('daten: das Verfahren antwortet auch weit weg von jedem Beispiel (Tempo 10, Lautstärke 0)', () => {
-  const ecke = { tempo: 10, laut: 0 };
-  const n1 = V.naechster(D.d1, ecke), n2 = V.naechster(D.d2, ecke);
-  assert.equal(n1.klasse, 'Lernen'); assert.equal(n2.klasse, 'Lernen');
-  assert.ok(Math.abs(n1.abstand - 5.63) < 0.005, 'Datensatz 1: ' + n1.abstand);
-  assert.ok(Math.abs(n2.abstand - 5.69) < 0.005, 'Datensatz 2: ' + n2.abstand);
-  const weitestes = (d) => Math.max(...V.TESTLIEDER.map((t) => V.naechster(d, t).abstand));
-  assert.ok(Math.abs(weitestes(D.d1) - 3.42) < 0.005 && Math.abs(weitestes(D.d2) - 3.58) < 0.005);
-  assert.ok(n1.abstand > weitestes(D.d1) && n2.abstand > weitestes(D.d2), 'die Ecke liegt weiter weg als jedes Testlied');
+test('nachbar: mit korrigiertem Beispiel 10 (Lernen) sagt schon ein Nachbar Lernen für 3, 6', () => {
+  const korrekt = V.BEISPIELE.map((b) => (b.nr === 10 ? { ...b, klasse: 'Lernen' } : b));
+  assert.equal(V.vorschlag(korrekt, { tempo: 3, laut: 6 }, 1).klasse, 'Lernen');
 });
 
-test('daten: Sätze ohne Gedankenstrich, der Ausgangssatz verrät keine Zahl', () => {
-  const e2 = V.treffer(D.d2, V.TESTLIEDER);
-  assert.equal(V.satzTreffer(5, 8), 'Treffer: 5 von 8');
-  assert.equal(V.satzDaten(V.DATENSAETZE[1], e2), 'Datensatz 2: 18 Lieder. Treffer: 5 von 8. Falsch eingeordnet: a, e, f.');
-  assert.equal(V.satzDaten(V.DATENSAETZE[0], V.treffer(D.d1, V.TESTLIEDER)), 'Datensatz 1: 10 Lieder. Treffer: 8 von 8. Alle richtig.');
-  assert.ok(!/\d/.test(V.DATEN_START.replace('acht', '')), 'keine Ziffer im Ausgangssatz');
-  assert.ok(!/Treffer/.test(V.DATEN_START));
-  assert.ok(!/Treffer/.test(V.satzGewaehlt(V.DATENSAETZE[1])));
-  for (const s of [V.DATEN_START, V.MELDUNG_DATENSATZ, V.satzGewaehlt(V.DATENSAETZE[2]), V.satzDaten(V.DATENSAETZE[1], e2)]) keinStrich(s);
+test('nachbar: Abstand ist die Luftlinie, Grenzen werden festgehalten, Sätze ohne Gedankenstrich', () => {
+  assert.equal(V.abstand({ tempo: 0, laut: 0 }, { tempo: 3, laut: 4 }), 5);
+  assert.equal(V.ganzGrenze(-3), 0); assert.equal(V.ganzGrenze(14), 10); assert.equal(V.ganzGrenze(4.6), 5); assert.equal(V.ganzGrenze('x'), 0);
+  const v = V.vorschlag(V.BEISPIELE, { tempo: 3, laut: 6 }, 1);
+  assert.equal(V.satzVorschlag(v), 'Vorschlag: Sport');
+  for (const k of [1, 3]) keinStrich(V.satzNachbarn(V.vorschlag(V.BEISPIELE, { tempo: 3, laut: 6 }, k), k));
+  keinStrich(V.NACHBAR_START); keinStrich(V.HINWEIS_NACHBAR);
+  assert.ok(!/Sport|Lernen|Vorschlag:/.test(V.NACHBAR_START), 'der Ausgangssatz verrät keinen Vorschlag');
+  assert.ok(/ausgedacht/i.test(V.HINWEIS_NACHBAR));
 });
 
-test('zaehlliste: Ausgangszustand sind sechs Nullen, Wurf w erhöht Platz w - 1 (Python: [1, 0, 0, 2, 0, 0])', () => {
-  let z = V.neueZaehlliste();
-  assert.deepEqual(z.liste, [0, 0, 0, 0, 0, 0]);
-  assert.deepEqual(z.wuerfe, []); assert.equal(z.letzter, null);
-  for (const w of [4, 4, 1]) z = V.wirf(z, w).zustand;
-  assert.deepEqual(z.liste, [1, 0, 0, 2, 0, 0]);
-  assert.deepEqual(z.wuerfe, [4, 4, 1]);
-  assert.deepEqual(z.letzter, { w: 1, platz: 0, vorher: 0, nachher: 1 });
-  assert.equal(z.liste[3], 2, 'Platz 3 nach 4, 4, 1');
-  assert.equal(V.listeText(z.liste), '[1, 0, 0, 2, 0, 0]');
+test('merker: Zähler für die vier Listen (Python: Merker nur ersetzen, wenn kleiner)', () => {
+  const lauf = Object.fromEntries(V.LISTEN.map((l) => [l.schluessel, V.merkerLauf(l.werte)]));
+  assert.deepEqual(V.LISTEN.map((l) => l.werte), [[5, 3, 8, 1, 9, 2], [1, 2, 3, 5, 8, 9], [9, 8, 5, 3, 2, 1], [5, 3, 8, 3, 9, 1]]);
+  assert.equal(lauf.gemischt.zaehler, 2);
+  assert.equal(lauf.aufsteigend.zaehler, 0);
+  assert.equal(lauf.absteigend.zaehler, 5);
+  assert.equal(lauf.doppelt.zaehler, 2);
+  for (const l of V.LISTEN) assert.equal(lauf[l.schluessel].merker, Math.min(...l.werte), 'kleinste von ' + l.schluessel);
 });
 
-test('zaehlliste: die Würfe 3, 6, 3, 1, 3, 6 ergeben [1, 0, 3, 0, 0, 2] wie im Programm der Lerneinheit', () => {
-  let z = V.neueZaehlliste();
-  for (const w of [3, 6, 3, 1, 3, 6]) z = V.wirf(z, w).zustand;
-  assert.deepEqual(z.liste, [1, 0, 3, 0, 0, 2]);
-  assert.equal(z.wuerfe.length, 6);
+test('merker: Start leer, das erste Element zählt nicht, gleiche Werte setzen nicht neu (<, nicht <=)', () => {
+  let s = V.merkerNeu([5, 3, 8, 3, 9, 1]);
+  assert.equal(s.merker, null); assert.equal(s.zaehler, 0); assert.equal(s.index, -1); assert.equal(s.fertig, false);
+  s = V.merkerSchritt(s);
+  assert.equal(s.merker, 5); assert.equal(s.zaehler, 0, 'das erste Element zählt nicht');
+  s = V.merkerSchritt(s); assert.equal(s.merker, 3); assert.equal(s.zaehler, 1); assert.equal(s.neu, true);
+  s = V.merkerSchritt(s); assert.equal(s.merker, 3); assert.equal(s.neu, false);
+  s = V.merkerSchritt(s); assert.equal(s.merker, 3); assert.equal(s.zaehler, 1, 'die zweite 3 ist nicht kleiner');
+  s = V.merkerSchritt(s); assert.equal(s.fertig, false);
+  s = V.merkerSchritt(s); assert.equal(s.fertig, true); assert.equal(s.merker, 1); assert.equal(s.zaehler, 2);
+  assert.equal(V.merkerSchritt(s), s, 'nach dem Ende ändert sich nichts');
+  assert.equal(V.merkerLauf([7, 9, 8]).merker, 7, 'der Merker beginnt mit dem ersten Element, nicht mit 0');
 });
 
-test('zaehlliste: ungültige Würfe ändern nichts, nach 12 Würfen ist Schluss, der alte Zustand bleibt unverändert', () => {
-  const z0 = V.neueZaehlliste();
-  for (const w of [0, 7, -1, 2.5, NaN, undefined]) {
-    const r = V.wirf(z0, w);
-    assert.equal(r.geaendert, false, String(w)); assert.equal(r.zustand, z0);
+test('merker: Sätze, kein Ergebnis im Ausgangszustand, ohne Gedankenstrich', () => {
+  assert.equal(V.satzZaehler(0), 'Der Merker wurde 0-mal neu gesetzt');
+  assert.equal(V.satzZaehler(1), 'Der Merker wurde 1-mal neu gesetzt');
+  assert.equal(V.satzMerker(V.merkerNeu([5, 3])), V.MERKER_START);
+  assert.ok(!/\d/.test(V.MERKER_START) && !/kleinste/.test(V.MERKER_START));
+  let s = V.merkerNeu([5, 3, 3]); const alle = [];
+  while (!s.fertig) { s = V.merkerSchritt(s); alle.push(V.satzMerker(s)); }
+  alle.forEach(keinStrich);
+  assert.ok(/nicht kleiner/.test(alle[2]) && /kleinste Zahl ist 3/.test(alle[2]));
+  assert.ok(!/kleinste Zahl/.test(alle[1]), 'vor dem Ende steht kein Ergebnis');
+});
+
+test('wort: Zählung der Folgewörter (Python) und Wahrscheinlichkeit als Anzahl durch Summe', () => {
+  const m = V.zaehleModell(V.TEXT);
+  const w = (a) => V.folgen(m, a).map((f) => f.wort + ':' + f.anzahl + '/' + f.summe).join(' ');
+  assert.equal(w('Paris'), 'ist:2/2'); assert.equal(w('Berlin'), 'ist:2/2'); assert.equal(w('Rom'), 'ist:2/2');
+  assert.equal(w('ist'), 'die:3/6 eine:3/6');
+  assert.equal(w('die'), 'Hauptstadt:3/3'); assert.equal(w('Hauptstadt'), 'von:3/3');
+  assert.equal(w('von'), 'Frankreich:1/3 Deutschland:1/3 Italien:1/3');
+  assert.equal(w('eine'), 'große:3/3'); assert.equal(w('große'), 'Stadt:3/3'); assert.equal(w('Stadt'), '.:3/3');
+  assert.equal(w('Frankreich'), '.:1/1'); assert.equal(w('Deutschland'), '.:1/1'); assert.equal(w('Italien'), '.:1/1');
+  assert.equal(V.folgen(m, 'von').map((f) => f.prozent).join(','), '33,33,33');
+  assert.equal(V.folgen(m, 'ist').map((f) => f.prozent).join(','), '50,50');
+  assert.deepEqual(V.folgen(m, '.'), [], 'nach dem Punkt gibt es nichts');
+  assert.equal(V.TEXT.length, 6);
+});
+
+test('wort: Ziehen mit festen Zufallswerten, Anteile liegen hintereinander', () => {
+  const m = V.zaehleModell(V.TEXT);
+  assert.equal(V.ziehe(m, 'ist', 0), 'die'); assert.equal(V.ziehe(m, 'ist', 0.4999), 'die');
+  assert.equal(V.ziehe(m, 'ist', 0.5), 'eine'); assert.equal(V.ziehe(m, 'ist', 0.9999), 'eine');
+  assert.equal(V.ziehe(m, 'von', 0.1), 'Frankreich'); assert.equal(V.ziehe(m, 'von', 0.5), 'Deutschland');
+  assert.equal(V.ziehe(m, 'von', 0.9), 'Italien'); assert.equal(V.ziehe(m, 'von', 1 / 3), 'Deutschland', '1/3 gehört schon zum zweiten Wort');
+  assert.equal(V.satzText(V.ziehSatz(m, 'Rom', folge([0.9, 0.1, 0.9, 0.9, 0.5, 0.9]))), 'Rom ist die Hauptstadt von Deutschland .');
+  assert.equal(V.satzText(V.ziehSatz(m, 'Rom', folge([0.9, 0.7, 0.9, 0.9, 0.5, 0.9]))), 'Rom ist eine große Stadt .');
+});
+
+test('wort: ab Rom gibt es vier Sätze, der falsche Satz kommt genauso oft dran wie der richtige (je 1 von 6)', () => {
+  const m = V.zaehleModell(V.TEXT);
+  const haeufig = {};
+  const N = 12;
+  for (let a = 0; a < N; a++) for (let b = 0; b < N; b++) {
+    const t = V.satzText(V.ziehSatz(m, 'Rom', folge([0.5, (a + 0.5) / N, 0.5, 0.5, (b + 0.5) / N, 0.5])));
+    haeufig[t] = (haeufig[t] || 0) + 1;
   }
-  const z1 = V.wirf(z0, 5).zustand;
-  assert.deepEqual(z0.liste, [0, 0, 0, 0, 0, 0], 'wirf verändert den alten Zustand nicht');
-  assert.deepEqual(z1.liste, [0, 0, 0, 0, 1, 0]);
-  let z = z0;
-  for (let i = 0; i < V.MAX_WUERFE; i++) z = V.wirf(z, (i % 6) + 1).zustand;
-  assert.equal(z.wuerfe.length, 12);
-  assert.deepEqual(z.liste, [2, 2, 2, 2, 2, 2]);
-  const r = V.wirf(z, 3);
-  assert.equal(r.geaendert, false); assert.equal(r.zustand, z);
-  assert.equal(z.liste.reduce((a, b) => a + b, 0), z.wuerfe.length, 'die Summe der Zähler ist die Zahl der Würfe');
+  /* 144 gleich verteilte Wege: "die" 72, davon je Land 24; "eine" 72 */
+  assert.equal(haeufig['Rom ist die Hauptstadt von Italien .'], 24);
+  assert.equal(haeufig['Rom ist die Hauptstadt von Deutschland .'], 24);
+  assert.equal(haeufig['Rom ist die Hauptstadt von Frankreich .'], 24);
+  assert.equal(haeufig['Rom ist eine große Stadt .'], 72);
+  assert.equal(Object.keys(haeufig).length, 4);
 });
 
-test('zaehlliste: die drei Zeilen und die Sätze', () => {
-  assert.equal(V.ZEILE_ALLGEMEIN, 'haeufigkeit[w - 1] = haeufigkeit[w - 1] + 1');
-  let z = V.neueZaehlliste();
-  z = V.wirf(z, 4).zustand; z = V.wirf(z, 4).zustand;
-  assert.equal(V.zeileEingesetzt(z.letzter), 'haeufigkeit[4 - 1] = haeufigkeit[4 - 1] + 1');
-  assert.equal(V.zeileGerechnet(z.letzter), 'haeufigkeit[3] = 1 + 1');
-  assert.equal(V.satzZaehl(z), 'Wurf 4: Platz 3 wird von 1 auf 2 erhöht. Die Liste ist [0, 0, 0, 2, 0, 0].');
-  assert.equal(V.satzZaehl(V.neueZaehlliste()), V.ZAEHL_START);
-  assert.ok(!/w - 1|Platz 3|Platz 0/.test(V.ZAEHL_START), 'der Ausgangssatz verrät nichts über w - 1');
-  for (const s of [V.ZAEHL_START, V.MELDUNG_VOLL, V.satzZaehl(z)]) keinStrich(s);
+test('wort: richtig oder falsch erst nach dem Satz, nur bei Hauptstadt-Sätzen; Zähler', () => {
+  const m = V.zaehleModell(V.TEXT);
+  assert.equal(V.bewerte('Rom ist die Hauptstadt von Italien .'.split(' ')), true);
+  assert.equal(V.bewerte('Rom ist die Hauptstadt von Deutschland .'.split(' ')), false);
+  assert.equal(V.bewerte('Berlin ist die Hauptstadt von Deutschland .'.split(' ')), true);
+  assert.equal(V.bewerte('Paris ist die Hauptstadt von Italien .'.split(' ')), false);
+  assert.equal(V.bewerte('Rom ist eine große Stadt .'.split(' ')), null);
+  let s = V.wortNeu();
+  assert.equal(s.start, null); assert.equal(s.anzahl, 0);
+  assert.equal(V.wortSchritt(m, s, () => 0.1), s, 'ohne Startwort passiert nichts');
+  assert.equal(V.satzWort(s), V.WORT_START);
+  s = V.wortWaehle(s, 'Rom');
+  const z = folge([0.9, 0.1, 0.9, 0.9, 0.5, 0.9,  0.9, 0.7, 0.9, 0.9, 0.9,  0.9, 0.1, 0.9, 0.9, 0.1, 0.9]);
+  s = V.wortSchritt(m, s, z); assert.equal(V.satzText(s.satz), 'Rom ist'); assert.equal(s.anzahl, 0);
+  assert.ok(!/stimmt/.test(V.satzWort(s)), 'vor dem Ende des Satzes steht kein Urteil');
+  s = V.wortSatz(m, s, z);
+  assert.equal(V.satzText(s.satz), 'Rom ist die Hauptstadt von Deutschland .');
+  assert.equal(s.fertig, true); assert.equal(s.anzahl, 1); assert.equal(s.falsch, 1);
+  assert.equal(s.gezogen[0].urteil, false);
+  assert.ok(/stimmt nicht/.test(V.satzWort(s)));
+  assert.equal(V.satzZahl(s), 'Sätze: 1, davon falsch: 1');
+  s = V.wortSatz(m, s, z);
+  assert.equal(V.satzText(s.satz), 'Rom ist eine große Stadt .'); assert.equal(s.anzahl, 2); assert.equal(s.falsch, 1); assert.equal(s.gezogen[1].urteil, null);
+  s = V.wortSatz(m, s, z);
+  assert.equal(V.satzText(s.satz), 'Rom ist die Hauptstadt von Frankreich .'); assert.equal(s.falsch, 2); assert.equal(s.anzahl, 3);
+  const n = V.wortSchritt(m, s, folge([0.9]));
+  assert.equal(V.satzText(n.satz), 'Rom ist', 'nach einem fertigen Satz beginnt das nächste Wort wieder beim Startwort');
+  assert.equal(n.anzahl, 3);
 });
 
-test('listefunktion: Zahl bleibt draußen 5, Liste wird [10, 2, 8] (Python)', () => {
-  assert.equal(V.ergebnisLauf('zahl'), '5');
-  assert.equal(V.ergebnisLauf('liste'), '[10, 2, 8]');
-  const fz = V.lauf('zahl');
-  assert.ok(fz.every((f) => f.draussen === '5'), 'draußen ist die Zahl immer 5');
-  assert.deepEqual(fz.map((f) => f.drinnen), [null, '5', '6', null]);
-  const fl = V.lauf('liste');
-  assert.deepEqual(fl.map((f) => f.draussen), ['[5, 1, 4]', '[5, 1, 4]', '[5, 1, 4]', '[10, 1, 4]', '[10, 1, 4]', '[10, 2, 4]', '[10, 2, 4]', '[10, 2, 8]', '[10, 2, 8]']);
-  assert.deepEqual(fl.slice(1, -1).map((f) => f.drinnen), fl.slice(1, -1).map((f) => f.draussen), 'drinnen und draußen sind dieselbe Liste');
-  assert.equal(fl[fl.length - 1].ausgabe, '[10, 2, 8]');
-  assert.ok(fl.slice(0, -1).every((f) => f.ausgabe === null) && fz.slice(0, -1).every((f) => f.ausgabe === null), 'die Ausgabe steht erst im letzten Schritt');
-});
-
-test('listefunktion: Zeilen der Frames liegen im Programm, Namen und Programme stimmen', () => {
-  assert.deepEqual(V.VARIANTEN.map((v) => v.id), ['zahl', 'liste']);
-  assert.deepEqual(V.VARIANTEN.map((v) => v.name), ['Funktion mit einer Zahl', 'Funktion mit einer Liste']);
-  assert.deepEqual(V.variante('zahl').haupt, ['zahl = 5', 'erhoehe(zahl)', 'print(zahl)']);
-  assert.deepEqual(V.variante('zahl').funktion, ['def erhoehe(x):', '    x = x + 1']);
-  assert.deepEqual(V.variante('liste').haupt, ['punkte = [5, 1, 4]', 'verdopple(punkte)', 'print(punkte)']);
-  assert.deepEqual(V.variante('liste').funktion, ['def verdopple(werte):', '    for i in range(len(werte)):', '        werte[i] = werte[i] * 2']);
-  for (const v of V.VARIANTEN) for (const f of V.lauf(v.id)) {
-    const zeilen = f.ort === 'haupt' ? v.haupt : v.funktion;
-    assert.ok(f.zeile >= 0 && f.zeile < zeilen.length, v.id + ' Zeile ' + f.zeile);
-    keinStrich(f.satz);
-  }
-});
-
-test('listefunktion: Sätze ohne Gedankenstrich, der Ausgangssatz verrät kein Ergebnis', () => {
-  assert.ok(!/\d|\[/.test(V.LAUF_START));
-  assert.equal(V.satzEnde('liste'), 'print zeigt [10, 2, 8]. Die Funktion hat dieselbe Liste geändert, keine Kopie.');
-  assert.equal(V.satzEnde('zahl'), 'print zeigt 5. Die Zahl draußen ist gleich geblieben: x war nur ein Wert für die Funktion.');
-  keinStrich(V.LAUF_START); keinStrich(V.satzEnde('zahl')); keinStrich(V.satzEnde('liste'));
+test('wort: Texte ohne Gedankenstrich, Hinweis auf ausgedachten Text, keine Antwort im Ausgangstext', () => {
+  const m = V.zaehleModell(V.TEXT);
+  keinStrich(V.WORT_START); keinStrich(V.HINWEIS_WORT); keinStrich(V.balkenFrage('von'));
+  assert.equal(V.balkenText(V.folgen(m, 'von')[0]), 'Frankreich: 1 von 3 (33 %)');
+  keinStrich(V.balkenText(V.folgen(m, 'von')[0]));
+  assert.equal(V.balkenFrage('von'), 'Wie geht es nach von weiter?');
+  assert.ok(/ausgedacht/i.test(V.HINWEIS_WORT));
+  const kern = [V.WORT_START, V.HINWEIS_WORT, V.MERKER_START, V.NACHBAR_START, V.HINWEIS_NACHBAR].join(' ');
+  assert.ok(!/genauso oft|gleich oft|gleich wahrscheinlich/.test(kern), 'die Antwort steht nicht im Ausgangstext');
+  let s = V.wortWaehle(V.wortNeu(), 'Rom'); let i = 0;
+  while (!s.fertig && i++ < 20) { s = V.wortSchritt(m, s, Math.random); keinStrich(V.satzWort(s)); }
+  assert.ok(s.fertig, 'ein Satz endet immer nach wenigen Wörtern');
 });

@@ -111,14 +111,24 @@ def _hint(e):
     m = str(e)
     if isinstance(e, IndentationError):
         return "Einrückung prüfen: Zeilen im selben Block stehen gleich weit eingerückt (4 Leerzeichen), nach einem Doppelpunkt eine Stufe tiefer."
+    if isinstance(e, SyntaxError) and re.match(r"\s*for\s+\w+\s+von\b", e.text or ""):
+        return "In der Zählschleife steht Python, zum Beispiel  i in range(1, 6)."
+    if isinstance(e, SyntaxError) and "invalid decimal literal" in m:
+        return "Eine Zahl klebt direkt an einem Namen. Mal schreibt Python mit *: 2 * d."
     if isinstance(e, SyntaxError):
         return "Syntaxfehler: Klammern, Anführungszeichen und Doppelpunkte prüfen. Dezimalzahlen schreibt Python mit Punkt, nicht mit Komma."
     if isinstance(e, UnboundLocalError):
         return "Dieser Name bekommt auf diesem Weg durch die Funktion noch keinen Wert. Steht in jedem Zweig eine Zeile, die ihn setzt? Oder gib den Wert über einen Parameter hinein."
+    if isinstance(e, NameError) and ("'random'" in m or "'math'" in m):
+        return "Ganz oben fehlt das import, zum Beispiel: import " + ("math" if "'math'" in m else "random")
     if isinstance(e, NameError):
-        return "Dieser Name ist unbekannt. Tippfehler? Groß-/Kleinschreibung? Oder die Variable wird erst weiter unten definiert? Oder der Name gilt nur in einer Funktion?"
+        return "Dieser Name ist unbekannt. Soll es ein Text sein? Dann gehört er in Anführungszeichen. Sonst: Tippfehler? Groß-/Kleinschreibung? Oder die Variable wird erst weiter unten definiert? Oder der Name gilt nur in einer Funktion?"
     if isinstance(e, TypeError) and ("positional argument" in m or "unexpected keyword" in m):
         return "Anzahl oder Namen der Argumente beim Aufruf prüfen: Passen sie zu den Parametern im def?"
+    if isinstance(e, TypeError) and "takes" in m and "argument" in m:
+        return "Diese Funktion nimmt andere Werte in der Klammer. Stimmt der Name der Funktion?"
+    if isinstance(e, TypeError) and "'dict' and 'dict'" in m:
+        return "Zwei Körper verbindest du mit vereinige(a, b), nicht mit +."
     if isinstance(e, TypeError) and "NoneType" in m:
         return "Ein Wert ist None (nichts). Fehlt in der Funktion ein return? print() zeigt nur an, gibt aber nichts zurück."
     if isinstance(e, TypeError) and "not subscriptable" in m:
@@ -129,8 +139,22 @@ def _hint(e):
         return "Index außerhalb der Liste. Eine Liste mit n Elementen hat die Indizes 0 bis n-1."
     if isinstance(e, FileNotFoundError):
         return "Datei nicht gefunden. Stimmen Name, Endung und Ordner? Groß-/Kleinschreibung beachten."
+    if isinstance(e, TypeError) and "ord() expected" in m and "int found" in m:
+        return "ord() macht aus einem Zeichen eine Zahl. Aus einer Zahl macht chr() ein Zeichen."
+    if isinstance(e, TypeError) and "ord() expected a character" in m:
+        return "ord() nimmt genau ein Zeichen. Mit  for zeichen in text:  bekommst du sie nacheinander."
+    if isinstance(e, TypeError) and "can only concatenate str" in m:
+        return 'Text plus Zahl geht nicht. In einer Ausgabe hilft ein Komma: print("Summe:", summe). Soll gerechnet werden, wandle den Text vorher mit int() oder float() um.'
     if isinstance(e, TypeError):
-        return "Die Typen passen nicht zusammen. input() liefert immer Text (str): mit float() oder int() in eine Zahl umwandeln, bevor du rechnest."
+        return "Die Typen passen nicht zusammen. input() liefert immer Text: mit int() oder float() in eine Zahl umwandeln, bevor du rechnest. Beim Roboter gilt das auch für lies()."
+    if isinstance(e, ValueError) and m.endswith(": ''"):
+        return "Der Text ist leer, daraus wird keine Zahl. Fehlt eine Eingabe? Beim Roboter: Liegt hier überhaupt ein Paket? Frag vorher mit if paket_da():"
+    if isinstance(e, ValueError) and "invalid literal for int() with base 10" in m:
+        return "int() nimmt nur ganze Zahlen. Kommazahlen liest du mit float(input(...)) ein."
+    if isinstance(e, ValueError) and "could not convert string to float" in m:
+        return "Daraus wird keine Zahl. Kommazahlen brauchen einen Punkt, zum Beispiel 2.5."
+    if isinstance(e, ValueError) and "invalid literal" not in m:
+        return ""
     if isinstance(e, ValueError):
         return "Dieser Text passt nicht zur Umwandlung. Prüfe Komma statt Punkt und das Zahlensystem: int('2.5') geht nicht, int('102', 2) auch nicht (2 ist keine Binärziffer)."
     if isinstance(e, EOFError):
@@ -171,6 +195,10 @@ class _KcEingabe(BaseException):
     pass
 
 _NEED = [None]
+
+# Roboter im Lager (assets/py/roboter.py): Lagerkarten der Aufgabe und welche davon der nächste Lauf benutzt.
+_WELTEN = []
+_WELT = [0]
 
 # Endlosschleifenschutz im Testlauf: Schrittzähler über sys.settrace. Gezählt werden nur Zeilen des Studierendencodes
 # (_FILE); Bibliotheks- und Testcode bekommt keinen Zeilen-Tracer. Nach _MAX_ZEILEN Zeilen bricht der einzelne Lauf ab.
@@ -245,6 +273,8 @@ def _run_user(src, inputs, capture, echo, term=None):
     err = None
     vorher, schritte = sys.gettrace(), _STEP[0]
     builtins.input = fake_input
+    if _WELTEN:
+        roboter._neu(_WELTEN[_WELT[0]])
     if term:
         import random
         random.seed(int(term))
@@ -633,6 +663,14 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
     ns.setdefault("mit_liste", mit_liste)
     ns.setdefault("ausgabe_text", ausgabe_text)
     ns.setdefault("math", math)
+    if _WELTEN:
+        def fahre(nr):
+            _WELT[0] = nr
+            try:
+                return _run_user(src, [], True, False)[2]
+            finally:
+                _WELT[0] = 0
+        ns.update(roboter._pruefhilfen(src, _WELTEN, fahre, fehler))
     before = set(ns)
     exec(compile(tests_src, "<tests>", "exec"), ns)
     n = 0
@@ -669,19 +707,24 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
                 h = _hint(e)
                 zeilen_ = [["Fehler", "%s: %s" % (type(e).__name__, e)]] + ([["Tipp", h]] if h else [])
                 _emit({"t": doc, "ok": False, "m": "%s: %s" % (type(e).__name__, e) + (("\nHinweis: " + h) if h else ""), "d": zeilen_})
+    if _WELTEN:
+        _emit({"roboter": roboter._testspuren()})
     _emit({"done": n})
 `;
   /*PY-END*/
 
   function jq(v) { return JSON.stringify(v).split(String.fromCharCode(8232)).join('\u2028').split(String.fromCharCode(8233)).join('\u2029'); }
   /* term: Startwert (Zahl) für den Terminal-Dialog beim Ausführen; sonst weglassen (Prüfen läuft immer mit festen Eingaben) */
-  function pyProgram(kind, src, inputs, tests, mode, term) {
+  function pyProgram(kind, src, inputs, tests, mode, term, welten) {
     var args = [kind, src, inputs, tests, mode].map(jq);
     if (term != null) args.push(String(Math.floor(Number(term)) || 0));
-    return PY_PRELUDE + '\n_main(' + args.join(', ') + ')\n';
+    /* „import roboter“ uneingerückt: Daran erkennt KursPy, dass es assets/py/roboter.py bereitlegen muss */
+    var lager = welten && welten.length ? '\nimport roboter\n_WELTEN = ' + jq(welten) : '';
+    return PY_PRELUDE + lager + '\n_main(' + args.join(', ') + ')\n';
   }
 
-  /* Führt kind=run|test über KursPy aus. Ergebnis: Promise {results, fatal, hint, done, timedOut, loadError, jsError, need}
+  /* Führt kind=run|test über KursPy aus. Ergebnis: Promise {results, fatal, hint, done, timedOut, loadError, jsError, need, roboter}
+     hooks.welten: Lagerkarten einer Roboteraufgabe (run fährt in der ersten, test in allen; res.roboter = {fahrten, gescheitert})
      hooks.term: Startwert für den Terminal-Dialog (nur kind=run); res.need ist dann die Aufforderung, falls eine Eingabe fehlt */
   function runPython(kind, src, inputs, tests, mode, timeout, hooks) {
     hooks = hooks || {};
@@ -702,6 +745,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
           if (o.fatal) { res.fatal = o.fatal; res.hint = o.hint || ''; }
           else if (o.need !== undefined) res.need = String(o.need);
           else if (o.done !== undefined) res.done = true;
+          else if (o.roboter) res.roboter = o.roboter;
           else res.results.push(o);
         } catch (e) { /* ignorieren */ }
       } else if (hooks.onLine) hooks.onLine(l + '\n');
@@ -712,7 +756,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       onErr: function (t) { if (hooks.onErr) hooks.onErr(t); }
     };
     if (hooks.py && window.KursPy.mix) window.KursPy.mix(ro, hooks.py);
-    return window.KursPy.run(pyProgram(kind, src, inputs, tests, mode, kind === 'run' ? hooks.term : null), ro).then(function (r) {
+    return window.KursPy.run(pyProgram(kind, src, inputs, tests, mode, kind === 'run' ? hooks.term : null, hooks.welten), ro).then(function (r) {
       if (hooks.py && hooks.py.finish) hooks.py.finish();
       if (buf) { line(buf); buf = ''; }
       if (r.timedOut) res.timedOut = true;
@@ -747,17 +791,18 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
   }
 
   /* ── Lösungsfreigabe (app/loesungen.js; ohne sie ist alles sichtbar) ── */
-  function loesungFrei() { var L = window.KursLoesung; return !L || L.frei(); }
-  function abText() { var L = window.KursLoesung; return L ? L.abText() : ''; }
+  /* ort: die Aufgabe. Liegt sie in „Zu Hause“ (data-part="B"), gilt das spätere Datum */
+  function loesungFrei(ort) { var L = window.KursLoesung; return !L || L.frei(ort); }
+  function abText(ort) { var L = window.KursLoesung; return L ? L.abText(ort) : ''; }
   function beiFreigabe(fn) { var L = window.KursLoesung; if (L) L.an(fn); }
   /* Knopf, der etwas auflöst: gesperrt bleibt er an seinem Platz und nennt den Tag */
-  function sperrKnopf(b) {
-    var frei = loesungFrei();
+  function sperrKnopf(b, ort) {
+    var frei = loesungFrei(ort);
     b.setAttribute('aria-disabled', frei ? 'false' : 'true');
-    b.title = frei ? '' : abText();
+    b.title = frei ? '' : abText(ort);
   }
-  function schemaHinweis() {
-    return (loesungFrei() ? 'Lies deinen Code und die Musterlösung.' : 'Lies deinen Code.') + ' Setze ein Häkchen nur dort, wo dein Code die Anforderung wirklich erfüllt.';
+  function schemaHinweis(ort) {
+    return (loesungFrei(ort) ? 'Lies deinen Code und die Musterlösung.' : 'Lies deinen Code.') + ' Setze ein Häkchen nur dort, wo dein Code die Anforderung wirklich erfüllt.';
   }
 
   /* ── gemeinsame Bedienelemente der Code-Aufgaben ─────────── */
@@ -777,7 +822,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       hintsList.hidden = true;
       var shown = 0;
       var hintBox = el('div', { class: 'a-hintbox' });
-      ui.hintBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--ghost', text: 'Tipp 1 von ' + items.length });
+      ui.hintBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--ghost', text: 'Tipp 1 von ' + items.length, 'data-ansicht': '' });
       ui.hintBtn.addEventListener('click', function () {
         if (shown >= items.length) return;
         var box = el('div', { class: 'a-hint' }, [el('strong', { text: 'Tipp ' + (shown + 1) + ': ' })]);
@@ -785,7 +830,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
         hintBox.appendChild(box);
         shown++;
         protokoll('tipp', root, shown);
-        ui.hintBtn.textContent = shown >= items.length ? 'Keine weiteren Tipps' : 'Tipp ' + (shown + 1) + ' von ' + items.length;
+        ui.hintBtn.textContent = 'Tipp ' + Math.min(shown + 1, items.length) + ' von ' + items.length;   // Breite bleibt, die Leiste bricht nicht neu um
         if (shown >= items.length) ui.hintBtn.disabled = true;
       });
       ui.hintBox = hintBox;
@@ -797,9 +842,9 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
     var sol = opts.solution;
     if (sol) {
       ui.solBox = el('div', { class: 'a-solution', hidden: '' }, [el('strong', { text: 'Musterlösung' }), el('pre', { class: 'k-code', text: sol })]);
-      ui.solBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--link', text: 'Musterlösung ansehen' });
+      ui.solBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--link', text: 'Musterlösung ansehen', 'data-ansicht': '' });
       ui.solBtn.addEventListener('click', function () {
-        if (!loesungFrei()) { ui.status.textContent = abText(); return; }
+        if (!loesungFrei(root)) { ui.status.textContent = abText(root); return; }
         var open = ui.solBox.hidden;
         ui.zeigeLoesung(open);
         if (open) protokoll('loesungGesehen', root);
@@ -811,10 +856,10 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       ui.solBtn.textContent = auf ? 'Musterlösung verbergen' : 'Musterlösung ansehen';
     };
     if (ui.solBtn) {
-      sperrKnopf(ui.solBtn);
+      sperrKnopf(ui.solBtn, root);
       beiFreigabe(function () {
-        sperrKnopf(ui.solBtn);
-        if (!loesungFrei()) ui.zeigeLoesung(false);
+        sperrKnopf(ui.solBtn, root);
+        if (!loesungFrei(root)) ui.zeigeLoesung(false);
       });
     }
     return ui;
@@ -889,7 +934,8 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
     }
     /* Nur die erste Meldung steht offen da; weitere sind eingeklappt (meist derselbe Fehler, nur andere Eingaben) */
     var ok = 0, list = el('ul', { class: 'a-tests' }), offen = 0;
-    r.results.forEach(function (t) {
+    /* Nicht bestandene zuerst, damit die Meldung im Bild steht; nur die Anzeige, r.results bleibt in Testreihenfolge */
+    r.results.filter(function (t) { return !t.ok; }).concat(r.results.filter(function (t) { return t.ok; })).forEach(function (t) {
       if (t.ok) ok++;
       var li = el('li', { class: t.ok ? 'is-ok' : 'is-bad' }, [
         el('span', { class: 'a-tests__mark', 'aria-hidden': 'true' }, [window.KIcon(t.ok ? 'check' : 'x')]),
@@ -948,8 +994,8 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
     if (scheme.length) {
       sBox = el('div', { class: 'a-scheme', hidden: '' });
       var fs2 = el('fieldset', { class: 'a-scheme__fs' }, [el('legend', { text: 'Selbstbewertung (' + maxPts + ' Punkte)' })]);
-      var lesen = el('p', { class: 'k-small k-muted', text: schemaHinweis() });
-      beiFreigabe(function () { lesen.textContent = schemaHinweis(); });
+      var lesen = el('p', { class: 'k-small k-muted', text: schemaHinweis(root) });
+      beiFreigabe(function () { lesen.textContent = schemaHinweis(root); });
       fs2.appendChild(lesen);
       scheme.forEach(function (it, i) {
         var cid = id + '-s' + i;
@@ -1005,6 +1051,10 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
     var ui = buildCommon(root, { solution: solution });
     var inputsAttr = root.getAttribute('data-inputs');
     var running = false;
+    /* Roboteraufgabe: Das Lager steht in der Aufgabe (labor.js kann es in die linke Spalte schieben, darum auch dort suchen) */
+    var lagerEl = $('.k-roboter', root) || (root.closest('.l-task') && $('.k-roboter', root.closest('.l-task')));
+    var lager = lagerEl && window.KursRoboter ? window.KursRoboter.ansicht(lagerEl, ta) : null;
+    function welten() { return lager ? [lager.welten[lager.welt()]] : null; }
 
     // Eingaben für Ausführen: im Terminal (Dialog in der Ausgabe, Standard) oder vorab im Feld (data-inputs, Zeilen mit |)
     var KP = window.KursPy || null;
@@ -1027,14 +1077,16 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       var vorab = !KP || !KP.modus || KP.modus() === 'vorab';
       // vorab: Feld wie bisher (bei data-inputs immer, sonst sobald der Code input() enthält)
       ui.inputBox.hidden = !(vorab ? (inputsAttr !== null || hatInput()) : (!KP.terminal && inputsAttr !== null));
-      if (schalter) schalter.el.hidden = !hatInput();
+      /* Die Zeile steht von Anfang an da, wenn die Aufgabe input() braucht: kein Sprung beim Tippen */
+      if (schalter) schalter.el.hidden = !(hatInput() || /\binput\s*\(/.test(original + '\n' + solution));
       if (ui.out && KP && KP.leerText) KP.leerText(ui.out, termMode());
     }
 
     var runBtn = null, checkBtn = null, resetBtn, submitBtn = null, abortBtn = null, ladeBtn = null;
     if (kind !== 'klausur') runBtn = el('button', { type: 'button', class: 'k-btn k-btn--small' + (kind === 'code' ? ' k-btn--ghost' : ''), text: 'Ausführen' });
     var stepBtn = null;
-    if (kind !== 'klausur') {
+    /* Bei Roboteraufgaben geht man die Fahrt Schritt für Schritt in der Lageransicht durch */
+    if (kind !== 'klausur' && !lager) {
       stepBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--ghost', text: 'Schritt für Schritt' });
       stepBtn.addEventListener('click', function () {
         if (!window.KursViz) return;
@@ -1048,6 +1100,8 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
         }
         openViz({ stdin: currentInputs().join(String.fromCharCode(10)) });
       });
+    }
+    if (kind !== 'klausur') {
       abortBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--ghost k-term__abbruch', text: 'Abbrechen', hidden: '' });
       abortBtn.addEventListener('click', function () { if (term) term.abort('abgebrochen'); if (runBtn) runBtn.focus(); });
     }
@@ -1134,9 +1188,9 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       if (term) return term;
       term = KP.terminal(ui.out, {
         exec: function (inputs, seed, sink) {
-          var rich = KP.ui ? KP.ui(ui.out, { files: dataFiles, upload: uploader ? uploader.get : null, scan: termCode }) : null;
+          var rich = KP.ui ? KP.ui(ui.out, { files: dataFiles, upload: uploader ? uploader.get : null, scan: termCode, roboter: lager }) : null;
           var cap = KP.kappe ? KP.kappe(sink) : sink;
-          return runPython('run', termCode, inputs, '', mode, timeout, { py: rich, files: dataFiles, term: seed, onLine: function (t) { cap(t); }, onErr: function (t) { cap(t, 'err'); } });
+          return runPython('run', termCode, inputs, '', mode, timeout, { py: rich, files: dataFiles, welten: welten(), term: seed, onLine: function (t) { cap(t); }, onErr: function (t) { cap(t, 'err'); } });
         },
         onWait: function () {
           busy(false); abortBtn.hidden = false;
@@ -1149,7 +1203,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
           if (r.loadError) app('Python konnte nicht gestartet werden. Bist du online? (' + r.loadError + ')\n', 'err');
           else if (r.timedOut) app('\nAbgebrochen nach ' + (timeout / 1000) + ' s. Läuft da eine Endlosschleife?\n', 'err');
           else if (r.jsError) app(r.jsError + '\n', 'err');
-          else if (!term.hasOutput() && !reicheAusgabe(ui.out)) app('(keine Ausgabe. Hast du print() benutzt?)', 'sys');
+          else if (!term.hasOutput() && !lager && !reicheAusgabe(ui.out)) app('(keine Ausgabe. Hast du print() benutzt?)', 'sys');
           busy(false);
           ui.status.textContent = r.timedOut ? 'abgebrochen' : (r.loadError ? 'Ladefehler, bitte erneut versuchen' : 'fertig');
           var viz = vizNachLauf; vizNachLauf = false;
@@ -1168,8 +1222,10 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
 
     function doRun(opt) {
       if (running) return;
+      if (ui.results.firstChild && !ui.sum.firstChild) ui.results.innerHTML = '';   // Ergebnis gehört zu älterem Code
       if (term) term.stop();
       vizNachLauf = !!(opt && opt.viz);
+      if (lager) lager.zurueck();   // bricht der Lauf ohne Fahrt ab, steht keine alte mehr da
       if (abortBtn) abortBtn.hidden = true;
       if (termMode()) {
         busy(true, loadingText());
@@ -1182,12 +1238,12 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       ui.out.textContent = '';
       var got = false;
       var cap = window.KursPy && window.KursPy.kappe ? window.KursPy.kappe(app) : app;
-      var rich = window.KursPy && window.KursPy.ui ? window.KursPy.ui(ui.out, { files: dataFiles, upload: uploader ? uploader.get : null, scan: ta.value }) : null;
-      runPython('run', ta.value, currentInputs(), '', mode, timeout, { py: rich, files: dataFiles, onLine: function (t) { got = true; cap(t); }, onErr: function (t) { got = true; cap(t, 'err'); } }).then(function (r) {
+      var rich = window.KursPy && window.KursPy.ui ? window.KursPy.ui(ui.out, { files: dataFiles, upload: uploader ? uploader.get : null, scan: ta.value, roboter: lager }) : null;
+      runPython('run', ta.value, currentInputs(), '', mode, timeout, { py: rich, files: dataFiles, welten: welten(), onLine: function (t) { got = true; cap(t); }, onErr: function (t) { got = true; cap(t, 'err'); } }).then(function (r) {
         if (r.loadError) app('Python konnte nicht gestartet werden. Bist du online? (' + r.loadError + ')\n', 'err');
         else if (r.timedOut) app('\nAbgebrochen nach ' + (timeout / 1000) + ' s. Läuft da eine Endlosschleife?\n', 'err');
         else if (r.jsError) app(r.jsError + '\n', 'err');
-        else if (!got && !reicheAusgabe(ui.out)) app('(keine Ausgabe. Hast du print() benutzt?)', 'sys');
+        else if (!got && !lager && !reicheAusgabe(ui.out)) app('(keine Ausgabe. Hast du print() benutzt?)', 'sys');
         busy(false);
         ui.status.textContent = r.timedOut ? 'abgebrochen' : (r.loadError ? 'Ladefehler, bitte erneut versuchen' : 'fertig');
       });
@@ -1198,10 +1254,12 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       if (!tests) return;
       if (term && term.waiting()) term.abort(null);
       busy(true, loadingText());
+      if (lager) lager.zurueck();
       var geprueft = codeText();
-      runPython('test', ta.value, [], tests, mode, timeout, { files: dataFiles }).then(function (r) {
+      runPython('test', ta.value, [], tests, mode, timeout, { files: dataFiles, welten: lager ? lager.welten : null }).then(function (r) {
         busy(false);
         var all = renderResults(ui, r, root, timeout);
+        if (lager && r.roboter) lager.zeigeTest(r.roboter, all);
         protokollLauf(root, r, all, geprueft);
         ui.status.textContent = '';   // das Ergebnis steht im Kurzergebnis der Knopfleiste
         zeigeSumme(ui, r, all);
@@ -1252,6 +1310,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       setValue(ta, original);
       if (abhaken) abhaken.leeren();
       if (inputsTa) inputsTa.value = startInputs;
+      if (lager) lager.zurueck();
       if (ui.out) ui.out.textContent = '';
       ui.results.innerHTML = ''; ui.sum.textContent = '';
       ui.status.textContent = 'zurückgesetzt';
@@ -1294,33 +1353,18 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
 
   /* ── Klausur-Modus ───────────────────────────────────────── */
   function initKlausur(root, ta, ui, o) {
-    var minutes = parseInt(root.getAttribute('data-minutes') || '0', 10);
     var schemeEl = $('script[data-role="scheme"]', root);
     var scheme = [];
     try { scheme = schemeEl ? JSON.parse(schemeEl.textContent) : []; } catch (e) { scheme = []; }
     var maxPts = scheme.reduce(function (s, x) { return s + (x.p || 0); }, 0);
     var boxes = [];
-    var timerEl = el('span', { class: 'a-timer', 'aria-live': 'off' });
-    var started = 0, tick = null, submitted = false;
-    function fmt(ms) { var s = Math.floor(ms / 1000); return ('0' + Math.floor(s / 60)).slice(-2) + ':' + ('0' + (s % 60)).slice(-2); }
-    function showTimer() {
-      var t = started ? fmt(Date.now() - started) : '00:00';
-      timerEl.textContent = 'Zeit ' + t + (minutes ? ' · Richtzeit ' + minutes + ' Min' : '');
-    }
-    showTimer();
-    ui.bar.insertBefore(timerEl, ui.status);
-    function startTimer() {
-      if (started || submitted) return;
-      started = Date.now(); tick = setInterval(showTimer, 1000);
-    }
-    ta.addEventListener('input', startTimer);
-    ta.addEventListener('keydown', startTimer);
+    var submitted = false;   /* ohne Uhr: Studierende sehen keine Zeiten */
 
     var schemeBox = el('div', { class: 'a-scheme', hidden: '' });
     o.cursor.insertAdjacentElement('afterend', schemeBox);
     var scoreEl = el('p', { class: 'a-scheme__score', role: 'status', 'aria-live': 'polite' });
     var lesen = null;
-    function hinweise() { if (lesen) lesen.textContent = schemaHinweis() + ' Die Tests oben zeigen, ob es läuft; in der Klausur zählt der Code auf Papier.'; }
+    function hinweise() { if (lesen) lesen.textContent = schemaHinweis(root) + ' Als gelöst zählt die Aufgabe, wenn die Tests oben bestehen; in der Klausur zählt der Code auf Papier.'; }
     beiFreigabe(function () { hinweise(); if (buildScheme.zeige && boxes.some(function (b) { return b.cb.checked; })) buildScheme.zeige(); });
     function buildScheme(testsPassed) {
       schemeBox.innerHTML = '';
@@ -1340,44 +1384,54 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       function zeige() {
         var got = boxes.reduce(function (s, b) { return s + (b.cb.checked ? b.p : 0); }, 0);
         var pct = maxPts ? Math.round(100 * got / maxPts) : 0;
-        scoreEl.textContent = 'Du gibst dir ' + got + ' von ' + maxPts + ' Punkten (' + pct + ' %). ' + (pct >= 50 ? 'Das wäre bestanden.' : loesungFrei() ? 'Unter 50 %: Schau dir die Musterlösung an und schreib den Code morgen nochmal.' : 'Unter 50 %: Schreib den Code morgen nochmal.');
+        scoreEl.textContent = 'Du gibst dir ' + got + ' von ' + maxPts + ' Punkten (' + pct + ' %). ' + (pct >= 50 ? 'Das wäre bestanden.' : loesungFrei(root) ? 'Unter 50 %: Schau dir die Musterlösung an und schreib den Code morgen nochmal.' : 'Unter 50 %: Schreib den Code morgen nochmal.');
         return got;
       }
-      function update() {
-        var got = zeige();
-        if (got * 2 >= maxPts && maxPts) { protokoll('geloest', root, ta.value); markSolved(root); addBadge(root); }
-      }
+      function update() { zeige(); }   /* nur eine Einschätzung: gelöst ist die Aufgabe erst, wenn die Tests bestehen */
       buildScheme.zeige = zeige;
       schemeBox.appendChild(fs); schemeBox.appendChild(scoreEl);
       scoreEl.textContent = 'Noch nichts angekreuzt.';
       schemeBox.hidden = false;
     }
 
+    /* Nach dem Abgeben wird aus „Abgeben und prüfen“ „Verbessern“: Der Code bleibt stehen, „Neu schreiben“ leert */
+    function gesperrt(an) {
+      submitted = an; ta.readOnly = an;
+      if (an) ta.setAttribute('aria-readonly', 'true'); else ta.removeAttribute('aria-readonly');
+      root.classList.toggle('is-submitted', an);
+      if (!o.submitBtn.style.minWidth && o.submitBtn.offsetWidth) o.submitBtn.style.minWidth = o.submitBtn.offsetWidth + 'px';
+      o.submitBtn.textContent = an ? 'Verbessern' : 'Abgeben und prüfen';
+      o.resetBtn.hidden = !an;
+    }
+    function verbessern() {
+      gesperrt(false);
+      ui.results.innerHTML = ''; ui.sum.textContent = ''; ui.sum.className = 'a-sum';
+      schemeBox.hidden = true; schemeBox.innerHTML = '';
+      ui.zeigeLoesung(false);
+      ui.status.textContent = 'Verbessere deinen Code und gib noch einmal ab.';
+      o.speichern(); ta.focus();
+    }
+
     o.submitBtn.addEventListener('click', function () {
+      if (submitted) { verbessern(); return; }
       if (!ta.value.trim()) { ui.status.textContent = 'Schreib erst etwas, dann abgeben.'; return; }
-      submitted = true; if (tick) clearInterval(tick);
-      ta.readOnly = true; ta.setAttribute('aria-readonly', 'true');
-      root.classList.add('is-submitted');
+      gesperrt(true);
       o.speichern();
       o.doCheck(function (all) {
         if (ui.solBox) {
-          if (loesungFrei()) { ui.zeigeLoesung(true); protokoll('loesungGesehen', root); }
-          else ui.status.textContent = 'Musterlösung: ' + abText();
+          if (loesungFrei(root)) { ui.zeigeLoesung(true); protokoll('loesungGesehen', root); }
+          else ui.status.textContent = 'Musterlösung: ' + abText(root);
         }
         buildScheme(all);
         if (all) { markSolved(root); addBadge(root); }
       });
-      o.submitBtn.hidden = true; o.resetBtn.hidden = false;
     });
     o.resetBtn.hidden = true;
     o.resetBtn.addEventListener('click', function () {
-      submitted = false; started = 0; if (tick) clearInterval(tick); showTimer();
-      ta.readOnly = false; ta.removeAttribute('aria-readonly');
+      gesperrt(false);
       setValue(ta, '');
-      root.classList.remove('is-submitted');
       ui.results.innerHTML = ''; schemeBox.hidden = true; schemeBox.innerHTML = '';
       ui.zeigeLoesung(false);
-      o.submitBtn.hidden = false; o.resetBtn.hidden = true;
       ui.status.textContent = 'Neu starten: schreibe deinen Code ohne Ausführen.';
       o.loeschen();
       ta.focus();
@@ -1388,16 +1442,13 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       stand: function () { return submitted ? boxes.map(function (b) { return b.cb.checked ? 1 : 0; }) : null; },
       stelle: function (w) {
         if (submitted || !ta.value.trim()) return;
-        submitted = true; if (tick) clearInterval(tick);
-        ta.readOnly = true; ta.setAttribute('aria-readonly', 'true');
-        root.classList.add('is-submitted');
-        if (loesungFrei()) ui.zeigeLoesung(true);
+        gesperrt(true);
+        if (loesungFrei(root)) ui.zeigeLoesung(true);
         buildScheme(false);
         if (Array.isArray(w.haken) && w.haken.length === boxes.length) {
           boxes.forEach(function (b, i) { b.cb.checked = !!w.haken[i]; });
           if (boxes.some(function (b) { return b.cb.checked; })) buildScheme.zeige();
         }
-        o.submitBtn.hidden = true; o.resetBtn.hidden = false;
         ui.status.textContent = 'Abgegeben. Dein Stand wurde wiederhergestellt; die Tests laufen erst bei einer neuen Abgabe.';
       }
     };
@@ -1674,10 +1725,10 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       if (tries >= 2) showBtn.hidden = false;
     });
     showBtn.addEventListener('click', function () {
-      if (!loesungFrei()) { msg.className = 'a-trace__msg is-bad'; msg.textContent = abText(); return; }
+      if (!loesungFrei(root)) { msg.className = 'a-trace__msg is-bad'; msg.textContent = abText(root); return; }
       protokoll('loesungGesehen', root); advance(true);
     });
-    sperrKnopf(showBtn);
+    sperrKnopf(showBtn, root);
     resetBtn.addEventListener('click', function () {
       tbody.innerHTML = ''; cur = 0; revealedCount = 0; revList = []; state = {};
       checkBtn.hidden = false; addRow(); highlight(steps[0].line);
@@ -1691,7 +1742,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
     function stelle(w) {
       var n = w.n, e = w.e;
       gemerkt = w;
-      gekuerzt = w.r.length > 0 && !loesungFrei();
+      gekuerzt = w.r.length > 0 && !loesungFrei(root);
       if (gekuerzt) { n = Math.min.apply(null, w.r); e = null; }
       stelleWieder = true;
       try {
@@ -1712,9 +1763,9 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       stelle(w);
     });
     beiFreigabe(function () {
-      sperrKnopf(showBtn);
+      sperrKnopf(showBtn, root);
       var jetzt = traceStand();
-      if (loesungFrei()) {
+      if (loesungFrei(root)) {
         /* nur, wenn man seit dem Kürzen nicht selbst mindestens so weit gekommen ist */
         if (gekuerzt && cur < gemerkt.n && !revList.length) stelle(gemerkt);
         else gekuerzt = false;
@@ -1945,18 +1996,23 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
     var sv = Store.solved(lessonId());
     badgeNodes().forEach(function (t) { if (sv[t.getAttribute('data-id')]) addBadge(t); });
     updateProgress();
-    // „begonnen“: erste Eingabe oder Bedienung in einer Aufgabe
-    function startedFrom(e) { var t = e.target && e.target.closest ? e.target.closest('[data-a][data-id]') : null; if (t) markStarted(t); }
+    // „begonnen“: erst wenn etwas geändert, ausgeführt oder geprüft wird (nicht beim Antippen, Tipp oder Musterlösung)
+    function startedFrom(e) {
+      var t = e.target && e.target.closest ? e.target.closest('[data-a][data-id]') : null;
+      if (t) { markStarted(t); protokoll('eingabe', t); }
+    }
     document.addEventListener('input', startedFrom);
+    document.addEventListener('drop', startedFrom);
     document.addEventListener('click', function (e) {
-      if (e.target && e.target.closest && e.target.closest('.a-p-item, .a-bar button, .a-trace button')) startedFrom(e);
+      var k = e.target && e.target.closest ? e.target.closest('.a-p-item, .a-bar button, .a-trace button') : null;
+      if (k && !k.hasAttribute('data-ansicht')) startedFrom(e);
     });
     // Startseite: Trainingsfortschritt
     $$('[data-a-index]').forEach(function (n) {
       var lesson = n.getAttribute('data-a-index'), prefix = n.getAttribute('data-prefix') || 'tr-';
       var total = parseInt(n.getAttribute('data-total') || '0', 10), s = Store.solved(lesson);
       var c = Object.keys(s).filter(function (k) { return k.indexOf(prefix) === 0; }).length;
-      if (c > 0) { n.textContent = 'Labor Teil B: ' + c + ' von ' + total + ' Aufgaben gelöst'; n.hidden = false; }
+      if (c > 0) { n.textContent = 'Zu Hause: ' + c + ' von ' + total + ' Aufgaben gelöst'; n.hidden = false; }
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

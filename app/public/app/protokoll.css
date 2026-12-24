@@ -12,7 +12,7 @@
 .kp-hinweis { pointer-events: auto; display: flex; align-items: center; gap: var(--sp-3); padding: 6px 8px 6px 16px; color: var(--auf-farbe); background: var(--meldung-bg); border-radius: var(--r-base); box-shadow: 0 6px 22px rgba(0, 0, 0, .22); font-size: var(--fs-sm); }
 .kp-hinweis__text { flex: 1 1 auto; }
 .kp-hinweis__aktion { display: inline-flex; align-items: center; font: inherit; font-weight: 700; color: var(--auf-farbe); background: none; border: 1px solid rgba(255, 255, 255, .6); border-radius: 4px; min-height: 44px; padding: 0 10px; cursor: pointer; text-decoration: none; }
-.kp-hinweis__aktion:hover, .kp-hinweis__aktion:visited { color: var(--auf-farbe); }
+.kp-hinweis__aktion:hover { color: var(--auf-farbe); }
 .kp-hinweis__zu { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; color: var(--auf-farbe); background: none; border: 0; border-radius: 4px; cursor: pointer; }
 .kp-hinweis__zu .k-ic { vertical-align: 0; }
 .kp-hinweis :focus-visible { outline-color: var(--auf-farbe); }
@@ -20,4 +20,4 @@ body.kp-mit-leiste { padding-bottom: 88px; }
 /* Aufgabenliste im Labor und die Spalten der PAP-Werkbank rollen selbst oder stehen fest: Sie enden über der Leiste */
 @media (min-width: 1024px) { body.kp-mit-leiste .lab__list { max-height: calc(100vh - var(--app-oben, 0px) - 88px); } }
 
-@media print { .kp-zeile, .kp-hinweis { display: none; } body.kp-mit-leiste { padding-bottom: 0; } }
+@media print { .kp-zeile, .kp-haengt, .kp-hinweis { display: none; } body.kp-mit-leiste { padding-bottom: 0; } }

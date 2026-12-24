@@ -16,6 +16,8 @@ def _pruefe(eingaben, folge):
     # Die Aufforderungen zählen nicht: Es zählen nur die Zeilen mit dem Urteil.
     gesehen = [a for a in (_art(l) for l in z) if a]
     zeige = ", ".join(gesehen)
+    if len(gesehen) == 1:
+        fehler("1 Urteil statt %d" % len(folge), ausgabe=zeige, tipp="Die Ausgabe gehört in die Schleife.")
     if len(gesehen) == len(folge) - 1:
         for j in range(len(folge)):
             if folge[:j] + folge[j + 1:] == gesehen:

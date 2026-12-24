@@ -56,26 +56,25 @@ async function knobelRegeln(page) {
     const warte = (ms) => new Promise((x) => setTimeout(x, ms));
     const alle = [...document.querySelectorAll('.l-task')];
     const pflicht = alle.filter((s) => !s.hasAttribute('data-knobel'));
-    if (kn.length > 2) r.push('Knobel: mehr als 2 Aufgaben');
+    if (kn.length > 5) r.push('Extra: mehr als 5 Aufgaben');
     if (alle.slice(pflicht.length).some((s) => !s.hasAttribute('data-knobel'))) r.push('Knobel: nicht die letzte Gruppe');
     const gruppen = [...document.querySelectorAll('[data-lab-items] .lab__group')];
-    if (!gruppen.length || gruppen[gruppen.length - 1].textContent.trim() !== 'Knobelaufgaben (freiwillig)') r.push('Knobel: letzte Gruppe der Liste heißt nicht „Knobelaufgaben (freiwillig)“');
-    if (gruppen.filter((g) => /Knobel/.test(g.textContent)).length !== 1) r.push('Knobel: Gruppe der Liste fehlt oder doppelt');
+    if (!gruppen.length || gruppen[gruppen.length - 1].textContent.trim() !== 'Extra') r.push('Knobel: letzte Gruppe der Liste heißt nicht „Extra“');
+    if (gruppen.filter((g) => /Extra/.test(g.textContent)).length !== 1) r.push('Knobel: Gruppe der Liste fehlt oder doppelt');
     const kg = gruppen[gruppen.length - 1], kl = kg && kg.nextElementSibling;
     if (!kg || !kg.classList.contains('lab__group--knobel') || !kl || kl.tagName !== 'OL' || kl.children.length !== kn.length || kl.nextElementSibling) r.push('Knobel: die Gruppe am Ende der Liste enthält nicht genau die Knobel-Einträge');
     for (const s of kn) {
       const nr = s.id;
-      if (!/^kn-[12]$/.test(nr)) r.push('Knobel: Station ' + nr + ' heißt nicht kn-1 oder kn-2');
       const a = s.querySelectorAll('[data-a][data-id]');
-      if (a.length !== 1 || !/^k-[12]$/.test(a[0].getAttribute('data-id')) || !a[0].hasAttribute('data-knobel')) r.push('Knobel: ' + nr + ' braucht genau eine Aufgabe k-1/k-2 mit data-knobel');
-      if (s.getAttribute('data-min') || s.getAttribute('data-stars') || s.getAttribute('data-extra')) r.push('Knobel: ' + nr + ' trägt Minuten, Sterne oder Zusatz');
+      if (a.length !== 1 || !a[0].hasAttribute('data-knobel')) r.push('Extra: ' + nr + ' braucht genau eine Aufgabe mit data-knobel');
+      if (s.getAttribute('data-min') || s.getAttribute('data-extra')) r.push('Extra: ' + nr + ' trägt Minuten oder Zusatz');
       if (!/freiwillig/.test((s.querySelector('.l-task__kicker') || {}).textContent || '')) r.push('Knobel: ' + nr + ' ohne Kennzeichnung „Knobelaufgabe · freiwillig“');
       const satz = (s.querySelector('.l-task__knobel') || {}).textContent || '';
-      if (!/Zugabe/.test(satz) || !/nicht zu deinem Fortschritt/.test(satz) || !/Klausur/.test(satz) || /!/.test(satz)) r.push('Knobel: ' + nr + ' ohne den festen Einleitungssatz');
+      if (!/Zugabe/.test(satz) || !/nicht zu deinem Fortschritt/.test(satz) || (!s.classList.contains('l-task--extra') && !/Klausur/.test(satz)) || /!/.test(satz)) r.push('Knobel: ' + nr + ' ohne den festen Einleitungssatz');
       if (!document.querySelector('[data-lab-items] a[href="#' + nr + '"]')) r.push('Knobel: ' + nr + ' fehlt in der Liste');
     }
     /* Zähler: nur Pflichtaufgaben */
-    const n = document.querySelectorAll('[data-a][data-id]:not([data-count="0"]):not([data-knobel])').length;
+    const n = document.querySelectorAll('[data-a][data-id]:not([data-count="0"]):not([data-knobel]):not([data-freiwillig])').length;
     const zaehler = (document.querySelector('[data-lab-count] [aria-hidden]') || {}).textContent;
     if (zaehler !== '0/' + n) r.push('Knobel: eingeklappter Zähler ist ' + zaehler + ', erwartet 0/' + n);
     const text = (document.querySelector('.a-progress__text') || {}).textContent;
@@ -84,13 +83,14 @@ async function knobelRegeln(page) {
     location.hash = '#' + pflicht[pflicht.length - 1].id; await warte(250);
     const next = document.getElementById('lab-next'), hint = document.getElementById('lab-knobelhint');
     if (next && next.offsetParent !== null) r.push('Knobel: „Weiter“ steht nach der letzten Pflichtstation');
-    if (!hint || hint.hidden || !/Knobelaufgaben/.test(hint.textContent)) r.push('Knobel: Hinweis auf die Knobelaufgaben fehlt nach der letzten Pflichtstation');
+    if (!hint || hint.hidden || !/Extra-Aufgaben/.test(hint.textContent)) r.push('Knobel: Hinweis auf die Knobelaufgaben fehlt nach der letzten Pflichtstation');
     /* gelöst gesetzt: Liste zeigt es, Zähler und Fortschritt bleiben */
     const KS = window.KursSpeicher, ids = kn.map((s) => s.querySelector('[data-a][data-id]').getAttribute('data-id'));
     const alt = KS.sofort.lesen(KS.pfad(document.body.getAttribute('data-lesson'), 'aufg'));
     const lek = document.body.getAttribute('data-lesson');
     const eintrag = (s) => document.querySelector('[data-lab-items] a[href="#' + s.id + '"]');
-    const ohneStatus = (s) => { const e = eintrag(s), m = e.querySelector('.lab__mark'); return !m.querySelector('svg, use, .k-ic') && !m.textContent.trim() && e.getAttribute('data-status') === 'frei' && !/offen|begonnen|gelöst/.test(e.querySelector('.k-sr').textContent) && /freiwillig/.test(e.querySelector('.k-sr').textContent); };
+    const sr = (e) => [...e.querySelectorAll('.k-sr')].pop().textContent;   /* der letzte Vorlesetext ist der Status, davor stehen die Sterne */
+    const ohneStatus = (s) => { const e = eintrag(s), m = e.querySelector('.lab__mark'); return !m.querySelector('svg, use, .k-ic') && !m.textContent.trim() && e.getAttribute('data-status') === 'frei' && !/offen|begonnen|gelöst/.test(sr(e)) && /freiwillig/.test(sr(e)); };
     /* offen und begonnen: kein Status in der Liste (leerer Markenplatz, kein „offen“/„begonnen“ im Vorlesetext) */
     if (kn.some((s) => !ohneStatus(s))) r.push('Knobel: offene Knobelaufgabe zeigt in der Liste einen Status');
     const altB = KS.sofort.lesen(KS.pfad(lek, 'begonnen'));
@@ -102,7 +102,7 @@ async function knobelRegeln(page) {
     const neu = {}; ids.forEach((i) => { neu[i] = 1; });
     KS.sofort.schreiben(KS.pfad(lek, 'aufg'), neu);
     document.dispatchEvent(new CustomEvent('kurs:progress')); await warte(150);
-    if (kn.some((s) => eintrag(s).getAttribute('data-status') !== 'done' || !eintrag(s).querySelector('.lab__mark svg, .lab__mark use, .lab__mark .k-ic') || !/gelöst/.test(eintrag(s).querySelector('.k-sr').textContent))) r.push('Knobel: gelöste Knobelaufgabe wird in der Liste nicht als gelöst (mit Haken) gezeigt');
+    if (kn.some((s) => eintrag(s).getAttribute('data-status') !== 'done' || !eintrag(s).querySelector('.lab__mark svg, .lab__mark use, .lab__mark .k-ic') || !/gelöst/.test(sr(eintrag(s))))) r.push('Knobel: gelöste Knobelaufgabe wird in der Liste nicht als gelöst (mit Haken) gezeigt');
     if ((document.querySelector('[data-lab-count] [aria-hidden]') || {}).textContent !== '0/' + n || (document.querySelector('.a-progress__text') || {}).textContent !== '0 von ' + n + ' Aufgaben gelöst') r.push('Knobel: gelöste Knobelaufgaben verändern „x von y gelöst“');
     if (alt) KS.sofort.schreiben(KS.pfad(lek, 'aufg'), alt); else KS.sofort.loeschen(KS.pfad(lek, 'aufg'));
     return r;
@@ -228,7 +228,7 @@ async function kennungSichtbar(page, seite) {
 }
 
 /* Der Knopf „Befehle“ überdeckt weder ein Bedienelement noch Aufgabeninhalt: In der App sitzt er fest in der Kopfzeile
-   (Platz data-app-slot="werkzeuge") oder, solange die Spalte neben dem Labor offen ist, in dieser Spalte; er schwebt nicht mehr über
+   (Platz data-app-slot="werkzeuge"); er schwebt nicht über
    dem Inhalt. Er ist erreichbar (Treffer in seiner Mitte), kollidiert nicht mit den Nachbarn in der Kopfzeile, hat Namen, aria-controls
    und aria-expanded und ist auf dem Tablet mindestens 44 px hoch. Mit geöffnetem Tutor muss er bedienbar bleiben. Seiten ohne Editor
    haben den Knopf nicht, dort prüft das Skript nichts. */
@@ -240,12 +240,9 @@ async function bibliothekKnopf(page, tablet) {
     const name = (e) => e.tagName.toLowerCase() + '.' + String(e.className).split(' ')[0];
     const pruefe = (wann) => {
       const t = document.querySelector('.kb-toggle');
-      const imDock = !!t && !!t.closest('[data-library-dock]');
-      /* In der Spalte des Labors ersetzt das Panel den Knopf (er ist dort eingeklappt unsichtbar): nur prüfen, dass das Panel sichtbar ist */
-      if (imDock && t.offsetParent === null) { const a = document.querySelector('#kb-panel'); if (!a || a.hidden) r.push('Befehle ' + wann + ': weder Knopf noch Panel sichtbar'); return; }
       if (!t || t.offsetParent === null) { r.push('Knopf „Befehle“ ' + wann + ' nicht sichtbar'); return; }
       const b = t.getBoundingClientRect(), cs = getComputedStyle(t);
-      if (!t.closest('.app-bar') && !imDock) r.push('Knopf „Befehle“ ' + wann + ' sitzt weder in der Kopfzeile noch in der Spalte (' + cs.position + ')');
+      if (!t.closest('.app-bar')) r.push('Knopf „Befehle“ ' + wann + ' sitzt nicht in der Kopfzeile (' + cs.position + ')');
       if (cs.position === 'fixed' || cs.position === 'absolute') r.push('Knopf „Befehle“ ' + wann + ' schwebt über dem Inhalt (position: ' + cs.position + ')');
       if (!t.getAttribute('aria-controls') || !t.getAttribute('aria-expanded') || !(t.getAttribute('aria-label') || t.textContent.trim())) r.push('Knopf „Befehle“ ' + wann + ': Name, aria-controls oder aria-expanded fehlt');
       if (tablet && b.height < 43.5) r.push('Knopf „Befehle“ ' + wann + ' nur ' + Math.round(b.height) + ' px hoch');
@@ -285,11 +282,98 @@ async function knobelKurs() {
     for (const a of kn) {
       if (a.teil !== 'K' || !Array.isArray(a.knobel) || !a.knobel.length) r.push(`${l.nr} ${a.id}: Knobel-Station ohne Teil K oder ohne knobel-Kennungen`);
       if (a.pruefbar.length) r.push(`${l.nr} ${a.id}: Knobel-Station hat prüfbare Teile`);
-      if (a.minuten !== null || a.sterne !== null) r.push(`${l.nr} ${a.id}: Knobel-Station mit Minuten oder Sternen`);
+      if (a.minuten !== null) r.push(`${l.nr} ${a.id}: Extra-Station mit Minuten`);
       for (const i of a.knobel || []) if (pruefbar.has(i)) r.push(`${l.nr}: ${i} steht auch in einer prüfbaren Liste`);
     }
   }
   return { r, anzahl };
+}
+
+/* Arbeitsfläche (Code- und Klausuraufgaben) bei iPad quer, iPad hoch und Laptop:
+   1. Meldezeile: Auch im vollsten Zustand (Kurzergebnis, Meldung, alle Knöpfe samt „Ich hänge“) ist nichts angeschnitten.
+      Der Zustand wird in der Seite nachgestellt, es läuft kein Python.
+   2. 3D-Aufgaben: Nach „Ausführen“ der Musterlösung steht das ganze Bauteil ohne Rollen in der Ausgabe. */
+const FLAECHEN = [{ width: 1180, height: 748, hasTouch: true }, { width: 820, height: 1106, hasTouch: true }, { width: 1440, height: 900, hasTouch: false }];
+
+/* Station und Aufgabe nach vorne holen; die Aufgabe bekommt eine Kennung zum Ansprechen */
+const zeigeAufgabe = (page, id) => page.evaluate(async (id) => {
+  const a = document.querySelector('.a-task[data-id="' + id + '"]'), t = a.closest('.l-task');
+  location.hash = t.id;
+  await new Promise((r) => setTimeout(r, 250));
+  if (a.hidden) t.querySelectorAll('.l-wahl__knopf')[[...t.querySelectorAll('.a-task.l-split')].indexOf(a)].click();
+  if (!a.id) a.id = 'pruef-' + id;
+  return a.id;
+}, id);
+
+async function meldezeilen(page) {
+  const fehler = [];
+  const ids = await page.evaluate(() => [...document.querySelectorAll('.a-task.l-split[data-id]')].filter((a) => a.querySelector('.l-werk > .l-unten .l-neben')).map((a) => a.getAttribute('data-id')));
+  for (const id of ids) {
+    await zeigeAufgabe(page, id);
+    const befund = await page.evaluate((id) => {
+      const a = document.querySelector('.a-task[data-id="' + id + '"]');
+      const melde = a.querySelector('.l-werk > .l-unten > .l-melde'), neben = melde.querySelector('.l-neben');
+      const status = melde.querySelector('.a-status'), sum = melde.querySelector('.a-sum');
+      if (status) status.textContent = 'Ab Mittwoch, 13.01. sichtbar.';
+      if (sum) sum.innerHTML = '<button type="button" class="a-sum__btn">1 von 3 Tests bestanden</button>';
+      neben.querySelectorAll('button[hidden]').forEach((b) => { b.hidden = false; });
+      if (a.getAttribute('data-a') !== 'klausur' && !neben.querySelector('.kp-haengt')) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'k-btn k-btn--small k-btn--ghost kp-haengt'; b.textContent = 'Ich hänge';
+        neben.insertBefore(b, neben.firstChild);
+      }
+      const m = melde.getBoundingClientRect();
+      const weg = [...melde.querySelectorAll('button, .a-status')].filter((x) => x.offsetParent !== null && x.textContent.trim()).filter((x) => {
+        const r = x.getBoundingClientRect();
+        return r.bottom > m.bottom + 1 || r.right > m.right + 1 || r.left < m.left - 1;
+      }).map((x) => x.textContent.trim().slice(0, 30));
+      return weg.length ? 'Meldezeile „' + id + '“: angeschnitten ' + weg.join(', ') : '';
+    }, id);
+    if (befund) fehler.push(befund);
+  }
+  return fehler;
+}
+
+async function bauteilSichtbar(page, termin, id) {
+  const datei = new URL(`../inhalte/${termin}/labor/${id}.solution.py`, import.meta.url);
+  if (!fs.existsSync(datei)) return [];
+  const aid = await zeigeAufgabe(page, id);
+  const werk = page.locator(`#${aid} > .l-werk`);
+  await werk.locator('textarea').first().evaluate((ta, text) => { ta.value = text; ta.dispatchEvent(new Event('input', { bubbles: true })); }, fs.readFileSync(datei, 'utf8'));
+  await werk.getByRole('button', { name: 'Ausführen', exact: true }).click();
+  await werk.locator('.v3d__stage canvas').waitFor({ timeout: 90000 });
+  await page.waitForTimeout(500);
+  const m = await werk.evaluate((w) => {
+    const r = w.querySelector('.l-rollt').getBoundingClientRect(), s = w.querySelector('.v3d__stage').getBoundingClientRect();
+    return { oben: Math.round(s.top - r.top), unten: Math.round(r.bottom - s.bottom), hoch: Math.round(s.height) };
+  });
+  return m.oben < 0 || m.unten < 0 || m.hoch < 150 ? [`3D „${id}“: Bauteil nicht ganz zu sehen (Abstand oben ${m.oben}, unten ${m.unten}, Höhe ${m.hoch})`] : [];
+}
+
+async function flaechenRegeln(browser, liste) {
+  const fehler = [];
+  for (const g of FLAECHEN) {
+    const ctx = await browser.newContext({ viewport: { width: g.width, height: g.height }, hasTouch: g.hasTouch, locale: 'de-DE', serviceWorkers: 'block' });
+    const groesse = `${g.width}x${g.height}`;
+    for (const s of liste.filter((x) => /(^|\/)v\d\d-labor\.html$/.test(x))) {
+      const page = await ctx.newPage();
+      const eigene = [];
+      try {
+        await page.goto(`${basis}/${s}`, { waitUntil: 'load', timeout: 45000 });
+        await page.waitForTimeout(600);
+        const raeumen = () => page.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
+        await raeumen();
+        const bauteile = await page.evaluate(() => [...document.querySelectorAll('.a-task.l-split[data-files*="bauteil3d"][data-a="code"]')].map((a) => a.getAttribute('data-id')));
+        for (const id of bauteile) eigene.push(...(await bauteilSichtbar(page, /(v\d\d)-labor/.exec(s)[1], id)));
+        eigene.push(...(await meldezeilen(page)));
+      } catch (e) { eigene.push('Arbeitsfläche ließ sich nicht prüfen: ' + String(e.message || e).split('\n')[0]); }
+      await page.close();
+      if (eigene.length) { fehler.push({ seite: s, groesse, eigene }); console.log(`FEHLER ${groesse} ${s}\n  - ${eigene.join('\n  - ')}`); }
+      else console.log(`ok     ${groesse} ${s} (Arbeitsfläche)`);
+    }
+    await ctx.close();
+  }
+  return fehler;
 }
 
 async function main() {
@@ -344,13 +428,13 @@ async function main() {
             /* Alle bedienbaren Elemente der Seite (Knöpfe, Felder, Auswahl, anklickbare Zeilen); Radios und Kästchen zählen mit ihrer Beschriftung.
                Ausgenommen: Begriffe im Fließtext (abbr.k-begriff) und der Editor selbst. */
             const bedien = [...document.querySelectorAll('button, input:not([type=hidden]), select, textarea, summary, .k-line')]
-              .filter((x) => x.offsetParent !== null && !x.closest('.cm-editor, .app-rail, .app-bar') && !x.classList.contains('k-sr'))
+              .filter((x) => x.offsetParent !== null && getComputedStyle(x).visibility !== 'hidden' && !x.closest('.cm-editor, .app-rail, .app-bar') && !x.classList.contains('k-sr'))
               .map((x) => { const t = x.matches('input[type=radio], input[type=checkbox]') ? (x.closest('label') || x) : x; return [x, t, t.getBoundingClientRect()]; })
               .filter(([, , b]) => b.width > 0 && b.height > 0 && b.height < 43.5)
               .map(([x, , b]) => `${x.tagName.toLowerCase()}.${String(x.className).split(' ')[0]} ${Math.round(b.width)}×${Math.round(b.height)}`);
             if (bedien.length) r.push('Bedienelemente unter 44 px Höhe: ' + [...new Set(bedien)].slice(0, 6).join(', '));
-            const klein = [...document.querySelectorAll('.app-ansicht a, .app-lektion__pfeil, .app-bar__suche, .app-bar__link, .app-bar .kb-toggle, .app-waehler__knopf, .app-panel__zu, .app-panel__griff, .lab__fold, .gl-buchstaben a, .k-btn--small')]
-              .filter((x) => x.offsetParent !== null).map((x) => [x, x.getBoundingClientRect()]).filter(([, b]) => b.width < 43.5 || b.height < 43.5)
+            const klein = [...document.querySelectorAll('.app-ansicht a, .app-lektion__pfeil, .app-bar__suche, .app-bar__link, .app-bar .kb-toggle, .app-waehler__knopf, .app-panel__zu, .app-panel__griff, .lab__zu, .l-wahl__knopf, .gl-buchstaben a, .k-btn--small')]
+              .filter((x) => x.offsetParent !== null && getComputedStyle(x).visibility !== 'hidden').map((x) => [x, x.getBoundingClientRect()]).filter(([, b]) => b.width < 43.5 || b.height < 43.5)
               .map(([x, b]) => `${x.className || x.tagName} ${Math.round(b.width)}×${Math.round(b.height)}`);
             if (klein.length) r.push('Ziele unter 44 px: ' + [...new Set(klein)].slice(0, 4).join(', '));
           }
@@ -361,6 +445,8 @@ async function main() {
           if (!q('.app-inhalt #inhalt')) r.push('#inhalt fehlt in .app-inhalt');
           if (document.querySelectorAll('header.dhbw-header, footer.dhbw-footer').length) r.push('Bestands-Kopf/Fuß noch vorhanden');
           if (!window.KursApp) r.push('KursApp fehlt');
+          /* Arbeitsfläche: gerollt wird nur in den Bereichen, nie die ganze Seite */
+          if (/\blabor\b/.test(document.body.getAttribute('data-page') || '') && document.documentElement.scrollHeight > innerHeight + 1) r.push('Arbeitsfläche: die ganze Seite lässt sich rollen (' + document.documentElement.scrollHeight + ' > ' + innerHeight + ' px)');
           const sw = document.documentElement.scrollWidth, cw = document.documentElement.clientWidth;
           if (sw > cw + 1) r.push(`horizontales Scrollen (${sw} > ${cw})`);
           const art = document.body.getAttribute('data-page');
@@ -448,6 +534,7 @@ async function main() {
     }
     await ctx.close();
   }
+  fehler.push(...(await flaechenRegeln(browser, liste)));
   await browser.close();
   if (bestandsmaengel.size) {
     const liste = [...bestandsmaengel].sort();

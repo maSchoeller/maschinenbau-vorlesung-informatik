@@ -32,6 +32,8 @@ export const BEREICHE = [
 
 /* Unten in der Leiste */
 export const UNTEN = [
+  /* Nur sichtbar, wenn /api/ich eine Dozentenrolle meldet (app/startdialog.js) */
+  { id: 'dozent', name: 'Dozent', icon: 'users', ziel: 'dozent.html', nurDozent: true },
   { id: 'tutor', name: 'Tutor', icon: 'chat', aktion: 'tutor' },
   { id: 'konto', name: 'Konto', icon: 'user', ziel: 'konto.html' },
 ];
@@ -48,9 +50,10 @@ export const SEITEN = {
   'geteilt.html': { bereich: 'werkbank', reiter: null, titel: 'Geteiltes Programm' },
   'pap-editor.html': { bereich: 'werkbank', reiter: 'pap-editor', titel: 'PAP-Editor' },
   'werkzeuge/3d-vorschau.html': { bereich: 'werkbank', reiter: '3d-vorschau', titel: '3D-Vorschau' },
+  'werkzeuge/roboter.html': { bereich: 'werkbank', reiter: null, titel: 'Roboter im Lager' },
   'bibliothek.html': { bereich: 'nachschlagen', reiter: 'befehle', titel: 'Befehle' },
   'konto.html': { bereich: 'konto', reiter: null, titel: 'Konto' },
-  'dozent.html': { bereich: 'konto', reiter: null, titel: 'Kursübersicht' },
+  'dozent.html': { bereich: 'dozent', reiter: null, titel: 'Kursübersicht' },
   'offline.html': { bereich: null, reiter: null, titel: 'Offline' },
   '404.html': { bereich: null, reiter: null, titel: 'Seite nicht gefunden' },
 };

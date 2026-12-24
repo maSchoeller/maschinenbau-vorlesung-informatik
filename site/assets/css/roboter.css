@@ -1,0 +1,118 @@
+/* =============================================================
+   Roboter im Lager · Ansicht aus assets/js/roboter.js (Präfix kr-, Wurzel .k-roboter)
+   Farben aus dhbw-base.css; eigene nur für Holz, Karton, Fahrzeug und die sechs Malfarben.
+   Alles hat seine Größe von Anfang an: Abspielen, Lagerwechsel und Meldungen verschieben nichts.
+   ============================================================= */
+.k-roboter {
+  --kr-karton: #C99A5B;
+  --kr-band: #8A6232;
+  --kr-holz: #7A828F;
+  --kr-kiste: #A9B0BA;
+  --kr-rumpf: #333F4F;
+  --kr-glas: #9FB4C8;
+  --kr-rot: #E9808A;
+  --kr-blau: #86AEE8;
+  --kr-gelb: #F3D36B;
+  --kr-gruen: #83C99B;
+  --kr-grau: #AEB4BD;
+  --kr-weiss: #FFFFFF;
+  --kr-sp: 6;
+  --kr-ze: 4;
+  display: block;
+  min-width: 0;
+  margin: var(--sp-4) 0;
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .k-roboter {
+    --kr-karton: #B5854A; --kr-band: #6F4E28; --kr-holz: #5B6370; --kr-kiste: #848C98; --kr-rumpf: #C9D2DD; --kr-glas: #4C6580;
+    --kr-rot: #8E3A45; --kr-blau: #2F538A; --kr-gelb: #7D6520; --kr-gruen: #2D6B45; --kr-grau: #565D68; --kr-weiss: #D9DEE5;
+  }
+}
+:root[data-theme="dark"] .k-roboter {
+  --kr-karton: #B5854A; --kr-band: #6F4E28; --kr-holz: #5B6370; --kr-kiste: #848C98; --kr-rumpf: #C9D2DD; --kr-glas: #4C6580;
+  --kr-rot: #8E3A45; --kr-blau: #2F538A; --kr-gelb: #7D6520; --kr-gruen: #2D6B45; --kr-grau: #565D68; --kr-weiss: #D9DEE5;
+}
+
+/* ── Lagerwahl, Bühne, Steuerung ── */
+.kr-wahl { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0 0 var(--sp-2); }
+.kr-wahl[hidden] { display: none; }
+.kr-knopf {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-1);
+  min-width: 44px; min-height: 44px; padding: 4px 10px;
+  font: 600 var(--fs-sm) var(--dhbw-font); color: var(--text);
+  background: var(--surface); border: 1px solid var(--linie-feld); border-radius: var(--r-sm);
+  cursor: pointer; touch-action: manipulation;
+}
+.kr-knopf[hidden] { display: none; }
+.kr-knopf:active:not(:disabled) { background: var(--flaeche-grau); transform: scale(.97); }
+.kr-knopf:disabled { opacity: .4; cursor: default; }
+.kr-knopf:focus-visible, .kr-buehne:focus-visible { outline: 3px solid var(--k-focus); outline-offset: 2px; }
+.kr-knopf[aria-pressed="true"] { border: 2px solid var(--text); padding: 3px 9px; }
+.kr-wahl__knopf { min-width: 7.5em; }   /* Platz für Haken oder Kreuz */
+.kr-wahl__knopf.is-fehler { color: var(--k-bad); }
+.kr-wahl__knopf.is-fehler[aria-pressed="true"] { border-color: var(--k-bad); }
+
+.kr-buehne { position: relative; width: 100%; aspect-ratio: var(--kr-sp) / var(--kr-ze); max-height: 55vh; min-height: 110px; }
+.kr-bild { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+
+.kr-steuer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); margin: var(--sp-2) 0 0; }
+.kr-transport { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
+.kr-tempo { flex: 0 1 auto; min-width: 6em; padding: 0 6px; }
+/* feste Höhe mit eigenem Rollbalken: eine lange Meldung schiebt nichts weg */
+.kr-status { height: 3.2em; overflow: auto; margin: var(--sp-2) 0 0; font-size: var(--fs-sm); line-height: 1.55; color: var(--k-muted); }
+.kr-status.is-fehler { color: var(--k-bad); }
+
+/* ── Lager ── */
+.kr-boden { fill: var(--flaeche-leise); stroke: var(--linie-feld); stroke-width: 4; }
+.kr-gitter { fill: none; stroke: var(--border); stroke-width: 2; }
+.kr-regal__holz { fill: var(--kr-holz); }
+.kr-regal__brett { stroke: var(--surface); stroke-width: 4; }
+.kr-regal__kiste { fill: var(--kr-kiste); }
+.kr-ziel__rand { fill: none; stroke: var(--k-info); stroke-width: 6; stroke-dasharray: 16 10; }
+.kr-ziel__z { fill: none; stroke: var(--k-info); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.kr-ziel.is-belegt .kr-ziel__rand { stroke: var(--k-ok); stroke-dasharray: none; }
+.kr-ziel.is-belegt .kr-ziel__z { display: none; }
+.kr-paket__karton { fill: var(--kr-karton); }
+.kr-paket__band { fill: var(--kr-band); }
+.kr-paket__rand { fill: none; stroke: var(--kr-band); stroke-width: 4; }
+.kr-schild rect { fill: var(--flaeche-hoch); stroke: var(--text); stroke-width: 3; }
+.kr-schild text { fill: var(--text); font-family: var(--dhbw-font); font-weight: 700; }
+.kr-farbe--rot { fill: var(--kr-rot); }
+.kr-farbe--blau { fill: var(--kr-blau); }
+.kr-farbe--gelb { fill: var(--kr-gelb); }
+.kr-farbe--gruen { fill: var(--kr-gruen); }
+.kr-farbe--grau { fill: var(--kr-grau); }
+.kr-farbe--weiss { fill: var(--kr-weiss); }
+.kr-farbe__kuerzel { fill: var(--text); font: 700 20px var(--dhbw-font); }
+.kr-spur { fill: none; stroke: var(--k-muted); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 2 16; }
+.kr-stoss { fill: none; stroke: var(--k-bad); stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+.kr-blase rect { fill: var(--flaeche-hoch); stroke: var(--text); stroke-width: 3; }
+.kr-blase text { fill: var(--text); font: 700 30px var(--dhbw-font); }
+
+/* ── Fahrzeug ── */
+.kr-figur__rad { fill: var(--text); }
+.kr-figur__gabel { fill: var(--kr-holz); }
+.kr-figur__rumpf { fill: var(--kr-rumpf); stroke: var(--surface); stroke-width: 3; }
+.kr-figur__scheibe { fill: var(--kr-glas); }
+.kr-figur__auge { fill: var(--auf-farbe); }
+.kr-figur__leuchte { fill: var(--red); }
+/* gleitet vom gezeigten Stand zum nächsten; ein neuer Schritt lenkt die laufende Bewegung um */
+.kr-figur { transition: transform var(--kr-dauer, 320ms) cubic-bezier(.32, .08, .24, 1); }
+.k-roboter.is-sofort .kr-figur { transition: none; }
+.kr-figur.is-stoss .kr-figur__innen { animation: kr-stoss .32s ease-out; }
+@keyframes kr-stoss { 40% { transform: translateX(16px); } 70% { transform: translateX(-4px); } }
+
+/* ── laufende Zeile im Editor (Code ist in beiden Darstellungen dunkel) ── */
+.cm-line.kr-zeile { background: color-mix(in srgb, var(--code-text) 18%, transparent); box-shadow: inset 3px 0 0 var(--code-text); }
+.cm-line.kr-zeile--fehler { background: color-mix(in srgb, var(--red) 34%, transparent); box-shadow: inset 3px 0 0 var(--red); }
+
+@media (prefers-reduced-motion: reduce) {
+  .kr-figur { transition: none; }
+  .kr-figur.is-stoss .kr-figur__innen { animation: none; }
+  .kr-knopf:active:not(:disabled) { transform: none; }
+}
+@media (forced-colors: active) {
+  .kr-boden, .kr-gitter, .kr-figur__rumpf { stroke: CanvasText; }
+  .kr-regal__holz, .kr-figur__rumpf { fill: CanvasText; }
+}
+@media print { .kr-steuer, .kr-status { display: none; } }

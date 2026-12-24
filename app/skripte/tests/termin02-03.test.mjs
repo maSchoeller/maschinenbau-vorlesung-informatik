@@ -136,9 +136,9 @@ test('Labor: Teil B zeigt keine Minuten an, zuhause="…" bleibt Datenattribut u
   for (const [v, min] of [['v01', '45'], ['v02', '48'], ['v03', '83'], ['v04', '85']]) {
     const mdx = fs.readFileSync(path.join(WURZEL, 'app', 'inhalte', v, 'labor.mdx'), 'utf8');
     assert.match(mdx, new RegExp(`<Labor [^>]*zuhause="${min}"`), `${v}: zuhause="${min}" fehlt`);
-    const intro = /Das Training gehört zum Termin:[^<]*/.exec(mdx);
-    assert.ok(intro, `${v}: Einleitungssatz des Trainings fehlt`);
-    assert.ok(!/\d+ Minuten/.test(intro[0]), `${v}: Einleitungssatz des Trainings nennt Minuten`);
+    const intro = /Die Aufgaben ab hier gehören zum Termin:[^<]*/.exec(mdx);
+    assert.ok(intro, `${v}: Einleitungssatz zu Hause fehlt`);
+    assert.ok(!/\d+ Minuten/.test(intro[0]), `${v}: Einleitungssatz zu Hause nennt Minuten`);
   }
 });
 

@@ -1,6 +1,6 @@
 ---
-titel: "Termin 10 · Programmierlabor · Informatik Maschinenbau"
-beschreibung: "Programmierlabor zu Termin 10: Zahlenraten in drei Stufen, vom Plan über die Schleife mit Hinweis bis zum Spiel mit Zähler und Funktionen. Mit Ausbau für die Schnellen, freiwilligem Training für die Praxisphase, der Station „Der Rechner rät“, in der die Rollen tauschen, und der Knobelaufgabe „Der Computer rät“."
+titel: "Termin 10 · Speicher und dein fertiges Spiel · Programmieren · Informatik Maschinenbau"
+beschreibung: "Zahlenraten fertig bauen: raten bis es stimmt, Versuche zählen, einen Roboter nach Schildern steuern und dein eigenes Spiel."
 body:
   data-lesson: V10
   data-page: labor
@@ -11,131 +11,169 @@ stile:
   - ../assets/css/editor.css
   - ../assets/css/labor.css
   - ../assets/css/v05.css
-  - ../assets/css/pap-editor.css
+  - ../assets/css/v10.css
 skripte:
   - ../assets/js/speicher.js
   - ../assets/js/icons.js
   - src: ../assets/js/editor.js
     defer: true
-  - ../assets/js/pap-engine.js
+  - ../assets/js/explorables-v10.js
   - ../assets/js/kurs.js
   - ../assets/js/aufgaben.js
-  - ../assets/js/pap-editor.js
   - ../assets/js/labor.js
 ---
 
-<Labor nr="V10" zuhause="61" training="freiwillig" name="Termin 10" lerneinheit="v10-speicher-und-zahlenraten.html">
+<Labor nr="V10" name="Termin 10" lerneinheit="v10-speicher-und-zahlenraten.html">
 
-<Station id="a-werkzeugkasten" titel="Werkzeugkasten" teil="A" min="5">
+<Station id="a-auftakt" titel="Auftakt" teil="A" art="ueben">
 
-<p class="l-task__intro">Vier Karten. Pflicht zu Hause: Werkzeugkasten, die Übung zu den Lauflängen in der Lerneinheit, Selbstcheck, Spiel sichern und die Station „Der Rechner rät“. Alles aus Termin 02 bis 09 gilt weiter. Karte 1 bis 3 sind bekannte Werkzeuge mit neuer Anwendung, Karte 4 ist nur zum Lesen. Jeder Codeblock läuft: Ändere etwas und führ ihn aus. Den Werkzeugkasten erreichst du von jeder Aufgabe aus in der Befehls-Bibliothek oben rechts.</p>
+<p class="l-task__intro">Vier kurze Fragen zu dem, was du schon kannst.</p>
 
-<Video name="v10-python" titel="Python-Werkzeugkasten: Mehr als ein Grund zum Aufhören" fehlt="Video folgt. Bis dahin: Lies die Karten und probier jeden Codeblock aus.">
+<Quiz id="v10-auftakt">
 
-Python-Werkzeugkasten: Mehr als ein Grund zum Aufhören. Karte 4 kommt im Video nicht vor. Untertitel sind eingeschaltet (Deutsch).
+<Frage id="zufall-bereich" typ="mc" punkte="1" titel="Zufallszahl">
 
-</Video>
+Welche Zahlen kann `random.randint(3, 6)` liefern?
 
-<Werkzeugkasten>
+- [x] 3, 4, 5, 6
+- 3, 4, 5
+- 4, 5, 6
+- 4, 5
 
-<Syntaxkarte id="sk-while-and" nr="1" titel="while mit and: begrenzte Versuche">
+<Erklaerung>
 
-```python
-versuche = 0
-geraten = 0
-while geraten != 5 and versuche < 3:
-    geraten = int(input("Tipp: "))
-    versuche = versuche + 1
-print(versuche)
+Bei `randint` gehören beide Grenzen dazu. Bei `range(3, 6)` wäre die 6 nicht dabei.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="rueckgabe" typ="output" punkte="1" antwort="3" titel="Funktion mit Rückgabe">
+
+Was gibt das Programm aus?
+
+```python class="k-code" data-run="nach-antwort"
+def rest(a, b):
+    return a % b
+
+print(rest(17, 5) + 1)
 ```
 
-- Die Eingaben 1, 2, 3 ergeben `3`: Die Schleife endet nach 3 Versuchen. Die Eingabe 5 ergibt `1`: Der Tipp stimmt.
-- `and`: Beide Bedingungen müssen stimmen, damit die Schleife weiterläuft. Sie endet, sobald eine nicht mehr stimmt.
-- Beide Variablen der Bedingung, `geraten` und `versuche`, brauchen vor der Schleife einen Startwert.
+<Erklaerung>
 
-</Syntaxkarte>
+`rest(17, 5)` gibt 2 zurück. Damit wird weitergerechnet: 2 + 1 ist 3.
 
-<Syntaxkarte id="sk-weiter" nr="2" titel="Text einlesen: Noch einmal?">
+</Erklaerung>
 
-```python
-weiter = "ja"
-while weiter == "ja":
-    print("Runde")
-    weiter = input("Noch einmal? (ja/nein) ")
+</Frage>
+
+<Frage id="abbruch" typ="output" punkte="1" antwort="2" titel="Wann ist Schluss?">
+
+Was gibt das Programm aus?
+
+```python class="k-code" data-run="nach-antwort"
+zahl = 20
+while zahl > 5:
+    zahl = zahl - 6
+print(zahl)
 ```
 
-- Die Eingaben `ja`, `ja`, `nein` ergeben dreimal `Runde`.
-- `input` liefert Text, `==` vergleicht Text mit Text. Der Text steht in Anführungszeichen.
-- `weiter` braucht vor der Schleife einen Wert, der sie startet.
+<Erklaerung>
 
-</Syntaxkarte>
+`zahl` ist 20, 14, 8 und dann 2. Bei 2 ist `zahl > 5` falsch.
 
-<Syntaxkarte id="sk-mitte" nr="3" titel="Die Mitte">
+</Erklaerung>
 
-```python
-print(int((1 + 100) / 2))
-print(int((51 + 100) / 2))
-print(int((3 + 4) / 2))
-```
+</Frage>
 
-- Ausgabe: `50`, `75`, `3`.
-- `/` ergibt eine Kommazahl, `int` schneidet die Nachkommastellen ab (Termin 08).
-- Das brauchst du für die Knobelaufgabe am Ende.
+<Frage id="rest" typ="mc" punkte="1" titel="Rest">
 
-</Syntaxkarte>
+Was ergibt `23 % 4`?
 
-<Syntaxkarte id="sk-ord" nr="4" titel="ord und chr (nur lesen)">
+- [x] 3
+- 4
+- 5
+- 19
 
-```python
-print(ord("A"))
-print(chr(66))
-```
+<Erklaerung>
 
-- Ausgabe: `65` und `B`.
-- `ord` nennt die Nummer eines Zeichens, `chr` das Zeichen zu einer Nummer. Das sind genau die Nummern aus dem Baustein „Zeichen sind Zahlen“.
-- Du liest es nur. Selbst schreiben musst du es nicht, und es kommt in keiner Aufgabe und nicht in der Klausur vor.
+4 passt fünfmal in 23, das sind 20. Übrig bleiben 3.
 
-</Syntaxkarte>
+</Erklaerung>
 
-</Werkzeugkasten>
+</Frage>
+
+</Quiz>
 
 </Station>
 
-<Station id="a-plan" titel="Plan zeichnen: Raten, bis es stimmt" teil="A" sterne="2" min="8">
+<Station id="a-raten" titel="Wiederholen, bis es passt" teil="A" art="lernen">
 
-<p class="l-task__intro">Der Rechner zieht eine Zahl, du tippst, und das Spiel meldet sich nach jedem Tipp. Die Funktion `hinweis` und die Zeile `import random` stehen schon im Editor. Gezeichnet wird der übrige Hauptplan. „Prüfen“ führt deinen Plan mit Beispielwerten aus.</p>
+<p class="l-task__intro">Wie oft jemand raten muss, weiß vorher keiner. Darum nimmst du <code class="k-i">while</code>: Die Schleife läuft, bis die Eingabe stimmt. Führ das Zahlenschloss aus.</p>
 
-<Aufgabe art="pap-zeichnen" id="w-plan" titel="Raten, bis es stimmt" data-timeout="8000" data-erlaubt="in,out,op,while,call" data-ohne-code>
+```python
+code = 7
+eingabe = 0
+while eingabe != code:
+    eingabe = int(input("Zahl: "))
+print("Offen")
+```
 
-Der Rechner zieht eine Zahl von 1 bis 100. Du tippst, das Spiel sagt nach jedem Tipp `Zu klein`, `Zu groß` oder `Richtig!` und fragt weiter, bis der Tipp stimmt. Die vorgegebene Funktion `hinweis(geraten, geheim)` gibt den Hinweis zurück. Die Zeile `import random` steht schon da. Zeichne den übrigen Hauptplan.
+<div class="k-try">
 
-<Python rolle="tests" datei="labor/w-plan.tests.py" />
+### Vorhersage: Zufall in der Schleife
 
-<Daten datei="labor/w-plan.start.json" rolle="start" />
+<Vorhersage>
 
-<Daten datei="labor/w-plan.solution.json" rolle="solution" />
+Jetzt ist der Code zufällig. Du tippst immer wieder die 7. Was passiert?
 
-<Tipps>
+- [x] Es öffnet sich irgendwann, durch Glück
+- Es öffnet sich nach höchstens 10 Versuchen
+- Es öffnet sich gleich beim ersten Mal
+- Es kann sich niemals öffnen
 
-1. Was passiert vor der Schleife, was in jeder Runde?
-2. Die Bedingung der Schleife heißt „der Tipp ist nicht die Zahl“. `geraten` braucht vor der Schleife einen Wert.
-3. Im Rumpf steht zuerst der Tipp, dann der Hinweis.
+In jeder Runde wird neu gewürfelt, das Ziel springt. Die Zeile mit `randint` gehört vor die Schleife.
 
-</Tipps>
+</Vorhersage>
 
-</Aufgabe>
+```python data-run="nach-antwort"
+import random
+code = random.randint(1, 10)
+eingabe = 0
+while eingabe != code:
+    code = random.randint(1, 10)
+    eingabe = int(input("Zahl: "))
+print("Offen")
+```
+
+</div>
+
+<Syntaxkarte id="sk-raten" nr="1" titel="Raten, bis es stimmt">
+
+```python
+wort = ""
+while wort != "sesam":
+    wort = input("Passwort: ")
+print("Offen")
+```
+
+- **Vor** der Schleife: ein Startwert, der noch nicht stimmt. Auch eine Zufallszahl ziehst du hier, genau einmal.
+- **Im** Rumpf: neu einlesen.
+- **Nach** der Schleife: Hier stimmt die Eingabe.
+
+</Syntaxkarte>
 
 </Station>
 
-<Station id="a-stufe2" titel="Code zum Plan: Stufe 2" teil="A" sterne="2" min="9">
+<Station id="a-stufe2" titel="Raten, bis es stimmt" teil="A" art="anwenden" sterne="2">
 
-<p class="l-task__intro">Jetzt wird dein Plan zu Code. Die Funktion `hinweis` steht schon in der Vorlage. Das Gerüst sagt dir, was jede Zeile tun soll. Mit „Ausführen“ spielst du dein Spiel.</p>
+<p class="l-task__intro">Jetzt beginnt dein Spiel. Die Funktion <code class="k-i">hinweis</code> steht schon da.</p>
 
-<Aufgabe art="code" id="w-stufe2" titel="Raten, bis es stimmt" data-mode="programm">
+<Aufgabe art="code" id="w-stufe2" data-mode="programm">
 
 <div class="a-task__text">
 
-Übertrage deinen Plan in Code. Der Rechner zieht eine Zahl von 1 bis 100, du tippst, und nach jedem Tipp erscheint `Zu klein`, `Zu groß` oder `Richtig!`. Das Spiel fragt weiter, bis der Tipp stimmt. Die Zufallszahl wird vor der Schleife gezogen.
+**Auftrag:** Der Rechner zieht eine Zahl von 1 bis 100. Du tippst, und nach jedem Tipp erscheint `Zu klein`, `Zu groß` oder `Richtig!`, bis der Tipp stimmt.
 
 </div>
 
@@ -147,9 +185,9 @@ Der Rechner zieht eine Zahl von 1 bis 100. Du tippst, das Spiel sagt nach jedem 
 
 <Tipps>
 
-1. Der Plan: oben die zwei Zeilen vor der Schleife, dann `while`.
-2. Die Bedingung heißt `geraten != geheim`, die Zeilen im Rumpf sind eingerückt.
-3. Das Beispiel „Summe bis 0“ in der Lerneinheit und Karte 1 aus Termin 04 zeigen die Form.
+1. Was passiert einmal vor der Schleife, was in jeder Runde?
+2. Die Bedingung heißt `geraten != geheim`.
+3. Gerüst: `geheim` ziehen, `geraten = 0`, dann `while` mit `input` und `print(hinweis(…))`.
 
 </Tipps>
 
@@ -157,15 +195,79 @@ Der Rechner zieht eine Zahl von 1 bis 100. Du tippst, das Spiel sagt nach jedem 
 
 </Station>
 
-<Station id="a-stufe3" titel="Versuche zählen: Stufe 3" teil="A" sterne="2" min="10">
+<Station id="a-zaehlen" titel="Mitzählen" teil="A" art="lernen">
 
-<p class="l-task__intro">Jetzt gibt es keinen Plan und kein Gerüst mehr. Mit „Meinen Code laden“ holst du deinen Code aus Station 3 in den Editor. Der Knopf sagt dir, welchen Code er geladen hat.</p>
+<p class="l-task__intro">Ein Zähler steht vor der Schleife auf 0 und wächst in jedem Durchlauf um 1.</p>
 
-<Aufgabe art="code" id="w-stufe3" titel="Versuche zählen" data-mode="programm" data-start-aus="w-stufe2">
+<div class="k-try">
+
+### Vorhersage: Welche Zahl steht da?
+
+<Vorhersage>
+
+Du tippst 3, dann 9, dann 7. Welche Zahl gibt das Programm aus?
+
+- [x] 3
+- 2
+- 4
+- 7
+
+Die Schleife läuft für 3, 9 und 7. Auch der Treffer zählt mit.
+
+</Vorhersage>
+
+```python data-run="nach-antwort"
+code = 7
+eingabe = 0
+versuche = 0
+while eingabe != code:
+    eingabe = int(input("Zahl: "))
+    versuche = versuche + 1
+print(versuche)
+```
+
+</div>
+
+<Explorable name="halbieren" titel="Immer die Mitte">
+
+Rate die Zahl, oder tipp immer die Mitte des Bereichs. Vermute zuerst: Wie viele Versuche braucht die Mitte höchstens?
+
+<Ohne>
+
+Für den Baustein wird JavaScript benötigt. Er denkt sich eine Zahl von 1 bis 100, zeigt nach jedem Tipp den Bereich, der noch möglich ist, und zählt die Versuche.
+
+</Ohne>
+
+</Explorable>
+
+<Syntaxkarte id="sk-zaehlen" nr="2" titel="Zählen in der while-Schleife">
+
+```python
+versuche = 0
+zahl = 1
+while zahl < 50:
+    zahl = zahl * 2
+    versuche = versuche + 1
+print(versuche)
+```
+
+- **Vor** der Schleife: `versuche = 0`.
+- **Im** Rumpf: `versuche = versuche + 1`.
+- **Nach** der Schleife: ausgeben.
+
+</Syntaxkarte>
+
+</Station>
+
+<Station id="a-stufe3" titel="Versuche zählen" teil="A" art="anwenden" sterne="2">
+
+<p class="l-task__intro">Mit „Meinen Code laden“ holst du dein Spiel.</p>
+
+<Aufgabe art="code" id="w-stufe3" data-mode="programm" data-start-aus="w-stufe2">
 
 <div class="a-task__text">
 
-Das Spiel soll zählen, wie viele Tipps du gebraucht hast. Nach dem Treffer zeigt es die Zahl in einer eigenen Zeile, zum Beispiel `Versuche: 3`. Ergänze deinen Code. Die Hinweise und den Satz mit der Zahl darfst du anders formulieren. Geprüft werden die Reihenfolge der Hinweise (zu klein, zu groß, richtig) und die Zahl der Versuche.
+**Auftrag:** Nach dem Treffer zeigt dein Spiel in einer eigenen Zeile, wie viele Tipps du gebraucht hast, zum Beispiel `Versuche: 3`.
 
 </div>
 
@@ -177,9 +279,9 @@ Das Spiel soll zählen, wie viele Tipps du gebraucht hast. Nach dem Treffer zeig
 
 <Tipps>
 
-1. Wo muss der Zähler anfangen, und wann zählt er?
-2. `versuche = 0` vor der Schleife, im Rumpf eine Zeile `versuche = versuche + 1`.
-3. Die Ausgabe `Versuche: …` steht nach der Schleife, nicht in ihr.
+1. Wo fängt der Zähler an, und wann zählt er?
+2. `versuche = 0` vor der Schleife, im Rumpf `versuche = versuche + 1`.
+3. Die Zeile mit `Versuche:` steht nach der Schleife, ohne Einrückung.
 
 </Tipps>
 
@@ -187,15 +289,113 @@ Das Spiel soll zählen, wie viele Tipps du gebraucht hast. Nach dem Treffer zeig
 
 </Station>
 
-<Station id="a-stufe4" titel="Dein Spiel: Stufe 4" teil="A" sterne="3" min="12">
+<Station id="a-waermer" titel="Wärmer, kälter" teil="A" art="anwenden" sterne="3">
 
-<p class="l-task__intro">Jetzt gliederst du dein Spiel und machst es fertig. Mit „Meinen Code laden“ holst du deinen Code aus Station 4. Die Pflichtliste unter dem Editor zeigt, was dein Spiel können soll.</p>
+<p class="l-task__intro">Auf jedem Feld sagt ein Schild, wie weit das Paket weg ist. Ob vorn oder hinten, sagt es nicht.</p>
 
-<Aufgabe art="code" id="w-stufe4" titel="Dein Spiel" data-mode="programm" data-start-aus="w-stufe3" data-loesung-nach-tipps="ja" data-erfolg="Dein Spiel läuft. Das ist dein erstes vollständiges Programm.">
+<Aufgabe art="code" id="r-1" data-mode="programm">
 
 <div class="a-task__text">
 
-Gliedere dein Spiel. Die Funktion `hinweis(geraten, geheim)` gibt den Hinweis zurück (sie steht schon in deinem geladenen Code). Die Funktion `spiel()` spielt eine Runde: Sie zieht die Zahl, fragt, bis der Tipp stimmt, zeigt jeden Hinweis und gibt die Zahl der Versuche zurück. Das Hauptprogramm ruft `spiel()` auf und zeigt zum Beispiel `Versuche: 3`. Die Sätze darfst du anders formulieren. Geprüft werden die Hinweise, die Zahl der Versuche und dass `spiel()` die Zufallszahl zieht.
+**Auftrag:** Hol das Paket ohne große Umwege. Wird die Zahl nach einem Schritt größer, dreh um. `lies()` liest das Schild.
+
+</div>
+
+<Roboter welt="labor/r-1.a.welt.txt labor/r-1.b.welt.txt labor/r-1.c.welt.txt" />
+
+<Editor datei="labor/r-1.vorlage.py" aria-label="Python-Code: Wärmer, kälter" />
+
+<Python rolle="tests" datei="labor/r-1.tests.py" />
+
+<Python rolle="solution" datei="labor/r-1.solution.py" />
+
+<Tipps>
+
+1. Merk dir die Zahl, bevor du fährst. Womit vergleichst du sie danach?
+2. Zweimal `links()` dreht um. `int(lies())` ist 0, wenn du beim Paket bist.
+3. Gerüst: alte Zahl merken, `vor()`, `if` mit Umdrehen, dann `while` bis zur 0, dann `nimm()`.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="a-gruende" titel="Zwei Gründe zum Aufhören" teil="A" art="lernen">
+
+<p class="l-task__intro">Mit <code class="k-i">and</code> läuft die Schleife nur weiter, wenn beide Bedingungen stimmen. Ist eine falsch, ist Schluss.</p>
+
+<div class="k-try">
+
+### Vorhersage: Wann ist Schluss?
+
+<Vorhersage>
+
+Du tippst 1, 2 und 3. Welche Zahl gibt das Programm am Ende aus?
+
+- [x] 3
+- 4
+- 2
+- 5
+
+Nach dem dritten Tipp ist `versuche < 3` falsch. Ein vierter wird nicht mehr verlangt.
+
+</Vorhersage>
+
+```python data-run="nach-antwort"
+versuche = 0
+tipp = 0
+while tipp != 5 and versuche < 3:
+    tipp = int(input("Tipp: "))
+    versuche = versuche + 1
+print(versuche)
+```
+
+</div>
+
+So fragst du auch „Noch einmal?“. Bei `ja` kommt eine neue Runde, sonst ist Schluss.
+
+```python
+weiter = "ja"
+while weiter == "ja":
+    print("Eine Runde")
+    weiter = input("Noch einmal? ")
+```
+
+<Syntaxkarte id="sk-while-and" nr="3" titel="and und Noch einmal">
+
+```python data-run="no"
+while tipp != geheim and versuche < 3:
+while weiter == "ja":
+```
+
+- `and`: Beide Bedingungen müssen wahr sein, damit es weitergeht.
+- `input` liefert Text, darum steht `"ja"` in Anführungszeichen.
+- `weiter` braucht vor der Schleife den Wert `"ja"`.
+
+</Syntaxkarte>
+
+<Video name="v10-python" titel="Mehr als ein Grund zum Aufhören" fehlt="Video folgt.">
+
+Mehr als ein Grund zum Aufhören: `and` und „Noch einmal?“. Die Mitte, die das Video am Anfang ankündigt, brauchst du nur für das Extra [Der Rechner rät](#a-raet). Untertitel sind eingeschaltet (Deutsch).
+
+</Video>
+
+</Station>
+
+<Station id="a-stufe4" titel="Dein Spiel" teil="A" art="anwenden" sterne="3">
+
+<p class="l-task__intro">Gib dem Spiel deine Geschichte, zum Beispiel: Welche Zahl öffnet den Tresor? Wie alt ist die Person? Was kostet das Rad?</p>
+
+<Aufgabe art="code" id="w-stufe4" data-mode="programm" data-start-aus="w-stufe3" data-loesung-nach-tipps="ja" data-erfolg="Dein Spiel läuft. Such dir jemanden, der es spielt.">
+
+<div class="a-task__text">
+
+**Auftrag:** `spiel()` spielt eine Runde mit einer Zahl von 1 bis 100 und gibt die Versuche zurück. Das Hauptprogramm zeigt sie an.
+
+Deine Hinweise enthalten „zu klein“, „zu groß“ und „richtig“. Beispiel bei der Zahl 30: Tipps 50, 20, 30 ergeben Zu groß, Zu klein, Richtig!, `Versuche: 3`.
+
+Wenn du willst: Frag `Noch einmal? (ja/nein)`, bei `nein` ist Schluss. Oder erlaub höchstens 10 Versuche.
 
 </div>
 
@@ -207,31 +407,146 @@ Gliedere dein Spiel. Die Funktion `hinweis(geraten, geheim)` gibt den Hinweis zu
 
 <Daten datei="labor/w-stufe4.pflicht.json" rolle="pflicht" />
 
-<Daten datei="labor/w-stufe4.scheme.json" rolle="scheme" />
-
 <Tipps>
 
 1. Was gehört in `spiel()`, was bleibt draußen?
-2. Die Zufallszahl, der Zähler und die Schleife wandern in die Funktion. Am Ende steht `return versuche`.
-3. Der Plan von `spiel()`: Zuerst `geheim = random.randint(1, 100)`, `geraten = 0` und `versuche = 0`. Dann die Schleife `geraten != geheim` mit Eingabe, `versuche = versuche + 1`, dem Aufruf von `hinweis` und der Ausgabe. Am Ende `Rückgabe: versuche`. Das Hauptprogramm ist `anzahl = spiel()` und dann `print(f"Versuche: {anzahl}")`.
+2. Zufallszahl, Zähler und Schleife gehören in die Funktion. Am Ende steht `return`.
+3. Gerüst: `def spiel():` mit Zahl, Startwerten, Schleife und `return versuche`. Darunter `anzahl = spiel()` und `print`.
 
 </Tipps>
 
 </Aufgabe>
 
-<Video name="v10-beispiel" titel="Dein Spiel Schritt für Schritt" fehlt="Video folgt. Bis dahin: Lies die Musterlösung Zeile für Zeile.">
-
-Dein Spiel Schritt für Schritt. Schau das Video erst an, wenn du die Stufe 4 selbst versucht hast. Untertitel sind eingeschaltet (Deutsch).
-
-</Video>
-
-<p class="k-small k-muted"><strong>Spiel sichern (zu Hause).</strong> Die App merkt sich deinen Stand nur in diesem Browser. Klick am Editor auf „Kopieren“ und füge den Code in eine eigene Datei ein, zum Beispiel `zahlenraten.py`, oder schick ihn dir per Mail. So hast du dein Spiel auch in der Praxisphase.</p>
+<p class="k-small k-muted">Heb dein Spiel auf: Kopier den Code am Editor und speicher ihn in einer eigenen Datei.</p>
 
 </Station>
 
-<Station id="a-raet" titel="Der Rechner rät" teil="A" sterne="4" min="12" extra="Vertiefung">
+<Station id="a-check" titel="Prüf dich: Programmieren" teil="A" art="ueben">
 
-<p class="l-task__intro">Rollen tauschen: Jetzt rät der Rechner. Du denkst dir eine Zahl von 1 bis 100, der Rechner tippt immer die Mitte (Baustein „Immer die Mitte“ aus der Lerneinheit), und du antwortest mit `größer`, `kleiner` oder `richtig`. `größer` heißt: Deine Zahl ist größer als der Tipp. Lies erst den Plan, dann überträgst du ihn in Code.</p>
+<Quiz id="v10-p">
+
+<Frage id="zufallszahl-im-spiel" typ="mc" punkte="4" titel="Zufallszahl im Spiel">
+
+Wo muss `geheim = random.randint(1, 100)` stehen, damit die Hinweise helfen?
+
+- [x] Vor der Schleife
+- Im Rumpf der Schleife
+- Nach der Schleife
+- In der Funktion `hinweis`
+
+<Erklaerung>
+
+Die Zahl muss das ganze Spiel gleich bleiben. An den anderen Stellen ändert sie sich oder fehlt beim ersten Vergleich.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="halbieren" typ="num" punkte="3" antwort="7" tol="0" titel="Immer die Mitte">
+
+Du rätst eine Zahl von 1 bis 100 und tippst immer die Mitte des Rests. Wie viele Versuche brauchst du höchstens?
+
+<Erklaerung>
+
+Die Möglichkeiten halbieren sich: 100, 50, 25, 12, 6, 3, 1. Das sind 7 Tipps.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="zweiter-tipp" typ="output" punkte="3" antwort="25" titel="Zweiter Tipp">
+
+Was gibt das Programm aus?
+
+```python class="k-code" data-run="nach-antwort"
+unten = 1
+oben = 100
+tipp = int((unten + oben) / 2)
+oben = tipp - 1
+tipp = int((unten + oben) / 2)
+print(tipp)
+```
+
+<Erklaerung>
+
+Der erste Tipp ist `int(101 / 2)`, also 50. Dann wird `oben` zu 49, und der zweite Tipp ist `int(50 / 2)`, also 25.
+
+</Erklaerung>
+
+</Frage>
+
+</Quiz>
+
+<Video name="v10-beispiel" titel="Zum Nachschauen: ein Spiel Schritt für Schritt" fehlt="Video folgt.">
+
+Ein Spiel Schritt für Schritt. Schau es erst an, wenn dein eigenes Spiel läuft. Untertitel sind eingeschaltet (Deutsch).
+
+</Video>
+
+<p>Beim nächsten Mal geht es um Geheimbotschaften.</p>
+
+</Station>
+
+<Station id="t-3" titel="Dein Spiel verfolgen" teil="B" art="ueben" sterne="2">
+
+<p class="l-task__intro">Klausurform „Code lesen“. Das Programm bekommt die Tipps 80, 50, 70 und 64. <code class="k-i">hinweis</code> kennst du aus deinem Spiel.</p>
+
+```python data-run="no"
+geheim = 64
+geraten = 0
+versuche = 0
+while geraten != geheim:
+    geraten = int(input("Tipp: "))
+    versuche = versuche + 1
+    print(hinweis(geraten, geheim))
+print(f"Versuche: {versuche}")
+```
+
+<p class="l-task__intro">Trag nach jeder Runde <code class="k-i">geraten</code>, <code class="k-i">versuche</code> und die Ausgabe ein.</p>
+
+<Aufgabe art="trace" id="tr-3">
+
+<Daten datei="labor/tr-3.daten.json" />
+
+</Aufgabe>
+
+</Station>
+
+<Station id="t-5" titel="Kopfrechentrainer" teil="B" art="anwenden" sterne="2">
+
+<p class="l-task__intro">Zwei Schleifen ineinander: außen „Noch einmal?“, innen „bis die Antwort stimmt“.</p>
+
+<Aufgabe art="code" id="tr-5" data-mode="programm" data-inputs="7|nein">
+
+<div class="a-task__text">
+
+Der Rechner zieht zwei Zahlen mit `random.randint(1, 10)` und fragt nach ihrer Summe, bis die Antwort stimmt. Dann fragt er `Noch einmal? (ja/nein)`, bei `ja` mit neuen Zahlen.
+
+Am Ende steht eine Zeile mit den gelösten Aufgaben und den falschen Antworten, zum Beispiel `Aufgaben: 2, Fehler: 1`.
+
+</div>
+
+<Editor datei="labor/tr-5.vorlage.py" aria-label="Python-Code: Kopfrechentrainer" />
+
+<Python rolle="tests" datei="labor/tr-5.tests.py" />
+
+<Python rolle="solution" datei="labor/tr-5.solution.py" />
+
+<Tipps>
+
+1. Die äußere Schleife läuft, solange `weiter == "ja"` ist. Darin werden zwei neue Zahlen gezogen.
+2. Die innere Schleife fragt neu, solange die Antwort nicht die Summe ist. Jeder neue Versuch ist ein Fehler.
+3. Die Zähler für Aufgaben und Fehler stehen vor der äußeren Schleife.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Extra id="a-raet" titel="Der Rechner rät" sterne="3">
+
+<p class="l-task__intro">Rollen tauschen: Du denkst dir eine Zahl von 1 bis 100, der Rechner tippt immer die Mitte. <code class="k-i">größer</code> heißt, deine Zahl ist größer als der Tipp.</p>
 
 <Plan titel="Der Rechner rät">
 
@@ -256,11 +571,11 @@ Ausgabe: "Gefunden nach", versuche, "Versuchen"
 
 </Plan>
 
-<Aufgabe art="code" id="w-raet" titel="Der Rechner rät" data-mode="programm" data-inputs="größer|größer|kleiner|kleiner|größer|größer|richtig">
+<Aufgabe art="code" id="w-raet" data-mode="programm" data-inputs="größer|größer|kleiner|kleiner|größer|größer|richtig">
 
 <div class="a-task__text">
 
-Übertrage den Plan in Code. Vor der Eingabe fragt der Rechner zum Beispiel `Ist es 50? (größer / kleiner / richtig)`. Die letzte Zeile heißt zum Beispiel `Gefunden nach 7 Versuchen`. Die vorbelegten Antworten gelten für die Zahl 80.
+**Auftrag:** Übertrage den Plan. Vor jeder Eingabe steht der Tipp, zum Beispiel `Ist es 50?`. Die letzte Zeile heißt zum Beispiel `Gefunden nach 7 Versuchen`.
 
 </div>
 
@@ -272,38 +587,29 @@ Ausgabe: "Gefunden nach", versuche, "Versuchen"
 
 <Tipps>
 
-1. Die Schleife fragt `antwort != "richtig"`. Im Rumpf stehen der Tipp, der Zähler und die Eingabe.
-2. Der Tipp ist `int((unten + oben) / 2)`. Die Frage an dich kannst du als Text in `input(...)` schreiben, mit dem Tipp darin.
-3. Bei `größer` wird `unten` zu `tipp + 1`, bei `kleiner` wird `oben` zu `tipp - 1`, bei `richtig` ändert sich nichts.
+1. Die Schleife fragt `antwort != "richtig"`. Im Rumpf stehen Tipp, Zähler und Eingabe.
+2. Die Frage kannst du in `input(...)` schreiben, mit dem Tipp darin.
+3. Bei `größer` wird `unten` zu `tipp + 1`, bei `kleiner` wird `oben` zu `tipp - 1`.
 
 </Tipps>
 
 </Aufgabe>
 
-<p>Denk dir die 100 aus und rechne nach: Wie viele Versuche braucht der Rechner? Vermute dann, wie viele es bei Zahlen von 1 bis 1000 höchstens wären, bevor du die Auflösung öffnest.</p>
+</Extra>
 
-<details class="k-deep">
-<summary>Auflösung</summary>
+<Extra id="a-ausbau-a" titel="Sieben Versuche" sterne="3">
 
-Bei der 100 sind es 7 Versuche, mehr braucht der Rechner bei keiner Zahl von 1 bis 100. Jeder Tipp halbiert die Zahl der Möglichkeiten: 100, 50, 25, 12, 6, 3, 1. Mit 7 Tipps kommst du durch 2⁷ − 1 = 127 Zahlen (1 + 2 + 4 + … + 64), das reicht für 100. Mit 6 Tipps wären es nur 2⁶ − 1 = 63. Für 1 bis 1000 sind es höchstens 10 Versuche, denn 2¹⁰ − 1 = 1023 reicht für 1000, 2⁹ − 1 = 511 reicht nicht.
+<p class="l-task__intro">Mit „Meinen Code laden“ holst du dein Spiel. Eine Frage „Noch einmal?“ nimmst du hier heraus.</p>
 
-</details>
-
-</Station>
-
-<Station id="a-ausbau-a" titel="Ausbau A: begrenzte Versuche" teil="A" sterne="3" min="8" extra="freiwillig">
-
-<p class="l-task__intro">Für die Schnellen, freiwillig. Mit „Meinen Code laden“ holst du deinen Code aus Station 5. Diese Aufgabe zählt nicht in deinem Fortschritt.</p>
-
-<Aufgabe art="code" id="w-ausbau-a" titel="Begrenzte Versuche" data-count="0" data-mode="programm" data-start-aus="w-stufe4">
+<Aufgabe art="code" id="w-ausbau-a" data-mode="programm" data-start-aus="w-stufe4">
 
 <div class="a-task__text">
 
-Nach 7 Versuchen ist Schluss. Hast du die Zahl gefunden, erscheint als letzte Zeile zum Beispiel `Gewonnen! Versuche: 4`, sonst `Verloren, die Zahl war 57` mit der gesuchten Zahl. Die Sätze darfst du anders formulieren. Geprüft wird, ob du gewonnen hast, und dann die Zahl der Versuche, sonst die gesuchte Zahl. Anders als in Station 5 zeigt `spiel()` das Ergebnis jetzt selbst, weil es zwei verschiedene Schlusszeilen gibt. Das Hauptprogramm ruft sie nur auf.
+**Auftrag:** Nach 7 Versuchen ist Schluss. `spiel()` zeigt am Ende selbst `Gewonnen! Versuche: 4` oder `Verloren, die Zahl war 57`. Das Hauptprogramm ruft sie nur auf.
 
 </div>
 
-<Editor datei="labor/w-ausbau-a.vorlage.py" aria-label="Python-Code: Begrenzte Versuche" />
+<Editor datei="labor/w-ausbau-a.vorlage.py" aria-label="Python-Code: Sieben Versuche" />
 
 <Python rolle="tests" datei="labor/w-ausbau-a.tests.py" />
 
@@ -311,25 +617,25 @@ Nach 7 Versuchen ist Schluss. Hast du die Zahl gefunden, erscheint als letzte Ze
 
 <Tipps>
 
-1. Die Schleife soll in zwei Fällen enden: Der Tipp stimmt, oder 7 Versuche sind vorbei.
-2. Karte 1 zeigt eine Schleife mit `and`.
+1. Die Schleife soll in zwei Fällen enden. Welche sind das?
+2. Verbinde beide Bedingungen mit `and`.
 3. Nach der Schleife entscheidet ein `if`, ob der letzte Tipp stimmte.
 
 </Tipps>
 
 </Aufgabe>
 
-</Station>
+</Extra>
 
-<Station id="a-ausbau-b" titel="Ausbau B: Noch einmal?" teil="A" sterne="3" min="8" extra="freiwillig">
+<Extra id="a-ausbau-b" titel="Noch einmal?" sterne="3">
 
-<p class="l-task__intro">Für die Schnellen, freiwillig. Mit „Meinen Code laden“ holst du deinen Code aus Station 7. Diese Aufgabe zählt nicht in deinem Fortschritt.</p>
+<p class="l-task__intro">Du baust auf „Sieben Versuche“ auf.</p>
 
-<Aufgabe art="code" id="w-ausbau-b" titel="Noch einmal?" data-count="0" data-mode="programm" data-start-aus="w-ausbau-a">
+<Aufgabe art="code" id="w-ausbau-b" data-mode="programm" data-start-aus="w-ausbau-a">
 
 <div class="a-task__text">
 
-Nach jedem Spiel fragt das Programm `Noch einmal? (ja/nein)`. Bei `ja` beginnt ein neues Spiel mit einer neuen Zufallszahl, bei `nein` endet das Programm. Das Spiel ist die Funktion aus Ausbau A.
+**Auftrag:** Nach jedem Spiel fragt das Programm `Noch einmal? (ja/nein)`. Bei `ja` gibt es eine neue Zahl, bei `nein` ist Schluss.
 
 </div>
 
@@ -341,186 +647,27 @@ Nach jedem Spiel fragt das Programm `Noch einmal? (ja/nein)`. Bei `ja` beginnt e
 
 <Tipps>
 
-1. Das ganze Spiel steckt schon in `spiel()`. Du brauchst nur eine äußere Schleife.
-2. Karte 2 zeigt, wie `weiter` die Schleife steuert.
-3. `weiter` muss vor der Schleife einen Wert haben, der sie startet.
+1. Das ganze Spiel steckt in `spiel()`. Du brauchst nur eine äußere Schleife.
+2. Eine Variable wie `weiter` steuert die Schleife.
+3. `weiter` braucht vor der Schleife den Wert `"ja"`.
 
 </Tipps>
 
 </Aufgabe>
 
-</Station>
+</Extra>
 
-<Station id="t-1" titel="Größen und Zeichen" teil="B" sterne="1" min="6">
+<Extra id="t-6" titel="Würfeln bis zur Gefahr" sterne="3">
 
-<p class="l-task__intro">Das Training 10 ist freiwillig. Am besten machst du es in der letzten Woche vor Termin 11. Jetzt die erste Aufgabe: Rechne zuerst auf Papier, dann prüf hier. Rechne mit 1 GB gleich 1000 MB und 1 MB gleich 1000 KB. A hat die Nummer 65, B die 66, und so weiter. Trag die Zahl oder den Buchstaben ein, ohne Leerzeichen und ohne Anführungszeichen.</p>
+<p class="l-task__intro">Ein Würfelspiel mit zwei Gründen aufzuhören.</p>
 
-<Aufgabe art="trace" id="tr-1" titel="Größen und Zeichen" data-count="0">
-
-<Daten datei="labor/tr-1.daten.json" />
-
-</Aufgabe>
-
-</Station>
-
-<Station id="t-2" titel="Plan in Code übertragen: Würfelraten mit drei Versuchen" teil="B" sterne="2" min="10">
-
-<p class="l-task__intro">Klausurform „Plan in Code übertragen“: Schreib das Programm wie auf Papier, ohne Ausführen und ohne Vorschläge des Editors. Dann abgeben und mit der Lösung vergleichen.</p>
-
-<Aufgabe art="klausur" id="tr-2" titel="Würfelraten mit drei Versuchen" data-count="0" data-mode="programm" data-minutes="10">
+<Aufgabe art="code" id="tr-6" data-mode="programm" data-inputs="ja|nein">
 
 <div class="a-task__text">
 
-Übertrage den Plan in ein Python-Programm. Der Rechner würfelt eine Zahl von 1 bis 6. Du hast drei Versuche. Wer trifft, bekommt als letzte Zeile zum Beispiel `Treffer, Versuche: 2`, sonst `Verloren, es war 4` mit der gewürfelten Zahl. Den Satz darfst du anders formulieren. Geprüft wird, ob du getroffen hast, und dann die Zahl der Versuche, sonst die gewürfelte Zahl.
+Die Funktion `wuerfeln()` gibt `random.randint(1, 6)` zurück. Du sammelst Punkte. Nach jedem Wurf ohne 1 fragt das Programm `Weiter? (ja/nein)`. Eine 1 löscht alle Punkte und beendet das Spiel ohne Frage.
 
-<Plan titel="Würfelraten mit drei Versuchen">
-
-```text
-wurf = random.randint(1, 6)
-versuche = 0
-tipp = 0
-Schleife: tipp != wurf and versuche < 3?
-  Eingabe: tipp
-  versuche = versuche + 1
-Entscheidung: tipp == wurf?
-  ja:
-    Ausgabe: "Treffer, Versuche:", versuche
-  nein:
-    Ausgabe: "Verloren, es war", wurf
-```
-
-</Plan>
-
-</div>
-
-<Editor data-assist="off" aria-label="Python-Code von Hand schreiben, ohne Ausführen" />
-
-<Python rolle="tests" datei="labor/tr-2.tests.py" />
-
-<Python rolle="solution" datei="labor/tr-2.solution.py" />
-
-<Daten datei="labor/tr-2.scheme.json" rolle="scheme" />
-
-<Tipps>
-
-1. Lies zuerst die Schleife im Plan: Sie endet auf zwei Arten.
-2. Karte 1 zeigt eine Schleife mit `and`.
-3. Nach der Schleife entscheidet ein `if`, ob der letzte Tipp stimmt.
-
-</Tipps>
-
-</Aufgabe>
-
-</Station>
-
-<Station id="t-3" titel="Code lesen: Dein Spiel verfolgen" teil="B" sterne="2" min="6">
-
-<p class="l-task__intro">Das ist dein Spiel aus Stufe 3, nur mit festem `geheim` und festen Tipps. Die Funktion `hinweis` kennst du:</p>
-
-```python data-run="no"
-def hinweis(geraten, geheim):
-    if geraten < geheim:
-        return "Zu klein"
-    elif geraten > geheim:
-        return "Zu groß"
-    else:
-        return "Richtig!"
-```
-
-<p class="l-task__intro">Das Programm:</p>
-
-```python data-run="no"
-geheim = 64
-geraten = 0
-versuche = 0
-while geraten != geheim:
-    geraten = int(input("Dein Tipp (1 bis 100): "))
-    versuche = versuche + 1
-    print(hinweis(geraten, geheim))
-print(f"Versuche: {versuche}")
-```
-
-<p class="l-task__intro">Es bekommt nacheinander die Tipps 80, 50, 70 und 64. Trag nach jeder Runde `geraten`, `versuche` und die Ausgabe dieser Runde ein. Die Schlusszeile gehört nicht dazu.</p>
-
-<Aufgabe art="trace" id="tr-3" titel="Dein Spiel verfolgen" data-count="0">
-
-<Daten datei="labor/tr-3.daten.json" />
-
-</Aufgabe>
-
-</Station>
-
-<Station id="t-4" titel="Fehler finden: Zufallszahl in der Schleife" teil="B" sterne="2" min="8">
-
-<p class="l-task__intro">In diesem Programm stecken zwei Fehler: einer, den Python meldet, und einer, den du nur an der Ausgabe findest.</p>
-
-<Aufgabe art="code" id="tr-4" titel="Zufallszahl in der Schleife" data-count="0" data-mode="programm" data-inputs="50|20|30">
-
-<div class="a-task__text">
-
-Das Programm zieht eine Zahl von 1 bis 100 und fragt, bis der Tipp stimmt. Am Ende zeigt es die Zahl der Versuche, zum Beispiel `Versuche: 3`. Die Sätze darfst du anders formulieren. Geprüft werden die Hinweise und die Zahl der Versuche. Behebe beide Fehler.
-
-</div>
-
-<Editor datei="labor/tr-4.vorlage.py" aria-label="Python-Code: Zufallszahl in der Schleife" />
-
-<Python rolle="tests" datei="labor/tr-4.tests.py" />
-
-<Python rolle="solution" datei="labor/tr-4.solution.py" />
-
-<Tipps>
-
-1. Führ das Programm aus und lies die Meldung von unten: In welcher Zeile fehlt etwas?
-2. Läuft es, rate mit der Mitte (50, dann 25 oder 75 und so weiter). Nach höchstens 7 Tipps muss `Richtig!` kommen. Passen die Hinweise zueinander?
-3. Wie oft wird die Zufallszahl gezogen? Lies noch einmal, was vor der Schleife steht und was in ihr.
-
-</Tipps>
-
-</Aufgabe>
-
-<p class="k-small k-muted"><strong>Zum Schluss: Spiel sichern.</strong> Klick am Editor auf „Kopieren“ und füge dein fertiges Spiel aus Station 5 in eine eigene Datei ein, oder schick es dir per Mail. Die App merkt sich deinen Stand nur in diesem Browser.</p>
-
-</Station>
-
-<Station id="t-5" titel="Kopfrechentrainer" teil="B" sterne="2" min="8">
-
-<p class="l-task__intro">Ohne vorgegebenen Plan. Zwei Schleifen ineinander: außen „Noch einmal?“, innen „bis die Antwort stimmt“.</p>
-
-<Aufgabe art="code" id="tr-5" titel="Kopfrechentrainer" data-mode="programm" data-inputs="7|nein">
-
-<div class="a-task__text">
-
-Der Rechner stellt Plusaufgaben. Er zieht zwei Zahlen mit `random.randint(1, 10)` und fragt nach ihrer Summe. Ist die Antwort falsch, fragt er neu, bis sie stimmt. Danach fragt er `Noch einmal? (ja/nein)`. Bei `ja` gibt es eine neue Aufgabe mit neuen Zahlen. Am Ende wird in einer Zeile ausgegeben, wie viele Aufgaben gelöst wurden und wie viele Antworten falsch waren, in dieser Reihenfolge, etwa `Aufgaben: 2, Fehler: 1`. Die Zahlen sind Zufall, die Tests legen sie fest.
-
-</div>
-
-<Editor datei="labor/tr-5.vorlage.py" aria-label="Python-Code: Kopfrechentrainer" />
-
-<Python rolle="tests" datei="labor/tr-5.tests.py" />
-
-<Python rolle="solution" datei="labor/tr-5.solution.py" />
-
-<Tipps>
-
-1. Die äußere Schleife läuft, solange `weiter == "ja"` ist. Darin werden zwei neue Zahlen gezogen.
-2. Die innere Schleife fragt neu, solange die Antwort nicht der Summe entspricht. Jeder neue Versuch ist ein Fehler.
-3. Die Zähler für Aufgaben und Fehler stehen vor der äußeren Schleife.
-
-</Tipps>
-
-</Aufgabe>
-
-</Station>
-
-<Station id="t-6" titel="Würfeln bis zur Gefahr" teil="B" sterne="3" min="10">
-
-<p class="l-task__intro">Ohne vorgegebenen Plan. Die Schleife hat zwei Gründe zu enden, wie beim begrenzten Raten.</p>
-
-<Aufgabe art="code" id="tr-6" titel="Würfeln bis zur Gefahr" data-mode="programm" data-inputs="ja|nein">
-
-<div class="a-task__text">
-
-Du würfelst und sammelst Punkte. Schreib eine Funktion `wuerfeln()`, die `random.randint(1, 6)` zurückgibt. Nach jedem Wurf, der keine 1 ist, fragt das Programm `Weiter? (ja/nein)`. Bei `nein` ist Schluss. Eine 1 löscht alle Punkte und beendet das Spiel sofort, ohne Frage. Zum Schluss steht die Zeile mit dem Wort Ergebnis, etwa `Ergebnis: 9 Punkte`. Beispiel: Die Würfe 4 und 5 mit den Antworten `ja`, `nein` ergeben `Ergebnis: 9 Punkte`.
+Am Ende steht zum Beispiel `Ergebnis: 9 Punkte`.
 
 </div>
 
@@ -532,25 +679,27 @@ Du würfelst und sammelst Punkte. Schreib eine Funktion `wuerfeln()`, die `rando
 
 <Tipps>
 
-1. Die Schleife läuft, solange du weiter willst und der letzte Wurf keine 1 war. Beide Bedingungen brauchen einen Startwert vor der Schleife.
-2. Bei einer 1 werden die Punkte auf 0 gesetzt, sonst kommt der Wurf dazu.
-3. Gefragt wird nur, wenn keine 1 gewürfelt wurde. Ohne Frage nach der 1 endet die Schleife trotzdem, weil die Bedingung mit `and` falsch wird.
+1. Die Schleife läuft, solange du weiter willst und der letzte Wurf keine 1 war.
+2. Bei einer 1 werden die Punkte 0, sonst kommt der Wurf dazu.
+3. Gefragt wird nur, wenn keine 1 gewürfelt wurde. Beide Variablen brauchen einen Startwert.
 
 </Tipps>
 
 </Aufgabe>
 
-</Station>
+</Extra>
 
-<Station id="t-7" titel="Bankautomat" teil="B" sterne="4" min="12">
+<Extra id="t-7" titel="Bankautomat" sterne="4">
 
-<p class="l-task__intro">Ohne vorgegebenen Plan. Zeichne zuerst auf Papier: die Schleife, die Fälle für die Befehle und die Funktion fürs Abheben.</p>
+<p class="l-task__intro">Zeichne zuerst auf Papier: die Schleife, die Befehle und die Funktion fürs Abheben.</p>
 
-<Aufgabe art="code" id="tr-7" titel="Bankautomat" data-mode="programm" data-inputs="einzahlen|100|abheben|30|ende">
+<Aufgabe art="code" id="tr-7" data-mode="programm" data-inputs="einzahlen|100|abheben|30|ende">
 
 <div class="a-task__text">
 
-Ein Konto beginnt bei 0 Euro. Das Programm liest Befehle als Text ein: `einzahlen`, `abheben` oder `ende`. Nach `einzahlen` und `abheben` wird der Betrag in ganzen Euro eingelesen (mindestens 1). Bei `ende` ist Schluss. Schreib eine Funktion `abheben(kontostand, betrag)`, die den neuen Kontostand zurückgibt. Reicht das Geld nicht, bleibt der Stand gleich und das Programm gibt `Nicht genug Geld` aus. Am Ende steht eine Zeile mit dem Wort Kontostand, dem Betrag und der Zahl der Buchungen, etwa `Kontostand: 70 Euro, Buchungen: 2`. Abgelehnte Abhebungen zählen nicht als Buchung.
+Ein Konto beginnt bei 0 Euro. Befehle sind `einzahlen`, `abheben` und `ende`, nach den ersten zwei folgt der Betrag in ganzen Euro. Die Funktion `abheben(kontostand, betrag)` gibt den neuen Stand zurück. Reicht das Geld nicht, bleibt er gleich und es erscheint `Nicht genug Geld`.
+
+Am Ende steht zum Beispiel `Kontostand: 70 Euro, Buchungen: 2`. Abgelehntes zählt nicht.
 
 </div>
 
@@ -562,44 +711,14 @@ Ein Konto beginnt bei 0 Euro. Das Programm liest Befehle als Text ein: `einzahle
 
 <Tipps>
 
-1. Der erste Befehl wird vor der Schleife gelesen, der nächste am Ende des Rumpfs. Die Schleife läuft, solange `befehl != "ende"`.
-2. Alles abzuheben ist erlaubt. Die Funktion rechnet nur, wenn `betrag <= kontostand`, sonst gibt sie den alten Stand zurück.
-3. Ist der neue Stand gleich dem alten, wurde abgelehnt: Dann die Meldung ausgeben und keine Buchung zählen.
+1. Lies den ersten Befehl vor der Schleife, den nächsten am Ende des Rumpfs.
+2. Alles abzuheben ist erlaubt.
+3. Ist der neue Stand gleich dem alten, wurde abgelehnt. Dann zählt keine Buchung.
 
 </Tipps>
 
 </Aufgabe>
 
-</Station>
-
-<Knobel id="kn-1" titel="Der Computer rät">
-
-<Aufgabe art="code" id="k-1" data-mode="code">
-
-<div class="a-task__text">
-
-Du denkst dir eine Zahl von 1 bis 100, der Computer rät sie mit der Mitte. Er kennt deine Zahl nicht: `geheim` darfst du nur an `hinweis` weitergeben, für deine Tipps benutzt du nur die Antworten von `hinweis` (`Zu klein`, `Zu groß` und `Richtig!`). Schreib die Funktion `computer_raet(geheim)`: Sie rät mit der Mitte, fragt dazu jedes Mal `hinweis(tipp, geheim)` und gibt die Zahl der Versuche zurück. Für jede Zahl von 1 bis 100 sollen höchstens 7 Versuche reichen. Der erste Tipp darf nicht von `geheim` abhängen.
-
-</div>
-
-<Editor datei="labor/k-1.vorlage.py" aria-label="Python-Code: Der Computer rät" />
-
-<Python rolle="tests" datei="labor/k-1.tests.py" />
-
-<Python rolle="solution" datei="labor/k-1.solution.py" />
-
-<Tipps>
-
-1. Wenn du 50 tippst und `Zu klein` hörst, welche Zahlen bleiben übrig?
-2. Du merkst dir die Grenzen `unten` und `oben` und tippst immer die Mitte.
-3. Die Mitte ist `int((unten + oben) / 2)`. Bei `Zu klein` wird `unten` zu `tipp + 1`, bei `Zu groß` wird `oben` zu `tipp - 1`.
-
-</Tipps>
-
-</Aufgabe>
-
-<p class="k-small k-muted">Zum Weiterdenken: Aus der Station „Der Rechner rät“ weißt du, dass die Mitte bei 1 bis 100 höchstens 7 und bei 1 bis 1000 höchstens 10 Versuche braucht. Dasselbe Prinzip nutzt ein Rechner, wenn er in einem nach Größe sortierten Verzeichnis sucht, zum Beispiel in einem Telefonbuch.</p>
-
-</Knobel>
+</Extra>
 
 </Labor>

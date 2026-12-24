@@ -1,4 +1,4 @@
-n = int(input("Zahl der Augenzahlen: "))
+n = int(input("n: "))
 fest = 0
 abhaengig = 0
 for a in range(0, n):

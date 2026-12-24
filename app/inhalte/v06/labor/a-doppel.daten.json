@@ -1,0 +1,86 @@
+{
+ "typhinweis": false,
+ "code": [
+  "for r in range(1, 3):",
+  "    for p in range(1, 3):",
+  "        print(r * 10 + p)"
+ ],
+ "vars": [
+  "r",
+  "p"
+ ],
+ "steps": [
+  {
+   "line": 1,
+   "set": {
+    "r": "1"
+   },
+   "frage": "Zeile 1: Die äußere Schleife beginnt. Was steht jetzt in r? Ohne Anführungszeichen.",
+   "hint": "range(1, 3) liefert 1 und dann 2."
+  },
+  {
+   "line": 2,
+   "set": {
+    "p": "1"
+   },
+   "frage": "Zeile 2: Was steht jetzt in p? Ohne Anführungszeichen.",
+   "hint": "range(1, 3) liefert 1 und 2."
+  },
+  {
+   "line": 3,
+   "out": "11",
+   "frage": "Zeile 3: Was gibt print aus? Ohne Anführungszeichen.",
+   "hint": "Rechne r * 10 + p mit den Werten von eben."
+  },
+  {
+   "line": 2,
+   "set": {
+    "p": "2"
+   },
+   "frage": "Zeile 2: Was steht jetzt in p? Ohne Anführungszeichen.",
+   "hint": "range(1, 3) liefert 1 und 2."
+  },
+  {
+   "line": 3,
+   "out": "12",
+   "frage": "Zeile 3: Was gibt print aus? Ohne Anführungszeichen.",
+   "hint": "Rechne r * 10 + p mit den Werten von eben."
+  },
+  {
+   "line": 1,
+   "set": {
+    "r": "2"
+   },
+   "frage": "Zurück in Zeile 1: Die innere Schleife ist fertig. Was steht jetzt in r? Ohne Anführungszeichen.",
+   "hint": "range(1, 3) liefert 1 und dann 2."
+  },
+  {
+   "line": 2,
+   "set": {
+    "p": "1"
+   },
+   "frage": "Zeile 2: Was steht jetzt in p? Ohne Anführungszeichen.",
+   "hint": "Für jede neue Reihe beginnt die innere Schleife wieder bei 1."
+  },
+  {
+   "line": 3,
+   "out": "21",
+   "frage": "Zeile 3: Was gibt print aus? Ohne Anführungszeichen.",
+   "hint": "Rechne r * 10 + p mit den Werten von eben."
+  },
+  {
+   "line": 2,
+   "set": {
+    "p": "2"
+   },
+   "frage": "Zeile 2: Was steht jetzt in p? Ohne Anführungszeichen.",
+   "hint": "Für jede neue Reihe beginnt die innere Schleife wieder bei 1."
+  },
+  {
+   "line": 3,
+   "out": "22",
+   "frage": "Zeile 3: Was gibt print aus? Ohne Anführungszeichen.",
+   "hint": "Rechne r * 10 + p mit den Werten von eben."
+  }
+ ]
+}

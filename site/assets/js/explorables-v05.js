@@ -414,6 +414,7 @@
   function initSumme(host) {
     var id = 'v05-summe-' + (++nr);
     var cfg = standard(), l = null, p = 0;
+    if (host.getAttribute('data-zaehlen')) cfg.zaehlen = true;
     host.textContent = '';
     var auswahl = el('select', { id: id, class: 'v05-auswahl' }, FASSUNGEN.map(function (f) { return el('option', { value: f.id, text: f.text }); }));
     var auswahlZeile = el('div', { class: 'v05-auswahlzeile' }, [el('label', { for: id, text: 'Fassung des Programms' }), auswahl]);

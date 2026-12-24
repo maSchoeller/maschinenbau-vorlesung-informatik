@@ -81,6 +81,8 @@ async function geraet(userId, { seite = 'lernpfad.html', warteAufAbgleich = true
   g.page = page;
   if (userId) await anmelden(page, userId);
   await oeffne(g, page, seite, warteAufAbgleich && !!userId);
+  /* auch „zuletzt besucht“ vom Seitenaufruf muss übertragen sein, sonst zählt es im Test als weitere offene Änderung */
+  if (warteAufAbgleich && userId) await bis(async () => { const s = await status(g); return !s.aktiv || s.offen === 0; }, 12000);
   geraete.push(g);
   return g;
 }
@@ -160,8 +162,10 @@ async function t3() {
   const id = uid('t3');
   const A = await geraet(id), B = await geraet(id);
   const pfad = 'inf-mb/v04/code:t-1';
+  /* Die künstlichen Uhren beider Geräte laufen nach clock.fastForward um einige ms auseinander, unter Last mehr.
+     „Später“ heißt darum: Die Uhr des zweiten Schreibers geht vorher 2 s vor. */
   await schreibe(A, pfad, 'erster');
-  await warte(30);
+  await B.page.clock.fastForward(2000);
   await schreibe(B, pfad, 'zweiter');   /* später, also neuer */
   await bis(async () => (await server(A))[pfad], 8000);
   await Promise.all([fokus(A), fokus(B)]);
@@ -171,7 +175,9 @@ async function t3() {
   const p2 = 'inf-mb/v04/code:t-2';
   await B.ctx.setOffline(true);
   await schreibe(B, p2, 'alt');
-  await warte(40);
+  const zeitAlt = await B.page.evaluate(() => Date.now());
+  await A.page.clock.fastForward(5000);
+  pruefe('t3 Voraussetzung: „neu“ entsteht nach „alt“', await A.page.evaluate(() => Date.now()) > zeitAlt);
   await schreibe(A, p2, 'neu');
   await bis(async () => (await server(A))[p2] && (await server(A))[p2].wert === 'neu', 8000);
   await B.ctx.setOffline(false);

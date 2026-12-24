@@ -233,6 +233,7 @@ a:hover { color: var(--akzent-text); text-decoration-thickness: 2px; }
 .k-predict__opts button { font: inherit; font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); min-height: 44px; padding: 4px 16px; border: 2px solid var(--linie-feld); background: var(--surface); border-radius: var(--r-base); cursor: pointer; color: var(--text); }
 .k-predict__opts button[aria-pressed="true"] { background: var(--red-dark); border-color: var(--red-dark); color: var(--auf-farbe); }
 .k-predict__result:not(:empty) { margin-top: var(--sp-3); padding: var(--sp-3) var(--sp-4); border-left: 3px solid var(--k-info); background: var(--k-info-bg); font-size: var(--fs-sm); max-width: var(--k-measure); }
+.k-predict__result.is-vorab { visibility: hidden; }
 .k-runner { margin-top: var(--sp-3); }
 .k-runner__code {
   display: block; width: 100%; min-height: 6em; resize: vertical; font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); line-height: var(--lh-code);
@@ -281,18 +282,27 @@ a:hover { color: var(--akzent-text); text-decoration-thickness: 2px; }
 .k-q fieldset { border: 0; min-width: 0; }
 .k-q__opt { display: flex; gap: var(--sp-3); align-items: flex-start; padding: 8px 12px; border-radius: var(--r-base); margin-bottom: 2px; cursor: pointer; min-height: 44px; }
 .k-q__opt:hover { background: var(--canvas); }
-.k-q__opt:has(input:checked) { background: var(--red-tint); }
+.k-q__opt:not(.is-right, .is-wrong):has(input:checked) { background: var(--red-tint); }
 .k-q__opt input { margin-top: 5px; width: 18px; height: 18px; accent-color: var(--red-dark); flex: 0 0 auto; }
 .k-q__opt.is-right { background: var(--k-ok-bg); }
-.k-q__opt.is-right::after { content: "richtig"; margin-left: auto; padding-left: var(--sp-3); font-size: var(--fs-sm); font-weight: 700; color: var(--k-ok); white-space: nowrap; }
+/* Das Wort steht unsichtbar schon da, sonst bricht eine lange Antwort erst beim Prüfen um */
+.k-q__opt::after { content: "richtig"; visibility: hidden; margin-left: auto; padding-left: var(--sp-3); font-size: var(--fs-sm); font-weight: 700; white-space: nowrap; }
+.k-q__opt.is-right::after { visibility: visible; color: var(--k-ok); }
 .k-q__opt.is-wrong { background: var(--k-bad-bg); }
-.k-q__opt.is-wrong::after { content: "falsch"; margin-left: auto; padding-left: var(--sp-3); font-size: var(--fs-sm); font-weight: 700; color: var(--k-bad); white-space: nowrap; }
+.k-q__opt.is-wrong::after { content: "falsch"; visibility: visible; color: var(--k-bad); }
 .k-q__input { font: inherit; font-family: var(--dhbw-font-mono); min-height: 44px; padding: 6px 10px; border: 2px solid var(--linie-feld); border-radius: var(--r-base); width: min(100%, 22em); background: var(--surface); }
-.k-q__actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-3); }
-.k-q__fb { margin-top: var(--sp-3); padding: var(--sp-3) var(--sp-4); border-left: 3px solid; }
+.k-q__actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-3); min-height: 40px; }   /* bleibt stehen, wenn alle Knöpfe weg sind */
+@media (max-width: 1099px), (pointer: coarse) { .k-q__actions { min-height: 44px; } }
+.k-q__platz { display: grid; }
+.k-q__platz > * { grid-area: 1 / 1; min-width: 0; }
+.k-q__mass { visibility: hidden; }
+.k-q__fb, .k-q__mass { margin-top: var(--sp-3); padding: var(--sp-3) var(--sp-4); border-left: 3px solid; }
+/* Platz für die Rückmeldung bleibt reserviert, damit beim Prüfen nichts nach unten rutscht */
+.k-q__fb { min-height: 110px; box-sizing: border-box; }
+.k-q__fb[hidden] { display: block !important; visibility: hidden; }
 .k-q__fb.is-right { background: var(--k-ok-bg); border-color: var(--k-ok); }
 .k-q__fb.is-wrong { background: var(--k-bad-bg); border-color: var(--k-bad); }
-.k-q__fb strong:first-child { display: block; }
+.k-q__fb strong:first-child, .k-q__mass strong:first-child { display: block; }
 .k-score { margin-top: var(--sp-4); display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-5); align-items: baseline; }
 .k-score__val { font-size: var(--fs-xl); font-weight: 700; color: var(--akzent-text); line-height: 1; }
 
@@ -394,17 +404,18 @@ code.k-i { font-family: var(--dhbw-font-mono); font-size: .9em; background: var(
 
 /* ── Print ──────────────────────────────────────────────────── */
 @media print {
+  .k-q__fb[hidden], .k-q__mass, .k-predict__result.is-vorab { display: none !important; }
   .k-toc, .k-skip, .k-runner__bar, .k-q__actions, .k-copy__bar { display: none !important; }
   details.k-deep, details.k-dozent { break-inside: avoid; }
 }
 
 /* Quiz-Optionen: Symbol vor „richtig“/„falsch“ (nicht nur Farbe) */
-.k-q__opt.is-right::after, .k-q__opt.is-wrong::after { display: inline-flex; align-items: center; gap: .35em; }
+.k-q__opt::after { display: inline-flex; align-items: center; gap: .35em; }
 .k-q__opt.is-right::after { background: none; }
-.k-q__opt.is-right::before, .k-q__opt.is-wrong::before { content: ""; order: 2; margin-left: auto; width: 1.1em; height: 1.1em; flex: none; margin-top: 3px; }
+.k-q__opt::before { content: ""; order: 2; margin-left: auto; width: 1.1em; height: 1.1em; flex: none; margin-top: 3px; }
 .k-q__opt.is-right::before { background: var(--k-ok); -webkit-mask: var(--ic-check) center / contain no-repeat; mask: var(--ic-check) center / contain no-repeat; }
 .k-q__opt.is-wrong::before { background: var(--k-bad); -webkit-mask: var(--ic-x) center / contain no-repeat; mask: var(--ic-x) center / contain no-repeat; }
-.k-q__opt.is-right::after, .k-q__opt.is-wrong::after { order: 3; margin-left: 0; }
+.k-q__opt::after { order: 3; margin-left: 0; }
 
 /* Kopfzeile der Lerneinheit so breit wie das Seitenraster */
 body[data-page="lerneinheit"] .dhbw-header__inner { max-width: 1540px; }

@@ -1,1 +1,2 @@
-# Lade mit „Meinen Code laden“ deinen Code aus Station 6 und ergänze ihn.
+# Lade „Sieben Versuche“
+# und ergänze es.

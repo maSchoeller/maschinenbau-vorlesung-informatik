@@ -3,7 +3,7 @@
    Vertrag: docs/app/FORTSCHRITT.md, Abschnitte 3 und 7. Läuft nach kern.js und speicher-azure.js, vor dem Bestand.
    Aufgezeichnet wird nur, wenn angemeldet UND zugestimmt, und nur auf Lektionsseiten (body[data-lesson]).
    Gespeichert über KursSpeicher (kein eigener Schreibweg): inf-mb/<lektion>/akte:<aufgabe>:<geraet>.
-   Die Laufzeit-Skripte (aufgaben.js, kurs.js, pap-editor.js) rufen versuch, tipp, loesungGesehen und geloest.
+   Die Laufzeit-Skripte (aufgaben.js, kurs.js, pap-editor.js) rufen versuch, tipp, loesungGesehen und eingabe.
    Außerdem: „Ich hänge“ und „Wie war’s?“ an den Aufgaben und die Hinweisleiste unten.
    Fremdtexte nur per textContent. Zeiten werden gespeichert, aber Studierenden nie gezeigt.
    ============================================================= */
@@ -86,7 +86,7 @@
   function alleSchreiben() {
     if (uhr) { clearTimeout(uhr); uhr = null; }
     if (!aktiv()) { offen = {}; return; }
-    Object.keys(offen).forEach(function (p) { if (offen[p].neu) schreibe(p); });
+    Object.keys(offen).forEach(function (p) { if (offen[p].neu && (offen[p].echt || lesen(p))) schreibe(p); });
   }
   function aendern(lektion, id, fn) {
     id = kennung(id);
@@ -96,7 +96,9 @@
 
   /* ── Aktive Zeit ─────────────────────────────────────────── */
   var zuletztPfad = null, zuletztZeit = 0;
-  function eingabe(lektion, id) {
+  /* nurBeruehrt: Antippen oder eine Taste ohne Änderung. Das zählt zur Zeit, legt aber noch keine Akte an: „in Arbeit“
+     ist eine Aufgabe erst nach Änderung, Ausführen oder Prüfen. */
+  function eingabe(lektion, id, nurBeruehrt) {
     id = kennung(id);
     if (!id || !lektionOk(lektion) || !aktiv() || doc.visibilityState === 'hidden') return;
     var p = pfad(lektion, id), t = Date.now(), jetzt = new Date(t).toISOString();
@@ -104,6 +106,7 @@
     if (!o || o.za !== za()) o = offen[p] = { ms: 0, g: jetzt, z: jetzt, za: za(), neu: false };
     if (zuletztPfad === p && t - zuletztZeit > 0 && t - zuletztZeit <= PAUSE_MAX) o.ms += t - zuletztZeit;
     o.z = jetzt; o.neu = true;
+    if (nurBeruehrt !== true) o.echt = true;
     zuletztPfad = p; zuletztZeit = t;
     if (!uhr) uhr = setTimeout(alleSchreiben, BUENDEL);
   }
@@ -112,11 +115,15 @@
     if (!t || t.closest('.kp-zeile') || (ziel.closest && ziel.closest('.kp-zeile'))) return null;
     return t.getAttribute('data-akte') || t.getAttribute('data-id');
   }
+  /* Zeiger zählen nur beim Loslassen auf etwas Bedienbarem: Wischen zum Rollen (endet mit pointercancel) und ein Tipp
+     auf Text sind keine Arbeit. Auch ein Knopfdruck zählt nur zur Zeit (nurBeruehrt). */
+  var BEDIENBAR = 'button, input, textarea, select, label, summary, svg, [draggable="true"], [contenteditable="true"], .cm-editor';
   function beiEingabe(e) {
+    if (e.type === 'pointerup' && !(e.target && e.target.closest && e.target.closest(BEDIENBAR))) return;
     var id = aufgabeVon(e.target);
-    if (id) eingabe(doc.body.getAttribute('data-lesson'), id);
+    if (id) eingabe(doc.body.getAttribute('data-lesson'), id, e.type !== 'input');
   }
-  ['keydown', 'input', 'pointerdown'].forEach(function (typ) { doc.addEventListener(typ, beiEingabe, true); });
+  ['keydown', 'input', 'pointerup'].forEach(function (typ) { doc.addEventListener(typ, beiEingabe, true); });
   /* in der Fangphase auf window: vor den Sicherungen und dem Abgleich beim Verlassen */
   window.addEventListener('visibilitychange', function () { if (doc.visibilityState === 'hidden') { alleSchreiben(); zuletztPfad = null; } }, true);
   window.addEventListener('pagehide', alleSchreiben, true);
@@ -143,11 +150,6 @@
     });
     if (a) zeilenAktualisieren();
   }
-  /* gelöst ohne Prüflauf (Selbstbewertung der Klausuraufgabe) */
-  function geloest(lektion, id, code) {
-    var a = aendern(lektion, id, function (akte, jetzt) { loesen(akte, jetzt, code); });
-    if (a) zeilenAktualisieren();
-  }
   function tipp(lektion, id, nummer) {
     aendern(lektion, id, function (akte) { akte.t = Math.max(akte.t || 0, zahl(nummer) || (akte.t || 0) + 1); });
   }
@@ -162,7 +164,7 @@
   }
 
   window.KursProtokoll = {
-    versuch: versuch, geloest: geloest, tipp: tipp, loesungGesehen: loesungGesehen,
+    versuch: versuch, tipp: tipp, loesungGesehen: loesungGesehen,
     haengt: haengt, einschaetzung: einschaetzung, eingabe: eingabe, aktiv: aktiv, fehlerArt: fehlerArt,
     sichern: alleSchreiben,
     /* Zustimmung zurückgezogen: nichts mehr nachschreiben */
@@ -211,6 +213,10 @@
     function zeigen() {
       var a = lesen(pfad(lektion, kennung(id))) || {};
       var fertig = !!a.l || !!(KS.sofort.lesen(KS.pfad(lektion, 'aufg')) || {})[id];
+      /* Auf der Arbeitsfläche steht der Knopf in der Meldezeile, damit man ihn ohne Rollen sieht. In der Klausuraufgabe fehlt dort der Platz. */
+      var neben = aufgabe.querySelector('.l-neben');
+      if (neben && aufgabe.getAttribute('data-a') !== 'klausur' && hk.parentNode !== neben) { hk.classList.add('kp-haengt'); neben.insertBefore(hk, neben.firstChild); }
+      hk.style.visibility = fertig ? 'hidden' : '';
       box.classList.toggle('is-geloest', fertig);
       hk.setAttribute('aria-pressed', a.h ? 'true' : 'false');
       hinweis.textContent = a.h ? 'Dein Dozent sieht das.' : '';
@@ -219,13 +225,13 @@
     hk.addEventListener('click', function () { haengt(lektion, id, hk.getAttribute('aria-pressed') !== 'true'); zeigen(); });
     aufgabe.appendChild(box);
     zeigen();
-    return { box: box, zeigen: zeigen };
+    return { box: box, knopf: hk, zeigen: zeigen };
   }
   function zeilenAktualisieren() { zeilen.forEach(function (z) { z.zeigen(); }); }
   function zeilenAnpassen() {
     if (!lektionOk(doc.body && doc.body.getAttribute('data-lesson'))) return;
     if (!aktiv()) {
-      zeilen.forEach(function (z) { if (z.box.parentNode) z.box.parentNode.removeChild(z.box); });
+      zeilen.forEach(function (z) { [z.box, z.knopf].forEach(function (n) { if (n.parentNode) n.parentNode.removeChild(n); }); });
       zeilen = [];
     } else if (!zeilen.length) {
       zeilen = Array.prototype.slice.call(doc.querySelectorAll(PRUEFBAR)).map(baueZeile);
@@ -248,21 +254,14 @@
     var ziel = doc.querySelector('[data-app-slot="meldungen"]');
     var seite = doc.body && doc.body.getAttribute('data-page');
     if (!ziel || !s || ['konto', 'dozent', 'offline', '404'].indexOf(seite) >= 0) return;
-    var gast = !s.angemeldet;
-    if (!gast && (s.zustimmung !== null || s.dozent)) return;
+    if (s.angemeldet) return;   /* Angemeldete fragt der Startdialog (app/startdialog.js) */
     try { if (window.localStorage.getItem(WEG_SCHLUESSEL) === heute()) return; } catch (e) { /* ohne Speicher: zeigen */ }
     leiste = neu('div', 'kp-hinweis');
     leiste.setAttribute('role', 'status');
-    leiste.appendChild(neu('span', 'kp-hinweis__text', gast ? 'Melde dich an, damit dein Dozent dir helfen kann.' : 'Dein Dozent kann dir noch nicht helfen.'));
-    var tun;
-    if (gast) {
-      tun = neu('button', 'kp-hinweis__aktion', 'Anmelden');
-      tun.type = 'button';
-      tun.addEventListener('click', function () { KA.konto.anmelden(); });
-    } else {
-      tun = neu('a', 'kp-hinweis__aktion', 'Mitmachen');
-      tun.setAttribute('href', KA.url('konto.html#mitmachen'));
-    }
+    leiste.appendChild(neu('span', 'kp-hinweis__text', 'Melde dich an, damit dein Dozent dir helfen kann.'));
+    var tun = neu('button', 'kp-hinweis__aktion', 'Anmelden');
+    tun.type = 'button';
+    tun.addEventListener('click', function () { KA.konto.anmelden(); });
     leiste.appendChild(tun);
     var zu = neu('button', 'kp-hinweis__zu');
     zu.type = 'button';

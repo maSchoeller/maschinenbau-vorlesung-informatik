@@ -42,3 +42,25 @@ def test_grenzfall_null():
 def test_sechzig():
     """60 Euro: Rabatt 5 Prozent, Gesamt 62.70 Euro"""
     _pruefe(60, 5, 62.70)
+
+def _rueckgaben(name, starte):
+    # Was die Funktion name zurückgibt, während das Programm läuft
+    import sys
+    werte = []
+    def merke(rahmen, ereignis, wert):
+        if ereignis == "return" and rahmen.f_code.co_name == name:
+            werte.append(wert)
+    sys.setprofile(merke)
+    try:
+        starte()
+    finally:
+        sys.setprofile(None)
+    return werte
+
+def test_funktion():
+    """rabatt_satz(betrag) gibt bei 80 Euro 5 zurück"""
+    werte = _rueckgaben("rabatt_satz", lambda: run_program(["80"]))
+    if not werte:
+        fehler("Die Funktion rabatt_satz wird nicht aufgerufen.")
+    if 5 not in werte:
+        fehler("rabatt_satz(80) gibt %s zurück, erwartet war 5." % werte[0])

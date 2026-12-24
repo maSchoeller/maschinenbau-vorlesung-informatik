@@ -1,69 +1,81 @@
 /* =============================================================
-   v13.css – Stile der Bausteine von Termin 13 (daten, zaehlliste, listefunktion in explorables-v13.js, Präfix v13-)
+   v13.css – Stile der Bausteine von Termin 13 (nachbar, merker, wort in explorables-v13.js, Präfix v13-)
    Baut auf kurs.css auf. Rot nur für den aktiven Zustand.
-   Zustand steht immer auch als Wort, Zeichen oder Linienstärke da, nie nur als Farbe. Nur Desktop und Tablet (ab 768 px).
+   Zustand steht immer auch als Wort, Form oder Linienstärke da, nie nur als Farbe. Nur Desktop und Tablet (ab 768 px).
    ============================================================= */
 [class^="v13-"][hidden], [class*=" v13-"][hidden] { display: none; }
-.v13-titel { margin: 0 0 var(--sp-1); font-size: var(--fs-sm); font-weight: 600; color: var(--k-muted); }
+.v13-titel { margin: var(--sp-3) 0 var(--sp-1); font-size: var(--fs-sm); font-weight: 600; color: var(--k-muted); }
 .v13-aktion {
   min-height: 44px; min-width: 44px; padding: var(--sp-2) var(--sp-4); font: inherit; font-weight: 600; color: var(--surface); background: var(--text); cursor: pointer;
   border: 2px solid var(--text); border-radius: var(--r-base); font-size: 1.05em;
 }
 .v13-aktion--leise { background: var(--surface); color: var(--text); }
 .v13-aktion.is-aus { opacity: .5; cursor: default; text-decoration: line-through; }
-.v13-aktion:focus-visible, .v13-wahl input:focus-visible { outline: 3px solid var(--k-focus); outline-offset: 2px; }
 .v13-aktionen { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin: var(--sp-3) 0; }
+.v13-wahlgruppe { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-3) 0; }
+.v13-wahl { min-height: 44px; min-width: 44px; padding: var(--sp-2) var(--sp-4); font: inherit; font-weight: 700; color: var(--text); background: var(--surface); cursor: pointer; border: 2px solid var(--text); border-radius: var(--r-base); }
+.v13-wahl[aria-pressed="true"] { border-color: var(--red-dark); background: var(--red-tint); box-shadow: inset 0 -4px 0 var(--red-dark); }
+.v13-aktion:focus-visible, .v13-wahl:focus-visible, .v13-regler:focus-visible, .v13-auswahl:focus-visible { outline: 3px solid var(--k-focus); outline-offset: 2px; }
 .v13-jetzt { margin: var(--sp-3) 0; font-weight: 600; }
-.v13-meldung { margin: 0 0 var(--sp-3); padding: var(--sp-3) var(--sp-4); font-weight: 700; color: var(--k-bad); border-left: 6px solid var(--k-bad); background: var(--red-tint); }
-.v13-wahl { margin: 0 0 var(--sp-3); padding: 0; border: 0; display: grid; gap: var(--sp-2); }
-.v13-wahl legend { padding: 0; margin-bottom: var(--sp-2); font-size: var(--fs-sm); font-weight: 600; color: var(--k-muted); }
-.v13-wahl__zeile { display: flex; align-items: center; gap: var(--sp-3); min-height: 44px; padding: 0 var(--sp-3); border: 2px solid var(--k-line); border-radius: var(--r-base); background: var(--surface); font-weight: 600; cursor: pointer; }
-.v13-wahl__zeile:has(input:checked) { border-color: var(--red-dark); border-left-width: 8px; background: var(--red-tint); }
-.v13-wahl input { width: 22px; height: 22px; accent-color: var(--text); }
+.v13-hinweis-klein { margin: var(--sp-3) 0 0; }
+.v13-ergebnis { margin: var(--sp-3) 0; padding: var(--sp-3) var(--sp-4); font-size: 1.25em; font-weight: 700; border: 3px solid var(--text); border-left-width: 10px; border-radius: var(--r-base); background: var(--red-tint); }
+.v13-zaehler { margin: var(--sp-3) 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.v13-feldzeile { display: grid; gap: var(--sp-1); margin-bottom: var(--sp-3); max-width: 280px; }
+.v13-feldzeile label { font-size: var(--fs-sm); font-weight: 600; }
+.v13-auswahl { font: inherit; min-height: 44px; padding: var(--sp-2) var(--sp-3); color: var(--text); background: var(--surface); border: 2px solid var(--text); border-radius: var(--r-base); }
 
-/* daten */
-.v13-daten { display: grid; grid-template-columns: minmax(0, 15em) minmax(0, 340px) minmax(0, 1fr); gap: var(--sp-4) var(--sp-5); align-items: start; }
-.v13-daten > .v13-jetzt { grid-column: 1 / -1; margin: 0; }
-.v13-treffer { margin: 0 0 var(--sp-3); padding: var(--sp-3) var(--sp-4); font-size: 1.3em; font-weight: 700; font-variant-numeric: tabular-nums; border: 3px solid var(--text); border-left-width: 10px; border-radius: var(--r-base); background: var(--red-tint); }
-.v13-legende { margin: 0; }
-.v13-feld { display: block; width: 100%; max-width: 340px; height: auto; }
-.v13-feld__rahmen { fill: var(--surface); stroke: var(--text); stroke-width: 2; }
-.v13-feld__skala { font-size: 11px; fill: var(--k-muted); font-variant-numeric: tabular-nums; }
-.v13-feld__achse { font-size: 12px; font-weight: 600; fill: var(--text); }
-.v13-bsp--lernen { fill: var(--surface); stroke: var(--text); stroke-width: 2; }
-.v13-bsp--sport { fill: var(--text); stroke: var(--text); stroke-width: 2; }
-.v13-test { fill: var(--surface); stroke: var(--text); stroke-width: 2; }
-.v13-test.is-ok { stroke-width: 3; }
-.v13-test.is-falsch { stroke: var(--red-dark); stroke-width: 3; stroke-dasharray: 3 2; }
-.v13-test__name { font-size: 13px; font-weight: 700; fill: var(--text); }
-.v13-tabelle { width: 100%; }
-.v13-tabelle th, .v13-tabelle td { font-variant-numeric: tabular-nums; }
-.v13-vorschlag { font-weight: 700; white-space: nowrap; }
-.v13-vorschlag.is-falsch { color: var(--k-bad); }
+/* nachbar */
+.v13-nachbar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--sp-4) var(--sp-5); align-items: start; }
+.v13-reglerzeile { display: grid; grid-template-columns: minmax(0, 1fr) 2.5em; gap: var(--sp-1) var(--sp-3); align-items: center; margin-bottom: var(--sp-3); }
+.v13-reglerzeile label { grid-column: 1 / -1; font-size: var(--fs-sm); font-weight: 600; }
+.v13-regler { width: 100%; min-height: 44px; accent-color: var(--text); }
+.v13-wert { font-weight: 700; font-size: 1.2em; font-variant-numeric: tabular-nums; }
+.v13-feld { display: block; width: 100%; max-width: 480px; height: auto; background: var(--surface); border: 2px solid var(--text); border-radius: var(--r-base); cursor: crosshair; }
+.v13-gitter { stroke: var(--k-line); stroke-width: 1; }
+.v13-rahmen { fill: none; stroke: var(--text); stroke-width: 1.5; }
+.v13-achse { font-size: 12px; fill: var(--k-muted); font-weight: 600; }
+.v13-achse--name { font-size: 13px; fill: var(--text); }
+.v13-beschr { font-size: 11px; font-weight: 700; fill: var(--text); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
+.v13-m--lernen { fill: var(--surface); stroke: var(--text); stroke-width: 2.5; }
+.v13-m--sport { fill: var(--text); stroke: var(--text); stroke-width: 2.5; }
+.v13-m--neu { fill: var(--red-dark); stroke: var(--text); stroke-width: 2; }
+.v13-linie { stroke: var(--red-dark); stroke-width: 3; stroke-dasharray: 7 4; }
+.v13-abst { font-size: 12px; font-weight: 700; fill: var(--text); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; }
+.v13-legende { margin: var(--sp-2) 0 0; }
+.v13-nachbarn { margin: var(--sp-3) 0 0; padding: 0; list-style: none; display: grid; gap: var(--sp-1); }
+.v13-nachbarn__zeile { display: flex; flex-wrap: wrap; gap: var(--sp-3); padding: var(--sp-1) var(--sp-3); border: 2px solid var(--k-line); border-radius: var(--r-base); background: var(--surface); font-variant-numeric: tabular-nums; }
+.v13-nachbarn__nr { font-weight: 700; }
+.v13-nachbarn__abst { margin-left: auto; font-weight: 600; }
 
-/* zaehlliste */
-.v13-wuerfe { margin: 0 0 var(--sp-3); font-weight: 600; min-height: 1.5em; font-variant-numeric: tabular-nums; }
-.v13-zellen { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0 0 var(--sp-3); }
-.v13-zelle { display: grid; justify-items: center; min-width: 4em; border: 2px solid var(--text); border-radius: var(--r-base); background: var(--surface); overflow: hidden; }
-.v13-zelle__index { width: 100%; padding: 2px var(--sp-2); text-align: center; font-size: var(--fs-sm); font-weight: 600; color: var(--k-muted); border-bottom: 2px solid var(--k-line); }
-.v13-zelle__inhalt { padding: var(--sp-2) var(--sp-3); font-size: 1.6em; font-weight: 700; font-variant-numeric: tabular-nums; }
-.v13-zelle.is-aktiv { border-color: var(--red-dark); border-width: 4px; background: var(--red-tint); }
-.v13-zelle.is-aktiv .v13-zelle__index { color: var(--text); border-bottom-color: var(--red-dark); }
-.v13-codeblock { display: grid; gap: var(--sp-1); margin: var(--sp-3) 0; }
-.v13-code { margin: 0; padding: var(--sp-2) var(--sp-3); font-family: var(--font-mono, ui-monospace, Consolas, monospace); background: var(--surface); border: 2px solid var(--k-line); border-radius: var(--r-base); overflow-x: auto; }
-.v13-code:last-child { border-color: var(--text); font-weight: 700; }
+/* merker */
+.v13-kaesten { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin: var(--sp-3) 0; padding: 0; list-style: none; }
+.v13-kasten { display: grid; justify-items: center; gap: 2px; min-width: 4.4em; padding: var(--sp-2) var(--sp-3); border: 2px solid var(--text); border-radius: var(--r-base); background: var(--surface); }
+.v13-kasten__wert { font-size: 1.7em; font-weight: 700; font-variant-numeric: tabular-nums; }
+.v13-kasten__nr { font-size: var(--fs-sm); color: var(--k-muted); }
+.v13-kasten.is-gesehen { border-style: dashed; }
+.v13-kasten.is-jetzt { border-color: var(--red-dark); border-width: 4px; background: var(--red-tint); }
+.v13-merker { display: inline-grid; justify-items: center; gap: 2px; min-width: 8em; padding: var(--sp-3) var(--sp-4); border: 3px solid var(--text); border-radius: var(--r-base); background: var(--surface); }
+.v13-merker.is-neu { border-color: var(--red-dark); background: var(--red-tint); box-shadow: inset 0 -6px 0 var(--red-dark); }
+.v13-merker__name { font-family: var(--font-mono, ui-monospace, Consolas, monospace); font-weight: 700; }
+.v13-merker__wert { font-size: 2em; font-weight: 700; font-variant-numeric: tabular-nums; }
+.v13-merker.is-leer .v13-merker__wert { color: var(--k-muted); font-size: 1.2em; font-style: italic; }
 
-/* listefunktion */
-.v13-lf__spalten { display: grid; grid-template-columns: minmax(0, 1fr) 4em minmax(0, 1fr); gap: var(--sp-3); align-items: start; margin: var(--sp-3) 0; }
-.v13-prog { display: grid; gap: 2px; margin-bottom: var(--sp-3); }
-.v13-zeile { margin: 0; padding: var(--sp-1) var(--sp-3); font-family: var(--font-mono, ui-monospace, Consolas, monospace); font-size: .95em; white-space: pre; overflow-x: auto; background: var(--surface); border: 2px solid var(--k-line); border-radius: var(--r-base); }
-.v13-zeile.is-jetzt { border-color: var(--red-dark); border-left-width: 8px; background: var(--red-tint); font-weight: 700; }
-.v13-name { margin: 0; min-height: 2.6em; padding: var(--sp-2) var(--sp-3); font-family: var(--font-mono, ui-monospace, Consolas, monospace); font-weight: 700; border: 2px dashed var(--k-line); border-radius: var(--r-base); }
-.v13-name:empty { visibility: hidden; }
-.v13-strich { align-self: center; height: 0; border-top: 4px dotted var(--k-line); }
-.v13-strich.is-an { border-top: 4px solid var(--text); }
-.v13-ausgabe { margin: 0 0 var(--sp-3); padding: var(--sp-3) var(--sp-4); font-family: var(--font-mono, ui-monospace, Consolas, monospace); font-weight: 700; border: 3px solid var(--text); border-left-width: 10px; border-radius: var(--r-base); background: var(--red-tint); }
+/* wort */
+.v13-trainingstext { margin: 0 0 var(--sp-3); padding: var(--sp-3) var(--sp-4) var(--sp-3) calc(var(--sp-4) + 1.5em); border: 2px solid var(--k-line); border-radius: var(--r-base); background: var(--surface); font-family: var(--font-mono, ui-monospace, Consolas, monospace); }
+.v13-satz { margin: var(--sp-3) 0; padding: var(--sp-3) var(--sp-4); min-height: 3em; font-size: 1.25em; font-weight: 700; border: 3px solid var(--text); border-radius: var(--r-base); background: var(--surface); }
+.v13-satz.is-leer { font-weight: 400; font-style: italic; color: var(--k-muted); border-style: dashed; }
+.v13-balken { margin: 0 0 var(--sp-3); padding: 0; list-style: none; display: grid; gap: var(--sp-2); }
+.v13-balken__zeile { display: grid; grid-template-columns: 8em minmax(0, 1fr) 9em; gap: var(--sp-3); align-items: center; font-variant-numeric: tabular-nums; }
+.v13-balken__wort { font-weight: 700; }
+.v13-balken__spur { display: block; height: 18px; border: 2px solid var(--text); border-radius: 9px; background: var(--surface); overflow: hidden; }
+.v13-balken__fuell { display: block; height: 100%; background: var(--text); }
+.v13-balken__zahl { font-size: var(--fs-sm); font-weight: 600; }
+.v13-gezogen { margin: 0 0 var(--sp-3); padding: 0; list-style: none; display: grid; gap: var(--sp-1); }
+.v13-gezogen__zeile { display: flex; flex-wrap: wrap; gap: var(--sp-4); padding: var(--sp-1) var(--sp-3); border: 2px solid var(--k-line); border-radius: var(--r-base); background: var(--surface); }
+.v13-gezogen__zeile.is-falsch { border-color: var(--red-dark); border-left-width: 8px; }
+.v13-gezogen__urteil { margin-left: auto; font-weight: 700; }
 
-@media (max-width: 1099px) { .v13-daten { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1099px) { .v13-nachbar { grid-template-columns: minmax(0, 1fr); } }
 /* Schmaler Inhalt (breites Tutor-Panel): einspaltig wie unter 1100 px */
-html.app-eng .v13-daten { grid-template-columns: minmax(0, 1fr); }
+html.app-eng .v13-nachbar { grid-template-columns: minmax(0, 1fr); }
+html.app-eng .v13-balken__zeile { grid-template-columns: 6em minmax(0, 1fr) 8em; }

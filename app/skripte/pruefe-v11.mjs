@@ -1,13 +1,8 @@
 /* =============================================================
-   pruefe-v11.mjs – Bedienung der Bausteine bytewerk, bestwert und fach im Browser (Termin 11)
-   Aufruf:  node skripte/pruefe-v11.mjs [Ausgabeordner, Standard: dist]   (erst bauen)
-   Startet einen kleinen statischen Server, kein Emulator nötig. Chromium, 1440×900.
-   Die Lerneinheit wird im Ordner lektionen/ gesucht (Datei beginnt mit v11-, ist nicht das Labor).
-   Geprüft: Byte-Werkstatt (Ausgangszustand mit „?“ und ohne Ergebnis, Startbytes, Kippen, UND 14 und 20, ODER 7E, XOR 6A, B wie A und
-   XOR gleich 0000 0000, Ergebnis folgt den Schaltern), Bestwert merken (Ausgangszustand mit Startwert 1000, leere Tabelle, ohne Verlauf;
-   Startwert 1000 gibt 6, 4, 4; Startwert 0 gibt 0, 0, 0; Versuche einstellbar, gespielte Runden gesperrt, nach drei Runden gesperrt;
-   Von vorn), Liste mit Fächern (Ausgangszustand ohne Nummern und ohne Länge, Lesen von Fach 1 gibt 3, danach die Nummern 0 bis 3,
-   Ändern, len, IndexError wörtlich, negative Nummern und Text abgelehnt, Von vorn), kein Gedankenstrich, keine Skriptfehler.
+   pruefe-v11.mjs – Termin 11 im Browser: Bausteine zeichen, scheibe, durchgehen, ordchr, die zwei Übungen der Theorie
+   und jede Code-Aufgabe (Vorlage besteht nicht, Lösung besteht). Optional Fotos beider Seiten.
+   Aufruf:  node skripte/pruefe-v11.mjs [Ausgabeordner, Standard: dist] [--port 4511] [--bilder <Ordner>]   (erst bauen)
+   Startet einen kleinen statischen Server, kein Emulator nötig. Chromium.
    ============================================================= */
 import http from 'node:http';
 import fs from 'node:fs';
@@ -16,12 +11,14 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const HIER = path.dirname(fileURLToPath(import.meta.url));
-const WURZEL = path.resolve(HIER, '..', process.argv[2] || 'dist');
+const args = process.argv.slice(2);
+const option = (n) => (args.includes(n) ? args.splice(args.indexOf(n), 2)[1] : null);
+const PORT = Number(option('--port') || 0);
+const BILDER = option('--bilder');
+const WURZEL = path.resolve(HIER, '..', args[0] || 'dist');
+const QUELLE = path.join(HIER, '..', 'inhalte', 'v11');
 if (!fs.existsSync(WURZEL)) { console.error('Ausgabeordner fehlt: ' + WURZEL); process.exit(2); }
-const SEITEN = path.join(WURZEL, 'lektionen');
-const seite = fs.existsSync(SEITEN) ? fs.readdirSync(SEITEN).find((n) => /^v11-.*\.html$/.test(n) && !/labor/.test(n)) : null;
-if (!seite) { console.error('Lerneinheit von Termin 11 nicht gefunden in ' + SEITEN); process.exit(2); }
-const TYPEN = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' };
+const TYPEN = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.zip': 'application/zip', '.whl': 'application/zip', '.py': 'text/plain; charset=utf-8', '.mp4': 'video/mp4', '.vtt': 'text/vtt' };
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]);
   if (p.endsWith('/')) p += 'index.html';
@@ -30,8 +27,9 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { 'content-type': TYPEN[path.extname(f)] || 'application/octet-stream' });
   fs.createReadStream(f).pipe(res);
 });
-await new Promise((r) => server.listen(0, '127.0.0.1', r));
+await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
 const BASIS = 'http://127.0.0.1:' + server.address().port;
+const THEORIE = BASIS + '/lektionen/v11-geheimbotschaften.html', PROG = BASIS + '/lektionen/v11-labor.html';
 
 const ok = [], fehler = [];
 function pruefe(b, text, info) {
@@ -39,153 +37,114 @@ function pruefe(b, text, info) {
   (b ? ok : fehler).push(z);
   console.log((b ? '  ok      ' : '  FEHLER  ') + z);
 }
+const lies = (p) => fs.readFileSync(path.join(QUELLE, p), 'utf8').replace(/\r\n/g, '\n');
 const browser = await chromium.launch();
 try {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'de-DE', serviceWorkers: 'block', reducedMotion: 'no-preference' });
+  const ctx = await browser.newContext({ viewport: { width: 1180, height: 748 }, hasTouch: true, locale: 'de-DE', serviceWorkers: 'block' });
   const p = await ctx.newPage();
   const probleme = [];
   p.on('pageerror', (e) => probleme.push(String(e.message || e)));
-  await p.goto(BASIS + '/lektionen/' + seite);
-  await p.locator('[data-explorable="bytewerk"] .v11-bit').first().waitFor({ timeout: 30000 });
-  const text = async (l) => (await l.innerText()).trim();
-  const liste = async (l) => (await l.allInnerTexts()).map((x) => x.trim());
 
-  console.log('\n== bytewerk');
-  const b = p.locator('[data-explorable="bytewerk"]');
-  const reihen = b.locator('.v11-reihe');
-  const bitsA = reihen.nth(0).locator('.v11-bit'), bitsB = reihen.nth(1).locator('.v11-bit');
-  const zellen = b.locator('.v11-erg__bit');
-  const zahlen = b.locator('.v11-reihe--erg .v11-zahlen');
-  const lesenBits = async (l) => (await l.locator('.v11-bit__zahl').allInnerTexts()).join('');
-  const op = (n) => b.getByRole('button', { name: n, exact: true });
-  pruefe(await bitsA.count() === 8 && await bitsB.count() === 8, 'zwei Bytes mit je acht Schaltern');
-  pruefe(await lesenBits(reihen.nth(0)) === '01011100' && await lesenBits(reihen.nth(1)) === '00110110', 'Vorbelegung: A ist 0101 1100, B ist 0011 0110');
-  pruefe((await liste(bitsA.locator('.v11-bit__wert'))).join(',') === '128,64,32,16,8,4,2,1', 'die Stellenwerte stehen an den Schaltern: 128 bis 1');
-  pruefe((await liste(zellen)).join('') === '????????' && /dezimal \?, hex \?/.test(await text(zahlen)), 'im Ausgangszustand zeigt das Ergebnis nur „?“');
-  const anfang = await text(b);
-  pruefe(!/0001 0100|0111 1110|0110 1010|\b20\b|\b126\b|\b106\b|\b7E\b|\b6A\b|\b14\b/.test(anfang), 'im Ausgangszustand steht kein Ergebnis und kein Hexwert einer Verknüpfung da');
-  pruefe((await b.locator('.v11-aktion[aria-pressed="true"]').count()) === 0, 'keine Verknüpfung ist gewählt');
-  await op('UND').click();
-  pruefe((await liste(zellen)).join('') === '00010100' && /dezimal 20, hex 14/.test(await text(zahlen)), 'A UND B: 0001 0100, dezimal 20, hex 14', await liste(zellen));
-  pruefe(await op('UND').getAttribute('aria-pressed') === 'true', 'die gewählte Verknüpfung ist markiert');
-  await op('ODER').click();
-  pruefe((await liste(zellen)).join('') === '01111110' && /dezimal 126, hex 7E/.test(await text(zahlen)), 'A ODER B: 0111 1110, dezimal 126, hex 7E');
-  await op('XOR').click();
-  pruefe((await liste(zellen)).join('') === '01101010' && /dezimal 106, hex 6A/.test(await text(zahlen)), 'A XOR B: 0110 1010, dezimal 106, hex 6A');
-  /* Bit kippen: A stellenwert 128 an (A wird 1101 1100 gleich 220, XOR mit 54 gleich 234) */
-  await bitsA.nth(0).click();
-  pruefe(await lesenBits(reihen.nth(0)) === '11011100' && await bitsA.nth(0).getAttribute('aria-pressed') === 'true', 'ein Klick kippt das Bit');
-  pruefe((await liste(zellen)).join('') === '11101010' && /dezimal 234, hex EA/.test(await text(zahlen)), 'das Ergebnis folgt den Schaltern (220 XOR 54 gleich 234, EA)', await liste(zellen));
-  await bitsA.nth(0).click();
-  /* B wie A */
-  await b.getByRole('button', { name: 'B wie A' }).click();
-  pruefe(await lesenBits(reihen.nth(1)) === '01011100', 'B wie A: B hat die Bits von A');
-  pruefe((await liste(zellen)).join('') === '00000000' && /dezimal 0, hex 00/.test(await text(zahlen)), 'A XOR A ist 0000 0000');
-  await op('UND').click();
-  pruefe((await liste(zellen)).join('') === '01011100', 'A UND A ist A');
-  await bitsB.nth(7).click();
-  await op('XOR').click();
-  await bitsB.nth(7).click();
-  pruefe((await liste(zellen)).join('') === '00000000', 'zweimal dasselbe Bit kippen bringt B zurück');
-  pruefe((await b.locator('[role="status"]').innerText()).length > 0, 'die Live-Ansage hat einen Text');
-  pruefe(!/[–—]/.test(await text(b)), 'kein Gedankenstrich im Baustein');
+  console.log('\n== Theorie: Bausteine');
+  await p.goto(THEORIE);
+  await p.locator('.v11-karte').first().waitFor({ timeout: 30000 });
+  const z = p.locator('[data-explorable="zeichen"]');
+  await z.locator('input').fill('5A');
+  pruefe((await z.locator('.v11-karte__code').allInnerTexts()).join() === '53,65', 'zeichen: 5 ist 53, A ist 65');
 
-  console.log('\n== bestwert');
-  const w = p.locator('[data-explorable="bestwert"]');
-  const startK = (n) => w.getByRole('button', { name: 'bestwert = ' + n, exact: true });
-  const eine = w.getByRole('button', { name: 'Eine Runde' });
-  const vonVorn = w.getByRole('button', { name: 'Von vorn' });
-  const tab = w.locator('.v11-tabelle tbody tr');
-  const code = w.locator('.v11-code__zeile');
-  const zahlWert = w.locator('.v11-versuche__zahl');
-  const ausgabe = w.locator('.v11-ausgabe');
-  const bw = async () => (await liste(w.locator('.v11-tabelle tbody tr td:nth-child(3)'))).map((x) => x.replace(' (neu)', '')).join(',');
-  pruefe(await startK(1000).getAttribute('aria-pressed') === 'true' && /bestwert = 1000/.test(await text(code.first())), 'im Ausgangszustand steht der Startwert auf 1000');
-  pruefe((await liste(code.locator('code'))).join('|') === 'bestwert = 1000|weiter = "ja"|while weiter == "ja":|anzahl = spiel()|if anzahl < bestwert:|bestwert = anzahl|print("Bestwert:", bestwert)', 'das Hauptprogramm steht da');
-  pruefe(await tab.count() === 0 && await ausgabe.isHidden(), 'im Ausgangszustand ist die Tabelle leer und nichts ausgegeben');
-  pruefe((await liste(zahlWert)).join(',') === '6,4,7', 'Vorbelegung der Versuche: 6, 4, 7');
-  pruefe(!/lief|übersprungen/.test(await text(w.locator('.v11-code'))), 'im Ausgangszustand ist keine Zeile als gelaufen markiert');
-  await eine.click(); await eine.click(); await eine.click();
-  pruefe(await tab.count() === 3 && await bw() === '6,4,4', 'Startwert 1000: bestwert danach 6, 4, 4', await bw());
-  pruefe(/Bestwert: 6\nBestwert: 4\nBestwert: 4/.test(await text(ausgabe)), 'die Ausgabe zeigt je Runde Bestwert');
-  pruefe(/übersprungen/.test(await text(code.nth(5))), 'in der dritten Runde ist „bestwert = anzahl“ übersprungen');
-  pruefe(await eine.getAttribute('aria-disabled') === 'true', 'nach drei Runden ist „Eine Runde“ gesperrt');
-  await eine.click({ force: true });
-  pruefe(await tab.count() === 3, 'ein Klick auf den gesperrten Knopf ändert nichts');
-  /* Startwert 0 */
-  await startK(0).click();
-  pruefe(await tab.count() === 0 && /bestwert = 0/.test(await text(code.first())) && await startK(0).getAttribute('aria-pressed') === 'true', 'der Wechsel des Startwerts setzt den Lauf zurück und ändert die Zeile');
-  pruefe(await bw() === '', 'nach dem Wechsel zeigt die Tabelle nichts, auch nicht den Ausgang für Startwert 0');
-  await eine.click(); await eine.click(); await eine.click();
-  pruefe(await bw() === '0,0,0', 'Startwert 0: bestwert bleibt 0, 0, 0', await bw());
-  pruefe(/Bestwert: 0\nBestwert: 0\nBestwert: 0/.test(await text(ausgabe)), 'die Ausgabe ist dreimal Bestwert: 0');
-  /* Versuche einstellen und von vorn */
-  await vonVorn.click();
-  pruefe(await tab.count() === 0 && await eine.getAttribute('aria-disabled') === 'false', '„Von vorn“ leert die Tabelle und gibt „Eine Runde“ frei');
-  await startK(1000).click();
-  await w.getByRole('button', { name: 'Runde 1: ein Versuch mehr' }).click();
-  await w.getByRole('button', { name: 'Runde 1: ein Versuch mehr' }).click({ force: true });
-  pruefe((await liste(zahlWert)).join(',') === '7,4,7' && await w.getByRole('button', { name: 'Runde 1: ein Versuch mehr' }).getAttribute('aria-disabled') === 'true', 'Versuche gehen bis 7, dann ist Plus gesperrt');
-  for (let i = 0; i < 8; i++) await w.getByRole('button', { name: 'Runde 3: ein Versuch weniger' }).click({ force: true });
-  pruefe((await liste(zahlWert)).join(',') === '7,4,1' && await w.getByRole('button', { name: 'Runde 3: ein Versuch weniger' }).getAttribute('aria-disabled') === 'true', 'Versuche gehen bis 1, dann ist Minus gesperrt');
-  await eine.click();
-  await w.getByRole('button', { name: 'Runde 1: ein Versuch weniger' }).click({ force: true });
-  pruefe((await liste(zahlWert))[0] === '7', 'eine gespielte Runde lässt sich nicht mehr ändern');
-  await eine.click(); await eine.click();
-  pruefe(await bw() === '7,4,1', 'Versuche 7, 4, 1 geben bestwert 7, 4, 1', await bw());
-  pruefe((await w.locator('[role="status"]').innerText()).length > 0, 'die Live-Ansage hat einen Text');
-  pruefe(!/[–—]/.test(await text(w)), 'kein Gedankenstrich im Baustein');
+  const s = p.locator('[data-explorable="scheibe"]');
+  const rad = s.locator('.v11-rad'), erg = s.locator('.v11-ergebnis');
+  pruefe(await erg.innerText() === 'KDOOR', 'scheibe: HALLO mit 3 ist KDOOR', await erg.innerText());
+  const vorher = await s.boundingBox();
+  await s.getByRole('button', { name: 'Schlüssel vergrößern' }).click();
+  pruefe(await rad.getAttribute('aria-valuenow') === '4', 'scheibe: Plus-Knopf');
+  await rad.focus(); await p.keyboard.press('ArrowLeft'); await p.keyboard.press('ArrowLeft');
+  pruefe(await rad.getAttribute('aria-valuenow') === '2' && await erg.innerText() === 'JCNNQ', 'scheibe: Pfeiltasten');
+  await s.getByRole('button', { name: 'Entschlüsseln' }).click();
+  await s.locator('input').fill('jcnnq!1');
+  pruefe(await erg.innerText() === 'HALLO', 'scheibe: eigener Text, klein getippt, zurück', await erg.innerText());
+  await rad.scrollIntoViewIfNeeded();
+  const r = await rad.boundingBox(), mx = r.x + r.width / 2, my = r.y + r.height / 2, rr = r.width * 0.3;
+  await p.mouse.move(mx + rr, my); await p.mouse.down();
+  for (let w = 0; w <= 90; w += 10) await p.mouse.move(mx + rr * Math.cos(w * Math.PI / 180), my + rr * Math.sin(w * Math.PI / 180));
+  await p.mouse.up();
+  const nachZug = Number(await rad.getAttribute('aria-valuenow'));
+  pruefe(nachZug !== 2, 'scheibe: Ziehen dreht', nachZug);
+  const nachher = await s.boundingBox();
+  pruefe(Math.abs(vorher.height - nachher.height) < 1, 'scheibe: nichts springt', [vorher.height, nachher.height]);
+  for (const b of await s.locator('button').all()) { const k = await b.boundingBox(); if (k.height < 44 || k.width < 44) pruefe(false, 'Knopf kleiner als 44 px', k); }
 
-  console.log('\n== fach');
-  const f = p.locator('[data-explorable="fach"]');
-  const felder = f.locator('input[type="text"]');
-  const nrFeld = felder.nth(0), wertFeld = felder.nth(1);
-  const faecher = f.locator('.v11-fach');
-  const nummern = async () => (await liste(f.locator('.v11-fach__nr'))).join('');
-  const lesenK = f.getByRole('button', { name: 'Lesen' }), aendernK = f.getByRole('button', { name: 'Ändern' }), lenK = f.getByRole('button', { name: 'len', exact: true });
-  const meld = f.locator('.v11-meldung');
-  const aus = f.locator('.v11-ausgabe');
-  pruefe(await faecher.count() === 4 && (await liste(f.locator('.v11-fach__wert'))).join(',') === '7,3,9,4', 'vier Fächer mit 7, 3, 9, 4');
-  pruefe(await nummern() === '', 'im Ausgangszustand tragen die Fächer keine Nummern');
-  pruefe(/len\(punkte\) ergibt: \?/.test(await text(f)), 'im Ausgangszustand zeigt len ein „?“');
-  pruefe(await aus.isHidden() && await meld.isHidden(), 'im Ausgangszustand steht keine Ausgabe und keine Meldung da');
-  await nrFeld.fill('1');
-  await lesenK.click();
-  pruefe(/>>> punkte\[1\]\n3/.test(await text(aus)), 'punkte[1] liefert 3', await text(aus));
-  pruefe(await nummern() === '0123', 'nach dem ersten Lesen erscheinen die Nummern 0 bis 3', await nummern());
-  pruefe(/gelesen/.test(await text(faecher.nth(1))), 'das gelesene Fach ist markiert, auch mit Wort');
-  await nrFeld.fill('0');
-  await p.keyboard.press('Enter');
-  pruefe(/punkte\[0\]\n7/.test(await text(aus)), 'mit Enter im Nummernfeld liest der Baustein: punkte[0] ist 7');
-  await lenK.click();
-  pruefe(/len\(punkte\) ergibt: 4/.test(await text(f)), 'len zeigt 4');
-  await nrFeld.fill('4');
-  await lesenK.click();
-  pruefe(/IndexError: list index out of range/.test(await text(aus)), 'Nummer 4 gibt IndexError: list index out of range', await text(aus));
-  await nrFeld.fill('2'); await wertFeld.fill('11');
-  await aendernK.click();
-  pruefe((await liste(f.locator('.v11-fach__wert'))).join(',') === '7,3,11,4' && /punkte = \[7, 3, 11, 4\]/.test(await text(f)), 'Ändern: punkte[2] = 11 ergibt [7, 3, 11, 4]');
-  pruefe(/geändert/.test(await text(faecher.nth(2))), 'das geänderte Fach ist markiert, auch mit Wort');
-  await nrFeld.fill('6'); await wertFeld.fill('1');
-  await aendernK.click();
-  pruefe(/IndexError: list assignment index out of range/.test(await text(aus)) && /punkte = \[7, 3, 11, 4\]/.test(await text(f)), 'Ändern bei Nummer 6: IndexError wie Python, die Liste bleibt');
-  await nrFeld.fill('-1');
-  await lesenK.click();
-  pruefe(await nrFeld.getAttribute('aria-invalid') === 'true' && /Hier zählt der Baustein von 0 an\./.test(await text(meld)), 'eine negative Nummer wird abgelehnt', await text(meld));
-  await nrFeld.fill('x');
-  await lesenK.click();
-  pruefe(/Schreib eine Nummer von 0 bis 9\./.test(await text(meld)), 'Text als Nummer wird abgelehnt');
-  await nrFeld.fill('1'); await wertFeld.fill('abc');
-  await aendernK.click();
-  pruefe(await wertFeld.getAttribute('aria-invalid') === 'true' && /ganze Zahl von 0 bis 999/.test(await text(meld)), 'Text als neue Zahl wird abgelehnt');
-  await nrFeld.fill('2');
-  pruefe(await meld.isHidden(), 'beim Tippen verschwindet die Meldung');
-  pruefe((await f.locator('[role="status"]').innerText()).length > 0, 'die Live-Ansage hat einen Text');
-  await f.getByRole('button', { name: 'Von vorn' }).click();
-  pruefe(await nummern() === '' && (await liste(f.locator('.v11-fach__wert'))).join(',') === '7,3,9,4' && /ergibt: \?/.test(await text(f)) && await aus.isHidden(), '„Von vorn“ stellt den Ausgangszustand wieder her');
-  pruefe(!/[–—]/.test(await text(f)), 'kein Gedankenstrich im Baustein');
+  console.log('\n== Theorie: Übungen');
+  const aufgabe = (id) => p.locator(`.a-task[data-id="${id}"]`);
+  const pruefKnopf = (id) => aufgabe(id).getByRole('button', { name: 'Prüfen', exact: true });
+  const fertig = (id) => p.waitForFunction((i) => { const b = [...document.querySelectorAll(`.a-task[data-id="${i}"] button`)].find((x) => x.textContent === 'Prüfen'); return b && !b.disabled; }, id, { timeout: 120000 });
+  const bestanden = (id) => p.waitForFunction((i) => /Alle \d+ Tests bestanden/.test(document.querySelector(`.a-task[data-id="${i}"]`).textContent), id, { timeout: 90000 }).then(() => true, () => false);
+  const luecken = aufgabe('g-codes').locator('input');
+  for (const [i, w] of ['67', '90', 'H', 'B', 'D'].entries()) await luecken.nth(i).fill(w);
+  await pruefKnopf('g-codes').click();
+  pruefe(await bestanden('g-codes'), 'g-codes: richtig ausgefüllt besteht');
+  pruefe(await aufgabe('g-scheibe').count() === 1 && /HAUS verschlüsseln/.test(await aufgabe('g-scheibe').innerText()), 'g-scheibe: Tabelle steht da');
+  pruefe(await p.locator('#video-theorie video, video').count() >= 1, 'Video in der Theorie');
 
+  console.log('\n== Programmieren: Bausteine');
+  await p.goto(PROG + '#g-text');
+  const d = p.locator('[data-explorable="durchgehen"]');
+  await d.locator('button').first().waitFor({ timeout: 30000 });
+  await d.getByRole('button', { name: 'Nächste Runde' }).click();
+  await d.getByRole('button', { name: 'Nächste Runde' }).click();
+  pruefe(/AABB/.test(await d.locator('tbody').innerText()), 'durchgehen: nach zwei Runden AABB');
+  await p.goto(PROG + '#g-ord');
+  const o = p.locator('[data-explorable="ordchr"]');
+  await o.getByRole('button', { name: 'Buchstabe davor' }).click();
+  pruefe(/ord\("Z"\)\s+→ 90/.test(await o.innerText()) && /→ 25/.test(await o.innerText()), 'ordchr: vor A kommt Z, 90 und 25');
+
+  console.log('\n== Code-Aufgaben');
+  const setze = (id, code) => p.evaluate(([i, c]) => window.KursEditor.setValue(document.querySelector(`.a-task[data-id="${i}"] textarea`), c), [id, code]);
+  await p.goto(PROG + '#g-weiter');
+  const g1 = aufgabe('g-1').locator('input');
+  await g1.first().waitFor({ timeout: 30000 });
+  for (const [i, w] of ['65', '%', '26', 'chr'].entries()) await g1.nth(i).fill(w);
+  await pruefKnopf('g-1').click();
+  pruefe(await bestanden('g-1'), 'g-1: richtig ausgefüllt besteht');
+  for (const [id, station, lager] of [['g-r1', 'g-botschaft', 2], ['g-2', 'g-verschluesseln', 0], ['g-3', 'g-geknackt', 0], ['g-4', 'g-deine', 0], ['g-6', 'g-loeffel', 0], ['g-r2', 'g-x-schilder', 2], ['g-7', 'g-x-bits', 0], ['g-8', 'g-x-finden', 0], ['g-9', 'g-x-wort', 0]]) {
+    await p.goto(PROG + '#' + station);
+    await aufgabe(id).locator('.cm-editor').waitFor({ timeout: 30000 });
+    if (lager) pruefe(await aufgabe(id).locator('svg.kr-bild .kr-figur').count() === 1, id + ': Lager ist vor dem ersten Lauf gezeichnet');
+    await pruefKnopf(id).click(); await fertig(id);
+    pruefe(!/Alle \d+ Tests bestanden/.test(await aufgabe(id).innerText()), id + ': Vorlage besteht nicht');
+    await setze(id, lies(`labor/${id}.solution.py`));
+    await pruefKnopf(id).click(); await fertig(id);
+    pruefe(await bestanden(id), id + ': Lösung besteht');
+  }
+  await p.goto(PROG + '#g-zaehlen');
+  await aufgabe('g-5').locator('textarea, .cm-content').first().waitFor({ state: 'attached', timeout: 30000 });
+  pruefe(/Buchstaben zählen/.test(await p.locator('#g-zaehlen').innerText()), 'g-5: Plan und Klausurfeld');
+  await p.goto(PROG + '#g-deine');
+  pruefe(await p.locator('#g-deine video').count() === 1, 'Video „Zum Nachschauen“ steht bei Deine Botschaft');
   pruefe(probleme.length === 0, 'keine Skriptfehler', probleme.slice(0, 3));
+
+  if (BILDER) {
+    fs.mkdirSync(BILDER, { recursive: true });
+    for (const [breite, hoehe] of [[1180, 748], [820, 1106], [1440, 900]]) {
+      const c = await browser.newContext({ viewport: { width: breite, height: hoehe }, hasTouch: breite < 1440, locale: 'de-DE', serviceWorkers: 'block' });
+      const q = await c.newPage();
+      await q.goto(THEORIE); await q.locator('.v11-karte').first().waitFor({ timeout: 30000 });
+      await q.screenshot({ path: path.join(BILDER, `theorie-${breite}-kopf.png`) });
+      for (const id of ['g-zeichen', 'g-caesar', 'g-schluessel', 'g-selbstcheck']) {
+        await q.locator('#' + id).screenshot({ path: path.join(BILDER, `theorie-${breite}-${id}.png`) });
+      }
+      for (const st of ['g-auftakt', 'g-text', 'g-botschaft', 'g-ord', 'g-weiter', 'g-verschluesseln', 'g-geknackt', 'g-deine', 'g-check', 'g-zaehlen', 'g-loeffel', 'g-x-schilder', 'g-x-wort']) {
+        await q.goto(PROG + '#' + st); await q.waitForTimeout(900);
+        await q.screenshot({ path: path.join(BILDER, `prog-${breite}-${st}.png`) });
+        if (st === 'g-text' || st === 'g-ord') await q.locator('#' + st).screenshot({ path: path.join(BILDER, `prog-${breite}-${st}-ganz.png`) });
+      }
+      await q.goto(PROG + '#g-auftakt'); await q.waitForTimeout(500);
+      await q.locator('.k-wahl, #lab-list-toggle, button:has-text("/9")').first().click().catch(() => {});
+      await q.waitForTimeout(500);
+      await q.screenshot({ path: path.join(BILDER, `prog-${breite}-liste.png`) });
+      await c.close();
+    }
+  }
 } finally { await browser.close(); server.close(); }
 console.log(fehler.length ? `\n${fehler.length} von ${ok.length + fehler.length} Prüfungen fehlgeschlagen.` : `\n${ok.length} von ${ok.length} Prüfungen bestanden.`);
 process.exit(fehler.length ? 1 : 0);

@@ -10,7 +10,7 @@
      pap-zeichnen    Musterplan (JSON, data-role="solution") in Python übersetzt wie im Editor
    Knobelaufgaben (data-knobel, freiwillig) gehören dazu wie jede Aufgabe; eine Knobelaufgabe ohne Tests ist ein Fehler.
    Außerdem: Die Startvorlage einer Code-Aufgabe darf die Tests NICHT bestehen (sonst wäre nichts zu tun),
-   und jede Aufgabe mit Tests hat eine Lösung. Ausnahme: data-vorlage-fertig (die Vorlage ist das fertige Programm, z. B. V11 w-laden).
+   und jede Aufgabe mit Tests hat eine Lösung. Ausnahme: data-vorlage-fertig (die Vorlage ist das fertige Programm, z. B. V12 w-laden).
    ============================================================= */
 import fs from 'node:fs';
 import http from 'node:http';
@@ -78,16 +78,17 @@ try {
             modus = 'programm';
           }
           if (art === 'code') { const ta = box.querySelector('textarea'); vorlage = ta ? (ta.defaultValue || ta.value || '') : ''; }
-          return { id: box.getAttribute('data-id'), art, tests, loesung, modus, vorlage, zeit: Number(box.getAttribute('data-timeout')) || 8000, vorlageFertig: box.hasAttribute('data-vorlage-fertig'), dateien: box.getAttribute('data-files') || '' };
+          return { id: box.getAttribute('data-id'), art, tests, loesung, modus, vorlage, zeit: Number(box.getAttribute('data-timeout')) || 8000, vorlageFertig: box.hasAttribute('data-vorlage-fertig'), dateien: box.getAttribute('data-files') || '',
+            welten: [...box.querySelectorAll('script[data-role="welt"]')].map((s) => s.textContent.replace(/^\n+|\s+$/g, '')) };
         }).filter(Boolean);
       });
       if (!aufgaben.length) console.log('  (keine Aufgaben mit Tests)');
       for (const a of aufgaben) {
         if (a.ohneTests) { pruefe(`${a.id} (Knobelaufgabe) hat Tests`, false); continue; }
         if (!a.loesung) { pruefe(`${a.id} (${a.art}) hat eine Musterlösung`, false); continue; }
-        const lauf = (code) => page.evaluate(([c, t, m, z, f]) => window.KursAufgaben.runPython('test', c, [], t, m, z, f ? { files: window.KursPy.parseFiles(f) } : undefined).then((r) => ({
+        const lauf = (code) => page.evaluate(([c, t, m, z, f, w]) => window.KursAufgaben.runPython('test', c, [], t, m, z, { files: window.KursPy.parseFiles(f), welten: w }).then((r) => ({
           n: r.results.length, ok: r.results.filter((x) => x.ok).length, erste: (r.results.find((x) => !x.ok) || {}).msg || '', fatal: r.fatal, hinweis: r.loadError || r.jsError || (r.timedOut ? 'Zeitlimit' : ''),
-        })), [code, a.tests, a.modus, a.zeit, a.dateien]);
+        })), [code, a.tests, a.modus, a.zeit, a.dateien, a.welten]);
         const r = await lauf(a.loesung);
         pruefe(`${a.id} (${a.art}): Lösung besteht ${r.ok} von ${r.n} Tests`, r.n > 0 && r.ok === r.n && !r.fatal && !r.hinweis, r.fatal || r.hinweis || r.erste);
         if (a.art === 'code' && !a.vorlageFertig) {

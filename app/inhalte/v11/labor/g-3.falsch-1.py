@@ -1,0 +1,2 @@
+geheim = "HPC OLD WTPDE VLYY ACZRCLXXTPCPY"
+gefunden = 15

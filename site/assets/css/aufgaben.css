@@ -47,7 +47,6 @@
 .a-status { font-size: var(--fs-sm); color: var(--k-muted); margin-left: auto; }
 /* Lücken, PAP zeichnen, Klausur: Die Zeile hat ihren Platz von Anfang an, damit der Sperrsatz der Lösung (beim Klick) nichts verschiebt */
 .a-task[data-a="gap"] .a-status, .a-task[data-a="pap-zeichnen"] .a-status, .a-task[data-a="klausur"] .a-status { flex: 1 1 16rem; line-height: 1.5; min-height: 1.5em; text-align: right; }
-.a-timer { font-size: var(--fs-sm); font-variant-numeric: tabular-nums; color: var(--k-muted); }
 .a-out { margin-top: var(--sp-2); border-radius: var(--r-base); }
 .a-hintbox { display: grid; gap: var(--sp-2); margin-top: var(--sp-3); }
 .a-hint { background: var(--k-info-bg); border-left: 3px solid var(--k-info); padding: var(--sp-2) var(--sp-4); font-size: var(--fs-sm); }

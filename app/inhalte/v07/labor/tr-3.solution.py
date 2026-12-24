@@ -1,4 +1,4 @@
-# Prüft, ob zwei Preise zusammen genau 0.30 Euro kosten.
+# Kosten zwei Preise zusammen 0.30 Euro?
 def gesamt(x, y):
     return x + y
 

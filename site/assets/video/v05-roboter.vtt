@@ -1,0 +1,89 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:10.170
+Das ist ein Lager, von oben gesehen. Die grauen Felder sind Regale, dort kann niemand fahren. Der Karton ist ein Paket, das Z ist das Ziel.
+
+2
+00:00:10.534 --> 00:00:19.169
+Der Roboter schaut immer in eine Richtung. Die Gabel zeigt, wo vorn ist. Hier schaut er nach rechts.
+
+3
+00:00:19.718 --> 00:00:23.890
+Du steuerst ihn mit deinem Programm. Die erste Zeile holt die Befehle. Sie steht in jeder Aufgabe schon da.
+
+4
+00:00:24.790 --> 00:00:28.946
+Mit vor() fährt er genau ein Feld nach vorn. Jetzt steht er auf dem Paket.
+
+5
+00:00:29.274 --> 00:00:31.305
+Mit nimm() hebt er das Paket auf.
+
+6
+00:00:31.542 --> 00:00:36.069
+Mit links() dreht er sich eine Vierteldrehung nach links. Er fährt dabei nicht.
+
+7
+00:00:36.262 --> 00:00:39.005
+Wieder vor(), und er ist ein Feld weiter.
+
+8
+00:00:39.226 --> 00:00:42.839
+Mit rechts() dreht er sich nach rechts, auch das auf der Stelle.
+
+9
+00:00:43.040 --> 00:00:48.040
+Mit ablegen() stellt er das Paket auf sein Feld. Hier ist das gleich das Ziel.
+
+10
+00:00:48.940 --> 00:00:52.517
+Jetzt du. Der Roboter führt diese 4 Befehle aus.
+
+11
+00:00:53.364 --> 00:01:00.555
+Wo steht er am Ende: auf Feld A, B oder C? Halte das Video kurz an und überleg.
+
+12
+00:01:01.043 --> 00:01:06.904
+Er fährt 2 Felder und dreht sich dann nur. Erst das letzte vor() bringt ihn nach unten.
+
+13
+00:01:07.265 --> 00:01:09.230
+Richtig ist also B.
+
+14
+00:01:10.130 --> 00:01:14.639
+Nun ein langer Gang. Der Roboter soll 5 Felder geradeaus fahren.
+
+15
+00:01:14.489 --> 00:01:18.803
+Du kannst fünfmal vor() untereinander schreiben. Das funktioniert.
+
+16
+00:01:18.653 --> 00:01:27.131
+Kürzer geht es mit einer Zählschleife. Die erste Zeile sagt: Wiederhole fünfmal. Darunter steht eingerückt, was wiederholt wird.
+
+17
+00:01:26.981 --> 00:01:36.500
+Die Schleife läuft fünfmal durch, und jedes Mal fährt er ein Feld. Gleiche Fahrt, 2 Zeilen. Ganz oben bleibt die Zeile, die die Befehle holt.
+
+18
+00:01:37.400 --> 00:01:42.998
+Ein typischer Fehler: Du verzählst dich und schreibst eine 6 statt der 5.
+
+19
+00:01:42.848 --> 00:01:47.287
+Fünfmal geht es gut. Beim 6. Mal steht ein Regal vor ihm.
+
+20
+00:01:47.137 --> 00:01:53.620
+Die Meldung heißt: RoboterFehler: Vor dem Roboter steht ein Regal (Spalte 7, Zeile 2).
+
+21
+00:01:53.470 --> 00:01:59.204
+Spalte und Zeile zeigen, wo das Regal steht. Gezählt wird ab 1, von links oben.
+
+22
+00:01:59.054 --> 00:02:06.490
+Das Programm hält hier an, der Rest läuft nicht mehr. Zähl die freien Felder nach und ändere dann die Zahl.

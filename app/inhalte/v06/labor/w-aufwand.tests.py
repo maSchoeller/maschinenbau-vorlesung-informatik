@@ -1,4 +1,4 @@
-# Geprüft werden beide Zähler (feste und abhängige Fassung) in einer Zeile, nicht der Wortlaut.
+# Geprüft werden beide Zähler (feste, dann abhängige Fassung), in einer oder zwei Zeilen, nicht der Wortlaut.
 
 def _pruefe(n):
     fest = n * n
@@ -6,11 +6,11 @@ def _pruefe(n):
     tipps = {}
     if n > 1:
         tipps[n * (n - 1) // 2] = "Die innere Schleife beginnt bei a, nicht bei a + 1."
-    pruefe_ausgabe([n], zahlen=[fest, abh], tipps=tipps,
+    pruefe_ausgabe([n], zahlen=[fest, abh], zusammen=True, tipps=tipps,
                    bei="Bei n = %s" % n, beispiel="fest: %s, abhängig: %s" % (fest, abh))
 
 def test_domino():
-    """n = 7 (Augenzahlen 0 bis 6): fest 49 Durchläufe, abhängig 28"""
+    """n = 7: fest 49 Durchläufe, abhängig 28"""
     _pruefe(7)
 
 def test_klein():

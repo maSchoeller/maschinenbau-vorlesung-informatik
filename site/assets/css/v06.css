@@ -1,5 +1,5 @@
 /* =============================================================
-   v06.css – Stile der Bausteine von Termin 06 (hexfarbe, doppelschleife, xorschrift in explorables-v06.js, Präfix v06-)
+   v06.css – Stile der Bausteine von Termin 06 (hexfarbe, doppelschleife, sprung, xorschrift in explorables-v06.js, Präfix v06-)
    Baut auf kurs.css auf. Die Plan-Regeln stehen in v05.css, die Seite lädt beide. Rot nur für den aktiven Zustand.
    Zustand steht immer auch als Wort, Zeichen oder Linienstärke da, nie nur als Farbe. Nur Desktop und Tablet (ab 768 px).
    ============================================================= */
@@ -92,6 +92,17 @@
 .v06-tabelle th, .v06-tabelle td { text-align: center; font-variant-numeric: tabular-nums; }
 .v06-tabelle tbody th { border-bottom: 1px solid var(--border); font-weight: 600; }
 .v06-tabelle tbody tr.is-jetzt th, .v06-tabelle tbody tr.is-jetzt td { background: var(--red-tint); font-weight: 700; box-shadow: inset 0 -2px 0 var(--red); }
+
+/* sprung: Regler nebeneinander, Zahlenfeld mit fester Zellengröße (nichts springt) */
+.v06-sprung__regler { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); }
+.v06-sprung__regler .v06-stufen__name { min-width: 4.5em; }
+.v06-sprung__code { margin: 0 0 var(--sp-2); font-family: var(--font-mono, ui-monospace, Consolas, monospace); font-weight: 700; }
+.v06-sprung__feld { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 var(--sp-2); padding: 0; list-style: none; }
+.v06-sprung__zelle { display: grid; justify-items: center; width: 44px; margin: 0; padding: var(--sp-1) 0; border: 3px solid var(--k-line); border-radius: var(--r-base); background: var(--surface); font-variant-numeric: tabular-nums; }
+.v06-sprung__zelle.is-stopp { border-style: dashed; border-color: var(--text); }
+.v06-sprung__zelle.is-dabei { border: 3px solid var(--red-dark); background: var(--red-tint); font-weight: 700; }
+.v06-sprung__marke { display: block; min-height: 1.4em; font-size: var(--fs-xs); font-weight: 700; }
+.v06-sprung__satz { margin: 0; min-height: 3em; font-weight: 600; }
 
 /* xorschrift */
 .v06-xorbau { display: grid; gap: var(--sp-2); }

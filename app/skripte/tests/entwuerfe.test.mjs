@@ -45,7 +45,7 @@ test('Entwürfe: nicht im Precache des Service Workers', { skip: OHNE }, () => {
 });
 
 test('Entwürfe: jedes Video hat entweder Datei und Spieler oder den Platzhalter, nie beides', { skip: OHNE }, () => {
-  const NUR_ZWEI = new Set(['V11']);
+  const NUR_ZWEI = new Set(['V12']);
   const je = {};
   for (const d of dateien) {
     const nr = entwuerfe.find((l) => l.lerneinheit === d || l.labor === d).nr;
@@ -69,9 +69,9 @@ test('Entwürfe: jedes Video hat entweder Datei und Spieler oder den Platzhalter
       }
     }
   }
-  /* Termin 11 hat kein Theorie-Video (Zuschnitt, Frage 4): zwei statt drei */
+  /* Termin 12 hat kein Theorie-Video (Zuschnitt, Frage 4): zwei statt drei */
   for (const l of entwuerfe) {
     const soll = NUR_ZWEI.has(l.nr) ? 2 : 3;
-    assert.equal(je[l.nr] || 0, soll, `${l.nr}: ${soll} Videoplätze (Theorie, Python, Beispiel; Termin 11 nur Python und Beispiel), gefunden ${je[l.nr] || 0}`);
+    assert.equal(je[l.nr] || 0, soll, `${l.nr}: ${soll} Videoplätze (Theorie, Python, Beispiel; Termin 12 nur Python und Beispiel), gefunden ${je[l.nr] || 0}`);
   }
 });

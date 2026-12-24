@@ -6,7 +6,7 @@ import { ladeKurs, nachbar } from './kurs.mjs';
 
 /* Globale Skripte laut Vertrag 4.3; eingebunden nur, wenn die Datei beim Build existiert. */
 export const GLOBAL_FRUEH = ['speicher-azure', 'loesungen', 'protokoll'];                      /* nach kern.js, vor dem Bestand */
-export const GLOBAL_DEFER = ['shell', 'darstellung', 'suche', 'tutor', 'pwa', 'werkbank-knopf']; /* mit defer, nach dem Bestand */
+export const GLOBAL_DEFER = ['shell', 'darstellung', 'suche', 'tutor', 'pwa', 'werkbank-knopf', 'startdialog', 'lager']; /* mit defer, nach dem Bestand */
 
 export function gibtApp(datei) { return fs.existsSync(path.join(PUBLIC_APP, datei)); }
 export function gibtPublic(datei) { return fs.existsSync(path.join(PUBLIC, datei)); }
@@ -35,13 +35,11 @@ export function appDateien({ art, neu, skripte = [], css = [] }) {
 /* Kontext einer Lektionsseite für Kopfzeile und nächsten Schritt */
 export function lektionsKontext(termin, art) {
   const { semester, lektionen } = ladeKurs();
-  const vor = nachbar(termin.nr, -1, art);
-  const nach = nachbar(termin.nr, 1, art);
   let weiter = null;
-  if (art === 'lerneinheit' && termin.labor) weiter = { datei: termin.labor, text: `Weiter ins Programmierlabor ${termin.terminLang}` };
+  if (art === 'lerneinheit' && termin.labor) weiter = { datei: termin.labor, text: `Weiter zum Programmieren ${termin.terminLang}` };
   else {
     const n = nachbar(termin.nr, 1, 'lerneinheit');
     if (n) weiter = { datei: n.termin.lerneinheit, text: `Weiter mit ${n.termin.terminLang} · ${n.termin.kurz}` };
   }
-  return { termin, art, vor, nach, weiter, semester, termine: lektionen.filter((l) => l.aktiv) };
+  return { termin, art, weiter, semester, termine: lektionen.filter((l) => l.aktiv) };
 }

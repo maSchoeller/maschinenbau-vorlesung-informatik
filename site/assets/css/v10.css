@@ -1,5 +1,5 @@
 /* =============================================================
-   v10.css – Stile der Bausteine von Termin 10 (treppe, zeichen, halbieren in explorables-v10.js, Präfix v10-)
+   v10.css – Stile der Bausteine von Termin 10 (treppe, halbieren in explorables-v10.js, Präfix v10-)
    Baut auf kurs.css auf. Rot nur für den aktiven Zustand.
    Zustand steht immer auch als Wort, Zeichen oder Linienstärke da, nie nur als Farbe. Nur Desktop und Tablet (ab 768 px).
    ============================================================= */
@@ -21,7 +21,6 @@
 .v10-feld[aria-invalid="true"] { border-color: var(--k-bad); box-shadow: inset 0 -4px 0 var(--k-bad); }
 .v10-feld:disabled { opacity: .6; }
 .v10-feld--eng { width: 7em; }
-.v10-feld--mittel { width: 12em; font-family: var(--font-mono, ui-monospace, Consolas, monospace); letter-spacing: .08em; }
 .v10-feld:focus-visible, .v10-aktion:focus-visible, .v10-stufe:focus-visible { outline: 3px solid var(--k-focus); outline-offset: 2px; }
 
 /* treppe */
@@ -43,15 +42,6 @@
 .v10-zeit.is-leer { color: var(--k-muted); }
 .v10-zeit.is-laeuft { font-style: italic; }
 
-/* zeichen */
-.v10-karten { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin: var(--sp-3) 0; padding: 0; list-style: none; }
-.v10-karte { position: relative; display: grid; justify-items: center; gap: 2px; min-width: 5.2em; padding: var(--sp-3) var(--sp-3); border: 2px solid var(--text); border-radius: var(--r-base); background: var(--surface); }
-.v10-karte__zeichen { font-family: var(--font-mono, ui-monospace, Consolas, monospace); font-size: 2em; font-weight: 700; line-height: 1.1; }
-.v10-karte__code { font-size: 1.5em; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--akzent-text); }
-.v10-karte__name { font-size: var(--fs-sm); color: var(--k-muted); }
-.v10-karte__aend { position: absolute; top: -.7em; right: -.4em; padding: 0 var(--sp-2); font-size: var(--fs-sm); font-weight: 700; background: var(--surface); border: 2px solid var(--red-dark); border-radius: 999px; }
-.v10-leer { margin: var(--sp-3) 0; font-style: italic; }
-
 /* halbieren */
 .v10-halbieren { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--sp-4) var(--sp-5); align-items: start; }
 .v10-zaehler { margin: 0 0 var(--sp-3); font-size: 1.6em; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -67,3 +57,12 @@
 @media (max-width: 1099px) { .v10-halbieren { grid-template-columns: minmax(0, 1fr); } .v10-reihe { grid-template-columns: minmax(0, 1fr); } }
 /* Schmaler Inhalt (breites Tutor-Panel): einspaltig wie unter 1100 px */
 html.app-eng .v10-halbieren, html.app-eng .v10-reihe { grid-template-columns: minmax(0, 1fr); }
+/* Platz für Meldung, Bereichszeile und Tipps vorab: Beim Tippen rückt nichts nach. Mehr als sechs Tipps zeigt die Liste nie. */
+.v10-platz { min-height: 5.6em; }
+.v10-tipps { min-height: 18.5em; align-content: start; }
+/* Aufgabe „Dein Spiel verfolgen“ auf dem Tablet hochkant: Code und Tabelle ohne Querscrollen */
+@media (max-width: 1099px) {
+  #t-3 .l-lese pre, #t-3 .l-lese pre code { font-size: 15px; }
+  #t-3 .a-trace__in { width: 5em; }
+  #t-3 .a-trace__in--out { width: 100%; min-width: 7em; }
+}

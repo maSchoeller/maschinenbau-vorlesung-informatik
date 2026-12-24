@@ -1,0 +1,44 @@
+{
+ "sprache": "tabelle",
+ "ausgabe": false,
+ "typhinweis": false,
+ "gross": false,
+ "code": [
+  "Byte = 0000 0000",
+  "Byte = 1111 1111",
+  "Byte = 1000 0000",
+  "Byte = 0100 0010"
+ ],
+ "vars": [
+  "ohne Vorzeichen",
+  "mit Vorzeichen",
+  "als Grauwert",
+  "als Zeichen"
+ ],
+ "steps": [
+  {
+   "line": 1,
+   "set": {"ohne Vorzeichen": "0", "als Grauwert": "schwarz"},
+   "frage": "Alle Bits sind aus. Trag die Zahl ohne Vorzeichen ein und beim Grauwert die Farbe als Wort.",
+   "hint": "Beim Grauwert ist die kleinste Zahl die dunkelste Farbe."
+  },
+  {
+   "line": 2,
+   "set": {"ohne Vorzeichen": "255", "mit Vorzeichen": "-1"},
+   "frage": "Alle Bits sind an. Trag die Zahl ohne Vorzeichen und die Zahl mit Vorzeichen ein.",
+   "hint": "Mit Vorzeichen zählt das linke Bit minus 128 statt plus 128."
+  },
+  {
+   "line": 3,
+   "set": {"ohne Vorzeichen": "128", "mit Vorzeichen": "-128"},
+   "frage": "Nur das linke Bit ist an. Trag die Zahl ohne und mit Vorzeichen ein.",
+   "hint": "Das linke Bit hat den Stellenwert 128. Mit Vorzeichen zählt es negativ."
+  },
+  {
+   "line": 4,
+   "set": {"ohne Vorzeichen": "66", "mit Vorzeichen": "66", "als Zeichen": "B"},
+   "frage": "Trag die Zahl ohne und mit Vorzeichen ein und den Buchstaben. Die Zahl 65 steht für A.",
+   "hint": "Ist das linke Bit 0, sind beide Zahlen gleich. Der Buchstabe nach A hat die nächste Zahl."
+  }
+ ]
+}

@@ -12,15 +12,16 @@ import App from '../layouts/App.astro';
     <section class="konto-block" data-konto-block="gast" aria-labelledby="k-gast" hidden>
       <h2 id="k-gast">Ohne Konto geht fast alles</h2>
       <p>Lernen, Python ausführen und eigene Programme schreiben funktioniert ohne Konto. Dein Fortschritt bleibt dann in diesem Browser.</p>
-      <p>Ein Konto brauchst du nur für drei Dinge:</p>
+      <p>Ein Konto brauchst du nur für vier Dinge:</p>
       <ul class="konto-liste">
         <li><strong>Abgleich über Geräte:</strong> Dein Stand ist am Laptop, am Tablet und zu Hause derselbe.</li>
         <li><strong>Programme teilen:</strong> Du schickst einen Link zu einem Programm aus deiner Werkbank.</li>
         <li><strong>Tutor:</strong> Du stellst Fragen und bekommst Hinweise, aber keine fertigen Lösungen.</li>
+        <li><strong>Mitmachen:</strong> Dein Dozent sieht, was du gelöst hast, und kann dir helfen. Das ist freiwillig.</li>
       </ul>
       <p class="konto-hinweis-offen" data-konto-offen-gast hidden></p>
       <p><button type="button" class="k-btn" data-konto-aktion="anmelden">Mit GitHub anmelden</button></p>
-      <p class="konto-klein">Die Anmeldung läuft über GitHub. Wir übernehmen von dort weder deinen Namen noch deine E-Mail-Adresse.</p>
+      <p class="konto-klein">Die Anmeldung läuft über GitHub. Deinen GitHub-Namen schlagen wir dir als Namen für den Kurs vor; gespeichert wird nur, was du bestätigst. Deine E-Mail-Adresse übernehmen wir nicht.</p>
     </section>
 
     <!-- Angemeldet -->
@@ -39,7 +40,7 @@ import App from '../layouts/App.astro';
         </form>
         <p data-konto-dozent hidden><a href="dozent.html">Kursübersicht für Dozierende</a></p>
         <p><button type="button" class="k-btn k-btn--ghost" data-konto-aktion="abmelden">Abmelden</button></p>
-        <p class="konto-klein">Du bleibst in diesem Browser angemeldet, bis du dich abmeldest. Auf einem fremden oder gemeinsam genutzten Rechner, etwa im Labor, deshalb am Ende abmelden.</p>
+        <p class="konto-klein">Du bleibst in diesem Browser angemeldet, bis du dich abmeldest. Auf einem fremden oder gemeinsam genutzten Rechner, etwa im Rechnerraum, deshalb am Ende abmelden.</p>
       </section>
 
       <section class="konto-block" aria-labelledby="k-abgleich">
@@ -61,7 +62,7 @@ import App from '../layouts/App.astro';
         <li>deinen Code und deine Antworten im Startcheck,</li>
         <li>was du selbst anklickst („Ich hänge“, leicht/ging/schwer).</li>
       </ul>
-      <p>Du kannst einen Fantasienamen nehmen. Die Angaben fließen nicht in die Note ein. Du kannst jederzeit aufhören; dann werden die Aufzeichnungen gelöscht. Spätestens am 30.09.2027 werden sie automatisch gelöscht.</p>
+      <p>Nach der Anmeldung fragen wir dich einmal, wie du im Kurs heißt. Du kannst den vorgeschlagenen GitHub-Namen nehmen oder einen Fantasienamen. Die Angaben fließen nicht in die Note ein. Du kannst jederzeit aufhören; dann werden die Aufzeichnungen gelöscht. Spätestens am 30.09.2027 werden sie automatisch gelöscht.</p>
 
       <div data-mit-gast hidden>
         <p>Zum Mitmachen musst du angemeldet sein.</p>
@@ -75,7 +76,7 @@ import App from '../layouts/App.astro';
           <button type="submit" class="k-btn" data-mit-senden>Mitmachen</button>
           <button type="button" class="k-btn k-btn--ghost" data-konto-aktion="aufhoeren" hidden>Aufhören</button>
         </div>
-        <p id="k-kursname-hilfe" class="konto-klein">2 bis 30 Zeichen: Buchstaben, Ziffern, Leerzeichen sowie <code>-</code>, <code>_</code> und <code>.</code>. Diesen Namen sieht nur der Dozent. Er ist unabhängig vom Anzeigenamen.</p>
+        <p id="k-kursname-hilfe" class="konto-klein">2 bis 30 Zeichen: Buchstaben, Ziffern, Leerzeichen sowie <code>-</code>, <code>_</code> und <code>.</code>. Diesen Namen sieht nur der Dozent. In seiner Übersicht steht zunächst nur eine Kontonummer. Der Name ist unabhängig vom Anzeigenamen.</p>
       </form>
       <!-- außerhalb des Formulars: die Meldung bleibt auch nach abgelaufener Sitzung sichtbar -->
       <p id="k-kursname-status" class="konto-status" role="status" aria-live="polite" data-mit-status></p>
@@ -118,10 +119,10 @@ import App from '../layouts/App.astro';
 
     <section class="konto-block" aria-labelledby="k-datenschutz">
       <h2 id="k-datenschutz">Datenschutz</h2>
-      <p>Mit Konto speichert der Server nur das, was für den Abgleich nötig ist: eine pseudonyme Kennung (aus deiner GitHub-Kennung berechnet, ohne dass man sie zurückrechnen kann), deinen Lernstand, deine Programme und deinen Anzeigenamen. Zum Lernstand gehören auch deine Bearbeitungen der Aufgaben, also eingetippter Code, ausgefüllte Lücken, gelegte Zeilen und Antworten. Keine E-Mail-Adressen, keine Matrikelnummern; einen Namen nur, wenn du ihn selbst eingibst. Die Daten liegen in der EU.</p>
+      <p>Mit Konto speichert der Server nur das, was für den Abgleich nötig ist: eine pseudonyme Kennung (aus deiner GitHub-Kennung berechnet, ohne dass man sie zurückrechnen kann), deinen Lernstand, deine Programme und deinen Anzeigenamen. Zum Lernstand gehören auch deine Bearbeitungen der Aufgaben, also eingetippter Code, ausgefüllte Lücken, gelegte Zeilen und Antworten. Keine E-Mail-Adressen, keine Matrikelnummern; einen Namen nur, wenn du ihn eingibst oder den Vorschlag bestätigst. Die Daten liegen in der EU.</p>
       <p>Weitere Empfänger: Die Anmeldung läuft über GitHub. Fragen an den Tutor gehen samt bisherigem Gespräch und, wenn du es zulässt, deinem Code, der letzten Ausgabe und der Aufgabe an Anthropic in den USA. Geteilte Programme kann jeder mit dem Link ohne Anmeldung sehen, mit deinem Anzeigenamen. Videos kommen aus einem Azure-Speicher in der EU.</p>
-      <p>Für die Kursübersicht der Dozierenden zählt der Server über alle Konten zusammen, wie viele eine Aufgabe gelöst, begonnen oder einen Abschnitt abgehakt haben. Diese Gruppenübersicht zeigt nur Zahlen der ganzen Gruppe, weder deinen Code noch deine Antworten. Ohne deine Zustimmung sehen Dozierende nichts über dich einzeln.</p>
-      <p>Machst du mit (Abschnitt <a href="#mitmachen">Mitmachen</a>), speichert der Server zusätzlich deinen Kursnamen, den Zeitpunkt der Zustimmung, die Aufzeichnungen je Aufgabe und deine Antworten im Startcheck. Dozierende sehen das unter deinem Kursnamen, dazu deinen gespeicherten Code. Die Angaben kommen aus deinem Browser und werden nicht überprüft. Fragen an den Tutor werden nicht ausgewertet. Hörst du auf, werden Aufzeichnungen und Startcheck-Antworten gelöscht; spätestens am 30.09.2027 geschieht das automatisch.</p>
+      <p>Für „Unser Lager“ zählt der Server über alle Konten zusammen, wie viele Pflichtaufgaben eines Termins gelöst sind. Angemeldete sehen nur diese Summe, nie Namen oder einzelne Konten. Ohne deine Zustimmung sehen Dozierende nichts über dich einzeln.</p>
+      <p>Machst du mit (Abschnitt <a href="#mitmachen">Mitmachen</a>), speichert der Server zusätzlich deinen Kursnamen, eine feste Kontonummer, den Zeitpunkt der Zustimmung, die Aufzeichnungen je Aufgabe und deine Antworten im Startcheck. Dozierende sehen das unter deinem Kursnamen, dazu deinen gespeicherten Code. Die Angaben kommen aus deinem Browser und werden nicht überprüft. Lehnst du im Startdialog ab, speichert der Server nur den Zeitpunkt, damit er dich erst zum nächsten Termin wieder fragt. Fragen an den Tutor werden nicht ausgewertet. Hörst du auf, werden Aufzeichnungen und Startcheck-Antworten gelöscht; spätestens am 30.09.2027 geschieht das automatisch.</p>
       <p>Ohne Konto fragt jede Seite nur kurz beim Server nach, ob du angemeldet bist (ohne Daten von dir); dein Stand bleibt im Browser.</p>
       <p>Beim Löschen verschwinden Lernstand, Programme, geteilte Links, Anzeigename, Kursname und Aufzeichnungen. Nach dem Löschen bleiben nur Zähler ohne Inhalt, die nach höchstens 30 Tagen verfallen.</p>
     </section>
