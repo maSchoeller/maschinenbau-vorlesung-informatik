@@ -201,3 +201,5 @@ Gezählt: 9.
 | `v05-roboter` | Roboter kennenlernen: Befehle, Welt, Schleife statt Abschreiben | rund 2 Minuten |
 
 Bis sie da sind, steht dort kein Platzhalter.
+
+`v11-geheim-python` zeigt die fertige Funktion `verschiebe` und die Schleife zum Verschlüsseln, also die Lösung von `g-1` und `g-2`. Es steht deshalb nicht in der ersten Lernstation, sondern hinter `g-4` als „Zum Nachschauen“.
