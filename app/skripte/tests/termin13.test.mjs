@@ -246,7 +246,7 @@ test('Termin 13, Einbindung: drei Bausteine mit Text ohne JavaScript, Video, Adr
   assert.match(lerneinheit, /<Weiter ziel="v13-labor\.html">/);
   assert.match(lerneinheit, /<Lerneinheit nr="V13" name="Termin 13" labor="v13-labor\.html">/);
   assert.match(lerneinheit, /data-lesson: V13/);
-  assert.match(lerneinheit, /Pflicht zu Hause: Ablauf verfolgen: Summe über eine Liste, Fehler finden: Das größte Element, Selbstcheck und Training\./);
+  assert.match(lerneinheit, /Pflicht zu Hause: Ablauf verfolgen: Summe über eine Liste, Fehler finden: Das größte Element, Selbstcheck und die Aufgaben unter „Zu Hause weiter“\./);
   // Wörter der Theorie stehen als Begriffe da
   for (const w of ['Trainingsdaten', 'Merkmale', 'Klasse', 'Abstand', 'Sprachmodell', 'Wahrscheinlichkeit', 'Halluzination']) assert.match(lerneinheit, new RegExp(`<Begriff e="[^"]+">[^<]*${w}[^<]*</Begriff>`), w);
 });

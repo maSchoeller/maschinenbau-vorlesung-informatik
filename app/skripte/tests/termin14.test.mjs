@@ -311,7 +311,7 @@ test('Termin 14, Einbindung: drei Bausteine mit Text ohne JavaScript, Video, Adr
   assert.match(lerneinheit, /<Weiter ziel="v14-labor\.html">/);
   assert.match(lerneinheit, /<Lerneinheit nr="V14" name="Termin 14" labor="v14-labor\.html">/);
   assert.match(lerneinheit, /data-lesson: V14/);
-  assert.match(lerneinheit, /Pflicht zu Hause: Ablauf verfolgen, Abkürzung, Selbstcheck und Training\./);
+  assert.match(lerneinheit, /Pflicht zu Hause: Ablauf verfolgen, Abkürzung, Selbstcheck und die Aufgaben unter „Zu Hause weiter“\./);
   // Die Abschnitte folgen dem Zuschnitt: KI, Index-Schleife, Funktionen, Welle, Selbstcheck
   assert.deepEqual([...lerneinheit.matchAll(/<Abschnitt id="([a-z]+)" nr="(\d)"/g)].map((m) => `${m[2]}:${m[1]}`), ['1:pruefen', '2:index', '3:funktionen', '4:welle', '5:selbstcheck']);
   // Wörter der Theorie und der Listen stehen als Begriffe da
