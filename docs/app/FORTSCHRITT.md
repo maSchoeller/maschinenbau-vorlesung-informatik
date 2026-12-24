@@ -13,7 +13,7 @@ Stand 2026-12-13. Ersetzt für die Dozentenseite die Entscheidung vom 2026-11-23
 - Alle Werte kommen aus dem Browser und sind fälschbar. Sie sind Hinweise, keine Noten. Das steht auch in der Oberfläche.
 - Lieferung vollständig bis Dienstag 2026-12-15.
 
-Nicht geändert: keine neuen Azure-Ressourcen, keine Änderung an `infra/` (Bicep läuft nicht über CI), das anonyme Gruppenbild bleibt.
+Nicht geändert: keine neuen Azure-Ressourcen, keine Änderung an `infra/` (Bicep läuft nicht über CI).
 
 ## 2. Zustimmung
 
@@ -117,19 +117,17 @@ Kurzer Check ohne Hilfen zu Beginn eines Termins.
 ## 7. Oberflächen
 
 ### Studierende
-- Hinweisleiste unten (überdeckt nichts Wichtiges, verschiebt nichts), wegklickbar für den Tag: Gäste „Melde dich an, damit dein Dozent dir helfen kann.“; angemeldet ohne Zustimmung „Mitmachen“ → `konto.html#mitmachen`.
+- Startdialog (`app/startdialog.js`) auf „Heute“ und den Terminseiten, solange `/api/ich` `fragen: true` meldet: „Wie heißt du im Kurs?“, vorbelegt mit `nameVorschlag`, ein Satz, „Los geht’s“ und „Ohne Mitmachen weiter“ (auch Esc). Er legt sich nicht über einen anderen offenen Dialog; auf Touch bekommt das Feld nicht sofort den Fokus.
+- Hinweisleiste unten nur noch für Gäste („Melde dich an, damit dein Dozent dir helfen kann.“), wegklickbar für den Tag.
 - An jeder prüfbaren Aufgabe (nur wenn aufgezeichnet wird): Knopf „Ich hänge“ (Umschalter) und nach dem Lösen „Wie war’s? leicht · ging · schwer“. Platz vorab reservieren.
+- „Unser Lager“ (`app/lager.js`): füllt `[data-app-slot="lager"]` (nur angemeldet). Ein Regal mit festem Seitenverhältnis 3:1, ein Fach je Paket des Ziels, rote Marke bei 70 %; unter fünf Konten ohne Ziel. Nur Summen. `KursLager.zeige(ort, {takt})` → `{lade, stop}`, `KursLager.beamer()`; neue Pakete fallen nur ohne `prefers-reduced-motion` herein.
 
 ### Dozent (`dozent.html`, nur Dozentenkonto)
-Reiter (Adresse per #anker): 
-1. **Jetzt** (Hörsaal): gewählter Termin, je Aufgabe (auch die der Lerneinheit und die freiwilligen, aus `kurs.json`, Feld `weitere`) wie viele gelöst / in Arbeit / hängen, häufigste Fehlerart; darunter höchstens 5 Personen, die „Ich hänge“ gedrückt haben, dann die mit den meisten erfolglosen Versuchen ohne Lösung. Aktualisiert sich alle 20 s bei sichtbarem Tab.
-2. **Matrix**: Personen × Aufgaben (Zeichen + Text, nie nur Farbe): gelöst mit Zeit und Versuchen, hängt, in Arbeit, –. Teil A und Training getrennt.
-3. **Aufgaben**: je Aufgabe Lösungsquote, Median Versuche, Median aktive Zeit, häufigste Fehlerart, Anzahl „schwer“; sortiert „wo hakt es“.
-4. **Hausaufgaben**: je Person und Training-Aufgabe wann gelöst, eingeordnet: am Vorlesungstag, zwischen den Terminen (mit Datum), erst nach dem Folgetermin, offen.
-5. **Person**: eine Person, alle Termine: Verlauf, Versuche, Musterlösung angesehen, Code (nur per textContent); Reihenfolge wie in „Jetzt“ und „Matrix“.
+Eintrag „Dozent“ in der App-Leiste (`[data-app-dozent]`, nur für dieses Konto). Vier Bereiche (Adresse per #anker), dazu Terminwahl, „Namen zeigen“ und „Aktualisieren“ in einer Zeile; alle 20 s bei sichtbarem Tab neu:
+1. **Vorbereiten** (vorbelegt: nächster Termin): Verweise auf Theorie und Programmieren, Ablaufplan (`dozent/ablauf`), die drei schwierigsten Aufgaben des vorigen Termins, Startcheck (öffnen, Fragen, Abgaben).
+2. **Unterricht** (laufender Termin): wer hängt, neueste zuerst, mit Wartezeit und „Erledigt“; Stand der Aufgaben heute; Lager und „Am Beamer zeigen“ (ohne Namen).
+3. **Kurs**: vier Kopfzahlen; Sicht „Konten“ (eine Zeile je Konto nach Handlungsbedarf, eine Spalte je Termin mit Seiten, „still“ = seit zwei Terminen nichts gelöst; Klick öffnet seitlich die Aufgaben mit Stand, Läufen, Zeit, Tipps, häufigstem Fehler, Code) und Sicht „Aufgaben“ (Quote, Median Zeit und Prüfläufe, mit Tipp, Fehler).
+4. **Einstellungen**: aktuelle Vorlesung, Kursgröße, CSV-Export (Zellen, die mit = + - @ Tab CR beginnen, mit ' voranstellen), Termine verschieben (auf Wunsch alle folgenden mit) und Lösungsfreigabe.
 
-Titel der Selbstcheck-Fragen (`fragen` je Lektion) und der Aufgaben „Fehler finden“ (`fehler.<hash>`, in `weitere`) schreibt `index-bauen.mjs` in `kurs.json`. „Wer braucht Hilfe?“ nennt je Person auch weitere hängende Aufgaben.
-6. **Startcheck**: Fragen bearbeiten (Vorschläge übernehmen), öffnen/schließen, Ergebnisse.
-7. **Einstellungen**: aktuelle Vorlesung (vorhanden), Lösungsfreigabe je Termin, CSV-Export (Zellen, die mit = + - @ Tab CR beginnen, mit ' voranstellen).
-Namen sind beim Öffnen verborgen („Person 1“), ein Schalter „Namen zeigen“ (Beamer). Hinweiszeile „Aus dem Browser gemeldet, nicht überprüft.“ Das bisherige anonyme Gruppenbild bleibt erreichbar (eigener Reiter „Gruppe“).
-Gestaltung nach DESIGN.md; nur Desktop 1440×900 und Tablet 1024×768.
+Konten heißen „Konto 07“, Namen erst auf Wunsch. Hinweiszeile „Aus dem Browser gemeldet, nicht überprüft.“ Das anonyme Gruppenbild hat keine Oberfläche mehr, die Route `/api/dozent/uebersicht` gibt es noch. Titel der Selbstcheck-Fragen und der Aufgaben „Fehler finden“ schreibt `index-bauen.mjs` in `kurs.json`.
+Gestaltung nach DESIGN.md; Desktop und Tablet. Dateien: `dozent.js` (Rahmen), `dozent-{vorbereiten,startcheck,unterricht,kurs,einstellungen}.js`, `dozent-auswertung.js` (Rechnen ohne DOM). Prüfung: `skripte/pruefe-dozent.mjs`.
