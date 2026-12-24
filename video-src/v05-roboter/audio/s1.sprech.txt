@@ -1,0 +1,1 @@
+Das ist ein Lager, von oben gesehen. Die grauen Felder sind Regale, dort kann niemand fahren. Der Karton ist ein Paket, das Zett ist das Ziel. Der Roboter schaut immer in eine Richtung. Die Gabel zeigt, wo vorn ist. Hier schaut er nach rechts. Du steuerst ihn mit deinem Programm. Die erste Zeile holt die Befehle. Sie steht in jeder Aufgabe schon da.

@@ -240,8 +240,8 @@ def sc4(f, t, ct):
     schleife = t >= a(2, 0.0)          # zurueck an den Start: zweiter Lauf
     n = buehne(f, t, geo, CF if schleife else C5, kurz if schleife else lang, dauer=0.45)
     aktiv5 = {n - 1} if n and not schleife else set()
-    E(f, t, a(1, 0.0), lambda d, dy: code_lauf(d, 60, 424 + dy, 300, CODE_5, t, 26, 38, aktiv=aktiv5))
-    E(f, t, a(2, 0.2), lambda d, dy: code_lauf(d, 620, 424 + dy, 600, CODE_FOR, t, 30, 50, aktiv={1} if schleife and n else set()))
+    E(f, t, a(1, 0.0), lambda d, dy: code_lauf(d, 60, 412 + dy, 300, CODE_5, t, 26, 38, aktiv=aktiv5))
+    E(f, t, a(2, 0.2), lambda d, dy: code_lauf(d, 620, 412 + dy, 600, CODE_FOR, t, 30, 50, aktiv={1} if (schleife and n) or t >= a(2, 0.68) else {0}))
     if schleife and n:
         E(f, t, kurz[0], lambda d, dy: (tag(d, 1010, 200 + dy, 210, 60, f"i = {n - 1}", LIGHTA, AMB, 32, 700, outl=AMB),
                                         TB(d, 1115, 290 + dy, f"Durchlauf {n} von 5", F(26, 600), GREY, 230, "mm", "Durchlauf")))
