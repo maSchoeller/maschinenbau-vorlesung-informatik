@@ -256,7 +256,7 @@
     }
     function add(t, c) { var s = el('span', c ? { class: c } : null); s.textContent = t; outEl.appendChild(s); }
     btn.disabled = true;
-    statusEl.textContent = window.KursPy.worker ? 'läuft …' : 'Python wird geladen (einmalig, ca. 10 MB) …';
+    statusEl.textContent = window.KursPy.worker ? 'läuft …' : 'Python lädt (einmalig 10 MB) …';
     var got = false;
     window.KursPy.run(code, { timeout: 8000, onOut: function (t) { got = true; add(t); }, onErr: function (t) { got = true; add(t, 'err'); } })
       .then(function (r) {

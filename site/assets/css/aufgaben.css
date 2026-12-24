@@ -104,7 +104,7 @@
 .a-trace__table tr > :first-child { padding-left: 8px; }
 .a-trace__table tbody tr:last-child > * { border-bottom: 0; }
 .a-trace__table thead th { padding-top: 0; font-weight: 600; color: var(--k-muted); background: none; }
-.a-trace--tabelle .a-trace__table { min-width: min(100%, 34rem); }
+.a-trace--tabelle .a-trace__table :is(th, td) { padding-right: 24px; }
 .a-trace--tabelle .a-trace__table thead th { white-space: nowrap; }
 .a-trace__line { font-family: var(--dhbw-font-mono); }
 .a-trace__line:not(.a-trace__line--text) { white-space: nowrap; }

@@ -7,9 +7,11 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { APP } from '../pfade.mjs';
 
-export const AUSGABEN_DATEI = path.join(path.dirname(fileURLToPath(import.meta.url)), 'ausgaben.json');
+/* Pfad über APP, nicht über import.meta.url: Astro bündelt src/ beim Bauen, daneben läge keine ausgaben.json.
+   Fehlt die Datei, bricht der Bau ab, statt die Ausgaben still wegzulassen. */
+export const AUSGABEN_DATEI = path.join(APP, 'src', 'lib', 'mdx', 'ausgaben.json');
 export const kennung = (code, eingaben = '') => crypto.createHash('sha256').update(code + '\0' + eingaben, 'utf8').digest('hex').slice(0, 16);
 
 let werte = null;
@@ -18,7 +20,7 @@ export const gefragt = new Map();
 
 /** Ausgabe des Beispiels als Text; null, wenn es keine feste gibt */
 export function ausgabeVon(code, eingaben = '') {
-  if (!werte) werte = fs.existsSync(AUSGABEN_DATEI) ? JSON.parse(fs.readFileSync(AUSGABEN_DATEI, 'utf8')) : {};
+  if (!werte) werte = JSON.parse(fs.readFileSync(AUSGABEN_DATEI, 'utf8'));
   const k = kennung(code, eingaben);
   gefragt.set(k, { code, eingaben, da: k in werte });
   return werte[k] ?? null;

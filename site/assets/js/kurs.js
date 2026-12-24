@@ -306,10 +306,10 @@
       var explSrc = $('.k-q__expl', q);
       var explHTML = explSrc ? explSrc.innerHTML : '';
       if (explSrc) explSrc.hidden = true;
-      var fb = el('div', { class: 'k-q__fb', role: 'status', 'aria-live': 'polite', hidden: '' });
+      var fb = el('div', { class: 'k-q__fb', role: 'status', 'aria-live': 'polite', tabindex: '-1', hidden: '' });
       /* Unsichtbar dahinter liegt die Erklärung und hält ihren Platz frei: nichts rutscht, wenn sie erscheint */
       var platz = el('div', { class: 'k-q__platz' }), mass = el('div', { class: 'k-q__mass', 'aria-hidden': 'true' });
-      mass.innerHTML = '<strong>Richtig.</strong><div>' + explHTML + '</div>';
+      mass.innerHTML = '<strong>Richtig.</strong>' + (type !== 'mc' ? '<div>Lösung</div>' : '') + '<div>' + explHTML + '</div>';
       $$('[id]', mass).forEach(function (n) { n.removeAttribute('id'); });
       platz.appendChild(fb); platz.appendChild(mass);
       platz.appendChild(el('span', { class: 'k-q__nr', text: 'Frage ' + (idx + 1) + ' von ' + qs.length }));
@@ -459,7 +459,10 @@
         if (!loesungFrei(q)) { fb.hidden = false; fb.className = 'k-q__fb'; sperrZeile(); }
       }
 
+      /* Der gedrückte Knopf verschwindet: Fokus auf den nächsten Knopf, sonst auf die Rückmeldung */
+      function fokusWeiter() { (retryBtn.hidden ? fb : retryBtn).focus({ preventScroll: true }); }
       checkBtn.addEventListener('click', function () {
+        var perKnopf = document.activeElement === checkBtn;
         var res = getAnswer();
         if (!res) { fb.hidden = false; fb.className = 'k-q__fb is-wrong'; fb.textContent = 'Wähle oder tippe erst eine Antwort.'; return; }
         if (res.invalid) { fb.hidden = false; fb.className = 'k-q__fb is-wrong'; fb.textContent = 'Das ist keine Zahl. Beispiel: 3,5 oder 1e-3.'; return; }
@@ -474,6 +477,7 @@
         } else if (res.ok || loesungFrei(q)) {
           aufloesen(res, 'zweit');
         } else ersterFehler('');   // gesperrt: weiter probieren, nichts auflösen
+        if (perKnopf) fokusWeiter();
         renderScore();
         sichere();
       });
@@ -488,7 +492,7 @@
         protokoll('loesungGesehen', akteId);
         if (letzter && letzter.a != null) setAnswer(letzter.a);   // die eigene (falsche) Antwort neben der Lösung zeigen
         letzter = { ok: false, a: letzter ? letzter.a : null };
-        aufloesen({ ok: false }, 'loesung');
+        aufloesen({ ok: false }, 'loesung'); fokusWeiter();
         sichere();
       });
       sperrKnopf(loesungBtn, q);
@@ -1472,7 +1476,8 @@ _result
       var hat = INPUT_RE.test(ta.value);
       schalter.el.hidden = !hat;
       stdinBox.hidden = !hat || Py.modus() !== 'vorab';
-      Py.leerText(out, hat && Py.modus() === 'terminal');
+      if (warte || (predict && !predicted)) out.setAttribute('data-leer', 'Ausgabe nach deiner Antwort');
+      else Py.leerText(out, hat && Py.modus() === 'terminal');
     }
     /* „Zurücksetzen“ nur, wenn es etwas zurückzusetzen gibt: Code oder Eingaben geändert, Tipp gewählt oder Ausgabe da */
     var predict = null, predicted = null;
@@ -1522,7 +1527,7 @@ _result
           predicted = b;
           runBtn.disabled = false;
           status.textContent = 'Tipp gespeichert. Jetzt ausführen.';
-          syncReset();
+          syncStdinBox(); syncReset();
           stVorhersage.aendern(tippStand);
         });
       });
@@ -1551,7 +1556,7 @@ _result
         predicted = b; runBtn.disabled = false;
         status.textContent = 'Tipp gespeichert. Jetzt ausführen.';
         if (w.g) { vorhersageLief = true; zeigeTipp(); }
-        syncReset();
+        syncStdinBox(); syncReset();
       });
     }
 
@@ -1563,8 +1568,9 @@ _result
     var vorab = box.getAttribute('data-ausgabe');
     function zeigeVorab() { if (vorab != null && curCode() === original) { out.textContent = ''; append(vorab); out.scrollTop = 0; } }
     var zeilen = parseInt(box.getAttribute('data-zeilen') || '0', 10);
-    if (zeilen) box.style.setProperty('--k-aus-hoehe', 'calc(' + Math.min(14, Math.max(2, zeilen)) + ' * 1lh + 2 * var(--sp-3))');
-    if (warte || predict) out.setAttribute('data-leer', 'Ausgabe nach deiner Antwort');
+    if (/^\s*(from|import) roboter\b/m.test(original)) box.style.setProperty('--k-aus-hoehe', '25rem');   // Halle samt Bedienleiste
+    else if (zeilen) box.style.setProperty('--k-aus-hoehe', 'calc(' + Math.min(14, Math.max(2, zeilen)) + ' * 1lh + 2 * var(--sp-3))');
+    syncStdinBox();
     if (warte) { runBtn.disabled = true; stepBtn.disabled = true; status.textContent = 'Tipp deine Vermutung an.'; }
     else if (!predict) zeigeVorab();
 
@@ -1631,7 +1637,7 @@ _result
       vizNachLauf = !!(opt && opt.viz);
       abortBtn.hidden = true;
       running = true; runBtn.disabled = true; out.textContent = '';
-      busyStatus(!Py.worker ? 'Python wird geladen (einmalig, ca. 10 MB) …' : 'läuft …');
+      busyStatus(!Py.worker ? 'Python lädt (einmalig 10 MB) …' : 'läuft …');
       var code = curCode();
       if (termMode(code)) { termCode = code; getTerm().start(); return; }
       var gotOutput = false, cap = Py.kappe(append);
@@ -1677,18 +1683,19 @@ _result
       if (window.KursEditor && window.KursEditor.setValue) { try { window.KursEditor.setValue(ta, original); } catch (e) { /* Textfeld genügt */ } }
       out.textContent = ''; status.textContent = 'zurückgesetzt';
       if (out._kRich) out._kRich.textContent = '';
-      if (!predict) zeigeVorab();
       if (predict) { box._kVorhersage.neu(); stVorhersage.loeschen(); status.textContent = 'Tipp erst deine Vermutung an, dann ausführen.'; }
-      syncReset();
+      else if (warte) status.textContent = 'Tipp deine Vermutung an.';   // die Ausgabe bliebe sonst nicht verborgen
+      else zeigeVorab();
+      syncStdinBox(); syncReset();
       /* Mit Vorhersage ist „Ausführen“ jetzt gesperrt: Fokus auf die erste Antwort, sonst auf „Ausführen“ */
-      var fokus = runBtn.disabled ? $('.k-predict__opts button:not([disabled]), .k-predict input:not([disabled])', box) : runBtn;
+      var fokus = runBtn.disabled ? $('.k-predict__opts button:not([disabled]), .k-predict input:not([disabled])', box.closest('.k-try') || box) : runBtn;
       if (fokus) fokus.focus();
     });
     function frei() {
       if (!warte) return;
       warte = false; box.removeAttribute('data-warte');
-      runBtn.disabled = false; stepBtn.disabled = false; status.textContent = ''; out.setAttribute('data-leer', 'Ausgabe erscheint hier.');
-      zeigeVorab(); syncReset();
+      runBtn.disabled = false; stepBtn.disabled = false; status.textContent = '';
+      syncStdinBox(); zeigeVorab(); syncReset();
     }
     box._kRunner = { run: run, frei: frei, ta: ta, stdinTa: stdinTa, out: out, terminal: function () { return term; } };
   }

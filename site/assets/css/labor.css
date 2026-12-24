@@ -131,6 +131,8 @@ html.teiler-zu .l-lese { visibility: hidden; }
 .l-neben > .k-btn:last-child:not(.kp-haengt) { min-width: 11.5em; justify-content: center; }
 .l-neben > button[hidden] { display: inline-flex !important; visibility: hidden; }   /* Platz bleibt, auch gegen [hidden] aus kurs.css */
 .l-melde > .a-p-fb, .l-melde > .a-trace__msg { margin: 0; font-size: var(--fs-sm); }
+.l-werk > .a-bar > .a-trace__vorn { order: 9; }   /* zuletzt: solange er fehlt, bleibt keine Lücke zwischen den Knöpfen */
+.a-task[data-a="trace"] .l-melde { margin-bottom: 11px; }
 .l-melde > .a-p-fb.is-ok, .l-melde > .a-p-fb.is-bad { padding: var(--sp-2) var(--sp-3); }
 .l-rollt { flex: 1 1 0; min-height: 0; overflow: auto; overscroll-behavior: contain; position: relative; outline: none; }
 .l-rollt > * + * { margin-top: var(--sp-3); }
@@ -268,4 +270,6 @@ html.kbd-offen .l-feld, html.kbd-offen .l-werk > .ped-task { min-height: 0; }
 }
 /* Lange Codezeilen im Auftrag rollen für sich, die Spalte bleibt ohne Querrollen */
 .l-lese pre { max-width: 100%; overflow-x: auto; }
+/* In der schmalen Spalte braucht der Titel des Videos die ganze Breite */
+.l-lese .k-video > .k-karte__kopf > :is(.k-karte__art, .k-karte__neben) { display: none; }
 @container (max-width: 599px) { .l-werk > .a-bar > .k-btn:not(.k-btn--link) { padding-left: 8px; padding-right: 8px; font-size: var(--fs-sm); } }

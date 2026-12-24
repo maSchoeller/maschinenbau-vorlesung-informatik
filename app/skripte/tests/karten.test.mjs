@@ -55,3 +55,15 @@ test('Ausgaben: zu jedem Beispiel gibt es einen Eintrag, kein Eintrag ist übrig
   assert.deepEqual(da.filter((k) => !gefragt.has(k)), [], 'Einträge ohne Beispiel');
   assert.ok(gefragt.size > 50, `Beispiele gefunden: ${gefragt.size}`);
 });
+
+test('Karten mit Programm: Python-Code trägt die Knopfleiste als Fuß, schmaler Code steht neben Frage oder Text', () => {
+  let n = 0;
+  for (const { name, dom } of seiten) for (const k of dom.querySelectorAll('.k-try.k-karte, .a-syntax.k-karte')) {
+    const pres = k.childNodes.filter((x) => x.tagName === 'PRE');
+    if (pres.length !== 1 || !pres[0].innerHTML.startsWith('<code>') || pres[0].getAttribute('data-run') === 'no') continue;
+    n++;
+    assert.ok(hat(k, 'k-karte--lauf'), `${name}: Programm ohne k-karte--lauf, ${k.outerHTML.slice(0, 160)}`);
+    if (hat(k, 'k-karte--zwei')) assert.ok(parse(pres[0].innerHTML.replace(/<\/?code>/g, '')).textContent.split('\n').every((z) => z.length <= 36), `${name}: Code zu breit für die halbe Karte`);
+  }
+  assert.ok(n > 40, `Karten mit Programm: ${n}`);
+});

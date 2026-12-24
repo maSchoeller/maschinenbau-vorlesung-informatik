@@ -196,7 +196,7 @@ const sterneBild = (n) => (Number(n) ? [
 const offen = () => h('span', { class: 'k-status', 'data-status': true }, 'offen');
 const zaehlt = (a) => a && a.attrs['data-count'] !== '0';
 /* Code und Fragen stehen nebeneinander, solange der Code in die halbe Karte passt */
-const HALBE_ZEILE = 40;
+const HALBE_ZEILE = 36;
 const schmalerCode = (pre) => istElement(pre, 'pre') && textVon(pre).split('\n').every((z) => z.length <= HALBE_ZEILE);
 
 /* Ausgabe des Beispiels vorab: „zeigen“ (Merken) oder nur die Zeilenzahl, damit der Platz stimmt (Vorhersage) */
@@ -209,7 +209,7 @@ function mitAusgabe(pre, zeigen) {
 }
 
 /* <div class="k-try">: Die Überschrift trägt die Art („Vorhersage: Titel“, „Übung: Titel“) */
-const laufen = (pres) => pres.filter((p) => istElement(p, 'pre') && p.attrs['data-run'] !== 'no' && istElement(p.kinder[0], 'code') && /python/.test(p.kinder[0].attrs.class || ''));
+const laufen = (pres) => pres.filter((p) => istElement(p, 'pre') && p.attrs['data-run'] !== 'no' && istElement(p.kinder[0], 'code'));   // pre() lässt <code> nur bei Python stehen
 const VORSATZ = /^\s*(Vorhersage|Übung|Jetzt du):\s*/;
 function versuchKarte(x) {
   const k = ohneLeerraum(x.kinder);

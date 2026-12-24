@@ -350,6 +350,14 @@ async function ablauf(k) {
   await ablaufPruefen(t);
   pruefe(await hilfe.textContent() === 'Tipp', 'Dieselbe falsche Antwort nochmal zählt nicht als zweiter Versuch');
   await ablaufFeld(t, iOffen, vOffen).fill('xyz');
+  /* Gesperrte Lösungen: Der Tipp bleibt erreichbar, auch nach zwei Fehlversuchen */
+  await p.evaluate(() => { window.__frei = window.KursLoesung.frei; window.KursLoesung.frei = () => false; });
+  await ablaufPruefen(t);
+  pruefe(await hilfe.textContent() === 'Tipp', 'Gesperrte Lösungen: Der Knopf bleibt nach zwei Fehlversuchen „Tipp“');
+  await hilfe.click();
+  z = await ablaufZustand(p, 'w-trace');
+  pruefe(/^Tipp: /.test(z.meldung) && z.aufgedeckt === 0, 'Gesperrte Lösungen: „Tipp“ hilft weiter und deckt nichts auf', z.meldung);
+  await p.evaluate(() => { window.KursLoesung.frei = window.__frei; });
   await ablaufPruefen(t);
   pruefe(await hilfe.textContent() === 'Lösung', 'Nach zwei Fehlversuchen heißt der Knopf „Lösung“');
   await hilfe.click();
@@ -461,6 +469,8 @@ async function ablaufSchalter(k) {
   pruefe(await meldung() === PROBE.steps[0].frage, 'Im Feld steht die eigene frage des Schritts, ohne „Typen beachten“', await meldung());
   /* Welche Zeile nach dem if läuft, ist selbst gefragt und steht erst da, wenn das if gelöst ist */
   pruefe(await zeile(1) === '2' && await zeile(2) === '?', 'Zeilennummer nach dem if ist noch verdeckt', [await zeile(1), await zeile(2)]);
+  const name3 = await ablaufFeld(t, 2, 'Weg').getAttribute('aria-label');
+  pruefe(name3 === 'Weg in Schritt 3, Zeile noch offen' || name3 === 'Wert von Weg in Schritt 3, Zeile noch offen', 'Auch der Name des Feldes für Vorleseprogramme verrät die Zeile nicht', name3);
   await ablaufFeld(t, 2, 'Weg').focus();
   pruefe(await meldung() === 'Welche Zeile in Schritt 3 läuft, entscheidet Schritt 2.', 'Verdeckter Schritt: Der Fuß sagt, wovon er abhängt', await meldung());
   /* Ohne Eintrag ist „Prüfen“ aria-disabled, antwortet aber trotzdem mit einem Satz (Playwright wartet sonst auf „bedienbar“) */
@@ -611,6 +621,24 @@ async function vorhersage(k) {
   await feld5.locator('.k-runner .cm-content').first().waitFor({ timeout: 30000 });
   pruefe(await feld5.locator('.k-predict__opts button[aria-pressed="true"]').count() === 0, 'Tipp, der nicht zu den Antworten passt, wird verworfen');
   await setze(p, schl, undefined);
+
+  /* Programmieren: Hier steht die Vorhersage neben dem Programm. „Zurücksetzen“ darf die Ausgabe nicht vorab zeigen. */
+  await p.goto(BASIS + '/lektionen/v05-labor.html#a-for');
+  await p.reload();
+  const karte = p.locator('#a-for .k-karte--lauf', { has: p.locator('.k-predict') }).first();
+  await karte.locator('.cm-content').waitFor({ timeout: 30000 });
+  const verdeckt = () => karte.locator('.k-runner__out').evaluate((o) => !o.textContent.trim() && o.getAttribute('data-leer') === 'Ausgabe nach deiner Antwort');
+  const hoehe = () => karte.evaluate((e) => Math.round(e.getBoundingClientRect().height));
+  const h0 = await hoehe();
+  pruefe(await verdeckt(), 'Programmieren: Die Ausgabe ist vor der Antwort verborgen');
+  await karte.locator('.cm-content').click();
+  await p.keyboard.press('Control+End');
+  await p.keyboard.type(' ');
+  await karte.locator('.k-runner__bar button', { hasText: 'Zurücksetzen' }).click();
+  pruefe(await verdeckt(), '„Zurücksetzen“ vor der Antwort verrät die Ausgabe nicht', await karte.locator('.k-runner__out').textContent());
+  pruefe(await p.evaluate(() => document.activeElement !== document.body), 'Nach „Zurücksetzen“ geht der Fokus nicht verloren');
+  await karte.locator('.k-predict__opts button').first().click();
+  pruefe(await karte.locator('.k-runner__bar button', { hasText: 'Ausführen' }).isEnabled() && await hoehe() === h0, 'Nach der Antwort ist das Programm frei und die Karte gleich hoch', [h0, await hoehe()]);
   sauber(k, 'Vorhersage');
 }
 
@@ -641,6 +669,19 @@ async function antworte(p, id, richtig) {
     await q.locator('.k-q__input').fill(richtig ? ans : '-123');
   }
   await q.locator('button', { hasText: 'Prüfen' }).click();
+}
+/* Eine noch offene Frage falsch beantworten, messen, den Stand danach wieder entfernen */
+async function fokusUndHoehe(p) {
+  const q = p.locator('.k-quiz .k-q[data-id="aussagen"]');
+  const h = () => q.evaluate((e) => Math.round(e.getBoundingClientRect().height));
+  const vorher = await h();
+  await antworte(p, 'aussagen', false);
+  const gut = await p.evaluate(() => document.activeElement.textContent === 'Nochmal versuchen') && await h() === vorher;
+  await warteStand(p, 'frage:v01.aussagen', (x) => x.ok === 0);
+  await setze(p, 'frage:v01.aussagen', undefined);
+  await p.reload();
+  await p.locator('.k-quiz .k-q').first().waitFor({ state: 'attached', timeout: 30000 });
+  return gut;
 }
 async function quiz(k) {
   console.log('\n== Quiz (frage:<quiz>.<frage>, Gesamtergebnis quiz-<id> bleibt)');
@@ -677,6 +718,7 @@ async function quiz(k) {
   const q = p.locator('.k-quiz .k-q[data-id="ausgabe"]');
   const stufe1 = await q.evaluate((e) => ({ erkl: e.querySelectorAll('.k-q__fb div').length, richtig: e.querySelectorAll('.is-right').length, loesung: [...e.querySelectorAll('button')].some((b) => b.textContent === 'Lösung zeigen' && !b.hidden) }));
   pruefe(stufe1.erkl === 0 && stufe1.richtig === 0 && stufe1.loesung, 'Nach dem ersten Fehlversuch weder Erklärung noch Lösung, „Lösung zeigen“ da', stufe1);
+  pruefe(await fokusUndHoehe(p), 'Falsche Antwort: Der Fokus steht auf „Nochmal versuchen“, die Karte bleibt gleich hoch');
   /* Nochmal versuchen (offen), dann alle Fragen beantworten */
   await q.locator('button', { hasText: 'Nochmal versuchen' }).click();
   await warteStand(p, 'frage:v01.ausgabe', (x) => x.o === 1);

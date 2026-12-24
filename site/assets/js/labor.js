@@ -90,8 +90,13 @@
     anhaengen(rollt, rest.filter(function (k) { return k !== feld && k !== leiste; }));
     werk.appendChild(unten);
     werk.classList.add('l-werk--' + (editor ? 'editor' : (art === 'pap-zeichnen' ? 'plan' : 'frei')));
-    /* Neues Ergebnis, neuer Tipp, Lösung: in der unteren Fläche ins Bild rollen (nur sie, nie die Seite) */
-    function zeige(n) { if (n) rollt.scrollTop += n.getBoundingClientRect().top - rollt.getBoundingClientRect().top - 4; }
+    /* Neues Ergebnis, neuer Tipp, Lösung: in der unteren Fläche ins Bild rollen. Neben dem Editor rollt nur sie, nie die Seite;
+       einspaltig (Hochformat) hat sie keine eigene Höhe, dort rollt die Station gerade so weit, dass die Rückmeldung zu sehen ist. */
+    function zeige(n) {
+      if (!n) return;
+      rollt.scrollTop += n.getBoundingClientRect().top - rollt.getBoundingClientRect().top - 4;
+      if (werk.classList.contains('l-werk--frei') && n.getBoundingClientRect().bottom > window.innerHeight - 12) n.scrollIntoView({ block: 'nearest' });
+    }
     new MutationObserver(function (liste) {
       var ziel = null;
       liste.forEach(function (m) {

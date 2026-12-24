@@ -457,7 +457,7 @@
         onOut: function (t) { out.textContent += t; },
         onErr: function (t) { out.textContent += t; }
       }, KP.ui(out, { files: ['../assets/py/bauteil3d.py'], scan: code }));
-      out.textContent = KP.worker ? 'läuft …\n' : 'Python wird geladen (einmalig, ca. 10 MB) …\n';
+      out.textContent = KP.worker ? 'läuft …\n' : 'Python lädt (einmalig 10 MB) …\n';
       var first = true;
       var onOut = ro.onOut; ro.onOut = function (t) { if (first) { out.textContent = ''; first = false; } onOut(t); };
       var onErr = ro.onErr; ro.onErr = function (t) { if (first) { out.textContent = ''; first = false; } onErr(t); };
