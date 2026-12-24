@@ -104,6 +104,7 @@
   var wahl = $('rw-lager'), modus = 'fahren', text = '', l = null, gefahren = [], verlauf = [], farbe = 'rot';
   var eigenes = null, eigenWelt = LAGER[0][1], gast = null, istGast = false, vorlage = '', eigenCode = '';
   var vorige = [], basis = null, letzteNr = 0;   // basis: Stand beim letzten Abgleich mit dem Speicher
+  var gebaut = null;   // eigenes Lager, das seit der letzten Auswahl hier entstanden ist
   /* alterCode: Programm vor dem ersten „Ins Programm“; eingesetzt: Programm, hinter das die jetzige Fahrt gehört; laufCode: zuletzt ausgeführt */
   var alterCode = null, eingesetzt = null, laufCode = null, nachProgramm = false, progKaputt = false, wechselt = false, setzt = false;
   var task = document.querySelector('.rw-task'), status = node.querySelector('.kr-status');
@@ -155,32 +156,34 @@
   function wechsle(neu, zuGast) {
     if (neu === text && zuGast === istGast) return;
     merkeZurueck(text, istGast);
+    gebaut = null;
     platz(zuGast); zeige(neu); merke(); zurueckKnopf();
   }
-  /* Umbauen: Wer an einer Vorlage oder an einem vorigen Lager baut, ersetzt „Eigenes Lager“; das bisherige bleibt als „Voriges Lager“ */
+  /* Umbauen: Wer an einer Vorlage oder an einem vorigen Lager baut, ersetzt „Eigenes Lager“; das bisherige bleibt als „Voriges Lager“,
+     außer es ist selbst gerade erst hier entstanden (Regal setzen, wegnehmen, neu setzen) */
   function umbaue(neu) {
     if (neu === text) return;
-    var schritt = merkeZurueck(text, istGast), vorher = eigenes;
+    var schritt = merkeZurueck(text, istGast), vorher = eigenes, alt = vorige;
     if (!istGast && !istVorlage(neu)) {
-      if (eigenes && eigenes !== text && eigenes !== neu) vorige = ablegen(vorige, { art: 'eigen', welt: eigenes, code: null, nr: neueNr() });
       vorige = vorige.filter(function (x) { return x.art !== 'eigen' || x.welt !== text; });
-      eigenes = neu;
+      if (eigenes && eigenes !== text && eigenes !== neu && eigenes !== gebaut) vorige = ablegen(vorige, { art: 'eigen', welt: eigenes, code: null, nr: neueNr() });
+      eigenes = gebaut = neu;
     }
     zeige(neu); merke(); zurueckKnopf();
-    schritt.eigenes = [vorher, eigenes];
+    schritt.eigenes = [vorher, eigenes]; schritt.vorige = [alt, vorige];
   }
   function neueNr() { letzteNr = Math.max(Date.now(), letzteNr + 1); return letzteNr; }
   function merkeZurueck(w, g) {
-    var schritt = { w: w, g: g, gast: gast };
+    var schritt = { w: w, g: g, gast: gast, gebaut: gebaut };
     verlauf.push(schritt);
     if (verlauf.length > 60) verlauf.shift();
     return schritt;
   }
   /* Ein anderer Gast (neuer Link, „Voriger Link“): Der bisherige bleibt wählbar */
   function neuerGast(g) {
-    if (gast) vorige = ablegen(vorige, gast);
-    gast = g;
     vorige = vorige.filter(function (x) { return x.art === 'eigen' || x.nr !== g.nr; });
+    if (gast && gast.nr !== g.nr) vorige = ablegen(vorige, gast);
+    gast = g; gebaut = null;
     istGast = true;
     zeigeCode(); zeige(g.welt); merke();
   }
@@ -413,9 +416,20 @@
     var s = verlauf.pop();
     if (!s) return;
     if (s.eigenes && eigenes === s.eigenes[1]) eigenes = s.eigenes[0];
-    /* Seither kam ein anderer Gast: den alten zurückholen, samt seinem Programm */
-    if (s.g && s.gast && s.gast.nr !== gast.nr) { s.gast.welt = s.w; neuerGast(s.gast); }
+    if (s.vorige) {
+      /* Was der Umbau abgelegt hat, geht wieder heraus, was er herausgenommen hat, wieder hinein */
+      var drin = function (liste, e) { return liste.some(function (x) { return gleich(x, e); }); };
+      vorige = gleich(vorige, s.vorige[1]) ? s.vorige[0]
+        : vorige.filter(function (e) { return drin(s.vorige[0], e) || !drin(s.vorige[1], e); })
+          .concat(s.vorige[0].filter(function (e) { return !drin(s.vorige[1], e) && !drin(vorige, e); }));
+    }
+    /* Seither kam ein anderer Gast: den alten zurückholen, mit seinem neuesten Programm. Nur das Lager kommt aus dem Verlauf */
+    if (s.g && s.gast && s.gast.nr !== gast.nr) {
+      var alt = vorige.filter(function (x) { return x.art !== 'eigen' && x.nr === s.gast.nr; })[0] || s.gast;
+      neuerGast({ art: alt.art, welt: s.w, code: alt.code, nr: alt.nr });
+    }
     else { platz(s.g); zeige(s.w); merke(); }
+    gebaut = s.gebaut;
     zurueckKnopf();
   });
   $('rw-link').addEventListener('click', function () {

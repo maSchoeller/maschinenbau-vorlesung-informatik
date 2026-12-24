@@ -128,7 +128,8 @@ html.kv-open { overflow: hidden; }
 
 /* Die Höhe setzt viz.js einmal nach dem längsten Schritt */
 .kv-ex { flex: none; overflow: auto; }
-.kv-ex .kv__err { margin-top: 10px; }
+.kv-ex .kv__err { margin: 0 0 10px; }
+.kv-mess { position: fixed; left: 0; top: 0; visibility: hidden; pointer-events: none; }
 .kv-ex .kv__note { margin: 0 0 10px; }
 
 /* Mitraten */

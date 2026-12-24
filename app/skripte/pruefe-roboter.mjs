@@ -304,6 +304,48 @@ try {
     await p.context().close();
   }
 
+  console.log('\n== Roboterwelt: Beim Wechseln und Rückgängig geht kein Lager und kein Programm verloren');
+  {
+    const p = await seite({}, '/werkzeuge/roboterwelt.html');
+    p.setDefaultTimeout(8000);
+    const gemerkt = () => p.evaluate(() => JSON.parse(localStorage.getItem('kurs-roboterwelt')));
+    const code = () => p.evaluate(() => document.querySelector('.rw-task textarea.py-editor').value);
+    const tippe = (c) => p.evaluate((x) => window.KursEditor.setValue(document.querySelector('.rw-task textarea.py-editor'), x), c);
+    const mass = (d) => p.locator(`[data-mass="spalten"][data-d="${d}"]`).evaluate((b) => b.click());
+    const zurueck = () => p.locator('#rw-zurueck').evaluate((b) => b.click());
+    const link = async (w) => { await p.evaluate((x) => { location.hash = '#lager=' + encodeURIComponent(x); }, w); await p.waitForFunction(() => !location.hash); };
+    const wahl = p.locator('#rw-lager'), sp = p.locator('#rw-sp');
+    const eigene = (g) => g.vorige.filter((x) => x.art === 'eigen').map((x) => x.welt.split('\n')[0].length);
+
+    for (const [n, w] of [['A', '>.'], ['B', '>..'], ['C', '>...'], ['D', '>....']]) { await link(w + '\n' + '.'.repeat(w.length)); await tippe('# ' + n + '\n'); }
+    await wahl.selectOption({ label: 'Voriger Link' });
+    let g = await gemerkt();
+    pruefe('voriger Link gewählt: alle vier sind noch da', [g.gast, ...g.vorige].map((x) => x.code.trim()).sort().join() === '# A,# B,# C,# D', JSON.stringify(g.vorige));
+    await tippe('# C neu\n');
+    await zurueck(); await zurueck();
+    pruefe('Rückgängig über Links hinweg behält das neueste Programm', await code() === '# C neu\n', JSON.stringify(await code()));
+
+    /* eigene Lager: Ein Paket (9 Felder breit) und Leeres Lager umgebaut */
+    await wahl.selectOption('1'); await mass(1); const a = +await sp.textContent();
+    await wahl.selectOption('0'); await mass(1); await mass(1);
+    const meins = (await gemerkt()).eigenes;
+    await wahl.selectOption({ label: 'Voriges Lager' });
+    pruefe('voriges Lager ist gewählt', +await sp.textContent() === a);
+    await mass(1); await zurueck();
+    g = await gemerkt();
+    pruefe('Umbau am vorigen Lager zurückgenommen: beide Lager sind noch da', g.eigenes === meins && eigene(g).join() === String(a) && /^v/.test(await wahl.inputValue()), JSON.stringify(g));
+    await wahl.selectOption('eigen');
+    pruefe('„Eigenes Lager“ lässt sich direkt wählen', (await gemerkt()).welt === meins);
+
+    /* auf einer Vorlage probieren: hin und zurück legt nichts ab */
+    await wahl.selectOption('0');
+    for (let i = 0; i < 4; i++) { await mass(1); await mass(-1); }
+    g = await gemerkt();
+    pruefe('Ausprobieren verdrängt keine gebauten Lager', eigene(g).includes(a) && g.vorige.some((x) => x.welt === meins) && eigene(g).length === 2, JSON.stringify(eigene(g)));
+    pruefe('Wechseln und Rückgängig: keine Skriptfehler', p.konsole.length === 0, p.konsole.slice(0, 3).join(' | '));
+    await p.context().close();
+  }
+
   console.log('\n== Roboterwelt: zwei Tabs, voriges Lager, Strg+Z, Link in offene Seite');
   {
     const p = await seite({}, '/werkzeuge/roboterwelt.html');

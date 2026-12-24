@@ -142,3 +142,13 @@ test('Ein Programm nur aus Kommentaren hat keinen Schritt mit einer Zeile', () =
   assert.ok(!lauf('# nichts\n# zu tun\n').steps.some((s) => s.l > 0));
   assert.ok(!lauf('').steps.some((s) => s.l > 0));
 });
+
+test('Mehrzeilige Liste im Kopf und break: Der nächste Anlauf beginnt wieder bei 1', () => {
+  const teile = 'for gesucht in [3, 5]:\n    for teil in [\n        [3, "Schraube"],\n        [5, "Mutter"]\n    ]:\n        if teil[0] >= 3:\n            print(teil[1])\n            break\n';
+  assert.deepEqual(runden(teile, 2), [1, 1]);
+});
+
+test('range(...) wird nur beim Betreten der Schleife ausgewertet: nur dann heißt es „setzt ein“', () => {
+  const d = lauf('for a in range(2):\n    n = 2\n    for i in range(n):\n        n = n - 1\n');
+  assert.deepEqual(schleifenRunden(d).filter((r) => r && r.zeile === 3).map((r) => [r.nr, r.erst]), [[1, true], [2, false], [0, false], [1, true], [2, false], [0, false]]);
+});

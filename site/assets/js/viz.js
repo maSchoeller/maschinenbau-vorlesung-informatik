@@ -587,14 +587,15 @@ json.dumps(_res)
         /* noch im Kopf (mehrzeilig, Liste in eckigen Klammern): Entschieden ist erst danach */
         if (r && !(st.ev === 'line' && st.l >= zeile && st.l < r[0])) {
           var z = lauf[tief] = lauf[tief] || {}, drin = st.ev === 'line' && st.l >= r[0] && st.l <= r[1];
+          var erst = !z[zeile];   // eben erst angekommen: Nur jetzt wertet Python range(...) oder die Liste aus
           z[zeile] = drin ? (z[zeile] || 0) + 1 : 0;
-          aus[i] = { zeile: zeile, nr: z[zeile] };
+          aus[i] = { zeile: zeile, nr: z[zeile], erst: erst };
         }
       }
       if (st.ev === 'line') {
-        /* von außen am Kopf angekommen (auch nach break oder return): Es geht wieder bei 1 los */
-        var k = s[st.l], vor = letzte[tief];
-        if (k && !(vor > st.l && vor <= k[1]) && lauf[tief]) lauf[tief][st.l] = 0;
+        /* von außen am Kopf angekommen (auch nach break oder return, auch in einer seiner späteren Zeilen): Es geht wieder bei 1 los */
+        var kz = kopf(st.l), vor = letzte[tief];
+        if (kz && !(vor >= kz && vor <= s[kz][1]) && lauf[tief]) lauf[tief][kz] = 0;
         letzte[tief] = st.l;
       }
       /* Aufruf vorbei: Der nächste fängt neu an, auch wenn er in derselben Zeile steht */
@@ -963,7 +964,13 @@ json.dumps(_res)
       memBox.addEventListener('mouseleave', function () { setHl(null); });
       window.addEventListener('resize', neuGroesse);
     }
-    function neuGroesse() { memWrap.style.minHeight = ''; messe(); drawArrows(); }
+    /* Beim Ziehen am Fensterrand folgen die Pfeile sofort, gemessen wird erst, wenn die Größe steht */
+    var messTimer = null;
+    function neuGroesse() {
+      drawArrows();
+      clearTimeout(messTimer);
+      messTimer = setTimeout(function () { memWrap.style.minHeight = ''; messe(); drawArrows(); }, 120);
+    }
     /* Zeilen, neben denen kein Platz für einen Wert ist */
     function engeZeilen() {
       var platz = codeBox.clientWidth;
@@ -1169,32 +1176,48 @@ json.dumps(_res)
           });
           unten.appendChild(b);
         });
-      } else unten.appendChild(el('span', { class: 'kv-raten__leer', text: data.steps.some(function (s, i) { return i > idx && frage(i); }) ? 'Bei der nächsten Bedingung bist du dran.' : 'In diesem Lauf kommt keine Bedingung mehr.' }));
+      } else unten.appendChild(el('span', { class: 'kv-raten__leer', text: data.steps.some(function (s, i) { return i > idx && frage(i); }) ? 'Bei der nächsten Bedingung bist du dran.' : 'Zum Mitraten kommt in diesem Lauf nichts mehr.' }));
       if (versuche) oben.appendChild(el('span', { class: 'kv-raten__stand', text: treffer + ' von ' + versuche + ' richtig' }));
       ratenBox.classList.toggle('is-leer', !oben.childNodes.length && !frage(idx));
     }
 
     /* Die Erklärung bekommt einmal die Höhe des längsten Schritts, damit darunter nichts springt */
-    function messe() {
-      if (!exBox) return;
-      engeZeilen();
-      /* Alle Schritte zu messen dauert zu lange: je Zeile und Art des Schritts genügen die zwölf längsten */
-      var merke = idx, hoch = 0, laengste = {};
+    var kandidaten = {};
+    /* Alle Schritte zu messen dauert zu lange: je Zeile und Art des Schritts genügen die längsten. Das hängt nur an der Ansicht */
+    function laengsteSchritte() {
+      var k = mode + primMode, je = {};
+      if (kandidaten[k]) return kandidaten[k];
       data.steps.forEach(function (s, i) {
         var prev = data.steps[i - 1] || {}, art = [prev.l, prev.ev, s.ev, !!(runden[i] && runden[i].nr)].join();
         var lang = visibleItems(happened(i)).reduce(function (sum, x) { return sum + 36 * Math.ceil(x.t.length / 36); }, 0);
         if (s.err || i === N - 1) art = i;
-        (laengste[art] = laengste[art] || []).push([i, lang]);
+        (je[art] = je[art] || []).push([i, lang]);
       });
-      exBox.style.height = 'auto';
-      Object.keys(laengste).forEach(function (art) {
-        laengste[art].sort(function (a, b) { return b[1] - a[1]; }).slice(0, 12).forEach(function (x) {
-          idx = x[0]; fuelleErklaerung();
-          hoch = Math.max(hoch, exBox.offsetHeight);
+      var aus = [];
+      Object.keys(je).forEach(function (art) { aus = aus.concat(je[art].sort(function (a, b) { return b[1] - a[1]; }).slice(0, 8)); });
+      return (kandidaten[k] = aus.sort(function (a, b) { return b[1] - a[1]; }).map(function (x) { return x[0]; }));
+    }
+    function messe() {
+      if (!exBox) return;
+      engeZeilen();
+      var merke = idx, hoch = 0, grenze = window.innerHeight * 0.36, liste = laengsteSchritte();
+      /* Kopien nebenan, damit der Browser nur einmal je Schub rechnet; bei der Höchsthöhe ist Schluss */
+      var platz = el('div', { class: 'kv-mess', 'aria-hidden': 'true' });
+      platz.style.width = exBox.offsetWidth + 'px';
+      exBox.parentNode.appendChild(platz);
+      for (var von = 0; von < liste.length && hoch < grenze; von += 12) {
+        platz.textContent = '';
+        liste.slice(von, von + 12).forEach(function (i) {
+          idx = i; fuelleErklaerung();
+          var kopie = exBox.cloneNode(true);
+          kopie.style.height = 'auto';
+          platz.appendChild(kopie);
         });
-      });
+        Array.prototype.forEach.call(platz.children, function (x) { hoch = Math.max(hoch, x.offsetHeight); });
+      }
+      platz.remove();
       idx = merke;
-      exBox.style.height = Math.ceil(Math.min(hoch, window.innerHeight * 0.36)) + 'px';
+      exBox.style.height = Math.ceil(Math.min(hoch, grenze)) + 'px';
       fuelleErklaerung();
       exBox.scrollTop = 0;
     }
@@ -1278,11 +1301,12 @@ json.dumps(_res)
       var neuerAufruf = prev.ev === 'return' && !st.end && st.f.length === prev.f.length, bleiben = prev.f.length - (neuerAufruf ? 1 : 0);
 
       // 0. Kursbefehle: was der Roboter getan oder geantwortet hat, welche Bauteile entstanden sind
+      var runde = runden[i], fm = runde && /^for\b/.test(src(runde.zeile));
       var kurs = kursSaetze(st);
       kurs.forEach(function (s) { items.push(s); });
 
-      // 1. eingesetzte Werte (bei Kursbefehlen stehen sie schon im Aufruf)
-      if (prev.ev === 'line' && prev.s && !kurs.length) items.push('Python setzt zuerst die aktuellen Werte ein: ' + C(prev.s));
+      // 1. eingesetzte Werte (bei Kursbefehlen stehen sie schon im Aufruf; den Kopf einer for-Schleife wertet Python nur beim ersten Mal aus)
+      if (prev.ev === 'line' && prev.s && !kurs.length && !(fm && !runde.erst)) items.push('Python setzt zuerst die aktuellen Werte ein: ' + C(prev.s));
 
       // 2. Bedingung
       if (prev.ev === 'line' && prev.c) {
@@ -1295,7 +1319,6 @@ json.dumps(_res)
       }
 
       // 3. for-Schleife
-      var runde = runden[i], fm = runde && /^for\b/.test(src(runde.zeile));
       if (fm) {
         var tief = st.f.length - 1, sf = st.f[tief], got = [];
         if (runde.nr) {
@@ -1316,14 +1339,14 @@ json.dumps(_res)
         }
       }
 
-      // 5. Rückgabe
+      // 5. Rückkehr, danach die eigene Rückgabe: In return n * fak(n - 1) kommt erst das Ergebnis von fak an
+      if (prev.ev === 'return' && st.f.length < prev.f.length) rueckkehr();
       if (st.ev === 'return' && !st.end) {
         var fname = st.f[st.f.length - 1][0];
         var rv = st.rv ? shortRepr(st.rv, st.h) : 'None';
         var noRet = !/^return\b/.test(src(prev.l)) && rv === 'None';
         items.push(C(frameTitle(fname)) + ' ist fertig und gibt ' + C(rv) + ' zurück.' + (noRet ? ' Ohne return gibt eine Funktion automatisch None zurück.' : ''));
       }
-      if (prev.ev === 'return' && st.f.length < prev.f.length) rueckkehr();
       function rueckkehr() {
         var gone = prev.f[prev.f.length - 1];
         var locs = gone[2].map(function (p) { return p[0]; });
@@ -1415,7 +1438,7 @@ json.dumps(_res)
         items.push('Ausgabe im Terminal: ' + C(cut(txt, 90)));
       }
 
-      // Ein Fehler steht in seinem eigenen Kasten darunter
+      // Ein Fehler steht in seinem eigenen Kasten
       if (!(st.ev === 'exception' && st.err) && !items.some(function (x) { return typeof x === 'string' || x.lv <= 1; })) items.push('Diese Zeile ändert nichts an den Variablen und erzeugt keine Ausgabe.');
       return { title: title, code: codeTxt, items: items };
     }
@@ -1444,7 +1467,8 @@ json.dumps(_res)
       }
       var line = src(st.l);
       if (arrivedBy === 'bp' && bps[st.l]) items.push('Haltepunkt erreicht: Das Programm hält vor dieser Zeile an.');
-      if (st.s) items.push('Mit den aktuellen Werten heißt das: ' + C(st.s));
+      var naechste = runden[i + 1];
+      if (st.s && !(naechste && naechste.zeile === st.l && !naechste.erst && /^for\b/.test(line))) items.push('Mit den aktuellen Werten heißt das: ' + C(st.s));
       if (st.c) items.push('Hier wird die Bedingung ' + C(st.c[0]) + (st.c[1] && st.c[1] !== st.c[2] ? ' geprüft, also ' + C(st.c[1]) : ' geprüft') + '. Überleg vorher: True oder False?');
       if (/^def\s/.test(line)) items.push('def führt die Funktion noch nicht aus. Python merkt sich nur, was sie tun soll.');
       if (/^class\s/.test(line)) items.push('class beschreibt nur den Bauplan. Objekte entstehen erst, wenn die Klasse aufgerufen wird.');
@@ -1677,7 +1701,7 @@ json.dumps(_res)
         errBox.appendChild(el('p', { class: 'kv__errmsg' }, [icon('x'), document.createTextNode(' ' + st.err)]));
         var hint = hintFor(st.err);
         if (hint) errBox.appendChild(el('p', { class: 'kv__errhint', text: 'Was das meistens heißt: ' + hint }));
-        exNow.appendChild(errBox);
+        exNow.insertBefore(errBox, exNow.firstChild.nextSibling);   // gleich unter der Überschrift, damit niemand danach rollen muss
       }
       note.hidden = !(idx === N - 1 && data.trunc);
       if (!note.hidden) {
@@ -1849,7 +1873,7 @@ json.dumps(_res)
     function close() {
       stop();
       document.removeEventListener('keydown', onKey, true);
-      window.removeEventListener('resize', neuGroesse);
+      window.removeEventListener('resize', neuGroesse); clearTimeout(messTimer);
       if (bau) bau.entsorgen();
       if (back.parentNode) back.parentNode.removeChild(back);
       document.documentElement.classList.remove('kv-open');

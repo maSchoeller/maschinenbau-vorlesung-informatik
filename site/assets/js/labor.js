@@ -94,15 +94,17 @@
     werk.appendChild(unten);
     werk.classList.add('l-werk--' + (editor ? 'editor' : (art === 'pap-zeichnen' ? 'plan' : 'frei')));
     /* Neues Ergebnis, neuer Tipp, Lösung: in der unteren Fläche ins Bild rollen. Neben dem Editor rollt nur sie, nie die Seite;
+       steht der Auftrag über dem Editor (pap-breite.js), muss sie selbst erst ins Bild;
        einspaltig (Hochformat) hat sie keine eigene Höhe, dort rollt die Station gerade so weit, dass die Rückmeldung zu sehen ist. */
     function zeige(n) {
       if (!n) return;
       rollt.scrollTop += n.getBoundingClientRect().top - rollt.getBoundingClientRect().top - 4;
-      if (!werk.classList.contains('l-werk--frei')) return;
+      if (!werk.classList.contains('l-werk--frei')) { untenInsBild(); return; }
       /* Nur bis zur Zusammenfassung und dem ersten nicht bestandenen Test: So bleiben die Felder darüber im Bild */
       if (n.classList.contains('a-results')) n = $('.a-tests > .is-bad', n) || n.firstElementChild || n;
       if (n.getBoundingClientRect().bottom > window.innerHeight - 12) n.scrollIntoView({ block: 'nearest' });
     }
+    function untenInsBild() { if (a.classList.contains('l-plan-unten')) unten.scrollIntoView({ block: 'nearest' }); }
     new MutationObserver(function (liste) {
       var ziel = null;
       liste.forEach(function (m) {
@@ -115,9 +117,11 @@
     }).observe(rollt, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] });
     unten.addEventListener('click', ausgabeOben);
     if (leiste) leiste.addEventListener('click', ausgabeOben);
+    if (editor) werk.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) untenInsBild(); });
     function ausgabeOben(e) {
       var b = e.target.closest ? e.target.closest('button') : null;
       if (b && /^(Ausführen|Zurücksetzen|Neu schreiben)$/.test(b.textContent)) rollt.scrollTop = 0;
+      if (b && editor && /^(Ausführen|Prüfen|Abgeben und prüfen)$/.test(b.textContent)) untenInsBild();
     }
     /* Was später an die Aufgabe gehängt wird (z. B. „Ich hänge“ aus app/protokoll.js), gehört in die untere Fläche */
     new MutationObserver(function (liste) {
