@@ -244,7 +244,7 @@ export function bausteine({ ordner = null, datei = 'MDX', dozent = null } = {}) 
         return h('li', null, h('a', { href: '#' + s.attrs.id }, h('span', { class: 'k-toc__n' }, textVon(h2.kinder[0])), String(h2.kinder[1]).trim()));
       };
       return h('div', { class: 'l-page' },
-        h('nav', { class: 'k-toc', 'aria-label': 'Inhalt dieser Lerneinheit' },
+        h('nav', { class: 'k-toc', 'aria-label': 'Inhalt dieser Seite' },
           h('p', { class: 'k-toc__title' }, 'Theorie ' + name),
           h('ol', { class: 'k-toc__list' }, abschnitte.map(eintrag)),
           h('div', { class: 'k-progress', 'data-progress-for': nr },
