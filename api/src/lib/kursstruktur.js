@@ -1,6 +1,6 @@
 'use strict';
-// Kursstruktur für das Gruppenbild: je Lektion die Abschnitte der Lerneinheit, das Quiz und die
-// Labor-Stationen mit ihren prüfbaren Teilen. Kommt aus api/daten/aufgaben.json, Feld `kurs`
+// Kursstruktur für das Gruppenbild: je Lektion die Abschnitte der Theorieseite, die Quizze und die
+// Aufgaben beider Seiten (Übungen der Theorie, Stationen von „Programmieren“) mit ihren prüfbaren Teilen. Kommt aus api/daten/aufgaben.json, Feld `kurs`
 // (vom App-Build erzeugt, app/skripte/index-bauen.mjs). Ohne die Datei gibt es kein Gruppenbild.
 
 const fs = require('node:fs');
@@ -9,6 +9,8 @@ const path = require('node:path');
 const DATEI = path.join(__dirname, '..', '..', 'daten', 'aufgaben.json');
 const NR_RE = /^V\d{2}$/;
 const ID_RE = /^[A-Za-z0-9:._-]{1,80}$/;
+const SEITEN = ['theorie', 'programmieren'];
+const ARTEN = ['lernen', 'ueben', 'anwenden'];
 
 let cache;   // undefined = noch nicht gelesen, null = fehlt
 
@@ -22,10 +24,13 @@ function normal(roh) {
     kurs.push({
       nr: t.nr,
       quiz: typeof t.quiz === 'string' && ID_RE.test(t.quiz) ? t.quiz : null,
+      quizze: (Array.isArray(t.quizze) ? t.quizze : [])
+        .filter((q) => q && typeof q.id === 'string' && ID_RE.test(q.id))
+        .map((q) => ({ id: q.id, seite: SEITEN.includes(q.seite) ? q.seite : null })),
       abschnitte: ids(t.abschnitte),
       stationen: (Array.isArray(t.stationen) ? t.stationen : [])
         .filter((s) => s && typeof s.id === 'string' && ID_RE.test(s.id) && !s.knobel)   // Knobelaufgaben (freiwillig) zählen nicht
-        .map((s) => ({ id: s.id, teil: s.teil === 'A' || s.teil === 'B' ? s.teil : null, pruefbar: ids(s.pruefbar) })),
+        .map((s) => ({ id: s.id, seite: SEITEN.includes(s.seite) ? s.seite : null, teil: s.teil === 'A' || s.teil === 'B' ? s.teil : null, art: ARTEN.includes(s.art) ? s.art : null, pruefbar: ids(s.pruefbar) })),
     });
   }
   return kurs.length ? kurs : null;

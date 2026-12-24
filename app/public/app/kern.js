@@ -360,12 +360,13 @@
 
   /* ── Fortschritt ─────────────────────────────────────────
      Die eine Regel für alle Anzeigen (Lektionswähler, Heute, Lernpfad; stand.js baut darauf auf):
-     - Abschnitte: Pflichtabschnitte der Lerneinheit; „Deep Dive (freiwillig)“ zählt nirgends mit.
-     - Aufgaben: je prüfbarem Teil (data-id) des Labors, wie labor.js zählt.
+     - Abschnitte: Pflichtabschnitte der Theorieseite; „Deep Dive (freiwillig)“ zählt nirgends mit.
+     - Aufgaben: je prüfbarem Teil (data-id) beider Seiten (Übungen der Theorie, Stationen von „Programmieren“),
+       Teil A (Im Termin) und B (Zu Hause).
      - fertig: alle Pflichtabschnitte und alle prüfbaren Teile; begonnen: irgendein Eintrag in
        done, aufg, begonnen oder gesehen; sonst offen.
-     - Knobelaufgaben (freiwillig; in kurs.json a.knobel = ihre Kennungen, pruefbar leer) zählen nirgends: weder bei
-       „gelöst“ noch bei „begonnen“. Ihr Status liegt trotzdem in aufg und begonnen (Anzeige im Labor). */
+     - Extra (freiwillig; in kurs.json a.knobel = ihre Kennungen, pruefbar leer) zählt nirgends: weder bei
+       „gelöst“ noch bei „begonnen“. Ihr Status liegt trotzdem in aufg und begonnen (Anzeige auf der Seite). */
   function lesen(lektion, k) { try { return (KS && KS.sofort.lesen(KS.pfad(lektion, k))) || {}; } catch (e) { return {}; } }
   function istFreiwillig(a) { return /freiwillig/i.test((a && a.titel) || ''); }
   function anzahl(o) { return Object.keys(o || {}).length; }
@@ -381,13 +382,20 @@
     Object.keys(eimer || {}).forEach(function (i) { if (k.indexOf(i) < 0) r[i] = eimer[i]; });
     return r;
   }
-  /* Eimer nur mit den prüfbaren Teilen des Labors (Kopie). Übungen in der Lerneinheit (Aufgabe mit eigener Kennung,
-     nicht in kurs.json) und Knobelaufgaben gehören nicht dazu: Wer nur die Lerneinheit bearbeitet hat, hat das Labor nicht begonnen. */
+  /* Eimer nur mit den prüfbaren Teilen (Kopie). Ungezählte Aufgaben im Lesetext (nicht in kurs.json) und Extra gehören
+     nicht dazu. */
   function nurPruefbare(t, eimer) {
     var ids = [], r = {};
     (t.aufgaben || []).forEach(function (a) { (a.pruefbar || []).forEach(function (i) { ids.push(i); }); });
     Object.keys(eimer || {}).forEach(function (i) { if (ids.indexOf(i) >= 0) r[i] = eimer[i]; });
     return r;
+  }
+  /* Auf welcher Seite eine Aufgabe steht (ältere kurs.json ohne Angabe: Programmieren) */
+  function seiteVon(a) { return a.seite === 'theorie' ? 'theorie' : 'programmieren'; }
+  function pruefbareIds(liste) {
+    var ids = [];
+    liste.forEach(function (a) { (a.pruefbar || []).forEach(function (i) { if (ids.indexOf(i) < 0) ids.push(i); }); });
+    return ids;
   }
   /* Stationen mit prüfbaren Teilen, die noch nicht ganz gelöst sind */
   function offeneAufgaben(t, aufg, beg) {
@@ -396,7 +404,7 @@
       return !a.knobel && (a.pruefbar || []).length && !a.pruefbar.every(function (i) { return !!aufg[i]; });
     }).map(function (a) {
       var angefangen = a.pruefbar.some(function (i) { return !!aufg[i] || !!beg[i]; });
-      return { id: a.id, titel: a.titel, teil: a.teil, sterne: a.sterne, minuten: a.minuten, angefangen: angefangen };
+      return { id: a.id, titel: a.titel, seite: seiteVon(a), teil: a.teil, sterne: a.sterne, minuten: a.minuten, angefangen: angefangen };
     });
   }
   /* Termin aus kurs.json -> Stand (synchron) */
@@ -406,21 +414,26 @@
     var fertigA = pflicht.filter(function (a) { return !!done[a.id]; }).length;
     var offenA = pflicht.filter(function (a) { return !done[a.id]; })[0];
     var stationen = offeneAufgaben(t, aufg, beg);
-    var ids = [];
-    (t.aufgaben || []).forEach(function (a) { (a.pruefbar || []).forEach(function (i) { if (ids.indexOf(i) < 0) ids.push(i); }); });
-    var geloest = ids.filter(function (i) { return !!aufg[i]; }).length;
-    var hatLabor = !!t.labor && ids.length > 0;
-    var verstehenFertig = pflicht.length === 0 || fertigA === pflicht.length;
-    var laborFertig = !hatLabor || geloest === ids.length;
+    var offen = function (seite) { return stationen.filter(function (x) { return x.seite === seite; })[0]; };
+    var zaehle = function (liste) { return { geloest: liste.filter(function (i) { return !!aufg[i]; }).length, gesamt: liste.length }; };
+    var alle = zaehle(pruefbareIds(t.aufgaben || []));
+    var theorie = zaehle(pruefbareIds((t.aufgaben || []).filter(function (a) { return seiteVon(a) === 'theorie'; })));
+    var prog = zaehle(pruefbareIds((t.aufgaben || []).filter(function (a) { return seiteVon(a) === 'programmieren'; })));
+    var hatProg = !!t.labor && prog.gesamt > 0;
+    var verstehenFertig = fertigA === pflicht.length && theorie.geloest === theorie.gesamt;
+    var progFertig = prog.geloest === prog.gesamt;
     var gearbeitet = anzahl(done) + anzahl(ohneKnobel(t, aufg)) + anzahl(ohneKnobel(t, beg)) > 0;
     var begonnen = gearbeitet || anzahl(ges) > 0;
-    var status = (verstehenFertig && laborFertig && (pflicht.length || hatLabor)) ? 'fertig' : (begonnen ? 'begonnen' : 'offen');
+    var status = (verstehenFertig && progFertig && (pflicht.length || alle.gesamt)) ? 'fertig' : (begonnen ? 'begonnen' : 'offen');
+    var erste = offen('theorie');
     return {
       nr: t.nr,
       abschnitte: { fertig: fertigA, gesamt: pflicht.length },
-      aufgaben: { geloest: geloest, gesamt: ids.length },
-      verstehen: { fertig: fertigA, gesamt: pflicht.length, offenAnker: offenA ? (offenA.anker || offenA.id) : null, ganz: verstehenFertig },
-      labor: { geloest: geloest, gesamt: ids.length, offenAnker: stationen.length ? stationen[0].id : null, ganz: laborFertig, vorhanden: hatLabor },
+      aufgaben: alle,
+      /* Seite „Theorie“: Abschnitte und ihre Übungen; Seite „Programmieren“: ihre Stationen */
+      verstehen: { fertig: fertigA, gesamt: pflicht.length, geloest: theorie.geloest, aufgaben: theorie.gesamt,
+        offenAnker: offenA ? (offenA.anker || offenA.id) : (erste ? erste.id : null), ganz: verstehenFertig },
+      labor: { geloest: prog.geloest, gesamt: prog.gesamt, offenAnker: offen('programmieren') ? offen('programmieren').id : null, ganz: progFertig, vorhanden: hatProg },
       begonnen: begonnen,
       gearbeitet: gearbeitet,
       status: status
