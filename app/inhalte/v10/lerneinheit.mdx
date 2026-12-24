@@ -86,12 +86,12 @@ Rechne auf Papier und prüf hier.
 
 <Abschnitt id="komprimieren" nr="2" titel="Komprimieren hat Grenzen">
 
-Ein Bild aus 8 mal 8 Feldern braucht 64 Bit. Es geht oft kürzer: Du zählst, wie viele gleiche Felder hintereinander kommen. Das heißt <Begriff e="Statt jedes gleiche Zeichen einzeln aufzuschreiben, steht dort, wie oft es hintereinander kommt.">Lauflängen-Kodierung</Begriff>.
+Ein Schwarz-Weiß-Bild aus 8 mal 8 Feldern braucht 64 Bit: 0 ist weiß, 1 ist schwarz. Es geht oft kürzer: Du zählst, wie viele gleiche Felder hintereinander kommen. Das heißt <Begriff e="Statt jedes gleiche Zeichen einzeln aufzuschreiben, steht dort, wie oft es hintereinander kommt.">Lauflängen-Kodierung</Begriff>.
 
 Aus `00111100` wird `2 4 2`. Die Zahlen gelten im Wechsel für weiß und schwarz, immer mit Weiß beginnend. Beginnt eine Zeile mit Schwarz, steht zuerst eine 0.
 
 <figure class="k-figure">
-<img src="../assets/img/v10-lauflaenge-raetsel.svg" alt="Ein leeres Raster aus 8 mal 8 Feldern. Rechts steht je Zeile die Lauflängen-Folge: Zeile 1: 1 2 2 2 1; Zeile 2: 0 8; Zeile 3: 0 8; Zeile 4: 0 8; Zeile 5: 1 6 1; Zeile 6: 2 4 2; Zeile 7: 3 2 3; Zeile 8: 8." width="600" height="322" />
+<img src="../assets/img/v10-lauflaenge-raetsel.svg" alt="Ein leeres Raster aus 8 mal 8 Feldern. Rechts steht je Zeile die Lauflängen-Folge: Zeile 1: 1 2 2 2 1; Zeile 2: 0 8; Zeile 3: 0 8; Zeile 4: 0 8; Zeile 5: 1 6 1; Zeile 6: 2 4 2; Zeile 7: 3 2 3; Zeile 8: 8." width="600" height="298" />
 <figcaption>Zeichne das Bild auf Papier. Was zeigt es?</figcaption>
 </figure>
 
@@ -99,8 +99,8 @@ Aus `00111100` wird `2 4 2`. Die Zahlen gelten im Wechsel für weiß und schwarz
 <summary>Auflösung</summary>
 
 <figure class="k-figure">
-<img src="../assets/img/v10-lauflaenge-herz.svg" alt="Das ausgefüllte Raster zeigt ein Herz. Rechts stehen die Lauflängen jeder Zeile." width="600" height="322" />
-<figcaption>Ein Herz: 21 Zahlen statt 64 Felder.</figcaption>
+<img src="../assets/img/v10-lauflaenge-herz.svg" alt="Das ausgefüllte Raster zeigt ein Herz. Rechts stehen die Lauflängen jeder Zeile." width="600" height="298" />
+<figcaption>Ein Herz.</figcaption>
 </figure>
 
 </details>

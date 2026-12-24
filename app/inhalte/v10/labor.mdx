@@ -151,24 +151,17 @@ print("Offen")
 <Syntaxkarte id="sk-raten" nr="1" titel="Raten, bis es stimmt">
 
 ```python
-import random
-geheim = random.randint(1, 100)
-tipp = 0
-while tipp != geheim:
-    tipp = int(input("Tipp: "))
+wort = ""
+while wort != "sesam":
+    wort = input("Passwort: ")
+print("Offen")
 ```
 
-- **Vor** der Schleife: einmal würfeln.
-- `tipp` braucht einen Startwert, sonst kann die Bedingung nicht prüfen.
+- **Vor** der Schleife: ein Startwert, der noch nicht stimmt. Auch eine Zufallszahl ziehst du hier, genau einmal.
 - **Im** Rumpf: neu einlesen.
+- **Nach** der Schleife: Hier stimmt die Eingabe.
 
 </Syntaxkarte>
-
-<Video name="v10-python" titel="Mehr als ein Grund zum Aufhören" fehlt="Video folgt.">
-
-Mehr als ein Grund zum Aufhören. Untertitel sind eingeschaltet (Deutsch).
-
-</Video>
 
 </Station>
 
@@ -338,7 +331,7 @@ print(versuche)
 
 <Vorhersage>
 
-Du tippst 1, 2 und 3. Die richtige Zahl 5 hättest du erst danach genannt. Was steht am Ende da?
+Du tippst 1, 2 und 3. Welche Zahl gibt das Programm am Ende aus?
 
 - [x] 3
 - 4
@@ -360,13 +353,13 @@ print(versuche)
 
 </div>
 
-So fragst du auch „Noch einmal?“:
+So fragst du auch „Noch einmal?“. Bei `ja` kommt eine neue Runde, sonst ist Schluss.
 
 ```python
 weiter = "ja"
 while weiter == "ja":
     print("Eine Runde")
-    weiter = input("Noch einmal? (ja/nein) ")
+    weiter = input("Noch einmal? ")
 ```
 
 <Syntaxkarte id="sk-while-and" nr="3" titel="and und Noch einmal">
@@ -382,13 +375,19 @@ while weiter == "ja":
 
 </Syntaxkarte>
 
+<Video name="v10-python" titel="Mehr als ein Grund zum Aufhören" fehlt="Video folgt.">
+
+Mehr als ein Grund zum Aufhören. Untertitel sind eingeschaltet (Deutsch).
+
+</Video>
+
 </Station>
 
 <Station id="a-stufe4" titel="Dein Spiel" teil="A" art="anwenden" sterne="3">
 
 <p class="l-task__intro">Gib dem Spiel deine Geschichte, zum Beispiel: Welche Zahl öffnet den Tresor? Wie alt ist die Person? Was kostet das Rad?</p>
 
-<Aufgabe art="code" id="w-stufe4" data-mode="programm" data-start-aus="w-stufe3" data-loesung-nach-tipps="ja" data-erfolg="Dein Spiel läuft. Das ist dein erstes vollständiges Programm.">
+<Aufgabe art="code" id="w-stufe4" data-mode="programm" data-start-aus="w-stufe3" data-loesung-nach-tipps="ja" data-erfolg="Dein Spiel läuft. Such dir jemanden, der es spielt.">
 
 <div class="a-task__text">
 
@@ -417,12 +416,6 @@ Wenn du willst: Frag „Noch einmal?“ oder erlaub höchstens 10 Versuche.
 </Tipps>
 
 </Aufgabe>
-
-<Video name="v10-beispiel" titel="Zum Nachschauen: ein Spiel Schritt für Schritt" fehlt="Video folgt.">
-
-Ein Spiel Schritt für Schritt. Schau es erst an, wenn du deins versucht hast. Untertitel sind eingeschaltet (Deutsch).
-
-</Video>
 
 <p class="k-small k-muted">Heb dein Spiel auf: Kopier den Code am Editor und speicher ihn in einer eigenen Datei.</p>
 
@@ -483,6 +476,12 @@ Der erste Tipp ist `int(101 / 2)`, also 50. Dann wird `oben` zu 49, und der zwei
 </Frage>
 
 </Quiz>
+
+<Video name="v10-beispiel" titel="Zum Nachschauen: ein Spiel Schritt für Schritt" fehlt="Video folgt.">
+
+Ein Spiel Schritt für Schritt. Schau es erst an, wenn dein eigenes Spiel läuft. Untertitel sind eingeschaltet (Deutsch).
+
+</Video>
 
 <p>Beim nächsten Mal geht es um Geheimbotschaften.</p>
 

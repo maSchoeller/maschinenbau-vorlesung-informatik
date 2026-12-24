@@ -247,9 +247,9 @@
     host.appendChild(el('div', { class: 'v10-halbieren' }, [
       el('div', { class: 'v10-halbieren__links' }, [
         el('div', { class: 'v10-feldzeile' }, [el('label', { for: id + '-feld', text: 'Dein Tipp (' + VON + ' bis ' + BIS + ')' }), feld]),
-        meld,
         el('div', { class: 'v10-aktionen' }, [tipp, mitteKnopf, neu]),
-        zaehler, ergebnis
+        /* Meldung und Ergebnis stehen nie zugleich da: ein fester Platz, damit nichts springt */
+        zaehler, el('div', { class: 'v10-platz' }, [meld, ergebnis])
       ]),
       el('div', { class: 'v10-halbieren__rechts' }, [
         el('p', { class: 'v10-titel', text: 'Hier kann die Zahl noch liegen' }), band, enden, bereichEl,

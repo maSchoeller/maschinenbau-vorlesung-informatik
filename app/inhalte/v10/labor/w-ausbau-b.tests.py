@@ -1,76 +1,108 @@
-# Geprüft werden Hinweise, Ausgang und Versuche jedes Spiels in der richtigen Reihenfolge, nicht der Wortlaut.
+# Geprüft werden je Spiel die Hinweise, der Ausgang und die Zahl dazu, nicht der Wortlaut. Begrüßung und Eingabeaufforderungen zählen nicht.
 
-K, G, R, W, V = "zu klein", "zu groß", "richtig", "gewonnen", "verloren"
+K, G, R = "zu klein", "zu groß", "richtig"
 ARTEN = (
     (K, ("zu klein", "zu niedrig", "zu tief")),
     (G, ("zu groß", "zu hoch")),
-    (R, ("richtig", "treffer", "stimmt")),
+    (R, ("richtig", "treffer", "gewonnen", "stimmt", "geschafft")),
 )
+_NEIN = ("nicht", "kein", "keine", "keinen", "ohne")
+
+def _arten(zeile):
+    # zu klein / zu groß gehen vor; „richtig“ zählt nur, wenn es nicht verneint ist („nicht richtig“, „kein Treffer“)
+    enge = [art for art, woerter in ARTEN[:2] if any(enthaelt(zeile, w) for w in woerter)]
+    if enge:
+        return enge
+    t = normal(zeile).split()
+    if any(x.startswith(w) and (i == 0 or t[i - 1] not in _NEIN) for i, x in enumerate(t) for w in ARTEN[2][1]):
+        return [R]
+    return []
+
+class _Lauf:
+    """Ein Programmlauf mit festen Zufallszahlen. nach[i] sind die Zeilen nach der i-ten Eingabe, ohne die nächste Eingabeaufforderung."""
+    def __init__(self, werte, eingaben):
+        import random, sys
+        self.aufrufe, stellen, werte = [], [], list(werte)
+        class Eingabe:
+            def __init__(self, wert):
+                self.wert = wert
+            def __str__(self):
+                # input() ruft das auf, wenn die Eingabeaufforderung schon in der Ausgabe steht
+                ende = len(sys.stdout.getvalue())
+                frage = str(sys._getframe(1).f_locals.get("prompt", ""))
+                stellen.append((ende - len(frage), ende))
+                return str(self.wert)
+        def fest(a, b):
+            self.aufrufe.append((a, b))
+            return werte[min(len(self.aufrufe), len(werte)) - 1]
+        self.abbruch = None
+        echt, random.randint = random.randint, fest
+        try:
+            text = run_program([Eingabe(e) for e in eingaben])
+        except AssertionError as e:
+            self.abbruch, text = e, ""
+        finally:
+            random.randint = echt
+        self.nach = [zeilen(text[ende:(stellen + [(len(text), 0)])[i + 1][0]]) for i, (_, ende) in enumerate(stellen)]
+
 VERLOREN = ("verloren", "leider", "nicht geschafft", "verlierst")
 GEWONNEN = ("gewonnen", "geschafft", "gewinn", "sieg")
 
-_NEIN = ("nicht", "kein", "keine", "keinen", "ohne")
-
-def _hinweis(zeile):
-    # zu klein / zu groß gehen vor; „richtig“ zählt nur, wenn es nicht verneint ist („nicht richtig“, „kein Treffer“)
-    klein = any(enthaelt(zeile, w) for w in ARTEN[0][1])
-    gross = any(enthaelt(zeile, w) for w in ARTEN[1][1])
-    if klein or gross:
-        return [x for x, b in ((ARTEN[0][0], klein), (ARTEN[1][0], gross)) if b]
-    t = normal(zeile).split()
-    if any(x.startswith(w) and (i == 0 or t[i - 1] not in _NEIN) for i, x in enumerate(t) for w in ARTEN[2][1]):
-        return [ARTEN[2][0]]
-    return []
-
-def _art(zeile):
-    # Das Ende des Spiels geht vor den Hinweisen: „Verloren“ vor „Gewonnen“ (wegen „nicht geschafft“).
+def _ausgang(zeile):
+    # „Verloren“ geht vor „Gewonnen“ (wegen „nicht geschafft“)
     if any(enthaelt(zeile, w) for w in VERLOREN):
-        return V
-    if any(enthaelt(zeile, w) for w in GEWONNEN):
-        return W
-    gefunden = _hinweis(zeile)
-    return gefunden[0] if len(gefunden) == 1 else None
+        return "verloren"
+    return "gewonnen" if any(enthaelt(zeile, w) for w in GEWONNEN) else None
 
-def _hat(zeile, x):
-    return any(abs(v - x) < 0.01 for v in zahlen(zeile))
-
-def _zeige(folge):
-    return ", ".join("%s %s" % (a, n) if n is not None else a for a, n in folge) or "keine Zeilen"
-
-def _pruefe(werte, eingaben, soll, spiele):
-    # soll: Liste von (Art, Zahl oder None); bei „gewonnen“ die Versuche, bei „verloren“ die gesuchte Zahl
-    try:
-        z, aufrufe = mit_zufall(werte, eingaben)
-    except AssertionError as e:
-        t = str(e)
-        if "EOFError" in t:
-            raise AssertionError("Mehr Eingaben verlangt als vorgesehen: Fragt es nach jedem Spiel nur einmal „Noch einmal?“ und endet es bei nein?" + t)
-        raise
-    if aufrufe != [(1, 100)] * spiele:
-        fehler("%d Zufallszahlen statt %d" % (len(aufrufe), spiele), tipp="Jedes Spiel zieht seine eigene Zahl mit random.randint(1, 100).")
-    ist = [(a, l) for a, l in ((_art(l), l) for l in z) if a]
-    gesehen = [(a, None) for a, l in ist]
-    erwartet = [(a, None) for a, n in soll]
-    zeige = ", ".join(a for a, l in ist)
-    for i, ((a, _), (b, _)) in enumerate(zip(gesehen, erwartet)):
-        if a != b:
-            fehler("„%s“ statt „%s“ in Zeile %d" % (a, b, i + 1), ausgabe=zeige,
-                   tipp="Prüf die Richtung des Vergleichs." if {a, b} == {K, G} else None)
-    if len(gesehen) < len(erwartet):
-        fehler("Zeile „%s“ fehlt (Zeile %d)" % (erwartet[len(gesehen)][0], len(gesehen) + 1), ausgabe=zeige)
-    if len(gesehen) > len(erwartet):
-        fehler("%d Zeilen statt %d" % (len(gesehen), len(erwartet)), ausgabe=zeige)
-    for (a, l), (b, n) in zip(ist, soll):
-        if n is not None and not _hat(l, n):
-            was = "Versuche" if a == W else "gesuchte Zahl"
-            fehler("%s %d fehlt" % (was, n), ausgabe=l)
+def _pruefe(*spiele):
+    # spiele: (geheime Zahl, Tipps); nach jedem außer dem letzten folgt „ja“
+    eingaben = []
+    for geheim, tipps in spiele:
+        eingaben += tipps + ["ja"]
+    eingaben[-1] = "nein"
+    lauf = _Lauf([g for g, t in spiele] + [99], eingaben)
+    soll = len(spiele)
+    if lauf.abbruch:
+        t = str(lauf.abbruch)
+        if len(lauf.aufrufe) in range(1, soll) and "'nein'" in t:
+            fehler("Das zweite Spiel hat keine neue Zahl", tipp="Zieh die Zahl in spiel(), dann bekommt jedes Spiel seine eigene.")
+        if "EOFError" in t or "'ja'" in t or "'nein'" in t:
+            fehler("Mehr Eingaben verlangt als vorgesehen", tipp="Endet jedes Spiel nach dem Treffer, fragt es danach einmal „Noch einmal?“ und hört es bei nein auf?")
+        raise lauf.abbruch
+    if lauf.aufrufe != [(1, 100)] * soll:
+        fehler("Zufallszahl %d-mal gezogen bei %d %s" % (len(lauf.aufrufe), soll, "Spielen" if soll > 1 else "Spiel"), tipp="Jedes Spiel zieht seine eigene Zahl mit random.randint(1, 100).")
+    if len(lauf.nach) < len(eingaben):
+        fehler("Dein Programm ist zu früh zu Ende", tipp="Nach jedem Spiel kommt die Frage „Noch einmal?“, bei ja ein neues Spiel.")
+    i = 0
+    for geheim, tipps in spiele:
+        for k, tipp in enumerate(tipps):
+            art = R if tipp == geheim else (K if tipp < geheim else G)
+            wo = "bei der Zahl %d und dem Tipp %d" % (geheim, tipp)
+            ohne_ausgang = [z for z in lauf.nach[i] if not _ausgang(z)]
+            ist = [a for z in ohne_ausgang for a in _arten(z)]
+            if [a for a in ist if a != art]:
+                fehler("„%s“ statt „%s“ %s" % ([a for a in ist if a != art][0], art, wo), ausgabe=" | ".join(lauf.nach[i]))
+            if art not in ist and art != R:
+                fehler("Hinweis „%s“ fehlt %s" % (art, wo), ausgabe=" | ".join(lauf.nach[i]))
+            if k < len(tipps) - 1 and len(ohne_ausgang) < len(lauf.nach[i]):
+                fehler("Gewonnen oder verloren steht schon da, bevor das Spiel aus ist", ausgabe=" | ".join(lauf.nach[i]))
+            i += 1
+        ende = [z for z in lauf.nach[i - 1] if _ausgang(z)]
+        ausgang, zahl = ("gewonnen", len(tipps)) if tipps[-1] == geheim else ("verloren", geheim)
+        if not ende or _ausgang(ende[-1]) != ausgang:
+            fehler("„%s“ fehlt am Ende des Spiels mit der Zahl %d" % (ausgang, geheim), ausgabe=" | ".join(lauf.nach[i - 1]))
+        if not any(zahl in zahlen(z) for z in lauf.nach[i - 1]):
+            fehler("%s %d fehlt" % ("Versuche:" if ausgang == "gewonnen" else "Die gesuchte Zahl", zahl), ausgabe=ende[-1])
+        i += 1
 
 def test_zwei_spiele():
     """Zwei Spiele mit den Zahlen 30 und 77, dann nein"""
-    _pruefe([30, 77], [50, 30, "ja", 80, 77, "nein"],
-            [(G, None), (R, None), (W, 2), (G, None), (R, None), (W, 2)], 2)
+    _pruefe((30, [50, 30]), (77, [80, 77]))
 
 def test_grenzfall_ein_spiel():
     """Grenzfall Zahl 57 im siebten Versuch, dann nein: nur ein Spiel"""
-    _pruefe([57], [1, 2, 3, 4, 5, 6, 57, "nein"],
-            [(K, None)] * 6 + [(R, None), (W, 7)], 1)
+    _pruefe((57, [1, 2, 3, 4, 5, 6, 57]))
+
+def test_verloren_dann_gewonnen():
+    """Erst nach sieben Versuchen verloren (Zahl 57), dann ein neues Spiel gewonnen"""
+    _pruefe((57, [1, 2, 3, 4, 5, 6, 7]), (30, [30]))

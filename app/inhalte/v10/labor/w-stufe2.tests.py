@@ -1,4 +1,4 @@
-# Geprüft werden die Hinweise nach jedem Tipp (zu klein, zu groß, richtig) in der richtigen Reihenfolge, nicht der Wortlaut.
+# Geprüft wird je Tipp der Hinweis (zu klein, zu groß, richtig), nicht der Wortlaut. Begrüßung und Eingabeaufforderungen zählen nicht.
 
 K, G, R = "zu klein", "zu groß", "richtig"
 ARTEN = (
@@ -6,80 +6,97 @@ ARTEN = (
     (G, ("zu groß", "zu hoch")),
     (R, ("richtig", "treffer", "gewonnen", "stimmt", "geschafft")),
 )
-
 _NEIN = ("nicht", "kein", "keine", "keinen", "ohne")
 
-def _hinweis(zeile):
+def _arten(zeile):
     # zu klein / zu groß gehen vor; „richtig“ zählt nur, wenn es nicht verneint ist („nicht richtig“, „kein Treffer“)
-    klein = any(enthaelt(zeile, w) for w in ARTEN[0][1])
-    gross = any(enthaelt(zeile, w) for w in ARTEN[1][1])
-    if klein or gross:
-        return [x for x, b in ((ARTEN[0][0], klein), (ARTEN[1][0], gross)) if b]
+    enge = [art for art, woerter in ARTEN[:2] if any(enthaelt(zeile, w) for w in woerter)]
+    if enge:
+        return enge
     t = normal(zeile).split()
     if any(x.startswith(w) and (i == 0 or t[i - 1] not in _NEIN) for i, x in enumerate(t) for w in ARTEN[2][1]):
-        return [ARTEN[2][0]]
+        return [R]
     return []
 
-def _art(zeile):
-    gefunden = _hinweis(zeile)
-    return gefunden[0] if len(gefunden) == 1 else None
+class _Lauf:
+    """Ein Programmlauf mit festen Zufallszahlen. nach[i] sind die Zeilen nach der i-ten Eingabe, ohne die nächste Eingabeaufforderung."""
+    def __init__(self, werte, eingaben):
+        import random, sys
+        self.aufrufe, stellen, werte = [], [], list(werte)
+        class Eingabe:
+            def __init__(self, wert):
+                self.wert = wert
+            def __str__(self):
+                # input() ruft das auf, wenn die Eingabeaufforderung schon in der Ausgabe steht
+                ende = len(sys.stdout.getvalue())
+                frage = str(sys._getframe(1).f_locals.get("prompt", ""))
+                stellen.append((ende - len(frage), ende))
+                return str(self.wert)
+        def fest(a, b):
+            self.aufrufe.append((a, b))
+            return werte[min(len(self.aufrufe), len(werte)) - 1]
+        self.abbruch = None
+        echt, random.randint = random.randint, fest
+        try:
+            text = run_program([Eingabe(e) for e in eingaben])
+        except AssertionError as e:
+            self.abbruch, text = e, ""
+        finally:
+            random.randint = echt
+        self.nach = [zeilen(text[ende:(stellen + [(len(text), 0)])[i + 1][0]]) for i, (_, ende) in enumerate(stellen)]
 
-def _lauf(werte, eingaben):
-    try:
-        return mit_zufall(werte, eingaben)
-    except AssertionError as e:
-        t = str(e)
-        if "name 'geheim' is not defined" in t:
-            raise AssertionError("geheim braucht vor der Schleife einen Wert: Zieh die Zahl vor while." + t)
-        if "name 'geraten' is not defined" in t:
-            raise AssertionError("geraten braucht vor der Schleife einen Startwert: Setz es vor while auf 0." + t)
-        if "name 'versuche' is not defined" in t:
-            raise AssertionError("versuche braucht vor der Schleife den Startwert 0." + t)
-        if "EOFError" in t:
-            raise AssertionError("Mehr Eingaben verlangt als vorgesehen: Wird die Zahl wirklich nur einmal gezogen?" + t)
-        raise
+MEHRFACH = "Zieh die Zahl genau einmal, vor der Schleife."
 
-def _einmal(aufrufe):
-    if aufrufe != [(1, 100)]:
-        fehler("Zufallszahl %d-mal gezogen statt 1-mal" % len(aufrufe) if len(aufrufe) != 1 else "randint%s statt randint(1, 100)" % (aufrufe[0],),
-               tipp="Zieh die Zahl genau einmal mit random.randint(1, 100), vor der Schleife.")
+def _abbruch(lauf):
+    t = str(lauf.abbruch)
+    if "name 'geheim' is not defined" in t:
+        raise AssertionError("geheim braucht vor der Schleife einen Wert: Zieh die Zahl vor while." + t)
+    if "name 'geraten' is not defined" in t:
+        raise AssertionError("geraten braucht vor der Schleife einen Startwert: Setz es vor while auf 0." + t)
+    if "name 'versuche' is not defined" in t:
+        raise AssertionError("versuche braucht vor der Schleife den Startwert 0." + t)
+    if len(lauf.aufrufe) > 1:
+        fehler("Zufallszahl %d-mal gezogen statt 1-mal" % len(lauf.aufrufe), tipp=MEHRFACH)
+    if "EOFError" in t or "'nein'" in t:
+        fehler("Nach dem Treffer fragt dein Programm nach noch einem Tipp", tipp="Prüf die Bedingung der Schleife.")
+    raise lauf.abbruch
 
-def _beim(i, folge):
-    return " beim %d. Tipp" % (i + 1) if len(folge) > 1 else ""
+def _tipps(lauf, geheim, tipps):
+    if lauf.abbruch:
+        _abbruch(lauf)
+    if lauf.aufrufe != [(1, 100)]:
+        fehler("Zufallszahl %d-mal gezogen statt 1-mal" % len(lauf.aufrufe) if len(lauf.aufrufe) != 1 else "randint%s statt randint(1, 100)" % (lauf.aufrufe[0],),
+               tipp=MEHRFACH if len(lauf.aufrufe) > 1 else "Zieh die Zahl mit random.randint(1, 100), vor der Schleife.")
+    if len(lauf.nach) < len(tipps):
+        fehler("Schluss nach %s, obwohl die Zahl noch nicht erraten ist" % ("%d Tipps" % len(lauf.nach) if len(lauf.nach) != 1 else "1 Tipp"),
+               tipp="Eine Schleife mit while fragt weiter, solange der Tipp nicht stimmt.")
+    for i, tipp in enumerate(tipps):
+        soll = R if tipp == geheim else (K if tipp < geheim else G)
+        ist = [a for z in lauf.nach[i] for a in _arten(z)]
+        wo = "bei der Zahl %d und dem Tipp %d" % (geheim, tipp)
+        zeige = " | ".join(lauf.nach[i])
+        falsch = [a for a in ist if a != soll]
+        if falsch:
+            fehler("„%s“ statt „%s“ %s" % (falsch[0], soll, wo), ausgabe=zeige,
+                   tipp="Prüf die Richtung des Vergleichs." if {falsch[0], soll} == {K, G} else None)
+        if soll not in ist:
+            fehler("Hinweis „%s“ fehlt %s" % (soll, wo), ausgabe=zeige, tipp="Nach jedem Tipp zeigst du einen Hinweis, also im Rumpf der Schleife.")
 
-def _hinweise(z, folge):
-    gesehen = [a for a in (_art(l) for l in z) if a]
-    zeige = ", ".join(gesehen)
-    if len(gesehen) == len(folge) - 1:
-        for j in range(len(folge)):
-            if folge[:j] + folge[j + 1:] == gesehen:
-                fehler("Hinweis „%s“ fehlt%s" % (folge[j], _beim(j, folge)), ausgabe=zeige)
-    for i, (ist, soll) in enumerate(zip(gesehen, folge)):
-        if ist != soll:
-            fehler("„%s“ statt „%s“%s" % (ist, soll, _beim(i, folge)), ausgabe=zeige,
-                   tipp="Prüf die Richtung des Vergleichs." if {ist, soll} == {K, G} else None)
-    if len(gesehen) < len(folge):
-        fehler("Hinweis „%s“ fehlt%s" % (folge[len(gesehen)], _beim(len(gesehen), folge)), ausgabe=zeige)
-    if len(gesehen) > len(folge):
-        fehler("%d Hinweise statt %d" % (len(gesehen), len(folge)), ausgabe=zeige)
-
-def _pruefe(werte, eingaben, folge):
-    z, aufrufe = _lauf(werte, eingaben)
-    _einmal(aufrufe)
-    _hinweise(z, folge)
+def _pruefe(geheim, tipps):
+    _tipps(_Lauf([geheim, 99, 5], tipps), geheim, tipps)
 
 def test_drei_tipps():
     """Zahl 30, Tipps 50, 20, 30: zu groß, zu klein, richtig"""
-    _pruefe([30, 99, 5], [50, 20, 30], [G, K, R])
+    _pruefe(30, [50, 20, 30])
 
 def test_grenzfall_gleich_beim_ersten():
     """Grenzfall Zahl 30, Tipp 30: richtig, die Schleife läuft einmal"""
-    _pruefe([30], [30], [R])
+    _pruefe(30, [30])
 
 def test_grenzfall_unten():
     """Grenzfall Zahl 1, Tipps 100, 1: zu groß, richtig"""
-    _pruefe([1], [100, 1], [G, R])
+    _pruefe(1, [100, 1])
 
 def test_grenzfall_oben():
     """Grenzfall Zahl 100, Tipps 1, 99, 100: zu klein, zu klein, richtig"""
-    _pruefe([100], [1, 99, 100], [K, K, R])
+    _pruefe(100, [1, 99, 100])
