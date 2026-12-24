@@ -33,17 +33,17 @@ def test_wuerfelt_so_oft_wie_gewuenscht():
     """Bei der Eingabe 5 wird fünfmal mit randint(1, 3) gewürfelt"""
     z, aufrufe, zurueck = _lauf([2, 2, 1, 3, 1])
     if aufrufe != [(1, 3)] * 5:
-        fehler("Erwartet waren 5 Würfe mit randint(1, 3), es kamen %d." % len(aufrufe),
+        fehler("Erwartet waren 5 Würfe mit randint(1, 3), gewürfelt wurde %d-mal." % len(aufrufe),
                tipp="Gewürfelt wird in der Schleife, einmal je Runde.")
 
 def test_anzeige():
     """Jede Antwort erscheint, in der Reihenfolge der Würfe"""
     z, aufrufe, zurueck = _lauf([3, 1, 2, 2])
     rest = list(z)
-    for text in zurueck or [None]:
-        treffer = next((i for i, zeile in enumerate(rest) if text and str(text).strip() in zeile), None)
+    if len(zurueck) != 4 or None in zurueck:
+        fehler("Erwartet waren 4 Texte aus antwort(zahl), es kamen %d." % sum(1 for t in zurueck if t is not None))
+    for text in zurueck:
+        treffer = next((i for i, zeile in enumerate(rest) if str(text).strip() in zeile), None)
         if treffer is None:
             fehler("Erwartet war die Anzeige von „%s“, sie fehlt." % text, ausgabe=z[-1] if z else "")
         rest = rest[treffer + 1:]
-    if len(zurueck) != 4:
-        fehler("Erwartet waren 4 Antworten, es kamen %d." % len(zurueck))

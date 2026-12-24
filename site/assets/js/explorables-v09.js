@@ -91,10 +91,10 @@
   var GRUPPEN = { eingabe: 'Eingabe', preis: 'Preis bestimmen', antwort: 'Antwort bilden' };
   var GRUPPEN_KURZ = { eingabe: 'Eingabe', preis: 'Preis', antwort: 'Antwort' };
   var GRUPPEN_ID = ['eingabe', 'preis', 'antwort'];
-  var Z_WAHL = 'wahl = int(input("Getränk (1 Cola, 2 Wasser, 3 Saft): "))';
-  var Z_GELD = 'geld = float(input("Geld in Euro: "))';
-  var Z_BITTE = 'f"Bitte sehr. Wechselgeld: {rest:.2f} Euro"';
-  var Z_FEHLT = 'f"Es fehlen {fehlt:.2f} Euro"';
+  var Z_WAHL = 'wahl = int(input("Getränk 1-3: "))';
+  var Z_GELD = 'geld = float(input("Geld: "))';
+  var Z_BITTE = 'f"Rest: {rest:.2f}"';
+  var Z_FEHLT = 'f"Fehlt: {fehlt:.2f}"';
   /* Das lange Programm (14 Zeilen ohne Kommentar) */
   var LANG = [
     { ein: 0, text: Z_WAHL, gruppe: 'eingabe' },
@@ -147,14 +147,14 @@
   /* Das lange Programm: nur das, was print ausgibt */
   function ausgabeLang(wahl, geld) {
     var preis = preisLang(wahl);
-    if (geld >= preis) { var rest = geld - preis; return 'Bitte sehr. Wechselgeld: ' + rest.toFixed(2) + ' Euro'; }
-    var fehlt = preis - geld; return 'Es fehlen ' + fehlt.toFixed(2) + ' Euro';
+    if (geld >= preis) { var rest = geld - preis; return 'Rest: ' + rest.toFixed(2); }
+    var fehlt = preis - geld; return 'Fehlt: ' + fehlt.toFixed(2);
   }
   /* Das zerlegte Programm mit echten Funktionen */
   function preisVon(nr) { if (nr === 1) return 2.5; else if (nr === 2) return 1.0; else return 2.0; }
   function antwortVon(geld, preis) {
-    if (geld >= preis) { var rest = geld - preis; return 'Bitte sehr. Wechselgeld: ' + rest.toFixed(2) + ' Euro'; }
-    var fehlt = preis - geld; return 'Es fehlen ' + fehlt.toFixed(2) + ' Euro';
+    if (geld >= preis) { var rest = geld - preis; return 'Rest: ' + rest.toFixed(2); }
+    var fehlt = preis - geld; return 'Fehlt: ' + fehlt.toFixed(2);
   }
   function ausgabeZerlegt(wahl, geld) { var preis = preisVon(wahl); return antwortVon(geld, preis); }
   /* Ablauf des zerlegten Programms: welche Zeile (Index in ZERLEGT) als Nächstes dran ist */

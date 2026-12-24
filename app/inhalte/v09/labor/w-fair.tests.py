@@ -7,7 +7,7 @@ def _pruefe(werte, n, soll):
         fehler("randint %d-mal aufgerufen statt %d-mal" % (len(aufrufe), n),
                tipp="Ein Aufruf von randint(1, 6) je Wurf, nicht mehr und nicht weniger.")
     pruefe_ausgabe([n], zufall=werte, zahlen=[soll], toleranz=0.0006,
-                   bei="Bei %s Würfen" % n, beispiel="Anteil der Sechsen: %.3f" % soll)
+                   bei="Bei %s Würfen" % n, beispiel="Anteil Sechsen: %.3f" % soll)
 
 def test_zehn_von_sechzig():
     """60 Würfe, genau 10 Sechsen: Anteil 0.167"""
@@ -33,4 +33,4 @@ def test_echter_zufall():
     """6000 echte Würfe: Der Anteil liegt nahe bei einem Sechstel (zwischen 0.14 und 0.195)"""
     pruefe_ausgabe([6000], zahlen=[1 / 6], toleranz=0.0275,
                    tipps={6000 / 6: "Teile durch die Zahl der Würfe n, nicht durch 6."},
-                   bei="Bei 6000 Würfen", beispiel="Anteil der Sechsen: 0.167")
+                   bei="Bei 6000 Würfen", beispiel="Anteil Sechsen: 0.167")

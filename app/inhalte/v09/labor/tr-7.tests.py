@@ -28,3 +28,25 @@ def test_grenzfall_gleiche_punkte():
 def test_ben():
     """Ben gewinnt beide Runden"""
     _pruefe([1, 2, 6, 6, 2, 3, 4, 4], 0, 2, "Ben gewinnt")
+
+def _rueckgaben(name, starte):
+    # Was die Funktion name zurückgibt, während das Programm läuft
+    import sys
+    werte = []
+    def merke(rahmen, ereignis, wert):
+        if ereignis == "return" and rahmen.f_code.co_name == name:
+            werte.append(wert)
+    sys.setprofile(merke)
+    try:
+        starte()
+    finally:
+        sys.setprofile(None)
+    return werte
+
+def test_funktion():
+    """punkte(w1, w2) gibt für 3 und 3 die 12 zurück, für 5 und 6 die 11"""
+    werte = _rueckgaben("punkte", lambda: mit_zufall([3, 3, 5, 6], [1]))
+    if not werte:
+        fehler("Die Funktion punkte(w1, w2) wird nicht aufgerufen.")
+    if 12 not in werte or 11 not in werte:
+        fehler("Erwartet waren 12 und 11, punkte gibt %s zurück." % ", ".join(str(w) for w in werte))

@@ -12,4 +12,4 @@ def anteil_sechsen(n):
 
 n = int(input("Wie viele Würfe? "))
 anteil = anteil_sechsen(n)
-print(f"Anteil der Sechsen: {anteil:.3f}")
+print(f"Anteil Sechsen: {anteil:.3f}")

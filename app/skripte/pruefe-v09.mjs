@@ -169,7 +169,7 @@ try {
   pruefe(await z.getByRole('button', { name: 'Zerlegen' }).getAttribute('aria-disabled') === 'true', '„Zerlegen“ ist danach gesperrt');
   await laufKnopf.click();
   const ausgaben = await z.locator('.v09-ausgabe:visible').allInnerTexts();
-  pruefe(ausgaben.length === 2 && ausgaben.every((t) => t.trim() === 'Ausgabe: Es fehlen 0.50 Euro'), 'bei 3 und 1.5 geben beide Fassungen „Es fehlen 0.50 Euro“ aus', ausgaben);
+  pruefe(ausgaben.length === 2 && ausgaben.every((t) => t.trim() === 'Ausgabe: Fehlt: 0.50'), 'bei 3 und 1.5 geben beide Fassungen „Fehlt: 0.50“ aus', ausgaben);
   pruefe(/Als Nächstes: Hauptprogramm: wahl wird eingelesen\./.test(await z.innerText()) && await progs.nth(1).locator('.v09-zeile.is-jetzt').count() === 1, 'beim zerlegten Programm ist die nächste Zeile gekennzeichnet');
   const einer = z.getByRole('button', { name: 'Ein Schritt' });
   for (let i = 0; i < 3; i++) await einer.click();
@@ -182,7 +182,7 @@ try {
   await z.locator('select').selectOption('3');
   pruefe(await z.locator('.v09-ausgabe:visible').count() === 0, 'eine neue Eingabe räumt die Ausgaben weg');
   await laufKnopf.click();
-  pruefe((await z.locator('.v09-ausgabe:visible').allInnerTexts()).every((t) => t.trim() === 'Ausgabe: Bitte sehr. Wechselgeld: 1.00 Euro'), 'bei 3 und 3.0 geben beide „Bitte sehr. Wechselgeld: 1.00 Euro“ aus');
+  pruefe((await z.locator('.v09-ausgabe:visible').allInnerTexts()).every((t) => t.trim() === 'Ausgabe: Rest: 1.00'), 'bei 3 und 3.0 geben beide „Rest: 1.00“ aus');
   await z.getByRole('radio', { name: '1 Cola' }).focus();
   await p.keyboard.press('ArrowRight');
   pruefe(await z.getByRole('radio', { name: '2 Wasser' }).getAttribute('aria-checked') === 'true', 'Pfeiltaste wechselt das Getränk');

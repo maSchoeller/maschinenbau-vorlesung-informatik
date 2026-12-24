@@ -5,7 +5,7 @@
  "typhinweis": false,
  "code": [
   "Beschreibung = Rechnet und führt die Befehle eines Programms aus",
-  "Beschreibung = Hält das laufende Spiel und verliert alles bei Strom aus",
+  "Beschreibung = Hält das laufende Spiel, ohne Strom ist alles weg",
   "Beschreibung = Speichert den Spielstand dauerhaft",
   "Beschreibung = Die Tastatur",
   "Beschreibung = Der Lautsprecher",
@@ -21,7 +21,7 @@
     "Antwort": "1"
    },
    "frage": "Zeile 1: Welches Bauteil ist gemeint? Trag die Nummer ein, ohne Leerzeichen.",
-   "hint": "Welches Bauteil rechnet? Im Bild aus der Werkhalle ist es der Facharbeiter."
+   "hint": "Schau in die Tabelle: Welches Bauteil rechnet?"
   },
   {
    "line": 2,

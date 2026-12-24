@@ -43,7 +43,7 @@
 .v09-zeile.is-jetzt.v09-gruppe--eingabe, .v09-zeile.is-jetzt.v09-gruppe--preis, .v09-zeile.is-jetzt.v09-gruppe--antwort { border-left-color: var(--code-mark); }
 .v09-teilkopf { padding: 4px var(--sp-3); font-family: var(--font-sans, system-ui, sans-serif); font-size: var(--fs-xs); font-weight: 700; color: var(--code-sub); background: var(--code-bg-2); }
 .v09-legende { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin: 0 0 var(--sp-3); padding: 0; list-style: none; }
-.v09-legende__punkt { padding: 2px var(--sp-3); font-size: var(--fs-sm); font-weight: 600; border-left: 6px solid var(--text); background: var(--surface); }
+.v09-legende__punkt { margin: 0; padding: 2px var(--sp-3); font-size: var(--fs-sm); font-weight: 600; border-left: 6px solid var(--text); background: var(--surface); }
 .v09-legende .v09-gruppe--eingabe { border-left-color: var(--k-info); }
 .v09-legende .v09-gruppe--preis { border-left-color: var(--k-warn-line); }
 .v09-legende .v09-gruppe--antwort { border-left-color: var(--k-ok); }
@@ -68,6 +68,15 @@
 /* zerlegen */
 .v09-zerl__spalten { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-4) var(--sp-5); align-items: start; }
 .v09-ausgabe { margin: 0 0 var(--sp-3); padding: var(--sp-3); background: var(--surface); border: 2px solid var(--k-line); border-left: 6px solid var(--text); border-radius: var(--r-base); overflow: auto; }
+
+/* Zwei Programme nebeneinander: enger gesetzt, damit keine Zeile abgeschnitten ist */
+.v09-zerl__spalten .v09-prog { font-size: calc(var(--fs-sm) * .92); }
+.v09-zerl__spalten .v09-zeile { gap: var(--sp-1); }
+.v09-zerl__spalten .v09-zeile__tag { padding-left: var(--sp-1); }
+
+/* Pläne neben dem Editor passen in die Spalte */
+.a-task[data-id="w-wuerfel"] .pap { min-width: 0; }
+@media (min-width: 1000px) { .a-task[data-id="w-luecken"] .pap { min-width: 0; } }
 
 /* spielzeug */
 .v09-spiel__spalten { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-4) var(--sp-5); align-items: start; }

@@ -36,7 +36,7 @@ skripte:
 
 <Frage id="gerade-rest" typ="mc" punkte="1" titel="Gerade Zahl">
 
-Welche Bedingung ist nur für gerade Zahlen wahr?
+Welche Bedingung ist bei jeder geraden Zahl wahr und sonst falsch?
 
 - [x] `zahl % 2 == 0`
 - `zahl % 2 == 1`
@@ -185,13 +185,13 @@ random und ein Programm in Funktionen. Untertitel sind eingeschaltet (Deutsch).
 
 <Station id="a-saugroboter" titel="Saugroboter" teil="A" art="anwenden" sterne="3">
 
-<p class="l-task__intro">Schätz erst, dann führ die Vorlage aus: Welche Felder bleiben grau?</p>
+<p class="l-task__intro">Blau heißt gesaugt. Welche Felder lässt die Vorlage aus? Schätz erst, dann führ sie aus.</p>
 
 <Aufgabe art="code" id="r-1" data-mode="programm">
 
 <div class="a-task__text">
 
-**Auftrag:** Er würfelt in jedem Schritt von 1 bis 6. Bei 1 dreht er nach links, bei 2 nach rechts, sonst fährt er vor, wenn frei ist.
+**Auftrag:** Der Saugroboter würfelt in jedem Schritt von 1 bis 6. Bei 1 dreht er nach links, bei 2 nach rechts, sonst fährt er vor, wenn frei ist.
 
 </div>
 
@@ -225,7 +225,7 @@ random und ein Programm in Funktionen. Untertitel sind eingeschaltet (Deutsch).
 
 <Vorhersage>
 
-Der Preis und die Antwort werden Funktionen. Wie viele Zeilen bleiben im Hauptprogramm, ohne Kommentar?
+Der Preis und die Antwort werden Funktionen. Wie viele Zeilen bleiben etwa im Hauptprogramm?
 
 - [x] 4
 - 14
@@ -237,8 +237,8 @@ Es bleiben zwei Eingaben, ein Aufruf für den Preis und die Ausgabe.
 </Vorhersage>
 
 ```python data-stdin="1\n3" data-run="nach-antwort"
-wahl = int(input("Getränk (1 Cola, 2 Wasser, 3 Saft): "))
-geld = float(input("Geld in Euro: "))
+wahl = int(input("Getränk 1-3: "))
+geld = float(input("Geld: "))
 if wahl == 1:
     preis = 2.5
 elif wahl == 2:
@@ -247,10 +247,10 @@ else:
     preis = 2.0
 if geld >= preis:
     rest = geld - preis
-    print(f"Bitte sehr. Wechselgeld: {rest:.2f} Euro")
+    print(f"Rest: {rest:.2f}")
 else:
     fehlt = preis - geld
-    print(f"Es fehlen {fehlt:.2f} Euro")
+    print(f"Fehlt: {fehlt:.2f}")
 ```
 
 </div>
@@ -280,6 +280,8 @@ Ausgabe: text
 ```
 
 </Plan>
+
+<p>Im Code passen die letzten beiden Schritte in eine Zeile: <code class="k-i">print(antwort(geld, preis))</code>.</p>
 
 <Syntaxkarte id="sk-zerlegen" nr="2" titel="Programm in Funktionen">
 
@@ -319,19 +321,19 @@ Vorgerechnet: Getränkeautomat zerlegen. Untertitel sind eingeschaltet (Deutsch)
 **Auftrag:** Schreib das Programm neu. Eine Funktion `rabatt_satz(betrag)` gibt den Rabatt zurück: 10, 5 oder 0. Die Ausgabe bleibt gleich.
 
 ```python data-run="no" class="k-code"
-# Einkauf: Rabatt nach Betrag, danach Trinkgeld.
-betrag = float(input("Einkauf in Euro: "))
+betrag = float(input("Euro: "))
 if betrag >= 100:
     satz = 10
 elif betrag >= 50:
     satz = 5
 else:
     satz = 0
-nach_rabatt = betrag - betrag * satz / 100
-trinkgeld = nach_rabatt * 0.1
-gesamt = nach_rabatt + trinkgeld
-print(f"Rabatt: {satz} Prozent")
-print(f"Gesamt mit Trinkgeld: {gesamt:.2f} Euro")
+abzug = betrag * satz / 100
+neu = betrag - abzug
+trinkgeld = neu * 0.1
+gesamt = neu + trinkgeld
+print(f"Rabatt: {satz} %")
+print(f"Gesamt: {gesamt:.2f}")
 ```
 
 </div>
@@ -447,7 +449,7 @@ Rückgabe: text
 
 </Plan>
 
-<p class="k-small k-muted">Im Code darfst du `text = …` und `print(text)` zu `print(hinweis(…))` zusammenziehen.</p>
+<p class="k-small k-muted">Der Code ist kürzer als der Plan: Jeder Zweig antwortet gleich mit `return`, und der Aufruf steht direkt im `print`.</p>
 
 ```text class="a-gap__src" data-run="no"
 @@import@@ random
@@ -469,9 +471,9 @@ print(@@hinweis@@(geraten, geheim))
 
 <Tipps>
 
-1. Lücke 1 und 5: Welches Wort holt `random`? Wie heißt die Funktion, die eine ganze Zahl zieht?
+1. Lücke 1 und 5: Welches Wort holt `random`? Wie heißt die Funktion, die eine ganze Zahl zieht? Beides steht in [Der Rechner würfelt](#a-zufall).
 2. Lücke 2 und 4: Wann ist der Tipp zu klein, wann zu groß?
-3. Lücke 3 und 6: Eine Funktion gibt ihr Ergebnis mit `return` zurück. Am Ende ruft das Hauptprogramm die Funktion `hinweis` auf und zeigt, was sie zurückgibt. Karte 1 zeigt `import` und `randint`.
+3. Lücke 3 und 6: Eine Funktion gibt ihr Ergebnis mit `return` zurück. Am Ende ruft das Hauptprogramm die Funktion `hinweis` auf und zeigt, was sie zurückgibt.
 
 </Tipps>
 
@@ -594,7 +596,7 @@ Etwa 100 Sechsen geteilt durch 6 sind etwa 17. Der Anteil ist `sechsen / n`.
 
 <Aufgabe art="pap-zeichnen" id="w-hauptplan" data-timeout="8000" data-erlaubt="in,out,for,call,def">
 
-Drei Runden, 1 ist Schere, 2 Stein, 3 Papier. Die Funktion `urteil(a, b)` ist schon da. Zeichne den Hauptplan: je Runde zwei Eingaben, Urteil holen und ausgeben.
+Drei Runden, 1 ist Schere, 2 Stein, 3 Papier. Die Funktion `urteil(a, b)` ist schon da: `a` ist mein Zug, `b` deiner. Zeichne den Hauptplan: je Runde zwei Eingaben, Urteil holen und ausgeben.
 
 <Python rolle="tests" datei="labor/w-hauptplan.tests.py" />
 
@@ -731,7 +733,7 @@ Rückgabe: text
 
 <div class="a-task__text">
 
-Bei einer Tombola kostet jedes Los 1 Euro. Ein Los zieht mit `random.randint(1, 100)` eine Zahl. Bei 1 bis 5 gibt es 50 Euro, bei 6 bis 25 gibt es 2 Euro, sonst nichts. Schreib eine Funktion `gewinn(los)`, die den Betrag zurückgibt. Eingelesen wird die Zahl der Lose. Ausgegeben werden zwei Zeilen, etwa `Gewinn: 54 Euro` und `Bilanz: 50 Euro`. Die Bilanz ist der Gewinn minus der Einsatz und kann negativ sein. Die Wörter Gewinn und Bilanz gehören in die Zeilen.
+Bei einer Tombola kostet jedes Los 1 Euro. Ein Los zieht mit `random.randint(1, 100)` eine Zahl. Bei 1 bis 5 gibt es 50 Euro, bei 6 bis 25 gibt es 2 Euro, sonst nichts. Schreib eine Funktion `gewinn(los)`, die den Betrag zurückgibt. Eingelesen wird die Zahl der Lose. Ausgegeben werden zwei Zeilen, etwa `Gewinn: 54 Euro` und `Bilanz: 50 Euro`. Die Bilanz ist Gewinn minus Einsatz und kann negativ sein. Die Wörter Gewinn und Bilanz gehören in die Zeilen.
 
 </div>
 

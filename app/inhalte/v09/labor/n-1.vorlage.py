@@ -1,3 +1,4 @@
 import random
 
-# Schreib antwort(zahl) und das Hauptprogramm
+# Zuerst antwort(zahl),
+# dann das Hauptprogramm
