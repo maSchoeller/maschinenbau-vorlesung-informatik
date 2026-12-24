@@ -1,15 +1,15 @@
 # Lektionen als MDX schreiben
 
-Stand: 2026-11-23. Gilt für alle Seiten, deren Quelle MDX ist: die neuen Terminseiten (Referenz: Termin 01 unter `app/inhalte/v01/`) Alte Lektionen gibt es nicht mehr. Vertrag: `docs/app/ARCHITEKTUR.md`, Abschnitt 15.
+Stand: 2026-12-24. Gilt für alle Seiten, deren Quelle MDX ist: die neuen Terminseiten (Referenz: Termin 01 unter `app/inhalte/v01/`) Alte Lektionen gibt es nicht mehr. Vertrag: `docs/app/ARCHITEKTUR.md`, Abschnitt 15.
 
 Der Kurs wird auf 22 Termine umgestellt (`KONZEPT.md`, Architektur Abschnitt 16). Neue Terminseiten entstehen direkt als MDX. Die Lektionen des alten Kurses sind ersatzlos entfernt.
 
 ## Wo was liegt
 
 ```
-app/inhalte/v01/lerneinheit.mdx        Lerneinheit  -> lektionen/v01-ablauf-und-erste-programme.html
-app/inhalte/v01/labor.mdx              Labor        -> lektionen/v01-labor.html
-app/inhalte/v01/labor/*.py|json        Python und JSON des Labors (Startcode, Tests, Lösung, Aufgabendaten)
+app/inhalte/v01/lerneinheit.mdx        Theorie       -> lektionen/v01-ablauf-und-erste-programme.html
+app/inhalte/v01/labor.mdx              Programmieren -> lektionen/v01-labor.html
+app/inhalte/v01/labor/*.py|json        Python und JSON der Aufgaben (Startcode, Tests, Lösung, Daten)
 ```
 
 Die Adressen der Seiten bleiben, wie sie in `app/kurs.yaml` stehen. Die MDX-Datei ist die Quelle; unter `site/lektionen/` liegt nichts mehr.
@@ -20,7 +20,7 @@ Namen der Code-Dateien: `<Kennung der Aufgabe>.<Rolle>.py`, zum Beispiel `tr-1.t
 
 ```yaml
 ---
-titel: Termin 01 · Erst der Ablauf, dann der Code · Lerneinheit · Informatik Maschinenbau
+titel: Termin 01 · Erst der Ablauf, dann der Code · Theorie · Informatik Maschinenbau
 beschreibung: "Wellen-Rechner aus Bausteinen: …"
 body:                       # Attribute von <body>
   data-lesson: V01
@@ -74,13 +74,21 @@ Text des Hinweises.
 
 </Hinweis>
 
-<Abschnitt id="warum" nr="1" titel="Warum?">     Abschnitt der Lerneinheit; zusatz="(freiwillig)", kopf="h-aus"
+<Abschnitt id="warum" nr="1" titel="Warum?">     Abschnitt der Theorieseite; zusatz="(freiwillig)", kopf="h-aus"
 …
 </Abschnitt>
 
-<Station id="t-3" titel="Toleranzprüfung als Funktion" teil="B" sterne="2" min="8">   Station im Labor
+<Uebung id="u-nummer" titel="…" teil="A" sterne="1">     gezählte Übung im Abschnitt (teil A im Termin, B zu Hause), genau eine <Aufgabe>
+…
+</Uebung>
+
+<Station id="t-3" titel="Toleranzprüfung als Funktion" teil="B" art="anwenden" sterne="2">   Station auf „Programmieren“; art: lernen, ueben, anwenden (freiwillig)
 …
 </Station>
+
+<Extra id="x-1" titel="…" sterne="3">     freiwillig, ganz am Ende, genau eine <Aufgabe>, höchstens 5; zählt nirgends
+…
+</Extra>
 
 <Vorhersage>
 
@@ -132,16 +140,18 @@ Text für Browser ohne JavaScript.
 <Daten datei="labor/w-trace.daten.json" />
 ```
 
+Ein Quiz kann auf beiden Seiten stehen. `titel="…"` am `<Quiz>` benennt es für die Dozentenansicht (ohne Angabe: „Prüf dich: Theorie“ bzw. „Prüf dich: Programmieren“, bei einer Kennung auf `-auftakt` „Auftakt“).
+
 Bei `<Frage>` stehen `antwort="4"` und `tol="0.1"` für Zahlen- und Ausgabefragen. Die Punktzahl rechts oben („2 Punkte“) entsteht aus `punkte`.
 
 ### Seitenrahmen, Pläne, Aufgaben (seit Termin 01)
 
 ```mdx
-<Lerneinheit nr="V01" name="Termin 01" labor="v01-labor.html">     Inhaltsverzeichnis, Fortschritt und <main> entstehen aus den Abschnitten
-<Kopf marke="Termin 01 · 1. Semester · Lerneinheit" titel="…">      erster Absatz = Vorspann, Liste = Lernziele, weitere Absätze = kleiner Hinweis
+<Lerneinheit nr="V01" name="Termin 01" labor="v01-labor.html">     Theorieseite: Inhaltsverzeichnis, Fortschritt und <main> entstehen aus den Abschnitten
+<Kopf marke="Termin 01 · 1. Semester · Theorie" titel="…">              erster Absatz = Vorspann, Liste = Lernziele, weitere Absätze = kleiner Hinweis
 <Video name="v01-theorie" id="video-theorie" titel="…" fehlt="Video folgt. …">   Dateien: assets/video/<name>.mp4, .vtt, -poster.png; fehlt die .mp4 beim Build, steht nur der Platzhalter da (kein <video>, keine Anfragen)
-<Weiter ziel="v01-labor.html"> … </Weiter>                          „Wie geht es weiter?“ mit Knopf ins Labor
-<Dozent titel="Für Dozierende: …"> … </Dozent>                      eingeklappter Ablaufplan
+<Weiter ziel="v01-labor.html"> … </Weiter>                          „Wie geht es weiter?“ mit Knopf zum Programmieren
+<Dozent titel="Ablauf Termin 01"> … </Dozent>                        Ablaufplan; steht nicht auf der Seite, nur in api/daten/ablauf.json
 
 <Plan titel="Pendelstrecke">          Programmablaufplan als Bild, beim Build gezeichnet; die Seite braucht v05.css
 
@@ -153,13 +163,13 @@ Ausgabe: woche
 
 </Plan>
 
-<Labor nr="V01" name="Termin 01" lerneinheit="v01-….html" zuhause="45">          zuhause = Minuten zu Hause, nur noch als Daten (die Überschrift zeigt „Teil B · Training zu Hause (Pflicht)“ ohne Minuten). Aufgabenliste, Auswahl, Werkzeugkasten-Knopf, Blättern
-<Werkzeugkasten> <Syntaxkarte id="sk-print" nr="1" titel="…"> … </Syntaxkarte> </Werkzeugkasten>   in der ersten Station
+<Labor nr="V01" name="Termin 01" lerneinheit="v01-….html">          Programmieren-Seite: Aufgabenliste, Auswahl, Blättern (zuhause="45" nur noch als Daten)
+<Syntaxkarte id="sk-print" nr="1" titel="…"> … </Syntaxkarte>       in jeder Station; <Werkzeugkasten> darum ist freiwillig (dann gibt es den Kasten-Knopf)
 <Aufgabe art="code" id="tr-1" titel="…" data-mode="code"> … </Aufgabe>   art: trace, parsons, gap, code, run, klausur, pap-zeichnen
 <Tipps>      nummerierte Liste der gestuften Hinweise
 <Schritte>   nummerierte Liste, die ein vorgerechnetes Beispiel erklärt
 <Fehlersuche titel="Pizza teilen" fehler="3 4">   Beschreibung, Programm als ```text, danach die Auflösung
-<Knobel id="kn-1" titel="…">   freiwillige Knobelaufgabe, ganz am Ende des Labors (siehe „Knobelaufgaben (freiwillig)“ unten)
+<Knobel id="kn-1" titel="…">   ältere Form von <Extra> mit festen Kennungen (siehe „Knobelaufgaben“ unten); neue Termine nehmen <Extra>
 ```
 
 Eine Zeile je Symbol im `<Plan>`: „Eingabe: …“ und „Ausgabe: …“ werden Parallelogramme, alles andere ein Rechteck; Start und Ende kommen von selbst. Eine Verzweigung schreibst du als `Entscheidung: bedingung?` und darunter eingerückt (zwei Leerzeichen je Ebene) die Zweige `ja:` und `nein:` mit ihren Schritten; ein Zweig darf fehlen, und in einem Zweig darf wieder eine Entscheidung stehen. Eine kopfgesteuerte Schleife schreibst du als `Schleife: bedingung?` (zum Beispiel `Schleife: preis != 0?`); der Rumpf steht darunter eingerückt, danach geht es auf der Ebene der Schleife weiter. Rücksprung und „nein“ zeichnet die Engine. Die Bedingung darf in Python-Schreibweise stehen und erscheint wie im PAP-Editor als ≠, ≤, ≥, „und“, „oder“, „nicht“. Beispiel Entscheidung:
@@ -187,7 +197,7 @@ Regeln für neue Terminseiten (Vorgaben vom 2026-11-23):
 
 - **Interaktive Bausteine:** Jeder Termin bekommt wenige, einfache Bausteine zum Ausprobieren (Regler, Schritt-Knopf, Schalter), je Kerninhalt höchstens einen. Sie liegen als `site/assets/js/explorables-vNN.js` mit `site/assets/css/vNN.css` und werden mit `<Explorable name="…">` eingebunden. Der Rechenkern steht oben in der Datei und wird ohne Browser getestet (`app/skripte/tests/termin01.test.mjs` als Muster).
 - **Fragen werden gemischt:** `kurs.js` ordnet Quizfragen, ihre Antworten und die Antworten einer `<Vorhersage>` bei jedem Aufruf zufällig an. Deshalb keine Nummern im Titel einer Frage und keine Formulierungen wie „die erste Antwort“ oder „keine der oben genannten“.
-- **Plan zuerst, wenn der Ablauf neu ist:** Ein neuer Ablauf wird zuerst als Plan gezeichnet oder gezeigt, dann programmiert. Nicht jede Programmieraufgabe muss mit einem Plan beginnen (Festlegung des Dozenten, 2026-11-24). Die drei Klausurformen (Plan zeichnen, Plan in Code übertragen, Code lesen) kommen in jedem Labor vor.
+- **Plan zuerst, wenn der Ablauf neu ist:** Ein neuer Ablauf wird zuerst als Plan gezeichnet oder gezeigt, dann programmiert. Nicht jede Programmieraufgabe muss mit einem Plan beginnen (Festlegung des Dozenten, 2026-11-24). Die drei Klausurformen (Plan zeichnen, Plan in Code übertragen, Code lesen) kommen mindestens einmal in drei aufeinanderfolgenden Terminen vor.
 - **Jede Musterlösung besteht ihre Tests:** `node skripte/pruefe-loesungen.mjs <Ausgabeordner>` lässt die Lösungen aller Aufgaben der neuen Terminseiten im Browser gegen ihre Tests laufen (auch Lückentexte und gezeichnete Pläne) und ist Teil von `npm run pruefen:alles`.
 
 `<Html>{`…`}</Html>` gibt HTML unverändert aus. Das braucht man nur im Ausnahmefall; neu schreibt man so nichts.
@@ -325,6 +335,233 @@ Was erwartet wird, steht im **Testtitel** (Docstring, z. B. „40 cm gegen 2 mal
 ### Bearbeitungen werden von selbst gespeichert
 
 Alle Aufgaben mit Kennung (`<Aufgabe id="…">`, `<Frage id="…">` in einem `<Quiz id="…">`), Fehlersuchen und Vorhersagen speichern, was Studierende bearbeitet haben, und stellen es beim Öffnen wieder her (bei Konto auch auf anderen Geräten). Für neue Termine ist nichts zu tun. Zwei Regeln: Die Kennung einer Aufgabe oder Frage bleibt stabil (ändert sie sich, ist der Stand weg). Wer den Text einer Lückenaufgabe, der Zeilen oder des Ablaufs ändert, macht gespeicherte Stände damit unbrauchbar; sie werden verworfen und die Aufgabe beginnt von vorn. Fehlersuche und Vorhersage haben keine Kennung und werden an ihrem Inhalt erkannt. Schlüssel und Formate: `docs/app/ARCHITEKTUR.md`, 4.4a.
+
+## Muster: ein neuer Termin
+
+Zwei Dateien unter `app/inhalte/v11/`, dazu je Aufgabe die Code-Dateien, und ein Eintrag in `app/kurs.yaml` (`lektionen:` mit `nr`, `titel`, `kurz`, `hook`, `python`, `semester`, `lerneinheit`, `labor`; beim Termin `lektion: V11`). Gekürztes Gerüst; ein echter Termin hat ab Termin 05 rund 8 Pflichtaufgaben (7 bis 9, beide Seiten zusammen).
+
+`lerneinheit.mdx` (Theorie). `aufgaben.js` und `editor.js` nicht vergessen, sonst laufen die Übungen nicht.
+
+````mdx
+---
+titel: Termin 11 · Geheimbotschaften · Theorie · Informatik Maschinenbau
+beschreibung: "Zeichen sind Zahlen: verschieben und knacken."
+body:
+  data-lesson: V11
+  data-page: lerneinheit
+stile:
+  - ../assets/css/dhbw-base.css
+  - ../assets/css/kurs.css
+  - ../assets/css/aufgaben.css
+  - ../assets/css/editor.css
+skripte:
+  - ../assets/js/speicher.js
+  - ../assets/js/icons.js
+  - src: ../assets/js/editor.js
+    defer: true
+  - ../assets/js/kurs.js
+  - ../assets/js/aufgaben.js
+---
+
+<Lerneinheit nr="V11" name="Termin 11" labor="v11-labor.html">
+
+<Kopf marke="Termin 11 · 1. Semester · Theorie" titel="Geheimbotschaften">
+
+Ein Rechner kennt nur Zahlen. Auch ein Buchstabe ist eine Zahl.
+
+- eine Nachricht verschlüsseln
+
+</Kopf>
+
+<Abschnitt id="zeichen" nr="1" titel="Zeichen sind Zahlen">
+
+Jedes Zeichen hat eine Nummer. A ist 65, B ist 66.
+
+<Uebung id="u-nummer" titel="Die Nummer von C" teil="A" sterne="1">
+
+<Aufgabe art="gap" id="g-u-nummer" data-mode="programm">
+
+```text class="a-gap__src" data-run="no"
+nummer = 65 + @@2@@
+print(nummer)
+```
+
+<Python rolle="tests" datei="theorie/g-u-nummer.tests.py" />
+
+</Aufgabe>
+
+</Uebung>
+
+</Abschnitt>
+
+<Abschnitt id="selbstcheck" nr="2" titel="Prüf dich: Theorie">
+
+<Quiz id="v11">
+
+<Frage id="nummer-b" typ="mc" punkte="1" titel="Nummer von B">
+
+Welche Nummer hat B?
+
+- 65
+- [x] 66
+
+<Erklaerung>
+
+B folgt auf A.
+
+</Erklaerung>
+
+</Frage>
+
+</Quiz>
+
+</Abschnitt>
+
+<Dozent titel="Ablauf Termin 11">
+
+Erst [das Beispiel](v11-labor.html#g-lernen), dann üben lassen.
+
+</Dozent>
+
+</Lerneinheit>
+````
+
+`labor.mdx` (Programmieren). Zusätzlich `labor.css` und `labor.js`.
+
+````mdx
+---
+titel: Termin 11 · Geheimbotschaften · Programmieren · Informatik Maschinenbau
+beschreibung: "Text Zeichen für Zeichen bearbeiten."
+body:
+  data-lesson: V11
+  data-page: labor
+stile:
+  - ../assets/css/dhbw-base.css
+  - ../assets/css/kurs.css
+  - ../assets/css/aufgaben.css
+  - ../assets/css/editor.css
+  - ../assets/css/labor.css
+skripte:
+  - ../assets/js/speicher.js
+  - ../assets/js/icons.js
+  - src: ../assets/js/editor.js
+    defer: true
+  - ../assets/js/kurs.js
+  - ../assets/js/aufgaben.js
+  - ../assets/js/labor.js
+---
+
+<Labor nr="V11" name="Termin 11" lerneinheit="v11-geheimbotschaften.html">
+
+<Station id="g-auftakt" titel="Auftakt" teil="A" art="ueben">
+
+<Quiz id="v11-auftakt">
+
+<Frage id="rest" typ="mc" punkte="1" titel="Rest">
+
+Was ist `7 % 3`?
+
+- 2
+- [x] 1
+
+<Erklaerung>
+
+7 ist 2 mal 3, Rest 1.
+
+</Erklaerung>
+
+</Frage>
+
+</Quiz>
+
+</Station>
+
+<Station id="g-lernen" titel="Zeichen für Zeichen" teil="A" art="lernen" sterne="1">
+
+<Vorhersage>
+
+Wie oft läuft die Schleife bei `"ABC"`?
+
+- einmal
+- [x] dreimal
+
+Einmal je Zeichen.
+
+</Vorhersage>
+
+<Syntaxkarte id="sk-ord" nr="1" titel="for über einen Text">
+
+```python
+for zeichen in "ABC":
+    print(zeichen, ord(zeichen))
+```
+
+- `ord` nennt die Nummer eines Zeichens.
+
+</Syntaxkarte>
+
+</Station>
+
+<Station id="g-zuhause" titel="Nummern ausgeben" teil="B" art="anwenden" sterne="2">
+
+<Aufgabe art="code" id="g-nummer" data-mode="programm">
+
+<div class="a-task__text">
+
+Gib die Nummer von `"Z"` aus.
+
+</div>
+
+<Editor datei="labor/g-nummer.vorlage.py" aria-label="Python-Code: Nummer" />
+
+<Python rolle="tests" datei="labor/g-nummer.tests.py" />
+
+<Python rolle="solution" datei="labor/g-nummer.solution.py" />
+
+<Tipps>
+
+1. `ord` liefert die Nummer.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Extra id="g-extra" titel="Rückwärts" sterne="3">
+
+<Aufgabe art="code" id="g-zeichen" data-mode="programm">
+
+<div class="a-task__text">
+
+Gib das Zeichen mit der Nummer 90 aus.
+
+</div>
+
+<Editor datei="labor/g-zeichen.vorlage.py" aria-label="Python-Code: Zeichen" />
+
+<Python rolle="tests" datei="labor/g-zeichen.tests.py" />
+
+<Python rolle="solution" datei="labor/g-zeichen.solution.py" />
+
+</Aufgabe>
+
+</Extra>
+
+</Labor>
+````
+
+Dazu `theorie/g-u-nummer.tests.py`, `labor/g-nummer.{vorlage,tests,solution}.py` (plus `.variante-1.py` und `.falsch-1.py`, siehe oben) und `labor/g-zeichen.{vorlage,tests,solution}.py`. Ein Test sieht so aus:
+
+```python
+def test_nummer():
+    """Ausgabe: die Nummer von Z, also 90"""
+    z = zeilen(run_program([]))
+    if not z or zahlen(z[-1]) != [90]:
+        fehler("90 fehlt", ausgabe=z[-1] if z else "")
+```
+
+Kennungen (`data-lesson`, Stationen, Aufgaben, Fragen, Quiz, Abschnitte) sind je Termin eindeutig und bleiben nach der Veröffentlichung unverändert.
 
 ## Kennung intern, Termin sichtbar
 

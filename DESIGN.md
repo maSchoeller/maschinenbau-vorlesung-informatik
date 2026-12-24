@@ -6,27 +6,29 @@ Gilt für alle 22 Termine und die Seiten der Lern-App. Ziel: ruhig, übersichtli
 
 Jeder Termin hat zwei Seiten:
 
-**Erklärvideos:** 2–3 pro Termin (je ca. 3 Min, mit Untertiteln): Theorie in der Lerneinheit, Python-Werkzeugkasten und vorgerechnetes Beispiel im Labor (an der jeweiligen Station). Fehlt eine Datei, erscheint „Video folgt“.
+**Erklärvideos:** 2–3 pro Termin (je ca. 3 Min, mit Untertiteln): eines auf der Theorieseite, Python-Werkzeug und vorgerechnetes Beispiel auf der Programmieren-Seite (an der jeweiligen Station). Fehlt eine Datei, erscheint „Video folgt“.
 
-### 1. Lerneinheit `lektionen/vXX-<thema>.html` – verstehen
+**Namen (Umbau 2026-12, `briefing/umbau-22-termine.md`):** Die zwei Seiten heißen **Theorie** und **Programmieren**. Aufgaben sind **Im Termin**, **Zu Hause** oder **Extra** (freiwillig, am Ende). „Teil A“, „Teil B“, „Training“, „Knobelaufgabe“, „Labor“, „Lerneinheit“ und „Vertiefung“ stehen nicht in der Oberfläche (im Fließtext von Termin 01 bis 04 bleiben sie). Intern bleiben Dateinamen (`vXX-labor.html`), Bausteinnamen (`<Lerneinheit>`, `<Labor>`) und die Buchstaben A, B, K.
+
+### 1. Theorie `lektionen/vXX-<thema>.html` – verstehen
 Lineares Lesestück wie ein gutes Lehrbuchkapitel.
 1. Warum? – Hook
 2. Theorie – Video, Explorables, Lesetext
-3. Ausprobieren – kurze Vorhersage-Snippets direkt im Text
-4. Selbstcheck – Quiz im Klausurformat
+3. Ausprobieren – Vorhersagen und gezählte Übungen (`<Uebung>`) direkt im Text
+4. Prüf dich – Quiz im Klausurformat
 5. Deep Dive (freiwillig, eingeklappt)
-Am Ende ein kurzer Abschnitt „Videos zur Nachbereitung“ (Liste aller Videos des Termins mit Länge und Link), dann ein klarer Übergang: „Weiter ins Programmierlabor →“.
-„Für Dozierende“ eingeklappt ganz unten.
+Am Ende ein kurzer Abschnitt mit allen Videos des Termins, dann „Weiter zum Programmieren →“. Ablaufpläne für Dozierende (`<Dozent>`) stehen **nicht** auf der Seite, sondern nur in `dozent.html`.
 
-### 2. Programmierlabor `lektionen/vXX-labor.html` – selbst programmieren
+### 2. Programmieren `lektionen/vXX-labor.html` – selbst programmieren
 Arbeitsumgebung wie eine IDE: immer **eine Aufgabe** im Blick statt einer langen Seite.
-- Teil A „Im Labor“ (Präsenz): Werkzeugkasten (Syntax-Karten) · Vorgerechnetes Beispiel · Ablauf verfolgen · Zeilen ordnen · Lücken füllen · Erste eigene Aufgabe · Code-Review (KI-Spiegel) · Typische Fehlermeldungen
-- Teil B „Training zu Hause“: gestufte Aufgaben (1 bis 4 Sterne), eine Wiederholungsaufgabe, eine Klausur-Modus-Aufgabe, Notebook-Link
+- Im Termin: Auftakt, Syntax-Karten, vorgerechnetes Beispiel, Lernen, Üben, Anwenden (`art` an der Station)
+- Zu Hause: gestufte Aufgaben (1 bis 4 Sterne), alter Stoff, eine Klausur-Aufgabe
+- Extra: freiwillig, zählt nirgends
 
 Layout Desktop (≥ 1100 px): Leiste · Aufgabenliste · Aufgabe · Befehls-Bibliothek:
 - links (ca. 230–260 px, sticky): Aufgabenliste in zwei Gruppen (Im Labor / Training zu Hause, ohne Minutenangaben) mit Status (Symbole) offen · begonnen · gelöst, Sterne (SVG), Gesamtfortschritt. Der Knopf im Kopf klappt sie zu einem schmalen Streifen (ca. 52 px, mit Knopf und Fortschritt wie „3/11“) ein; der Zustand wird je Gerät gemerkt, der gewonnene Platz geht an die Aufgabe.
 - Mitte: genau eine Aufgabe; unten „← Zurück · Weiter →“. **Programmierstationen** (Code-Aufgabe mit Ausführen/Prüfen, art="code" oder "run") haben ab ca. 880 px Breite der Aufgabenspalte (Container-Query) zwei Spalten: links die Aufgabenstellung (Titel, Text, Bilder, Plan; Bilder skalieren auf Spaltenbreite), rechts Editor, Knopfleiste, Ausgabe und Testergebnis. Die rechte Spalte klebt unter der Kopfzeile und endet am unteren Fensterrand, die Knopfleiste bleibt darin oben sichtbar. Darunter (und bei Stationen ohne Editor, etwa Video, Werkzeugkasten, Zeilen ordnen, Lücken) bleibt alles untereinander.
-- Eingaben für `input()`: Nur wenn der Code `input()` enthält, steht zwischen Editor und Knopfleiste die Zeile „Eingaben“ mit einer Segment-Steuerung (Im Terminal · Vorab eintragen, gleiche Form wie „Verstehen | Labor“) und einem Satz zum Modus; bei „Vorab eintragen“ darunter das Feld (eine Eingabe pro Zeile). Im Terminal tippt man ohne Kasten direkt hinter der Aufforderung in der Ausgabe, „Enter ↵“ steht leise dahinter.
+- Eingaben für `input()`: Nur wenn der Code `input()` enthält, steht zwischen Editor und Knopfleiste die Zeile „Eingaben“ mit einer Segment-Steuerung (Im Terminal · Vorab eintragen, gleiche Form wie „Theorie | Programmieren“) und einem Satz zum Modus; bei „Vorab eintragen“ darunter das Feld (eine Eingabe pro Zeile). Im Terminal tippt man ohne Kasten direkt hinter der Aufforderung in der Ausgabe, „Enter ↵“ steht leise dahinter.
 - Knopfleiste: Ausführen · Schritt für Schritt · Prüfen · Zurücksetzen (nur wenn der Code vom Ausgangsstand abweicht) · Tipp; „Musterlösung ansehen“ bleibt ein ruhiger Link. „Prüfen“ ist der rote Hauptknopf, bis die Aufgabe gelöst ist; danach wird „Weiter“ der rote Hauptknopf und „Prüfen“ zweitrangig. Direkt in der Leiste steht das Kurzergebnis (Symbol und „2 von 3 Tests bestanden“ bzw. „Alle Tests bestanden“, role="status"); liegt die Ergebnisliste nicht im Bild, ist es ein Knopf, der sie ins Bild holt und den Fokus dorthin setzt.
 - rechts (ca. 340 px, beim ersten Besuch eingeklappt zu einem 52-px-Streifen; „Befehle“ in der Kopfzeile öffnet sie): Befehls-Bibliothek angedockt (nicht als Overlay), einklappbar.
 Das Tutor-Panel ist an der linken Kante ziehbar (320 px bis zur vollen Breite neben der Leiste, Doppelklick = 380 px, auch per Pfeiltasten). Tablet (768–1099 px): zwei Spalten ohne Bibliothek (sie öffnet als Overlay); Programmierstationen stehen untereinander.

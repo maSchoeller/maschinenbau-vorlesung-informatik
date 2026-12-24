@@ -78,10 +78,11 @@ Dateizuständigkeit ist strikt. Wer etwas außerhalb seines Bereichs braucht, ä
 3. **`skripte/nach-build.mjs`** (läuft nach Astro, ruft der Reihe nach):
    - `assets-kopieren.mjs`: `site/assets/**` → `dist/assets/**`, `site/notebooks/**` → `dist/notebooks/**`. Mit gesetztem `VIDEO_BASIS` werden `*.mp4` ausgelassen.
    - `index-bauen.mjs`: erzeugt aus `kurs.yaml` und den `site/`-Seiten
-     - `dist/app/daten/kurs.json` (Termine, je Lektion Abschnitte und Aufgaben mit id, Titel, Teil, Sternen, Minuten),
+     - `dist/app/daten/kurs.json` (Termine; je Lektion `abschnitte`, `aufgaben` **beider** Seiten in Lesereihenfolge, Theorie zuerst, je `{id, titel, seite: 'theorie'|'programmieren', teil: 'A'|'B'|'K', art: 'lernen'|'ueben'|'anwenden'|null, sterne, minuten, pruefbar: [ids], knobel?}`, `quizze: [{id, seite, titel}]`, `quiz` = erste Kennung),
      - `dist/app/daten/suche.json` (Lektionen, Abschnitte, Aufgaben, Bibliothekseinträge, Glossarbegriffe),
      - `dist/app/daten/glossar.json` (aus allen `abbr.k-begriff[data-erklaerung]`, je Begriff die erste Lektion),
-     - `api/daten/aufgaben.json` (je Aufgabe: Lektion, id, Titel, Aufgabentext als Klartext, Musterlösung aus `script[data-role="solution"]`, erlaubte Konstrukte bis zu dieser Lektion) und im Feld `kurs` die Kursstruktur für das Gruppenbild (je Lektion Abschnitte, Quiz, Stationen mit prüfbaren Teilen; Abschnitt 14). Diese Datei wird nicht nach `dist/` geschrieben.
+     - `api/daten/aufgaben.json` (je Aufgabe: Lektion, id, Titel, Aufgabentext als Klartext, Musterlösung aus `script[data-role="solution"]`, erlaubte Konstrukte bis zu dieser Lektion) und im Feld `kurs` die Kursstruktur für das Gruppenbild (je Lektion Abschnitte, `quiz`, `quizze`, Stationen mit `seite`, `art` und prüfbaren Teilen; Abschnitt 14). Diese Datei wird nicht nach `dist/` geschrieben,
+     - `api/daten/ablauf.json` (`{"V05": {titel, html}}`: die `<Dozent>`-Ablaufpläne; sie stehen auf keiner Seite, die API gibt sie nur Dozierenden). `api/daten/` steht nicht in Git und wird mit dem API-Paket ausgeliefert.
    - `pyodide-holen.mjs` (PWA): lädt die in `docs/app/recherche/03-pyodide-dateien.json` gelisteten Dateien einmalig nach `app/.cache/pyodide/` und kopiert sie nach `dist/pyodide/`.
    - `sw-bauen.mjs` (PWA): schreibt `dist/sw.js` mit Precache-Liste und Versions-Hash.
    Solange ein Skript der PWA-Rolle fehlt, überspringt `nach-build.mjs` es mit einem Hinweis.
@@ -175,7 +176,7 @@ KursApp.melde(text, {art:'info'|'ok'|'fehler', aktion:{text, fn}})   // kurze Me
 KursApp.panel.oeffnen(id) / schliessen() / istOffen()
 KursApp.fortschritt.lektion('V01')   // Promise<{abschnitte:{fertig,gesamt}, aufgaben:{geloest,gesamt}, status, …}>
                          // eine Zählregel für alle Anzeigen: Pflichtabschnitte (Deep Dive „freiwillig“ zählt nicht),
-                         // Aufgaben je prüfbarem Teil; synchron: fortschritt.termin(terminAusKursJson)
+                         // Aufgaben je prüfbarem Teil, Teil A und B beider Seiten (Extra/Knobel nie); synchron: fortschritt.termin(terminAusKursJson)
 KursApp.termin.lang('V01')  // 'Termin 01' (Anzeige); .kurz('V01') → 'T01'; .text(satz) ersetzt Kennungen in einem Satz
 KursApp.icon(id)         // SVG-Element aus dem Sprite
 ```
@@ -208,7 +209,7 @@ Prüfung: `app/skripte/pruefe-stand.mjs` (Teil von `pruefe-alles`).
 
 ### 4.4b Knobelaufgaben (freiwillig): was wo zählt
 
-Je Termin 1 bis 2 freiwillige Aufgaben am Ende des Labors (Schreibweise: `docs/app/INHALTE.md`, „Knobelaufgaben“). Sie haben Status und Bearbeitung wie jede Aufgabe, zählen aber nirgends. Der Speichereintrag `aufg` (Kennung → gelöst, ein Eintrag je Lektion) genügt unverändert; es gibt kein neues Format. Entscheidend ist, dass jede Stelle, die zählt, die Knobel-Kennungen (`k-1`, `k-2`) ausschließt:
+Freiwillige Aufgaben am Ende der Programmieren-Seite: `<Extra>` (höchstens 5) und das ältere `<Knobel>` (höchstens 2); technisch gleich (Schreibweise: `docs/app/INHALTE.md`). Sie haben Status und Bearbeitung wie jede Aufgabe, zählen aber nirgends. Der Speichereintrag `aufg` (Kennung → gelöst, ein Eintrag je Lektion) genügt unverändert; es gibt kein neues Format. Entscheidend ist, dass jede Stelle, die zählt, die Knobel-Kennungen (`k-1`, `k-2`) ausschließt:
 
 | Stelle | Datei | Wie ausgeschlossen |
 |---|---|---|
@@ -410,7 +411,7 @@ Regeln:
 ```
 `konten` (oben) = Konten mit Lernstand in irgendeiner Lektion; je Lektion = dort aktive Konten. `teile.X.alle` = Konten, die alle Stationen des Teils gelöst haben, `begonnen` = angefangen, aber nicht alle. `quiz.anteil` = Mittel aus erreichten durch mögliche Punkte. 401 ohne Login; 403 `kein-dozent`; 503 `nicht-eingerichtet`, wenn die Kursstruktur fehlt.
 
-Seite `dozent.html` (`dozent.js`): Lektionswahl (Vorauswahl aus der Adresse `#v01`, sonst die späteste Lektion, in der mindestens ein Viertel der Konten aktiv ist), dann drei Abschnitte: „Wie weit ist die Gruppe?“ (vier Kennzahlen), „Wo hängt es?“ (die drei am häufigsten begonnenen, nicht gelösten Aufgaben und die Tabelle aller Stationen mit Verweis ins Labor), „Lerneinheit“ (abgehakte Abschnitte). Titel und Reihenfolge kommen aus `kurs.json`. Die Seite ruft die API nur, wenn `/api/ich` das Konto als Dozent meldet; Gäste sehen den Anmelde-Hinweis. Kein Eintrag in der Leiste: Der Weg führt über den Verweis auf der Kontoseite, den nur Dozierende sehen.
+Seite `dozent.html` (`dozent.js`): Lektionswahl (Vorauswahl aus der Adresse `#v01`, sonst die späteste Lektion, in der mindestens ein Viertel der Konten aktiv ist), dann drei Abschnitte: „Wie weit ist die Gruppe?“ (vier Kennzahlen), „Wo hängt es?“ (die drei am häufigsten begonnenen, nicht gelösten Aufgaben und die Tabelle aller Stationen mit Verweis ins Labor), „Theorie“ (abgehakte Abschnitte). Titel und Reihenfolge kommen aus `kurs.json`. Die Seite ruft die API nur, wenn `/api/ich` das Konto als Dozent meldet; Gäste sehen den Anmelde-Hinweis. In der Leiste steht „Kurs“ (`navigation.mjs`, `nurDozent`), sichtbar nur, wenn `/api/ich` `dozent: true` meldet (`shell.js`); außerdem führt der Verweis auf der Kontoseite dorthin.
 
 Das Gruppenbild selbst bleibt ohne Personenbezug. Ansicht je Person, Verlauf, Auswertung je Quizfrage und die Ansicht „Jetzt“ für die Präsenz stehen in `FORTSCHRITT.md`, Abschnitt 7.
 
@@ -418,7 +419,7 @@ Das Gruppenbild selbst bleibt ohne Personenbezug. Ansicht je Person, Verlauf, Au
 
 Zweck: Die Lektionen sind 3,5 MB handgeschriebenes HTML aus wiederkehrenden Bausteinen. Als MDX stehen Fließtext als Markdown, die Bausteine als Elemente mit Namen und der Python-Code der Aufgaben in eigenen Dateien. Anleitung zum Schreiben und Umziehen: `docs/app/INHALTE.md`.
 
-- **Quelle:** `app/inhalte/vNN/lerneinheit.mdx` und `labor.mdx`, daneben Unterordner `lerneinheit/` und `labor/` mit Python (`<kennung>.tests.py`, `.solution.py`, `.vorlage.py`) und JSON. Adressen und Dateinamen der Seiten bleiben wie in `kurs.yaml`. Gibt es die MDX-Datei, ist sie die einzige Quelle der Seite.
+- **Quelle:** `app/inhalte/vNN/lerneinheit.mdx` (Theorie) und `labor.mdx` (Programmieren), daneben Unterordner (z. B. `theorie/`, `labor/`) mit Python (`<kennung>.tests.py`, `.solution.py`, `.vorlage.py`) und JSON. Adressen und Dateinamen der Seiten bleiben wie in `kurs.yaml`. Gibt es die MDX-Datei, ist sie die einzige Quelle der Seite.
 - **Übersetzen** (`src/lib/mdx/`): `@mdx-js/mdx` übersetzt die Datei beim Build; statt React entsteht ein Baum aus schlichten Knoten (`knoten.mjs`), den die Bausteine (`bausteine.mjs`) zu genau dem HTML machen, das `kurs.js`, `labor.js`, `aufgaben.js` und das CSS erwarten. Kein Framework im Browser, das Ergebnis ist statisches HTML wie bisher. `quelle.mjs` liefert für eine MDX-Lektion dieselben Felder wie für eine `site/`-Seite; Hülle, Index, Glossar, Suche und die Tutor-Daten lesen das übersetzte HTML und merken keinen Unterschied.
 - **Umzug alter Seiten entfällt:** Den Konverter `html-nach-mdx.mjs` gibt es nicht mehr; jeder Termin wird neu als MDX geschrieben.
 - **Fehler brechen den Build ab:** unbekannter Baustein, fehlende Code-Datei, `<Vorhersage>` ohne richtige Antwort, Kopf ohne Pflichtfeld. Die Meldung nennt Datei und Zeile.
@@ -428,7 +429,7 @@ Stand 2026-11-23: Termin 01 (V01, Lerneinheit und Labor) ist die einzige MDX-Lek
 
 ## 16. Kursplan: 22 Termine
 
-Es gilt der Plan aus `KONZEPT.md` und `briefing/umbau-22-termine.md` (Herleitung und Zuordnung des alten Materials: `KONZEPT-MIGRATION.md`): 22 Termine in zwei Semestern, je Termin 4 Blöcke à 30 Minuten. Der Stoff ist in Einheiten gegliedert (Programmierstrang P1–P13, Theoriestrang T1–T13), die über mehrere Termine laufen. Die Seiten folgen den Terminen: je Termin eine Lerneinheit und ein Programmierlabor.
+Es gilt der Plan aus `KONZEPT.md` und `briefing/umbau-22-termine.md` (Herleitung und Zuordnung des alten Materials: `KONZEPT-MIGRATION.md`): 22 Termine in zwei Semestern, je Termin 4 Blöcke à 30 Minuten. Der Stoff ist in Einheiten gegliedert (Programmierstrang P1–P13, Theoriestrang T1–T13), die über mehrere Termine laufen. Die Seiten folgen den Terminen: je Termin eine Theorie- und eine Programmieren-Seite.
 
 `app/kurs.yaml` ist die eine Quelle und hat vier Abschnitte:
 
