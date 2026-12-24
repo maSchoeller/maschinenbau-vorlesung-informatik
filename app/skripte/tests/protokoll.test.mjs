@@ -141,8 +141,8 @@ test('Tipp, Musterlösung, gelöst ohne Prüflauf, „Ich hänge“ und Einschä
 
 test('Antippen allein legt keine Akte an; die Zeit davor zählt, sobald etwas geändert wird', () => {
   const s = seite();
-  const ziel = { closest: (sel) => (sel.includes('data-a') ? { closest: () => null, getAttribute: (n) => (n === 'data-id' ? 't-1' : null) } : null) };
-  s.ausloesen('pointerdown', ziel); s.vor(8); s.ausloesen('keydown', ziel);
+  const ziel = { closest: (sel) => (sel.startsWith('button') ? {} : sel.includes('data-a') ? { closest: () => null, getAttribute: (n) => (n === 'data-id' ? 't-1' : null) } : null) };
+  s.ausloesen('pointerup', ziel); s.vor(8); s.ausloesen('keydown', ziel);
   s.uhren[0].fn(); s.ausloesen('pagehide');
   assert.deepEqual(s.pfade(), [], 'nur angetippt');
   s.vor(4); s.ausloesen('input', ziel); s.ausloesen('pagehide');
@@ -182,7 +182,7 @@ test('Aktive Zeit: nur Abstände bis 120 s in derselben Aufgabe bei sichtbarem T
   assert.equal(s.akte('t-1').a, 19);
 });
 
-test('Wischen und ein Tipp auf Text legen keine Akte an (sonst „in Arbeit“), Loslassen auf einem Knopf schon', () => {
+test('Wischen und ein Tipp auf Text zählen nicht einmal als Zeit; Loslassen auf einem Knopf zählt, die Akte kommt mit dem Prüfen', () => {
   const s = seite();
   const ziel = (bedienbar) => ({ closest: (sel) => (sel.startsWith('[data-akte]') ? { closest: () => null, getAttribute: (n) => (n === 'data-akte' ? 'fehler.x' : null) } : sel.startsWith('button') ? bedienbar : null) });
   const zeige = (typ, t) => { s.ausloesen(typ, t); s.vor(5); s.ausloesen(typ, t); s.P.sichern(); };
@@ -190,7 +190,9 @@ test('Wischen und ein Tipp auf Text legen keine Akte an (sonst „in Arbeit“),
   zeige('pointerup', ziel(false));     /* Tipp auf Text */
   assert.deepEqual(s.pfade(), []);
   zeige('pointerup', ziel(true));
-  assert.equal(s.akte('fehler.x').a, 5);
+  assert.deepEqual(s.pfade(), [], 'markieren allein ist noch nicht „in Arbeit“');
+  s.P.versuch('V04', 'fehler.x', { ok: false });
+  assert.equal(s.akte('fehler.x').a, 5, 'nur die Zeit zwischen den beiden Knopfdrücken');
 });
 
 test('eine Akte von einer früheren Zustimmung wird verworfen, samt offener Zeit', () => {

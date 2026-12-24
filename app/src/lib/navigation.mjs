@@ -32,8 +32,8 @@ export const BEREICHE = [
 
 /* Unten in der Leiste */
 export const UNTEN = [
-  /* „Kurs“ (Dozentenansicht): nur sichtbar, wenn /api/ich eine Dozentenrolle meldet (app/shell.js) */
-  { id: 'dozent', name: 'Kurs', icon: 'users', ziel: 'dozent.html', nurDozent: true },
+  /* Nur sichtbar, wenn /api/ich eine Dozentenrolle meldet (app/startdialog.js) */
+  { id: 'dozent', name: 'Dozent', icon: 'users', ziel: 'dozent.html', nurDozent: true },
   { id: 'tutor', name: 'Tutor', icon: 'chat', aktion: 'tutor' },
   { id: 'konto', name: 'Konto', icon: 'user', ziel: 'konto.html' },
 ];

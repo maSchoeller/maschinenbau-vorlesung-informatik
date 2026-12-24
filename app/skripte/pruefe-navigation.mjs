@@ -111,7 +111,7 @@ async function main() {
       pruefe(offen > 0 && offen <= 5, '„Zu Hause offen“ zeigt 1 bis 5 Aufgaben (' + offen + ')');
       pruefe(/Zu Hause offen/.test(haupt) && !/Warm-up|Labor|Training/.test(haupt), 'Heute: neue Namen, keine alten');
       pruefe(await page.locator('[data-app-slot="lager"]').count() === 1, 'Heute: Platz für die Kurs-Challenge');
-      pruefe(await page.locator('[data-app-konto]').count() === 1 && !(await page.locator('[data-app-nur-dozent]').isVisible()), 'Leiste: ein Konto-Eintrag, „Kurs“ für Gäste verborgen');
+      pruefe(await page.locator('[data-app-konto]').count() === 1 && !(await page.locator('[data-app-dozent]').isVisible()), 'Leiste: ein Konto-Eintrag, „Dozent“ für Gäste verborgen');
 
       /* Zuletzt = Lektion eines anderen Termins: kleine Zeile „Zuletzt geöffnet“ mit Link, weiterhin ein Hauptknopf */
       await page.evaluate((u) => window.KursSpeicher.sofort.schreiben('inf-mb/app/zuletzt', { url: 'lektionen/' + u, titel: 'Test', art: 'lerneinheit', lektion: 'V01', zeit: new Date().toISOString() }), t[t.length - 1].lerneinheit);

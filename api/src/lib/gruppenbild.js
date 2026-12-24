@@ -14,7 +14,7 @@
 //   - Die Eimer (aufg, begonnen, done, quiz-<id>) schreibt der Browser der Studierenden. Sie werden
 //     hier nur gegen die Kursstruktur gelesen: fremde Schlüssel zählen nirgends mit.
 //
-// Kursstruktur (lib/kursstruktur.js): [{nr:'V01', quiz:'v01'|null, abschnitte:[id], stationen:[{id, teil, pruefbar:[id]}]}]
+// Kursstruktur (lib/kursstruktur.js): [{nr:'V01', freigabe, quizze:['v01'], abschnitte:[id], stationen:[{id, teil, pruefbar:[id]}]}]
 
 const MINDEST = 5;
 const MAX_SCHLUESSEL = 500;   // je Eimer; mehr ist kein echter Lernstand
@@ -29,7 +29,7 @@ function pfade(kurs) {
     m.set(pfad(t.nr, 'aufg'), { nr: t.nr, art: 'aufg' });
     m.set(pfad(t.nr, 'begonnen'), { nr: t.nr, art: 'begonnen' });
     m.set(pfad(t.nr, 'done'), { nr: t.nr, art: 'done' });
-    if (t.quiz) m.set(pfad(t.nr, 'quiz-' + t.quiz), { nr: t.nr, art: 'quiz' });
+    for (const q of t.quizze) m.set(pfad(t.nr, 'quiz-' + q), { nr: t.nr, art: 'quiz' });
   }
   return m;
 }
@@ -69,9 +69,11 @@ function berechne(kurs, docs, mindest = MINDEST) {
     const ziel = bekannt.get(d.pfad);
     if (!ziel || typeof d.benutzerId !== 'string') continue;
     const konten = jeLektion.get(ziel.nr);
-    if (!konten.has(d.benutzerId)) konten.set(d.benutzerId, { aufg: new Set(), begonnen: new Set(), done: new Set(), quiz: null });
+    if (!konten.has(d.benutzerId)) konten.set(d.benutzerId, { aufg: new Set(), begonnen: new Set(), done: new Set(), quizze: [] });
     const k = konten.get(d.benutzerId);
-    if (ziel.art === 'quiz') k.quiz = quizAnteil(d.wert); else k[ziel.art] = menge(d.wert);
+    if (ziel.art !== 'quiz') { k[ziel.art] = menge(d.wert); continue; }
+    const anteil = quizAnteil(d.wert);
+    if (anteil !== null) k.quizze.push(anteil);
   }
 
   const alle = new Set();
@@ -92,7 +94,7 @@ function berechne(kurs, docs, mindest = MINDEST) {
       // nur, was zur Kursstruktur gehört, macht ein Konto „aktiv“
       const hatAufg = [...k.aufg, ...k.begonnen].some((id) => gueltig.has(id));
       const hatDone = [...k.done].some((id) => abschnittIds.has(id));
-      if (!hatAufg && !hatDone && k.quiz === null) continue;
+      if (!hatAufg && !hatDone && !k.quizze.length) continue;
       aktiv++;
       alle.add(bid);
       const jeTeil = {};
@@ -111,7 +113,7 @@ function berechne(kurs, docs, mindest = MINDEST) {
         else if (j.angefangen > 0) teile[teil].begonnen++;
       }
       t.abschnitte.forEach((id, i) => { if (k.done.has(id)) za[i].n++; });
-      if (k.quiz !== null) { quizN++; quizSumme += k.quiz; }
+      if (k.quizze.length) { quizN++; quizSumme += k.quizze.reduce((a, b) => a + b, 0) / k.quizze.length; }
     }
 
     return {
@@ -129,4 +131,32 @@ function berechne(kurs, docs, mindest = MINDEST) {
   return { mindest, konten, genug, lektionen: genug ? lektionen : [] };
 }
 
-module.exports = { berechne, pfade, MINDEST };
+/**
+ * Gemeinsames Lager eines Termins: Pakete = gelöste Pflichtaufgaben (Teil A und B) aller Konten; Ziel =
+ * Pflichtaufgaben mal beteiligte Konten, Marke bei 70 %. Unter `mindest` Konten ohne Ziel, damit nur die Summe sichtbar ist.
+ * @param {object} t      ein Termin der Kursstruktur
+ * @param {Array} docs    Eimer aufg und begonnen
+ */
+function lager(t, docs, mindest = MINDEST) {
+  const pflicht = t.stationen.filter((s) => (s.teil === 'A' || s.teil === 'B') && s.pruefbar.length > 0);
+  const gueltig = new Set(pflicht.flatMap((s) => s.pruefbar));
+  const ziele = pfade([t]);
+  const konten = new Map();   // benutzerId → {aufg, begonnen}
+  for (const d of docs) {
+    const z = ziele.get(d.pfad);
+    if (!z || typeof d.benutzerId !== 'string' || (z.art !== 'aufg' && z.art !== 'begonnen')) continue;
+    if (!konten.has(d.benutzerId)) konten.set(d.benutzerId, { aufg: new Set(), begonnen: new Set() });
+    konten.get(d.benutzerId)[z.art] = menge(d.wert);
+  }
+  let pakete = 0;
+  let beteiligt = 0;
+  for (const k of konten.values()) {
+    if (![...k.aufg, ...k.begonnen].some((id) => gueltig.has(id))) continue;
+    beteiligt++;
+    pakete += pflicht.filter((s) => s.pruefbar.every((id) => k.aufg.has(id))).length;
+  }
+  const ziel = beteiligt >= mindest && pflicht.length ? pflicht.length * beteiligt : null;
+  return { pakete, ziel, marke: ziel === null ? null : Math.ceil((ziel * 7) / 10) };
+}
+
+module.exports = { berechne, pfade, lager, MINDEST };

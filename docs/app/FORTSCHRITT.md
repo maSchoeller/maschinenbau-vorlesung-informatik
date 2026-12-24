@@ -13,13 +13,14 @@ Stand 2026-12-13. Ersetzt für die Dozentenseite die Entscheidung vom 2026-11-23
 - Alle Werte kommen aus dem Browser und sind fälschbar. Sie sind Hinweise, keine Noten. Das steht auch in der Oberfläche.
 - Lieferung vollständig bis Dienstag 2026-12-15.
 
-Nicht geändert: keine neuen Azure-Ressourcen, keine Änderung an `infra/` (Bicep läuft nicht über CI), das anonyme Gruppenbild bleibt.
+Nicht geändert: keine neuen Azure-Ressourcen, keine Änderung an `infra/` (Bicep läuft nicht über CI).
 
 ## 2. Zustimmung
 
 - Speicherort: Profil im Container `benutzer`: `kursname` (2 bis 30 Zeichen, Prüfung wie `anzeigename`), `zustimmung: {version: 1, am: ISO}`. Getrennt vom öffentlichen `anzeigename`.
 - `GET /api/ich` liefert zusätzlich `kursname` (String, '' wenn keiner), `zustimmung` (`{version, am}` oder `null`) und `loeschenOffen` (Boolean: ein Widerruf lief nicht zu Ende; die Kontoseite bietet dann „Aufhören“ erneut an).
 - `PUT /api/ich/zustimmung {kursname}` → `{kursname, zustimmung}`. 401 ohne Anmeldung, 400 bei ungültigem Namen. Erneutes PUT ändert nur den Namen, `am` bleibt.
+- Startdialog: `GET /api/ich` liefert auch `fragen` (nicht zugestimmt und seit dem letzten Termin weder abgelehnt noch aufgehört; beim Dozenten false) und `nameVorschlag` (GitHub-Name aus dem Anmeldeprofil, nur ohne Zustimmung, nur für das eigene Konto, wird nicht gespeichert). „Ohne Mitmachen weiter“: `PUT /api/ich/zustimmung {ablehnen: true}` → `{fragen: false}`.
 - `DELETE /api/ich/zustimmung` → `{kursname: '', zustimmung: null}`. Löscht (Löschmarken) alle Akten und Startcheck-Antworten des Kontos und entfernt Name und Zustimmung. Nachzügler eines gleichzeitigen Abgleichs werden beim erneuten Zustimmen gelöscht, bevor die Zustimmung wieder gilt.
 - Text in der App (Konto, Abschnitt „Mitmachen“, Anker `konto.html#mitmachen`), sinngemäß:
   „Dein Dozent möchte sehen, wo du gut vorankommst und wo du hängst. Wenn du mitmachst, sieht er unter dem Namen, den du hier angibst: welche Aufgaben du gelöst hast (auch schon früher gelöste), wann, wie viele Prüfversuche du gebraucht hast, die Art der Fehlermeldung, ungefähr wie lange du daran gearbeitet hast, wie viele Tipps du geöffnet hast, ob und wann du die Musterlösung geöffnet hast, deinen Code, deine Antworten im Startcheck und was du selbst anklickst („Ich hänge“, leicht/ging/schwer). Du kannst einen Fantasienamen nehmen. Die Angaben fließen nicht in die Note ein. Du kannst jederzeit aufhören; dann werden die Aufzeichnungen gelöscht. Spätestens am 30.09.2027 werden sie automatisch gelöscht.“
@@ -67,7 +68,14 @@ Studierende sehen keine Zeiten, keine Mediane, keine Etiketten.
 
 ## 4. Dozenten-API
 
-Alle: 401 ohne Anmeldung, 403 `kein-dozent`, `gebremst`, ändernde mit `pruefen.body`. Konten ohne `zustimmung` liefern NIE Daten je Person.
+Das Dozentenkonto zählt nirgends mit (Listen, Gruppenbild, Lager). Jede Person trägt `nr`: eine feste Nummer je Konto („Konto 07“), beim ersten Sehen nach Anlagezeit vergeben, gespeichert im Dokument `konto-nummern`, nie neu vergeben.
+
+- `PUT /api/dozent/erledigt {id, termin: 'V05', aufgaben: [id], bis: ISO}` → `{erledigt: true}`. Hakt Hilfewünsche ab: `akte.h` ≤ `bis` kommt danach als null; ein neuer Druck zählt wieder. Dokument `hilfe-erledigt`.
+- `GET /api/dozent/ablauf?termin=V05` → `{termin, titel, html}` aus `api/daten/ablauf.json` (schreibt der App-Build); 404 ohne Plan.
+- `GET /api/kurs/lager` (jedes angemeldete Konto) → `{termin, pakete, ziel, marke}`: gelöste Pflichtaufgaben (Teil A und B) des laufenden Termins über alle Konten; `ziel` = Pflichtaufgaben × beteiligte Konten, `marke` = 70 %; beide null unter fünf Konten. 30 s zwischengespeichert. Laufender Termin: `aktuell`, sonst der jüngste mit erreichtem Datum (`freigabe` in der Kursstruktur, verschoben über `termine`).
+- `PUT /api/kurs/aktuell` nimmt außerdem `kursgroesse` (1 bis 500 oder null).
+
+Alle unter `/api/dozent`: 401 ohne Anmeldung, 403 `kein-dozent`, `gebremst`, ändernde mit `pruefen.body`. Konten ohne `zustimmung` liefern NIE Daten je Person.
 
 `GET /api/dozent/kurs?termin=V04` (ohne `termin`: alle Lektionen)
 ```
@@ -97,31 +105,29 @@ Kurzer Check ohne Hilfen zu Beginn eines Termins.
 
 ## 6. Lösungsfreigabe
 
-- Regel: Lösungen einer Lektion sind sichtbar ab dem Kalendertag NACH dem Vorlesungsdatum (`freigabe` des Termins in `app/kurs.yaml`), Zeitzone Europe/Berlin. Ohne Datum: gesperrt. Termin 01 und 02 bekommen die Daten 2026-11-24 und 2026-12-01.
+- Regel: Lösungen einer Lektion sind sichtbar ab dem Kalendertag NACH dem Vorlesungsdatum (`freigabe` des Termins in `app/kurs.yaml`), Zeitzone Europe/Berlin. Ohne Datum: gesperrt. Ab Termin 05 gilt für die Aufgaben für zu Hause (`[data-part="B"]`) ein späteres Datum: der Tag des nächsten Termins (verschoben wie unten), nie früher als die übrigen; ohne Folgedatum gesperrt. „frei“ gibt beides sofort frei. Termin 01 und 02 bekommen die Daten 2026-11-24 und 2026-12-01.
 - Verschieben zur Laufzeit: `app/kurs.yaml` trägt nur den Plan. Die Dozentin oder der Dozent setzt je Lektion „Vorlesung am“ und bei Bedarf „Lösungen ab“ (Einstellungen → Termine und Lösungen). Ablage im Dokument `kurs-einstellung`, Feld `termine: {V05: {ab?, loesungenAb?}}`. Reihenfolge für die Lösungen: „frei“/„gesperrt“ → `loesungenAb` → Tag nach `ab` → Datum aus `kurs.yaml`. `ab` gilt auch für „ab 14.01.“ im Lernpfad und auf „Heute“ sowie für die Einordnung der Hausaufgaben (`KursApp.termine` in `kern.js`).
 - Übersteuern: Die Dozentin oder der Dozent kann je Lektion „frei“, „gesperrt“ oder „nach Datum“ wählen. Ablage im Dokument `kurs-einstellung`, Feld `loesungen: {V04:'frei'|'zu'}`.
 - `GET /api/kurs/aktuell` → `{aktuell, loesungen: {…}, termine: {…}, heute: 'JJJJ-MM-TT' (Server, Europe/Berlin)}`. `PUT /api/kurs/aktuell` nimmt `aktuell`, `loesungen: {V04: 'frei'|'zu'|null}` und/oder `termine: {V05: {ab?, loesungenAb?}|null}` (ersetzt den Eintrag der Lektion).
-- Client `window.KursLoesung`: `frei()` → bool, `abText()` → „Ab Mittwoch, 16.12. sichtbar.“, `an(fn)` bei Änderungen. Lektionsseiten tragen `data-loesungen-ab="JJJJ-MM-TT"` am `body` (fehlt = gesperrt); Seiten ohne `data-lesson` der Form `V04` sind frei (auch die Werkbank mit `PAP`). Ausklappkästen mit Ergebnissen und anderer Überschrift tragen `data-loesung`. Servertag und Übersteuerung werden in localStorage gemerkt; ohne Netz gilt das Gerätedatum. Dozentenkonten sehen immer alles.
-- Gesperrt werden alle ausdrücklichen Auflösungen: Musterlösung (Code, Klausur, Lücken, PAP), „Lösung dieser Zeile zeigen“ (Ablauf verfolgen), Lösung bei Zeilen ordnen, „Lösung zeigen“ und die Auflösung nach dem zweiten falschen Prüfen (Quiz), die Erklärung und die übersehenen Zeilen bei Fehlersuche. Erlaubt bleiben: Tipps, richtig/falsch, „Prüfen“ bei Fehlersuche (zeigt Treffer und Fehlalarme; ist die Lösung frei, löst erst das zweite falsche Prüfen auf, damit die Aufgabe nach dem ersten Fehlversuch noch gelöst werden kann), Testmeldungen, Erklärung nach richtiger Antwort, Vorhersage (der Programmlauf zeigt die Ausgabe ohnehin), Startcode aus einer Vorstufe.
+- Client `window.KursLoesung`: `frei(ort?)` → bool, `abText(ort?)` → „Ab Mittwoch, 16.12. sichtbar.“ (`ort`: ein Element der Aufgabe; nur damit greift das spätere Datum für zu Hause), `an(fn)` bei Änderungen. Lektionsseiten tragen `data-loesungen-ab="JJJJ-MM-TT"` am `body` (fehlt = gesperrt); Seiten ohne `data-lesson` der Form `V04` sind frei (auch die Werkbank mit `PAP`). Ausklappkästen mit Ergebnissen und anderer Überschrift tragen `data-loesung`. Servertag und Übersteuerung werden in localStorage gemerkt; ohne Netz gilt das Gerätedatum. Dozentenkonten sehen immer alles.
+- Gesperrt werden alle ausdrücklichen Auflösungen: Musterlösung (Code, Klausur, Lücken, PAP), „Lösung dieser Zeile zeigen“ (Ablauf verfolgen), Lösung bei Zeilen ordnen, „Lösung zeigen“ und die Auflösung nach dem zweiten falschen Prüfen (Quiz), die Erklärung und die übersehenen Zeilen bei Fehlersuche. Erlaubt bleiben: Tipps, richtig/falsch, „Prüfen“ bei Fehlersuche (zeigt Treffer und Fehlalarme; ist die Lösung frei, löst erst das zweite falsche Prüfen auf), Testmeldungen, Erklärung nach richtiger Antwort, Vorhersage (der Programmlauf zeigt die Ausgabe ohnehin), Startcode aus einer Vorstufe.
 - Nach der Freigabe ist kein eigener Versuch mehr nötig (auch `data-loesung-nach-tipps` entfällt dann).
 - Vor der Freigabe steht am gesperrten Knopf und in der Statuszeile `abText()`. Kein Layoutsprung.
 
 ## 7. Oberflächen
 
 ### Studierende
-- Hinweisleiste unten (überdeckt nichts Wichtiges, verschiebt nichts), wegklickbar für den Tag: Gäste „Melde dich an, damit dein Dozent dir helfen kann.“; angemeldet ohne Zustimmung „Mitmachen“ → `konto.html#mitmachen`.
+- Startdialog (`app/startdialog.js`) auf „Heute“ und den Terminseiten, solange `/api/ich` `fragen: true` meldet: „Wie heißt du im Kurs?“, vorbelegt mit `nameVorschlag`, ein Satz, „Los geht’s“ und „Ohne Mitmachen weiter“ (auch Esc). Er legt sich nicht über einen anderen offenen Dialog; auf Touch bekommt das Feld nicht sofort den Fokus.
+- Hinweisleiste unten nur noch für Gäste („Melde dich an, damit dein Dozent dir helfen kann.“), wegklickbar für den Tag.
 - An jeder prüfbaren Aufgabe (nur wenn aufgezeichnet wird): Knopf „Ich hänge“ (Umschalter) und nach dem Lösen „Wie war’s? leicht · ging · schwer“. Platz vorab reservieren.
+- „Unser Lager“ (`app/lager.js`): füllt `[data-app-slot="lager"]` (nur angemeldet). Ein Regal mit festem Seitenverhältnis 3:1, ein Fach je Paket des Ziels, rote Marke bei 70 %; unter fünf Konten ohne Ziel. Nur Summen. `KursLager.zeige(ort, {takt})` → `{lade, stop}`, `KursLager.beamer()`; neue Pakete fallen nur ohne `prefers-reduced-motion` herein.
 
 ### Dozent (`dozent.html`, nur Dozentenkonto)
-Reiter (Adresse per #anker): 
-1. **Jetzt** (Hörsaal): gewählter Termin, je Aufgabe (auch die der Lerneinheit und die freiwilligen, aus `kurs.json`, Feld `weitere`) wie viele gelöst / in Arbeit / hängen, häufigste Fehlerart; darunter höchstens 5 Personen, die „Ich hänge“ gedrückt haben, dann die mit den meisten erfolglosen Versuchen ohne Lösung. Aktualisiert sich alle 20 s bei sichtbarem Tab.
-2. **Matrix**: Personen × Aufgaben (Zeichen + Text, nie nur Farbe): gelöst mit Zeit und Versuchen, hängt, in Arbeit, –. „Im Termin“ und „Zu Hause“ getrennt.
-3. **Aufgaben**: je Aufgabe Lösungsquote, Median Versuche, Median aktive Zeit, häufigste Fehlerart, Anzahl „schwer“; sortiert „wo hakt es“.
-4. **Hausaufgaben**: je Person und Training-Aufgabe wann gelöst, eingeordnet: am Vorlesungstag, zwischen den Terminen (mit Datum), erst nach dem Folgetermin, offen.
-5. **Person**: eine Person, alle Termine: Verlauf, Versuche, Musterlösung angesehen, Code (nur per textContent); Reihenfolge wie in „Jetzt“ und „Matrix“.
+Eintrag „Dozent“ in der App-Leiste (`[data-app-dozent]`, nur für dieses Konto). Vier Bereiche (Adresse per #anker), dazu Terminwahl, „Namen zeigen“ und „Aktualisieren“ in einer Zeile; alle 20 s bei sichtbarem Tab neu:
+1. **Vorbereiten** (vorbelegt: nächster Termin): Verweise auf Theorie und Programmieren, Ablaufplan (`dozent/ablauf`), die drei schwierigsten Aufgaben des vorigen Termins, Startcheck (öffnen, Fragen, Abgaben).
+2. **Unterricht** (laufender Termin): wer hängt, neueste zuerst, mit Wartezeit und „Erledigt“; Stand der Aufgaben heute; Lager und „Am Beamer zeigen“ (ohne Namen).
+3. **Kurs**: vier Kopfzahlen; Sicht „Konten“ (eine Zeile je Konto nach Handlungsbedarf, eine Spalte je Termin mit Seiten, „still“ = seit zwei Terminen nichts gelöst; Klick öffnet seitlich die Aufgaben mit Stand, Läufen, Zeit, Tipps, häufigstem Fehler, Code) und Sicht „Aufgaben“ (Quote, Median Zeit und Prüfläufe, mit Tipp, Fehler).
+4. **Einstellungen**: aktuelle Vorlesung, Kursgröße, CSV-Export (Zellen, die mit = + - @ Tab CR beginnen, mit ' voranstellen), Termine verschieben (auf Wunsch alle folgenden mit) und Lösungsfreigabe.
 
-Titel der Selbstcheck-Fragen (`fragen` je Lektion) und der Aufgaben „Fehler finden“ (`fehler.<hash>`, in `weitere`) schreibt `index-bauen.mjs` in `kurs.json`. „Wer braucht Hilfe?“ nennt je Person auch weitere hängende Aufgaben.
-6. **Startcheck**: Fragen bearbeiten (Vorschläge übernehmen), öffnen/schließen, Ergebnisse.
-7. **Einstellungen**: aktuelle Vorlesung (vorhanden), Lösungsfreigabe je Termin, CSV-Export (Zellen, die mit = + - @ Tab CR beginnen, mit ' voranstellen).
-Namen sind beim Öffnen verborgen („Person 1“), ein Schalter „Namen zeigen“ (Beamer). Hinweiszeile „Aus dem Browser gemeldet, nicht überprüft.“ Das bisherige anonyme Gruppenbild bleibt erreichbar (eigener Reiter „Gruppe“).
-Gestaltung nach DESIGN.md; nur Desktop 1440×900 und Tablet 1024×768.
+Konten heißen „Konto 07“, Namen erst auf Wunsch. Hinweiszeile „Aus dem Browser gemeldet, nicht überprüft.“ Das anonyme Gruppenbild hat keine Oberfläche mehr, die Route `/api/dozent/uebersicht` gibt es noch. Titel der Selbstcheck-Fragen und der Aufgaben „Fehler finden“ schreibt `index-bauen.mjs` in `kurs.json`.
+Gestaltung nach DESIGN.md; Desktop und Tablet. Dateien: `dozent.js` (Rahmen), `dozent-{vorbereiten,startcheck,unterricht,kurs,einstellungen}.js`, `dozent-auswertung.js` (Rechnen ohne DOM). Prüfung: `skripte/pruefe-dozent.mjs`.

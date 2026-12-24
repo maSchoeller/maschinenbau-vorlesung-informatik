@@ -116,7 +116,7 @@
     return t.getAttribute('data-akte') || t.getAttribute('data-id');
   }
   /* Zeiger zählen nur beim Loslassen auf etwas Bedienbarem: Wischen zum Rollen (endet mit pointercancel) und ein Tipp
-     auf Text sind keine Arbeit und legen keine Akte an, sonst stünde die Aufgabe als „in Arbeit“ da. */
+     auf Text sind keine Arbeit. Auch ein Knopfdruck zählt nur zur Zeit (nurBeruehrt). */
   var BEDIENBAR = 'button, input, textarea, select, label, summary, svg, [draggable="true"], [contenteditable="true"], .cm-editor';
   function beiEingabe(e) {
     if (e.type === 'pointerup' && !(e.target && e.target.closest && e.target.closest(BEDIENBAR))) return;
@@ -250,21 +250,14 @@
     var ziel = doc.querySelector('[data-app-slot="meldungen"]');
     var seite = doc.body && doc.body.getAttribute('data-page');
     if (!ziel || !s || ['konto', 'dozent', 'offline', '404'].indexOf(seite) >= 0) return;
-    var gast = !s.angemeldet;
-    if (!gast && (s.zustimmung !== null || s.dozent)) return;
+    if (s.angemeldet) return;   /* Angemeldete fragt der Startdialog (app/startdialog.js) */
     try { if (window.localStorage.getItem(WEG_SCHLUESSEL) === heute()) return; } catch (e) { /* ohne Speicher: zeigen */ }
     leiste = neu('div', 'kp-hinweis');
     leiste.setAttribute('role', 'status');
-    leiste.appendChild(neu('span', 'kp-hinweis__text', gast ? 'Melde dich an, damit dein Dozent dir helfen kann.' : 'Dein Dozent kann dir noch nicht helfen.'));
-    var tun;
-    if (gast) {
-      tun = neu('button', 'kp-hinweis__aktion', 'Anmelden');
-      tun.type = 'button';
-      tun.addEventListener('click', function () { KA.konto.anmelden(); });
-    } else {
-      tun = neu('a', 'kp-hinweis__aktion', 'Mitmachen');
-      tun.setAttribute('href', KA.url('konto.html#mitmachen'));
-    }
+    leiste.appendChild(neu('span', 'kp-hinweis__text', 'Melde dich an, damit dein Dozent dir helfen kann.'));
+    var tun = neu('button', 'kp-hinweis__aktion', 'Anmelden');
+    tun.type = 'button';
+    tun.addEventListener('click', function () { KA.konto.anmelden(); });
     leiste.appendChild(tun);
     var zu = neu('button', 'kp-hinweis__zu');
     zu.type = 'button';

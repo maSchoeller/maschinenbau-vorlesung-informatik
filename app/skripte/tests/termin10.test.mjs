@@ -270,7 +270,7 @@ test('Termin 10, gemeinsame Werkzeuge: freiwilliges Training, Musterlösung ohne
   assert.match(pap, /if \(!box\.hasAttribute\('data-ohne-code'\)\) solBox\.appendChild/, 'data-ohne-code gilt auch für die Musterlösung');
   const auf = lese('site/assets/js/aufgaben.js');
   // Vertrag FORTSCHRITT.md, Abschnitt 6: Die Sperre bis zum Tag nach der Vorlesung ersetzt „erst nach Versuch und Tipps“
-  assert.match(auf, /if \(!loesungFrei\(\)\) \{ ui\.status\.textContent = abText\(\); return; \}/, 'Musterlösung nur, wenn freigegeben');
+  assert.match(auf, /if \(!loesungFrei\(root\)\) \{ ui\.status\.textContent = abText\(root\); return; \}/, 'Musterlösung nur, wenn freigegeben');
   assert.ok(!/alleTipps|ui\.attempted/.test(auf), 'nach der Freigabe braucht es weder Versuch noch Tipps');
   const andere = fs.readdirSync(path.join(WURZEL, 'app/inhalte')).filter((d) => /^v\d\d$/.test(d) && d !== 'v10');
   for (const d of andere) {

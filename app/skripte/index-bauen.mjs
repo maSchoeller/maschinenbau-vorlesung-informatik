@@ -247,7 +247,7 @@ export default function indexBauen() {
     /* Kursstruktur für das Gruppenbild der Dozierenden (api/src/lib/kursstruktur.js) */
     const quizze = quizListe(le, lab);
     const quiz = quizze.length ? quizze[0].id : null;
-    if (t.aktiv) kursApi.push({ nr: t.nr, quiz, quizze, abschnitte: abschnitte.map((a) => a.id), stationen: aufgaben.map((a) => ({ id: a.id, seite: a.seite, teil: a.teil, art: a.art, pruefbar: a.pruefbar, ...(a.knobel ? { knobel: true } : {}) })) });
+    if (t.aktiv) kursApi.push({ nr: t.nr, freigabe: t.freigabe || null, quiz, quizze, abschnitte: abschnitte.map((a) => a.id), stationen: aufgaben.map((a) => ({ id: a.id, seite: a.seite, teil: a.teil, art: a.art, pruefbar: a.pruefbar, ...(a.knobel ? { knobel: true } : {}) })) });
     return {
       nr: t.nr, terminNr: t.terminNr, terminLang: t.terminLang, terminKurz: t.terminKurz, aktiv: t.aktiv, titel: t.titel, kurz: t.kurz, hook: t.hook, python: t.python, semester: t.semester, freigabe: t.freigabe,
       lerneinheit: leUrl, labor: t.labor ? `lektionen/${t.labor}` : null, notebook: t.notebook ? `notebooks/${t.notebook}` : null,

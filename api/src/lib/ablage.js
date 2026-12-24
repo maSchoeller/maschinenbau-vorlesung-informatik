@@ -17,8 +17,9 @@
 //                                        Akten und Startcheck-Antworten am 30.09.2027 (ttl)
 //   benutzer   (Partition /id)          {id: benutzerId, anzeigename, angelegt, letzterZugriff,
 //                                        kursname?, zustimmung?: {version, am}, widerrufen?, loeschenOffen?}
-//                                       dazu 'kurs-einstellung' {aktuell, loesungen} und 'startcheck'
-//                                       {offen, termin, fragen, gestellt, durchgang, seit}
+//                                       dazu 'kurs-einstellung' {aktuell, loesungen, termine, kursgroesse?},
+//                                       'startcheck' {offen, termin, fragen, gestellt, durchgang, seit},
+//                                       'konto-nummern' {nummern, hoechste} und 'hilfe-erledigt' {eintraege}
 //   geteilt    (Partition /id)          {id, benutzerId, titel, code, lektion, autor, erstellt}
 //   zaehler    (Partition /id)          Tageszähler {id, benutzerId|null, n}  (verfallen über die Container-TTL, 8 Tage)
 //                                       Kontozähler {id: 'konto:<benutzerId>', n, b, g, geprueft, ttl: -1, geloeschtAm?}
@@ -206,7 +207,7 @@ function speicherBackend({ datei = null } = {}) {
 
     async bMitZustimmung() {
       return Object.values(stand.benutzer).filter((d) => d.zustimmung && typeof d.zustimmung === 'object')
-        .map((d) => kopie({ id: d.id, kursname: d.kursname, zustimmung: d.zustimmung }));
+        .map((d) => kopie({ id: d.id, kursname: d.kursname, zustimmung: d.zustimmung, angelegt: d.angelegt }));
     },
     async bLesen(id) {
       const d = stand.benutzer[id];
@@ -384,7 +385,7 @@ function cosmosBackend(client, datenbank = 'lernapp') {
     },
 
     async bMitZustimmung() {
-      return abfrage(cB, 'SELECT c.id, c.kursname, c.zustimmung FROM c WHERE IS_OBJECT(c.zustimmung)', []);
+      return abfrage(cB, 'SELECT c.id, c.kursname, c.zustimmung, c.angelegt FROM c WHERE IS_OBJECT(c.zustimmung)', []);
     },
 
     async bLesen(id) {
@@ -475,7 +476,9 @@ function einstellung(doc) {
     const sauber = terminDaten(t);
     if (sauber) termine[nr] = sauber;
   }
-  return { aktuell: doc && typeof doc.aktuell === 'string' ? doc.aktuell : null, loesungen, termine };
+  const e = { aktuell: doc && typeof doc.aktuell === 'string' ? doc.aktuell : null, loesungen, termine };
+  if (doc && Number.isInteger(doc.kursgroesse) && doc.kursgroesse > 0) e.kursgroesse = doc.kursgroesse;
+  return e;
 }
 
 /** Verschobener Termin: nur die Daten ab und loesungenAb im Format JJJJ-MM-TT; ohne beide null. */
@@ -811,10 +814,12 @@ function fachlich(be) {
 
     /** Ändert nur die genannten Felder. loesungen: {V04: 'frei'|'zu'|null}; null = wieder nach Datum.
         termine: {V04: {ab?, loesungenAb?}|null} ersetzt den Eintrag der Lektion; null = wieder wie in kurs.yaml. */
-    async kursEinstellungSetzen({ aktuell, loesungen, termine }) {
+    async kursEinstellungSetzen({ aktuell, loesungen, termine, kursgroesse }) {
       const doc = await this.dokumentAendern('kurs-einstellung', (alt) => {
         const neu = einstellung(alt);
         if (aktuell !== undefined) neu.aktuell = aktuell;
+        if (kursgroesse === null) delete neu.kursgroesse;
+        else if (kursgroesse !== undefined) neu.kursgroesse = kursgroesse;
         for (const [nr, wahl] of Object.entries(loesungen || {})) {
           if (wahl === null) delete neu.loesungen[nr]; else neu.loesungen[nr] = wahl;
         }
@@ -856,7 +861,7 @@ function fachlich(be) {
         if (!cur) { await this.benutzerHolenOderAnlegen(bid); continue; }
         const jetzt = new Date().toISOString();
         const zustimmung = cur.doc.zustimmung || { version: ZUSTIMMUNG_VERSION, am: jetzt };
-        const doc = { ...cur.doc, kursname, zustimmung, loeschenOffen: undefined, letzterZugriff: jetzt };
+        const doc = { ...cur.doc, kursname, zustimmung, loeschenOffen: undefined, abgelehnt: undefined, letzterZugriff: jetzt };
         try { await be.bErsetzen(doc, cur.etag); return { kursname, zustimmung }; } catch (err) {
           if (!(err instanceof Konflikt)) throw err;
         }
@@ -893,7 +898,60 @@ function fachlich(be) {
 
     /** Alle Konten mit Zustimmung: [{id, kursname, zustimmung}]. */
     async kontenMitZustimmung() {
-      return (await be.bMitZustimmung()).map((d) => ({ id: d.id, kursname: d.kursname || '', zustimmung: d.zustimmung }));
+      return (await be.bMitZustimmung()).map((d) => ({ id: d.id, kursname: d.kursname || '', zustimmung: d.zustimmung, angelegt: d.angelegt || '' }));
+    },
+
+    // ---- Für die Dozentenseite (Dokumente im Container benutzer)
+
+    /**
+     * Feste Nummer je Konto („Konto 07“): beim ersten Sehen in der Reihenfolge der Anlage vergeben und
+     * gespeichert. Neue Konten verschieben nichts, eine Nummer wird nie zweimal vergeben.
+     * @param {Array<{id, angelegt}>} konten
+     * @returns {Promise<Object>} benutzerId → Nummer
+     */
+    async kontonummern(konten) {
+      const cur = await be.bLesen('konto-nummern');
+      const alt = (cur && cur.doc.nummern) || {};
+      if (konten.every((k) => alt[k.id])) return alt;
+      const doc = await this.dokumentAendern('konto-nummern', (d) => {
+        const nummern = { ...((d && d.nummern) || {}) };
+        let hoechste = (d && d.hoechste) || 0;
+        konten.filter((k) => !nummern[k.id])
+          .sort((x, y) => String(x.angelegt).localeCompare(String(y.angelegt)) || x.id.localeCompare(y.id))
+          .forEach((k) => { nummern[k.id] = ++hoechste; });
+        return { nummern, hoechste };
+      });
+      return doc.nummern;
+    },
+
+    /** Abgehakte Hilfewünsche: 'benutzerId|V05|aufgabe' → bis zu welchem Zeitpunkt erledigt. */
+    async hilfeErledigt() {
+      const cur = await be.bLesen('hilfe-erledigt');
+      return (cur && cur.doc.eintraege) || {};
+    },
+
+    async hilfeErledigen(schluessel, bis) {
+      await this.dokumentAendern('hilfe-erledigt', (d) => {
+        const eintraege = { ...((d && d.eintraege) || {}) };
+        for (const s of schluessel) if (!(eintraege[s] >= bis)) eintraege[s] = bis;
+        return { eintraege };
+      });
+    },
+
+    /** Nimmt ein gelöschtes Konto aus beiden Dokumenten. */
+    async dozentenDatenEntfernen(bid) {
+      if ((await be.bLesen('konto-nummern'))?.doc.nummern?.[bid]) {
+        await this.dokumentAendern('konto-nummern', (d) => {
+          const nummern = { ...d.nummern };
+          delete nummern[bid];
+          return { nummern, hoechste: d.hoechste };
+        });
+      }
+      if (Object.keys(await this.hilfeErledigt()).some((s) => s.startsWith(bid + '|'))) {
+        await this.dokumentAendern('hilfe-erledigt', (d) => ({
+          eintraege: Object.fromEntries(Object.entries(d.eintraege).filter(([s]) => !s.startsWith(bid + '|'))),
+        }));
+      }
     },
 
     /** Lebende Einträge aller Konten zu festen Pfaden, über die id gelesen. */
@@ -1017,6 +1075,7 @@ function fachlich(be) {
       const geteilt = await be.gVonBenutzer(bid);
       await parallel(geteilt, 10, (g) => be.gLoeschen(g.id));
       await be.bLoeschen(bid);
+      await this.dozentenDatenEntfernen(bid);
       const jetzt = new Date().toISOString();
       await be.kUeberschreiben({ id: kontoId(bid), n: 0, b: 0, g: 0, geprueft: jetzt, geloeschtAm: jetzt, ttl: KONTO_VERMERK_TTL_S });
       return { eintraege: anzahl, geteilt: geteilt.length };

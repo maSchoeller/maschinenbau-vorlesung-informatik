@@ -1,5 +1,5 @@
 /* Selbsttest Rechenlogik der Dozentenansicht (app/public/app/dozent-auswertung.js, docs/app/FORTSCHRITT.md):
-   Stand je Aufgabe, Zusammenfassen für „Jetzt“ und „Aufgaben“, Median, Einordnung der Hausaufgaben, CSV. */
+   Stand je Aufgabe, Zusammenfassen für „Unterricht“ und „Kurs“, Median, Einordnung der Hausaufgaben, CSV. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -61,24 +61,24 @@ test('Stand je Aufgabe: gelöst, hängt, in Arbeit, offen; ohne Akte gelöst ble
 test('Personen: Nummern nach Beitritt, Namen verborgen, gleiche Namen mit Kürzel', () => {
   const p = R.personen(daten);
   assert.deepEqual(p.map((x) => x.id), ['aaa', 'bbb', 'ccc']);
-  assert.equal(R.anzeigeName(p[1], false), 'Person 2');
+  assert.equal(R.anzeigeName(p[1], false), 'Konto 02');
+  assert.deepEqual(R.personen({ studierende: [{ id: 'x', nr: 12, name: '' }, { id: 'y', nr: 7, name: '' }] }).map((x) => R.anzeigeName(x, true)), ['Konto 07', 'Konto 12']);
   assert.equal(R.anzeigeName(p[1], true), 'Berta');
   assert.equal(R.anzeigeName(p[0], true), 'Anton (aaaa)');
 });
 
-test('Jetzt: Zahlen je Aufgabe und Hilfeliste, „Ich hänge“ zuerst, höchstens fünf', () => {
-  const j = R.jetzt(daten, 'V03', stationen);
-  const z = j.aufgaben[0];
+test('Unterricht: Zahlen je Aufgabe am Tag; die Hilfeliste nennt alle, die hängen, neueste zuerst', () => {
+  const z = R.standAmTag(daten, 'V03', stationen, '2026-12-08')[0];
   assert.deepEqual([z.geloest, z.arbeit, z.haengt, z.fehlerart], [1, 1, 1, 'Ergebnis']);
-  assert.deepEqual(j.personen.map((p) => [p.person.id, p.art, p.f]), [['bbb', 'haengt', 5], ['ccc', 'versuche', 1]]);
+  const jetzt = Date.parse('2026-12-08T10:30:00Z');
+  assert.deepEqual(R.haengt(daten, kurs, jetzt).map((x) => [x.person.id, x.f, x.e]), [['bbb', 5, 'Ergebnis']]);
   const viele = { studierende: [], akten: {}, geloest: {} };
   for (let i = 0; i < 8; i++) {
-    viele.studierende.push({ id: 'p' + i, name: 'N' + i, kuerzel: 'p' + i, seit: '2026-12-0' + (i + 1) });
-    viele.akten['p' + i] = { V03: { 'w-eigene': akte({ n: i + 1, f: i + 1 }) } };
+    viele.studierende.push({ id: 'p' + i, nr: i + 1, name: 'N' + i, kuerzel: 'p' + i });
+    viele.akten['p' + i] = { V03: { 'w-eigene': akte({ h: '2026-12-08T09:0' + i + ':00Z' }) } };
   }
-  const v = R.jetzt(viele, 'V03', stationen).personen;
-  assert.equal(v.length, 5);
-  assert.deepEqual(v.map((p) => p.f), [8, 7, 6, 5, 4]);
+  /* niemand fällt hinten heraus, die frischeste Meldung steht oben */
+  assert.deepEqual(R.haengt(viele, kurs, jetzt).map((x) => x.person.nr), [8, 7, 6, 5, 4, 3, 2, 1]);
 });
 
 test('Median und häufigster Wert', () => {
@@ -127,9 +127,10 @@ test('CSV: Formelzeichen mit Hochkomma, Trennzeichen und Anführungszeichen gesc
 test('CSV-Zeilen: bearbeitete Aufgaben und das ganze Training, mit Einordnung', () => {
   const z = R.csvZeilen(daten, kurs);
   const kopf = z[0];
-  const von = (name, kennung) => z.find((r) => r[1] === name && r[5] === kennung);
+  const von = (name, kennung) => z.find((r) => r[kopf.indexOf('Kürzel')] === name && r[kopf.indexOf('Kennung')] === kennung);
+  assert.equal(von('bbbb', 't-1')[0], 'Konto 02');
   assert.equal(von('bbbb', 't-1')[kopf.indexOf('Stand')], 'offen');
-  assert.equal(von('bbbb', 't-1')[kopf.indexOf('Hausaufgabe')], 'offen');
+  assert.equal(von('bbbb', 't-1')[kopf.indexOf('Zuhause')], 'offen');
   assert.equal(von('aaaa', 'a-eigene')[kopf.indexOf('Erstmals gelöst')], '2026-12-08 11:00');
   assert.ok(z.every((r) => r.length === kopf.length));
   assert.ok(R.csv(z).includes(";'=Summe;"));
@@ -146,14 +147,13 @@ test('Startcheck-Fragen: 1 bis 5, Text und Antwort nötig, Längen', () => {
   assert.ok(R.pruefeFragen([{ ...f, code: 'x'.repeat(2001) }]));
 });
 
-test('Weitere Aufgaben: Lerneinheit zählt immer, Freiwilliges nur mit Akte, beides in „Jetzt“', () => {
+test('Weitere Aufgaben: Lerneinheit zählt immer, Freiwilliges nur mit Akte, beides in der Hilfeliste', () => {
   const lektion = { ...kurs.lektionen[0], weitere: [
     { id: 'tabelle', titel: 'Tabelle', teil: 'L' }, { id: 'kn-1', titel: 'Knobel', teil: 'K', anker: 'k-1' }, { id: 'kn-2', titel: 'Niemand', teil: 'K' }] };
   const d = { studierende: daten.studierende, geloest: {}, akten: { aaa: { V03: { 'kn-1': akte({ h: '2026-12-08T09:30:00Z' }) } } } };
   const alle = R.alleStationen(d, lektion);
   assert.deepEqual(alle.map((s) => s.id), ['tabelle', 'a-eigene', 't-1', 'kn-1']);
-  const j = R.jetzt(d, 'V03', alle);
-  assert.deepEqual(j.personen.map((p) => [p.station.titel, p.art]), [['Knobel', 'haengt']]);
+  assert.deepEqual(R.haengt(d, { lektionen: [lektion] }, Date.parse('2026-12-08T10:00:00Z')).map((x) => x.station.titel), ['Knobel']);
 });
 
 test('Selbstcheck mit Fragetext, „Fehler finden“ ohne Titel durchnummeriert, weitere Hänger, Musterlösung', () => {
@@ -163,12 +163,11 @@ test('Selbstcheck mit Fragetext, „Fehler finden“ ohne Titel durchnummeriert,
     'quiz.q.a': h('2026-12-08T09:40:00Z'), 'quiz.q.b': h('2026-12-08T09:30:00Z'), 'fehler.x1': h('2026-12-08T09:50:00Z') } } } };
   const alle = R.alleStationen(d, lektion);
   assert.deepEqual(alle.slice(-3).map((s) => s.titel), ['Fehler finden 1', 'Erste Frage', 'Zweite Frage']);
-  const p = R.jetzt(d, 'V03', alle).personen[0];
-  assert.equal(p.station.titel, 'Erste Frage');
-  assert.deepEqual(p.weitere.map((s) => s.titel), ['Zweite Frage', 'Fehler finden 1']);
+  const liste = R.haengt(d, { lektionen: [lektion] }, Date.parse('2026-12-08T10:00:00Z'));
+  assert.deepEqual(liste.map((x) => x.station.titel), ['Fehler finden 1', 'Zweite Frage', 'Erste Frage']);
   const z = R.csvZeilen(d, { ...kurs, lektionen: [lektion] });
-  const zeile = z.find((r) => r[5] === 'quiz.q.a');
-  assert.equal(zeile[z[0].indexOf('Musterlösung')], '2026-12-08 10:40');
+  const zeile = z.find((r) => r[z[0].indexOf('Kennung')] === 'quiz.q.a');
+  assert.equal(zeile[z[0].indexOf('Musterlösung geöffnet')], '2026-12-08 10:40');
 });
 
 test('Startcheck: Zeilen des Codefelds und wann ein neuer Durchgang beginnt', () => {
@@ -179,4 +178,97 @@ test('Startcheck: Zeilen des Codefelds und wann ein neuer Durchgang beginnt', ()
   assert.equal(R.neuerDurchgang(doc, true, 'V03', [{ ...fragen[0], text: 'Wie?' }]), true);
   assert.equal(R.neuerDurchgang({ ...doc, offen: false }, true, 'V03', fragen), true);
   assert.equal(R.neuerDurchgang(doc, false, 'V03', []), false);
+});
+
+/* ── Umbau auf 22 Termine: Konto × Termin, Kopfzahlen, wer hängt, Verschieben, Lösungsdaten ── */
+const station = (id, teil, seite) => ({ id: 's-' + id, titel: id, teil, seite, pruefbar: [id] });
+const gross = {
+  termine: [
+    { kennung: '04', lektion: 'V04', freigabe: '2026-12-15' },
+    { kennung: '05', lektion: 'V05', freigabe: '2027-01-12' },
+    { kennung: '06', lektion: 'V06', freigabe: '2027-01-19' },
+    { kennung: '07', lektion: null, freigabe: '2027-01-26' },
+    { kennung: '08', lektion: null, freigabe: null },
+  ],
+  lektionen: ['V04', 'V05', 'V06'].map((nr) => ({ nr, aufgaben: [station('u-1', 'A', 'theorie'), station('r-1', 'A', 'programmieren'), station('n-1', 'B'), station('x-1', 'K')] })),
+};
+const stand3 = {
+  studierende: [{ id: 'a', nr: 1, name: 'Anton' }, { id: 'b', nr: 2, name: 'Berta' }, { id: 'c', nr: 3, name: 'Cora' }],
+  akten: {
+    a: {
+      V05: {
+        'u-1': akte({ n: 2, a: 60, l: '2027-01-12T09:00:00Z', z: '2027-01-12T09:00:00Z' }),
+        'r-1': akte({ n: 1, a: 30, l: '2027-01-12T10:00:00Z', z: '2027-01-12T10:00:00Z' }),
+        'n-1': akte({ n: 1, l: '2027-01-15T10:00:00Z', z: '2027-01-15T10:00:00Z' }),
+      },
+      V06: { 'r-1': akte({ n: 4, f: 4, a: 500, t: 2, z: '2027-01-19T09:00:00Z', h: '2027-01-19T09:00:00Z', s: '2027-01-19T08:00:00Z', e: 'NameError' }) },
+    },
+    b: {
+      V04: { 'r-1': akte({ n: 1, l: '2026-12-15T09:00:00Z', z: '2026-12-15T09:00:00Z' }) },
+      V06: { 'u-1': akte({ n: 1, z: '2027-01-19T09:30:00Z', h: '2027-01-19T09:30:00Z' }) },
+    },
+  },
+  geloest: { c: { V05: ['u-1'] } },
+};
+const HEUTE = '2027-01-19';
+
+test('Pflicht: A und B beider Seiten, ohne Extra', () => {
+  assert.deepEqual(R.pflichtVon(gross.lektionen[0]).map((s) => [s.ids[0], s.seite]), [['u-1', 'theorie'], ['r-1', 'programmieren'], ['n-1', 'programmieren']]);
+});
+
+test('Konto × Termin: Pflicht x von y, letzte Aktivität, Zeit, Prüfläufe; Handlungsbedarf zuerst', () => {
+  const t = R.kontoTabelle(stand3, gross, HEUTE);
+  assert.deepEqual(t.spalten, ['V04', 'V05', 'V06']);
+  /* b: seit zwei Terminen nichts gelöst; c: kleiner Anteil; a: am weitesten */
+  assert.deepEqual(t.zeilen.map((z) => [z.person.nr, z.still, z.x, z.y]), [[2, true, 1, 9], [3, false, 1, 9], [1, false, 3, 9]]);
+  const a = t.zeilen[2].termine;
+  assert.deepEqual(a.V05, { x: 3, y: 3, zuletzt: '2027-01-15T10:00:00Z', aktiv: 90, laeufe: 4 });
+  assert.deepEqual([a.V06.x, a.V06.aktiv, a.V06.laeufe], [0, 500, 4]);
+  assert.equal(t.zeilen[2].zuletzt, '2027-01-19T09:00:00Z');
+});
+
+test('Konto aufgeklappt: je Aufgabe, Musterlösung neutral benannt', () => {
+  const z = R.kontoAufgaben(stand3, gross.lektionen[2], 'a').find((x) => x.station.ids[0] === 'r-1');
+  assert.deepEqual([z.status, z.laeufe, z.aktiv, z.tipps, z.fehlerart], ['haengt', 4, 500, 2, 'NameError']);
+  assert.equal(R.loesungText('2027-01-19T09:00:00Z'), 'Musterlösung geöffnet am 19.01.');
+  assert.equal(R.loesungText(null), '');
+});
+
+test('Wer hängt: über alle Termine, neueste zuerst, mit Wartezeit', () => {
+  const l = R.haengt(stand3, gross, Date.parse('2027-01-19T09:40:00Z'));
+  assert.deepEqual(l.map((x) => [x.person.nr, x.nr, x.aufgaben, x.seit, x.wartet]),
+    [[2, 'V06', ['u-1'], '2027-01-19T09:30:00Z', 600], [1, 'V06', ['r-1'], '2027-01-19T09:00:00Z', 2400]]);
+});
+
+test('Aufgaben-Kennzahlen, schwierigste und Stand des Tages', () => {
+  const s = R.stationenVon(gross.lektionen[2]);
+  const z = R.aufgaben(stand3, 'V06', s).find((x) => x.station.ids[0] === 'r-1');
+  assert.deepEqual([z.begonnen, z.geloest, z.quote, z.medianZeit, z.medianVersuche, z.mitTipp, z.fehlerart], [1, 0, 0, 500, 4, 1, 'NameError']);
+  assert.deepEqual(R.schwierigste(stand3, 'V06', s, 3).map((x) => x.station.ids[0]), ['r-1', 'u-1']);
+  assert.deepEqual(R.standAmTag(stand3, 'V05', R.stationenVon(gross.lektionen[1]), '2027-01-15').map((x) => x.geloest), [0, 0, 1]);
+});
+
+test('Kopfzahlen: aktiv seit dem letzten Termin, Zuhause, still, noch nicht dabei', () => {
+  assert.deepEqual(R.kopfzahlen(stand3, gross, HEUTE, 25), { aktiv: 2, kursgroesse: 25, zuhause: 1, zuhauseTermin: 'V05', still: 1, nichtDabei: 22 });
+  assert.deepEqual(R.kopfzahlen(stand3, gross, '2026-12-01', null), { aktiv: 0, kursgroesse: null, zuhause: null, zuhauseTermin: null, still: 0, nichtDabei: null });
+});
+
+test('Verschieben: allein oder mit allen folgenden, die ein Datum haben', () => {
+  assert.deepEqual(R.verschieben(gross, gross, {}, 'V05', '2027-01-19', false), { V05: { ab: '2027-01-19' } });
+  assert.deepEqual(R.verschieben(gross, gross, { V06: { loesungenAb: '2027-01-22' } }, 'V05', '2027-01-19', true),
+    { V05: { ab: '2027-01-19' }, V06: { ab: '2027-01-26', loesungenAb: '2027-01-29' }, V07: { ab: '2027-02-02' } });
+  /* zurück auf den Plan: die Einträge verschwinden */
+  const woche = (d) => new Date(Date.parse(d) + 7 * 86400000).toISOString().slice(0, 10);
+  const verschoben = { ...gross, termine: gross.termine.map((t) => ({ ...t, freigabe: t.freigabe && t.kennung > '04' ? woche(t.freigabe) : t.freigabe })) };
+  assert.deepEqual(R.verschieben(verschoben, gross, {}, 'V05', '2027-01-12', true), { V05: null, V06: null, V07: null });
+  assert.deepEqual(R.verschieben(gross, gross, {}, 'V08', '2027-02-02', true), { V08: { ab: '2027-02-02' } }, 'ohne altes Datum zieht nichts mit');
+  assert.deepEqual(R.verschieben(gross, gross, {}, 'V05', '', true), { V05: null });
+});
+
+test('Lösungsdaten: im Termin ab Folgetag, Zuhause ab dem nächsten Termin, 01 bis 04 wie bisher', () => {
+  assert.deepEqual(R.loesungsDaten(gross, {}, 'V04'), { ab: '2026-12-16', zuhause: '2026-12-16' });
+  assert.deepEqual(R.loesungsDaten(gross, {}, 'V05'), { ab: '2027-01-13', zuhause: '2027-01-19' });
+  assert.deepEqual(R.loesungsDaten(gross, { V05: { loesungenAb: '2027-01-25' } }, 'V05'), { ab: '2027-01-25', zuhause: '2027-01-25' });
+  const ohneFolge = { termine: [{ lektion: 'V11', freigabe: '2027-03-02' }, { lektion: 'V12', freigabe: null }], lektionen: [] };
+  assert.deepEqual(R.loesungsDaten(ohneFolge, {}, 'V11'), { ab: '2027-03-03', zuhause: null });
 });

@@ -20,9 +20,8 @@ const station = (id, mehr = '') => `<Station id="${id}" titel="T ${id}" teil="A"
 const extra = (n) => `<Extra id="x-${n}" titel="Extra ${n}" sterne="3">\n\n${aufgabe('n-' + n)}\n\n</Extra>\n\n`;
 const seite = (...teile) => parse(mdxZuHtml('<Labor nr="V99" name="Termin 99" lerneinheit="x.html">\n\n' + teile.join('') + '</Labor>\n'));
 
-test('Programmieren-Seite ohne Werkzeugkasten: baut, der Knopf bleibt verborgen; art steht an der Station', () => {
+test('Programmieren-Seite ohne Werkzeugkasten: baut; art steht an der Station', () => {
   const dom = seite(station('a', ' art="lernen"'), station('b'));
-  assert.ok(dom.querySelector('#lab-toolbox-btn').hasAttribute('hidden'));
   assert.equal(stationDaten(dom.querySelector('#a')).a.art, 'lernen');
   assert.equal(stationDaten(dom.querySelector('#b')).a.art, null);
   assert.equal(stationDaten(dom.querySelector('#b')).a.seite, 'programmieren');

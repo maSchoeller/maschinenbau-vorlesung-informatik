@@ -2,7 +2,8 @@
 // Benutzer aus dem Header x-ms-client-principal (von Static Web Apps gesetzt, Base64-JSON).
 // Nur der Anbieter 'github' wird akzeptiert. Gespeichert wird nur die pseudonyme
 // benutzerId = HMAC-SHA256(identityProvider + ':' + userId, BENUTZER_SALT), Hex, 32 Zeichen.
-// userDetails (GitHub-Name) wird weder gespeichert noch geloggt.
+// userDetails (GitHub-Name) wird weder gespeichert noch geloggt; /api/ich reicht ihn nur dem eigenen
+// Konto als Namensvorschlag zurück.
 
 const crypto = require('node:crypto');
 const { wirf } = require('./antwort');

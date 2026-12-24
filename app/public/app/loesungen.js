@@ -1,12 +1,16 @@
 /* =============================================================
    app/loesungen.js – window.KursLoesung: Sind die Lösungen dieser Seite schon sichtbar?
    Vertrag: docs/app/FORTSCHRITT.md, Abschnitt 6. Läuft nach kern.js, vor dem Bestand.
-     .frei()    -> true, wenn Lösungen gezeigt werden dürfen
-     .abText()  -> „Ab Mittwoch, 16.12. sichtbar.“ (Satz am gesperrten Knopf)
+     .frei(ort)   -> true, wenn Lösungen gezeigt werden dürfen
+     .abText(ort) -> „Ab Mittwoch, 16.12. sichtbar.“ (Satz am gesperrten Knopf)
+                   ort (freiwillig): ein Element der Aufgabe. Liegt es in [data-part="B"] (zu Hause), gilt das
+                   spätere Datum; ohne ort gilt die Regel für die Aufgaben im Termin.
      .an(fn)    -> fn(), sobald sich daran etwas ändert (Antwort des Servers, Anmeldung, neuer Tag)
    Regel: Lektionsseiten tragen data-loesungen-ab (Tag nach der Vorlesung laut kurs.yaml) am body. Zur Laufzeit
    verschoben (/api/kurs/aktuell, Feld termine) gilt: loesungenAb, sonst der Tag nach ab, sonst das Attribut.
    Ohne jedes Datum ist gesperrt.
+   Zu Hause (Teil B) ab Termin 05: erst ab dem Tag des nächsten Termins (Plan aus kurs.json, verschoben wie oben),
+   nie früher als die übrigen. Termin 01 bis 04 bleiben beim Folgetag. „frei“ und „zu“ gelten für beides.
    Seiten ohne data-lesson der Form V04 sind frei (auch die Werkbank mit „PAP“). Die Dozentin oder der Dozent kann je Lektion 'frei' oder 'zu' wählen
    und sieht selbst immer alles.
    Nur ein Sichtschutz in der Oberfläche, kein Schutz: Die Lösungen bleiben im HTML.
@@ -48,26 +52,38 @@
     d.setUTCDate(d.getUTCDate() + 1);
     return d.toISOString().slice(0, 10);
   }
-  function datum() {
-    var t = (gemerkt.termine || {})[String(lektion).toUpperCase()] || {};
-    return t.loesungenAb || (t.ab ? tagDanach(t.ab) : ab);
+  var nummer = String(lektion).toUpperCase();
+  var spaeter = !!lektion && !/^V0[1-4]$/.test(nummer);   /* Zuhause hat ein eigenes, späteres Datum */
+  /* der nächste Termin laut Plan: {nr, ab}; je Gerät gemerkt */
+  var FOLGE = SCHLUESSEL + ':folge', folgen = {};
+  try { folgen = JSON.parse(window.localStorage.getItem(FOLGE) || '{}') || {}; } catch (e) { /* kommt mit kurs.json */ }
+  function datum(zuhause) {
+    var t = (gemerkt.termine || {})[nummer] || {};
+    var d = t.loesungenAb || (t.ab ? tagDanach(t.ab) : ab);
+    if (!zuhause || !d) return d;
+    var f = folgen[nummer];
+    var n = f && (((gemerkt.termine || {})[f.nr] || {}).ab || f.ab);
+    return n ? (n > d ? n : d) : null;
   }
+  function zuhause(ort) { return spaeter && !!(ort && ort.closest && ort.closest('[data-part="B"]')); }
   function wahl() {
-    var w = gemerkt.loesungen[String(lektion).toUpperCase()];
+    var w = gemerkt.loesungen[nummer];
     return w === 'frei' || w === 'zu' ? w : null;
   }
-  function frei() {
+  function frei(ort) { return offen(zuhause(ort)); }
+  function offen(b) {
     var k = KA && KA.konto && KA.konto.stand ? KA.konto.stand() : null;
     if (k && k.angemeldet && k.dozent) return true;
     if (!lektion) return true;
     var w = wahl();
     if (w) return w === 'frei';
-    var d = datum();
+    var d = datum(b);
     return !!d && heute() >= d;
   }
-  function abText() {
+  function abText(ort) { return satz(zuhause(ort)); }
+  function satz(b) {
     if (wahl() === 'zu') return 'Zurzeit gesperrt.';
-    var d = datum();
+    var d = datum(b);
     if (!d) return 'Noch nicht freigegeben.';
     var t = d.split('-').map(Number);
     var tag = TAGE[new Date(Date.UTC(t[0], t[1] - 1, t[2])).getUTCDay()];
@@ -75,7 +91,7 @@
   }
 
   var hoerer = [], zuletzt = lage();
-  function lage() { return frei() ? 'frei' : abText(); }
+  function lage() { return [false, spaeter].map(function (b) { return offen(b) ? 'frei' : satz(b); }).join('|'); }
   function pruefen() {
     var jetzt = lage();
     if (jetzt === zuletzt) return;
@@ -96,6 +112,21 @@
     }, function () { /* ohne Netz: gemerkter Stand und Gerätedatum */ });
   }
 
+  function ladeFolge() {
+    if (!spaeter || !KA || !KA.kurs) return;
+    KA.kurs().then(function (k) {
+      var liste = (k && k.termine) || [], i;
+      for (i = 0; i < liste.length; i++) {
+        if ((liste[i].lektion || liste[i].entwurf) !== nummer) continue;
+        var n = liste[i + 1];
+        folgen[nummer] = n ? { nr: n.lektion || n.entwurf || 'V' + n.kennung, ab: n.freigabe || null } : null;
+        try { window.localStorage.setItem(FOLGE, JSON.stringify(folgen)); } catch (e) { /* privat */ }
+        pruefen();
+        return;
+      }
+    }, function () { /* ohne Netz: gemerkter Stand, sonst bleibt Zuhause gesperrt */ });
+  }
+
   window.KursLoesung = { frei: frei, abText: abText, an: an };
 
   /* ── Ausklappbare Lösungen im Seitentext ─────────────────── */
@@ -105,13 +136,13 @@
     var hinweis = doc.createElement('span');
     hinweis.className = 'loes-sperre';
     function stelle() {
-      var offen = frei();
-      if (offen) kopf.removeAttribute('aria-disabled'); else { kopf.setAttribute('aria-disabled', 'true'); kasten.open = false; }
-      hinweis.textContent = offen ? '' : abText();
+      var sichtbar = frei(kasten);
+      if (sichtbar) kopf.removeAttribute('aria-disabled'); else { kopf.setAttribute('aria-disabled', 'true'); kasten.open = false; }
+      hinweis.textContent = sichtbar ? '' : abText(kasten);
     }
-    kopf.addEventListener('click', function (e) { if (!frei()) e.preventDefault(); });
+    kopf.addEventListener('click', function (e) { if (!frei(kasten)) e.preventDefault(); });
     /* auch Aufklappen ohne Klick (Seitensuche des Browsers) bleibt gesperrt */
-    kasten.addEventListener('toggle', function () { if (kasten.open && !frei()) kasten.open = false; });
+    kasten.addEventListener('toggle', function () { if (kasten.open && !frei(kasten)) kasten.open = false; });
     stelle();
     kopf.appendChild(hinweis);
     an(stelle);
@@ -129,4 +160,5 @@
     if (Date.now() - geladen > NEU_LADEN) laden();
   });
   laden();
+  ladeFolge();
 })();

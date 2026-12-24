@@ -767,17 +767,18 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
   }
 
   /* ── Lösungsfreigabe (app/loesungen.js; ohne sie ist alles sichtbar) ── */
-  function loesungFrei() { var L = window.KursLoesung; return !L || L.frei(); }
-  function abText() { var L = window.KursLoesung; return L ? L.abText() : ''; }
+  /* ort: die Aufgabe. Liegt sie in „Zu Hause“ (data-part="B"), gilt das spätere Datum */
+  function loesungFrei(ort) { var L = window.KursLoesung; return !L || L.frei(ort); }
+  function abText(ort) { var L = window.KursLoesung; return L ? L.abText(ort) : ''; }
   function beiFreigabe(fn) { var L = window.KursLoesung; if (L) L.an(fn); }
   /* Knopf, der etwas auflöst: gesperrt bleibt er an seinem Platz und nennt den Tag */
-  function sperrKnopf(b) {
-    var frei = loesungFrei();
+  function sperrKnopf(b, ort) {
+    var frei = loesungFrei(ort);
     b.setAttribute('aria-disabled', frei ? 'false' : 'true');
-    b.title = frei ? '' : abText();
+    b.title = frei ? '' : abText(ort);
   }
-  function schemaHinweis() {
-    return (loesungFrei() ? 'Lies deinen Code und die Musterlösung.' : 'Lies deinen Code.') + ' Setze ein Häkchen nur dort, wo dein Code die Anforderung wirklich erfüllt.';
+  function schemaHinweis(ort) {
+    return (loesungFrei(ort) ? 'Lies deinen Code und die Musterlösung.' : 'Lies deinen Code.') + ' Setze ein Häkchen nur dort, wo dein Code die Anforderung wirklich erfüllt.';
   }
 
   /* ── gemeinsame Bedienelemente der Code-Aufgaben ─────────── */
@@ -819,7 +820,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       ui.solBox = el('div', { class: 'a-solution', hidden: '' }, [el('strong', { text: 'Musterlösung' }), el('pre', { class: 'k-code', text: sol })]);
       ui.solBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--link', text: 'Musterlösung ansehen', 'data-ansicht': '' });
       ui.solBtn.addEventListener('click', function () {
-        if (!loesungFrei()) { ui.status.textContent = abText(); return; }
+        if (!loesungFrei(root)) { ui.status.textContent = abText(root); return; }
         var open = ui.solBox.hidden;
         ui.zeigeLoesung(open);
         if (open) protokoll('loesungGesehen', root);
@@ -831,10 +832,10 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       ui.solBtn.textContent = auf ? 'Musterlösung verbergen' : 'Musterlösung ansehen';
     };
     if (ui.solBtn) {
-      sperrKnopf(ui.solBtn);
+      sperrKnopf(ui.solBtn, root);
       beiFreigabe(function () {
-        sperrKnopf(ui.solBtn);
-        if (!loesungFrei()) ui.zeigeLoesung(false);
+        sperrKnopf(ui.solBtn, root);
+        if (!loesungFrei(root)) ui.zeigeLoesung(false);
       });
     }
     return ui;
@@ -968,8 +969,8 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
     if (scheme.length) {
       sBox = el('div', { class: 'a-scheme', hidden: '' });
       var fs2 = el('fieldset', { class: 'a-scheme__fs' }, [el('legend', { text: 'Selbstbewertung (' + maxPts + ' Punkte)' })]);
-      var lesen = el('p', { class: 'k-small k-muted', text: schemaHinweis() });
-      beiFreigabe(function () { lesen.textContent = schemaHinweis(); });
+      var lesen = el('p', { class: 'k-small k-muted', text: schemaHinweis(root) });
+      beiFreigabe(function () { lesen.textContent = schemaHinweis(root); });
       fs2.appendChild(lesen);
       scheme.forEach(function (it, i) {
         var cid = id + '-s' + i;
@@ -1351,7 +1352,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
     o.cursor.insertAdjacentElement('afterend', schemeBox);
     var scoreEl = el('p', { class: 'a-scheme__score', role: 'status', 'aria-live': 'polite' });
     var lesen = null;
-    function hinweise() { if (lesen) lesen.textContent = schemaHinweis() + ' Als gelöst zählt die Aufgabe, wenn die Tests oben bestehen; in der Klausur zählt der Code auf Papier.'; }
+    function hinweise() { if (lesen) lesen.textContent = schemaHinweis(root) + ' Als gelöst zählt die Aufgabe, wenn die Tests oben bestehen; in der Klausur zählt der Code auf Papier.'; }
     beiFreigabe(function () { hinweise(); if (buildScheme.zeige && boxes.some(function (b) { return b.cb.checked; })) buildScheme.zeige(); });
     function buildScheme(testsPassed) {
       schemeBox.innerHTML = '';
@@ -1371,7 +1372,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       function zeige() {
         var got = boxes.reduce(function (s, b) { return s + (b.cb.checked ? b.p : 0); }, 0);
         var pct = maxPts ? Math.round(100 * got / maxPts) : 0;
-        scoreEl.textContent = 'Du gibst dir ' + got + ' von ' + maxPts + ' Punkten (' + pct + ' %). ' + (pct >= 50 ? 'Das wäre bestanden.' : loesungFrei() ? 'Unter 50 %: Schau dir die Musterlösung an und schreib den Code morgen nochmal.' : 'Unter 50 %: Schreib den Code morgen nochmal.');
+        scoreEl.textContent = 'Du gibst dir ' + got + ' von ' + maxPts + ' Punkten (' + pct + ' %). ' + (pct >= 50 ? 'Das wäre bestanden.' : loesungFrei(root) ? 'Unter 50 %: Schau dir die Musterlösung an und schreib den Code morgen nochmal.' : 'Unter 50 %: Schreib den Code morgen nochmal.');
         return got;
       }
       function update() { zeige(); }   /* nur eine Einschätzung: gelöst ist die Aufgabe erst, wenn die Tests bestehen */
@@ -1389,8 +1390,8 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       o.speichern();
       o.doCheck(function (all) {
         if (ui.solBox) {
-          if (loesungFrei()) { ui.zeigeLoesung(true); protokoll('loesungGesehen', root); }
-          else ui.status.textContent = 'Musterlösung: ' + abText();
+          if (loesungFrei(root)) { ui.zeigeLoesung(true); protokoll('loesungGesehen', root); }
+          else ui.status.textContent = 'Musterlösung: ' + abText(root);
         }
         buildScheme(all);
         if (all) { markSolved(root); addBadge(root); }
@@ -1419,7 +1420,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
         submitted = true; if (tick) clearInterval(tick);
         ta.readOnly = true; ta.setAttribute('aria-readonly', 'true');
         root.classList.add('is-submitted');
-        if (loesungFrei()) ui.zeigeLoesung(true);
+        if (loesungFrei(root)) ui.zeigeLoesung(true);
         buildScheme(false);
         if (Array.isArray(w.haken) && w.haken.length === boxes.length) {
           boxes.forEach(function (b, i) { b.cb.checked = !!w.haken[i]; });
@@ -1702,10 +1703,10 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       if (tries >= 2) showBtn.hidden = false;
     });
     showBtn.addEventListener('click', function () {
-      if (!loesungFrei()) { msg.className = 'a-trace__msg is-bad'; msg.textContent = abText(); return; }
+      if (!loesungFrei(root)) { msg.className = 'a-trace__msg is-bad'; msg.textContent = abText(root); return; }
       protokoll('loesungGesehen', root); advance(true);
     });
-    sperrKnopf(showBtn);
+    sperrKnopf(showBtn, root);
     resetBtn.addEventListener('click', function () {
       tbody.innerHTML = ''; cur = 0; revealedCount = 0; revList = []; state = {};
       checkBtn.hidden = false; addRow(); highlight(steps[0].line);
@@ -1719,7 +1720,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
     function stelle(w) {
       var n = w.n, e = w.e;
       gemerkt = w;
-      gekuerzt = w.r.length > 0 && !loesungFrei();
+      gekuerzt = w.r.length > 0 && !loesungFrei(root);
       if (gekuerzt) { n = Math.min.apply(null, w.r); e = null; }
       stelleWieder = true;
       try {
@@ -1740,9 +1741,9 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       stelle(w);
     });
     beiFreigabe(function () {
-      sperrKnopf(showBtn);
+      sperrKnopf(showBtn, root);
       var jetzt = traceStand();
-      if (loesungFrei()) {
+      if (loesungFrei(root)) {
         /* nur, wenn man seit dem Kürzen nicht selbst mindestens so weit gekommen ist */
         if (gekuerzt && cur < gemerkt.n && !revList.length) stelle(gemerkt);
         else gekuerzt = false;
