@@ -1,4 +1,4 @@
-# Zählt von einer Startzahl rückwärts bis 1 und gibt dann Los aus.
+# Countdown bis 1, danach Los.
 start = int(input("Start: "))
 for i in range(start, 0)
     print(i)

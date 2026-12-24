@@ -1,6 +1,6 @@
 ---
-titel: "Termin 06 · Programmierlabor · Informatik Maschinenbau"
-beschreibung: "Programmierlabor zu Termin 06: range mit Schrittweite und rückwärts zählen, Schleife in Schleife, Bytes mit UND, ODER und XOR verknüpfen, eine Säulenreihe in 3D. Mit Training zum Umrechnen von Hexzahlen für zu Hause und der Aufgabe „Wie oft läuft der innere Rumpf?“ (Aufwand zählen, wenn die innere Schleife von der äußeren abhängt)."
+titel: "Termin 06 · Hexadezimal, XOR, Schleife in Schleife · Programmieren · Informatik Maschinenbau"
+beschreibung: "range mit Schrittweite und Schleife in Schleife: eine Halle streichen, eine Flagge malen, eine Säulenreihe in 3D bauen."
 body:
   data-lesson: V06
   data-page: labor
@@ -11,6 +11,7 @@ stile:
   - ../assets/css/editor.css
   - ../assets/css/labor.css
   - ../assets/css/v05.css
+  - ../assets/css/v06.css
   - ../assets/css/pap-editor.css
 skripte:
   - ../assets/js/speicher.js
@@ -18,25 +19,145 @@ skripte:
   - src: ../assets/js/editor.js
     defer: true
   - ../assets/js/pap-engine.js
+  - ../assets/js/explorables-v06.js
   - ../assets/js/kurs.js
   - ../assets/js/aufgaben.js
   - ../assets/js/pap-editor.js
   - ../assets/js/labor.js
 ---
 
-<Labor nr="V06" zuhause="77" name="Termin 06" lerneinheit="v06-hexadezimal-xor-und-schleifen.html">
+<Labor nr="V06" name="Termin 06" lerneinheit="v06-hexadezimal-xor-und-schleifen.html">
 
-<Station id="a-werkzeugkasten" titel="Werkzeugkasten" teil="A" min="4">
+<Station id="a-auftakt" titel="Auftakt" teil="A" art="ueben">
 
-<p class="l-task__intro">Drei neue Karten. Alles aus Termin 02 bis 05 gilt weiter: `if`, `while`, `for` und `range`. Jeder Codeblock läuft: Ändere etwas und führ ihn aus. Den Werkzeugkasten erreichst du von jeder Aufgabe aus in der Befehls-Bibliothek oben rechts.</p>
+<p class="l-task__intro">Vier kurze Fragen zu dem, was du schon kannst.</p>
 
-<Video name="v06-python" titel="Python-Werkzeugkasten: range mit Schritt, Schleife in Schleife, nachprüfen" fehlt="Video folgt. Bis dahin: Lies die drei Karten und probier jeden Codeblock aus.">
+<Quiz id="v06-auftakt">
 
-Python-Werkzeugkasten: range mit Schritt, Schleife in Schleife, nachprüfen. Untertitel sind eingeschaltet (Deutsch).
+<Frage id="summe-lesen" typ="output" punkte="1" antwort="12" titel="Summe in der Schleife">
 
-</Video>
+Was gibt das Programm aus?
 
-<Werkzeugkasten>
+```python class="k-code" data-run="nach-antwort"
+summe = 0
+for i in range(1, 4):
+    summe = summe + i * 2
+print(summe)
+```
+
+<Erklaerung>
+
+`i` ist 1, 2 und 3. Dazu kommen 2, 4 und 6, zusammen 12.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="range-zaehlen" typ="num" punkte="1" antwort="3" tol="0" titel="Wie oft?">
+
+Wie oft läuft der Rumpf von `for i in range(2, 5):`?
+
+<Erklaerung>
+
+`i` ist 2, 3 und 4. Die 5 gehört nicht dazu.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="byte-lesen" typ="num" punkte="1" antwort="13" tol="0" titel="Zahl im Zweiersystem">
+
+Welche Dezimalzahl ist `0000 1101`?
+
+<Erklaerung>
+
+8 + 4 + 1 = 13.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="elif-reihenfolge" typ="mc" punkte="1" titel="Reihenfolge bei elif">
+
+```python class="k-code" data-run="nach-antwort"
+x = 12
+if x > 5:
+    print("groß")
+elif x > 10:
+    print("sehr groß")
+```
+
+Was wird ausgegeben?
+
+- [x] nur `groß`
+- nur `sehr groß`
+- `groß` und `sehr groß`
+- gar nichts
+
+<Erklaerung>
+
+`x > 5` ist schon wahr. Python nimmt diesen Zweig und prüft das `elif` nicht mehr.
+
+</Erklaerung>
+
+</Frage>
+
+</Quiz>
+
+</Station>
+
+<Station id="a-schritt" titel="Springen und rückwärts zählen" teil="A" art="lernen">
+
+<p class="l-task__intro">Eine dritte Zahl in <code class="k-i">range</code> ist die Schrittweite. Mit ihr springt <code class="k-i">for</code>, mit <code class="k-i">-1</code> zählt es rückwärts.</p>
+
+<div class="k-try">
+
+### Vorhersage: Wo endet der Countdown?
+
+<Vorhersage>
+
+Was gibt das Programm vor `Start` aus?
+
+- 6, 5, 4, 3, 2, 1
+- [x] 6, 5, 4, 3, 2
+- 5, 4, 3, 2, 1
+- 6, 5, 4, 3
+
+`i` beginnt bei 6 und wird jedes Mal um 1 kleiner. Der Stoppwert 1 gehört nicht dazu.
+
+</Vorhersage>
+
+```python data-run="nach-antwort"
+for i in range(6, 1, -1):
+    print(i)
+print("Start")
+```
+
+</div>
+
+<Explorable name="sprung" titel="Sprünge von Hand">
+
+Vermute zuerst: Was ergibt `range(10, 0, -3)`? Dann stell es ein.
+
+<Ohne>
+
+Für den Baustein wird JavaScript benötigt. `range(10, 0, -3)` ergibt 10, 7, 4, 1.
+
+</Ohne>
+
+</Explorable>
+
+Im Plan steht die Schrittweite mit in der Raute. Dort nennst du den letzten erlaubten Wert, hier die 1. In `range(5, 0, -1)` steht dagegen der Stoppwert 0, der nicht mehr dazugehört.
+
+<Plan titel="Countdown">
+
+```text
+Schleife: i von 5 bis 1, Schritt −1?
+  Ausgabe: i
+Ausgabe: "Start"
+```
+
+</Plan>
 
 <Syntaxkarte id="sk-range-schritt" nr="1" titel="range mit Schrittweite">
 
@@ -47,138 +168,148 @@ print("fertig")
 ```
 
 - Ausgabe: `0`, `5`, `10`, `fertig`.
-- Drei Zahlen: Start, Stopp, Schritt. Der Stoppwert gehört nie dazu. `range(0, 101, 25)` ergibt 0, 25, 50, 75, 100.
-- Rückwärts braucht den Schritt `-1`: `range(5, 0, -1)` ergibt 5, 4, 3, 2, 1. Die 0 fehlt, der Stoppwert gehört auch hier nicht dazu.
-- Andere negative Schritte musst du nur lesen können, selbst schreiben musst du sie nicht: `range(10, 0, -3)` ergibt 10, 7, 4, 1.
-- Ohne Schritt zählt `range` vorwärts. Gegen den Schritt gibt es keine Zahl: `range(5, 0)` läuft nie, und Python meldet nichts.
-- Ein Schritt von 0 meldet `ValueError: range() arg 3 must not be zero`.
+- Start, Stopp, Schritt. Der Stoppwert gehört nie dazu.
+- Rückwärts: `range(5, 0, -1)` ergibt 5, 4, 3, 2, 1.
+- `range(5, 0)` ohne Schritt läuft nie, und Python meldet nichts.
 
 </Syntaxkarte>
+
+<Video name="v06-python" titel="range mit Schritt, Schleife in Schleife" fehlt="Video folgt.">
+
+range mit Schrittweite und Schleife in Schleife. Untertitel sind eingeschaltet (Deutsch).
+
+</Video>
+
+</Station>
+
+<Station id="t-3" titel="Countdown reparieren" teil="A" art="ueben" sterne="2">
+
+<p class="l-task__intro">Das Programm soll von der Startzahl bis 1 zählen und dann <code class="k-i">Los</code> ausgeben.</p>
+
+<Aufgabe art="code" id="tr-3" data-mode="programm" data-inputs="3">
+
+<div class="a-task__text">
+
+**Auftrag:** Zwei Fehler stecken drin. Einen meldet Python, den anderen findest du mit der Startzahl 3.
+
+</div>
+
+<Editor datei="labor/tr-3.vorlage.py" aria-label="Python-Code: Countdown reparieren" />
+
+<Python rolle="tests" datei="labor/tr-3.tests.py" />
+
+<Python rolle="solution" datei="labor/tr-3.solution.py" />
+
+<Tipps>
+
+1. Führ das Programm aus und lies die Meldung: Welche Zeile, was fehlt am Ende?
+2. Läuft es, probier 3. Was erscheint?
+3. Rückwärts braucht einen dritten Wert in `range`, siehe [Springen und rückwärts zählen](#a-schritt).
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="a-doppel" titel="Schleife in Schleife" teil="A" art="lernen">
+
+<p class="l-task__intro">Ein Kino hat Reihen, jede Reihe hat Plätze. Die äußere Schleife geht durch die Reihen. Die innere steht in ihrem Rumpf und geht durch die Plätze.</p>
+
+<div class="k-try">
+
+### Vorhersage: Wie geht es weiter?
+
+<Vorhersage>
+
+Welche Zeile kommt direkt nach `Reihe 1 Platz 3`?
+
+- Reihe 1 Platz 4
+- [x] Reihe 2 Platz 1
+- Reihe 2 Platz 3
+- Reihe 2 Platz 4
+
+Die innere Schleife ist nach Platz 3 fertig. Dann nimmt die äußere die nächste Reihe, und `platz` beginnt wieder bei 1.
+
+</Vorhersage>
+
+```python data-run="nach-antwort"
+for reihe in range(1, 3):
+    for platz in range(1, 4):
+        print("Reihe", reihe, "Platz", platz)
+```
+
+</div>
+
+<Explorable name="doppelschleife" titel="Zelle für Zelle">
+
+Drück **Ein Schritt**. Sag vorher, was `j` als Nächstes wird.
+
+<Ohne>
+
+Für den Baustein wird JavaScript benötigt. Bei jedem neuen `i` beginnt `j` wieder bei 1. Der innere Rumpf läuft außen mal innen so oft.
+
+</Ohne>
+
+</Explorable>
+
+Jetzt verfolgst du selbst ein Programm, bevor du eines schreibst. Die Ausgabe ist die Sitznummer.
+
+<Aufgabe art="trace" id="w-sitze" data-count="0">
+
+<Daten datei="labor/a-doppel.daten.json" />
+
+</Aufgabe>
 
 <Syntaxkarte id="sk-schleife-in-schleife" nr="2" titel="Schleife in Schleife">
 
 ```python
 for i in range(1, 3):
     for j in range(1, 4):
-        print(f"{i} und {j}")
+        print(i, j)
 print("fertig")
 ```
 
-- Ausgabe: `1 und 1`, `1 und 2`, `1 und 3`, `2 und 1`, `2 und 2`, `2 und 3`, `fertig`.
 - Die innere Schleife läuft bei jedem `i` ganz durch und beginnt wieder bei ihrem Startwert.
-- Der innere Rumpf läuft so oft, wie außen mal innen: hier 2 · 3 = 6.
-- Einrückung in Stufen: `for j` steht 4 Leerzeichen tief, das `print` im inneren Rumpf 8. Das letzte `print` steht ganz links, nach beiden Schleifen.
-- Zähler und Startwerte gehören vor die äußere Schleife.
+- Der innere Rumpf läuft außen mal innen so oft: hier 2 · 3 = 6.
+- `for j` steht 4 Leerzeichen tief, sein Rumpf 8.
+- Ein Zähler steht vor beiden Schleifen.
 
 </Syntaxkarte>
 
-<Syntaxkarte id="sk-nachpruefen" nr="3" titel="Zum Nachprüfen: Hex und Bits in Python">
-
-Nur zum Kontrollieren deiner Rechnung auf Papier, nicht in Aufgaben.
-
-```python
-print(0xE2)               # 226, die Hexzahl E2
-print(0b11100010)         # 226, dasselbe Byte in binär
-print(hex(226))           # 0xe2, Python schreibt klein
-print(bin(37))            # 0b100101, ohne führende Nullen
-print(int("E2", 16))      # 226, den Text E2 als Hexzahl lesen
-a = 0b1100
-b = 0b1010
-print(a & b)              # 8, UND bitweise
-print(a | b)              # 14, ODER bitweise
-print(a ^ b)              # 6, XOR bitweise
-print(bin(a ^ b))         # 0b110
-```
-
-- `0x` heißt „Hexzahl“, `0b` heißt „Binärzahl“. Python schreibt Hex klein, du schreibst es groß.
-- `&` ist UND, `|` ist ODER und `^` ist XOR, jeweils Bit für Bit. Das `^` ist hier nicht „hoch“ wie im Taschenrechner.
-
-</Syntaxkarte>
-
-</Werkzeugkasten>
-
-</Station>
-
-<Station id="a-vorgemacht" titel="Vorgerechnetes Beispiel: Kino" teil="A" min="5">
-
-<p class="l-task__intro">Aufgabe: Eingelesen werden die Zahl der Reihen und die Zahl der Plätze je Reihe (beide mindestens 1), dann für jeden Platz, Reihe für Reihe, eine 1 (belegt) oder eine 0 (frei). Ausgegeben wird, wie viele Plätze belegt sind, als `Belegt: 4 von 6`. Wieder gilt: **erst der Plan, dann der Code.** Neu ist die Raute in der Raute.</p>
-
-<Video name="v06-beispiel" titel="Vorgerechnet: Kino" fehlt="Video folgt. Bis dahin: Lies den Plan und den Code Zeile für Zeile und probier das Programm mit 2, 3, 1, 0, 1, 1, 1, 0 und mit 1, 1, 1 aus.">
+<Video name="v06-beispiel" titel="Vorgerechnet: Kino" fehlt="Video folgt.">
 
 Vorgerechnet: Kino. Untertitel sind eingeschaltet (Deutsch).
 
 </Video>
 
-<Plan titel="Kino">
-
-```text
-Eingabe: reihen
-Eingabe: plaetze
-belegt = 0
-Schleife: i von 1 bis reihen?
-  Schleife: j von 1 bis plaetze?
-    Eingabe: platz
-    Entscheidung: platz == 1?
-      ja:
-        belegt = belegt + 1
-gesamt = reihen * plaetze
-Ausgabe: "Belegt:", belegt, "von", gesamt
-```
-
-</Plan>
-
-<Aufgabe art="run" id="w-vorgemacht" data-count="0" data-mode="programm" data-inputs="2|3|1|0|1|1|1|0">
-
-<Editor datei="labor/w-vorgemacht.vorlage.py" aria-label="Python-Code: Kino" />
-
-</Aufgabe>
-
-<Schritte>
-
-1. **Der Ablauf in Worten:** Reihen und Plätze einlesen, jeden Platz abfragen, die belegten zählen, am Ende ausgeben.
-2. **Wie oft?** Außen `reihen`-mal, innen `plaetze`-mal. Das sind zwei Schleifen ineinander. Der innere Rumpf läuft `reihen * plaetze`-mal.
-3. **Wo steht was?** Der Zähler `belegt = 0` steht vor beiden Schleifen. Einlesen und `if` stehen im inneren Rumpf. Die Ausgabe steht nach beiden Schleifen.
-4. **Der Plan:** Raute in der Raute. Die innere Schleife sitzt ganz im Rumpf der äußeren.
-5. **Der Code:** Zweimal `range(1, … + 1)`, weil der Stoppwert nicht dazugehört. `i` und `j` stehen in der Eingabeaufforderung, so siehst du, welcher Platz dran ist.
-6. **Probe:** Mit 2, 3, 1, 0, 1, 1, 1, 0 erscheint `Belegt: 4 von 6`, denn es sind vier Einsen. Mit 1, 1, 1 erscheint `Belegt: 1 von 1`: Beide Schleifen laufen genau einmal.
-7. **Selbsterklärung:** Was passiert, wenn `belegt = 0` in den Rumpf der äußeren Schleife rutscht? Vermute, probier es mit 2, 3, 1, 0, 1, 1, 1, 0 aus und lies dann Schritt 8.
-8. **Auflösung:** Der Zähler beginnt in jeder Reihe von vorn, und es zählt nur die letzte Reihe. Es erscheint `Belegt: 2 von 6`.
-
-</Schritte>
-
 </Station>
 
-<Station id="a-ablauf" titel="Ablauf verfolgen: Schleife in Schleife" teil="A" min="7">
+<Station id="a-fegen" titel="Die Halle streichen" teil="A" art="anwenden" sterne="3">
 
-<p class="l-task__intro">Führ das Programm im Kopf aus, Zeile für Zeile, und trag ein, was sich ändert. In jeder Zeile mit `for` trägst du `i` oder `j` ein. In die Spalte Weg schreibst du ja, wenn der Rumpf noch einmal läuft, sonst nein, ohne Anführungszeichen. Die innere `for`-Zeile kommt bei jedem `i` einmal öfter dran, als sie Werte hat. Hier hat `j` zwei Werte, die Zeile kommt also bei jedem `i` dreimal dran: zweimal ja, einmal nein. Beachte, wo `j` wieder bei 1 beginnt.</p>
+<p class="l-task__intro">Die Halle hat drei Reihen. Wie breit sie ist, steht nicht fest.</p>
 
-<Aufgabe art="trace" id="w-trace">
+<Aufgabe art="code" id="r-1" data-mode="programm">
 
-<Daten datei="labor/w-trace.daten.json" />
+<div class="a-task__text">
 
-</Aufgabe>
+**Auftrag:** Jedes Feld wird blau. Eine `for`-Schleife für die drei Reihen, darin fährst du mit `while frei():`. `male("blau")` färbt das Feld unter dem Roboter.
 
-</Station>
+</div>
 
-<Station id="a-plan" titel="Plan zeichnen: Einmaleins-Tafel" teil="A" sterne="2" min="10">
+<Roboter welt="labor/r-1.a.welt.txt labor/r-1.b.welt.txt" />
 
-<p class="l-task__intro">Eine Schleife in der Schleife ist im Plan eine Raute in der Raute. Du trägst die erste Zählschleife als `i in range(1, n + 1)` ein, die Raute zeigt dann „i von 1 bis n?“. Die zweite fügst du mit „In die Schleife einfügen“ in ihren Rumpf ein. Die zwei Eingaben stehen schon im Editor. „Prüfen“ führt deinen Plan mit Beispielwerten aus.</p>
+<Editor datei="labor/r-1.vorlage.py" aria-label="Python-Code: Die Halle streichen" />
 
-<Aufgabe art="pap-zeichnen" id="w-plan" titel="Einmaleins-Tafel" data-timeout="8000" data-erlaubt="in,out,op,for">
+<Python rolle="tests" datei="labor/r-1.tests.py" />
 
-Eingelesen werden zwei ganze Zahlen n und m. Ausgegeben wird jedes Produkt `i * j` mit `i` von 1 bis n und `j` von 1 bis m, jedes in einer eigenen Zeile, zuerst alle für `i = 1`. Bei n = 2 und m = 3 erscheinen 1, 2, 3, 2, 4, 6.
-
-<Python rolle="tests" datei="labor/w-plan.tests.py" />
-
-<Daten datei="labor/w-plan.start.json" rolle="start" />
-
-<Daten datei="labor/w-plan.solution.json" rolle="solution" />
+<Python rolle="solution" datei="labor/r-1.solution.py" />
 
 <Tipps>
 
-1. Wie oft läuft die Ausgabe? n-mal m-mal. Wie viele Zählschleifen brauchst du, und wo steht die zweite?
-2. Die erste Zählschleife trägst du als `i in range(1, n + 1)` ein. Die zweite fügst du mit „In die Schleife einfügen“ in ihren Rumpf ein: `j in range(1, m + 1)`.
-3. In den Rumpf der inneren Schleife kommt nur eine Ausgabe: `i * j`.
+1. Die erste Reihe ist schon fertig. Wie kommt der Roboter von ihrem Ende in die nächste Reihe?
+2. Am einfachsten: umdrehen mit zweimal `links()`, leer zurückfahren, dann eine Reihe tiefer und wieder nach Osten schauen.
+3. Gerüst: `for reihe in range(3):` um alles. Darin streichen, umdrehen, zurück, `links()`, `if frei():` `vor()`, `links()`.
 
 </Tipps>
 
@@ -186,141 +317,15 @@ Eingelesen werden zwei ganze Zahlen n und m. Ausgegeben wird jedes Produkt `i * 
 
 </Station>
 
-<Station id="a-aufwand" titel="Wie oft läuft der innere Rumpf?" teil="A" sterne="3" min="14" extra="Vertiefung">
+<Station id="a-saeulen" titel="Säulenreihe in 3D" teil="A" art="ueben" sterne="2">
 
-<p class="l-task__intro">Eine Schleife in der Schleife kann viel Arbeit machen. Wie viel, zählst du aus, bevor du das Programm startest. Das Beispiel ist ein Domino mit den Augenzahlen 0 bis 6. Beim Domino ist 3-5 derselbe Stein wie 5-3.</p>
+<p class="l-task__intro">Fünf Säulen stehen im Abstand von 25 mm, die erste bei x = 0. Die erste ist schon im Programm.</p>
 
-<div class="k-try">
-
-### Vorhersage: Beide Schleifen fest
-
-<Vorhersage>
-
-Beide Schleifen laufen über die Augenzahlen 0 bis 6. Wie oft läuft der innere Rumpf, `anzahl = anzahl + 1`?
-
-- 14
-- [x] 49
-- 13
-- 42
-
-Die äußere Schleife läuft 7-mal, und bei jedem `a` läuft die innere 7-mal ganz durch: 7 · 7 = 49. Das zählt auch 3-5 und 5-3 als zwei Steine.
-
-</Vorhersage>
-
-```python data-run="nach-antwort"
-anzahl = 0
-for a in range(0, 7):
-    for b in range(0, 7):
-        anzahl = anzahl + 1
-print(anzahl)
-```
-
-<p class="k-small k-muted">Wähl erst deinen Tipp, dann führ das Programm aus.</p>
-
-</div>
-
-<div class="k-try">
-
-### Vorhersage: Innere Schleife abhängig
-
-<Vorhersage>
-
-Jetzt beginnt die innere Schleife bei `a`, so zählt jeder Stein nur einmal. Wie oft läuft der innere Rumpf?
-
-- 49
-- 21
-- [x] 28
-- 35
-
-Bei `a = 0` läuft die innere Schleife 7-mal, bei `a = 1` 6-mal, dann 5-, 4-, 3-, 2- und bei `a = 6` nur noch einmal: 7 + 6 + 5 + 4 + 3 + 2 + 1 = 28. So viele Steine hat ein Domino mit den Augenzahlen 0 bis 6.
-
-</Vorhersage>
-
-```python data-run="nach-antwort"
-anzahl = 0
-for a in range(0, 7):
-    for b in range(a, 7):
-        anzahl = anzahl + 1
-print(anzahl)
-```
-
-<p class="k-small k-muted">Wähl erst deinen Tipp, dann führ das Programm aus.</p>
-
-</div>
-
-<div class="k-try">
-
-### Vorhersage: Hundert Augenzahlen
-
-<Vorhersage>
-
-Dasselbe mit den Augenzahlen 0 bis 99, die innere Schleife beginnt bei `a`. Wie oft läuft der innere Rumpf?
-
-- 10000
-- 5000
-- [x] 5050
-- 100
-
-Die Zahlen sind 100 + 99 + 98 + … + 1 = 5050. Das ist etwas mehr als die Hälfte von 100 · 100 = 10000, denn n · (n + 1) / 2 ist die Summe von 1 bis n. Die feste Fassung braucht 10000 Durchläufe, die abhängige 5050.
-
-</Vorhersage>
-
-```python data-run="nach-antwort"
-anzahl = 0
-for a in range(0, 100):
-    for b in range(a, 100):
-        anzahl = anzahl + 1
-print(anzahl)
-```
-
-<p class="k-small k-muted">Wähl erst deinen Tipp, dann führ das Programm aus.</p>
-
-</div>
-
-<Aufgabe art="code" id="w-aufwand" titel="Durchläufe zählen" data-mode="programm" data-inputs="7">
+<Aufgabe art="code" id="w-3d" data-mode="code" data-files="../assets/py/bauteil3d.py" data-timeout="10000">
 
 <div class="a-task__text">
 
-Eingelesen wird `n`, die Zahl der Augenzahlen (ganze Zahl, sie laufen von 0 bis n − 1). Das Programm zählt die Durchläufe des inneren Rumpfs in beiden Fassungen und gibt zuletzt beide aus, zum Beispiel `fest: 49, abhängig: 28` für n = 7. Die feste Fassung steht schon in der Vorlage. Probier danach n = 100.
-
-</div>
-
-<Editor datei="labor/w-aufwand.vorlage.py" aria-label="Python-Code: Durchläufe zählen" />
-
-<Python rolle="tests" datei="labor/w-aufwand.tests.py" />
-
-<Python rolle="solution" datei="labor/w-aufwand.solution.py" />
-
-<Tipps>
-
-1. Beide Zähler stehen vor den Schleifen auf 0, die feste Fassung zählt `fest`. Für die zweite Fassung brauchst du `abhaengig`.
-2. Die abhängige Fassung hat dieselbe Form wie die feste, nur die innere Schleife beginnt bei `a`: `range(a, n)`.
-3. Nach beiden Schleifen: `print(f"fest: {fest}, abhängig: {abhaengig}")`.
-
-</Tipps>
-
-</Aufgabe>
-
-<p>Probier n = 100 und dann n = 200. Was passiert mit der Zahl der Durchläufe, wenn du n verdoppelst?</p>
-
-<details class="k-deep">
-<summary>Auflösung</summary>
-
-Bei n = 100 sind es 10000 und 5050, bei n = 200 sind es 40000 und 20100. Doppelt so viele Augenzahlen heißen in beiden Fassungen etwa viermal so viel Arbeit, denn es kommen n-mal n Paare dran. Zwei verschachtelte Schleifen werden bei großem n schnell langsam. Das ist der Grund, warum man bei so einer Schleife vorher zählt, wie oft der innere Rumpf läuft.
-
-</details>
-
-</Station>
-
-<Station id="a-saeulen" titel="Plan in Code: Säulenreihe in 3D" teil="A" sterne="2" min="10">
-
-<p class="l-task__intro">Auf einer Leiste stehen 5 Säulen (Durchmesser 10 mm, Höhe 30 mm) im Abstand von 25 mm, die erste bei x = 0, die letzte bei x = 100. Die erste steht schon im Programm. Übertrage den Plan: Die weiteren Säulen kommen mit einer Schleife dazu. Mit „Ausführen“ erscheint die Reihe in der 3D-Vorschau, die du mit der Maus drehen kannst. Es erscheint kein Text, die Vorschau ist die Ausgabe.</p>
-
-<Aufgabe art="code" id="w-3d" titel="Säulenreihe" data-mode="code" data-files="../assets/py/bauteil3d.py" data-timeout="10000">
-
-<div class="a-task__text">
-
-Die Zeile `from bauteil3d import *` holt die Werkzeuge und steht schon da. Der Plan:
+**Auftrag:** Übertrage den Plan.
 
 <Plan titel="Säulenreihe">
 
@@ -344,8 +349,8 @@ Ausgabe: reihe zeigen
 <Tipps>
 
 1. Eine Säule steht schon bei 0. Wie viele kommen dazu, und bei welchen x?
-2. Karte 1: von 25 in Schritten von 25. Die 100 muss dabei sein, also ist der Stoppwert 101.
-3. Im Rumpf wächst `reihe`, so wie `summe = summe + …`: `reihe = vereinige(reihe, …)` mit der verschobenen Säule `verschiebe(zylinder(10, 30), x)`.
+2. Von 25 in Schritten von 25. Die 100 muss dabei sein, welcher Stoppwert passt?
+3. Im Rumpf wächst `reihe`: `reihe = vereinige(reihe, verschiebe(zylinder(10, 30), x))`.
 
 </Tipps>
 
@@ -353,92 +358,118 @@ Ausgabe: reihe zeigen
 
 </Station>
 
-<Station id="a-bits" titel="Bits verknüpfen" teil="A" min="5">
+<Station id="a-flagge" titel="Deine Flagge" teil="A" art="anwenden" sterne="3">
 
-<p class="l-task__intro">Verknüpfe die beiden Bytes Spalte für Spalte. Rechne zuerst auf Papier, dann prüf hier. In Zeile 4 ist das erste Byte das Ergebnis aus Zeile 3.</p>
+<p class="l-task__intro">Dein eigenes Programm, ohne Plan. Du wählst Richtung und Farben.</p>
 
-<Aufgabe art="trace" id="w-bits">
-
-<Daten datei="labor/w-bits.daten.json" />
-
-</Aufgabe>
-
-</Station>
-
-<Station id="t-1" titel="Umrechnen" teil="B" sterne="1" min="5">
-
-<p class="l-task__intro">Das Training gehört zum Termin: Mach es zusammen mit dem Selbstcheck und den Stationen 2 und 3 bis zum nächsten Mal. Termin 07 beginnt mit dieser Aufgabe. Rechne zuerst auf Papier, dann prüf hier. Hexzahlen schreibst du mit zwei Ziffern, Binärzahlen mit 8 Stellen, mit oder ohne Leerzeichen in der Mitte, ohne Anführungszeichen. Ob du groß oder klein schreibst, ist hier egal. In der Klausur schreibst du Hexzahlen groß. In jeder Zeile ist ein Feld gefragt.</p>
-
-<Aufgabe art="trace" id="tr-1" titel="Umrechnen">
-
-<Daten datei="labor/tr-1.daten.json" />
-
-</Aufgabe>
-
-</Station>
-
-<Station id="t-2" titel="Plan in Code übertragen: Würfelpaare mit gewünschter Summe" teil="B" sterne="2" min="8">
-
-<p class="l-task__intro">Klausurform „Plan in Code übertragen“: Schreib das Programm wie auf Papier, ohne Ausführen und ohne Vorschläge des Editors. Dann abgeben und mit der Lösung vergleichen. Der Zähler steht hier vor beiden Schleifen.</p>
-
-<Aufgabe art="klausur" id="tr-2" titel="Würfelpaare" data-mode="programm" data-minutes="8">
+<Aufgabe art="code" id="r-2" data-mode="programm">
 
 <div class="a-task__text">
 
-Übertrage den Plan in ein Python-Programm. Eingelesen wird die gewünschte Augensumme (ganze Zahl). Gezählt wird, bei wie vielen der 36 Würfelpaare (beide Würfel von 1 bis 6) die Summe so groß ist. Ausgegeben wird die Anzahl, zum Beispiel so: `Paare: 6` für die Summe 7. Geprüft wird die Zahl in einer Zeile mit dem Wort Paare, der Satz darf anders lauten.
+**Auftrag:** Male eine Flagge mit drei Streifen auf die 6 mal 3 Felder, waagrecht oder senkrecht. Streifen nebeneinander haben verschiedene Farben.
 
-<Plan titel="Würfelpaare">
+</div>
 
-```text
-Eingabe: summe (ganze Zahl)
+<Roboter welt="labor/r-2.a.welt.txt labor/r-2.b.welt.txt" />
+
+<Editor datei="labor/r-2.vorlage.py" aria-label="Python-Code: Deine Flagge" />
+
+<Python rolle="tests" datei="labor/r-2.tests.py" />
+
+<Python rolle="solution" datei="labor/r-2.solution.py" />
+
+<Tipps>
+
+1. Waagrecht ist am nächsten an [Die Halle streichen](#a-fegen). Was ändert sich von Reihe zu Reihe?
+2. Vor dem Streichen legst du die Farbe der Reihe in eine Variable: `farbe = "rot"`, mit `if reihe == 1:` eine andere.
+3. Gerüst: `for reihe in range(3):`, Farbe wählen, Reihe mit `male(farbe)` streichen, umdrehen, zurück, eine Reihe tiefer.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="a-check" titel="Prüf dich: Programmieren" teil="A" art="ueben">
+
+<Quiz id="v06-p">
+
+<Frage id="durchlaeufe" typ="num" punkte="3" antwort="5" tol="0" titel="Durchläufe zählen">
+
+Wie oft läuft der Rumpf von `for i in range(1, 20, 4):`?
+
+<Erklaerung>
+
+`i` ist 1, 5, 9, 13, 17. Die nächste Zahl, 21, liegt schon über dem Stoppwert 20.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="doppelschleife" typ="output" punkte="4" antwort="5" titel="Ausgabe bestimmen: Schleife in Schleife">
+
+Was gibt das Programm aus?
+
+```python class="k-code" data-run="nach-antwort"
 anzahl = 0
-Schleife: i von 1 bis 6?
-  Schleife: j von 1 bis 6?
-    Entscheidung: i + j == summe?
-      ja:
-        anzahl = anzahl + 1
-Ausgabe: "Paare:", anzahl
+for i in range(1, 4):
+    for j in range(1, 5):
+        if i * j >= 6:
+            anzahl = anzahl + 1
+print(anzahl)
 ```
 
-</Plan>
+<Erklaerung>
 
-</div>
+`i * j >= 6` stimmt bei 2 und 3, 2 und 4, 3 und 2, 3 und 3, 3 und 4. Das sind 5 Paare.
 
-<Editor data-assist="off" aria-label="Python-Code von Hand schreiben, ohne Ausführen" />
+</Erklaerung>
 
-<Python rolle="tests" datei="labor/tr-2.tests.py" />
+</Frage>
 
-<Python rolle="solution" datei="labor/tr-2.solution.py" />
+<Frage id="abhaengige-schleife" typ="output" punkte="4" antwort="10" titel="Ausgabe bestimmen: abhängige innere Schleife">
 
-<Daten datei="labor/tr-2.scheme.json" rolle="scheme" />
+Was gibt das Programm aus?
 
-</Aufgabe>
+```python class="k-code" data-run="nach-antwort"
+anzahl = 0
+for a in range(0, 4):
+    for b in range(a, 4):
+        anzahl = anzahl + 1
+print(anzahl)
+```
+
+<Erklaerung>
+
+Die innere Schleife beginnt bei `a`. Der Rumpf läuft 4, 3, 2 und 1 Mal, zusammen 10.
+
+</Erklaerung>
+
+</Frage>
+
+</Quiz>
 
 </Station>
 
-<Station id="t-3" titel="Fehler finden und beheben: Countdown" teil="B" sterne="2" min="5">
+<Station id="a-plan" titel="Einmaleins-Tafel" teil="B" art="ueben" sterne="2">
 
-<p class="l-task__intro">In diesem Programm stecken zwei Fehler: einer, den Python meldet, und einer, den du nur mit einer Probe findest. Probier 3 als Start.</p>
+<p class="l-task__intro">Klausurform „Plan zeichnen“: Eine Schleife in der Schleife ist im Plan eine Raute in der Raute.</p>
 
-<Aufgabe art="code" id="tr-3" titel="Countdown" data-mode="programm" data-inputs="3">
+<Aufgabe art="pap-zeichnen" id="w-plan" data-timeout="8000" data-erlaubt="in,out,op,for">
 
-<div class="a-task__text">
+Eingelesen werden n und m. Ausgegeben wird jedes Produkt `i * j` mit `i` von 1 bis n und `j` von 1 bis m, jedes in einer eigenen Zeile, zuerst alle für `i = 1`. Bei n = 2 und m = 3 erscheinen 1, 2, 3, 2, 4, 6.
 
-Das Programm liest eine Startzahl ein, zählt von dort rückwärts bis 1 und gibt dann `Los` aus. Beim Start 3 sollen 3, 2, 1 und Los erscheinen. Geprüft werden die Zahlen in dieser Reihenfolge und danach das Wort Los, ob in einer Zeile oder in mehreren, ist egal. Behebe beide Fehler.
+<Python rolle="tests" datei="labor/w-plan.tests.py" />
 
-</div>
+<Daten datei="labor/w-plan.start.json" rolle="start" />
 
-<Editor datei="labor/tr-3.vorlage.py" aria-label="Python-Code: Countdown" />
-
-<Python rolle="tests" datei="labor/tr-3.tests.py" />
-
-<Python rolle="solution" datei="labor/tr-3.solution.py" />
+<Daten datei="labor/w-plan.solution.json" rolle="solution" />
 
 <Tipps>
 
-1. Führ das Programm aus und lies die Meldung: Welche Zeile, was fehlt am Ende?
-2. Läuft es, probier 3: Was erscheint?
-3. Rückwärts braucht einen dritten Wert in `range`. Karte 1.
+1. Wie oft läuft die Ausgabe? Wie viele Zählschleifen brauchst du, und wo steht die zweite?
+2. Trag die erste als `i in range(1, n + 1)` ein. Die zweite fügst du mit „In die Schleife einfügen“ in ihren Rumpf ein.
+3. Innen läuft `j in range(1, m + 1)`, und in ihrem Rumpf steht nur eine Ausgabe.
 
 </Tipps>
 
@@ -446,45 +477,17 @@ Das Programm liest eine Startzahl ein, zählt von dort rückwärts bis 1 und gib
 
 </Station>
 
-<Station id="t-4" titel="Lochraster einer Platte" teil="B" sterne="3" min="10">
+<Station id="t-5" titel="Dosenpyramide" teil="B" art="anwenden" sterne="2">
 
-<p class="l-task__intro">Ohne vorgegebenen Plan. Zeichne zuerst auf Papier, wo die Löcher sitzen. Dann schreib das Programm.</p>
+<p class="l-task__intro">Du zählst rückwärts und addierst dabei mit.</p>
 
-<Aufgabe art="code" id="tr-4" titel="Lochraster" data-mode="programm" data-inputs="50|25|25">
-
-<div class="a-task__text">
-
-Eine Platte ist so breit und so hoch wie eingelesen (in mm). Löcher sitzen im eingelesenen Abstand: das erste in der Ecke bei x = 0 und y = 0, dann Reihe für Reihe nach oben, in jeder Reihe von links nach rechts. Eingelesen werden Breite, Höhe und Abstand in mm (ganze Zahlen, Abstand mindestens 1). Ausgegeben wird jedes Loch zum Beispiel so: `Loch bei x = 25, y = 0`, und zuletzt die Anzahl, etwa `Löcher: 6`. Geprüft werden je Loch die Zahlen x und y in der richtigen Reihenfolge und die Anzahl in einer Zeile mit dem Wort Löcher, der Satz darf anders lauten. Beispiel: Die Eingaben 50, 25, 25 ergeben sechs Löcher (x = 0, 25, 50 und y = 0, 25).
-
-</div>
-
-<Editor datei="labor/tr-4.vorlage.py" aria-label="Python-Code: Lochraster" />
-
-<Python rolle="tests" datei="labor/tr-4.tests.py" />
-
-<Python rolle="solution" datei="labor/tr-4.solution.py" />
-
-<Tipps>
-
-1. Zeichne zuerst den Plan: drei Eingaben, Zähler auf 0, Zählschleife für die Reihen, darin die Zählschleife für die Löcher einer Reihe, im inneren Rumpf Ausgabe und Zählen, danach die Anzahl.
-2. Von 0 in Schritten von `abstand` bis `breite`. Der Stoppwert gehört nicht dazu: Was muss deshalb hinter `breite` stehen?
-3. Die Form kennst du von „Würfelpaare“ und von Karte 2: Zähler vor beiden Schleifen, innen `anzahl = anzahl + 1`.
-
-</Tipps>
-
-</Aufgabe>
-
-</Station>
-
-<Station id="t-5" titel="Dosenpyramide" teil="B" sterne="2" min="8">
-
-<p class="l-task__intro">Ohne vorgegebenen Plan. Du zählst rückwärts und addierst dabei mit.</p>
-
-<Aufgabe art="code" id="tr-5" titel="Dosenpyramide" data-mode="programm" data-inputs="4">
+<Aufgabe art="code" id="tr-5" data-mode="programm" data-inputs="4">
 
 <div class="a-task__text">
 
-Im Supermarkt werden Dosen als Pyramide gestapelt: Jede Reihe hat eine Dose weniger als die Reihe darunter, oben steht eine Dose. Eingelesen wird die Zahl der Dosen in der untersten Reihe (mindestens 1). Ausgegeben wird jede Reihe von unten nach oben mit ihrer Dosenzahl und zuletzt die Gesamtzahl, etwa `Gesamt: 10`. Beispiel: Bei 4 erscheinen die Reihen 4, 3, 2, 1 und dann `Gesamt: 10`. Den Satz darfst du anders formulieren, in der letzten Zeile steht das Wort Gesamt.
+Jede Reihe einer Dosenpyramide hat eine Dose weniger als die darunter, oben steht eine.
+
+**Auftrag:** Lies die Zahl der Dosen in der untersten Reihe ein. Gib jede Reihe von unten nach oben mit ihrer Dosenzahl aus, zuletzt die Summe, zum Beispiel `Gesamt: 10`.
 
 </div>
 
@@ -496,9 +499,9 @@ Im Supermarkt werden Dosen als Pyramide gestapelt: Jede Reihe hat eine Dose weni
 
 <Tipps>
 
-1. Die Schleife läuft rückwärts: vom eingelesenen Wert bis 1. Dafür braucht `range` den Schritt `-1`.
-2. Der Stoppwert gehört nie dazu. Welcher Stoppwert sorgt dafür, dass die 1 noch kommt und die 0 nicht?
-3. Die Summe beginnt vor der Schleife bei 0, im Rumpf kommt die Dosenzahl der Reihe dazu, ausgegeben wird sie nach der Schleife.
+1. Die Schleife läuft rückwärts, vom eingelesenen Wert bis 1.
+2. Der Stoppwert gehört nie dazu. Welcher sorgt dafür, dass die 1 noch kommt und die 0 nicht?
+3. Die Summe beginnt vor der Schleife bei 0 und wächst im Rumpf. Ausgegeben wird sie danach.
 
 </Tipps>
 
@@ -506,45 +509,45 @@ Im Supermarkt werden Dosen als Pyramide gestapelt: Jede Reihe hat eine Dose weni
 
 </Station>
 
-<Station id="t-6" titel="Hausnummern" teil="B" sterne="2" min="8">
+<Extra id="a-aufwand" titel="Durchläufe zählen" sterne="3">
 
-<p class="l-task__intro">Ohne vorgegebenen Plan. Hier braucht `range` eine Schrittweite.</p>
+<p class="l-task__intro">Beginnt die innere Schleife bei <code class="k-i">a</code> statt bei 0, spart sie Arbeit. Wie viel?</p>
 
-<Aufgabe art="code" id="tr-6" titel="Hausnummern" data-mode="programm" data-inputs="1|7">
+<Aufgabe art="code" id="w-aufwand" data-mode="programm" data-inputs="7">
 
 <div class="a-task__text">
 
-Eine Postbotin geht eine Straßenseite ab. Auf einer Seite sind alle Nummern gerade oder alle ungerade. Eingelesen werden zuerst die erste, dann die letzte Hausnummer dieser Seite (beide gerade oder beide ungerade, die erste nicht größer als die letzte). Ausgegeben werden alle Nummern dieser Seite und zuletzt ihre Anzahl, etwa `Anzahl: 4`. Gib nur die Hausnummern und die Anzahl aus. Beispiel: Die Eingaben 1 und 7 führen zu 1, 3, 5, 7 und `Anzahl: 4`.
+**Auftrag:** Lies `n` ein. Zähl, wie oft der innere Rumpf läuft, wenn die innere Schleife bei 0 beginnt (`fest`) und wenn sie bei `a` beginnt (`abhängig`). Ausgabe zum Beispiel `fest: 49, abhängig: 28`. Probier danach n = 100 und n = 200.
 
 </div>
 
-<Editor datei="labor/tr-6.vorlage.py" aria-label="Python-Code: Hausnummern" />
+<Editor datei="labor/w-aufwand.vorlage.py" aria-label="Python-Code: Durchläufe zählen" />
 
-<Python rolle="tests" datei="labor/tr-6.tests.py" />
+<Python rolle="tests" datei="labor/w-aufwand.tests.py" />
 
-<Python rolle="solution" datei="labor/tr-6.solution.py" />
+<Python rolle="solution" datei="labor/w-aufwand.solution.py" />
 
 <Tipps>
 
-1. Von einer Nummer zur nächsten derselben Seite sind es immer 2. Das ist die dritte Zahl in `range`.
-2. Die letzte Nummer gehört dazu. Denk an den Stoppwert.
-3. Die Anzahl zählst du in der Schleife mit: vor der Schleife 0, im Rumpf um 1 erhöhen.
+1. Beide Zähler stehen vor den Schleifen auf 0.
+2. Die zweite Fassung sieht aus wie die erste, nur der Start der inneren Schleife ist anders.
+3. Nach allen Schleifen: `print(f"fest: {fest}, abhängig: {abhaengig}")`.
 
 </Tipps>
 
 </Aufgabe>
 
-</Station>
+</Extra>
 
-<Station id="t-7" titel="Ausflugsbudget" teil="B" sterne="4" min="12">
+<Extra id="t-7" titel="Ausflugsbudget" sterne="4">
 
-<p class="l-task__intro">Ohne vorgegebenen Plan. Zeichne zuerst auf Papier: zwei Schleifen ineinander, innen eine Frage, und überleg, welche Werte du dir merken musst.</p>
+<p class="l-task__intro">Zeichne zuerst auf Papier: zwei Schleifen ineinander, innen eine Frage.</p>
 
-<Aufgabe art="code" id="tr-7" titel="Ausflugsbudget" data-mode="programm" data-inputs="30">
+<Aufgabe art="code" id="tr-7" data-mode="programm" data-inputs="30">
 
 <div class="a-task__text">
 
-Ein Ausflug kostet für Erwachsene 9 Euro, für Kinder 4 Euro. Eingelesen wird ein Budget in ganzen Euro. Gib jede Kombination aus 1 bis 5 Erwachsenen und 0 bis 5 Kindern aus, die ins Budget passt, je eine Zeile mit erst den Erwachsenen, dann den Kindern, zum Beispiel `2 Erwachsene, 1 Kinder: 22 Euro`. Die Reihenfolge: zuerst 1 Erwachsener mit 0, 1, 2 … Kindern, dann 2 Erwachsene. Danach folgt eine Zeile mit der Anzahl, etwa `Möglichkeiten: 11`. Gibt es mindestens eine, kommt zuletzt die Kombination mit den meisten Personen, etwa `Meiste Personen: 1 Erwachsene, 5 Kinder`. Bei gleich vielen Personen zählt die zuerst gefundene. Passt nichts, erscheint nur `Möglichkeiten: 0`.
+Erwachsene zahlen 9 Euro, Kinder 4 Euro. Eingelesen wird ein Budget in ganzen Euro. Gib jede passende Kombination aus 1 bis 5 Erwachsenen und 0 bis 5 Kindern aus, zum Beispiel `2 Erwachsene, 1 Kinder: 22 Euro`, erst alle mit 1 Erwachsenen, dann mit 2 und so weiter. Danach die Anzahl, etwa `Möglichkeiten: 11`. Gibt es eine, kommt zuletzt die mit den meisten Personen, etwa `Meiste Personen: 1 Erwachsene, 5 Kinder`. Bei Gleichstand zählt die erste.
 
 </div>
 
@@ -556,23 +559,55 @@ Ein Ausflug kostet für Erwachsene 9 Euro, für Kinder 4 Euro. Eingelesen wird e
 
 <Tipps>
 
-1. Außen laufen die Erwachsenen von 1 bis 5, innen die Kinder von 0 bis 5. Im inneren Rumpf rechnest du die Kosten aus und fragst, ob sie ins Budget passen.
-2. Passt genau das Budget, gilt das als möglich. Die Anzahl zählst du in der `if` mit.
-3. Für die meisten Personen merkst du dir die bisher größte Personenzahl und die zwei Werte dazu. Ändere sie nur, wenn die neue Zahl größer ist, nicht schon bei Gleichstand.
+1. Außen laufen die Erwachsenen, innen die Kinder. Im inneren Rumpf rechnest du die Kosten aus.
+2. Passt genau das Budget, gilt das als möglich. Gezählt wird im `if`.
+3. Merk dir die bisher größte Personenzahl und die zwei Werte dazu. Ändere sie nur, wenn die neue größer ist.
 
 </Tipps>
 
 </Aufgabe>
 
-</Station>
+</Extra>
 
-<Knobel id="kn-1" titel="Händedruck-Runde">
+<Extra id="x-schach" titel="Schachbrett malen" sterne="3">
+
+<p class="l-task__intro">Vier Reihen, einmal 6 und einmal 5 Felder breit.</p>
+
+<Aufgabe art="code" id="r-3" data-mode="programm">
+
+<div class="a-task__text">
+
+**Auftrag:** Male ein Schachbrettmuster. Das Feld oben links ist gefärbt, die Farben wählst du.
+
+</div>
+
+<Roboter welt="labor/r-3.a.welt.txt labor/r-3.b.welt.txt" />
+
+<Editor datei="labor/r-3.vorlage.py" aria-label="Python-Code: Schachbrett malen" />
+
+<Python rolle="tests" datei="labor/r-3.tests.py" />
+
+<Python rolle="solution" datei="labor/r-3.solution.py" />
+
+<Tipps>
+
+1. Merk dir in einer Variable, welche Farbe als Nächstes dran ist, und wechsle sie nach jedem Schritt.
+2. Jede Reihe beginnt mit der anderen Farbe als die Reihe davor.
+3. Gerüst: eine Variable für die erste Farbe der Reihe, `for reihe in range(4):`, darin streichen, die erste Farbe wechseln, zur nächsten Reihe fahren.
+
+</Tipps>
+
+</Aufgabe>
+
+</Extra>
+
+<Extra id="kn-1" titel="Händedruck-Runde" sterne="3">
 
 <Aufgabe art="code" id="k-1" data-mode="programm" data-inputs="4">
 
 <div class="a-task__text">
 
-Auf einer Feier sind n Personen, die von 1 bis n durchnummeriert sind. Jede gibt jeder anderen genau einmal die Hand. Eingelesen wird n (ganze Zahl). Ausgegeben wird jedes Paar einmal, zum Beispiel so: `1 und 2`, und zuletzt die Anzahl, etwa `Händedrücke: 6` für n = 4. Das Paar `2 und 1` ist dasselbe wie `1 und 2` und kommt nicht noch einmal vor. Geprüft werden die Paare und die Zahl in einer Zeile mit dem Wort Händedrücke, der Satz darf anders lauten.
+n Personen sind von 1 bis n nummeriert. Jede gibt jeder anderen genau einmal die Hand. Lies n ein, gib jedes Paar einmal aus, zum Beispiel `1 und 2`, und zuletzt die Anzahl, etwa `Händedrücke: 6` für n = 4.
 
 </div>
 
@@ -584,23 +619,23 @@ Auf einer Feier sind n Personen, die von 1 bis n durchnummeriert sind. Jede gibt
 
 <Tipps>
 
-1. Schreib für n = 4 alle Paare auf und streich die doppelten. Ist die erste Zahl 1, mit welcher Zahl beginnt die zweite? Und wenn die erste Zahl 3 ist?
-2. Die innere Schleife fängt nicht immer bei 1 an. Ihr Startwert hängt von `i` ab.
+1. Schreib für n = 4 alle Paare auf und streich die doppelten. Womit beginnt die zweite Zahl, wenn die erste 3 ist?
+2. Der Startwert der inneren Schleife hängt von `i` ab.
 3. Die innere Schleife beginnt bei `i + 1` und endet wie die äußere bei n.
 
 </Tipps>
 
 </Aufgabe>
 
-</Knobel>
+</Extra>
 
-<Knobel id="kn-2" titel="Pythagoras-Tripel">
+<Extra id="kn-2" titel="Pythagoras-Tripel" sterne="3">
 
 <Aufgabe art="code" id="k-2" data-mode="programm" data-inputs="20">
 
 <div class="a-task__text">
 
-Ein Tripel aus drei ganzen Zahlen `a < b < c` mit a · a + b · b gleich c · c passt in ein rechtwinkliges Dreieck, zum Beispiel 3, 4, 5. Eingelesen wird eine Grenze (ganze Zahl). Gesucht sind alle Tripel, in denen alle drei Zahlen höchstens so groß wie die Grenze sind. Ausgegeben wird jedes Tripel zum Beispiel so: `3 4 5`, und zuletzt die Anzahl, etwa `Tripel: 6` für g = 20. Geprüft werden die Tripel und die Zahl in einer Zeile mit dem Wort Tripel, der Satz darf anders lauten.
+Drei ganze Zahlen `a < b < c` mit a · a + b · b gleich c · c, zum Beispiel 3, 4, 5. Lies eine Grenze ein, gib alle Tripel bis zu dieser Grenze aus, etwa `3 4 5`, und zuletzt die Anzahl, etwa `Tripel: 6` für 20.
 
 </div>
 
@@ -612,14 +647,14 @@ Ein Tripel aus drei ganzen Zahlen `a < b < c` mit a · a + b · b gleich c · c 
 
 <Tipps>
 
-1. Du suchst drei Zahlen, also braucht der Vergleich drei Schleifen ineinander.
-2. Du musst keine Wurzel ziehen: Probier jedes c aus und prüf, ob a · a + b · b genau c · c ergibt.
-3. Wenn die Schleifen von `a + 1` und `b + 1` beginnen, kommt jedes Tripel nur einmal vor, und `a < b < c` ist von selbst erfüllt.
+1. Du suchst drei Zahlen, also brauchst du drei Schleifen ineinander.
+2. Du musst keine Wurzel ziehen: Probier jedes c aus und prüf die Gleichung.
+3. Beginnen die inneren Schleifen bei `a + 1` und `b + 1`, kommt jedes Tripel nur einmal vor.
 
 </Tipps>
 
 </Aufgabe>
 
-</Knobel>
+</Extra>
 
 </Labor>

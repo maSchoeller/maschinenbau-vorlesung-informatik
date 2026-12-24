@@ -137,8 +137,8 @@ lektionen:
     notebook: null
     freigabe: 2027-01-12
   - nr: V06
-    titel: "Vier Bits, eine Ziffer: Hexadezimal, XOR und Schleifen in Schleifen"
-    kurz: "Hex, XOR, Schleifen in Schleifen"
+    titel: "Hexadezimal, XOR und Schleife in Schleife"
+    kurz: "Hex, XOR, Schleife in Schleife"
     hook: "Zwei Ziffern für acht Bits"
     python: ["range(start, stopp, schritt)", "Schleife in Schleife"]
     semester: 1
