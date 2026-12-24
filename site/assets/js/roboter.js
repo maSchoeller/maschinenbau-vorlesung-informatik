@@ -205,18 +205,16 @@
     var spiel = knopf('play', 'Abspielen', function () { if (uhr) halt(); else spiele(); });
     var weiter = knopf('chevron-right', 'Schritt vor', function () { halt(); gehe(i + 1); });
     var ende = knopf('skip-end', 'Zum Ende', function () { halt(); gehe(stand.length - 1, true); });
-    var tempoKnoepfe = TEMPI.map(function (t, k) {
-      var b = el('button', { type: 'button', class: 'kr-knopf kr-tempo__knopf', text: t[0], 'aria-pressed': String(k === tempo) });
-      b.addEventListener('click', function () {
-        tempo = k;
-        try { global.localStorage.setItem(TEMPO_KEY, t[0]); } catch (e) { /* gilt nur für diese Seite */ }
-        tempoKnoepfe.forEach(function (x, j) { x.setAttribute('aria-pressed', String(j === k)); });
-        node.style.setProperty('--kr-dauer', Math.round(t[1] * 0.85) + 'ms');
-      });
-      return b;
+    /* Tempo als Auswahlfeld: steht neben den Tasten in derselben Zeile, auch in der schmalen Aufgabenspalte */
+    var tempoWahl = el('select', { class: 'kr-knopf kr-tempo', 'aria-label': 'Tempo' }, TEMPI.map(function (t) { return el('option', { value: t[0], text: t[0] }); }));
+    tempoWahl.selectedIndex = tempo;
+    tempoWahl.addEventListener('change', function () {
+      tempo = tempoWahl.selectedIndex;
+      try { global.localStorage.setItem(TEMPO_KEY, TEMPI[tempo][0]); } catch (e) { /* gilt nur für diese Seite */ }
+      node.style.setProperty('--kr-dauer', Math.round(TEMPI[tempo][1] * 0.85) + 'ms');
     });
     var transport = el('div', { class: 'kr-transport', role: 'group', 'aria-label': 'Fahrt' }, [anfang, zurueckK, spiel, weiter, ende]);
-    var steuer = el('div', { class: 'kr-steuer' }, [transport, el('div', { class: 'kr-tempo', role: 'group', 'aria-label': 'Tempo' }, tempoKnoepfe)]);
+    var steuer = el('div', { class: 'kr-steuer' }, [transport, tempoWahl]);
     var meldung = el('p', { class: 'kr-status', role: 'status', 'aria-live': 'polite' });
     var text = el('p', { class: 'k-sr', id: id });
     [wahl, buehne, steuer, meldung, text].forEach(function (n) { node.appendChild(n); });

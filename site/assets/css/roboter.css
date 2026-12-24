@@ -55,8 +55,9 @@
 .kr-buehne { position: relative; width: 100%; aspect-ratio: var(--kr-sp) / var(--kr-ze); max-height: 55vh; min-height: 110px; }
 .kr-bild { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
 
-.kr-steuer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sp-2); margin: var(--sp-2) 0 0; }
-.kr-transport, .kr-tempo { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
+.kr-steuer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); margin: var(--sp-2) 0 0; }
+.kr-transport { display: flex; gap: var(--sp-1); }
+.kr-tempo { flex: 0 1 auto; min-width: 6em; padding: 0 6px; }
 /* feste Höhe mit eigenem Rollbalken: eine lange Meldung schiebt nichts weg */
 .kr-status { height: 3.2em; overflow: auto; margin: var(--sp-2) 0 0; font-size: var(--fs-sm); line-height: 1.55; color: var(--k-muted); }
 .kr-status.is-fehler { color: var(--k-bad); }

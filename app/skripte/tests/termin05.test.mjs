@@ -1,13 +1,10 @@
 /* Selbsttest Termin 05 (npm run selbsttest): Zweiersystem, Bilder, Zählschleife.
    Prüft die Reihenfolge und Zählung der Aufgaben, die Daten der Übungen gegen die Rechnung, die Quizantworten,
-   die Schreibregeln und den Ablaufplan. Außerdem die Aufgaben, die das Lager oder bauteil3d brauchen: Die Dateien
-   <id>.welt-falsch-N.py, <id>.welt-variante-N.py und <id>.3d-… laufen hier mit Lager und Modul, weil
-   ausgabe-pruefung.test.mjs beides nicht bereitstellt. Die Bausteine prüft explorables-v05.test.mjs. */
+   die Schreibregeln und den Ablaufplan. Fehlerbilder und Varianten der Aufgaben laufen in ausgabe-pruefung.test.mjs. Die Bausteine prüft explorables-v05.test.mjs. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
 import { WURZEL, APP, SITE } from '../../src/lib/pfade.mjs';
 import { mdxZuHtml } from '../../src/lib/mdx/kompilieren.mjs';
 
@@ -101,40 +98,6 @@ test('Termin 05, Schreibregeln: keine Pausen, alten Wörter, Gedankenstriche ode
     assert.doesNotMatch(sichtbar, /\d+ Minuten lang|Bearbeitungszeit/, name);
   }
 });
-
-/* ── Aufgaben mit Lager oder 3D-Modul ──────────────────────── */
-const aufgabenJs = lies(path.join(SITE, 'assets', 'js', 'aufgaben.js'));
-const PRELUDE = aufgabenJs.slice(aufgabenJs.indexOf('String.raw`') + 11, aufgabenJs.indexOf('`;\n  /*PY-END*/'));
-const py = ['python', 'python3'].find((c) => spawnSync(c, ['--version']).status === 0);
-const mitPython = { skip: py ? false : 'kein Python im PATH' };
-const labordatei = (name) => path.join(ordner, 'labor', name);
-
-function pruefe(src, tests, mode, welten) {
-  const args = ['test', src, [], tests, mode].map((v) => JSON.stringify(v)).join(', ');
-  const kopf = `import sys\nsys.dont_write_bytecode = True\nsys.path.insert(0, ${JSON.stringify(path.join(SITE, 'assets', 'py'))})\n`;
-  const lager = welten.length ? `\nimport roboter\n_WELTEN = ${JSON.stringify(welten)}\n` : '';
-  const r = spawnSync(py, ['-I', '-X', 'utf8', '-'], { input: `${kopf}${PRELUDE}${lager}\n_main(${args})\n`, encoding: 'utf8', timeout: 120000 });
-  assert.equal(r.status, 0, r.stderr);
-  const zeilen = r.stdout.split('\n').filter((l) => l.startsWith('\x1e')).map((l) => JSON.parse(l.slice(1)));
-  const tests_ = zeilen.filter((z) => z.t !== undefined);
-  const fatal = zeilen.find((z) => z.fatal);
-  return { ok: !fatal && tests_.length > 0 && tests_.every((t) => t.ok), detail: fatal ? fatal.fatal : tests_.filter((t) => !t.ok).map((t) => `${t.t}: ${t.m}`).join('\n') };
-}
-
-for (const [id, welten, mode] of [['r-1', ['r-1.welt.txt'], 'programm'], ['r-2', ['r-2.a.welt.txt', 'r-2.b.welt.txt'], 'programm'], ['r-3', ['r-3.a.welt.txt', 'r-3.b.welt.txt'], 'programm'], ['n-1', [], 'code']]) {
-  test(`Termin 05, ${id}: Lösung und Variante bestehen, Vorlage und Fehlerbilder nicht`, mitPython, () => {
-    const w = welten.map((n) => lies(labordatei(n)).replace(/^\n+|\s+$/g, ''));
-    const tests = lies(labordatei(id + '.tests.py'));
-    const zusatz = fs.readdirSync(path.join(ordner, 'labor')).filter((f) => f.startsWith(id + '.') && /\.(welt|3d)-(falsch|variante)-\d+\.py$/.test(f));
-    assert.ok(zusatz.filter((f) => f.includes('falsch')).length >= 2, 'zwei Fehlerbilder');
-    assert.ok(zusatz.some((f) => f.includes('variante')), 'eine Variante');
-    for (const f of [id + '.solution.py', id + '.vorlage.py', ...zusatz]) {
-      const soll = f.includes('solution') || f.includes('variante');
-      const r = pruefe(lies(labordatei(f)), tests, mode, w);
-      assert.equal(r.ok, soll, `${f} soll ${soll ? 'bestehen' : 'scheitern'}\n${r.detail}`);
-    }
-  });
-}
 
 test('Termin 05: die Lager lassen sich bauen', () => {
   for (const welt of ['r-1.welt.txt', 'r-2.a.welt.txt r-2.b.welt.txt', 'r-3.a.welt.txt r-3.b.welt.txt']) {
