@@ -147,8 +147,8 @@ lektionen:
     notebook: null
     freigabe: 2027-01-19
   - nr: V07
-    titel: "Was im Speicher steht: Datentypen und eigene Funktionen"
-    kurz: "Datentypen, def"
+    titel: "Zahlen im Speicher und eigene Funktionen"
+    kurz: "Zahlen im Speicher, def"
     hook: "Was kommt nach 255?"
     python: ["def name(parameter):", "return", "type()", "round(x, 2)", "2 ** n (nur lesen)"]
     semester: 1

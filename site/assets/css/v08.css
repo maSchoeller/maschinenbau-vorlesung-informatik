@@ -90,5 +90,3 @@
 /* Schmaler Inhalt (breites Tutor-Panel): einspaltig wie unter 1100 px */
 html.app-eng .v08-umwandler, html.app-eng .v08-lauf { grid-template-columns: minmax(0, 1fr); }
 
-/* Schilder sortieren: Das Paket rückt nach oben, damit die Zahl auf dem Schild darunter lesbar bleibt. */
-body[data-lesson="V08"] .kr-bild .kr-paket rect { transform: translateY(-18px); }
