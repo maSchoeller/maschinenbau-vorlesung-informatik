@@ -55,3 +55,6 @@
 @media (max-width: 900px) {
   .a-task[data-id="g-1"] .a-gap__code { font-size: 15px; padding-left: 10px; padding-right: 4px; }
 }
+
+/* Ablaufplan „Buchstaben zählen“: hochkant auf dem Tablet ganz sichtbar statt rechts abgeschnitten */
+#g-zaehlen .pap { min-width: 0; }

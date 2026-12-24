@@ -1,7 +1,7 @@
 [
  {
   "p": 1,
-  "t": "text und buchstabe werden eingelesen, und anzahl = 0 steht vor der Schleife"
+  "t": "text und suche werden eingelesen, und anzahl = 0 steht vor der Schleife"
  },
  {
   "p": 1,
@@ -9,7 +9,7 @@
  },
  {
   "p": 1,
-  "t": "if zeichen == buchstabe: steht eingerückt, mit zwei Gleichheitszeichen"
+  "t": "if zeichen == suche: steht eingerückt, mit zwei Gleichheitszeichen"
  },
  {
   "p": 1,

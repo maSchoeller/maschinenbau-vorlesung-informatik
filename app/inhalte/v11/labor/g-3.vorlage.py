@@ -5,9 +5,7 @@ def verschiebe(zeichen, schluessel):
 
 geheim = "HPC OLD WTPDE VLYY ACZRCLXXTPCPY"
 
-# 1. Probier die Schlüssel 1 bis 25
-#    und gib jede Fassung aus.
+# 1. Gib alle 25 Fassungen aus.
 
-# 2. Welche kannst du lesen?
-#    Trag den Schlüssel ein.
+# 2. Trag den Schlüssel ein, der passt.
 gefunden = 0

@@ -34,11 +34,11 @@ Diese Nachricht kann noch niemand lesen: `HPC OLD WTPDE VLYY ACZRCLXXTPCPY`. Am 
 
 <Abschnitt id="g-zeichen" nr="1" titel="Zeichen sind Zahlen">
 
-Ein Rechner kennt nur Zahlen. Auch ein Buchstabe ist eine Zahl: `A` ist 65, `B` ist 66, und so weiter bis `Z` mit 90.
+Ein Rechner kennt nur Zahlen. Auch ein Buchstabe ist eine Zahl: `A` ist 65, `B` ist 66, und so weiter bis `Z` mit 90. Welches Zeichen welche Zahl hat, steht im <Begriff e="Eine Tabelle, die jedem Zeichen eine Zahl von 0 bis 127 gibt. Umlaute fehlen darin.">ASCII-Code</Begriff>.
 
 Die 65 passt in ein Byte: `0100 0001`, in Hex `41`. Ob das Byte eine Zahl oder ein `A` ist, entscheidet die Lesart.
 
-<Explorable name="zeichen" titel="Zeichen sind Zahlen">
+<Explorable name="zeichen" titel="Tipp ein Zeichen">
 
 Vermute zuerst: Welche Zahl hat das Zeichen `5`? Dann probier es aus.
 
@@ -89,7 +89,7 @@ Erklärvideo: Zeichen als Zahlen, Verschieben, Knacken. Untertitel sind eingesch
 
 Jeder Buchstabe rückt im Alphabet um gleich viele Plätze weiter. Wie viele, sagt der <Begriff e="Die geheime Zahl, die man zum Ver- und Entschlüsseln braucht.">Schlüssel</Begriff>. Nach `Z` geht es bei `A` weiter. Leerzeichen bleiben stehen.
 
-Zum Lesen verschiebt man genauso weit zurück. Das heißt <Begriff e="Ein Verfahren, bei dem jeder Buchstabe um dieselbe Zahl von Plätzen verschoben wird.">Cäsar-Verschlüsselung</Begriff>.
+Zum Lesen verschiebt man genauso weit zurück. Das Verfahren heißt <Begriff e="Ein Verfahren, bei dem jeder Buchstabe um dieselbe Zahl von Plätzen verschoben wird.">Cäsar-Verschlüsselung</Begriff>.
 
 <div class="k-try">
 
@@ -112,7 +112,7 @@ Vier Schritte nach `W` sind `X`, `Y`, `Z` und `A`. Nach dem `Z` fängt das Alpha
 
 <Explorable name="scheibe" titel="Die Chiffrierscheibe">
 
-Dreh die innere Scheibe. Außen steht der Klartext, innen der Geheimtext.
+Dreh die innere Scheibe. Außen steht der <Begriff e="Die Nachricht, wie man sie lesen kann.">Klartext</Begriff>, innen der <Begriff e="Die verschlüsselte Nachricht.">Geheimtext</Begriff>.
 
 <Ohne>
 
@@ -159,7 +159,9 @@ Die Wortlängen bleiben. Ein einzelner Buchstabe oder ein langes Wort hilft beim
 
 </div>
 
-**Was wirklich hilft.** Du kennst [XOR](v06-hexadezimal-xor-und-schleifen.html#xor). Dort hatte der Schlüssel 5 Bit, also 32 Möglichkeiten. Ist der Schlüssel zufällig, so lang wie die Nachricht und wird nur einmal benutzt, hilft Probieren nicht mehr: Jeder Text dieser Länge könnte dahinterstecken.
+**Was wirklich hilft.** Jeder Buchstabe bekommt seine eigene, zufällige Verschiebung. Der Schlüssel ist dann so lang wie die Nachricht. Benutzt du ihn nur einmal, hilft Probieren nicht mehr: Hinter drei Geheimbuchstaben kann `GUT` stecken, aber genauso `ROT` oder `WEG`.
+
+Mit Bits geht das über [XOR](v06-hexadezimal-xor-und-schleifen.html#xor). Dort hatte der Schlüssel nur 5 Bit, also 32 Möglichkeiten. Das ist zu wenig.
 
 Offen bleibt: Wie kommt der Schlüssel zum Empfänger, ohne dass jemand mitliest? Darum geht es im 2. Semester.
 
@@ -234,12 +236,12 @@ In einem langen deutschen Geheimtext ist `H` am häufigsten. Welcher Schlüssel 
 
 <Frage id="g-einmal" typ="mc" punkte="3" titel="Sicherer Schlüssel">
 
-Der Schlüssel ist zufällig, so lang wie die Nachricht und wird nur einmal benutzt. Warum hilft Durchprobieren nicht?
+Der Schlüssel ist zufällig, so lang wie die Nachricht und wird nur einmal benutzt. Warum hilft Durchprobieren auch dem schnellsten Rechner nicht?
 
 - [x] Jeder gleich lange Text kann herauskommen.
-- Das Probieren dauert auf jedem Rechner zu lang.
+- Er kann nur 25 verschiedene Schlüssel probieren.
 - Der Geheimtext enthält dann keine Buchstaben mehr.
-- Der häufigste Buchstabe bleibt immer das E.
+- Die Leerzeichen verraten, wo ein Wort endet.
 
 <Erklaerung>
 
@@ -262,9 +264,9 @@ Jetzt bist du dran: Ein Roboter sammelt eine Botschaft ein, und am Ende knackst 
 <Dozent titel="Ablauf Termin 11">
 
 1. **Zeichen und Verschieben:** Nachricht an die Wand, Video oder [Scheibe](v11-geheimbotschaften.html#g-caesar). Frage: Was wird aus W bei Schlüssel 4? Dann [Von Hand](v11-geheimbotschaften.html#u-g-scheibe).
-2. **Knacken:** [Knacken und Schlüssel](v11-geheimbotschaften.html#g-schluessel). Frage: Was verraten die Leerzeichen? Danach [Zeichen für Zeichen](v11-labor.html#g-text) und [Botschaft einsammeln](v11-labor.html#g-botschaft).
+2. **Knacken, Text durchgehen:** [Knacken und Schlüssel](v11-geheimbotschaften.html#g-schluessel). Frage: Was verraten die Leerzeichen? Danach [Zeichen für Zeichen](v11-labor.html#g-text) und [Botschaft einsammeln](v11-labor.html#g-botschaft).
 3. **ord und chr:** [Zahl und Zeichen](v11-labor.html#g-ord) zeigen. Frage: Was passiert beim Z? Dann [Ein Buchstabe weiter](v11-labor.html#g-weiter) und [Verschlüsseln](v11-labor.html#g-verschluesseln).
-4. **Knacken:** [Geknackt](v11-labor.html#g-geknackt) gemeinsam auflösen lassen, dann [Deine Botschaft](v11-labor.html#g-deine) und mit dem Nachbarn tauschen.
+4. **Nachricht lesen:** [Geknackt](v11-labor.html#g-geknackt) gemeinsam auflösen lassen, dann [Deine Botschaft](v11-labor.html#g-deine) und mit dem Nachbarn tauschen.
 
 **Wird es knapp**
 

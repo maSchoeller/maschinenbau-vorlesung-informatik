@@ -123,7 +123,7 @@ test('Termin 11: Lückenaufgaben, richtig gefüllt besteht, typische Fehler nich
 test('Termin 11, Plan in Code: Lösung und Variante bestehen, Fehlerbilder nicht', mitPython, () => {
   const d = path.join(ordner, 'labor'), tests = lies(path.join(d, 'g-5.tests.py'));
   for (const f of ['g-5.solution.py', 'g-5.variante-1.py']) assert.ok(besteht(lies(path.join(d, f)), tests, 'programm'), f);
-  for (const f of ['g-5.falsch-1.py', 'g-5.falsch-2.py']) assert.ok(!besteht(lies(path.join(d, f)), tests, 'programm'), f);
+  for (const f of ['g-5.falsch-1.py', 'g-5.falsch-2.py', 'g-5.falsch-3.py']) assert.ok(!besteht(lies(path.join(d, f)), tests, 'programm'), f);
 });
 
 test('Termin 11: Ablaufplan mit vier Zeilen je höchstens 30 Wörter, höchstens zwei Streichungen', () => {

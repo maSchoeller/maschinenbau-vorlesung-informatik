@@ -308,7 +308,7 @@ print(verschiebe("Z", 3))
 
 <Station id="g-geknackt" titel="Geknackt" teil="A" art="anwenden" sterne="3">
 
-<p class="l-task__intro">Jetzt die Nachricht vom Anfang: <code class="k-i">HPC OLD WTPDE VLYY ACZRCLXXTPCPY</code></p>
+<p class="l-task__intro">Jetzt die Nachricht vom Anfang: <code class="k-i">HPC OLD WTPDE VLYY ACZRCLXXTPCPY</code>. Eine negative Zahl schiebt zurück: <code class="k-i">verschiebe("D", -3)</code> ergibt <code class="k-i">A</code>.</p>
 
 <Aufgabe art="code" id="g-3" data-mode="code">
 
@@ -327,7 +327,7 @@ print(verschiebe("Z", 3))
 <Tipps>
 
 1. Du brauchst zwei Schleifen: außen die Schlüssel, innen die Zeichen.
-2. Zurück schiebst du mit einer negativen Zahl. Leerzeichen bleiben.
+2. Heißt der Schlüssel `s`, dann schiebt `-s` zurück. Leerzeichen bleiben stehen.
 3. Gerüst: `for s in range(1, 26):` mit `klar = ""`, darin die Schleife über `geheim`, dann `print(s, klar)`.
 
 </Tipps>
@@ -419,7 +419,7 @@ Was ergibt `(0 - 3) % 26` in Python?
 
 <Erklaerung>
 
-Von `A` drei zurück landet man bei `X`, und `X` ist die 23.
+Das Ergebnis von `% 26` liegt in Python immer zwischen 0 und 25, auch bei einer negativen Zahl: -3 + 26 ist 23. Von `A` drei zurück landet man bei `X`, und `X` ist die 23.
 
 </Erklaerung>
 
@@ -437,16 +437,16 @@ Von `A` drei zurück landet man bei `X`, und `X` ist die 23.
 
 <div class="a-task__text">
 
-Eingelesen werden ein Text und ein Buchstabe. Ausgegeben wird, wie oft der Buchstabe im Text vorkommt.
+Eingelesen werden ein Text (`text`) und ein Buchstabe (`suche`). Ausgegeben wird, wie oft der Buchstabe im Text vorkommt.
 
 <Plan titel="Buchstaben zählen">
 
 ```text
 Eingabe: text
-Eingabe: buchstabe
+Eingabe: suche
 anzahl = 0
 Schleife: zeichen in text?
-  Entscheidung: zeichen == buchstabe?
+  Entscheidung: zeichen == suche?
     ja:
       anzahl = anzahl + 1
 Ausgabe: anzahl

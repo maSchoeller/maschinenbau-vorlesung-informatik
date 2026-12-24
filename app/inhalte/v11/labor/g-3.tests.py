@@ -9,6 +9,8 @@ def _passt(text):
 def test_schluessel():
     """In gefunden steht der Schlüssel, mit dem die Nachricht lesbar wird"""
     g = globals().get("gefunden")
+    if isinstance(g, str):
+        fehler("In gefunden steht ein Text statt einer Zahl", tipp="Schreib die Zahl ohne Anführungszeichen.")
     if not isinstance(g, int) or g == 0:
         fehler("In gefunden steht noch kein Schlüssel", tipp="Lies die Ausgabe und trag die Zahl davor ein.")
     geheim = "HPC OLD WTPDE VLYY ACZRCLXXTPCPY"
