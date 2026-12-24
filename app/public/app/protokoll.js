@@ -112,11 +112,15 @@
     if (!t || t.closest('.kp-zeile') || (ziel.closest && ziel.closest('.kp-zeile'))) return null;
     return t.getAttribute('data-akte') || t.getAttribute('data-id');
   }
+  /* Zeiger zählen nur beim Loslassen auf etwas Bedienbarem: Wischen zum Rollen (endet mit pointercancel) und ein Tipp
+     auf Text sind keine Arbeit und legen keine Akte an, sonst stünde die Aufgabe als „in Arbeit“ da. */
+  var BEDIENBAR = 'button, input, textarea, select, label, summary, svg, [draggable="true"], [contenteditable="true"], .cm-editor';
   function beiEingabe(e) {
+    if (e.type === 'pointerup' && !(e.target && e.target.closest && e.target.closest(BEDIENBAR))) return;
     var id = aufgabeVon(e.target);
     if (id) eingabe(doc.body.getAttribute('data-lesson'), id);
   }
-  ['keydown', 'input', 'pointerdown'].forEach(function (typ) { doc.addEventListener(typ, beiEingabe, true); });
+  ['keydown', 'input', 'pointerup'].forEach(function (typ) { doc.addEventListener(typ, beiEingabe, true); });
   /* in der Fangphase auf window: vor den Sicherungen und dem Abgleich beim Verlassen */
   window.addEventListener('visibilitychange', function () { if (doc.visibilityState === 'hidden') { alleSchreiben(); zuletztPfad = null; } }, true);
   window.addEventListener('pagehide', alleSchreiben, true);
