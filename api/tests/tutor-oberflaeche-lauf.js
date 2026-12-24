@@ -115,7 +115,7 @@ async function foto(page, name) {
 
 /** Panelbreite (Zieh-Griff, Tastatur, Merken, Grenzen) und einklappbare Aufgabenleiste im Labor */
 async function breiteUndLeiste(page, g, basis, breite) {
-  const SCHL = 'inf-mb-app:panelbreite', LISTE = 'inf-mb-app:aufgabenleiste';
+  const SCHL = 'inf-mb-app:panelbreite';
   const tablet = breite < 1100;
   const hoehe = breite === 1440 ? 900 : 768;
   const maxFuer = (b) => b - 92 - (b >= 1100 ? 520 : 0);   /* ab 1100 px bleibt dem Inhalt mindestens 520 px */
@@ -125,7 +125,7 @@ async function breiteUndLeiste(page, g, basis, breite) {
   const wert = () => page.evaluate((k) => localStorage.getItem(k), SCHL);
   async function frisch(url, vorbereitung) {
     await page.goto(basis + url);
-    await page.evaluate(([a, b, v]) => { localStorage.removeItem(a); localStorage.removeItem(b); if (v) localStorage.setItem(v[0], v[1]); }, [SCHL, LISTE, vorbereitung || null]);
+    await page.evaluate(([a, v]) => { localStorage.removeItem(a); if (v) localStorage.setItem(v[0], v[1]); }, [SCHL, vorbereitung || null]);
     await page.reload();
   }
   const griff = page.locator('[data-app-slot="panel-griff"]');
@@ -231,49 +231,33 @@ async function breiteUndLeiste(page, g, basis, breite) {
   }
   await page.evaluate((k) => localStorage.removeItem(k), SCHL);
 
-  // ---- Aufgabenleiste einklappen (Labor)
+  // ---- Aufgabenliste (Programmieren): Überlagerung unter „x/y“ in der Kopfzeile
   await frisch('lektionen/v01-labor.html');
-  const knopf = page.locator('[data-lab-fold]');
-  const liste = page.locator('.lab__list');
-  const listeBreit = async () => Math.round((await liste.boundingBox()).width);
+  const knopf = page.locator('[data-lab-liste]');
   const hauptBreite = () => page.evaluate(() => Math.round(document.querySelector('.lab__main').getBoundingClientRect().width));
-  const bedienbar = () => page.evaluate(() => [...document.querySelectorAll('.lab__list a, .lab__list button, .lab__list select')].filter((e) => e.offsetParent !== null).length);
-  pruefe(await knopf.getAttribute('aria-expanded') === 'true' && /einklappen/.test(await knopf.getAttribute('aria-label')), `${g} Leiste ist zunächst ausgeklappt, Knopf „Aufgabenliste einklappen“`);
+  const bedienbar = () => page.evaluate(() => [...document.querySelectorAll('.lab__list a, .lab__list button')].filter((e) => getComputedStyle(e).visibility !== 'hidden').length);
+  pruefe(await knopf.getAttribute('aria-expanded') === 'false' && await bedienbar() === 0, `${g} Liste ist zunächst zu und nicht bedienbar`);
   const kb = await knopf.boundingBox();
-  pruefe(kb.width >= 43.5 && kb.height >= 43.5, `${g} Einklapp-Knopf mindestens 44 px (${Math.round(kb.width)}×${Math.round(kb.height)})`);
-  const offen = await hauptBreite(), listeOffen = await listeBreit(), vorherPunkte = await bedienbar();
-  await knopf.click();
-  pruefe(await knopf.getAttribute('aria-expanded') === 'false' && /ausklappen/.test(await knopf.getAttribute('aria-label')), `${g} eingeklappt: aria-expanded=false, Beschriftung „ausklappen“`);
-  const zuBreit = await listeBreit();
-  pruefe(zuBreit <= 56 && zuBreit >= 48, `${g} eingeklappte Leiste ist ein schmaler Streifen (${zuBreit} px, vorher ${listeOffen})`);
-  pruefe(await hauptBreite() > offen + 100, `${g} die Aufgabe wird breiter (${offen} -> ${await hauptBreite()} px)`);
-  pruefe(await bedienbar() === 1 && vorherPunkte > 5, `${g} eingeklappt ist nur der Knopf bedienbar (${await bedienbar()} statt ${vorherPunkte})`);
+  pruefe(kb.width >= 43.5 && kb.height >= 43.5, `${g} Listen-Knopf mindestens 44 px (${Math.round(kb.width)}×${Math.round(kb.height)})`);
   const zaehler = (await page.locator('[data-lab-count] > span').first().textContent()).trim();
-  pruefe(/^\d+\/\d+$/.test(zaehler) && await page.locator('[data-lab-count]').isVisible(), `${g} eingeklappt: kompakte Fortschrittsangabe „${zaehler}“ sichtbar`);
+  pruefe(/^\d+\/\d+$/.test(zaehler) && await page.locator('[data-lab-count]').isVisible(), `${g} kompakte Fortschrittsangabe „${zaehler}“ sichtbar`);
   pruefe(/^\d+ von \d+ Aufgaben gelöst$/.test(await page.locator('[data-lab-count] .k-sr').textContent()), `${g} Fortschrittsangabe hat eine vollständige Lesefassung`);
-  await knopf.focus();
-  await page.keyboard.press('Tab');
-  pruefe(await page.evaluate(() => !document.activeElement.closest('.lab__list')), `${g} Tab vom Knopf aus bleibt nicht in der Liste`);
-  pruefe(await page.evaluate((k) => localStorage.getItem(k), LISTE) === 'zu', `${g} eingeklappter Zustand wird gemerkt`);
+  const breiteZu = await hauptBreite();
+  await knopf.click();
+  await page.waitForTimeout(250);
+  pruefe(await knopf.getAttribute('aria-expanded') === 'true' && await bedienbar() > 5, `${g} offen: aria-expanded=true, Einträge bedienbar (${await bedienbar()})`);
+  pruefe(await hauptBreite() === breiteZu, `${g} die Liste liegt über der Aufgabe, die Breite bleibt (${breiteZu} px)`);
+  pruefe(await quer() <= 1, `${g} offen: kein Quer-Scrollen (${await quer()})`);
+  await foto(page, `liste-${breite}`);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(250);
+  pruefe(await knopf.getAttribute('aria-expanded') === 'false' && await bedienbar() === 0, `${g} Esc schließt die Liste`);
   // Weiter funktioniert wie zuvor
   const t0 = await page.evaluate(() => document.querySelector('.l-task:not([hidden])').id);
   await page.locator('#lab-next').click();
   await page.waitForFunction((id) => document.querySelector('.l-task:not([hidden])').id !== id, t0);
   const t1 = await page.evaluate(() => document.querySelector('.l-task:not([hidden])').id);
-  pruefe(await page.evaluate((id) => location.hash === '#' + id && document.querySelector('.lab__item[aria-current="page"]').getAttribute('href') === '#' + id, t1), `${g} „Weiter“ wechselt die Station bei eingeklappter Leiste (${t0} -> ${t1})`);
-  // Neuladen: bleibt eingeklappt
-  await page.reload();
-  pruefe(await knopf.getAttribute('aria-expanded') === 'false' && await listeBreit() <= 56, `${g} nach dem Neuladen bleibt die Leiste eingeklappt`);
-  pruefe(await quer() <= 1, `${g} eingeklappt: kein Quer-Scrollen (${await quer()})`);
-  await foto(page, `leiste-zu-${breite}`);
-  // mit offenem Tutor bleibt das Raster heil
-  await panelOeffnen(page);
-  pruefe(await listeBreit() <= 56 && await quer() <= 1, `${g} eingeklappt mit offenem Tutor: Streifen ${await listeBreit()} px, Quer ${await quer()}`);
-  await page.keyboard.press('Escape');
-  // wieder ausklappen
-  await knopf.click();
-  pruefe(await knopf.getAttribute('aria-expanded') === 'true' && await listeBreit() >= 200 && await page.evaluate((k) => localStorage.getItem(k), LISTE) === null, `${g} Ausklappen stellt die Liste wieder her und löscht den gemerkten Wert`);
-  pruefe(await bedienbar() > 5, `${g} ausgeklappt sind die Listeneinträge wieder bedienbar`);
+  pruefe(await page.evaluate((id) => location.hash === '#' + id && document.querySelector('.lab__item[aria-current="page"]').getAttribute('href') === '#' + id, t1), `${g} „Weiter“ wechselt die Station (${t0} -> ${t1})`);
 }
 
 async function lauf(browser, breite, hoehe) {
