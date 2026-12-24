@@ -349,7 +349,7 @@ async function main() {
               .filter(([, , b]) => b.width > 0 && b.height > 0 && b.height < 43.5)
               .map(([x, , b]) => `${x.tagName.toLowerCase()}.${String(x.className).split(' ')[0]} ${Math.round(b.width)}×${Math.round(b.height)}`);
             if (bedien.length) r.push('Bedienelemente unter 44 px Höhe: ' + [...new Set(bedien)].slice(0, 6).join(', '));
-            const klein = [...document.querySelectorAll('.app-ansicht a, .app-lektion__pfeil, .app-bar__suche, .app-bar__link, .app-bar .kb-toggle, .app-waehler__knopf, .app-panel__zu, .app-panel__griff, .lab__fold, .gl-buchstaben a, .k-btn--small')]
+            const klein = [...document.querySelectorAll('.app-ansicht a, .app-lektion__pfeil, .app-bar__suche, .app-bar__link, .app-bar .kb-toggle, .app-waehler__knopf, .app-panel__zu, .app-panel__griff, .lab__zu, .l-wahl__knopf, .gl-buchstaben a, .k-btn--small')]
               .filter((x) => x.offsetParent !== null).map((x) => [x, x.getBoundingClientRect()]).filter(([, b]) => b.width < 43.5 || b.height < 43.5)
               .map(([x, b]) => `${x.className || x.tagName} ${Math.round(b.width)}×${Math.round(b.height)}`);
             if (klein.length) r.push('Ziele unter 44 px: ' + [...new Set(klein)].slice(0, 4).join(', '));

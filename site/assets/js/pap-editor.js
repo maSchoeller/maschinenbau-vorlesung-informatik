@@ -688,7 +688,7 @@
         var b = el('div', { class: 'a-hint' }, [el('strong', { text: 'Tipp ' + (shown + 1) + ': ' })]);
         var sp = el('span'); sp.innerHTML = items[shown].innerHTML; b.appendChild(sp); hintBox.appendChild(b); shown++;
         protokoll('tipp', shown);
-        bHint.textContent = shown >= items.length ? 'Keine weiteren Tipps' : 'Tipp ' + (shown + 1) + ' von ' + items.length;
+        bHint.textContent = 'Tipp ' + Math.min(shown + 1, items.length) + ' von ' + items.length;
         if (shown >= items.length) bHint.disabled = true;
       });
       bar.insertBefore(bHint, status);

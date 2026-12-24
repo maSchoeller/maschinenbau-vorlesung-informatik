@@ -785,7 +785,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
         hintBox.appendChild(box);
         shown++;
         protokoll('tipp', root, shown);
-        ui.hintBtn.textContent = shown >= items.length ? 'Keine weiteren Tipps' : 'Tipp ' + (shown + 1) + ' von ' + items.length;
+        ui.hintBtn.textContent = 'Tipp ' + Math.min(shown + 1, items.length) + ' von ' + items.length;   // Breite bleibt, die Leiste bricht nicht neu um
         if (shown >= items.length) ui.hintBtn.disabled = true;
       });
       ui.hintBox = hintBox;

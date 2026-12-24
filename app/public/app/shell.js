@@ -73,6 +73,33 @@
     }
   }
 
+  /* ── Terminseiten: App-Leiste und Inhaltsverzeichnis öffnen als Überlagerung ── */
+  var lagen = [];
+  function ueberlagerung(oeffner, ziel, klasse) {
+    if (!oeffner || !ziel) return;
+    var schleier = document.createElement('div');
+    schleier.className = 'app-schleier';
+    schleier.hidden = true;
+    ziel.parentNode.insertBefore(schleier, ziel);
+    function setze(auf, fokusZurueck) {
+      document.body.classList.toggle(klasse, auf);
+      schleier.hidden = !auf;
+      oeffner.setAttribute('aria-expanded', auf ? 'true' : 'false');
+      if (auf) { var erstes = $('[aria-current="page"], a, button', ziel); if (erstes) erstes.focus({ preventScroll: true }); }
+      else if (fokusZurueck) oeffner.focus();
+    }
+    oeffner.addEventListener('click', function () { setze(!document.body.classList.contains(klasse)); });
+    schleier.addEventListener('click', function () { setze(false); });
+    ziel.addEventListener('click', function (e) { if (e.target.closest('a, button')) setze(false); });
+    lagen.push(function () {
+      if (!document.body.classList.contains(klasse)) return false;
+      setze(false, true);
+      return true;
+    });
+  }
+  ueberlagerung($('[data-app-menue]'), $('.app-rail'), 'app--menue');
+  ueberlagerung($('[data-app-inhalt]'), $('.app--termin .k-toc'), 'app--inhalt');
+
   /* ── Panel ───────────────────────────────────────────────── */
   var panelEl = $('[data-app-slot="panel"]');
   var tutorKnopf = $('[data-app-aktion="tutor"]');
@@ -133,6 +160,7 @@
       return;
     }
     if (e.key === 'Escape') {
+      if (lagen.some(function (zu) { return zu(); })) { e.stopPropagation(); return; }
       if (liste && !liste.hidden) { waehlerZu(true); e.stopPropagation(); return; }
       if (A.panel.istOffen() && !document.querySelector('dialog[open]')) {
         /* Esc in einem Bestands-Overlay (z. B. Bibliothek) gehört dem Bestand */

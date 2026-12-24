@@ -1,9 +1,11 @@
 /* =============================================================
-   labor.js – Arbeitsumgebung „Programmierlabor“
-   - zeigt immer genau eine Aufgabe (.l-task) an, Navigation über Hash-Anker
-   - Aufgabenliste links mit Status offen · begonnen · gelöst (SVG-Symbole)
-   - Zurück/Weiter, Auswahlmenü (mobil), Werkzeugkasten als aufklappbare Schublade
-   Braucht aufgaben.js (Fortschritts-Speicher). Die Bibliothek dockt editor.js an.
+   labor.js – die Seite „Programmieren“ als Arbeitsfläche
+   - zeigt immer genau eine Aufgabe (.l-task), Navigation über Hash-Anker und ‹ › in der Kopfzeile
+   - Aufgabenliste („5/8“) als Überlagerung: Im Termin · Zu Hause weiter · Extra
+   - Stationen mit Arbeitsfeld: zwei Spalten mit ziehbarem Teiler (links Auftrag, rechts Knöpfe, Feld, Ergebnis),
+     feste Höhe, jede Spalte rollt für sich; alle anderen eine Spalte in Lesebreite
+   - Tastaturmodus samt Zeichenleiste, solange die Bildschirmtastatur offen ist
+   Braucht aufgaben.js (Fortschritts-Speicher). Die Befehls-Bibliothek hängt editor.js in die Kopfzeile.
    ============================================================= */
 (function () {
   'use strict';
@@ -11,7 +13,7 @@
   if (!lab) return;
 
   var LESSON = document.body.getAttribute('data-lesson') || 'V03';
-  var BASE_TITLE = 'Programmierlabor ' + (window.KursTermine ? window.KursTermine.lang(LESSON) : LESSON) + ' · Informatik Maschinenbau';   // sichtbar „Termin 01“, die Kennung bleibt Schlüssel
+  var BASE_TITLE = 'Programmieren ' + (window.KursTermine ? window.KursTermine.lang(LESSON) : LESSON) + ' · Informatik Maschinenbau';   // sichtbar „Termin 01“, die Kennung bleibt Schlüssel
   var MARK = { open: 'circle', part: 'half', done: 'done' };  // Icon-IDs im Sprite
   var MARK_TXT = { open: 'offen', part: 'begonnen', done: 'gelöst' };
 
@@ -39,36 +41,198 @@
   tasks.forEach(function (t, i) { index[t.id] = i; });
   var current = -1;
 
-  /* ── Programmierstationen: Aufgabenstellung links, Editor mit Knöpfen und Ergebnis rechts ──
-     Gilt für Stationen mit genau einer Code-Aufgabe (data-a="code" oder "run") mit Editor. Das Gerüst steht immer da;
-     ob zwei Spalten daraus werden, entscheidet labor.css per Container-Query (schmal: wie bisher untereinander).
-     Links: alles vor der Aufgabe (Einleitung, Bilder) und ihre Aufgabenstellung bis zum Editor, rechts die Aufgabe selbst.
-     Was hinter der Aufgabe steht (z. B. Erklärschritte), bleibt unter beiden Spalten. */
-  function baueSpalten(sec) {
-    var arten = $$('.a-task[data-a]', sec);
-    if (arten.length !== 1) return;
-    var a = arten[0], art = a.getAttribute('data-a');
-    if (art !== 'code' && art !== 'run') return;
-    var ed = $('.a-editor', a);
-    if (!ed || ed.parentNode !== a || a.parentNode !== sec) return;
-    var kopf = $('.l-task__head', sec);
-    var lese = el('div', { class: 'l-task__lese' });
-    var split = el('div', { class: 'l-task__split' });
-    var kids = Array.prototype.slice.call(sec.children);
-    var pos = kids.indexOf(a);
-    kids.forEach(function (k, i) { if (i < pos && k !== kopf) lese.appendChild(k); });
-    Array.prototype.slice.call(a.children).forEach(function (k) {
-      if (k === ed) return;
-      if (k.compareDocumentPosition(ed) & Node.DOCUMENT_POSITION_FOLLOWING) lese.appendChild(k);   // steht vor dem Editor
-    });
-    sec.insertBefore(split, a);
-    split.appendChild(lese);
-    a.classList.add('l-task__werk');
-    split.appendChild(a);
-    sec.classList.add('l-task--code');
-    sec._code = a;
+  /* ── Arbeitsfläche: Aufgabenstellung links, Arbeitsfeld rechts ──
+     Gilt für jede Station mit Arbeitsfeld, außer Lernstationen (data-art="lernen"). Läuft, nachdem aufgaben.js und
+     pap-editor.js ihre Bedienteile gebaut haben. Die Aufgabe (.a-task) selbst wird zum Zweispalter, damit alles,
+     was zu ihr gehört, in ihr bleibt:
+       .l-lese   Stationskopf, Einleitung, Aufgabentext, Plan, Roboterwelt
+       .l-griff  ziehbarer Teiler
+       .l-werk   Knopfleiste (fester Platz), Editor bzw. Arbeitsfeld, darunter Ausgabe und Ergebnisse */
+  var FELD = { code: '.k-lauf, .a-editor', run: '.k-lauf, .a-editor', klausur: '.k-lauf, .a-editor', gap: '.a-gap__code, .k-copy:has(> .a-gap__code)', trace: '.a-trace', parsons: '.a-p-cols', 'pap-zeichnen': '.ped-task' };
+  var LINKS = '.a-explain, .a-help, .k-roboter';   // gehört zum Auftrag, auch wenn es hinter dem Arbeitsfeld steht
+  function kinder(n) { return Array.prototype.slice.call(n.children); }
+  function anhaengen(ziel, liste) { liste.forEach(function (k) { if (k) ziel.appendChild(k); }); }
+
+  function baueRechts(a, werk, rest) {
+    var art = a.getAttribute('data-a'), editor = art === 'code' || art === 'run' || art === 'klausur';
+    var feld = rest.filter(function (k) { return k.matches(FELD[art]); })[0];
+    var leiste = art === 'trace' ? $('.a-bar', feld) : rest.filter(function (k) { return k.classList.contains('a-bar'); })[0];
+    var melde = el('div', { class: 'l-melde' });
+    var rollt = el('div', { class: 'l-rollt', tabindex: '-1' });
+    var unten = el('div', { class: 'l-unten' }, [melde, rollt]);
+    if (leiste) {
+      /* Meldungen stehen in ihrer eigenen Zeile fester Höhe: Sie verschieben weder Knöpfe noch Arbeitsfeld */
+      anhaengen(melde, [$('.a-sum', leiste), $('.a-status', leiste), $('.k-term__abbruch', leiste)]);
+      /* Der Umschalter für die Eingabe gehört zur Ausgabe; „Lösung“ und „Zurücksetzen“ stehen rechts in der Meldezeile,
+         damit die Knopfleiste auch in schmalen Spalten einzeilig bleibt. Ablauf und Zeilen behalten ihre zwei Knöpfe. */
+      var umschalter = $('.k-imodus', leiste);
+      if (umschalter) rollt.appendChild(umschalter);
+      if (art !== 'trace' && art !== 'parsons') {
+        var neben = kinder(leiste).filter(function (b) { return b.matches('.k-btn--link'); });
+        if (neben.length) { var rechts = el('span', { class: 'l-neben' }); anhaengen(rechts, neben); melde.appendChild(rechts); }
+      }
+      /* „Prüfen“ zuerst */
+      var haupt = kinder(leiste).filter(function (b) { return /^(Prüfen|Abgeben und prüfen|Zeile prüfen)$/.test(b.textContent); })[0];
+      if (haupt) leiste.insertBefore(haupt, leiste.firstChild);
+      werk.appendChild(leiste);
+    }
+    if (art === 'trace') anhaengen(melde, [$('.a-trace__msg', feld)]);
+    if (art === 'parsons') anhaengen(melde, [$('.a-p-fb', a)]);
+    rest = rest.filter(function (k) { return k.parentNode === a; });
+    if (editor) {
+      var zone = el('div', { class: 'l-feld' }, [feld]);
+      var aus = $('.k-lauf__aus', feld);
+      if (aus) rollt.appendChild(aus);
+      werk.appendChild(zone);
+    } else if (art === 'pap-zeichnen') {
+      werk.appendChild(feld);
+    } else rollt.appendChild(feld);
+    anhaengen(rollt, rest.filter(function (k) { return k !== feld && k !== leiste; }));
+    werk.appendChild(unten);
+    werk.classList.add('l-werk--' + (editor ? 'editor' : (art === 'pap-zeichnen' ? 'plan' : 'frei')));
+    /* Neues Ergebnis, neuer Tipp, Lösung: in der unteren Fläche ins Bild rollen (nur sie, nie die Seite) */
+    function zeige(n) { if (n) rollt.scrollTop += n.getBoundingClientRect().top - rollt.getBoundingClientRect().top - 4; }
+    new MutationObserver(function (liste) {
+      var ziel = null;
+      liste.forEach(function (m) {
+        var t = m.target;
+        if (m.type === 'attributes') { if (!t.hidden && t.matches('.a-solution, .a-scheme')) ziel = t; }
+        else if (t.classList.contains('a-results') && m.addedNodes.length) ziel = t;
+        else if (t.classList.contains('a-hintbox') && m.addedNodes.length) ziel = m.addedNodes[0];
+      });
+      if (ziel) zeige(ziel);
+    }).observe(rollt, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] });
+    unten.addEventListener('click', ausgabeOben);
+    if (leiste) leiste.addEventListener('click', ausgabeOben);
+    function ausgabeOben(e) {
+      var b = e.target.closest ? e.target.closest('button') : null;
+      if (b && /^(Ausführen|Zurücksetzen|Neu schreiben)$/.test(b.textContent)) rollt.scrollTop = 0;
+    }
+    /* Was später an die Aufgabe gehängt wird (z. B. „Ich hänge“ aus app/protokoll.js), gehört in die untere Fläche */
+    new MutationObserver(function (liste) {
+      liste.forEach(function (m) {
+        Array.prototype.forEach.call(m.addedNodes, function (n) {
+          if (n.nodeType !== 1 || n.parentNode !== a || n.matches('.l-lese, .l-griff, .l-werk')) return;
+          (n.classList.contains('k-roboter') ? $('.l-lese', a) : rollt).appendChild(n);
+        });
+      });
+    }).observe(a, { childList: true });
   }
-  tasks.forEach(baueSpalten);
+
+  function baueFlaeche(sec) {
+    if (sec.getAttribute('data-art') === 'lernen') return;
+    var aufgaben = kinder(sec).filter(function (k) {
+      return k.matches('.a-task[data-a]') && FELD[k.getAttribute('data-a')] && kinder(k).some(function (c) { return c.matches(FELD[k.getAttribute('data-a')]); });
+    });
+    if (!aufgaben.length) return;
+    var kopf = $('.l-task__head', sec), mehrere = aufgaben.length > 1;
+    var davor = [], vorige = null;
+    kinder(sec).forEach(function (k) {
+      if (k === kopf && mehrere) return;
+      if (aufgaben.indexOf(k) < 0) { davor.push(k); return; }
+      var lese = el('div', { class: 'l-lese' }), werk = el('div', { class: 'l-werk' });
+      var eigene = kinder(k), art = k.getAttribute('data-a'), ab = -1;
+      eigene.forEach(function (c, i) { if (ab < 0 && c.matches(art === 'trace' ? FELD.trace : '.a-bar, ' + FELD[art])) ab = i; });
+      anhaengen(lese, davor);
+      anhaengen(lese, eigene.filter(function (c, i) { return i < ab || c.matches(LINKS); }));
+      var rest = eigene.filter(function (c, i) { return i >= ab && !c.matches(LINKS); });
+      k.classList.add('l-split');
+      k.appendChild(lese);
+      k.appendChild(el('div', { class: 'l-griff', role: 'separator', tabindex: '0', 'aria-orientation': 'vertical', 'aria-label': 'Breite der Aufgabenstellung', 'aria-valuemin': '0', 'aria-valuemax': String(RASTEN[RASTEN.length - 1]) }));
+      k.appendChild(werk);
+      /* Das Eingabefeld zum gewählten Plan-Symbol sitzt links unter dem Auftrag */
+      if (art === 'pap-zeichnen' && $('.ped-panel', k)) lese.appendChild($('.ped-panel', k));
+      baueRechts(k, werk, rest);
+      davor = []; vorige = lese;
+    });
+    anhaengen(vorige, davor);
+    sec.classList.add('l-task--flaeche');
+    if (mehrere) {
+      /* Mehrere Aufgaben in einer Station: eine zur Zeit, Umschalter im Stationskopf */
+      var wahl = el('div', { class: 'l-wahl', role: 'group', 'aria-label': 'Aufgabe dieser Station' });
+      var knoepfe = aufgaben.map(function (a, i) {
+        var b = el('button', { type: 'button', class: 'l-wahl__knopf', text: 'Aufgabe ' + (i + 1) });
+        b.addEventListener('click', function () { waehle(i); });
+        wahl.appendChild(b); return b;
+      });
+      var waehle = function (n) {
+        aufgaben.forEach(function (a, i) { a.hidden = i !== n; knoepfe[i].setAttribute('aria-pressed', i === n ? 'true' : 'false'); });
+        messen(aufgaben[n]);
+      };
+      kopf.appendChild(wahl);
+      waehle(0);
+    }
+    $$('.l-griff', sec).forEach(teiler);
+  }
+
+  /* ── Teiler: folgt dem Finger 1:1, rastet beim Loslassen (auch mit Schwung), je Gerät gemerkt ── */
+  var RASTEN = [0, 40, 60];
+  var TEILER_KEY = 'inf-mb-app:teiler';
+  var anteil = 40;
+  try { var gemerkt = localStorage.getItem(TEILER_KEY); if (RASTEN.indexOf(Number(gemerkt)) >= 0 && gemerkt !== null) anteil = Number(gemerkt); } catch (e) { /* ohne Speicher: 40 % */ }
+  function setzeAnteil(p) {
+    document.documentElement.style.setProperty('--teiler', p + '%');
+    document.documentElement.classList.toggle('teiler-zu', p < 2);
+    $$('.l-griff', lab).forEach(function (g) { g.setAttribute('aria-valuenow', String(Math.round(p))); });
+  }
+  function raste(p) {
+    anteil = RASTEN.reduce(function (a, r) { return Math.abs(r - p) < Math.abs(a - p) ? r : a; });
+    setzeAnteil(anteil);
+    try { localStorage.setItem(TEILER_KEY, String(anteil)); } catch (e) { /* gilt nur für diese Seite */ }
+  }
+  function teiler(griff) {
+    var zug = null;
+    var split = griff.parentNode;
+    griff.addEventListener('pointerdown', function (e) {
+      if (e.button) return;
+      e.preventDefault();
+      /* Wer mitten im Einrasten zugreift, übernimmt die Stelle, die gerade zu sehen ist */
+      var lese = griff.previousElementSibling.getBoundingClientRect(), breite = split.getBoundingClientRect().width;
+      var jetzt = 100 * lese.width / breite;
+      document.documentElement.classList.add('teiler-zieht');
+      setzeAnteil(jetzt);
+      griff.setPointerCapture(e.pointerId);
+      zug = { x: e.clientX, p: jetzt, breite: breite, spur: [[e.timeStamp, jetzt]] };
+    });
+    griff.addEventListener('pointermove', function (e) {
+      if (!zug) return;
+      var p = zug.p + 100 * (e.clientX - zug.x) / zug.breite;
+      var max = RASTEN[RASTEN.length - 1];
+      if (p > max) p = max + (p - max) / 3;   // hinter der letzten Raste zäher
+      p = Math.max(0, p);
+      zug.spur.push([e.timeStamp, p]);
+      if (zug.spur.length > 4) zug.spur.shift();
+      setzeAnteil(p);
+    });
+    function ende(e) {
+      if (!zug) return;
+      var a = zug.spur[0], b = zug.spur[zug.spur.length - 1];
+      var v = e.timeStamp - b[0] < 80 && b[0] > a[0] ? (b[1] - a[1]) / (b[0] - a[0]) : 0;   // % je ms
+      zug = null;
+      document.documentElement.classList.remove('teiler-zieht');
+      raste(b[1] + v * 120);
+    }
+    griff.addEventListener('pointerup', ende);
+    griff.addEventListener('pointercancel', ende);
+    griff.addEventListener('dblclick', function () { raste(40); });
+    griff.addEventListener('keydown', function (e) {
+      var i = RASTEN.indexOf(anteil), k = e.key;
+      var n = k === 'ArrowLeft' ? i - 1 : k === 'ArrowRight' ? i + 1 : k === 'Home' ? 0 : k === 'End' ? RASTEN.length - 1 : null;
+      if (n === null) return;
+      e.preventDefault();
+      raste(RASTEN[Math.max(0, Math.min(RASTEN.length - 1, n))]);
+    });
+  }
+
+  /* Editoren neu vermessen, nachdem sie sichtbar geworden sind */
+  function messen(wurzel) {
+    requestAnimationFrame(function () {
+      $$('textarea.ke-source', wurzel).forEach(function (ta) {
+        var c = window.KursEditor && window.KursEditor.controller(ta);
+        if (c && c.view && c.view.requestMeasure) c.view.requestMeasure();
+      });
+    });
+  }
 
   /* Knobelaufgaben (data-knobel, Teil K) sind freiwillig: Status und Bearbeitung wie bei jeder Aufgabe, aber sie
      zählen nirgends mit. countable() ist die Menge, die zählt („x/11“, Fortschritt); statusNodes() die, deren
@@ -94,20 +258,19 @@
   }
 
   /* ── Kopf jeder Station, Liste, Auswahlmenü ──────────────── */
-  var partName = { A: 'Teil A · Im Labor', B: 'Teil B · Training zu Hause', K: 'Knobelaufgaben (freiwillig)' };
+  var partName = { A: 'Im Termin', B: 'Zu Hause', K: 'Extra' };
   var partNo = { A: 0, B: 0, K: 0 }, partTotal = { A: 0, B: 0, K: 0 };
   tasks.forEach(function (t) { if (!t.hasAttribute('data-nonumber')) partTotal[t.getAttribute('data-part')]++; });
   var listBox = $('[data-lab-items]', lab);
-  var select = $('#lab-select');
   var items = {};
 
   ['A', 'B', 'K'].forEach(function (part) {
     var inPart = tasks.filter(function (t) { return t.getAttribute('data-part') === part; });
     if (!inPart.length) return;
     var kn = part === 'K';
-    var h = el('h2', { class: 'lab__group' + (kn ? ' lab__group--knobel' : ''), text: kn ? partName.K : partName[part] + (part === 'A' ? ' (im Termin)' : (lab.getAttribute('data-training') === 'freiwillig' ? ' (freiwillig)' : ' (Pflicht)')) });
+    var titel = part === 'B' ? 'Zu Hause weiter' + (lab.getAttribute('data-training') === 'freiwillig' ? ' (freiwillig)' : '') : partName[part];
+    var h = el('h2', { class: 'lab__group' + (kn ? ' lab__group--knobel' : '') + (part === 'B' ? ' lab__group--zuhause' : ''), text: titel });
     var ol = el('ol', { class: 'lab__items' + (kn ? ' lab__items--knobel' : '') });
-    var og = el('optgroup', { label: partName[part] });
     inPart.forEach(function (t) {
       var nonum = t.hasAttribute('data-nonumber');
       if (!nonum) partNo[part]++;
@@ -118,7 +281,7 @@
       var meta = !!(st || metaMin);
       // Kopf der Station
       var kick = $('.l-task__kicker', t);
-      if (kick) kick.textContent = kn ? 'Knobelaufgabe · freiwillig' : partName[part] + ' · ' + (nonum ? 'Zum Schluss' : (part === 'B' ? 'Aufgabe ' : 'Station ') + n + ' von ' + partTotal[part]);
+      if (kick) kick.textContent = kn ? 'Extra · freiwillig' : partName[part] + ' · ' + (nonum ? 'Zum Schluss' : (part === 'B' ? 'Aufgabe ' : 'Station ') + n + ' von ' + partTotal[part]);
       var mt = $('.l-task__meta', t);
       if (mt) {
         var bits = [];
@@ -144,19 +307,17 @@
       var a = el('a', { class: 'lab__item', href: '#' + t.id }, [mark, name, sr]);
       ol.appendChild(el('li', null, [a]));
       items[t.id] = { a: a, mark: mark, sr: sr };
-      var opt = el('option', { value: t.id, text: (part === 'B' ? 'Training ' : '') + n + ' · ' + title });
-      og.appendChild(opt);
     });
     listBox.appendChild(h); listBox.appendChild(ol);
-    if (select) select.appendChild(og);
   });
 
   /* Ist die Programmieraufgabe der Station gelöst, wird „Weiter“ der rote Hauptknopf (Prüfen wird dafür in aufgaben.js zweitrangig) */
   function refreshPager() {
-    if (!next || current < 0) return;
+    if (current < 0) return;
     var t = tasks[current];
-    var fertig = !!t._code && statusOf(t) === 'done';
-    next.classList.toggle('k-btn--ghost', !fertig);
+    var fertig = t.classList.contains('l-task--flaeche') && statusOf(t) === 'done';
+    if (next) next.classList.toggle('k-btn--ghost', !fertig);
+    if (nach) nach.classList.toggle('is-dran', fertig);
   }
 
   function refreshStatus() {
@@ -190,61 +351,42 @@
     }
   }
 
-  /* ── Aufgabenliste ein- und ausklappen (je Gerät gemerkt, kein Abgleich mit dem Konto) ── */
-  var LISTE_KEY = 'inf-mb-app:aufgabenleiste';
-  var listNav = $('.lab__list', lab), foldBtn = $('[data-lab-fold]', lab), countEl = $('[data-lab-count]', lab);
-  function setFold(zu, merken) {
-    if (!listNav || !foldBtn) return;
-    document.documentElement.classList.toggle('lab-liste-zu', zu);
-    if (zu) listNav.setAttribute('data-zu', ''); else listNav.removeAttribute('data-zu');
-    foldBtn.setAttribute('aria-expanded', zu ? 'false' : 'true');
-    foldBtn.setAttribute('aria-label', zu ? 'Aufgabenliste ausklappen' : 'Aufgabenliste einklappen');
-    if (merken) { try { if (zu) localStorage.setItem(LISTE_KEY, 'zu'); else localStorage.removeItem(LISTE_KEY); } catch (e) { /* gesperrt: gilt nur für diese Seite */ } }
+  /* ── Aufgabenliste: Überlagerung unter dem Knopf „5/8“ ───── */
+  var listNav = $('.lab__list', lab), listeBtn = $('[data-lab-liste]');
+  var countEl = $('[data-lab-count]');
+  var schleier = el('div', { class: 'app-schleier', hidden: '' });
+  lab.appendChild(schleier);
+  function liste(auf, fokusZurueck) {
+    if (!listNav || !listeBtn) return;
+    if (auf === listNav.hasAttribute('data-offen')) return;
+    listNav.toggleAttribute('data-offen', auf);
+    schleier.hidden = !auf;
+    listeBtn.setAttribute('aria-expanded', auf ? 'true' : 'false');
+    if (auf) {
+      var akt = $('[aria-current="page"]', listNav) || $('.lab__item', listNav);
+      if (akt) { akt.scrollIntoView({ block: 'nearest' }); akt.focus({ preventScroll: true }); }
+    } else if (fokusZurueck) listeBtn.focus();
   }
-  if (foldBtn) {
-    foldBtn.addEventListener('click', function () { setFold(foldBtn.getAttribute('aria-expanded') === 'true', true); });
-    var gemerkt = null;
-    try { gemerkt = localStorage.getItem(LISTE_KEY); } catch (e) { /* ohne Speicher: ausgeklappt */ }
-    setFold(gemerkt === 'zu', false);
+  if (listeBtn) listeBtn.addEventListener('click', function () { liste(!listNav.hasAttribute('data-offen')); });
+  schleier.addEventListener('click', function () { liste(false); });
+  if (listNav) {
+    listNav.addEventListener('click', function (e) { if (e.target.closest('.lab__item, [data-lab-zu]')) liste(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && listNav.hasAttribute('data-offen')) { e.preventDefault(); liste(false, true); } });
   }
-
-  /* ── Werkzeugkasten: Schublade ───────────────────────────── */
-  var toolbox = $('#lab-toolbox');
-  var toolboxHome = toolbox ? toolbox.parentNode : null;
-  var drawer = $('#lab-drawer');
-  var toolBtn = $('#lab-toolbox-btn');
-  var drawerClose = null;
-  if (drawer && toolbox) {
-    drawerClose = el('button', { type: 'button', class: 'k-btn k-btn--link k-btn--small', text: 'Werkzeugkasten schließen' });
-    drawerClose.addEventListener('click', function () { setToolbox(false, true); });
-  }
-  function setToolbox(open, focusBtn) {
-    if (!drawer || !toolbox || !toolBtn) return;
-    var onFirst = current === 0;
-    if (onFirst) { toolboxHome.appendChild(toolbox); drawer.hidden = true; toolBtn.hidden = true; toolBtn.setAttribute('aria-expanded', 'false'); return; }
-    toolBtn.hidden = false;
-    if (open) {
-      drawer.innerHTML = '';
-      drawer.appendChild(toolbox);
-      drawer.appendChild(el('p', { class: 'lab__drawerfoot' }, [drawerClose]));
-      drawer.hidden = false;
-    } else {
-      drawer.hidden = true;
-      toolboxHome.appendChild(toolbox);
-    }
-    toolBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (focusBtn && !open) toolBtn.focus();
-  }
-  if (toolBtn) toolBtn.addEventListener('click', function () { setToolbox(toolBtn.getAttribute('aria-expanded') !== 'true'); });
 
   /* ── Anzeigen ────────────────────────────────────────────── */
   var prev = $('#lab-prev'), next = $('#lab-next');
+  var vor = $('[data-lab-vor]'), nach = $('[data-lab-nach]');
+  var main = $('.lab__main', lab);
+  /* Blättern und „Nächster Schritt“ rollen mit der Aufgabe: unten in der linken Spalte bzw. am Ende der Station */
+  var fuss = el('div', { class: 'l-fuss' });
+  anhaengen(fuss, [$('.lab__pager', lab), $('.app-weiter')]);
   var ersteKnobel = null;
   tasks.forEach(function (t) { if (!ersteKnobel && istKnobel(t)) ersteKnobel = t; });
   var knobelHinweis = null;
   if (ersteKnobel && next && next.parentNode) {
-    var knobelLink = el('a', { href: '#' + ersteKnobel.id, text: 'Knobelaufgaben ansehen' });
-    knobelHinweis = el('p', { class: 'lab__knobelhint', id: 'lab-knobelhint' }, ['Das war die letzte Pflichtaufgabe. Wenn du Lust auf mehr hast, gibt es noch Knobelaufgaben (freiwillig). ', knobelLink]);
+    var knobelLink = el('a', { href: '#' + ersteKnobel.id, text: 'Extra ansehen' });
+    knobelHinweis = el('p', { class: 'lab__knobelhint', id: 'lab-knobelhint' }, ['Das war die letzte Pflichtaufgabe. Wenn du Lust auf mehr hast, gibt es noch Extra-Aufgaben (freiwillig). ', knobelLink]);
     knobelHinweis.hidden = true;
     next.parentNode.appendChild(knobelHinweis);
   }
@@ -259,8 +401,8 @@
       var it = items[k];
       if (k === t.id) it.a.setAttribute('aria-current', 'page'); else it.a.removeAttribute('aria-current');
     });
-    if (select) select.value = t.id;
-    setToolbox(false);
+    liste(false);
+    ($('.l-split:not([hidden]) .l-lese', t) || main).appendChild(fuss);
     // Zurück / Weiter
     function setLink(a, k, dir) {
       if (!a) return;
@@ -272,6 +414,12 @@
       a.appendChild(el('span', { class: 'lab__pagerto', text: tasks[k].getAttribute('data-title') }));
     }
     setLink(prev, i - 1, -1); setLink(next, i + 1, 1);
+    [[vor, i - 1, 'Vorige Aufgabe: '], [nach, i + 1, 'Nächste Aufgabe: ']].forEach(function (x) {
+      var k = x[0], ziel = tasks[x[1]];
+      if (!k) return;
+      if (ziel) { k.setAttribute('href', '#' + ziel.id); k.removeAttribute('aria-disabled'); k.setAttribute('aria-label', x[2] + ziel.getAttribute('data-title')); }
+      else { k.removeAttribute('href'); k.setAttribute('aria-disabled', 'true'); }
+    });
     refreshPager();
     // Nach der letzten Pflichtstation führt „Weiter“ nicht stillschweigend in die freiwilligen Knobelaufgaben
     var vorKnobel = !istKnobel(t) && !!tasks[i + 1] && istKnobel(tasks[i + 1]);
@@ -279,16 +427,9 @@
     if (knobelHinweis) knobelHinweis.hidden = !vorKnobel;
     document.title = t.getAttribute('data-title') + ' · ' + BASE_TITLE;
     if (!statusNodes(t).length && t.getAttribute('data-seen') !== 'manual' && markSeen(t.id)) refreshStatus();
-    // Editoren in der jetzt sichtbaren Station neu vermessen
-    requestAnimationFrame(function () {
-      $$('textarea.ke-source', t).forEach(function (ta) {
-        var c = window.KursEditor && window.KursEditor.controller(ta);
-        if (c && c.view && c.view.requestMeasure) c.view.requestMeasure();
-      });
-    });
+    messen(t);
     if (!initial) {
-      var top = lab.getBoundingClientRect().top + window.pageYOffset;
-      if (window.pageYOffset > top) window.scrollTo(0, Math.max(0, top - 8));
+      main.scrollTop = 0;
       var h = $('.l-task__title', t);
       if (h) { try { h.focus({ preventScroll: true }); } catch (e) { h.focus(); } }
     }
@@ -299,7 +440,6 @@
     show(index[id] !== undefined ? id : tasks[0].id, initial);
   }
   window.addEventListener('hashchange', function () { fromHash(false); });
-  if (select) select.addEventListener('change', function () { location.hash = '#' + select.value; });
   document.addEventListener('kurs:progress', refreshStatus);
   // Code-Review gilt erst nach „Auflösen“ als erledigt. Ist die Auflösung noch gesperrt, zählt das abgegebene Markieren.
   $$('[data-seen="manual"] [data-mirror-check]', lab).forEach(function (b) {
@@ -310,12 +450,82 @@
     });
   });
 
+  setzeAnteil(anteil);
   refreshStatus();
   fromHash(true);
-  // Deep-Link: nicht mitten in die Seite springen, damit Aufgabenliste bzw. Auswahlmenü sichtbar bleiben
-  if (location.hash) {
-    window.addEventListener('load', function () { setTimeout(function () { window.scrollTo(0, 0); }, 30); });
+  /* Die Bedienteile der Aufgaben entstehen erst mit DOMContentLoaded (aufgaben.js, pap-editor.js): danach aufteilen */
+  function aufteilen() {
+    tasks.forEach(baueFlaeche);
+    setzeAnteil(anteil);
+    var t = tasks[current];
+    ($('.l-split:not([hidden]) .l-lese', t) || main).appendChild(fuss);
+    refreshPager();
+    messen(t);
   }
-  if (!location.hash) { /* Standardstart ohne Hash: Adresse sauber lassen */ }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', aufteilen); else aufteilen();
+
+  /* ── Bildschirmtastatur: Kopf, Titel und Ausgabe klappen weg, darüber eine Zeile mit den Zeichen für Python ── */
+  var vv = window.visualViewport;
+  var html = document.documentElement;
+  var ZEICHEN = [['Einzug', '    ', 'Einrücken'], [':'], ['('], [')'], ['"'], ['='], ['<'], ['>'], ['←', -1, 'Cursor nach links'], ['→', 1, 'Cursor nach rechts']];
+  var zeichen = el('div', { class: 'l-zeichen', role: 'toolbar', 'aria-label': 'Zeichen einfügen', hidden: '' });
+  function feldMitFokus() {
+    var a = document.activeElement;
+    return a && lab.contains(a) && a.matches('.cm-content, textarea, input:not([type="checkbox"]):not([type="radio"])') && !a.readOnly ? a : null;
+  }
+  function ansicht(a) {
+    var t = $$('textarea.ke-source', lab).filter(function (ta) { var c = window.KursEditor && window.KursEditor.controller(ta); return c && c.view && c.view.contentDOM === a; })[0];
+    return t ? window.KursEditor.controller(t).view : null;
+  }
+  function tippe(was) {
+    var a = feldMitFokus();
+    if (!a) return;
+    var view = ansicht(a);
+    if (view) {
+      var sel = view.state.selection.main;
+      if (typeof was === 'number') view.dispatch({ selection: { anchor: Math.max(0, Math.min(view.state.doc.length, sel.head + was)) }, scrollIntoView: true });
+      else view.dispatch(Object.assign(view.state.replaceSelection(was), { scrollIntoView: true, userEvent: 'input.type' }));
+    } else {
+      var von = a.selectionStart, bis = a.selectionEnd;
+      if (typeof was === 'number') { var p = Math.max(0, von + was); a.setSelectionRange(p, p); }
+      else { a.setRangeText(was, von, bis, 'end'); a.dispatchEvent(new Event('input', { bubbles: true })); }
+    }
+  }
+  ZEICHEN.forEach(function (z) {
+    var b = el('button', { type: 'button', class: 'l-zeichen__knopf', text: z[0] });
+    if (z[2]) b.setAttribute('aria-label', z[2]);
+    b.addEventListener('pointerdown', function (e) { e.preventDefault(); });   // der Fokus bleibt im Feld, die Tastatur offen
+    b.addEventListener('click', function () { tippe(z[1] === undefined ? z[0] : z[1]); });
+    zeichen.appendChild(b);
+  });
+  document.body.appendChild(zeichen);
+  function tastatur() {
+    if (!vv) return;
+    var a = feldMitFokus();
+    var offen = !!a && vv.scale < 1.1 && vv.height < window.innerHeight * 0.75;
+    var war = html.classList.contains('kbd-offen');
+    html.classList.toggle('kbd-offen', offen);
+    zeichen.hidden = !offen;
+    if (!offen) return;
+    html.style.setProperty('--vv-oben', vv.offsetTop + 'px');
+    html.style.setProperty('--vv-hoehe', vv.height + 'px');
+    if (war) return;
+    requestAnimationFrame(function () {
+      var view = ansicht(a);
+      if (view) { view.requestMeasure(); view.dispatch({ scrollIntoView: true }); } else a.scrollIntoView({ block: 'center' });
+    });
+  }
+  if (vv) {
+    vv.addEventListener('resize', tastatur);
+    vv.addEventListener('scroll', tastatur);
+    document.addEventListener('focusin', tastatur);
+    document.addEventListener('focusout', function () { setTimeout(tastatur, 0); });
+    /* Ausführen und Prüfen schließen die Tastatur, damit die Ausgabe zu sehen ist */
+    lab.addEventListener('click', function (e) {
+      var a = feldMitFokus();
+      if (a && html.classList.contains('kbd-offen') && e.target.closest('.a-bar button')) a.blur();
+    });
+  }
+
   window.KursLabor = { show: function (id) { location.hash = '#' + id; }, status: statusOf, refresh: refreshStatus };
 })();

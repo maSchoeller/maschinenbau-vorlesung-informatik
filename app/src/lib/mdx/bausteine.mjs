@@ -268,8 +268,8 @@ export function bausteine({ ordner = null, datei = 'MDX' } = {}) {
         h('figcaption', null, kinder.length ? ausgepackt(kinder) : titel));
     },
 
-    /* Labor: Aufgabenliste, Kopfzeile mit Auswahl und Werkzeugkasten-Knopf, Stationen, Blättern */
-    Labor({ nr, name, lerneinheit, zuhause, training, kinder }) {
+    /* Seite „Programmieren“: Aufgabenliste (Überlagerung, ihr Knopf steht in der Kopfzeile), Stationen, Blättern */
+    Labor({ name, zuhause, training, kinder }) {
       if (training !== undefined && training !== 'freiwillig') throw new Error(`<Labor>: training ist "freiwillig" oder fehlt, nicht "${training}"`);
       const k = ohneLeerraum(kinder);
       const stationen = k.filter((x) => hatKlasse(x, 'l-task'));
@@ -283,29 +283,23 @@ export function bausteine({ ordner = null, datei = 'MDX' } = {}) {
       if (stationen[0].attrs['data-knobel'] || !stationen[0].kinder.some((x) => hatKlasse(x, 'lab__toolbox'))) throw new Error('<Labor>: die erste <Station> muss den <Werkzeugkasten> enthalten');
       /* training="freiwillig": die Aufgaben in Teil B zählen nirgends mit (data-freiwillig an der Aufgabe) */
       if (training === 'freiwillig') stationen.filter((x) => x.attrs['data-part'] === 'B').forEach((x) => aufgabenIn(x.kinder).forEach((a) => { a.attrs['data-freiwillig'] = true; }));
-      const zeichen = (n, text) => h('span', null, h('svg', { class: 'k-ic', 'aria-hidden': 'true', focusable: 'false' }, h('use', { href: `../assets/img/icons.svg#i-${n}` })), ' ' + text);
+      const symbol = (n) => h('svg', { class: 'k-ic', 'aria-hidden': 'true', focusable: 'false' }, h('use', { href: `../assets/img/icons.svg#i-${n}` }));
+      const zeichen = (n, text) => h('span', null, symbol(n), ' ' + text);
       return h('div', { class: 'lab', 'data-lab': true, 'data-zuhause': zuhause, 'data-training': training },
-        h('nav', { class: 'lab__list', 'aria-label': 'Aufgabenliste' },
+        h('nav', { class: 'lab__list', id: 'lab-liste', 'aria-label': 'Aufgabenliste' },
           h('div', { class: 'lab__listhead' },
-            h('button', { type: 'button', class: 'lab__fold', 'data-lab-fold': true, 'aria-expanded': 'true', 'aria-label': 'Aufgabenliste einklappen' },
-              h('svg', { class: 'k-ic', 'aria-hidden': 'true', focusable: 'false' }, h('use', { href: '../assets/img/icons.svg#i-chevron-left' }))),
-            h('p', { class: 'lab__title' }, 'Programmierlabor ' + String(name).replace(/^Termin (?=\d)/, 'Termin ')), h('a', { class: 'lab__back', href: lerneinheit }, '← Lerneinheit')),
-          h('p', { class: 'lab__count', 'data-lab-count': true }),
+            h('p', { class: 'lab__title' }, 'Aufgaben · ' + name),
+            h('button', { type: 'button', class: 'lab__zu', 'data-lab-zu': true, 'aria-label': 'Aufgabenliste schließen' }, symbol('x'))),
           h('div', { class: 'a-progress', 'data-a-progress': true },
             h('span', { class: 'a-progress__bar' }, h('span', { class: 'a-progress__fill' })),
             h('span', { class: 'a-progress__text' }, '0 Aufgaben gelöst')),
           h('p', { class: 'lab__legend k-small k-muted' }, zeichen('circle', 'offen'), zeichen('half', 'begonnen'), zeichen('done', 'gelöst')),
           h('div', { 'data-lab-items': true })),
         h('main', { id: 'inhalt', class: 'lab__main', tabindex: '-1' },
-          h('div', { class: 'lab__bar' },
-            h('div', { class: 'lab__select' }, h('label', { for: 'lab-select' }, 'Aufgabe'), h('select', { id: 'lab-select' })),
-            h('button', { type: 'button', class: 'k-btn k-btn--ghost k-btn--small', id: 'lab-toolbox-btn', 'aria-expanded': 'false', 'aria-controls': 'lab-drawer' }, 'Werkzeugkasten')),
-          h('section', { class: 'lab__drawer', id: 'lab-drawer', 'aria-label': 'Werkzeugkasten', hidden: true }),
           k,
           h('nav', { class: 'lab__pager', 'aria-label': 'Zwischen Aufgaben wechseln' },
             h('a', { class: 'k-btn k-btn--ghost', id: 'lab-prev', href: '#' + stationen[0].attrs.id }, '← Zurück'),
-            h('a', { class: 'k-btn k-btn--ghost', id: 'lab-next', href: '#' + stationen[1].attrs.id }, 'Weiter →'))),
-        h('div', { class: 'lab__dock', 'data-library-dock': true, 'data-state': 'off' }));
+            h('a', { class: 'k-btn k-btn--ghost', id: 'lab-next', href: '#' + stationen[1].attrs.id }, 'Weiter →'))));
     },
     Werkzeugkasten: ({ kinder }) => h('div', { class: 'lab__toolbox', id: 'lab-toolbox' }, h('div', { class: 'a-syntax-list' }, ohneLeerraum(kinder))),
     Syntaxkarte: ({ id, nr, titel, kinder }) => h('article', { class: 'a-syntax', 'aria-labelledby': id },
