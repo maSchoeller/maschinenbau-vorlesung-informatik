@@ -223,7 +223,7 @@ function videoSeite() {
   const entwurf = new Set((fs.existsSync(kj) ? JSON.parse(fs.readFileSync(kj, 'utf8')).entwuerfe || [] : []).flatMap((e) => [e.lerneinheit, e.labor]).filter(Boolean));
   for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.html') && !entwurf.has('lektionen/' + x)).sort()) {
     const h = fs.readFileSync(path.join(dir, f), 'utf8');
-    if (!/id="videos"|<figure class="k-video"/.test(h)) continue;
+    if (!/id="videos"|<figure class="k-video[^"]*"/.test(h)) continue;
     const m = [...h.matchAll(/<source src="\.\.\/assets\/video\/([^"]+\.mp4)"/g)].map((x) => x[1]).filter((v) => fs.existsSync(path.join(DIST, 'assets', 'video', v)));
     if (m.length) return { seite: 'lektionen/' + f, videos: m };
   }

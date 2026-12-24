@@ -452,7 +452,9 @@
       ausgabeEl.classList.toggle('is-leer', !z.ausgabe.length && !fehlerNun);
       ausgabeEl.scrollTop = ausgabeEl.scrollHeight;
       sperre(einer, fertig); sperre(ende, fertig); sperre(zurueck, p === 0);
-      sag.textContent = p === 0 ? 'Noch keine Zeile ausgeführt.' : satzSumme(l, p);
+      /* Die Fehlermeldung steht schon in der Ausgabe; im Fuß wird sie nur vorgelesen, sonst wächst er um eine Zeile */
+      sag.textContent = p === 0 ? 'Noch keine Zeile ausgeführt.' : satzSumme(l, p).replace(fehlerNun ? ' ' + fehlerNun : '', '');
+      if (fehlerNun) sag.appendChild(el('span', { class: 'k-sr', text: ' ' + fehlerNun }));
     }
     function reset() { l = lauf(cfg); p = 0; baueCode(); zeige(); }
     auswahl.addEventListener('change', function () { cfg.fassung = auswahl.value; reset(); });

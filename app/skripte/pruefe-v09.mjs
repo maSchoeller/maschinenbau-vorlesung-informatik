@@ -70,9 +70,9 @@ async function spielzeugPruefung(p, s, text, kein) {
   await s.getByRole('button', { name: 'Von vorn' }).click();
   pruefe(await zellen() === '5 3 0 0' && await text(takte) === '0', 'Von vorn setzt alles zurück');
   /* Vermutungsprogramm */
-  await s.getByRole('radio', { name: 'Beispiel (Summe)' }).focus();
+  await s.getByRole('button', { name: 'Beispiel (Summe)' }).focus();
   await p.keyboard.press('ArrowRight');
-  pruefe(await s.getByRole('radio', { name: 'Vermutungsprogramm' }).getAttribute('aria-checked') === 'true', 'Pfeiltaste wählt das Vermutungsprogramm');
+  pruefe(await s.getByRole('button', { name: 'Vermutungsprogramm' }).getAttribute('aria-pressed') === 'true', 'Pfeiltaste wählt das Vermutungsprogramm');
   pruefe(await s.locator('.v09-zeile').count() === 6 && await zellen() === '4 0 0 0' && await text(takte) === '0', 'Vermutungsprogramm: 6 Zeilen, A ist 4, sonst nichts');
   pruefe(!/16/.test(await s.innerText()), 'vor dem ersten Takt steht die 16 nirgends');
   for (let i = 0; i < 4; i++) await befehl.click();
@@ -160,7 +160,7 @@ try {
   pruefe(await laufKnopf.getAttribute('aria-disabled') === 'true' && /zerlege zuerst/.test(await z.innerText()), '„Beide laufen lassen“ ist erst nach dem Zerlegen frei, ein Satz sagt warum');
   await laufKnopf.click({ force: true });
   pruefe(await z.locator('.v09-ausgabe').first().isHidden(), 'ein Klick auf den gesperrten Knopf ändert nichts');
-  await z.getByRole('radio', { name: '3 Saft' }).click();
+  await z.getByRole('button', { name: '3 Saft' }).click();
   await z.locator('select').selectOption('1.5');
   await z.getByRole('button', { name: 'Zerlegen' }).click();
   pruefe(await progs.nth(1).isVisible() && /def preis_von\(nr\):/.test(await progs.nth(1).innerText()) && /def antwort\(geld, preis\):/.test(await progs.nth(1).innerText()), 'nach „Zerlegen“ stehen die Funktionen preis_von und antwort da');
@@ -183,10 +183,10 @@ try {
   pruefe(await z.locator('.v09-ausgabe:visible').count() === 0, 'eine neue Eingabe räumt die Ausgaben weg');
   await laufKnopf.click();
   pruefe((await z.locator('.v09-ausgabe:visible').allInnerTexts()).every((t) => t.trim() === 'Ausgabe: Rest: 1.00'), 'bei 3 und 3.0 geben beide „Rest: 1.00“ aus');
-  await z.getByRole('radio', { name: '1 Cola' }).focus();
+  await z.getByRole('button', { name: '1 Cola' }).focus();
   await p.keyboard.press('ArrowRight');
-  pruefe(await z.getByRole('radio', { name: '2 Wasser' }).getAttribute('aria-checked') === 'true', 'Pfeiltaste wechselt das Getränk');
-  await z.getByRole('button', { name: 'Von vorn' }).first().click();
+  pruefe(await z.getByRole('button', { name: '2 Wasser' }).getAttribute('aria-pressed') === 'true', 'Pfeiltaste wechselt das Getränk');
+  await z.getByRole('button', { name: 'Von vorn', exact: true }).click();
   pruefe(await progs.nth(1).isHidden() && await z.locator('.v09-ausgabe:visible').count() === 0, 'Von vorn: wieder nur das lange Programm');
   pruefe(await kein(z), 'kein Gedankenstrich im Baustein');
 

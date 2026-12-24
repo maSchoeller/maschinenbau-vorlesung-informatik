@@ -77,14 +77,15 @@ try {
   pruefe(await text(ergebnis) === 'Vorschlag: Lernen' && await feld.locator('.v13-linie').count() === 3, 'mit 3 Nachbarn: Vorschlag Lernen, drei Linien');
   pruefe(await drei.getAttribute('aria-pressed') === 'true', '„3 Nachbarn“ ist markiert');
   /* Klick ins Feld: Tempo 7, Lautstärke 6 */
+  await feld.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
   let box = await feld.boundingBox();
-  const sk = box.width / 440, R = 36, F = 440;
+  const sk = box.width / 380, R = 36, F = 380;
   const px = (x) => box.x + (R + (x / 10) * (F - 2 * R)) * sk, py = (y) => box.y + (F - R - (y / 10) * (F - 2 * R)) * sk;
   await p.mouse.click(px(7), py(6));
   pruefe(await regler.nth(0).inputValue() === '7' && await regler.nth(1).inputValue() === '6', 'ein Klick ins Feld setzt beide Regler', [await regler.nth(0).inputValue(), await regler.nth(1).inputValue()]);
   pruefe(await text(ergebnis) === 'Vorschlag: Sport', '7, 6 mit 3 Nachbarn: Sport');
   await ein.click();
-  await feld.scrollIntoViewIfNeeded();
+  await feld.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
   box = await feld.boundingBox();
   await p.mouse.click(px(10), py(0));
   pruefe(await text(ergebnis) === 'Vorschlag: Lernen', '10, 0 mit 1 Nachbar: Lernen (Abstand 5,63)', await text(n.locator('.v13-nachbarn')));

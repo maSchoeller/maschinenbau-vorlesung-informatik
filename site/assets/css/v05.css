@@ -77,6 +77,8 @@
 /* Die Mitschrift ist so hoch wie Programm und Ausgabe daneben und scrollt in sich. */
 .v05-lauf { align-items: stretch; }
 .v05-lauf .b-code { font-size: .8125rem; }
+/* enger, damit auch „Ausgabe im Rumpf“ ohne Querscrollen passt */
+.v05-lauf .b-zeile { gap: 8px; padding-inline: 4px; }
 .v05-tafel :is(th, td) { padding-inline: 4px; }
 .v05-tafel { height: 0; min-height: 100%; }
 @container baustein (max-width: 600px) { .v05-tafel { height: 216px; min-height: 0; } }

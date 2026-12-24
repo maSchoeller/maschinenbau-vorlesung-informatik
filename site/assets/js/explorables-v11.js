@@ -60,42 +60,50 @@
     if (text !== undefined) n.textContent = text;
     return n;
   }
-  function knopf(text, label) {
-    var a = { type: 'button', class: 'v11-knopf', text: text };
-    if (label) a['aria-label'] = label;
-    return el('button', a);
-  }
-  function feld(label, wert, max) {
+  function aktion(text, haupt) { return el('button', { type: 'button', class: 'b-knopf' + (haupt ? ' b-knopf--haupt' : ''), text: text }); }
+  function sperre(b, aus) { b.setAttribute('aria-disabled', aus ? 'true' : 'false'); }
+  function feld(label, wert, max, klasse) {
     var id = 'v11-feld-' + (++nr);
-    var i = el('input', { type: 'text', id: id, class: 'v11-feld', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'characters', maxlength: String(max) });
+    var i = el('input', { type: 'text', id: id, class: 'b-feld ' + klasse, autocomplete: 'off', spellcheck: 'false', autocapitalize: 'characters', maxlength: String(max) });
     i.value = wert;
-    return { input: i, zeile: el('div', { class: 'v11-feldzeile' }, [el('label', { for: id, text: label }), i]) };
+    return { input: i, zeile: el('span', { class: 'b-angabe' }, [el('label', { for: id, text: label }), i]) };
   }
-  function status() { return el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' }); }
+  /* Stufe: Name, Zurück, Wert, Weiter */
+  function stufe(name, zeichen, labels) {
+    var minus = el('button', { type: 'button', text: zeichen[0], 'aria-label': labels[0] });
+    var plus = el('button', { type: 'button', text: zeichen[1], 'aria-label': labels[1] });
+    var wert = el('output', { 'aria-live': 'off' });
+    return { minus: minus, plus: plus, wert: wert, zeile: el('div', { class: 'b-stufe', role: 'group', 'aria-label': name }, [el('span', { text: name }), el('span', { class: 'b-stufe__rahmen' }, [minus, wert, plus])]) };
+  }
+  /* Kartenfuß: links die Rückmeldung (zugleich die Ansage für Vorleseprogramme), rechts die Knöpfe */
+  function fuss(sag, knoepfe) { return el('div', { class: 'k-karte__fuss k-karte__fuss--hoch' }, [sag, knoepfe.length ? el('div', { class: 'k-karte__knoepfe' }, knoepfe) : null]); }
+  function sagEl() { return el('p', { class: 'k-karte__sag', role: 'status', 'aria-live': 'polite' }); }
+  function haenge(host, teile) { teile.forEach(function (x) { host.appendChild(x); }); }
 
   /* ── zeichen ──────────────────────────────────────────────── */
   function initZeichen(host) {
     host.textContent = '';
-    var f = feld('Deine Zeichen', 'A', MAX_ZEICHEN);
+    var f = feld('Deine Zeichen', 'A', MAX_ZEICHEN, 'v11-feld--kurz');
     f.input.setAttribute('autocapitalize', 'off');
-    var liste = el('ul', { class: 'v11-karten' }), st = status();
-    function zeige(ansage) {
+    var liste = el('ul', { class: 'b-streifen v11-karten' }), sag = sagEl();
+    function zeige() {
       var k = karten(f.input.value);
       liste.textContent = '';
-      k.forEach(function (x) {
-        var name = x.zeichen === ' ' ? '␣' : x.zeichen;
-        liste.appendChild(el('li', { class: 'v11-karte' }, [
-          el('span', { class: 'v11-karte__zeichen', text: name }),
+      /* immer gleich viele Plätze, damit nichts springt */
+      for (var i = 0; i < MAX_ZEICHEN; i++) {
+        var x = k[i];
+        liste.appendChild(x ? el('li', { class: 'b-kasten v11-karte' }, [
+          el('span', { class: 'v11-karte__zeichen', text: x.zeichen === ' ' ? '␣' : x.zeichen }),
           el('span', { class: 'v11-karte__code', text: x.code === null ? '?' : String(x.code) }),
-          el('span', { class: 'v11-karte__klein', text: x.code === null ? 'kein ASCII' : x.bits }),
-          el('span', { class: 'v11-karte__klein', text: x.code === null ? '' : 'Hex ' + x.hex })
-        ]));
-      });
-      if (ansage) st.textContent = k.map(function (x) { return x.zeichen + ' ist ' + (x.code === null ? 'kein ASCII-Zeichen' : x.code); }).join(', ');
+          el('small', { text: x.code === null ? 'kein ASCII' : x.bits }),
+          el('small', { text: x.code === null ? '' : 'Hex ' + x.hex })
+        ]) : el('li', { class: 'b-kasten v11-leer', 'aria-hidden': 'true' }));
+      }
+      sag.textContent = k.map(function (x) { return (x.zeichen === ' ' ? '␣' : x.zeichen) + ' ist ' + (x.code === null ? 'kein ASCII-Zeichen' : x.code); }).join(', ');
     }
-    f.input.addEventListener('input', function () { zeige(true); });
-    zeige(false);
-    host.appendChild(el('div', { class: 'v11-zeichen' }, [f.zeile, liste, st]));
+    f.input.addEventListener('input', zeige);
+    zeige();
+    haenge(host, [el('div', { class: 'b-reihe' }, [f.zeile]), liste, fuss(sag, [])]);
   }
 
   /* ── scheibe ──────────────────────────────────────────────── */
@@ -115,42 +123,40 @@
     bild.appendChild(svg('circle', { r: '122', class: 'v11-rad__innen' }));
     var innen = svg('g', {}); ring(innen, 104, 'v11-rad__geheim'); bild.appendChild(innen);
     bild.appendChild(svg('path', { d: 'M -11 -158 H 11 V -91 H -11 Z', class: 'v11-rad__marke' }));
-    var mitte = svg('text', { y: '-8', class: 'v11-rad__mitte', 'text-anchor': 'middle' });
-    var mitte2 = svg('text', { y: '26', class: 'v11-rad__paar', 'text-anchor': 'middle' });
-    bild.appendChild(mitte); bild.appendChild(mitte2);
+    var paar = svg('text', { y: '0', class: 'v11-rad__paar', 'text-anchor': 'middle', 'dominant-baseline': 'central' });
+    bild.appendChild(paar);
 
-    var minus = knopf('−', 'Schlüssel verkleinern'), plus = knopf('+', 'Schlüssel vergrößern');
-    var wert = el('output', { class: 'v11-wert' });
-    var vor = knopf('Verschlüsseln'), rueck = knopf('Entschlüsseln');
-    var f = feld('Dein Text (bis ' + MAX_TEXT + ' Zeichen)', 'HALLO', MAX_TEXT);
-    var ergebnisName = el('p', { class: 'v11-titel' });
-    var ergebnis = el('p', { class: 'v11-ergebnis' });
-    var st = status();
+    var s = stufe('Schlüssel', ['−', '+'], ['Schlüssel verkleinern', 'Schlüssel vergrößern']);
+    var vor = el('button', { type: 'button', text: 'Verschlüsseln' }), rueck = el('button', { type: 'button', text: 'Entschlüsseln' });
+    var f = feld('Dein Text', 'HALLO', MAX_TEXT, 'v11-feld--text');
+    f.input.setAttribute('aria-label', 'Dein Text (bis ' + MAX_TEXT + ' Zeichen)');
+    var ergebnis = el('strong', { class: 'v11-ergebnis' });
+    var sag = sagEl();
 
-    function zeige(ansage) {
+    function zeige() {
       /* innen steht unter jedem Klarbuchstaben der Geheimbuchstabe: um k gegen den Uhrzeigersinn gedreht */
       innen.setAttribute('transform', 'rotate(' + (-k * 360 / 26).toFixed(3) + ')');
-      mitte.textContent = 'Schlüssel ' + k;
-      mitte2.textContent = 'A → ' + schiebe('A', k);
-      wert.textContent = String(k);
+      paar.textContent = 'A → ' + schiebe('A', k);
+      s.wert.textContent = String(k);
       bild.setAttribute('aria-valuenow', String(k));
       bild.setAttribute('aria-valuetext', 'Schlüssel ' + k + ', A wird ' + schiebe('A', k));
       vor.setAttribute('aria-pressed', String(!zurueck));
       rueck.setAttribute('aria-pressed', String(zurueck));
-      ergebnisName.textContent = zurueck ? 'Klartext' : 'Geheimtext';
       var t = saeubere(f.input.value, MAX_TEXT);
       ergebnis.textContent = verschluessle(t, zurueck ? -k : k) || ' ';
-      if (ansage) st.textContent = 'Schlüssel ' + k + '. ' + ergebnisName.textContent + ': ' + ergebnis.textContent;
+      sag.textContent = '';
+      sag.appendChild(document.createTextNode('Schlüssel ' + k + '. ' + (zurueck ? 'Klartext' : 'Geheimtext') + ': '));
+      sag.appendChild(ergebnis);
     }
-    function setze(neu) { k = rest(neu); zeige(true); }
-    minus.addEventListener('click', function () { setze(k - 1); });
-    plus.addEventListener('click', function () { setze(k + 1); });
-    vor.addEventListener('click', function () { zurueck = false; zeige(true); });
-    rueck.addEventListener('click', function () { zurueck = true; zeige(true); });
+    function setze(neu) { k = rest(neu); zeige(); }
+    s.minus.addEventListener('click', function () { setze(k - 1); });
+    s.plus.addEventListener('click', function () { setze(k + 1); });
+    vor.addEventListener('click', function () { zurueck = false; zeige(); });
+    rueck.addEventListener('click', function () { zurueck = true; zeige(); });
     f.input.addEventListener('input', function () {
       var t = saeubere(f.input.value, MAX_TEXT);
       if (f.input.value !== t) f.input.value = t;
-      zeige(true);
+      zeige();
     });
     bild.addEventListener('keydown', function (e) {
       var d = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : 0;
@@ -176,85 +182,84 @@
       start.summe += d; start.w = w;
       /* im Uhrzeigersinn gedreht wandern die Buchstaben zurück, der Schlüssel wird kleiner */
       var neu = rest(start.k - schritteAusWinkel(start.summe));
-      if (neu !== k) { k = neu; zeige(true); }
+      if (neu !== k) { k = neu; zeige(); }
     });
     ['pointerup', 'pointercancel'].forEach(function (n) { bild.addEventListener(n, function () { start = null; }); });
 
-    zeige(false);
-    host.appendChild(el('div', { class: 'v11-scheibe' }, [
-      el('div', { class: 'v11-scheibe__rad' }, [bild]),
-      el('div', { class: 'v11-scheibe__rechts' }, [
-        el('div', { class: 'v11-reihe' }, [el('span', { class: 'v11-name', text: 'Schlüssel' }), minus, wert, plus]),
-        el('div', { class: 'v11-reihe' }, [vor, rueck]),
-        f.zeile, ergebnisName, ergebnis, st
-      ])
-    ]));
+    zeige();
+    haenge(host, [
+      el('div', { class: 'b-zwei v11-scheibe' }, [
+        bild,
+        el('div', { class: 'b-spalte v11-bedienung' }, [s.zeile, el('div', { class: 'b-seg', role: 'group', 'aria-label': 'Richtung' }, [vor, rueck]), f.zeile])
+      ]),
+      fuss(sag, [])
+    ]);
   }
 
   /* ── durchgehen ───────────────────────────────────────────── */
   function initDurchgehen(host) {
     var k = 0;
     host.textContent = '';
-    var f = feld('text =', 'ABC', MAX_WORT);
-    var weiter = knopf('Nächste Runde'), neu = knopf('Von vorn');
-    var tabelle = el('table', { class: 'k-types v11-tabelle' }, [
-      el('thead', {}, [el('tr', {}, [el('th', { scope: 'col', text: 'Runde' }), el('th', { scope: 'col', text: 'zeichen' }), el('th', { scope: 'col', text: 'neu' })])])
-    ]);
-    var koerper = el('tbody'), satz = el('p', { class: 'v11-jetzt' }), st = status();
-    tabelle.appendChild(koerper);
-    function zeige(ansage) {
+    var f = feld('text =', 'ABC', MAX_WORT, 'v11-feld--kurz');
+    var weiter = aktion('Nächste Runde', true), neu = aktion('Von vorn');
+    var koerper = el('tbody');
+    var tabelle = el('div', { class: 'b-tafel v11-tafel' }, [el('table', { class: 'v11-tabelle' }, [
+      el('thead', {}, [el('tr', {}, [el('th', { scope: 'col', text: 'Runde' }), el('th', { scope: 'col', text: 'zeichen' }), el('th', { scope: 'col', text: 'neu' })])]),
+      koerper
+    ])]);
+    var code = el('div', { class: 'b-code' }, [el('div', { class: 'b-code__zeilen' }, ['neu = ""', 'for zeichen in text:', '    neu = neu + zeichen + zeichen'].map(function (t, i) {
+      return el('div', { class: 'b-zeile' }, [el('span', { class: 'b-zeile__nr', 'aria-hidden': 'true', text: String(i + 1) }), el('span', { text: t })]);
+    }))]);
+    var sag = sagEl();
+    function zeige() {
       var r = runden(f.input.value);
       koerper.textContent = '';
       for (var i = 0; i < MAX_WORT; i++) {
         var da = i < k && r[i];
+        /* Zeilen hinter dem letzten Buchstaben halten nur den Platz frei */
         koerper.appendChild(el('tr', { class: da && i === k - 1 ? 'is-jetzt' : '' }, [
-          el('th', { scope: 'row', text: String(i + 1) }),
+          el('th', { scope: 'row', text: i < r.length ? String(i + 1) : ' ' }),
           el('td', { text: da ? r[i].zeichen : ' ' }),
           el('td', { text: da ? r[i].neu : ' ' })
         ]));
       }
       var fertig = k >= r.length;
-      weiter.setAttribute('aria-disabled', String(fertig));
-      satz.textContent = k === 0 ? 'Vor der Schleife ist neu leer.' : (fertig ? 'Fertig: print(neu) zeigt ' + r[k - 1].neu + '.' : 'Runde ' + k + ' von ' + r.length + '.');
-      if (ansage) st.textContent = satz.textContent + (k ? ' neu ist ' + r[k - 1].neu + '.' : '');
+      sperre(weiter, fertig); sperre(neu, k === 0);
+      sag.textContent = k === 0 ? 'Vor der Schleife ist neu leer.' : (fertig ? 'Fertig: print(neu) zeigt ' + r[k - 1].neu + '.' : 'Runde ' + k + ' von ' + r.length + '. neu ist ' + r[k - 1].neu + '.');
     }
-    weiter.addEventListener('click', function () { if (k < f.input.value.length) { k++; zeige(true); } });
-    neu.addEventListener('click', function () { k = 0; zeige(true); });
-    f.input.addEventListener('input', function () { k = 0; zeige(false); });
-    zeige(false);
-    host.appendChild(el('div', { class: 'v11-durchgehen' }, [
-      f.zeile,
-      el('pre', { class: 'v11-code', text: 'neu = ""\nfor zeichen in text:\n    neu = neu + zeichen + zeichen' }),
-      el('div', { class: 'v11-reihe' }, [weiter, neu]), satz, tabelle, st
-    ]));
+    weiter.addEventListener('click', function () { if (k < f.input.value.length) { k++; zeige(); } });
+    neu.addEventListener('click', function () { if (k === 0) return; k = 0; zeige(); });
+    f.input.addEventListener('input', function () { k = 0; zeige(); });
+    zeige();
+    haenge(host, [el('div', { class: 'b-reihe' }, [f.zeile]), el('div', { class: 'b-zwei' }, [code, tabelle]), fuss(sag, [weiter, neu])]);
   }
 
   /* ── ordchr ───────────────────────────────────────────────── */
   function initOrdchr(host) {
     var i = 0;
     host.textContent = '';
-    var minus = knopf('◀', 'Buchstabe davor'), plus = knopf('▶', 'Buchstabe danach');
-    var wert = el('output', { class: 'v11-wert v11-wert--gross' });
-    var zeilen = el('pre', { class: 'v11-code' });
-    var streifen = el('div', { class: 'v11-streifen', role: 'group', 'aria-label': 'Alphabet' });
-    var st = status();
+    var s = stufe('Buchstabe', ['◀', '▶'], ['Buchstabe davor', 'Buchstabe danach']);
+    var zeilen = el('div', { class: 'b-code__zeilen' });
+    var streifen = el('div', { class: 'b-wahl is-code v11-streifen', role: 'group', 'aria-label': 'Alphabet' });
+    var sag = sagEl();
     var knoepfe = ABC.split('').map(function (b, j) {
-      var k = knopf(b);
-      k.addEventListener('click', function () { i = j; zeige(true); });
+      var k = el('button', { type: 'button', text: b });
+      k.addEventListener('click', function () { i = j; zeige(); });
       streifen.appendChild(k);
       return k;
     });
-    function zeige(ansage) {
+    function zeige() {
       var b = ABC.charAt(i), c = b.charCodeAt(0);
-      wert.textContent = b;
-      zeilen.textContent = 'ord("' + b + '")        → ' + c + '\nchr(' + c + ')         → "' + b + '"\nord("' + b + '") - 65   → ' + i;
+      s.wert.textContent = b;
+      zeilen.textContent = '';
+      ['ord("' + b + '")        → ' + c, 'chr(' + c + ')         → "' + b + '"', 'ord("' + b + '") - 65   → ' + i].forEach(function (t) { zeilen.appendChild(el('div', { class: 'b-zeile', text: t })); });
       knoepfe.forEach(function (k, j) { k.setAttribute('aria-pressed', String(j === i)); });
-      if (ansage) st.textContent = 'ord von ' + b + ' ist ' + c + ', minus 65 ist ' + i + '.';
+      sag.textContent = 'ord von ' + b + ' ist ' + c + ', minus 65 ist ' + i + '.';
     }
-    minus.addEventListener('click', function () { i = rest(i - 1); zeige(true); });
-    plus.addEventListener('click', function () { i = rest(i + 1); zeige(true); });
-    zeige(false);
-    host.appendChild(el('div', { class: 'v11-ordchr' }, [el('div', { class: 'v11-reihe' }, [minus, wert, plus]), zeilen, streifen, st]));
+    s.minus.addEventListener('click', function () { i = rest(i - 1); zeige(); });
+    s.plus.addEventListener('click', function () { i = rest(i + 1); zeige(); });
+    zeige();
+    haenge(host, [el('div', { class: 'b-reihe' }, [s.zeile]), streifen, el('div', { class: 'b-code' }, [zeilen]), fuss(sag, [])]);
   }
 
   function init() {

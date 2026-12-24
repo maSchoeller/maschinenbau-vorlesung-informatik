@@ -325,8 +325,8 @@ body.app--termin { --app-rail-w: 0px; --app-bar-h: calc(48px + env(safe-area-ins
 /* Befehls-Bibliothek: Überlagerung von rechts, die Fläche behält ihre Breite */
 html.kb-open body.app.app--termin { margin-right: 0; }
 
-/* Theorie: eine Spalte, die Abschnittsliste hinter „2/6“. Text bleibt in Lesebreite, Bausteine, Tabellen und Übungen
-   nutzen die ganze Spalte. */
+/* Theorie: eine Spalte, die Abschnittsliste hinter „2/6“. Text, Karten und Übungen teilen
+   sich dieselbe Breite (--k-measure), Tabellen sind so breit wie ihr Inhalt. */
 body.app.app--termin .l-page { display: block; }
 body.app.app--termin { background: var(--grund); }
 body.app.app--termin .l-content { max-width: var(--k-measure); margin: 0 auto; padding-top: var(--sp-5); }

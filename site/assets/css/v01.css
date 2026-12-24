@@ -1,62 +1,56 @@
 /* v01.css – Termin 01: Ablauf und erste Programme. Stile der drei interaktiven Bausteine
-   (explorables-v01.js). Ruhiger DHBW-Stil: keine Karten, Zahlen als Text, eine Akzentfarbe. */
+   (explorables-v01.js). Bedienteile kommen aus kurs.css (.b-…), hier steht nur, was es nur in diesem Termin gibt. */
 
-/* 1. Eingabe, Verarbeitung, Ausgabe */
-.v01-eva { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.25fr) auto minmax(0, 1fr); gap: var(--sp-4); align-items: stretch; }
-.v01-eva__teil { padding: var(--sp-4); border-top: 3px solid var(--k-line); background: var(--canvas); border-radius: 0 0 var(--r-base) var(--r-base); }
-.v01-eva__teil--ein { border-top-color: var(--k-info); }
-.v01-eva__teil--tun { border-top-color: var(--red); }
-.v01-eva__teil--aus { border-top-color: var(--k-ok); }
-.v01-eva__teil h4 { margin: 0 0 var(--sp-3); font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: .08em; color: var(--k-muted); }
-.v01-eva__teil .k-field + .k-field { margin-top: var(--sp-3); }
-.v01-eva__zeile { margin: 0 0 var(--sp-2); font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.v01-eva__aus { margin: 0 0 var(--sp-2); font-size: var(--fs-md); font-weight: 700; font-variant-numeric: tabular-nums; }
-.v01-eva__pfeil { align-self: center; font-size: var(--fs-lg); color: var(--k-muted); }
-
-/* 2. Programmablaufplan Schritt für Schritt */
-.v01-pap { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(0, 1.1fr); gap: var(--sp-5); align-items: start; }
-.v01-pap__plan .pap-n { cursor: pointer; }
-.v01-pap__seite { position: sticky; top: calc(var(--app-bar-h, 0px) + var(--sp-4)); }
-.v01-pap__erkl { min-height: 7.5em; padding: var(--sp-3) var(--sp-4); border-left: 3px solid var(--red); background: var(--canvas); }
-.v01-pap__symbol { margin: 0 0 var(--sp-1); font-weight: 700; }
-.v01-pap__text { margin: 0; }
-.v01-pap__werte { margin: var(--sp-4) 0; max-width: 320px; }
-.v01-pap__werte td { font-variant-numeric: tabular-nums; }
-.v01-pap__werte tr.is-neu th, .v01-pap__werte tr.is-neu td { background: var(--red-tint); }
-
-/* 3. Variablen als Schachteln */
-.v01-boxen { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-5); align-items: start; }
-.v01-box__reihe { display: flex; gap: var(--sp-5); }
-.v01-box { display: grid; justify-items: center; gap: var(--sp-2); }
-.v01-box__name { padding: 2px 10px; border-radius: var(--r-sm); background: var(--text); color: var(--surface); font-weight: 700; }
-.v01-box__name code.k-i { background: none; color: inherit; padding: 0; }
-.v01-box__wert {
-  display: flex; align-items: center; justify-content: center; width: 112px; height: 88px;
-  border: 3px solid var(--text); border-top-style: dashed; border-radius: 0 0 var(--r-base) var(--r-base);
-  font-family: var(--dhbw-font-mono); font-size: var(--fs-xl); font-weight: 700; font-variant-numeric: tabular-nums; background: var(--surface);
+/* 1. Eingabe, Verarbeitung, Ausgabe: drei Spalten, die Verarbeitung als leise Fläche in der Mitte */
+.v01-eva { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 2fr) auto minmax(0, 1fr); gap: 10px; align-items: stretch; }
+.v01-eva__teil { display: grid; grid-template-rows: auto 1fr; gap: 8px; min-width: 0; }
+.v01-eva__inhalt { display: grid; align-content: center; gap: 8px; min-width: 0; min-height: 136px; box-sizing: border-box; }
+.v01-eva__inhalt > * { margin: 0; }
+.v01-eva__zeile { font-family: var(--dhbw-font-mono); font-size: .8125rem; line-height: 1.6; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.v01-eva__aus { font-size: var(--fs-base); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.v01-eva__pfeil { align-self: center; margin-top: 1.6em; font-size: var(--fs-lg); color: var(--k-muted); }
+@container baustein (max-width: 600px) {
+  .v01-eva { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .v01-eva__inhalt { min-height: 0; }
+  .v01-eva__pfeil { justify-self: center; margin: 0; transform: rotate(90deg); }
 }
-.v01-box.is-leer .v01-box__wert { color: var(--k-muted); font-size: var(--fs-base); font-weight: 400; font-family: inherit; }
-.v01-box.is-neu .v01-box__wert { border-color: var(--red); background: var(--red-tint); }
-.v01-box__meldung { margin: var(--sp-4) 0 0; min-height: 4.5em; }
-.v01-box__meldung.is-fehler { color: var(--k-bad); font-weight: 600; }
-.v01-box__titel { margin: 0 0 var(--sp-2); font-size: var(--fs-sm); font-weight: 600; color: var(--k-muted); }
-.v01-box__zeilen { align-items: center; }
+
+/* 2. Programmablaufplan Schritt für Schritt: Plan links, Erklärung und Werte rechts. Beides hat festen Platz. */
+.v01-pap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 20px; align-items: start; }
+.v01-pap > .pap-wrap { margin: 0; padding: 0; min-width: 0; }
+.v01-pap .pap-n { cursor: pointer; }
+.v01-pap__erkl { min-height: 9rem; font-size: var(--fs-sm); line-height: 1.5; box-sizing: border-box; }
+.v01-pap__symbol { margin: 0 0 var(--sp-2); font-weight: 700; }
+.v01-pap__text { margin: 0; }
+.v01-pap__werte { height: 10.5rem; }
+.v01-pap__werte td.b-leer { font-family: var(--dhbw-font); }
+@container baustein (max-width: 600px) { .v01-pap { grid-template-columns: minmax(0, 1fr); } }
+
+/* 3. Variablen als Schachteln: oben offen (gestrichelt), neu belegt rot getönt */
+.v01-box__zeilen { gap: 8px; }
+.v01-box__zeilen > .b-titel { flex-basis: 100%; }
 .v01-box__zeile { font-family: var(--dhbw-font-mono); }
-.v01-box__programm { margin: 0 0 var(--sp-3); padding-left: 1.6em; }
+.v01-box__reihe { display: flex; justify-content: center; align-self: center; gap: var(--sp-5); min-width: 0; }
+.v01-box { display: grid; justify-items: center; gap: 6px; min-width: 0; }
+.v01-box__name code.k-i { background: none; color: inherit; padding: 0; font-size: var(--fs-md); font-weight: 700; }
+.v01-box__wert {
+  display: flex; align-items: center; justify-content: center; width: 128px; height: 88px; padding: 0 6px; box-sizing: border-box; overflow: hidden;
+  text-align: center; overflow-wrap: anywhere; border: 1px solid var(--text); border-top-style: dashed; border-radius: 0 0 var(--r-base) var(--r-base);
+  font-family: var(--dhbw-font-mono); font-size: var(--fs-xl); font-weight: 500; line-height: 1.2; font-variant-numeric: tabular-nums;
+}
+.v01-box__wert.is-lang { font-size: var(--fs-sm); }
+.v01-box.is-leer .v01-box__wert { color: var(--k-muted); font-family: var(--dhbw-font); font-size: var(--fs-base); font-weight: 400; }
+.v01-box.is-neu .v01-box__wert { color: var(--akzent-text); background: var(--red-tint); border-color: var(--red-dark); box-shadow: inset 0 0 0 1px var(--red-dark); }
+.v01-box__verlauf { height: 8.5rem; overflow-y: auto; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--r-base); box-sizing: border-box; }
+.v01-box__verlauf > p { margin: 0; }
+.v01-box__programm { margin: 0; padding-left: 1.8em; line-height: 1.8; }
+.v01-box__programm li { margin: 0; }
+.v01-box__meldung.is-fehler { color: var(--k-bad); font-weight: 600; }
 
 /* Plan und Programm nebeneinander */
 .v01-paar { display: grid; grid-template-columns: minmax(240px, .8fr) minmax(0, 1.2fr); gap: var(--sp-5); align-items: start; }
 
-@media (max-width: 1099px) {
-  .v01-eva { grid-template-columns: minmax(0, 1fr); }
-  .v01-eva__pfeil { justify-self: center; transform: rotate(90deg); }
-  .v01-pap, .v01-boxen, .v01-paar { grid-template-columns: minmax(0, 1fr); }
-  .v01-pap__seite { position: static; }
-}
+@media (max-width: 1099px) { .v01-paar { grid-template-columns: minmax(0, 1fr); } }
 /* Schmaler Inhalt (breites Tutor-Panel): einspaltig wie unter 1100 px */
-html.app-eng .v01-eva, html.app-eng .v01-pap, html.app-eng .v01-boxen, html.app-eng .v01-paar { grid-template-columns: minmax(0, 1fr); }
-html.app-eng .v01-eva__pfeil { justify-self: center; transform: rotate(90deg); }
-html.app-eng .v01-pap__seite { position: static; }
-@media (prefers-reduced-motion: no-preference) {
-  .v01-box__wert, .v01-pap__werte td, .v01-pap__werte th { transition: background-color .2s, border-color .2s; }
-}
+html.app-eng .v01-paar { grid-template-columns: minmax(0, 1fr); }
+@media (prefers-reduced-motion: no-preference) { .v01-box__wert { transition: background-color .2s, border-color .2s; } }

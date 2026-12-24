@@ -51,14 +51,14 @@ try {
 
   console.log('\n== daten');
   const d = p.locator('[data-explorable="daten"]');
-  const radios = d.locator('input[type="radio"]');
+  const radios = d.locator('.v14-wahl__zeile');
   const pruef = d.getByRole('button', { name: 'Testlieder prüfen' });
   const treffer = d.locator('.v14-treffer');
   const vorschlaege = d.locator('.v14-vorschlag');
   const zeilen = d.locator('.v14-tabelle tbody tr');
   pruefe(await radios.count() === 3, 'drei Datensätze zur Auswahl');
   pruefe((await d.locator('.v14-wahl__zeile').allInnerTexts()).map((x) => x.trim()).join('|') === 'Datensatz 1: 10 Lieder|Datensatz 2: 18 Lieder|Datensatz 3: 10 Lieder', 'die Beschriftungen nennen nur Namen und Zahl der Lieder');
-  pruefe((await radios.evaluateAll((l) => l.map((r) => r.checked))).every((x) => !x), 'im Ausgangszustand ist kein Datensatz gewählt');
+  pruefe((await radios.evaluateAll((l) => l.map((r) => r.getAttribute('aria-pressed')))).every((x) => x === 'false'), 'im Ausgangszustand ist kein Datensatz gewählt');
   pruefe(await zeilen.count() === 8, 'die Tabelle zeigt acht Testlieder');
   pruefe((await vorschlaege.allInnerTexts()).every((x) => x.trim() === ''), 'im Ausgangszustand steht kein Vorschlag da');
   pruefe(await treffer.isHidden() && !/Treffer|✓|✗/.test(await d.innerText()), 'im Ausgangszustand steht keine Trefferzahl und kein Haken da');
@@ -87,7 +87,7 @@ try {
   /* Datensatz 3, mit Tastatur */
   await radios.nth(2).focus();
   await p.keyboard.press('Space');
-  pruefe(await radios.nth(2).isChecked() && await treffer.isHidden(), 'Tastatur: Datensatz 3 gewählt, Ergebnis verborgen');
+  pruefe(await radios.nth(2).getAttribute('aria-pressed') === 'true' && await treffer.isHidden(), 'Tastatur: Datensatz 3 gewählt, Ergebnis verborgen');
   await pruef.focus();
   await p.keyboard.press('Enter');
   pruefe(/^Treffer: 7 von 8$/.test(await text(treffer)), 'Datensatz 3: Treffer 7 von 8', await text(treffer));
@@ -130,9 +130,10 @@ try {
   const l = p.locator('[data-explorable="listefunktion"]');
   const aufruf = l.getByRole('button', { name: 'Aufrufen' });
   const ausgabe = l.locator('.v14-ausgabe');
-  const lradios = l.locator('input[type="radio"]');
-  pruefe(await lradios.nth(0).isChecked() && !(await lradios.nth(1).isChecked()), 'im Ausgangszustand ist die Zahl-Variante gewählt');
-  pruefe(await ausgabe.isHidden() && !/Ausgabe/.test(await l.innerText()), 'im Ausgangszustand steht keine Ausgabe da');
+  const ohneAusgabe = async () => await text(ausgabe) === 'Hier erscheint die Ausgabe.' && await ausgabe.evaluate((e) => e.classList.contains('is-leer'));
+  const lradios = l.locator('.v14-wahl__zeile');
+  pruefe(await lradios.nth(0).getAttribute('aria-pressed') === 'true' && await lradios.nth(1).getAttribute('aria-pressed') === 'false', 'im Ausgangszustand ist die Zahl-Variante gewählt');
+  pruefe(await ohneAusgabe() && !/Ausgabe:/.test(await l.innerText()), 'im Ausgangszustand steht keine Ausgabe da');
   pruefe(await l.locator('.v14-zeile.is-jetzt').count() === 0 && (await l.locator('.v14-name').allInnerTexts()).every((x) => x.trim() === ''), 'im Ausgangszustand ist nichts aufgerufen und kein Wert zu sehen');
   pruefe((await l.locator('.v14-zeile').allInnerTexts()).join('|') === 'zahl = 5|erhoehe(zahl)|print(zahl)|def erhoehe(x):|    x = x + 1', 'die Programme der Zahl-Variante stehen da');
   await aufruf.click();
@@ -143,7 +144,7 @@ try {
   pruefe(await aufruf.getAttribute('aria-disabled') === 'true', 'nach dem Lauf ist „Aufrufen“ gesperrt, bis „Von vorn“ oder ein Wechsel kommt');
   /* Wechsel zur Liste */
   await l.locator('.v14-wahl__zeile').nth(1).click();
-  pruefe(await ausgabe.isHidden() && await aufruf.getAttribute('aria-disabled') === 'false', 'nach dem Wechsel steht keine Ausgabe da und „Aufrufen“ ist frei');
+  pruefe(await ohneAusgabe() && await aufruf.getAttribute('aria-disabled') === 'false', 'nach dem Wechsel steht keine Ausgabe da und „Aufrufen“ ist frei');
   pruefe((await l.locator('.v14-zeile').allInnerTexts()).join('|') === 'punkte = [5, 1, 4]|verdopple(punkte)|print(punkte)|def verdopple(werte):|    for i in range(len(werte)):|        werte[i] = werte[i] * 2', 'die Programme der Listen-Variante stehen da');
   pruefe(!/\[10/.test(await l.innerText()), 'vor dem Aufruf steht kein Ergebnis der Liste da');
   await aufruf.focus();
@@ -151,7 +152,7 @@ try {
   await p.waitForFunction(() => /Ausgabe: \[10, 2, 8\]/.test(document.querySelector('[data-explorable="listefunktion"]').innerText), null, { timeout: 10000 });
   pruefe(/Ausgabe: \[10, 2, 8\]/.test(await text(ausgabe)) && /dieselbe Liste geändert, keine Kopie/.test(await l.innerText()), 'Liste: die Ausgabe ist [10, 2, 8], dieselbe Liste');
   await l.getByRole('button', { name: 'Von vorn' }).click();
-  pruefe(await ausgabe.isHidden() && await aufruf.getAttribute('aria-disabled') === 'false' && /Noch nicht aufgerufen\./.test(await l.innerText()), '„Von vorn“ setzt zurück');
+  pruefe(await ohneAusgabe() && await aufruf.getAttribute('aria-disabled') === 'false' && /Noch nicht aufgerufen\./.test(await l.innerText()), '„Von vorn“ setzt zurück');
   pruefe((await l.locator('[role="status"]').innerText()).length > 0, 'die Live-Ansage hat einen Text');
   pruefe(!/[–—]/.test(await l.innerText()), 'kein Gedankenstrich im Baustein');
 

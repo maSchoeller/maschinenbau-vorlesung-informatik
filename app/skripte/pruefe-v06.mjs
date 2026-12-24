@@ -63,24 +63,26 @@ try {
   pruefe(await hex.locator('input[type="number"]').nth(1).inputValue() === '255', 'das Zahlfeld Grün steht auf 255');
   await code.fill('#12');
   pruefe(await code.getAttribute('aria-invalid') === 'true' && /sechs Hex-Ziffern/.test(await hex.innerText()), 'zu kurzer Farbcode wird mit einem Satz abgelehnt');
-  pruefe((await hex.locator('.v06-codegross').innerText()).trim() === '#00FF00', 'bei ungültiger Eingabe bleibt die letzte Farbe stehen');
+  pruefe(await hex.locator('.v06-flaeche').getAttribute('aria-label') === 'Farbfläche: Rot 0, Grün 255, Blau 0', 'bei ungültiger Eingabe bleibt die letzte Farbe stehen');
   await hex.locator('input[type="range"]').first().focus();
   await p.keyboard.press('End');
   pruefe((await hex.locator('.v06-codegross').innerText()).trim() === '#FFFF00', 'Taste Ende am Rot-Regler ergibt #FFFF00', await hex.locator('.v06-codegross').innerText());
 
   console.log('\n== xorschrift');
   const xor = p.locator('[data-explorable="xorschrift"]');
-  pruefe(/Geheimtext: ELAAB/.test(await xor.innerText()), 'HALLO mit 13 ergibt ELAAB');
+  /* die Kette im Fuß ohne die Wörter, die nur vorgelesen werden: „HALLO → ELAAB → HALLO“ */
+  const kette = () => xor.locator('.v06-kette').evaluate((k) => [...k.childNodes].filter((n) => !(n.classList && n.classList.contains('k-sr'))).map((n) => n.textContent).join(''));
+  pruefe(await kette() === 'HALLO → ELAAB', 'HALLO mit 13 ergibt ELAAB', await kette());
   await xor.getByRole('button', { name: 'Noch einmal mit demselben Schlüssel' }).click();
-  pruefe(/Danach: HALLO/.test(await xor.innerText()), 'noch einmal mit demselben Schlüssel ergibt HALLO');
+  pruefe(await kette() === 'HALLO → ELAAB → HALLO', 'noch einmal mit demselben Schlüssel ergibt HALLO', await kette());
   const schl = xor.locator('input[type="number"]');
   await schl.fill('22');
-  pruefe(/Geheimtext: \?WZZY/.test(await xor.innerText()), 'Schlüssel 22 ergibt ?WZZY');
+  pruefe(await kette() === 'HALLO → ?WZZY', 'Schlüssel 22 ergibt ?WZZY', await kette());
   pruefe(/Für 30 gibt es keinen Buchstaben\. Er bleibt als Zahl stehen\./.test(await xor.innerText()), 'der Satz zur 30 steht da');
   await xor.getByRole('button', { name: 'Noch einmal mit demselben Schlüssel' }).click();
-  pruefe(/Danach: HALLO/.test(await xor.innerText()), 'auch mit Fragezeichen kommt das Wort zurück');
+  pruefe(await kette() === 'HALLO → ?WZZY → HALLO', 'auch mit Fragezeichen kommt das Wort zurück', await kette());
   await schl.fill('0');
-  pruefe(/Dieser Schlüssel ändert nichts\./.test(await xor.innerText()) && /Geheimtext: HALLO/.test(await xor.innerText()), 'Schlüssel 0 ändert nichts, mit Hinweis');
+  pruefe(/Dieser Schlüssel ändert nichts\./.test(await xor.innerText()) && await kette() === 'HALLO → HALLO', 'Schlüssel 0 ändert nichts, mit Hinweis');
   const kipp = xor.locator('.v06-bit');
   pruefe(await kipp.count() === 5, 'fünf Kippschalter für den Schlüssel');
   await kipp.last().focus();
@@ -90,7 +92,7 @@ try {
   await wortFeld.fill('GRÖSSE');
   pruefe(await wortFeld.getAttribute('aria-invalid') === 'true' && /Umlaute und Zahlen gehen nicht/.test(await xor.innerText()), 'ein Wort mit Umlaut wird abgelehnt');
   await wortFeld.fill('zebra');
-  pruefe(/Wort ZEBRA/.test(await xor.innerText()), 'Kleinbuchstaben werden zu Großbuchstaben');
+  pruefe((await kette()).startsWith('ZEBRA → '), 'Kleinbuchstaben werden zu Großbuchstaben', await kette());
 
 
   console.log('\n== sprung');
@@ -122,7 +124,7 @@ try {
   pruefe(await ds.locator('.v06-zelle.is-jetzt').count() === 1, 'genau eine Zelle ist die aktive');
   await ds.getByRole('button', { name: 'Bis zum Ende' }).click();
   pruefe(/3 mal 4 = 12/.test(await ds.innerText()), 'am Ende steht 3 mal 4 = 12 Durchläufe');
-  pruefe(/Fertig/.test(await ds.innerText()) && await schritt.getAttribute('aria-disabled') === 'true', '„Bis zum Ende“ beendet beide Schleifen, „Ein Schritt“ ist gesperrt');
+  pruefe(/Beide Schleifen sind zu Ende/.test(await ds.locator('[role="status"]').innerText()) && await schritt.getAttribute('aria-disabled') === 'true', '„Bis zum Ende“ beendet beide Schleifen, „Ein Schritt“ ist gesperrt');
   const plusI = ds.getByRole('button', { name: 'Grenze für i vergrößern' });
   for (let i = 0; i < 5; i++) await plusI.click({ force: true });
   pruefe(await plusI.getAttribute('aria-disabled') === 'true' && (await ds.locator('output').first().innerText()) === '6', 'Grenze für i geht nicht über 6');

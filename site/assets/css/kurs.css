@@ -348,13 +348,13 @@ span.b-bit { border-color: var(--border); }
 .k-field { display: grid; gap: 4px; font-size: var(--fs-sm); font-weight: 600; }
 .k-field input[type="text"], .k-field input[type="number"], .k-field select {
   font: inherit; font-family: var(--dhbw-font-mono); font-weight: 400; min-height: 44px; padding: 6px 10px;
-  border: 2px solid var(--linie-feld); border-radius: var(--r-base); background: var(--surface); color: var(--text); min-width: 0; max-width: 100%;
+  border: 1px solid var(--linie-feld); border-radius: var(--r-base); background: var(--surface); color: var(--text); min-width: 0; max-width: 100%;
 }
 .k-field input[type="range"] { width: min(100%, 360px); min-height: 44px; accent-color: var(--red-dark); }
-.k-seg { display: inline-flex; border: 2px solid var(--red-dark); border-radius: var(--r-base); overflow: hidden; }
+.k-seg { display: inline-flex; border: 1px solid var(--red-dark); border-radius: var(--r-base); overflow: hidden; }
 .k-seg button { font: inherit; font-weight: 600; font-size: var(--fs-sm); padding: 8px 14px; min-height: 44px; border: 0; background: var(--surface); color: var(--akzent-text); cursor: pointer; }
 .k-seg button[aria-pressed="true"] { background: var(--red-dark); color: var(--auf-farbe); }
-.k-seg button + button { border-left: 2px solid var(--red-dark); }
+.k-seg button + button { border-left: 1px solid var(--red-dark); }
 .k-presets { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .k-chip { font: inherit; font-size: var(--fs-sm); font-family: var(--dhbw-font-mono); padding: 6px 12px; min-height: 44px; border: 1.5px solid var(--border); background: var(--surface); border-radius: 999px; cursor: pointer; color: var(--text); }
 .k-chip:hover { border-color: var(--red); background: var(--red-tint); }
@@ -387,6 +387,7 @@ span.b-bit { border-color: var(--border); }
 
 /* ── Ausprobieren: Vorhersage + Code-Runner ─────────────────── */
 .k-predict { margin: 0; }
+.k-runhint { margin: var(--sp-2) 0 var(--sp-4); }
 .k-predict__q { font-weight: 600; margin-bottom: var(--sp-2); }
 .k-predict__opts { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .k-predict__opts button { font: inherit; font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); min-height: 44px; padding: 4px 16px; border: 1px solid var(--linie-feld); background: var(--surface); border-radius: var(--r-base); cursor: pointer; color: var(--text); }

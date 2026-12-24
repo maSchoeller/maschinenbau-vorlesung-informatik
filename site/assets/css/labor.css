@@ -68,6 +68,7 @@ html.teiler-zu .l-lese { visibility: hidden; }
 .l-lese > * + * { margin-top: var(--k-block-gap); }
 .l-lese > .l-task__head { margin-bottom: var(--sp-3); }
 .l-lese .l-task__title { font-size: var(--fs-md); }
+.l-lese pre:not(:has(code)) { white-space: pre-wrap; }   /* Beispielausgaben und Plan in Worten brechen um, Code nicht */
 /* „gelöst“ steht schon im Kopf der Station; ein zweites Mal bricht der Titel um und schiebt den Text nach unten */
 .l-lese:has(> .l-task__head) .a-task__head > .a-badge { display: none; }
 /* .kr-bild füllt seine Bühne; height: auto ließe das Lager über die Tasten laufen */
@@ -179,6 +180,21 @@ html.teiler-zu .l-lese { visibility: hidden; }
   .l-griff { display: none; }
   .l-werk { flex: 1 1 0; padding-left: 0; }
   html.teiler-zu .l-lese { visibility: visible; }
+}
+
+/* Ablauftabelle, Lückentext und Zeilenordnen brauchen Breite, aber keinen Editor: Auf dem Tablet hochkant steht der
+   Auftrag über der Übung, und die Station rollt als Ganzes. Die Knopfleiste bleibt dabei oben stehen. */
+@container labmain (max-width: 999px) {
+  .l-task--flaeche:has(.l-werk--frei) { height: auto; }
+  .a-task.l-split:has(> .l-werk--frei) { display: flex; flex-direction: column; flex: none; }
+  .a-task.l-split:has(> .l-werk--frei) > .l-griff { display: none; }
+  .a-task.l-split:has(> .l-werk--frei) > .l-lese { display: contents; visibility: visible; }
+  .a-task.l-split:has(> .l-werk--frei) > .l-lese > * { visibility: visible; }
+  .a-task.l-split:has(> .l-werk--frei) > .l-lese > .l-fuss { order: 2; }
+  .a-task.l-split > .l-werk--frei { order: 1; flex: none; padding-left: 0; margin-top: var(--sp-4); }
+  .l-werk--frei > .a-bar { position: sticky; top: 0; z-index: 4; padding: var(--sp-2) 0; background: var(--surface); }
+  .l-werk--frei > .l-unten, .l-werk--frei .l-rollt { flex: none; overflow: visible; }
+  .l-werk--frei .a-trace { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ── Schrift 16 px (kein Zoomen beim Antippen), Ziele 44 px ─── */

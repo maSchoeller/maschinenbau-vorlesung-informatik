@@ -94,12 +94,12 @@ try {
   const u = p.locator('.a-task[data-id="u-groessen"]');
   await u.scrollIntoViewIfNeeded();
   pruefe(await u.locator('input').count() >= 1 && /Wie viele KB sind 3 MB/.test(await u.innerText()), 'die erste Frage steht da');
-  for (const antwort of ['3000', '2000', '800', '2000']) {
-    await u.locator('input').last().fill(antwort);
-    await u.getByRole('button', { name: 'Zeile prüfen' }).click();
-    await p.waitForTimeout(200);
-  }
-  pruefe(await u.getByRole('button', { name: 'Zeile prüfen' }).isHidden() || await u.getByRole('button', { name: 'Zeile prüfen' }).isDisabled(), 'alle vier Antworten werden angenommen', (await u.innerText()).slice(-160));
+  const antworten = ['3000', '2000', '800', '2000'];
+  pruefe(await u.locator('input').count() === antworten.length, 'alle vier Felder sind sofort da', await u.locator('input').count());
+  for (const i of [3, 1, 0, 2]) await u.locator('input').nth(i).fill(antworten[i]);
+  const karte = p.locator('.k-karte', { has: u });   // Rückmeldung und Knöpfe stehen im Fuß der Karte
+  await karte.getByRole('button', { name: 'Prüfen', exact: true }).click();
+  pruefe(/^Alle 4 richtig/.test(await karte.locator('.a-trace__msg').innerText()), 'alle vier Antworten werden angenommen', await karte.locator('.a-trace__msg').innerText());
 
   await p.goto(BASIS + '/lektionen/v10-labor.html#a-zaehlen');
   await p.locator('[data-explorable="halbieren"] .v10-zaehler').waitFor({ timeout: 30000 });

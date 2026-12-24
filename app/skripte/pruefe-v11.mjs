@@ -81,8 +81,10 @@ try {
   const bestanden = (id) => p.waitForFunction((i) => /Alle \d+ Tests bestanden/.test(document.querySelector(`.a-task[data-id="${i}"]`).textContent), id, { timeout: 90000 }).then(() => true, () => false);
   const luecken = aufgabe('g-codes').locator('input');
   for (const [i, w] of ['67', '90', 'H', 'B', 'D'].entries()) await luecken.nth(i).fill(w);
-  await pruefKnopf('g-codes').click();
-  pruefe(await bestanden('g-codes'), 'g-codes: richtig ausgefüllt besteht');
+  /* in der Theorie liegen die Knöpfe im Fuß der Übungskarte, nicht in der Aufgabe selbst */
+  const karte = p.locator('#u-g-codes');
+  await karte.getByRole('button', { name: 'Prüfen', exact: true }).click();
+  pruefe(await p.waitForFunction(() => /Alle \d+ Tests bestanden/.test(document.querySelector('#u-g-codes').textContent), null, { timeout: 90000 }).then(() => true, () => false), 'g-codes: richtig ausgefüllt besteht');
   pruefe(await aufgabe('g-scheibe').count() === 1 && /HAUS verschlüsseln/.test(await aufgabe('g-scheibe').innerText()), 'g-scheibe: Tabelle steht da');
   pruefe(await p.locator('#video-theorie video, video').count() >= 1, 'Video in der Theorie');
 

@@ -100,8 +100,8 @@ try {
   await k.getByRole('button', { name: 'Start setzen' }).click();
   pruefe(await start.getAttribute('aria-invalid') === 'true' && /von −128 bis 127/.test(await k.innerText()), 'mit Vorzeichen ist 128 als Start nicht erlaubt');
   /* 4 Bit */
-  await k.getByRole('radio', { name: '4 Bit' }).click();
-  pruefe(await k.getByRole('radio', { name: '4 Bit' }).getAttribute('aria-checked') === 'true', '4 Bit ist gewählt');
+  await k.getByRole('button', { name: '4 Bit' }).click();
+  pruefe(await k.getByRole('button', { name: '4 Bit' }).getAttribute('aria-pressed') === 'true', '4 Bit ist gewählt');
   pruefe(await vz.getAttribute('aria-checked') === 'false' && await vz.getAttribute('aria-disabled') === 'true', 'mit 4 Bit ist „mit Vorzeichen“ aus und gesperrt');
   pruefe(/nur bei 8 Bit/.test(await k.innerText()), 'ein Satz sagt, warum der Schalter gesperrt ist');
   pruefe(await text(zahl) === '13' && await text(bits) === '1101', '4 Bit starten bei 13 mit 1101');
@@ -109,9 +109,9 @@ try {
   pruefe(await vz.getAttribute('aria-checked') === 'false', 'ein Klick auf den gesperrten Schalter ändert nichts');
   await plus.click(); await plus.click(); await plus.click();
   pruefe(await text(zahl) === '0' && /Überlauf: 15 \+ 1 ergibt 0/.test(await k.innerText()) && /Der Platz reicht nicht/.test(await k.innerText()), 'mit 4 Bit: 15 + 1 ergibt 0');
-  await k.getByRole('radio', { name: '4 Bit' }).focus();
+  await k.getByRole('button', { name: '4 Bit' }).focus();
   await p.keyboard.press('ArrowRight');
-  pruefe(await k.getByRole('radio', { name: '8 Bit' }).getAttribute('aria-checked') === 'true', 'Pfeiltaste wechselt zu 8 Bit');
+  pruefe(await k.getByRole('button', { name: '8 Bit' }).getAttribute('aria-pressed') === 'true', 'Pfeiltaste wechselt zu 8 Bit');
   pruefe(await text(zahl) === '250', 'beim Wechsel beginnt der Zähler wieder bei 250');
   pruefe(await k.locator('.v07-ueber').isHidden(), 'der Überlauf-Kasten verschwindet beim Wechsel');
   pruefe((await k.locator('[role="status"]').innerText()).length > 0, 'die Live-Ansage hat einen Text');
@@ -120,22 +120,23 @@ try {
   const l = p.locator('[data-explorable="lupe"]');
   pruefe(!/0\.30000000000000004|nicht genau/.test(await l.innerText()), 'im Ausgangszustand steht kein Ergebnis und keine Lösung');
   pruefe(/Noch nicht gerechnet/.test(await l.innerText()), 'ein Satz sagt, dass noch nicht gerechnet wurde');
-  pruefe(await l.locator('.v07-erg').isHidden(), 'der Ergebniskasten ist verborgen');
+  pruefe(/Python zeigt: \?/.test(await l.locator('.v07-erg').innerText()), 'der Ergebniskasten zeigt nur Fragezeichen');
   const sel = l.locator('select');
   pruefe(await sel.nth(0).inputValue() === '10' && await sel.nth(1).inputValue() === '20', 'vorbelegt sind 0.1 und 0.2');
-  await l.getByRole('button', { name: 'Addieren' }).click();
+  await l.getByRole('button', { name: 'Addieren', exact: true }).click();
   pruefe(/Python zeigt: 0\.30000000000000004/.test(await l.innerText()), 'Python zeigt 0.30000000000000004');
   pruefe(/Mit 20 Nachkommastellen: 0\.30000000000000004441/.test(await l.innerText()), 'mit 20 Nachkommastellen 0.30000000000000004441');
   pruefe(/nicht genau/.test(await l.locator('.v07-ampel').innerText()), 'die Ampel sagt „nicht genau“ (als Wort)');
   pruefe(/0\.1 \+ 0\.2 == 0\.3 ergibt False/.test(await l.innerText()), '0.1 + 0.2 == 0.3 ergibt False');
   pruefe(/round\(0\.1 \+ 0\.2, 2\) == 0\.3 ergibt True/.test(await l.innerText()), 'mit round(…, 2) ergibt der Vergleich True');
   await sel.nth(0).selectOption('50');
-  pruefe(await l.locator('.v07-erg').isHidden() && /Noch nicht gerechnet/.test(await l.innerText()), 'eine neue Zahl räumt das Ergebnis weg, die Vermutung kommt wieder zuerst');
+  pruefe(/Python zeigt: \?/.test(await l.locator('.v07-erg').innerText()) && /Noch nicht gerechnet/.test(await l.innerText()), 'eine neue Zahl räumt das Ergebnis weg, die Vermutung kommt wieder zuerst');
   await sel.nth(1).selectOption('25');
-  await l.getByRole('button', { name: 'Addieren' }).click();
+  await l.getByRole('button', { name: 'Addieren', exact: true }).click();
   pruefe(/Python zeigt: 0\.75/.test(await l.innerText()) && /genau/.test(await l.locator('.v07-ampel').innerText()) && !/nicht genau/.test(await l.locator('.v07-ampel').innerText()), '0.5 + 0.25 zeigt 0.75, Ampel „genau“');
   pruefe(/0\.5 \+ 0\.25 == 0\.75 ergibt True/.test(await l.innerText()), '0.5 + 0.25 == 0.75 ergibt True');
   /* Teil 2 */
+  await l.getByRole('button', { name: 'Zehnmal 0.1 aufsummieren' }).click();
   pruefe(!/0\.9999999999999999/.test(await l.innerText()), 'vor den Schritten steht 0.9999999999999999 nirgends');
   const leinzel = l.getByRole('button', { name: 'Ein Schritt' });
   for (let i = 0; i < 3; i++) await leinzel.click();
@@ -154,14 +155,14 @@ try {
   const g = p.locator('#a-param [data-explorable="maschine"]');
   const einerG = g.getByRole('button', { name: 'Ein Schritt' });
   await einerG.waitFor({ timeout: 30000 });
-  pruefe(await g.getByRole('radio').count() === 0 && await g.getByRole('switch').count() === 0, 'Parameter: nur begruessen, ohne Auswahl und Schalter');
+  pruefe(await g.getByRole('group', { name: 'Funktion' }).count() === 0 && await g.getByRole('switch').count() === 0, 'Parameter: nur begruessen, ohne Auswahl und Schalter');
   for (let i = 0; i < 6; i++) await einerG.click();
   pruefe(/Hallo Lea, viel Spaß!\s+Hallo Tom, viel Spaß!/.test(await g.locator('.v07-ausgabe').innerText()), 'nach sechs Schritten stehen beide Grüße da');
   await p.goto(BASIS + '/lektionen/v07-labor.html#a-return');
   const m = p.locator('#a-return [data-explorable="maschine"]');
   const einer = m.getByRole('button', { name: 'Ein Schritt' });
   await einer.waitFor({ timeout: 30000 });
-  pruefe(await m.getByRole('radio').count() === 2 && /def quadrat\(x\):/.test(await m.innerText()), 'return: quadrat und doppelt zur Wahl');
+  pruefe(await m.getByRole('group', { name: 'Funktion' }).getByRole('button').count() === 2 && /def quadrat\(x\):/.test(await m.innerText()), 'return: quadrat und doppelt zur Wahl');
   const sw = m.getByRole('switch');
   await sw.focus();
   await p.keyboard.press('Enter');

@@ -296,15 +296,18 @@
     if (text !== undefined) n.textContent = text;
     return n;
   }
-  function aktion(text, leise) { return el('button', { type: 'button', class: 'v09-aktion' + (leise ? ' v09-aktion--leise' : ''), text: text }); }
-  function sperre(b, aus) { b.setAttribute('aria-disabled', aus ? 'true' : 'false'); b.classList.toggle('is-aus', !!aus); }
+  function aktion(text, haupt) { return el('button', { type: 'button', class: 'b-knopf' + (haupt ? ' b-knopf--haupt' : ''), text: text }); }
+  function sperre(b, aus) { b.setAttribute('aria-disabled', aus ? 'true' : 'false'); }
   /* Gesperrte Knöpfe bleiben im Tab-Fluss, tun aber nichts */
   function klick(b, fn) { b.addEventListener('click', function () { if (b.getAttribute('aria-disabled') === 'true') return; fn(); }); }
-  /* Auswahl mit einem Wert (Radio-Knöpfe), Pfeiltasten wechseln */
+  /* Kartenfuß: links die Rückmeldung (zugleich die Ansage für Vorleseprogramme), rechts die Knöpfe */
+  function fuss(sag, knoepfe) { return el('div', { class: 'k-karte__fuss k-karte__fuss--hoch' }, [sag, knoepfe.length ? el('div', { class: 'k-karte__knoepfe' }, knoepfe) : null]); }
+  function sagEl(klasse) { return el('p', { class: 'k-karte__sag' + (klasse ? ' ' + klasse : ''), role: 'status', 'aria-live': 'polite' }); }
+  /* Umschalter: eins von mehreren, das gewählte ist „gedrückt“, Pfeiltasten wechseln */
   function wahl(label, optionen, fn) {
-    var knoepfe = [], host = el('div', { class: 'v09-wahl', role: 'radiogroup', 'aria-label': label });
+    var knoepfe = [], host = el('div', { class: 'b-seg', role: 'group', 'aria-label': label });
     optionen.forEach(function (o, k) {
-      var b = el('button', { type: 'button', class: 'v09-knopf v09-wahl__knopf', role: 'radio', 'aria-checked': 'false', tabindex: k === 0 ? '0' : '-1', text: o.text });
+      var b = el('button', { type: 'button', 'aria-pressed': 'false', text: o.text });
       b.addEventListener('click', function () { setze(o.wert); fn(o.wert); });
       b.addEventListener('keydown', function (e) {
         var d = (e.key === 'ArrowRight' || e.key === 'ArrowDown') ? 1 : (e.key === 'ArrowLeft' || e.key === 'ArrowUp') ? -1 : 0;
@@ -315,32 +318,26 @@
       });
       knoepfe.push(b); host.appendChild(b);
     });
-    function setze(w) {
-      optionen.forEach(function (o, k) {
-        var an = o.wert === w;
-        knoepfe[k].setAttribute('aria-checked', an ? 'true' : 'false'); knoepfe[k].classList.toggle('is-an', an); knoepfe[k].tabIndex = an ? 0 : -1;
-      });
-    }
+    function setze(w) { optionen.forEach(function (o, k) { knoepfe[k].setAttribute('aria-pressed', o.wert === w ? 'true' : 'false'); }); }
     return { host: host, setze: setze };
   }
 
   /* ── bauteile ─────────────────────────────────────────────── */
   var BOX = {
-    ea: { x: 20, y: 30, b: 170, h: 100, oben: true },
-    prozessor: { x: 235, y: 30, b: 170, h: 100, oben: true },
-    ram: { x: 450, y: 30, b: 170, h: 100, oben: true },
-    ssd: { x: 235, y: 230, b: 170, h: 100, oben: false }
+    ea: { x: 10, y: 4, b: 190, h: 78, oben: true },
+    prozessor: { x: 265, y: 4, b: 190, h: 78, oben: true },
+    ram: { x: 520, y: 4, b: 190, h: 78, oben: true },
+    ssd: { x: 265, y: 158, b: 190, h: 78, oben: false }
   };
-  var BUS_Y = 170, BUS_H = 20;
+  var BUS_Y = 110, BUS_H = 20;
   function initBauteile(host) {
-    var z = startBau(), aktivBoxen = [], aktivKanten = [], satz = '', gedrueckt = null;
+    var z = startBau(), aktivBoxen = [], aktivKanten = [], gedrueckt = null;
     host.textContent = '';
-    var svg = sv('svg', { class: 'v09-bau__svg', viewBox: '0 0 640 360', role: 'img' });
-    var satzEl = el('p', { class: 'v09-satz', 'aria-live': 'off' });
-    var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
+    var svg = sv('svg', { class: 'v09-bau__svg', viewBox: '0 0 720 240', role: 'img' });
+    var sag = sagEl('v09-satz');
     var knoepfe = {};
     function dreieck(cx, cy, nachUnten) {
-      var d = nachUnten ? [[cx - 9, cy - 8], [cx + 9, cy - 8], [cx, cy + 8]] : [[cx - 9, cy + 8], [cx + 9, cy + 8], [cx, cy - 8]];
+      var d = nachUnten ? [[cx - 7, cy - 6], [cx + 7, cy - 6], [cx, cy + 6]] : [[cx - 7, cy + 6], [cx + 7, cy + 6], [cx, cy - 6]];
       return sv('polygon', { points: d.map(function (p) { return p.join(','); }).join(' '), class: 'v09-pfeil' });
     }
     function baue() {
@@ -356,54 +353,47 @@
         if (kante) {
           var my = (y1 + y2) / 2, r = kante.richtung;
           /* zum_bus: bei oberen Boxen nach unten, bei der unteren nach oben */
-          if (r === 'zum_bus' || r === 'beide') svg.appendChild(dreieck(cx - (r === 'beide' ? 14 : 0), my, b.oben));
-          if (r === 'vom_bus' || r === 'beide') svg.appendChild(dreieck(cx + (r === 'beide' ? 14 : 0), my, !b.oben));
+          if (r === 'zum_bus' || r === 'beide') svg.appendChild(dreieck(cx - (r === 'beide' ? 12 : 0), my, b.oben));
+          if (r === 'vom_bus' || r === 'beide') svg.appendChild(dreieck(cx + (r === 'beide' ? 12 : 0), my, !b.oben));
         }
       });
-      svg.appendChild(sv('rect', { x: 20, y: BUS_Y, width: 600, height: BUS_H, rx: 4, class: 'v09-bus' + (busAktiv ? ' is-aktiv' : '') }));
-      svg.appendChild(sv('text', { x: 430, y: BUS_Y + 14, class: 'v09-bus__text', 'text-anchor': 'middle' }, busAktiv ? 'Bus (in Benutzung)' : 'Bus'));
+      svg.appendChild(sv('rect', { x: 10, y: BUS_Y, width: 700, height: BUS_H, rx: 4, class: 'v09-bus' + (busAktiv ? ' is-aktiv' : '') }));
+      svg.appendChild(sv('text', { x: 490, y: BUS_Y + 15, class: 'v09-bus__text', 'text-anchor': 'middle' }, busAktiv ? 'Bus (in Benutzung)' : 'Bus'));
       Object.keys(BOX).forEach(function (id) {
         var b = BOX[id], an = aktivBoxen.indexOf(id) >= 0, leer = id === 'ram' && !laeuft(z);
         svg.appendChild(sv('rect', { x: b.x, y: b.y, width: b.b, height: b.h, rx: 6, class: 'v09-box' + (an ? ' is-aktiv' : '') + (leer ? ' is-leer' : '') }));
-        svg.appendChild(sv('text', { x: b.x + b.b / 2, y: b.y + 28, class: 'v09-box__name', 'text-anchor': 'middle' }, BAUTEIL_NAMEN[id]));
+        svg.appendChild(sv('text', { x: b.x + b.b / 2, y: b.y + 22, class: 'v09-box__name', 'text-anchor': 'middle' }, BAUTEIL_NAMEN[id]));
         var inhalt = id === 'ram' ? ramText(z) : id === 'ssd' ? ssdText(z) : id === 'ea' ? 'Tastatur, Bildschirm' : '';
-        if (inhalt) svg.appendChild(sv('text', { x: b.x + b.b / 2, y: b.y + 58, class: 'v09-box__inhalt', 'text-anchor': 'middle' }, inhalt));
-        if (an) svg.appendChild(sv('text', { x: b.x + b.b / 2, y: b.y + b.h - 12, class: 'v09-box__marke', 'text-anchor': 'middle' }, 'beteiligt'));
+        if (inhalt) svg.appendChild(sv('text', { x: b.x + b.b / 2, y: b.y + 47, class: 'v09-box__inhalt', 'text-anchor': 'middle' }, inhalt));
+        if (an) svg.appendChild(sv('text', { x: b.x + b.b / 2, y: b.y + b.h - 9, class: 'v09-box__marke', 'text-anchor': 'middle' }, 'beteiligt'));
       });
     }
-    function zeige(ansagen, vorsatz) {
+    function zeige(satz) {
       baue();
-      satzEl.textContent = satz || 'Drück einen Knopf. Hier steht, was im Rechner passiert.';
-      SZENARIEN.forEach(function (s) { knoepfe[s.id].setAttribute('aria-pressed', gedrueckt === s.id ? 'true' : 'false'); knoepfe[s.id].classList.toggle('is-an', gedrueckt === s.id); });
-      if (ansagen) status.textContent = (vorsatz || '') + satz;
+      SZENARIEN.forEach(function (s) { knoepfe[s.id].setAttribute('aria-pressed', gedrueckt === s.id ? 'true' : 'false'); });
+      sperre(zurueck, gedrueckt === null);
+      sag.textContent = satz;
     }
-    var reihe = el('div', { class: 'v09-aktionen', role: 'group', 'aria-label': 'Was der Rechner tun soll' });
+    var reihe = el('div', { class: 'b-wahl v09-was', role: 'group', 'aria-label': 'Was der Rechner tun soll' });
     SZENARIEN.forEach(function (s) {
-      var b = aktion(s.knopf, true);
-      b.setAttribute('aria-pressed', 'false');
+      var b = el('button', { type: 'button', 'aria-pressed': 'false', text: s.knopf });
       b.addEventListener('click', function () {
         var r = anwenden(z, s.id);
-        z = r.zustand; aktivBoxen = r.boxen; aktivKanten = r.kanten; satz = r.satz; gedrueckt = s.id; zeige(true);
+        z = r.zustand; aktivBoxen = r.boxen; aktivKanten = r.kanten; gedrueckt = s.id; zeige(r.satz);
       });
       knoepfe[s.id] = b; reihe.appendChild(b);
     });
-    var zurueck = aktion('Von vorn', true);
-    zurueck.addEventListener('click', function () { z = startBau(); aktivBoxen = []; aktivKanten = []; satz = ''; gedrueckt = null; zeige(true, 'Von vorn. Der Rechner steht wieder wie am Anfang. '); });
-    reihe.appendChild(zurueck);
-    zeige(false);
-    host.appendChild(el('div', { class: 'v09-bau' }, [
-      el('p', { class: 'v09-titel', text: 'Was soll der Rechner tun?' }), reihe,
-      el('div', { class: 'v09-bau__bild' }, [svg]), satzEl, status
-    ]));
+    var zurueck = aktion('Von vorn');
+    klick(zurueck, function () { z = startBau(); aktivBoxen = []; aktivKanten = []; gedrueckt = null; zeige('Von vorn. Der Rechner steht wieder wie am Anfang.'); });
+    zeige('Drück einen Knopf. Hier steht, was im Rechner passiert.');
+    [reihe, el('div', { class: 'v09-bau__bild' }, [svg]), fuss(sag, [zurueck])].forEach(function (x) { host.appendChild(x); });
   }
 
   /* ── zerlegen ─────────────────────────────────────────────── */
   function codeZeile(z, k, extra) {
-    var cls = 'v09-zeile' + (z.gruppe ? ' v09-gruppe--' + z.gruppe : '') + (z.leer ? ' is-leer' : '') + (extra ? ' ' + extra : '');
-    return el('div', { class: cls, 'data-zeile': String(k) }, [
-      el('span', { class: 'v09-zeile__nr', 'aria-hidden': 'true', text: z.leer ? '' : String(k + 1) }),
-      el('span', { class: 'v09-zeile__pfeil', 'aria-hidden': 'true' }),
-      el('span', { class: 'v09-zeile__text', text: z.leer ? ' ' : einr(z) }),
+    return el('div', { class: 'b-zeile v09-zeile' + (extra ? ' ' + extra : ''), 'data-zeile': String(k) }, [
+      el('span', { class: 'b-zeile__nr v09-zeile__nr', 'aria-hidden': 'true', text: String(k + 1) }),
+      el('span', { class: 'v09-zeile__text', text: einr(z) }),
       el('span', { class: 'v09-zeile__tag', text: z.gruppe ? GRUPPEN_KURZ[z.gruppe] : '' })
     ]);
   }
@@ -411,111 +401,120 @@
     var id = 'v09-zerlegen-' + (++nr);
     var gw = 1, gg = 3, zerlegt = false, gelaufen = false, ap = 0, folge = [];
     host.textContent = '';
-    var getrWahl = wahl('Getränk', GETRAENKE, function (w) { gw = w; reset('Eingabe geändert. '); });
+    var getrWahl = wahl('Getränk', GETRAENKE, function (w) { gw = w; reset(); });
     getrWahl.setze(gw);
-    var geldSel = el('select', { id: id + '-geld', class: 'v09-feld v09-feld--eng' });
+    var geldSel = el('select', { id: id + '-geld', class: 'b-feld' });
     GELD_WERTE.forEach(function (g) { geldSel.appendChild(el('option', { value: String(g), text: geldText(g) })); });
     geldSel.value = String(gg);
-    geldSel.addEventListener('change', function () { gg = Number(geldSel.value); reset('Eingabe geändert. '); });
-    var zerlegeKnopf = aktion('Zerlegen'), laufKnopf = aktion('Beide laufen lassen', true), vonVorn = aktion('Von vorn', true);
-    klick(zerlegeKnopf, function () { if (zerlegt) return; zerlegt = true; gelaufen = false; zeige(true, 'Zerlegt. Die Zeilen stehen jetzt in den Funktionen preis_von und antwort. '); });
-    klick(laufKnopf, function () { gelaufen = true; ap = 0; folge = ablauf(gw, gg); zeige(true, 'Beide Fassungen gelaufen. '); });
-    vonVorn.addEventListener('click', function () { zerlegt = false; gelaufen = false; ap = 0; zeige(true, 'Von vorn. Es steht wieder nur das lange Programm da. '); });
-    var einer = aktion('Ein Schritt'), zurueckSchritt = aktion('Ablauf von vorn', true);
-    klick(einer, function () { if (ap >= folge.length) return; ap++; zeige(true); });
-    klick(zurueckSchritt, function () { if (ap === 0) return; ap = 0; zeige(true, 'Ablauf von vorn. '); });
-    var langHost = el('div', { class: 'v09-prog', role: 'region', 'aria-label': 'Das lange Programm', tabindex: '0' });
-    var zerlegtHost = el('div', { class: 'v09-prog', role: 'region', 'aria-label': 'Das zerlegte Programm', tabindex: '0' });
-    var langKopf = el('p', { class: 'v09-titel', text: 'Langes Programm' }), zerlegtKopf = el('p', { class: 'v09-titel', text: 'Zerlegtes Programm' });
-    var langAus = el('p', { class: 'v09-ausgabe' }), zerlegtAus = el('p', { class: 'v09-ausgabe' });
-    var ablaufEl = el('p', { class: 'v09-jetzt' });
-    var leerEl = el('p', { class: 'v09-leer', text: 'Noch nicht zerlegt. Drück „Zerlegen“.' });
-    var hinweis = el('p', { class: 'v09-hinweis k-small k-muted', text: 'Zum Laufenlassen zerlege zuerst das Programm.' });
-    var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
-    var legende = el('ul', { class: 'v09-legende', 'aria-label': 'Die drei Gruppen von Zeilen' });
-    GRUPPEN_ID.forEach(function (g) { legende.appendChild(el('li', { class: 'v09-legende__punkt v09-gruppe--' + g, text: GRUPPEN[g] })); });
-    function reset(vorsatz) { gelaufen = false; ap = 0; zeige(true, vorsatz); }
-    function zeige(ansagen, vorsatz) {
-      var k, aktuell = (gelaufen && ap < folge.length) ? folge[ap].zeile : -1;
-      langHost.textContent = ''; zerlegtHost.textContent = '';
-      for (k = 0; k < LANG.length; k++) langHost.appendChild(codeZeile(LANG[k], k));
-      if (zerlegt) {
-        var letzter = '';
-        for (k = 0; k < ZERLEGT.length; k++) {
-          var t = ZERLEGT[k].teil;
-          if (t !== 'trenn' && t !== letzter) { zerlegtHost.appendChild(el('div', { class: 'v09-teilkopf', text: TEIL_NAMEN[t] + (t === 'haupt' ? ' (' + hauptZeilen() + ' Zeilen)' : '') })); letzter = t; }
-          zerlegtHost.appendChild(codeZeile(ZERLEGT[k], k, k === aktuell ? 'is-jetzt' : ''));
-          if (k === aktuell) zerlegtHost.lastChild.querySelector('.v09-zeile__pfeil').textContent = '▶';
-          if (k === aktuell) zerlegtHost.lastChild.querySelector('.v09-zeile__tag').textContent = 'als Nächstes';
-        }
-      }
-      zerlegtHost.hidden = !zerlegt; zerlegtKopf.hidden = !zerlegt; leerEl.hidden = zerlegt;
-      langAus.hidden = !gelaufen; zerlegtAus.hidden = !(zerlegt && gelaufen);
-      if (gelaufen) {
-        langAus.textContent = 'Ausgabe: ' + ausgabeLang(gw, gg);
-        zerlegtAus.textContent = 'Ausgabe: ' + ausgabeZerlegt(gw, gg);
-      }
-      ablaufEl.hidden = !(zerlegt && gelaufen);
-      if (zerlegt && gelaufen) ablaufEl.textContent = satzAblauf(folge, ap);
-      sperre(zerlegeKnopf, zerlegt); sperre(laufKnopf, !zerlegt);
-      hinweis.textContent = zerlegt ? 'Jetzt kannst du beide Fassungen laufen lassen.' : 'Zum Laufenlassen zerlege zuerst das Programm.';
-      einer.hidden = !(zerlegt && gelaufen); zurueckSchritt.hidden = !(zerlegt && gelaufen);
-      if (zerlegt && gelaufen) { sperre(einer, ap >= folge.length); sperre(zurueckSchritt, ap === 0); }
-      if (ansagen) status.textContent = (vorsatz || '') + (gelaufen ? 'Lang: ' + ausgabeLang(gw, gg) + '. ' + (zerlegt ? 'Zerlegt: ' + ausgabeZerlegt(gw, gg) + '. ' + satzAblauf(folge, ap) : '') : '');
+    geldSel.addEventListener('change', function () { gg = Number(geldSel.value); reset(); });
+    var zerlegeKnopf = aktion('Zerlegen'), laufKnopf = aktion('Beide laufen lassen'), einer = aktion('Ein Schritt', true), zurueckSchritt = aktion('Ablauf von vorn'), vonVorn = aktion('Von vorn');
+    var sag = sagEl();
+    klick(zerlegeKnopf, function () { zerlegt = true; gelaufen = false; zeige('Zerlegt. Die Zeilen stehen jetzt in den Funktionen preis_von und antwort.'); });
+    klick(laufKnopf, function () {
+      var fokus = document.activeElement === laufKnopf;
+      gelaufen = true; ap = 0; folge = ablauf(gw, gg); zeige('Beide Fassungen gelaufen. ' + satzAblauf(folge, ap));
+      if (fokus) einer.focus();
+    });
+    klick(vonVorn, function () { zerlegt = false; gelaufen = false; ap = 0; zeige('Von vorn. Es steht wieder nur das lange Programm da.'); });
+    klick(einer, function () { if (ap >= folge.length) return; ap++; zeige(satzAblauf(folge, ap)); });
+    klick(zurueckSchritt, function () { if (ap === 0) return; ap = 0; zeige('Ablauf von vorn. ' + satzAblauf(folge, ap)); });
+    function programm(label) {
+      var zeilen = el('div', { class: 'b-code__zeilen v09-prog', role: 'region', 'aria-label': label, tabindex: '0' });
+      var aus = el('pre', { class: 'b-aus v09-ausgabe', 'aria-label': 'Ausgabe: ' + label });
+      return { zeilen: zeilen, aus: aus, host: el('div', { class: 'b-code v09-code' }, [zeilen, aus]) };
     }
-    zeige(false);
-    host.appendChild(el('div', { class: 'v09-zerl' }, [
-      el('div', { class: 'v09-zerl__eingabe' }, [
-        el('p', { class: 'v09-titel', text: 'Eingaben für den Getränkeautomaten' }), getrWahl.host,
-        el('div', { class: 'v09-feldzeile' }, [el('label', { for: id + '-geld', text: 'Geld in Euro' }), geldSel])
+    var lang = programm('Das lange Programm'), neu = programm('Das zerlegte Programm');
+    LANG.forEach(function (z, k) { lang.zeilen.appendChild(codeZeile(z, k)); });
+    var jetztZeilen = {};
+    /* Die Leerzeilen tragen die Überschrift des nächsten Teils, die erste Überschrift steht davor */
+    function teilkopf(t) { return el('div', { class: 'v09-teilkopf', text: TEIL_NAMEN[t] + (t === 'haupt' ? ' (' + hauptZeilen() + ' Zeilen)' : '') }); }
+    neu.zeilen.appendChild(teilkopf(ZERLEGT[0].teil));
+    ZERLEGT.forEach(function (z, k) {
+      if (z.leer) { neu.zeilen.appendChild(teilkopf(ZERLEGT[k + 1].teil)); return; }
+      jetztZeilen[k] = codeZeile(z, k); neu.zeilen.appendChild(jetztZeilen[k]);
+    });
+    var leerEl = el('p', { class: 'b-feldtext b-leer v09-leer', text: 'Noch nicht zerlegt. Drück „Zerlegen“.' });
+    var legende = el('ul', { class: 'v09-legende', 'aria-labelledby': id + '-gruppen' });
+    GRUPPEN_ID.forEach(function (g) { legende.appendChild(el('li', { class: 'v09-legende__punkt', text: GRUPPEN[g] })); });
+    function reset() { gelaufen = false; ap = 0; zeige('Eingabe geändert. ' + (zerlegt ? 'Jetzt kannst du beide Fassungen laufen lassen.' : 'Zum Laufenlassen zerlege zuerst das Programm.')); }
+    function zeige(satz) {
+      var aktuell = (gelaufen && ap < folge.length) ? folge[ap].zeile : -1;
+      Object.keys(jetztZeilen).forEach(function (k) {
+        var row = jetztZeilen[k], an = Number(k) === aktuell, z = ZERLEGT[k], tag = row.querySelector('.v09-zeile__tag'), zahl = row.querySelector('.v09-zeile__nr');
+        row.classList.toggle('is-jetzt', an);
+        /* Die Zeile, die dran ist, trägt statt der Nummer den Pfeil und für Vorleseprogramme das Wort */
+        zahl.textContent = an ? '▶' : String(Number(k) + 1);
+        tag.textContent = GRUPPEN_KURZ[z.gruppe];
+        if (an) { row.setAttribute('aria-current', 'step'); tag.appendChild(el('span', { class: 'k-sr', text: ' als Nächstes' })); } else row.removeAttribute('aria-current');
+      });
+      neu.host.classList.toggle('is-unsichtbar', !zerlegt); leerEl.classList.toggle('is-unsichtbar', zerlegt);
+      [[lang, gelaufen, ausgabeLang], [neu, zerlegt && gelaufen, ausgabeZerlegt]].forEach(function (x) {
+        var p = x[0], an = x[1];
+        p.aus.textContent = an ? 'Ausgabe: ' + x[2](gw, gg) : ' ';
+        p.aus.classList.toggle('is-unsichtbar', !an);
+      });
+      sperre(zerlegeKnopf, zerlegt); sperre(laufKnopf, !zerlegt); sperre(vonVorn, !zerlegt);
+      zerlegeKnopf.classList.toggle('b-knopf--haupt', !zerlegt); laufKnopf.classList.toggle('b-knopf--haupt', zerlegt);
+      zerlegeKnopf.hidden = gelaufen; laufKnopf.hidden = gelaufen; einer.hidden = !gelaufen; zurueckSchritt.hidden = !gelaufen;
+      if (gelaufen) { sperre(einer, ap >= folge.length); sperre(zurueckSchritt, ap === 0); }
+      sag.textContent = satz;
+    }
+    zeige('Zum Laufenlassen zerlege zuerst das Programm.');
+    [
+      el('div', { class: 'b-reihe', role: 'group', 'aria-label': 'Eingaben für den Getränkeautomaten' }, [
+        el('div', { class: 'b-angabe' }, [el('span', { 'aria-hidden': 'true', text: 'Getränk' }), getrWahl.host]),
+        el('div', { class: 'b-angabe' }, [el('label', { for: id + '-geld', text: 'Geld in Euro' }), geldSel])
       ]),
-      el('div', { class: 'v09-aktionen' }, [zerlegeKnopf, laufKnopf, vonVorn]), hinweis, legende,
-      el('div', { class: 'v09-zerl__spalten' }, [
-        el('div', { class: 'v09-zerl__teil' }, [langKopf, langHost, langAus]),
-        el('div', { class: 'v09-zerl__teil' }, [zerlegtKopf, zerlegtHost, leerEl, zerlegtAus])
+      el('div', { class: 'b-zwei v09-zerl' }, [
+        el('div', { class: 'b-spalte' }, [el('p', { class: 'b-titel', text: 'Langes Programm' }), lang.host, el('p', { class: 'b-titel', id: id + '-gruppen', text: 'Die drei Gruppen von Zeilen' }), legende]),
+        el('div', { class: 'b-spalte' }, [el('p', { class: 'b-titel', text: 'Zerlegtes Programm' }), el('div', { class: 'v09-stapel' }, [neu.host, leerEl])])
       ]),
-      ablaufEl, el('div', { class: 'v09-aktionen' }, [einer, zurueckSchritt]), status
-    ]));
+      fuss(sag, [zerlegeKnopf, laufKnopf, einer, zurueckSchritt, vonVorn])
+    ].forEach(function (x) { host.appendChild(x); });
   }
 
   /* ── spielzeug ────────────────────────────────────────────── */
   function initSpielzeug(host) {
-    var id = 'v09-spielzeug-' + (++nr);
-    var pid = 'beispiel', z = neuSpielzeug(pid), satz = '';
+    var pid = 'beispiel', z = neuSpielzeug(pid);
     host.textContent = '';
     var progWahl = wahl('Programm', PROGRAMM_IDS.map(function (k) { return { wert: k, text: PROGRAMME[k].name }; }), function (w) {
-      pid = w; z = neuSpielzeug(pid); satz = ''; zeige(true, PROGRAMME[pid].name + ' geladen. ');
+      pid = w; z = neuSpielzeug(pid); zeige(PROGRAMME[pid].name + ' geladen. ' + START);
     });
+    var START = 'Noch kein Takt gelaufen. Drück „Ein Takt“.';
     progWahl.setze(pid);
-    var knopfTakt = aktion('Ein Takt'), knopfBefehl = aktion('Ein Befehl'), knopfVorn = aktion('Von vorn', true);
-    klick(knopfTakt, function () { var r = takt(z); z = r.zustand; satz = r.satz; zeige(true); });
-    klick(knopfBefehl, function () { var r = befehl(z); z = r.zustand; satz = r.satz; zeige(true); });
-    knopfVorn.addEventListener('click', function () { z = neuSpielzeug(pid); satz = ''; zeige(true, 'Von vorn. '); });
-    var progEl = el('div', { class: 'v09-prog', role: 'region', 'aria-label': 'Das Programm', tabindex: '0' });
-    var geholtEl = el('p', { class: 'v09-feldwert', 'aria-label': 'geholter Befehl' });
-    var platzEl = el('p', { class: 'v09-feldwert v09-feldwert--zahl', 'aria-label': 'Rechenplatz' });
-    var taktEl = el('p', { class: 'v09-feldwert v09-feldwert--zahl', 'aria-label': 'Takte bisher' });
-    var lampenEl = el('ul', { class: 'v09-lampen', 'aria-label': 'Die drei Schritte eines Befehls' });
+    var knopfTakt = aktion('Ein Takt', true), knopfBefehl = aktion('Ein Befehl'), knopfVorn = aktion('Von vorn');
+    function nach(r) {
+      z = r.zustand;
+      var schluss = schlussSatz(z);
+      zeige(r.satz + (schluss && r.satz.indexOf(schluss) < 0 ? ' ' + schluss : ''));
+    }
+    klick(knopfTakt, function () { nach(takt(z)); });
+    klick(knopfBefehl, function () { nach(befehl(z)); });
+    klick(knopfVorn, function () { z = neuSpielzeug(pid); zeige('Von vorn. ' + START); });
+    var progEl = el('div', { class: 'b-code__zeilen v09-prog v09-prog--spiel', role: 'region', 'aria-label': 'Das Programm', tabindex: '0' });
+    var lampenEl = el('ul', { class: 'b-streifen', 'aria-label': 'Die drei Schritte eines Befehls' });
     var lampen = LAMPEN.map(function (n) {
-      var li = el('li', { class: 'v09-lampe' }, [el('span', { class: 'v09-lampe__punkt', 'aria-hidden': 'true' }), el('span', { class: 'v09-lampe__wort', text: n })]);
+      var li = el('li', { class: 'b-kasten v09-lampe' }, [el('span', { class: 'v09-lampe__punkt', 'aria-hidden': 'true' }), el('span', { class: 'v09-lampe__wort', text: n })]);
       lampenEl.appendChild(li); return li;
     });
-    var zellenEl = el('div', { class: 'v09-zellen', role: 'group', 'aria-label': 'Die vier Zellen' });
+    function wert(name, label) {
+      var w = el('span', { class: 'v09-feldwert', 'aria-label': label });
+      return { w: w, host: el('div', { class: 'b-kasten' }, [el('small', { text: name }), w]) };
+    }
+    var geholt = wert('geholt', 'geholter Befehl'), platz = wert('Rechenplatz', 'Rechenplatz'), takte = wert('Takte', 'Takte bisher');
+    var zellenEl = el('div', { class: 'b-streifen', role: 'group', 'aria-label': 'Die vier Zellen' });
     var zellen = ZELLEN.map(function (n) {
       var w = el('span', { class: 'v09-zelle__wert' });
-      var c = el('div', { class: 'v09-zelle' }, [el('span', { class: 'v09-zelle__name', text: n }), w]);
-      zellenEl.appendChild(c); return w;
+      zellenEl.appendChild(el('div', { class: 'b-kasten v09-zelle' }, [el('small', { class: 'v09-zelle__name', text: n }), w])); return w;
     });
-    var satzEl = el('p', { class: 'v09-jetzt' });
-    var schlussEl = el('p', { class: 'v09-hinweis' });
-    var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
-    function zeige(ansagen, vorsatz) {
+    var sag = sagEl();
+    function zeige(satz) {
       var zeilen = PROGRAMME[pid].zeilen, k;
       progEl.textContent = '';
       for (k = 0; k < zeilen.length; k++) {
         var istAktiv = k === z.aktiv && !z.halt, istNaechst = k === z.pc && !z.halt;
-        var row = el('div', { class: 'v09-zeile' + (istAktiv ? ' is-jetzt' : '') + (k === z.aktiv && z.halt ? ' is-fertig' : '') }, [
-          el('span', { class: 'v09-zeile__nr', 'aria-hidden': 'true', text: String(k + 1) }),
+        var row = el('div', { class: 'b-zeile v09-zeile' + (istAktiv ? ' is-jetzt' : '') }, [
+          el('span', { class: 'b-zeile__nr', 'aria-hidden': 'true', text: String(k + 1) }),
           el('span', { class: 'v09-zeile__pfeil', 'aria-hidden': 'true', text: istNaechst ? '▶' : '' }),
           el('span', { class: 'v09-zeile__text', text: zeilen[k] }),
           el('span', { class: 'v09-zeile__tag', text: istNaechst ? 'nächster Befehl' : (istAktiv ? 'wird bearbeitet' : '') })
@@ -523,10 +522,10 @@
         if (istNaechst) row.setAttribute('aria-current', 'step');
         progEl.appendChild(row);
       }
-      geholtEl.textContent = z.geholt || 'noch nichts geholt';
-      geholtEl.classList.toggle('is-leer', !z.geholt);
-      platzEl.textContent = String(z.platz);
-      taktEl.textContent = String(z.takte);
+      geholt.w.textContent = z.geholt || 'noch nichts geholt';
+      geholt.w.classList.toggle('is-leer', !z.geholt);
+      platz.w.textContent = String(z.platz);
+      takte.w.textContent = String(z.takte);
       lampen.forEach(function (li, j) {
         var an = z.phase === j && z.takte > 0;
         li.classList.toggle('is-an', an);
@@ -534,62 +533,56 @@
         if (an) li.setAttribute('aria-current', 'true'); else li.removeAttribute('aria-current');
       });
       ZELLEN.forEach(function (n, j) { zellen[j].textContent = String(z.zellen[n]); });
-      satzEl.textContent = satz || 'Noch kein Takt gelaufen. Drück „Ein Takt“.';
-      schlussEl.textContent = schlussSatz(z); schlussEl.hidden = !z.halt;
-      sperre(knopfTakt, z.halt); sperre(knopfBefehl, z.halt);
-      if (ansagen) status.textContent = (vorsatz || '') + (satz ? satz + (z.halt ? ' ' + schlussSatz(z) : '') : '');
+      sperre(knopfTakt, z.halt); sperre(knopfBefehl, z.halt); sperre(knopfVorn, z.takte === 0);
+      sag.textContent = satz;
     }
-    zeige(false);
-    host.appendChild(el('div', { class: 'v09-spiel' }, [
-      el('div', { class: 'v09-spiel__kopf' }, [el('p', { class: 'v09-titel', text: 'Programm wählen' }), progWahl.host]),
-      el('div', { class: 'v09-spiel__spalten' }, [
-        el('div', { class: 'v09-spiel__links' }, [el('p', { class: 'v09-titel', text: 'Programm (ein Befehl je Zeile)' }), progEl]),
-        el('div', { class: 'v09-spiel__rechts' }, [
-          el('div', { class: 'v09-feld-gruppe' }, [
-            el('p', { class: 'v09-titel', text: 'Prozessor' }), lampenEl,
-            el('div', { class: 'v09-werte' }, [
-              el('div', { class: 'v09-wert' }, [el('span', { class: 'v09-wert__name', text: 'geholt' }), geholtEl]),
-              el('div', { class: 'v09-wert' }, [el('span', { class: 'v09-wert__name', text: 'Rechenplatz' }), platzEl]),
-              el('div', { class: 'v09-wert' }, [el('span', { class: 'v09-wert__name', text: 'Takte' }), taktEl])
-            ])
-          ]),
-          el('div', { class: 'v09-feld-gruppe' }, [el('p', { class: 'v09-titel', text: 'Speicher' }), zellenEl])
+    zeige(START);
+    [
+      el('div', { class: 'b-reihe' }, [progWahl.host]),
+      el('div', { class: 'b-zwei' }, [
+        el('div', { class: 'b-spalte' }, [
+          el('p', { class: 'b-titel', text: 'Programm (ein Befehl je Zeile)' }), el('div', { class: 'b-code' }, [progEl]),
+          el('p', { class: 'b-klein', text: 'Im Spielzeug braucht jeder Befehl drei Takte. Im echten Rechner ist das je nach Befehl verschieden.' })
+        ]),
+        el('div', { class: 'b-spalte v09-innen' }, [
+          el('p', { class: 'b-titel', text: 'Prozessor' }), lampenEl,
+          el('div', { class: 'b-streifen v09-werte' }, [geholt.host, platz.host, takte.host]),
+          el('p', { class: 'b-titel', text: 'Speicher' }), zellenEl
         ])
       ]),
-      el('div', { class: 'v09-aktionen' }, [knopfTakt, knopfBefehl, knopfVorn]),
-      satzEl, schlussEl,
-      el('p', { class: 'v09-hinweis k-small k-muted', text: 'Im Spielzeug braucht jeder Befehl drei Takte. Im echten Rechner ist das je nach Befehl verschieden.' }), status
-    ]));
+      fuss(sag, [knopfTakt, knopfBefehl, knopfVorn])
+    ].forEach(function (x) { host.appendChild(x); });
   }
 
   /* ── zufall ───────────────────────────────────────────────── */
   function initZufall(host) {
     var z = startWuerfel();
     host.textContent = '';
-    var einmal = aktion('Einmal würfeln'), viele = aktion('60-mal würfeln', true), vorn = aktion('Von vorn', true);
-    var letzte = el('p', { class: 'v09-wurf', 'aria-label': 'letzter Wurf' });
-    var anzahl = el('p', { class: 'v09-jetzt' });
-    var werte = [], zellen = el('div', { class: 'v09-augen' });
+    var einmal = aktion('Einmal würfeln', true), viele = aktion('60-mal würfeln'), vorn = aktion('Von vorn');
+    var letzte = el('strong', { class: 'v09-wurf', 'aria-label': 'letzter Wurf' });
+    var werte = [], kaesten = [], augen = el('div', { class: 'b-streifen', role: 'group', 'aria-label': 'Zähler je Augenzahl' });
     for (var i = 1; i <= 6; i++) {
       var w = el('span', { class: 'v09-zelle__wert' });
       werte.push(w);
-      zellen.appendChild(el('div', { class: 'v09-zelle' }, [el('span', { class: 'v09-zelle__name', text: 'Augen ' + i }), w]));
+      var kasten = el('div', { class: 'b-kasten v09-zelle' }, [el('small', { class: 'v09-zelle__name', text: 'Augen ' + i }), w]);
+      kaesten.push(kasten); augen.appendChild(kasten);
     }
-    var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
-    function zeige(ansage) {
+    var sag = sagEl();
+    function zeige(satz) {
       letzte.textContent = z.letzter === null ? '?' : String(z.letzter);
-      anzahl.textContent = 'Würfe bisher: ' + z.anzahl;
-      z.zaehler.forEach(function (n, k) { werte[k].textContent = String(n); });
-      if (ansage) status.textContent = 'Zuletzt ' + z.letzter + '. Würfe bisher: ' + z.anzahl + '.';
+      z.zaehler.forEach(function (n, k) { werte[k].textContent = String(n); kaesten[k].classList.toggle('is-an', z.letzter === k + 1); });
+      sperre(vorn, z.anzahl === 0);
+      sag.textContent = satz;
     }
-    klick(einmal, function () { z = wuerfle(z, 1, Math.random); zeige(true); });
-    klick(viele, function () { z = wuerfle(z, 60, Math.random); zeige(true); });
-    klick(vorn, function () { z = startWuerfel(); zeige(false); status.textContent = 'Von vorn.'; });
-    zeige(false);
-    host.appendChild(el('div', { class: 'v09-zufall' }, [
-      el('div', { class: 'v09-zufall__kopf' }, [letzte, anzahl]), zellen,
-      el('div', { class: 'v09-aktionen' }, [einmal, viele, vorn]), status
-    ]));
+    function gewuerfelt(mal) { z = wuerfle(z, mal, Math.random); zeige('Zuletzt ' + z.letzter + '. Würfe bisher: ' + z.anzahl + '.'); }
+    klick(einmal, function () { gewuerfelt(1); });
+    klick(viele, function () { gewuerfelt(60); });
+    klick(vorn, function () { z = startWuerfel(); zeige('Von vorn. Würfe bisher: 0.'); });
+    zeige('Würfe bisher: 0.');
+    [
+      el('div', { class: 'b-mitwert' }, [augen, el('div', { class: 'b-wert' }, [el('small', { text: 'Letzter Wurf' }), letzte])]),
+      fuss(sag, [einmal, viele, vorn])
+    ].forEach(function (x) { host.appendChild(x); });
   }
 
   /* ── tipp ─────────────────────────────────────────────────── */
@@ -597,16 +590,19 @@
     var id = 'v09-tipp-' + (++nr);
     var geheim = ganz(1, 100, Math.random), tipps = [];
     host.textContent = '';
-    var feld = el('input', { id: id, class: 'v09-feld v09-feld--eng', type: 'text', inputmode: 'numeric', autocomplete: 'off', maxlength: '3' });
-    var los = aktion('Tippen'), neu = aktion('Neue Zahl', true);
-    var satz = el('p', { class: 'v09-satz', role: 'status', 'aria-live': 'polite' });
-    var liste = el('p', { class: 'v09-verlauf k-small k-muted' });
-    function zeige(text) {
-      satz.textContent = text;
+    var feld = el('input', { id: id, class: 'b-feld b-feld--zahl', type: 'text', inputmode: 'numeric', autocomplete: 'off', maxlength: '3' });
+    var los = aktion('Tippen', true), neu = aktion('Neue Zahl');
+    var sag = sagEl('v09-satz');
+    var liste = el('p', { class: 'b-klein v09-verlauf', tabindex: '0' });
+    function zeige(text, falsch) {
+      sag.textContent = text;
+      sag.classList.toggle('v09-meldung', !!falsch);
       liste.textContent = tipps.length ? 'Tipps (' + tipps.length + '): ' + tipps.join(', ') : 'Noch kein Tipp.';
+      liste.scrollTop = liste.scrollHeight;
     }
     function tippe() {
-      if (!tippGueltig(feld.value)) { zeige('Tipp eine ganze Zahl von 1 bis 100.'); return; }
+      if (!tippGueltig(feld.value)) { feld.setAttribute('aria-invalid', 'true'); zeige('Tipp eine ganze Zahl von 1 bis 100.', true); return; }
+      feld.removeAttribute('aria-invalid');
       var t = Number(feld.value);
       tipps.push(t);
       zeige(t + ': ' + tippText(t, geheim));
@@ -614,11 +610,13 @@
     }
     klick(los, tippe);
     feld.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); tippe(); } });
-    klick(neu, function () { geheim = ganz(1, 100, Math.random); tipps = []; feld.value = ''; zeige('Eine neue Zahl steht fest.'); });
+    feld.addEventListener('input', function () { feld.removeAttribute('aria-invalid'); sag.classList.remove('v09-meldung'); });
+    klick(neu, function () { geheim = ganz(1, 100, Math.random); tipps = []; feld.value = ''; feld.removeAttribute('aria-invalid'); zeige('Eine neue Zahl steht fest.'); });
     zeige('Die Zahl steht fest. Was tippst du?');
-    host.appendChild(el('div', { class: 'v09-raten' }, [
-      el('div', { class: 'v09-raten__zeile' }, [el('label', { for: id, text: 'Dein Tipp' }), feld, los, neu]), satz, liste
-    ]));
+    [
+      el('div', { class: 'b-reihe' }, [el('div', { class: 'b-angabe' }, [el('label', { for: id, text: 'Dein Tipp' }), feld]), liste]),
+      fuss(sag, [los, neu])
+    ].forEach(function (x) { host.appendChild(x); });
   }
 
   function init() {

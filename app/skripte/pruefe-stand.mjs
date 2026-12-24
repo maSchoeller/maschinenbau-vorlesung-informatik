@@ -291,21 +291,25 @@ async function zeilen(k) {
 
 /* ─────────────────────────────────────────────────────────── ablauf */
 const ablaufConfig = (p, id) => p.evaluate((i) => JSON.parse(document.querySelector(`.a-task[data-id="${i}"] script[type="application/json"]`).textContent), id);
-async function ablaufSchritt(p, id, s, { absenden = true, nur = null } = {}) {
+/* Ein Feld der Tabelle: Schritt (ab 0) und Größe, '#out' ist die Ausgabe */
+const ablaufFeld = (t, i, v) => t.locator(`input[data-schritt="${i}"][data-var="${v}"]`);
+const ablaufPruefen = (t) => t.locator('button', { hasText: /^Prüfen$/ }).click();
+async function ablaufSchritt(p, id, s, i) {
   const t = p.locator(`.a-task[data-id="${id}"]`);
-  for (const [v, w] of Object.entries(s.set || {})) {
-    if (nur && !nur.includes(v)) continue;
-    await t.locator(`tr.is-active input[data-var="${v}"]`).fill(w);
-  }
-  if (s.out !== undefined && (!nur || nur.includes('#out'))) await t.locator('tr.is-active .a-trace__in--out').fill(s.out);
-  if (absenden) await t.locator('button', { hasText: 'Zeile prüfen' }).click();
+  for (const [v, w] of Object.entries(s.set || {})) await ablaufFeld(t, i, v).fill(w);
+  if (s.out !== undefined) await ablaufFeld(t, i, '#out').fill(s.out);
 }
+const felderZahl = (cfg, bis = cfg.steps.length) => cfg.steps.slice(0, bis).reduce((n, s) => n + Object.keys(s.set || {}).length + (s.out !== undefined ? 1 : 0), 0);
+/* Rückmeldung und Knöpfe stehen im Fuß der Aufgabe (.a-task ist selbst die Karte) */
+const ablaufKarte = (p, id) => p.locator(`.a-task[data-id="${id}"]`);
 const ablaufZustand = (p, id) => p.evaluate((i) => {
   const t = document.querySelector(`.a-task[data-id="${i}"]`);
+  const f = [...t.querySelectorAll('.a-trace__in')];
   return {
-    fertigeZeilen: t.querySelectorAll('tbody tr.is-done').length,
-    aufgedeckt: t.querySelectorAll('tbody .is-revealed').length,
-    offen: [...t.querySelectorAll('tbody tr.is-active input')].map((x) => x.value),
+    felder: f.length,
+    richtig: f.filter((x) => x.classList.contains('is-good')).length,
+    aufgedeckt: f.filter((x) => x.classList.contains('is-revealed')).length,
+    offen: f.filter((x) => !x.readOnly && x.value).map((x) => x.value),
     meldung: t.querySelector('.a-trace__msg').textContent
   };
 }, id);
@@ -314,62 +318,96 @@ async function ablauf(k) {
   const p = k.page;
   await laborOeffnen(p, 'a-ablauf', 'w-trace');
   const cfg = await ablaufConfig(p, 'w-trace');
-  const t = p.locator('.a-task[data-id="w-trace"]');
-  pruefe(cfg.steps.length >= 4, 'Aufgabe hat mindestens vier Schritte', cfg.steps.length);
-  const mitWert = cfg.steps.findIndex((s, i) => i >= 3 && s.set && Object.keys(s.set).length);
-  for (let i = 0; i < 3; i++) await ablaufSchritt(p, 'w-trace', cfg.steps[i]);
-  const var0 = Object.keys(cfg.steps[3].set || {})[0];
-  if (var0) await ablaufSchritt(p, 'w-trace', cfg.steps[3], { absenden: false, nur: [var0] });
-  const v = await warteStand(p, 'ablauf:w-trace', (x) => x.n === 3 && (!var0 || (x.e && x.e[var0] === cfg.steps[3].set[var0])));
-  pruefe(!!v && Array.isArray(v.r) && v.r.length === 0, 'Erreichter Schritt und angefangener Eintrag gespeichert', v ? { n: v.n, e: v.e } : '');
-  await p.reload();
-  await t.locator('tbody tr').first().waitFor({ timeout: 30000 });
+  const t = ablaufKarte(p, 'w-trace');
+  const neuLaden = async () => { await p.reload(); await t.locator('.a-trace__in').first().waitFor({ timeout: 30000 }); };
+  const alle = felderZahl(cfg), letzter = cfg.steps.length - 1;
+  pruefe(cfg.steps.length >= 4 && await t.locator('.a-trace__in').count() === alle && await t.locator('.a-trace__in[readonly], .a-trace__in[disabled]').count() === 0, 'Mindestens vier Schritte, alle Felder sind sofort offen', alle);
+
+  /* Freie Reihenfolge: zuerst der letzte Schritt, dann der erste; ein Eintrag bleibt ungeprüft */
+  await ablaufSchritt(p, 'w-trace', cfg.steps[letzter], letzter);
+  await ablaufPruefen(t);
+  await ablaufSchritt(p, 'w-trace', cfg.steps[0], 0);
+  await ablaufPruefen(t);
+  const richtig = felderZahl({ steps: [cfg.steps[0], cfg.steps[letzter]] });
   let z = await ablaufZustand(p, 'w-trace');
-  pruefe(z.fertigeZeilen === 3 && (!var0 || z.offen.includes(cfg.steps[3].set[var0])), 'Nach dem Neuladen: drei Zeilen erledigt, der angefangene Eintrag steht im offenen Schritt', z);
+  pruefe(z.richtig === richtig && new RegExp(`^${richtig} von ${alle} richtig\\.`).test(z.meldung), 'Freie Reihenfolge: letzter und erster Schritt zuerst gelöst', z);
+  const iOffen = cfg.steps.findIndex((s, i) => i > 0 && i < letzter && Object.keys(s.set || {}).length), vOffen = Object.keys(cfg.steps[iOffen].set)[0];
+  await ablaufFeld(t, iOffen, vOffen).fill('angefangen');
+  const kOffen = iOffen + '/' + vOffen;
+  const v = await warteStand(p, 'ablauf:w-trace', (x) => x.v === 2 && x.g.length === richtig && x.w[kOffen] === 'angefangen');
+  pruefe(!!v && v.z.length === 0, 'Richtige Felder und der angefangene Eintrag sind gespeichert', v ? { g: v.g, w: v.w } : '');
+  await neuLaden();
+  z = await ablaufZustand(p, 'w-trace');
+  pruefe(z.richtig === richtig && z.offen.join() === 'angefangen', 'Nach dem Neuladen: richtige Felder und der angefangene Eintrag stehen wieder da', z);
   pruefe(await p.evaluate(() => !document.activeElement || !document.activeElement.classList.contains('a-trace__in')), 'Das Wiederherstellen nimmt dem Rest der Seite nicht den Fokus');
 
-  /* Aufdecken: zweimal falsch, dann „Lösung dieser Zeile zeigen“ */
-  const s3 = cfg.steps[3];
-  for (const x of await t.locator('tr.is-active input').all()) await x.fill('xyz');
-  await t.locator('button', { hasText: 'Zeile prüfen' }).click();
-  await t.locator('button', { hasText: 'Zeile prüfen' }).click();
-  await t.locator('button', { hasText: 'Lösung dieser Zeile zeigen' }).click();
-  for (let i = 4; i < cfg.steps.length; i++) await ablaufSchritt(p, 'w-trace', cfg.steps[i]);
-  const v2 = await warteStand(p, 'ablauf:w-trace', (x) => x.n === cfg.steps.length && x.r.length === 1 && x.r[0] === 3);
-  pruefe(!!v2, 'Aufgedeckter Schritt wird gemerkt', v2 ? { n: v2.n, r: v2.r } : '');
-  await p.reload();
-  await t.locator('tbody tr').first().waitFor({ timeout: 30000 });
+  /* Tipp, nach zwei verschiedenen Fehlversuchen im selben Feld „Lösung“ */
+  const hilfe = t.locator('.a-trace__tipp');
+  await ablaufPruefen(t);
+  pruefe(await hilfe.textContent() === 'Tipp', 'Nach dem ersten Fehlversuch heißt der Knopf „Tipp“');
+  await hilfe.click();
+  pruefe(/^Tipp: /.test((await ablaufZustand(p, 'w-trace')).meldung), '„Tipp“ zeigt einen Hinweis im Fuß');
+  await ablaufPruefen(t);
+  pruefe(await hilfe.textContent() === 'Tipp', 'Dieselbe falsche Antwort nochmal zählt nicht als zweiter Versuch');
+  await ablaufFeld(t, iOffen, vOffen).fill('xyz');
+  await ablaufPruefen(t);
+  pruefe(await hilfe.textContent() === 'Lösung', 'Nach zwei Fehlversuchen heißt der Knopf „Lösung“');
+  await hilfe.click();
   z = await ablaufZustand(p, 'w-trace');
-  pruefe(z.fertigeZeilen === cfg.steps.length && z.aufgedeckt >= 1 && /Fertig\. 1 von/.test(z.meldung), 'Nach dem Neuladen: alle Zeilen, aufgedeckte Zeile markiert, Meldung „Fertig. 1 von …“', z);
-  pruefe(await p.evaluate(() => !window.KursAufgaben.store.solved('V01')['w-trace']) && await t.locator('button', { hasText: 'Zeile prüfen' }).isHidden(), 'Mit Aufdecken bleibt die Aufgabe ungelöst (auch nach dem Wiederherstellen)');
+  pruefe(z.aufgedeckt === 1 && z.meldung.startsWith('Lösung: ' + cfg.steps[iOffen].set[vOffen]), '„Lösung“ füllt nur dieses eine Feld', z);
+  for (let i = 0; i <= letzter; i++) {
+    const s = cfg.steps[i];
+    for (const [name, w] of [...Object.entries(s.set || {}), ...(s.out !== undefined ? [['#out', s.out]] : [])]) {
+      const f = ablaufFeld(t, i, name);
+      if (await f.getAttribute('readonly') === null) await f.fill(w);
+    }
+  }
+  await ablaufPruefen(t);
+  const v2 = await warteStand(p, 'ablauf:w-trace', (x) => x.g.length === alle - 1 && x.z.join() === kOffen);
+  pruefe(!!v2 && v2.n === cfg.steps.length && v2.r.join() === String(iOffen), 'Gezeigtes Feld wird gemerkt, dazu die Form für alte Seiten (n, r)', v2 ? { z: v2.z, n: v2.n, r: v2.r } : '');
+  await neuLaden();
+  z = await ablaufZustand(p, 'w-trace');
+  pruefe(z.richtig === alle - 1 && z.aufgedeckt === 1 && z.meldung.startsWith(`Fertig. 1 von ${alle} Feldern hast du dir zeigen lassen.`), 'Nach dem Neuladen: alle Felder, das gezeigte markiert, Meldung „Fertig. 1 von …“', z);
+  pruefe(await p.evaluate(() => !window.KursAufgaben.store.solved('V01')['w-trace']) && await t.locator('button', { hasText: /^Prüfen$/ }).isHidden(), 'Mit gezeigter Lösung bleibt die Aufgabe ungelöst (auch nach dem Wiederherstellen)');
 
-  /* Von vorn: Stand weg; dann ohne Aufdecken lösen */
+  /* Von vorn: Stand weg; dann ohne Hilfe in einem Zug lösen, abgeschickt mit der Eingabetaste */
   await t.locator('button', { hasText: 'Von vorn' }).click();
   pruefe(await warteWeg(p, 'ablauf:w-trace'), '„Von vorn“ löscht den Stand');
-  await p.reload();
-  await t.locator('tbody tr').first().waitFor({ timeout: 30000 });
+  await neuLaden();
   z = await ablaufZustand(p, 'w-trace');
-  pruefe(z.fertigeZeilen === 0, 'Nach Neuladen beginnt die Aufgabe von vorn', z);
-  for (let i = 0; i < cfg.steps.length; i++) await ablaufSchritt(p, 'w-trace', cfg.steps[i]);
-  pruefe(await bis(() => p.evaluate(() => window.KursAufgaben.store.solved('V01')['w-trace'] === 1), 5000), 'Ohne Aufdecken: gelöst');
-  await warteStand(p, 'ablauf:w-trace', (x) => x.n === cfg.steps.length && x.r.length === 0);
-  await p.reload();
-  await t.locator('tbody tr').first().waitFor({ timeout: 30000 });
+  pruefe(z.richtig === 0 && z.aufgedeckt === 0 && z.offen.length === 0, 'Nach Neuladen beginnt die Aufgabe von vorn', z);
+  for (let i = 0; i <= letzter; i++) await ablaufSchritt(p, 'w-trace', cfg.steps[i], i);
+  await t.locator('.a-trace__in').last().press('Enter');
+  pruefe(await bis(() => p.evaluate(() => window.KursAufgaben.store.solved('V01')['w-trace'] === 1), 5000), 'Ohne Hilfe, mit der Eingabetaste geprüft: gelöst');
+  await warteStand(p, 'ablauf:w-trace', (x) => x.g.length === alle && x.z.length === 0);
+  await neuLaden();
   z = await ablaufZustand(p, 'w-trace');
-  pruefe(z.fertigeZeilen === cfg.steps.length && /Geschafft/.test(z.meldung), 'Nach dem Neuladen: „Geschafft“ steht wieder da', z.meldung.slice(0, 50));
+  pruefe(z.richtig === alle && z.meldung === `Alle ${alle} richtig. Die Übung ist gelöst.`, 'Nach dem Neuladen steht „Alle … richtig“ wieder da', z.meldung.slice(0, 60));
   await t.locator('button', { hasText: 'Von vorn' }).click();
   pruefe(await p.evaluate(() => window.KursAufgaben.store.solved('V01')['w-trace'] === 1), 'Der Status „gelöst“ bleibt nach „Von vorn“');
 
-  /* Vorlage geändert */
-  await setze(p, 'ablauf:w-trace', { v: 1, f: 'alt', n: 2, r: [] });
-  await p.reload();
-  await t.locator('tbody tr').first().waitFor({ timeout: 30000 });
-  pruefe((await ablaufZustand(p, 'w-trace')).fertigeZeilen === 0, 'Stand einer anderen Vorlage wird verworfen');
-  await setze(p, 'ablauf:w-trace', { v: 1, f: v.f, n: 999, r: [] });
-  await p.reload();
-  await t.locator('tbody tr').first().waitFor({ timeout: 30000 });
-  pruefe((await ablaufZustand(p, 'w-trace')).fertigeZeilen === 0, 'Stand mit unmöglichem Schritt wird verworfen');
-  await t.locator('button', { hasText: 'Von vorn' }).click();
+  /* Alter Stand (v: 1, zeilenweise): drei Schritte fertig, der zweite gezeigt, im vierten ein Eintrag */
+  const i3 = Object.keys(cfg.steps[3].set || {})[0];
+  await setze(p, 'ablauf:w-trace', { v: 1, f: v.f, n: 3, r: [1], e: i3 ? { [i3]: 'halb' } : {} });
+  await neuLaden();
+  z = await ablaufZustand(p, 'w-trace');
+  const gez = felderZahl({ steps: [cfg.steps[1]] });
+  pruefe(z.richtig === felderZahl(cfg, 3) - gez && z.aufgedeckt === gez && (!i3 || z.offen.join() === 'halb'), 'Ein Stand der alten Seite (v: 1) wird übernommen', z);
+
+  /* Vorlage geändert, unmöglicher Stand */
+  for (const [w, text] of [[{ v: 2, f: 'alt', n: 0, r: [], w: { '0/x': '1' }, g: ['0/x'], z: [] }, 'Stand einer anderen Vorlage'], [{ v: 1, f: v.f, n: 999, r: [] }, 'Stand mit unmöglichem Schritt'], [{ v: 2, f: v.f, w: 'x', g: 1, z: null }, 'Beschädigter Stand']]) {
+    await setze(p, 'ablauf:w-trace', w);
+    await neuLaden();
+    z = await ablaufZustand(p, 'w-trace');
+    pruefe(z.richtig + z.aufgedeckt + z.offen.length === 0, text + ' wird verworfen');
+  }
+  /* Als richtig vermerkt, der Eintrag ist es aber nicht: bleibt offen */
+  const v0 = Object.keys(cfg.steps[0].set)[0];
+  await setze(p, 'ablauf:w-trace', { v: 2, f: v.f, n: 1, r: [], w: { ['0/' + v0]: 'falsch' }, g: ['0/' + v0], z: [] });
+  await neuLaden();
+  z = await ablaufZustand(p, 'w-trace');
+  pruefe(z.richtig === 0 && z.offen.join() === 'falsch', 'Ein falscher Eintrag wird nicht als richtig übernommen', z);
+  await setze(p, 'ablauf:w-trace', undefined);
   sauber(k, 'Ablauf verfolgen');
 }
 
@@ -410,85 +448,94 @@ async function ablaufSchalter(k) {
     await route.fulfill({ response: r, body: text.replace(/(<body\b[^>]*>)/, '$1' + einschub) });
   });
   const t = p.locator('.a-task[data-id="probe-schalter"]');
+  const neuLaden = async () => { await p.reload(); await t.locator('.a-trace__in').first().waitFor({ timeout: 30000 }); };
   await p.goto(LABOR);
-  await t.locator('tbody tr').first().waitFor({ timeout: 30000 });
+  await t.locator('.a-trace__in').first().waitFor({ timeout: 30000 });
   const kopf = await t.locator('thead th').allInnerTexts();
   pruefe(JSON.stringify(kopf) === JSON.stringify(['Schritt', 'Zeile', 'geld', 'Bedingung', 'Weg']), 'ausgabe: false: keine Spalte „Ausgabe“', kopf);
   pruefe(await t.locator('.a-trace__in--out').count() === 0 && await t.locator('tbody tr:first-child td').count() === 4, 'ausgabe: false: kein Ausgabefeld in der Zeile');
   const meldung = () => t.locator('.a-trace__msg').innerText();
-  pruefe(await meldung() === PROBE.steps[0].frage, 'frage ersetzt den festen Starttext des Schritts', await meldung());
-  pruefe(!/Typen beachten/.test(await meldung()), 'Der feste Hinweis „Typen beachten: Text steht in Anführungszeichen“ erscheint nicht');
-  /* falsch ohne eigenen Hinweis: neutraler Satz statt Typ-Hinweis */
-  await t.locator('tr.is-active input[data-var="geld"]').fill('3.0');
-  await t.locator('button', { hasText: 'Zeile prüfen' }).click();
-  pruefe(/^Noch nicht richtig\. Geh die Zeile nochmal durch\.$/.test(await meldung()), 'Fehlversuch ohne eigenen Hinweis: neutraler Satz statt Typ-Hinweis', await meldung());
-  await t.locator('tr.is-active input[data-var="geld"]').fill('2.0');
-  await t.locator('button', { hasText: 'Zeile prüfen' }).click();
-  pruefe(await meldung() === PROBE.steps[1].frage, 'Nächster Schritt zeigt seine eigene frage', await meldung());
+  const zeile = (i) => t.locator('tbody tr').nth(i).locator('.a-trace__line').innerText();
+  pruefe(await meldung() === 'Tipp in ein Feld. Hier steht dann, was gefragt ist.', 'Vor dem ersten Klick steht die Aufforderung', await meldung());
+  await ablaufFeld(t, 0, 'geld').focus();
+  pruefe(await meldung() === PROBE.steps[0].frage, 'Im Feld steht die eigene frage des Schritts, ohne „Typen beachten“', await meldung());
+  /* Welche Zeile nach dem if läuft, ist selbst gefragt und steht erst da, wenn das if gelöst ist */
+  pruefe(await zeile(1) === '2' && await zeile(2) === '?', 'Zeilennummer nach dem if ist noch verdeckt', [await zeile(1), await zeile(2)]);
+  await ablaufFeld(t, 2, 'Weg').focus();
+  pruefe(await meldung() === 'Welche Zeile in Schritt 3 läuft, entscheidet Schritt 2.', 'Verdeckter Schritt: Der Fuß sagt, wovon er abhängt', await meldung());
+  /* Ohne Eintrag ist „Prüfen“ aria-disabled, antwortet aber trotzdem mit einem Satz (Playwright wartet sonst auf „bedienbar“) */
+  await t.locator('button', { hasText: /^Prüfen$/ }).click({ force: true });
+  pruefe((await meldung()).startsWith('Noch ist kein Feld ausgefüllt.'), 'Prüfen ohne Eintrag: Hinweis statt Fehler', await meldung());
+  await ablaufFeld(t, 0, 'geld').fill('3.0');
+  await ablaufPruefen(t);
+  pruefe(await meldung() === '0 von 3 richtig. ' + PROBE.steps[0].frage + ' Noch nicht richtig.', 'Fehlversuch: Stand, Frage und „Noch nicht richtig.“', await meldung());
+  await t.locator('.a-trace__tipp').click();
+  pruefe(await meldung() === 'Tipp: Geh die Zeile nochmal durch.', 'Tipp ohne eigenen Hinweis: neutraler Satz statt Typ-Hinweis', await meldung());
+  await ablaufFeld(t, 0, 'geld').fill('2.0');
+  await ablaufPruefen(t);
+  pruefe(await meldung() === '1 von 3 richtig. Weiter mit dem nächsten Feld.', 'Richtig: Stand und weiter', await meldung());
   /* Anführungszeichen werden nicht entfernt: "True", 'True' und true sind falsch */
   for (const falsch of ['"True"', 'true', "'True'"]) {
-    await t.locator('tr.is-active input[data-var="Bedingung"]').fill(falsch);
-    await t.locator('button', { hasText: 'Zeile prüfen' }).click();
-    pruefe((await meldung()).startsWith('Noch nicht richtig. Ohne Anführungszeichen') && await t.locator('tbody tr.is-done').count() === 1, `Eintrag ${falsch} ist falsch, der Hinweis des Schritts erscheint`);
+    await ablaufFeld(t, 1, 'Bedingung').fill(falsch);
+    await ablaufPruefen(t);
+    pruefe((await meldung()).startsWith('1 von 3 richtig.') && await ablaufFeld(t, 1, 'Bedingung').getAttribute('aria-invalid') === 'true', `Eintrag ${falsch} ist falsch und markiert`);
   }
-  await t.locator('tr.is-active input[data-var="Bedingung"]').fill('True');
-  /* Stand mit frage und ohne Ausgabe: speichern und wiederherstellen (mitten im Schritt) */
-  const v = await warteStand(p, 'ablauf:probe-schalter', (x) => x.n === 1 && x.e && x.e.Bedingung === 'True' && !('#out' in x.e));
-  pruefe(!!v && v.v === 1 && typeof v.f === 'string', 'Stand ablauf:probe-schalter: erreichter Schritt und Eintrag, kein Ausgabefeld', v ? { n: v.n, e: v.e } : '');
-  await p.reload();
-  await t.locator('tbody tr').first().waitFor({ timeout: 30000 });
+  await ablaufFeld(t, 1, 'Bedingung').fill('True');
+  /* Stand mit frage und ohne Ausgabe: speichern und wiederherstellen (mitten in der Aufgabe) */
+  const v = await warteStand(p, 'ablauf:probe-schalter', (x) => x.g.join() === '0/geld' && x.w['1/Bedingung'] === 'True');
+  pruefe(!!v && v.v === 2 && typeof v.f === 'string' && !Object.keys(v.w).some((s) => s.endsWith('#out')), 'Stand ablauf:probe-schalter: richtige Felder und Eintrag, kein Ausgabefeld', v ? { g: v.g, w: v.w } : '');
+  await neuLaden();
   let z = await ablaufZustand(p, 'probe-schalter');
-  pruefe(z.fertigeZeilen === 1 && z.offen.includes('True') && z.meldung === PROBE.steps[1].frage, 'Nach dem Neuladen: Zeile 1 erledigt, Eintrag und frage des offenen Schritts sind wieder da', z);
-  await t.locator('button', { hasText: 'Zeile prüfen' }).click();
-  await t.locator('tr.is-active input[data-var="Weg"]').fill('nein');
-  await t.locator('button', { hasText: 'Zeile prüfen' }).click();
-  pruefe((await meldung()).startsWith('Noch nicht richtig.') && await t.locator('tbody tr.is-done').count() === 2, 'Falscher Weg „nein“ wird nicht angenommen');
-  await t.locator('tr.is-active input[data-var="Weg"]').fill('ja');
-  await t.locator('button', { hasText: 'Zeile prüfen' }).click();
-  pruefe(/Geschafft: alle 3 Schritte/.test(await meldung()) && await p.evaluate(() => window.KursAufgaben.store.solved('V01')['probe-schalter'] === 1), 'Ohne Aufdecken: Meldung „Geschafft“ und gelöst');
-  const v2 = await warteStand(p, 'ablauf:probe-schalter', (x) => x.n === 3 && x.r.length === 0);
-  pruefe(!!v2, 'Fertiger Stand wird gespeichert', v2 ? { n: v2.n } : '');
-  await p.reload();
-  await t.locator('tbody tr').first().waitFor({ timeout: 30000 });
+  pruefe(z.richtig === 1 && z.offen.join() === 'True', 'Nach dem Neuladen: Feld 1 richtig, der Eintrag in Feld 2 ist wieder da', z);
+  await ablaufPruefen(t);
+  pruefe(await zeile(2) === '3', 'if gelöst: die nächste Zeilennummer steht da', await zeile(2));
+  await ablaufFeld(t, 2, 'Weg').fill('nein');
+  await ablaufPruefen(t);
+  pruefe((await meldung()).startsWith('2 von 3 richtig.') && (await meldung()).endsWith('Noch nicht richtig.'), 'Falscher Weg „nein“ wird nicht angenommen', await meldung());
+  await ablaufFeld(t, 2, 'Weg').fill('ja');
+  await ablaufPruefen(t);
+  pruefe(await meldung() === 'Alle 3 richtig. Die Übung ist gelöst.' && await p.evaluate(() => window.KursAufgaben.store.solved('V01')['probe-schalter'] === 1), 'Ohne Hilfe: Meldung „Alle 3 richtig“ und gelöst');
+  const v2 = await warteStand(p, 'ablauf:probe-schalter', (x) => x.g.length === 3 && x.z.length === 0);
+  pruefe(!!v2, 'Fertiger Stand wird gespeichert', v2 ? { g: v2.g } : '');
+  await neuLaden();
   z = await ablaufZustand(p, 'probe-schalter');
-  pruefe(z.fertigeZeilen === 3 && /Geschafft/.test(z.meldung), 'Nach dem Neuladen: alle drei Zeilen und „Geschafft“', z.meldung.slice(0, 40));
-  await setze(p, 'ablauf:probe-schalter', { v: 1, f: 'alt', n: 2, r: [] });
-  await p.reload();
-  await t.locator('tbody tr').first().waitFor({ timeout: 30000 });
-  pruefe((await ablaufZustand(p, 'probe-schalter')).fertigeZeilen === 0, 'Stand mit fremdem Fingerabdruck wird verworfen');
-  await t.locator('button', { hasText: 'Von vorn' }).click();
-  pruefe(await warteWeg(p, 'ablauf:probe-schalter'), '„Von vorn“ löscht den Stand');
+  pruefe(z.richtig === 3 && /^Alle 3 richtig/.test(z.meldung), 'Nach dem Neuladen: alle drei Felder und die Meldung', z.meldung.slice(0, 40));
+  await setze(p, 'ablauf:probe-schalter', { ...v2, f: 'alt' });
+  await neuLaden();
+  pruefe((await ablaufZustand(p, 'probe-schalter')).richtig === 0, 'Stand mit fremdem Fingerabdruck wird verworfen');
+  await setze(p, 'ablauf:probe-schalter', undefined);
   /* leerzeichen: false: Leerraum zählt beim Vergleich nicht */
   const tl = p.locator('.a-task[data-id="probe-leer"]');
   for (const eingabe of ['00101101', '0010  1101', ' 0010 1101 ', '0 0 1 0 1 1 0 1']) {
-    await tl.locator('tr.is-active input[data-var="Binär"]').fill(eingabe);
-    await tl.locator('button', { hasText: 'Zeile prüfen' }).click();
-    const fertig = /Geschafft/.test(await tl.locator('.a-trace__msg').innerText());
+    await ablaufFeld(tl, 0, 'Binär').fill(eingabe);
+    await ablaufPruefen(tl);
+    const fertig = /^Alle 1 richtig/.test(await tl.locator('.a-trace__msg').innerText());
     pruefe(fertig, `leerzeichen: false: „${eingabe}“ wird angenommen`);
     if (fertig) await tl.locator('button', { hasText: 'Von vorn' }).click();
   }
-  await tl.locator('tr.is-active input[data-var="Binär"]').fill('0010 1100');
-  await tl.locator('button', { hasText: 'Zeile prüfen' }).click();
-  pruefe(/^Noch nicht richtig/.test(await tl.locator('.a-trace__msg').innerText()), 'leerzeichen: false: andere Ziffern bleiben falsch');
+  await ablaufFeld(tl, 0, 'Binär').fill('0010 1100');
+  await ablaufPruefen(tl);
+  pruefe(/Noch nicht richtig/.test(await tl.locator('.a-trace__msg').innerText()), 'leerzeichen: false: andere Ziffern bleiben falsch');
   /* gross: false: Groß- und Kleinschreibung zählt beim Vergleich nicht */
   const tg = p.locator('.a-task[data-id="probe-gross"]');
   for (const eingabe of ['E2', 'e2', ' e2 ']) {
-    await tg.locator('tr.is-active input[data-var="Hex"]').fill(eingabe);
-    await tg.locator('button', { hasText: 'Zeile prüfen' }).click();
-    const fertig = /Geschafft/.test(await tg.locator('.a-trace__msg').innerText());
+    await ablaufFeld(tg, 0, 'Hex').fill(eingabe);
+    await ablaufPruefen(tg);
+    const fertig = /^Alle 1 richtig/.test(await tg.locator('.a-trace__msg').innerText());
     pruefe(fertig, `gross: false: „${eingabe}“ wird angenommen`);
     if (fertig) await tg.locator('button', { hasText: 'Von vorn' }).click();
   }
-  await tg.locator('tr.is-active input[data-var="Hex"]').fill('E3');
-  await tg.locator('button', { hasText: 'Zeile prüfen' }).click();
-  pruefe(/^Noch nicht richtig/.test(await tg.locator('.a-trace__msg').innerText()), 'gross: false: anderer Wert bleibt falsch');
+  await ablaufFeld(tg, 0, 'Hex').fill('E3');
+  await ablaufPruefen(tg);
+  pruefe(/Noch nicht richtig/.test(await tg.locator('.a-trace__msg').innerText()), 'gross: false: anderer Wert bleibt falsch');
   /* bestehende Aufgabe ohne Schalter: unverändert */
   await p.unroute('**/lektionen/v01-labor.html*');
   await laborOeffnen(p, 'a-ablauf', 'w-trace');
-  const w = p.locator('.a-task[data-id="w-trace"]');
+  const w = ablaufKarte(p, 'w-trace');
   const kopf2 = await w.locator('thead th').allInnerTexts();
   pruefe(kopf2[kopf2.length - 1] === 'Ausgabe', 'w-trace (ohne Schalter): Spalte „Ausgabe“ ist da', kopf2);
-  pruefe(/^Zeile 1 wird ausgeführt\. Was steht danach in den markierten Feldern\? Typen beachten: Text steht in Anführungszeichen\.$/.test(await w.locator('.a-trace__msg').innerText()), 'w-trace (ohne Schalter): fester Starttext wie bisher');
+  await w.locator('.a-trace__in').first().focus();
+  pruefe(/^Zeile 1 wird ausgeführt\. Was steht danach in \S+\? Typen beachten: Text steht in Anführungszeichen\.$/.test(await w.locator('.a-trace__msg').innerText()), 'w-trace (ohne Schalter): fester Fragetext mit Typhinweis', await w.locator('.a-trace__msg').innerText());
   sauber(k, 'Ablauf mit Schaltern');
 }
 
@@ -553,7 +600,7 @@ async function vorhersage(k) {
   await feld3.locator('.k-runner .cm-content').first().waitFor({ timeout: 30000 });
   pruefe(/Dein Tipp/.test(await feld3.locator('.k-predict__result').textContent()) && await feld3.locator('.k-runner__bar button', { hasText: 'Ausführen' }).isEnabled(), 'Nach dem Neuladen steht die Auswertung wieder da');
   await feld3.locator('.k-runner__bar button', { hasText: 'Zurücksetzen' }).click();
-  pruefe(await warteWeg(p, schl) && await feld3.locator('.k-runner__bar button', { hasText: 'Ausführen' }).isDisabled() && (await feld3.locator('.k-predict__result').textContent()).trim() === '', '„Zurücksetzen“ löscht den Tipp und sperrt „Ausführen“ wieder');
+  pruefe(await warteWeg(p, schl) && await feld3.locator('.k-runner__bar button', { hasText: 'Ausführen' }).isDisabled() && await feld3.locator('.k-predict__result:not(.is-vorab)').filter({ hasText: /\S/ }).count() === 0, '„Zurücksetzen“ löscht den Tipp und sperrt „Ausführen“ wieder');
   await p.reload();
   const feld4 = p.locator('.k-try', { has: p.locator('.k-predict') }).first();
   await feld4.locator('.k-runner .cm-content').first().waitFor({ timeout: 30000 });

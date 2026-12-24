@@ -1,92 +1,43 @@
 /* =============================================================
    v08.css – Stile der Bausteine von Termin 08 (lesarten, umwandler, raeume, kette in explorables-v08.js, Präfix v08-)
-   Baut auf kurs.css auf. Rot nur für den aktiven Zustand und für Fehler.
-   Zustand steht immer auch als Wort, Zeichen oder Linienstärke da, nie nur als Farbe. Nur Desktop und Tablet (ab 768 px).
+   Bedienteile kommen aus kurs.css (.b-…). Hier steht nur, was es nur in diesem Termin gibt.
+   Rot nur für den aktiven Zustand und für Fehler. Zustand steht immer auch als Wort, Zeichen oder Position da.
    ============================================================= */
-[class^="v08-"][hidden], [class*=" v08-"][hidden] { display: none; }
-.v08-titel { margin: 0 0 var(--sp-1); font-size: var(--fs-sm); font-weight: 600; color: var(--k-muted); }
-.v08-label { margin: var(--sp-2) 0 var(--sp-1); font-size: var(--fs-sm); font-weight: 600; }
-.v08-knopf, .v08-aktion {
-  min-height: 44px; min-width: 44px; padding: var(--sp-2) var(--sp-4); font: inherit; font-weight: 600; color: var(--text); background: var(--surface); cursor: pointer;
-  border: 2px solid var(--text); border-radius: var(--r-base);
-}
-.v08-aktion { background: var(--text); color: var(--surface); font-size: 1.1em; }
-.v08-aktion--leise { background: var(--surface); color: var(--text); font-size: 1em; }
-.v08-aktion.is-aus, .v08-knopf.is-aus { opacity: .5; cursor: default; text-decoration: line-through; }
-.v08-aktionen { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin: var(--sp-3) 0; }
-.v08-jetzt { margin: 0 0 var(--sp-3); font-weight: 600; }
-.v08-hinweis { margin: 0 0 var(--sp-3); font-weight: 600; }
-.v08-meldung { margin: 0 0 var(--sp-3); padding: var(--sp-3) var(--sp-4); font-weight: 700; color: var(--k-bad); border-left: 6px solid var(--k-bad); background: var(--red-tint); font-family: var(--font-mono, ui-monospace, Consolas, monospace); overflow-wrap: anywhere; }
-.v08-code, .v08-prog, .v08-ausgabe, .v08-erg, .v08-kasten { font-family: var(--font-mono, ui-monospace, Consolas, monospace); }
-.v08-knopf:focus-visible, .v08-aktion:focus-visible { outline: 3px solid var(--k-focus); outline-offset: 2px; }
 
-/* Auswahl (Radio-Knöpfe) */
-.v08-wahl { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0 0 var(--sp-3); }
-.v08-wahl__knopf { font-family: var(--font-mono, ui-monospace, Consolas, monospace); }
-.v08-wahl__knopf.is-an { border-color: var(--red-dark); background: var(--red-tint); box-shadow: inset 0 -4px 0 var(--red-dark); font-weight: 700; }
+/* lesarten: vier Spalten unter den Schaltern, feste Höhen, damit beim Schalten nichts springt */
+.v08-arten { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 16px; }
+.v08-art { min-width: 0; padding: 0 16px; border-left: 1px solid var(--k-line); }
+.v08-art:first-child { padding-left: 0; border-left: 0; }
+.k-explorable .v08-art p { margin: 0; }
+.k-explorable .v08-art__wert { display: flex; align-items: center; gap: 10px; height: 48px; font-size: 1.875rem; font-weight: 500; }
+.k-explorable .v08-art__wert.is-wort { font-size: var(--fs-base); }
+.v08-grau { flex: none; width: 32px; height: 32px; border: 1px solid var(--linie-feld); border-radius: var(--r-base); box-sizing: border-box; }
+@container baustein (max-width: 560px) { .v08-arten { grid-template-columns: repeat(2, minmax(0, 1fr)); } .v08-art:nth-child(3) { padding-left: 0; border-left: 0; } }
 
-/* lesarten: acht Schalter, vier Lesarten; feste Höhen, damit beim Schalten nichts springt */
-.v08-bits { display: grid; grid-template-columns: repeat(8, minmax(44px, 1fr)); gap: var(--sp-2); margin: 0 0 var(--sp-3); }
-.v08-bit { display: flex; flex-direction: column; align-items: center; padding: var(--sp-2) 0; font-family: var(--font-mono, ui-monospace, Consolas, monospace); touch-action: manipulation; }
-.v08-bit__wert { font-size: var(--fs-sm); font-weight: 400; color: var(--k-muted); }
-.v08-bit__ziffer { font-size: 1.5em; line-height: 1.3; }
-.v08-bit.is-an { border-color: var(--red-dark); background: var(--red-tint); box-shadow: inset 0 -4px 0 var(--red-dark); }
-.v08-arten { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-3); }
-.v08-art { min-width: 0; padding: var(--sp-3); border: 2px solid var(--k-line); border-radius: var(--r-base); background: var(--surface); }
-.v08-art__wert { display: flex; align-items: center; gap: var(--sp-2); margin: 0; min-height: 3rem; font-family: var(--font-mono, ui-monospace, Consolas, monospace); font-size: 1.9rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.v08-art__wert.is-wort { font-size: 1.1rem; }
-.v08-art__zusatz { margin: 0; font-size: var(--fs-sm); color: var(--k-muted); }
-.v08-grau { flex: none; width: 2.5rem; height: 2.5rem; border: 2px solid var(--text); border-radius: var(--r-base); }
-@media (max-width: 899px) { .v08-arten { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* umwandler: beide Versuche liegen übereinander, so bleibt die Höhe beim Umschalten gleich */
+.v08-umwandler { display: grid; grid-template-columns: minmax(0, 1fr); }
+.v08-umwandler > .v08-sicht { grid-area: 1 / 1; min-width: 0; margin: 0; }
+.v08-umwandler > .v08-sicht.is-weg { visibility: hidden; }
+.v08-umwandler .b-aus { height: 62px; }
+.v08-umwandler .b-aus.is-fehler { color: var(--code-err); }
+.v08-umwandler .b-wert { min-width: 210px; }
+.v08-als { margin-top: 4px; }
 
-/* umwandler */
-.v08-umwandler { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-4) var(--sp-5); align-items: start; }
-.v08-umwandler__teil { min-width: 0; }
-.v08-erg { padding: var(--sp-3) var(--sp-4); border: 2px solid var(--k-line); border-left: 6px solid var(--text); border-radius: var(--r-base); background: var(--surface); }
-.v08-erg.is-fehler { border-left-width: 10px; border-color: var(--k-bad); background: var(--red-tint); }
-.v08-erg.is-text { border-left-style: dashed; }
-.v08-erg__zeile { margin: 0 0 var(--sp-2); overflow-wrap: anywhere; }
-.v08-erg__zeile:last-child { margin-bottom: 0; }
-.v08-erg__zeile.is-fehler { font-weight: 700; }
-.v08-code { font-weight: 700; font-size: 1.05em; }
-
-/* raeume und kette */
-.v08-lauf { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--sp-4) var(--sp-5); align-items: start; }
-.v08-lauf__links, .v08-lauf__rechts { min-width: 0; }
-.v08-prog { margin: var(--sp-3) 0; padding: var(--sp-2) 0; background: var(--code-bg); color: var(--code-text); border-radius: var(--r-base); overflow-x: auto; font-size: var(--fs-sm); }
-.v08-zeile { display: flex; gap: var(--sp-3); padding: 2px var(--sp-3); border-left: 6px solid transparent; white-space: pre; min-height: 1.5em; }
-.v08-zeile__nr { flex: none; width: 1.6em; text-align: right; color: var(--code-dim); font-variant-numeric: tabular-nums; }
-.v08-zeile.is-jetzt { background: var(--code-jetzt-bg); border-left-color: var(--code-mark); font-weight: 700; }
-.v08-zeile.is-jetzt .v08-zeile__nr { color: var(--auf-farbe); }
-.v08-zeile.is-grau { color: var(--code-dim); text-decoration: line-through; }
-.v08-zeile__marke { margin-left: auto; padding-left: var(--sp-3); font-size: .85em; font-style: italic; text-decoration: none; display: inline-block; }
-.v08-stapel { display: grid; gap: var(--sp-2); margin-bottom: var(--sp-3); }
-.v08-leer { margin: 0; padding: var(--sp-3) var(--sp-4); color: var(--k-muted); font-style: italic; border: 2px dashed var(--k-line); border-radius: var(--r-base); }
-.v08-kasten { padding: var(--sp-3) var(--sp-4); border: 3px solid var(--text); border-radius: var(--r-base); background: var(--surface); }
-.v08-kasten.is-oben { border-width: 5px; background: var(--canvas); }
-.v08-kasten__titel { margin: 0 0 var(--sp-2); font-weight: 700; }
-.v08-kasten__zeile { margin: 0 0 var(--sp-1); font-variant-numeric: tabular-nums; }
-.v08-kasten__zeile--leer { color: var(--k-muted); font-style: italic; }
-.v08-kasten__name { font-weight: 700; }
-.v08-kasten__wert { font-weight: 700; }
-.v08-kasten__rechnung { margin: var(--sp-2) 0 0; padding-top: var(--sp-2); border-top: 2px solid var(--k-line); font-weight: 700; }
-.v08-pfeil { margin: 0 0 var(--sp-3); padding: var(--sp-2) var(--sp-4); font-weight: 700; border: 3px solid var(--red-dark); border-radius: 999px; background: var(--red-tint); display: inline-block; font-family: var(--font-mono, ui-monospace, Consolas, monospace); }
+/* raeume und kette: Programm mit Ausgabe links, Kästen rechts */
+.v08-lauf .b-code { font-size: .8125rem; }
+.v08-lauf .b-aus { height: 62px; }
+.v08-meldung { color: var(--code-err); }
+.b-zeile.is-grau { color: var(--code-dim); }
+.v08-zeile__marke { margin-left: auto; padding-left: 12px; font-family: var(--dhbw-font); }
+.v08-stapel { display: grid; gap: 8px; }
+.k-explorable .v08-stapel p { margin: 0; }
+.v08-leer { padding: 10px 14px; color: var(--k-muted); font-size: var(--fs-sm); border: 1px dashed var(--linie-feld); border-radius: var(--r-base); }
+.v08-kasten { padding: 6px 12px; font-size: var(--fs-sm); background: var(--karte); border: 1px solid var(--linie-feld); border-radius: var(--r-base); }
+.v08-kasten.is-oben { background: var(--red-tint); border-color: var(--red-dark); }
+.v08-kasten__titel { font-weight: 600; }
+.v08-kasten__namen { display: flex; flex-wrap: wrap; column-gap: 20px; }
+.v08-kasten__zeile--leer { font-family: var(--dhbw-font); color: var(--k-muted); }
+.v08-kasten.is-oben .v08-kasten__zeile--leer { color: inherit; }
+.k-explorable .v08-kasten__rechnung { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--k-line); }
+.v08-pfeil { font-size: var(--fs-sm); font-weight: 600; margin: 0; }
 .v08-pfeil::before { content: "\2192  "; }
-.v08-ausgabe { margin: 0 0 var(--sp-3); padding: var(--sp-3); min-height: 3em; background: var(--surface); border: 2px solid var(--k-line); border-radius: var(--r-base); overflow: auto; }
-.v08-ausgabe.is-leer { color: var(--k-muted); font-style: italic; }
-
-/* Platz für den höchsten Stand vorab, damit beim Bedienen nichts springt: Satz, Ausgabe, darunter wachsen die Kästen */
-.v08-lauf .v08-jetzt { min-height: 5.25rem; }
-.v08-lauf .v08-ausgabe { min-height: 5rem; }
-[data-explorable="raeume"] .v08-lauf__rechts { min-height: 31rem; }
-[data-explorable="kette"] .v08-lauf__rechts { min-height: 40rem; }
-.v08-umwandler__teil { min-height: 29rem; }
-@media (max-width: 1099px) {
-  .v08-umwandler, .v08-lauf { grid-template-columns: minmax(0, 1fr); }
-  .v08-lauf .v08-jetzt { min-height: 3.5rem; }
-  [data-explorable="raeume"] .v08-lauf__rechts { min-height: 29.5rem; }
-  [data-explorable="kette"] .v08-lauf__rechts { min-height: 36.5rem; }
-}
-/* Schmaler Inhalt (breites Tutor-Panel): einspaltig wie unter 1100 px */
-html.app-eng .v08-umwandler, html.app-eng .v08-lauf { grid-template-columns: minmax(0, 1fr); }
-

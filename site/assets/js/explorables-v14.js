@@ -165,48 +165,60 @@
     (kinder || []).forEach(function (c) { if (c) n.appendChild(c); });
     return n;
   }
-  function aktion(text, leise) { return el('button', { type: 'button', class: 'v14-aktion' + (leise ? ' v14-aktion--leise' : ''), text: text }); }
-  function sperre(bt, aus) { bt.setAttribute('aria-disabled', aus ? 'true' : 'false'); bt.classList.toggle('is-aus', !!aus); }
+  function aktion(text, haupt) { return el('button', { type: 'button', class: 'b-knopf' + (haupt ? ' b-knopf--haupt' : ''), text: text }); }
+  function sperre(b, aus) { b.setAttribute('aria-disabled', aus ? 'true' : 'false'); }
+  /* Kartenfuß: links die Rückmeldung (zugleich die Ansage für Vorleseprogramme), rechts die Knöpfe */
+  function fuss(sag, knoepfe) { return el('div', { class: 'k-karte__fuss k-karte__fuss--hoch' }, [sag, knoepfe.length ? el('div', { class: 'k-karte__knoepfe' }, knoepfe) : null]); }
+  function sagEl(klasse) { return el('p', { class: 'k-karte__sag' + (klasse ? ' ' + klasse : ''), role: 'status', 'aria-live': 'polite' }); }
+  function fuelle(n, kinder) { n.textContent = ''; kinder.forEach(function (c) { n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); }); }
+  function haenge(host, kinder) { kinder.forEach(function (c) { host.appendChild(c); }); }
   function reduziert() {
     try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
   }
+  /* Umschalter: eins von mehreren, das gewählte ist „gedrückt“ */
+  function umschalter(label, eintraege, aktiv, fn) {
+    var knoepfe = eintraege.map(function (e) {
+      var b = el('button', { type: 'button', class: 'v14-wahl__zeile', 'aria-pressed': 'false', text: e.text });
+      b.addEventListener('click', function () { setze(e.wert); fn(e.wert); });
+      return b;
+    });
+    function setze(wert) { eintraege.forEach(function (e, i) { knoepfe[i].setAttribute('aria-pressed', e.wert === wert ? 'true' : 'false'); }); }
+    setze(aktiv);
+    return el('div', { class: 'b-seg v14-wahl', role: 'group', 'aria-label': label }, knoepfe);
+  }
 
   /* ── daten ────────────────────────────────────────────────── */
-  var FELD = { l: 34, o: 10, seite: 290 };
+  var FELD = { l: 34, o: 10, seite: 260 };
+  /* Buchstaben, die rechts oben auf ein anderes Zeichen oder den Rahmen treffen, stehen woanders */
+  var NAMEN_ORT = { d: [8, 16, 'start'], e: [8, 16, 'start'], f: [-9, 5, 'end'] };
   function fx(v) { return FELD.l + v * FELD.seite / 10; }
   function fy(v) { return FELD.o + FELD.seite - v * FELD.seite / 10; }
   function initDaten(host) {
-    var id = 'v14-daten-' + (++nr);
     var gewaehlt = -1, geprueft = false, erg = null;
     host.textContent = '';
-    var meld = el('p', { class: 'v14-meldung', role: 'alert', hidden: '' });
-    var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
-    var jetzt = el('p', { class: 'v14-jetzt', text: DATEN_START });
-    var gruppe = el('fieldset', { class: 'v14-wahl' }, [el('legend', { text: 'Datensatz' })]);
-    DATENSAETZE.forEach(function (d, i) {
-      var r = el('input', { type: 'radio', name: id + '-ds', id: id + '-r' + i, value: String(i) });
-      r.addEventListener('change', function () { waehle(i); });
-      gruppe.appendChild(el('label', { class: 'v14-wahl__zeile', for: id + '-r' + i }, [r, el('span', { text: d.name })]));
-    });
-    var pruef = aktion('Testlieder prüfen');
-    var trefferEl = el('p', { class: 'v14-treffer', hidden: '' });
+    var sag = sagEl();
+    var gruppe = umschalter('Datensatz', DATENSAETZE.map(function (d, i) { return { wert: i, text: d.name }; }), gewaehlt, waehle);
+    var pruef = aktion('Testlieder prüfen', true);
+    var trefferEl = el('strong', { class: 'v14-treffer', hidden: '' });
     /* Feld */
-    var svg = sv('svg', { class: 'v14-feld', viewBox: '0 0 340 340', role: 'img', 'aria-label': 'Feld mit Tempo nach rechts und Lautstärke nach oben, jeweils von 0 bis 10' });
+    var B = FELD.l + FELD.seite + 16, H = FELD.o + FELD.seite + 38;
+    var svg = sv('svg', { class: 'v14-feld', viewBox: '0 0 ' + B + ' ' + H, role: 'img', 'aria-label': 'Feld mit Tempo nach rechts und Lautstärke nach oben, jeweils von 0 bis 10' });
     var t;
     svg.appendChild(sv('rect', { x: FELD.l, y: FELD.o, width: FELD.seite, height: FELD.seite, class: 'v14-feld__rahmen' }));
     for (t = 0; t <= 10; t += 5) {
-      svg.appendChild(sv('text', { x: fx(t), y: FELD.o + FELD.seite + 18, class: 'v14-feld__skala', 'text-anchor': 'middle', text: String(t) }));
-      svg.appendChild(sv('text', { x: FELD.l - 8, y: fy(t) + 4, class: 'v14-feld__skala', 'text-anchor': 'end', text: String(t) }));
+      svg.appendChild(sv('text', { x: fx(t), y: FELD.o + FELD.seite + 17, class: 'v14-feld__skala', 'text-anchor': 'middle', text: String(t) }));
+      svg.appendChild(sv('text', { x: FELD.l - 6, y: fy(t) + 4, class: 'v14-feld__skala', 'text-anchor': 'end', text: String(t) }));
     }
-    svg.appendChild(sv('text', { x: FELD.l + FELD.seite / 2, y: 336, class: 'v14-feld__achse', 'text-anchor': 'middle', text: 'Tempo' }));
-    svg.appendChild(sv('text', { x: 10, y: FELD.o + FELD.seite / 2, class: 'v14-feld__achse', 'text-anchor': 'middle', transform: 'rotate(-90 10 ' + (FELD.o + FELD.seite / 2) + ')', text: 'Lautstärke' }));
+    svg.appendChild(sv('text', { x: FELD.l + FELD.seite / 2, y: H - 3, class: 'v14-feld__achse', 'text-anchor': 'middle', text: 'Tempo' }));
+    svg.appendChild(sv('text', { x: 11, y: FELD.o + FELD.seite / 2, class: 'v14-feld__achse', 'text-anchor': 'middle', transform: 'rotate(-90 11 ' + (FELD.o + FELD.seite / 2) + ')', text: 'Lautstärke' }));
     var schichtB = sv('g', { class: 'v14-feld__beispiele' }), schichtT = sv('g', { class: 'v14-feld__tests' });
     svg.appendChild(schichtB); svg.appendChild(schichtT);
     var marken = [];
     TESTLIEDER.forEach(function (tl) {
       var x = fx(tl.tempo), y = fy(tl.laut);
-      var raute = sv('polygon', { points: [x, y - 8, x + 8, y, x, y + 8, x - 8, y].join(','), class: 'v14-test' });
-      var buchstabe = sv('text', { x: x + 11, y: y - 8, class: 'v14-test__name', text: tl.name });
+      var raute = sv('polygon', { points: [x, y - 7, x + 7, y, x, y + 7, x - 7, y].join(','), class: 'v14-test' });
+      var o = NAMEN_ORT[tl.name] || [8, -7, 'start'];
+      var buchstabe = sv('text', { x: x + o[0], y: y + o[1], 'text-anchor': o[2], class: 'v14-test__name', text: tl.name });
       schichtT.appendChild(raute); schichtT.appendChild(buchstabe);
       marken.push({ raute: raute, name: buchstabe });
     });
@@ -220,21 +232,21 @@
       ]));
       return vorschlag;
     });
-    var tabelle = el('table', { class: 'k-types v14-tabelle' }, [
+    var tabelle = el('div', { class: 'b-tafel v14-tafel' }, [el('table', { class: 'v14-tabelle' }, [
       el('caption', { class: 'k-sr', text: 'Die acht Testlieder' }),
       el('thead', null, [el('tr', null, [
         el('th', { scope: 'col', text: 'Testlied' }), el('th', { scope: 'col', text: 'Tempo' }), el('th', { scope: 'col', text: 'Lautstärke' }),
         el('th', { scope: 'col', text: 'richtig' }), el('th', { scope: 'col', text: 'Vorschlag des Verfahrens' })
       ])]), koerper
-    ]);
+    ])]);
     function zeichneBeispiele() {
       schichtB.textContent = '';
       if (gewaehlt < 0) return;
       DATENSAETZE[gewaehlt].beispiele.forEach(function (b) {
         var x = fx(b.tempo), y = fy(b.laut);
         schichtB.appendChild(b.klasse === LERNEN
-          ? sv('circle', { cx: x, cy: y, r: 5.5, class: 'v14-bsp v14-bsp--lernen' })
-          : sv('rect', { x: x - 5.5, y: y - 5.5, width: 11, height: 11, class: 'v14-bsp v14-bsp--sport' }));
+          ? sv('circle', { cx: x, cy: y, r: 5, class: 'v14-bsp v14-bsp--lernen' })
+          : sv('rect', { x: x - 5, y: y - 5, width: 10, height: 10, class: 'v14-bsp v14-bsp--sport' }));
       });
     }
     function zeigeErgebnis() {
@@ -247,138 +259,137 @@
         marken[k].name.textContent = TESTLIEDER[k].name + (z.ok ? ' ✓' : ' ✗');
       });
       trefferEl.hidden = !geprueft;
-      if (geprueft) trefferEl.textContent = satzTreffer(erg.n, erg.gesamt);
+      trefferEl.textContent = geprueft ? satzTreffer(erg.n, erg.gesamt) : '';
     }
     function waehle(k) {
-      gewaehlt = k; geprueft = false; erg = null; meld.hidden = true;
+      gewaehlt = k; geprueft = false; erg = null;
       zeichneBeispiele(); zeigeErgebnis();
-      jetzt.textContent = satzGewaehlt(DATENSAETZE[k]); status.textContent = jetzt.textContent;
+      fuelle(sag, [satzGewaehlt(DATENSAETZE[k]), trefferEl]);
     }
     pruef.addEventListener('click', function () {
-      if (gewaehlt < 0) { meld.textContent = MELDUNG_DATENSATZ; meld.hidden = false; status.textContent = MELDUNG_DATENSATZ; return; }
-      meld.hidden = true;
-      erg = treffer(DATENSAETZE[gewaehlt].beispiele, TESTLIEDER); geprueft = true;
+      if (gewaehlt < 0) { fuelle(sag, [MELDUNG_DATENSATZ, trefferEl]); return; }
+      var d = DATENSAETZE[gewaehlt];
+      erg = treffer(d.beispiele, TESTLIEDER); geprueft = true;
       zeigeErgebnis();
-      jetzt.textContent = satzDaten(DATENSAETZE[gewaehlt], erg); status.textContent = jetzt.textContent;
+      /* der Satz aus satzDaten, die Trefferzahl darin hervorgehoben */
+      var vorn = d.name + '. ';
+      fuelle(sag, [vorn, trefferEl, satzDaten(d, erg).slice(vorn.length + satzTreffer(erg.n, erg.gesamt).length)]);
     });
     zeigeErgebnis();
-    host.appendChild(el('div', { class: 'v14-daten' }, [
-      el('div', { class: 'v14-daten__links' }, [
-        gruppe, el('div', { class: 'v14-aktionen' }, [pruef]), meld, trefferEl,
-        el('p', { class: 'v14-legende k-small k-muted', text: 'Kreis: Beispiel der Klasse Lernen. Quadrat: Beispiel der Klasse Sport. Raute mit Buchstaben: Testlied. Ausgedachte Daten, ein Nachbar, nur zwei Merkmale.' })
-      ]),
-      el('div', { class: 'v14-daten__mitte' }, [svg]),
-      el('div', { class: 'v14-daten__rechts' }, [tabelle]),
-      jetzt, status
-    ]));
+    fuelle(sag, [DATEN_START, trefferEl]);
+    haenge(host, [
+      el('div', { class: 'b-reihe' }, [gruppe]),
+      el('div', { class: 'b-zwei v14-daten' }, [svg, tabelle]),
+      el('p', { class: 'b-klein v14-legende', text: 'Kreis: Beispiel der Klasse Lernen. Quadrat: Beispiel der Klasse Sport. Raute mit Buchstaben: Testlied. Ausgedachte Daten, ein Nachbar, nur zwei Merkmale.' }),
+      fuss(sag, [pruef])
+    ]);
   }
 
   /* ── zaehlliste ───────────────────────────────────────────── */
   function initZaehlliste(host) {
     var z = neueZaehlliste();
     host.textContent = '';
-    var wuerfeEl = el('p', { class: 'v14-wuerfe' });
-    var zellen = [], felder = el('div', { class: 'v14-zellen', role: 'group', 'aria-label': 'Die Liste haeufigkeit mit sechs Plätzen' });
+    var wuerfeEl = el('p', { class: 'b-name v14-wuerfe' });
+    var zellen = [], felder = el('div', { class: 'b-streifen v14-zellen', role: 'group', 'aria-label': 'Die Liste haeufigkeit mit sechs Plätzen' });
     var k;
     for (k = 0; k < PLAETZE; k++) {
       var inhalt = el('span', { class: 'v14-zelle__inhalt', text: '0' });
-      var zelle = el('div', { class: 'v14-zelle' }, [el('span', { class: 'v14-zelle__index', text: String(k) }), inhalt]);
+      var zelle = el('div', { class: 'b-kasten v14-zelle' }, [el('small', { class: 'v14-zelle__index', text: String(k) }), inhalt]);
       zellen.push({ zelle: zelle, inhalt: inhalt }); felder.appendChild(zelle);
     }
-    var zeile1 = el('p', { class: 'v14-code', hidden: '' }), zeile2 = el('p', { class: 'v14-code', hidden: '' }), zeile3 = el('p', { class: 'v14-code', hidden: '' });
-    var jetzt = el('p', { class: 'v14-jetzt', text: ZAEHL_START });
-    var meld = el('p', { class: 'v14-meldung', role: 'alert', hidden: '' });
-    var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
-    var knoepfe = el('div', { class: 'v14-aktionen', role: 'group', 'aria-label': 'Wurf eingeben' });
-    var wk = [];
-    function zeige(ansagen) {
+    function codeZeile() { return el('div', { class: 'b-zeile v14-code', hidden: '' }); }
+    var zeile1 = codeZeile(), zeile2 = codeZeile(), zeile3 = codeZeile();
+    var platzhalter = el('div', { class: 'b-zeile v14-platzhalter', text: 'Hier erscheint die Zeile.' });
+    var sag = sagEl();
+    var knoepfe = [];
+    function zeige() {
       var l = z.letzter;
       zellen.forEach(function (c, i) {
+        var aktiv = !!l && l.platz === i;
         c.inhalt.textContent = String(z.liste[i]);
-        c.zelle.classList.toggle('is-aktiv', !!l && l.platz === i);
+        c.zelle.classList.toggle('is-aktiv', aktiv);
+        c.zelle.classList.toggle('is-jetzt', aktiv);
       });
-      wuerfeEl.textContent = z.wuerfe.length ? 'Würfe: ' + z.wuerfe.join(', ') : 'Noch kein Wurf.';
+      wuerfeEl.textContent = 'Würfe: ' + (z.wuerfe.length ? z.wuerfe.join(', ') : '–');
       zeile1.hidden = zeile2.hidden = zeile3.hidden = !l;
+      platzhalter.hidden = !!l;
       if (l) { zeile1.textContent = ZEILE_ALLGEMEIN; zeile2.textContent = zeileEingesetzt(l); zeile3.textContent = zeileGerechnet(l); }
-      meld.hidden = true;
-      jetzt.textContent = satzZaehl(z);
       var voll = z.wuerfe.length >= MAX_WUERFE;
-      wk.forEach(function (bt) { sperre(bt, voll); });
-      if (ansagen) status.textContent = satzZaehl(z);
+      knoepfe.forEach(function (bt) { sperre(bt, voll); });
+      sperre(neu, !z.wuerfe.length);
+      sag.textContent = satzZaehl(z);
     }
     for (k = 1; k <= PLAETZE; k++) {
       (function (w) {
-        var bt = el('button', { type: 'button', class: 'v14-aktion v14-wurf', text: String(w), 'aria-label': 'Wurf ' + w + ' eingeben' });
+        var bt = aktion(String(w));
+        bt.classList.add('v14-wurf');
+        bt.setAttribute('aria-label', 'Wurf ' + w + ' eingeben');
         bt.addEventListener('click', function () {
           var r = wirf(z, w);
-          if (!r.geaendert) { meld.textContent = MELDUNG_VOLL; meld.hidden = false; status.textContent = MELDUNG_VOLL; return; }
-          z = r.zustand; zeige(true);
+          if (!r.geaendert) { sag.textContent = MELDUNG_VOLL; return; }
+          z = r.zustand; zeige();
         });
-        wk.push(bt); knoepfe.appendChild(bt);
+        knoepfe.push(bt);
       })(k);
     }
-    var neu = aktion('Von vorn', true);
-    neu.addEventListener('click', function () { z = neueZaehlliste(); zeige(false); status.textContent = 'Von vorn. ' + ZAEHL_START; });
-    knoepfe.appendChild(neu);
-    zeige(false);
-    host.appendChild(el('div', { class: 'v14-zaehl' }, [
-      knoepfe, meld, wuerfeEl,
-      el('p', { class: 'v14-titel', text: 'haeufigkeit' }), felder,
-      el('div', { class: 'v14-codeblock' }, [zeile1, zeile2, zeile3]),
-      jetzt, status
-    ]));
+    var neu = aktion('Von vorn');
+    neu.addEventListener('click', function () { if (neu.getAttribute('aria-disabled') === 'true') return; z = neueZaehlliste(); zeige(); });
+    zeige();
+    haenge(host, [
+      el('div', { class: 'b-reihe' }, [el('span', { class: 'b-name', text: 'Wurf eingeben' }), el('div', { class: 'v14-wurfreihe', role: 'group', 'aria-label': 'Wurf eingeben' }, knoepfe)]),
+      wuerfeEl,
+      el('div', { class: 'v14-liste' }, [el('span', { class: 'b-mono b-name', text: 'haeufigkeit' }), felder]),
+      el('div', { class: 'b-code v14-codeblock' }, [el('div', { class: 'b-code__zeilen' }, [zeile1, zeile2, zeile3, platzhalter])]),
+      fuss(sag, [neu])
+    ]);
   }
 
   /* ── listefunktion ────────────────────────────────────────── */
   function initListefunktion(host) {
-    var id = 'v14-liste-' + (++nr);
     var wahl = 'zahl', timer = null, schritt = -1, laeuft = false;
     host.textContent = '';
-    var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
-    var jetzt = el('p', { class: 'v14-jetzt', text: LAUF_START });
-    var gruppe = el('fieldset', { class: 'v14-wahl' }, [el('legend', { text: 'Welche Funktion?' })]);
-    VARIANTEN.forEach(function (v) {
-      var r = el('input', { type: 'radio', name: id + '-v', id: id + '-' + v.id, value: v.id });
-      if (v.id === wahl) r.checked = true;
-      r.addEventListener('change', function () { wechsle(v.id); });
-      gruppe.appendChild(el('label', { class: 'v14-wahl__zeile', for: id + '-' + v.id }, [r, el('span', { text: v.name })]));
-    });
-    var aufruf = aktion('Aufrufen'), neu = aktion('Von vorn', true);
-    var hauptEl = el('div', { class: 'v14-prog' }), funkEl = el('div', { class: 'v14-prog' });
+    var sag = sagEl();
+    var gruppe = umschalter('Welche Funktion?', VARIANTEN.map(function (v) { return { wert: v.id, text: v.name }; }), wahl, wechsle);
+    var aufruf = aktion('Aufrufen', true), neu = aktion('Von vorn');
+    var hauptEl = el('div', { class: 'b-code__zeilen' }), funkEl = el('div', { class: 'b-code__zeilen' });
     var drausEl = el('p', { class: 'v14-name' }), drinEl = el('p', { class: 'v14-name' });
     var strich = el('div', { class: 'v14-strich', 'aria-hidden': 'true' });
-    var ausgabe = el('p', { class: 'v14-ausgabe', hidden: '' });
+    var ausgabe = el('pre', { class: 'b-aus v14-ausgabe is-leer' });
     var zeilenH = [], zeilenF = [];
     function baue() {
       var v = variante(wahl);
-      hauptEl.textContent = ''; funkEl.textContent = ''; zeilenH = []; zeilenF = [];
-      hauptEl.appendChild(el('p', { class: 'v14-titel', text: 'Hauptprogramm' }));
-      v.haupt.forEach(function (t) { var p = el('pre', { class: 'v14-zeile', text: t }); zeilenH.push(p); hauptEl.appendChild(p); });
-      funkEl.appendChild(el('p', { class: 'v14-titel', text: 'Funktion' }));
-      v.funktion.forEach(function (t) { var p = el('pre', { class: 'v14-zeile', text: t }); zeilenF.push(p); funkEl.appendChild(p); });
+      function zeile(t) { return el('div', { class: 'b-zeile v14-zeile', text: t }); }
+      zeilenH = v.haupt.map(zeile); zeilenF = v.funktion.map(zeile);
+      fuelle(hauptEl, zeilenH); fuelle(funkEl, zeilenF);
+    }
+    function markiere(zeilen, j) {
+      zeilen.forEach(function (p, i) {
+        p.classList.toggle('is-jetzt', i === j);
+        if (i === j) p.setAttribute('aria-current', 'true'); else p.removeAttribute('aria-current');
+      });
     }
     function zeigeFrame(f) {
       var v = variante(wahl);
-      zeilenH.forEach(function (p, i) { p.classList.toggle('is-jetzt', !!f && f.ort === 'haupt' && f.zeile === i); });
-      zeilenF.forEach(function (p, i) { p.classList.toggle('is-jetzt', !!f && f.ort === 'funktion' && f.zeile === i); });
+      markiere(zeilenH, f && f.ort === 'haupt' ? f.zeile : -1);
+      markiere(zeilenF, f && f.ort === 'funktion' ? f.zeile : -1);
       drausEl.textContent = f && f.draussen !== null ? v.draussen + ' = ' + f.draussen : '';
       drinEl.textContent = f && f.drinnen !== null ? v.parameter + ' = ' + f.drinnen : '';
       strich.classList.toggle('is-an', !!f && f.drinnen !== null);
-      ausgabe.hidden = !(f && f.ausgabe !== null);
-      if (f && f.ausgabe !== null) ausgabe.textContent = 'Ausgabe: ' + f.ausgabe;
-      if (f) jetzt.textContent = f.satz;
+      var da = !!f && f.ausgabe !== null;
+      ausgabe.classList.toggle('is-leer', !da);
+      ausgabe.textContent = da ? 'Ausgabe: ' + f.ausgabe : 'Hier erscheint die Ausgabe.';
+      sperre(neu, !f);
+      sag.textContent = f ? f.satz : LAUF_START;
     }
     function stoppe() { if (timer) { clearTimeout(timer); timer = null; } laeuft = false; }
     function wechsle(neuId) {
-      stoppe(); wahl = neuId; schritt = -1; baue(); zeigeFrame(null);
-      jetzt.textContent = LAUF_START; sperre(aufruf, false);
-      status.textContent = variante(neuId).name + ' gewählt. ' + LAUF_START;
+      stoppe(); wahl = neuId; schritt = -1; baue(); zeigeFrame(null); sperre(aufruf, false);
     }
     function weiter(frames) {
       schritt++;
       zeigeFrame(frames[schritt]);
       if (schritt >= frames.length - 1) {
-        laeuft = false; timer = null; jetzt.textContent = satzEnde(wahl); status.textContent = satzEnde(wahl); sperre(aufruf, true); return;
+        laeuft = false; timer = null; sag.textContent = satzEnde(wahl); sperre(aufruf, true); return;
       }
       timer = setTimeout(function () { weiter(frames); }, 700);
     }
@@ -389,15 +400,17 @@
       if (reduziert()) schritt = frames.length - 2;
       weiter(frames);
     });
-    neu.addEventListener('click', function () { wechsle(wahl); status.textContent = 'Von vorn. ' + LAUF_START; });
-    baue(); zeigeFrame(null);
-    host.appendChild(el('div', { class: 'v14-lf' }, [
-      gruppe, el('div', { class: 'v14-aktionen' }, [aufruf, neu]),
-      el('div', { class: 'v14-lf__spalten' }, [
-        el('div', null, [hauptEl, drausEl]), strich, el('div', null, [funkEl, drinEl])
+    neu.addEventListener('click', function () { if (neu.getAttribute('aria-disabled') === 'true') return; wechsle(wahl); });
+    baue(); zeigeFrame(null); sperre(aufruf, false);
+    haenge(host, [
+      el('div', { class: 'b-reihe' }, [gruppe]),
+      el('div', { class: 'v14-lf' }, [
+        el('div', { class: 'b-spalte' }, [el('p', { class: 'b-titel', text: 'Hauptprogramm' }), el('div', { class: 'b-code' }, [hauptEl, ausgabe]), drausEl]),
+        strich,
+        el('div', { class: 'b-spalte' }, [el('p', { class: 'b-titel', text: 'Funktion' }), el('div', { class: 'b-code' }, [funkEl]), drinEl])
       ]),
-      ausgabe, jetzt, status
-    ]));
+      fuss(sag, [aufruf, neu])
+    ]);
   }
 
   function init() {

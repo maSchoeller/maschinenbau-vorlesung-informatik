@@ -1,39 +1,26 @@
 /* v02.css – Termin 02: Wahr oder falsch. Stile der Bausteine in explorables-v02.js (vergleich, weiche).
-   Ruhiger DHBW-Stil wie v01.css: keine Karten, Zahlen als Text, eine Akzentfarbe.
-   „wahr“ und „falsch“ stehen immer auch als Wort da, nie nur als Farbe. Die Seite von Termin 03 lädt diese Datei mit. */
+   Bedienteile kommen aus kurs.css (.b-…). „wahr“ und „falsch“ stehen immer auch als Wort da, nie nur als Farbe.
+   Die Seite von Termin 03 lädt diese Datei mit. */
 
-/* Knopfgruppen (Vergleichszeichen, Beträge, Sekunden): gedrückt = dunkel gefüllt, mindestens 44 px hoch */
-.v02-titel { margin: 0 0 var(--sp-2); font-size: var(--fs-sm); font-weight: 600; color: var(--k-muted); }
-.v02-knoepfe { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0 0 var(--sp-4); }
-.v02-knopf {
-  font: inherit; font-weight: 600; font-size: var(--fs-sm); min-height: 44px; min-width: 44px; padding: 6px 16px;
-  border: 2px solid var(--red-dark); border-radius: var(--r-base); background: var(--surface); color: var(--akzent-text); cursor: pointer;
-  font-variant-numeric: tabular-nums;
-}
-.v02-knopf.is-code { font-family: var(--dhbw-font-mono); min-width: 56px; }
-.v02-knopf:hover { background: var(--red-tint); }
-.v02-knopf[aria-pressed="true"] { background: var(--red-dark); color: var(--auf-farbe); }
+/* 1. Reicht das Geld? Regler und Preis, Zeichen, sieben Beträge; die Aussage steht im Fuß. */
+.v02-werte > .v02-geld { flex: 1 1 18rem; }
+.v02-preis { align-self: flex-end; font-size: var(--fs-sm); line-height: 44px; }
+.v02-zeichen { display: flex; flex-wrap: wrap; }
+.v02-zeichen .b-seg > button { min-width: 56px; }
+.v02-punkt { gap: 6px; min-height: 68px; color: var(--text); }
+.v02-punkt__kreis { width: 16px; height: 16px; border: 1px solid currentColor; border-radius: 50%; box-sizing: border-box; }
+.v02-punkt.is-wahr .v02-punkt__kreis { background: currentColor; }
+.v02-punkt__betrag { font-size: .8125rem; white-space: nowrap; }
+.v02-aussage { font-size: var(--fs-base); }
+.v02-aussage__code, .v02-aussage__py { font-family: var(--dhbw-font-mono); font-weight: 700; font-variant-numeric: tabular-nums; }
 
-/* 1. Reicht das Geld? */
-.v02-vergleich { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-4) var(--sp-5); align-items: start; }
-.v02-vergleich__unten { grid-column: 1 / -1; }
-.v02-preis { margin: var(--sp-3) 0 var(--sp-4); }
-.v02-aussage { padding: var(--sp-3) var(--sp-4); border-left: 3px solid var(--red); background: var(--canvas); }
-.v02-aussage__zeile { margin: 0 0 var(--sp-2); }
-.v02-aussage__code, .v02-aussage__py { font-family: var(--dhbw-font-mono); font-size: var(--fs-md); font-weight: 700; font-variant-numeric: tabular-nums; }
-.v02-aussage__wort { display: block; margin: 0 0 var(--sp-2); font-size: var(--fs-xl); line-height: 1.2; }
-.v02-aussage__wort.is-wahr { color: var(--k-ok); }
-.v02-aussage__wort.is-falsch { color: var(--k-bad); }
-.v02-punkte__kopf { margin: 0 0 var(--sp-2); font-size: var(--fs-sm); color: var(--k-muted); }
-.v02-punkte { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); margin: 0; padding: 0; list-style: none; }
-.v02-punkt { display: grid; justify-items: center; gap: 4px; padding: 6px 8px; min-width: 72px; border-bottom: 3px solid transparent; font-variant-numeric: tabular-nums; }
-.v02-punkt__kreis { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--k-bad); background: transparent; }
-.v02-punkt.is-wahr .v02-punkt__kreis { border-color: var(--k-ok); background: var(--k-ok); }
-.v02-punkt__betrag { font-size: var(--fs-sm); }
-.v02-punkt.is-jetzt { border-bottom-color: var(--red); font-weight: 700; }
-
-/* 2. Die Weiche: Plan, gegangener Weg, Fragen und Ausgabe */
-.v02-weiche { display: grid; grid-template-columns: minmax(300px, 1.15fr) minmax(0, 1fr); gap: var(--sp-5); align-items: start; }
+/* 2. Die Weiche: Plan links, Wert und gestellte Fragen rechts, die Ausgabe im Fuß */
+.v02-weiche { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 20px; align-items: start; }
+.v02-weiche > .pap-wrap { margin: 0; padding: 0; min-width: 0; }
+.v02-weiche .b-wahl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.v02-weiche .b-wahl > button { padding-inline: 4px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* Der Ampelplan ist 519 px breit und wird leicht verkleinert: Mit 15 px bleibt die Schrift bei mindestens 13 px. */
+.v02-pap text, .v02-pap .pap-lab { font-size: 15px; }
 .v02-pap .pap-n .pap-shape, .v02-pap .pap-line, .v02-pap .pap-ah, .v02-pap .pap-t { transition: none; }
 .v02-pap .pap-n.is-nebenweg { opacity: .55; }
 .v02-pap .pap-n.is-nebenweg .pap-shape { stroke: var(--text-sec); stroke-dasharray: 5 4; }
@@ -42,18 +29,11 @@
 .v02-pap .pap-e.is-nebenweg .pap-line { stroke: var(--text-sec); stroke-dasharray: 5 4; }
 .v02-pap .pap-e.is-weg .pap-line { stroke: var(--red); stroke-width: 3.4; }
 .v02-pap .pap-e.is-weg .pap-ah { fill: var(--red); }
-.v02-fragen, .v02-ausgaben { margin: 0 0 var(--sp-4); padding-left: 1.4em; }
-.v02-fragen li, .v02-ausgaben li { margin-bottom: var(--sp-1); font-variant-numeric: tabular-nums; }
-.v02-fragen li.is-wahr { color: var(--k-ok); }
-.v02-fragen li.is-falsch { color: var(--k-bad); }
-.v02-fragen li code, .v02-ausgaben li code { color: var(--text); }
-.v02-fragen li { font-weight: 600; }
-
-@media (max-width: 1099px) {
-  .v02-vergleich, .v02-weiche { grid-template-columns: minmax(0, 1fr); }
-}
-/* Schmaler Inhalt (breites Tutor-Panel): einspaltig wie unter 1100 px */
-html.app-eng .v02-vergleich, html.app-eng .v02-weiche { grid-template-columns: minmax(0, 1fr); }
+.v02-fragen__titel { margin-top: 8px; }
+/* Platz für die längste Fassung: zwei Fragen (Ampel) */
+.v02-fragen { min-height: 4.5rem; margin: 0; padding-left: 1.2em; font-size: var(--fs-sm); line-height: 1.5; }
+.v02-fragen li { margin: 0 0 var(--sp-2); font-variant-numeric: tabular-nums; }
+@container baustein (max-width: 600px) { .v02-weiche { grid-template-columns: minmax(0, 1fr); } }
 
 /* Code in diesen Bausteinen ohne Ligaturen: >= , <= und == sollen so aussehen, wie sie getippt werden */
-.v02-knopf.is-code, .v02-aussage__code, .v02-aussage__py, .v02-fragen code, .v02-ausgaben code { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.v02-aussage__code, .v02-aussage__py, .v02-fragen code { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }

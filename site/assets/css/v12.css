@@ -1,69 +1,33 @@
 /* =============================================================
    v12.css – Stile der Bausteine von Termin 12 (bytewerk, bestwert, fach in explorables-v12.js, Präfix v12-)
-   Baut auf kurs.css auf. Rot nur für den aktiven Zustand.
-   Zustand steht immer auch als Wort, Zeichen oder Linienstärke da, nie nur als Farbe. Nur Desktop und Tablet (ab 768 px).
+   Bedienteile kommen aus kurs.css (.b-…). Hier steht nur, was es nur in diesem Termin gibt.
+   Zustand steht immer auch als Wort oder Zeichen da, nie nur als Farbe. Nur Desktop und Tablet.
    ============================================================= */
-[class^="v12-"][hidden], [class*=" v12-"][hidden] { display: none; }
-.v12-titel { margin: 0 0 var(--sp-1); font-size: var(--fs-sm); font-weight: 600; color: var(--k-muted); }
-.v12-aktion {
-  min-height: 44px; min-width: 44px; padding: var(--sp-2) var(--sp-4); font: inherit; font-weight: 600; color: var(--surface); background: var(--text); cursor: pointer;
-  border: 2px solid var(--text); border-radius: var(--r-base); font-size: 1.05em;
-}
-.v12-aktion--leise { background: var(--surface); color: var(--text); }
-.v12-aktion.is-aus { opacity: .5; cursor: default; text-decoration: line-through; }
-.v12-aktion.is-gewaehlt { border-color: var(--red-dark); box-shadow: inset 0 -4px 0 var(--red-dark); }
-.v12-aktionen { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin: var(--sp-3) 0; }
-.v12-jetzt { margin: var(--sp-3) 0; font-weight: 600; }
-.v12-leer { margin: var(--sp-3) 0; font-style: italic; }
-.v12-meldung { margin: 0 0 var(--sp-3); padding: var(--sp-3) var(--sp-4); font-weight: 700; color: var(--k-bad); border-left: 6px solid var(--k-bad); background: var(--red-tint); }
-.v12-feldzeile { display: grid; gap: var(--sp-1); }
-.v12-feldzeile label { font-size: var(--fs-sm); font-weight: 600; }
-.v12-felder { display: flex; flex-wrap: wrap; gap: var(--sp-4); margin: var(--sp-3) 0; }
-.v12-feld { font: inherit; min-height: 44px; padding: var(--sp-2) var(--sp-3); color: var(--text); background: var(--surface); border: 2px solid var(--text); border-radius: var(--r-base); max-width: 100%; font-variant-numeric: tabular-nums; }
-.v12-feld[aria-invalid="true"] { border-color: var(--k-bad); box-shadow: inset 0 -4px 0 var(--k-bad); }
-.v12-feld--eng { width: 7em; }
-.v12-feld:focus-visible, .v12-aktion:focus-visible, .v12-bit:focus-visible, .v12-schritt:focus-visible { outline: 3px solid var(--k-focus); outline-offset: 2px; }
-.v12-ausgabe { margin: 0 0 var(--sp-3); padding: var(--sp-2) var(--sp-3); font-family: var(--font-mono, ui-monospace, Consolas, monospace); background: var(--surface); border: 2px solid var(--k-line); border-radius: var(--r-base); white-space: pre-wrap; }
-
-/* bytewerk */
-.v12-reihe { display: grid; grid-template-columns: 5.5em auto minmax(0, 1fr); gap: var(--sp-2) var(--sp-4); align-items: center; margin: 0 0 var(--sp-3); }
-.v12-reihe__name { font-weight: 700; font-size: 1.2em; }
-.v12-bits { display: flex; gap: var(--sp-2); }
-.v12-bit { display: grid; justify-items: center; gap: 0; min-width: 48px; min-height: 64px; padding: var(--sp-1) var(--sp-1); font: inherit; color: var(--text); background: var(--surface); cursor: pointer; border: 2px solid var(--text); border-radius: var(--r-base); }
-.v12-bit__wert { font-size: var(--fs-sm); color: var(--k-muted); font-variant-numeric: tabular-nums; }
-.v12-bit__zahl { font-family: var(--font-mono, ui-monospace, Consolas, monospace); font-size: 1.6em; font-weight: 700; line-height: 1.2; }
-.v12-bit.is-an { border-color: var(--red-dark); border-width: 4px; background: var(--red-tint); }
-.v12-erg__bit { display: grid; place-items: center; min-width: 48px; min-height: 64px; font-family: var(--font-mono, ui-monospace, Consolas, monospace); font-size: 1.6em; font-weight: 700; border: 2px dashed var(--text); border-radius: var(--r-base); background: var(--surface); }
-.v12-erg__bit.is-leer { color: var(--k-muted); }
-.v12-zahlen { font-weight: 600; font-variant-numeric: tabular-nums; }
-.v12-reihe--erg { margin-top: var(--sp-3); }
+/* bytewerk: Name, acht Bit, Wert. Die Ergebniszeile steht unter einem Strich. */
+.v12-reihe { display: grid; grid-template-columns: 5em minmax(0, 1fr) 10.5em; gap: 12px; align-items: center; }
+.v12-reihe__name { font-size: var(--fs-sm); font-weight: 600; }
+.v12-zahlen { font-size: var(--fs-sm); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.v12-reihe--erg { padding-top: 12px; border-top: 1px solid var(--k-line); }
+.v12-erg__bit.is-leer { color: var(--k-muted); border-style: dashed; }
+@container baustein (max-width: 600px) { .v12-reihe { grid-template-columns: minmax(0, 1fr); gap: 6px; } }
 
 /* bestwert */
-.v12-best { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-4) var(--sp-5); align-items: start; }
-.v12-code { margin: 0 0 var(--sp-3); padding: var(--sp-2) 0; list-style: none; background: var(--surface); border: 2px solid var(--text); border-radius: var(--r-base); }
-.v12-code__zeile { display: flex; justify-content: space-between; gap: var(--sp-3); padding-top: var(--sp-1); padding-bottom: var(--sp-1); padding-right: var(--sp-3); border-left: 8px solid transparent; }
-.v12-code__zeile.is-lauf { border-left-color: var(--red-dark); background: var(--red-tint); font-weight: 600; }
-.v12-code__tag { font-size: var(--fs-sm); font-style: italic; color: var(--k-muted); white-space: nowrap; }
-.v12-versuche { display: grid; gap: var(--sp-2); margin: 0 0 var(--sp-3); }
-.v12-versuche__zeile { display: flex; align-items: center; gap: var(--sp-3); }
-.v12-versuche__name { min-width: 5em; font-weight: 600; }
-.v12-versuche__zahl { min-width: 1.5em; text-align: center; font-size: 1.4em; font-weight: 700; font-variant-numeric: tabular-nums; }
-.v12-schritt { min-width: 44px; min-height: 44px; font: inherit; font-size: 1.3em; font-weight: 700; color: var(--text); background: var(--surface); cursor: pointer; border: 2px solid var(--text); border-radius: var(--r-base); }
-.v12-schritt.is-aus { opacity: .4; cursor: default; }
-.v12-tabelle { width: 100%; margin: 0 0 var(--sp-3); border-collapse: collapse; background: var(--surface); font-variant-numeric: tabular-nums; }
-.v12-tabelle th, .v12-tabelle td { padding: var(--sp-1) var(--sp-3); text-align: left; border: 2px solid var(--k-line); }
-.v12-tabelle tr.is-neu td { font-weight: 700; border-color: var(--text); }
+.v12-versuche { gap: 12px 18px; }
+.v12-best { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: stretch; }
+.v12-best .b-code { font-size: .8125rem; }
+.v12-code__tag { margin-left: auto; font-family: var(--dhbw-font); color: var(--code-dim); }
+.v12-ausgabe { height: 82px; }
+.v12-tafel { min-height: 134px; }
+.v12-tafel :is(th, td) { padding-inline: 4px; }
+/* Der längste Satz braucht neben zwei Knöpfen vier Zeilen Platz */
+.v12-best + .k-karte__fuss { min-height: 112px; }
+@container baustein (max-width: 600px) { .v12-best { grid-template-columns: minmax(0, 1fr); } }
 
 /* fach */
-.v12-listentext { margin: 0 0 var(--sp-3); font-family: var(--font-mono, ui-monospace, Consolas, monospace); font-weight: 700; font-size: 1.15em; }
-.v12-faecher { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin: 0 0 var(--sp-3); padding: 0; list-style: none; }
-.v12-fach { display: grid; justify-items: center; gap: 2px; min-width: 5.5em; padding: var(--sp-2) var(--sp-3); border: 2px solid var(--text); border-radius: var(--r-base); background: var(--surface); }
-.v12-fach.is-an { border-color: var(--red-dark); border-width: 4px; background: var(--red-tint); }
-.v12-fach__nr { min-height: 1.4em; font-size: var(--fs-sm); font-weight: 700; color: var(--k-muted); font-variant-numeric: tabular-nums; }
-.v12-fach__wert { font-size: 1.8em; font-weight: 700; font-variant-numeric: tabular-nums; }
-.v12-fach__tag { min-height: 1.4em; font-size: var(--fs-sm); font-style: italic; color: var(--k-muted); }
-.v12-len { margin: 0 0 var(--sp-3); font-family: var(--font-mono, ui-monospace, Consolas, monospace); font-weight: 700; }
-
-@media (max-width: 1099px) { .v12-best { grid-template-columns: minmax(0, 1fr); } .v12-reihe { grid-template-columns: minmax(0, 1fr); } }
-/* Schmaler Inhalt (breites Tutor-Panel): einspaltig wie unter 1100 px */
-html.app-eng .v12-best, html.app-eng .v12-reihe { grid-template-columns: minmax(0, 1fr); }
+.v12-fach { height: 116px; color: var(--text); }
+.v12-fach__wert { font-size: 1.75rem; }
+.v12-fach > small { font-variant-numeric: tabular-nums; }
+.v12-fach.is-an > small { color: var(--akzent-text); }
+.v12-ausgabe[tabindex] { height: 156px; }
+.k-explorable .k-karte__sag.v12-meldung { font-weight: 600; color: var(--k-bad); }
+.v12-meldung::before { content: "✕ "; }
