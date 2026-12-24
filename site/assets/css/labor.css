@@ -60,19 +60,19 @@ body[data-page="labor"] .app-inhalt { height: 100%; overflow: clip; }
 .a-task.l-split[hidden] { display: none; }
 html.teiler-zieht .a-task.l-split { transition: none; }
 html.teiler-zieht, html.teiler-zieht * { user-select: none !important; -webkit-user-select: none !important; cursor: col-resize !important; }
-.l-lese { grid-column: 1; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--sp-3) 4px var(--sp-4) 0; }
+.l-lese { grid-column: 1; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--sp-3) 12px var(--sp-4) 0; }
 html.teiler-zu .l-lese { visibility: hidden; }
 .l-lese > * + * { margin-top: var(--k-block-gap); }
 .l-lese > .l-task__head { margin-bottom: var(--sp-3); }
 .l-lese .l-task__title { font-size: var(--fs-md); }
 .l-lese figure, .l-lese img, .l-lese svg:not(.pap) { max-width: 100%; height: auto; }
-/* Teiler: 20 px breit, Trefferfläche 44 px */
+/* Teiler: 20 px breit, Trefferfläche 44 px; die Überstände liegen im Innenabstand der Spalten */
 .l-griff { grid-column: 2; position: relative; z-index: 3; cursor: col-resize; touch-action: none; outline: none; }
 .l-griff::before { content: ""; position: absolute; top: 0; bottom: 0; left: -12px; right: -12px; }
 .l-griff::after { content: ""; position: absolute; top: 0; bottom: 0; left: 9px; width: 2px; background: var(--k-line); }
 .l-griff:hover::after, html.teiler-zieht .l-griff::after { background: var(--linie-stark); }
 .l-griff:focus-visible::after { left: 8px; width: 4px; background: var(--k-focus); }
-.l-werk { grid-column: 3; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-2) 0; container-type: inline-size; }
+.l-werk { grid-column: 3; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-2) 0 var(--sp-2) 12px; container-type: inline-size; }
 
 /* Knopfleiste: fester Platz. Was gerade nicht gilt, bleibt unsichtbar stehen, damit nichts nachrückt. */
 .l-werk > .a-bar { flex: none; margin: 0; align-content: flex-start; column-gap: 6px; }
@@ -141,7 +141,7 @@ html.teiler-zu .l-lese { visibility: hidden; }
   .a-task.l-split { display: flex; flex-direction: column; }
   .l-lese { flex: 0 1 40%; border-bottom: 1px solid var(--k-line); }
   .l-griff { display: none; }
-  .l-werk { flex: 1 1 0; }
+  .l-werk { flex: 1 1 0; padding-left: 0; }
   html.teiler-zu .l-lese { visibility: visible; }
 }
 

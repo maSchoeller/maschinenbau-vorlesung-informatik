@@ -79,6 +79,7 @@ function apiNachbilden(page, gesendet, stand) {
 
 async function panelOeffnen(page) {
   await page.waitForFunction(() => window.KursApp && document.readyState === 'complete');
+  if (await page.locator('[data-app-menue]').count()) await page.locator('[data-app-menue]').click();   /* Terminseiten: Leiste hinter dem Menü */
   await page.locator('[data-app-aktion="tutor"]').first().click();
   await page.locator('#tutor-frage').waitFor({ state: 'visible' });
 }
