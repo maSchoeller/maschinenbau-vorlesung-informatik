@@ -156,40 +156,6 @@
     return p.doppelt && p.kuerzel ? p.name + ' (' + p.kuerzel + ')' : p.name;
   }
 
-  /* ── Jetzt (Hörsaal) ─────────────────────────────────────── */
-  var HOECHSTENS = 5;
-  function jetzt(daten, nr, stationen) {
-    var leute = personen(daten);
-    var aufgaben = stationen.map(function (s) {
-      var z = { station: s, geloest: 0, arbeit: 0, haengt: 0, fehlerart: null }, fehler = [];
-      leute.forEach(function (p) {
-        var x = standVon(daten, p.id, nr, s);
-        if (x.status !== 'offen') z[x.status]++;
-        fehler = fehler.concat(x.fehler);
-      });
-      z.fehlerart = haeufigste(fehler);
-      return z;
-    });
-    var haengen = [], versuche = [];
-    leute.forEach(function (p) {
-      var h = null, v = null, summe = 0, wartend = [];
-      stationen.forEach(function (s) {
-        var x = standVon(daten, p.id, nr, s);
-        if (x.status === 'geloest' || x.status === 'offen') return;
-        summe += x.f;
-        if (x.status === 'haengt') wartend.push({ s: s, x: x });
-        if (x.status === 'haengt' && (!h || x.h < h.x.h)) h = { s: s, x: x };
-        if (x.f > 0 && (!v || x.f > v.x.f)) v = { s: s, x: x };
-      });
-      if (h) haengen.push({ person: p, station: h.s, art: 'haengt', f: h.x.f, e: h.x.e, h: h.x.h, summe: summe,
-        weitere: wartend.filter(function (w) { return w.s !== h.s; }).sort(function (a, b) { return a.x.h.localeCompare(b.x.h); }).map(function (w) { return w.s; }) });
-      else if (v) versuche.push({ person: p, station: v.s, art: 'versuche', f: v.x.f, e: v.x.e, h: null, summe: summe, weitere: [] });
-    });
-    haengen.sort(function (a, b) { return b.h.localeCompare(a.h) || a.person.nr - b.person.nr; });   /* neueste zuerst: Sie darf nicht abgeschnitten werden */
-    versuche.sort(function (a, b) { return b.summe - a.summe || a.person.nr - b.person.nr; });
-    return { aufgaben: aufgaben, personen: haengen.concat(versuche).slice(0, HOECHSTENS) };
-  }
-
   /* ── Aufgaben („wo hakt es“) ─────────────────────────────── */
   function aufgaben(daten, nr, stationen) {
     var leute = personen(daten);
@@ -521,7 +487,7 @@
     quizStationen: quizStationen, quizTitel: quizTitel,
     stand: stand, standVon: standVon, STATUS_TEXT: STATUS_TEXT,
     personen: personen, anzeigeName: anzeigeName,
-    jetzt: jetzt, aufgaben: aufgaben,
+    aufgaben: aufgaben,
     terminDaten: terminDaten, einordnung: einordnung, einordnungText: einordnungText,
     csvZelle: csvZelle, csv: csv, csvZeilen: csvZeilen,
     pruefeFragen: pruefeFragen, codeZeilen: codeZeilen, neuerDurchgang: neuerDurchgang, FRAGEN_MAX: FRAGEN_MAX, TEXT_MAX: TEXT_MAX, CODE_MAX: CODE_MAX, ANTWORT_MAX: ANTWORT_MAX

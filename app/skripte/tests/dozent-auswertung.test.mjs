@@ -1,5 +1,5 @@
 /* Selbsttest Rechenlogik der Dozentenansicht (app/public/app/dozent-auswertung.js, docs/app/FORTSCHRITT.md):
-   Stand je Aufgabe, Zusammenfassen für „Jetzt“ und „Aufgaben“, Median, Einordnung der Hausaufgaben, CSV. */
+   Stand je Aufgabe, Zusammenfassen für „Unterricht“ und „Kurs“, Median, Einordnung der Hausaufgaben, CSV. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -67,19 +67,18 @@ test('Personen: Nummern nach Beitritt, Namen verborgen, gleiche Namen mit Kürze
   assert.equal(R.anzeigeName(p[0], true), 'Anton (aaaa)');
 });
 
-test('Jetzt: Zahlen je Aufgabe und Hilfeliste, „Ich hänge“ zuerst, höchstens fünf', () => {
-  const j = R.jetzt(daten, 'V03', stationen);
-  const z = j.aufgaben[0];
+test('Unterricht: Zahlen je Aufgabe am Tag; die Hilfeliste nennt alle, die hängen, neueste zuerst', () => {
+  const z = R.standAmTag(daten, 'V03', stationen, '2026-12-08')[0];
   assert.deepEqual([z.geloest, z.arbeit, z.haengt, z.fehlerart], [1, 1, 1, 'Ergebnis']);
-  assert.deepEqual(j.personen.map((p) => [p.person.id, p.art, p.f]), [['bbb', 'haengt', 5], ['ccc', 'versuche', 1]]);
+  const jetzt = Date.parse('2026-12-08T10:30:00Z');
+  assert.deepEqual(R.haengt(daten, kurs, jetzt).map((x) => [x.person.id, x.f, x.e]), [['bbb', 5, 'Ergebnis']]);
   const viele = { studierende: [], akten: {}, geloest: {} };
   for (let i = 0; i < 8; i++) {
-    viele.studierende.push({ id: 'p' + i, name: 'N' + i, kuerzel: 'p' + i, seit: '2026-12-0' + (i + 1) });
-    viele.akten['p' + i] = { V03: { 'w-eigene': akte({ n: i + 1, f: i + 1 }) } };
+    viele.studierende.push({ id: 'p' + i, nr: i + 1, name: 'N' + i, kuerzel: 'p' + i });
+    viele.akten['p' + i] = { V03: { 'w-eigene': akte({ h: '2026-12-08T09:0' + i + ':00Z' }) } };
   }
-  const v = R.jetzt(viele, 'V03', stationen).personen;
-  assert.equal(v.length, 5);
-  assert.deepEqual(v.map((p) => p.f), [8, 7, 6, 5, 4]);
+  /* niemand fällt hinten heraus, die frischeste Meldung steht oben */
+  assert.deepEqual(R.haengt(viele, kurs, jetzt).map((x) => x.person.nr), [8, 7, 6, 5, 4, 3, 2, 1]);
 });
 
 test('Median und häufigster Wert', () => {
@@ -148,14 +147,13 @@ test('Startcheck-Fragen: 1 bis 5, Text und Antwort nötig, Längen', () => {
   assert.ok(R.pruefeFragen([{ ...f, code: 'x'.repeat(2001) }]));
 });
 
-test('Weitere Aufgaben: Lerneinheit zählt immer, Freiwilliges nur mit Akte, beides in „Jetzt“', () => {
+test('Weitere Aufgaben: Lerneinheit zählt immer, Freiwilliges nur mit Akte, beides in der Hilfeliste', () => {
   const lektion = { ...kurs.lektionen[0], weitere: [
     { id: 'tabelle', titel: 'Tabelle', teil: 'L' }, { id: 'kn-1', titel: 'Knobel', teil: 'K', anker: 'k-1' }, { id: 'kn-2', titel: 'Niemand', teil: 'K' }] };
   const d = { studierende: daten.studierende, geloest: {}, akten: { aaa: { V03: { 'kn-1': akte({ h: '2026-12-08T09:30:00Z' }) } } } };
   const alle = R.alleStationen(d, lektion);
   assert.deepEqual(alle.map((s) => s.id), ['tabelle', 'a-eigene', 't-1', 'kn-1']);
-  const j = R.jetzt(d, 'V03', alle);
-  assert.deepEqual(j.personen.map((p) => [p.station.titel, p.art]), [['Knobel', 'haengt']]);
+  assert.deepEqual(R.haengt(d, { lektionen: [lektion] }, Date.parse('2026-12-08T10:00:00Z')).map((x) => x.station.titel), ['Knobel']);
 });
 
 test('Selbstcheck mit Fragetext, „Fehler finden“ ohne Titel durchnummeriert, weitere Hänger, Musterlösung', () => {
@@ -165,9 +163,8 @@ test('Selbstcheck mit Fragetext, „Fehler finden“ ohne Titel durchnummeriert,
     'quiz.q.a': h('2026-12-08T09:40:00Z'), 'quiz.q.b': h('2026-12-08T09:30:00Z'), 'fehler.x1': h('2026-12-08T09:50:00Z') } } } };
   const alle = R.alleStationen(d, lektion);
   assert.deepEqual(alle.slice(-3).map((s) => s.titel), ['Fehler finden 1', 'Erste Frage', 'Zweite Frage']);
-  const p = R.jetzt(d, 'V03', alle).personen[0];
-  assert.equal(p.station.titel, 'Erste Frage');
-  assert.deepEqual(p.weitere.map((s) => s.titel), ['Zweite Frage', 'Fehler finden 1']);
+  const liste = R.haengt(d, { lektionen: [lektion] }, Date.parse('2026-12-08T10:00:00Z'));
+  assert.deepEqual(liste.map((x) => x.station.titel), ['Fehler finden 1', 'Zweite Frage', 'Erste Frage']);
   const z = R.csvZeilen(d, { ...kurs, lektionen: [lektion] });
   const zeile = z.find((r) => r[z[0].indexOf('Kennung')] === 'quiz.q.a');
   assert.equal(zeile[z[0].indexOf('Musterlösung geöffnet')], '2026-12-08 10:40');
