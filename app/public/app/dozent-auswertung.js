@@ -1,8 +1,9 @@
 /* =============================================================
    app/dozent-auswertung.js – Rechenlogik der Dozentenansicht (docs/app/FORTSCHRITT.md).
-   Nur reine Funktionen ohne DOM und Netz: Stand je Aufgabe, Zusammenfassen, Median, Einordnung der
-   Hausaufgaben, CSV. Liegt als globales KursDozentRechnen vor (Browser und node --test).
-   Eingaben sind die Antwort von GET /api/dozent/kurs und kurs.json.
+   Nur reine Funktionen ohne DOM und Netz, je Frage eine: Stand je Aufgabe, Konto × Termin, Handlungsbedarf,
+   Kopfzahlen, wer hängt, Aufgaben-Kennzahlen, Zuhause-Einordnung, Termine verschieben, Lösungsdaten, CSV.
+   Liegt als globales KursDozentRechnen vor (Browser und node --test). Eingaben sind die Antwort von
+   GET /api/dozent/kurs und kurs.json (mit den verschobenen Daten, KursApp.termine.anwenden).
    ============================================================= */
 (function (global) {
   'use strict';
@@ -50,10 +51,15 @@
   }
 
   /* ── Aufgaben aus kurs.json ──────────────────────────────── */
-  /* Stationen des Labors mit prüfbaren Teilen (ohne Knobelaufgaben) */
+  /* Gezählte Aufgaben beider Seiten mit prüfbaren Teilen, ohne Extra (Teil K, Knobelaufgaben).
+     seite: nur im neuen Format von kurs.json; ohne sie steht die Aufgabe auf der Seite „Programmieren“. */
   function stationenVon(lektion) {
-    return ((lektion && lektion.aufgaben) || []).filter(function (a) { return !a.knobel && a.pruefbar && a.pruefbar.length; })
-      .map(function (a) { return { id: a.id, titel: a.titel, teil: a.teil, ids: a.pruefbar.slice() }; });
+    return ((lektion && lektion.aufgaben) || []).filter(function (a) { return !a.knobel && a.teil !== 'K' && a.pruefbar && a.pruefbar.length; })
+      .map(function (a) { return { id: a.id, titel: a.titel, teil: a.teil, seite: a.seite || 'programmieren', ids: a.pruefbar.slice() }; });
+  }
+  /* Pflicht: im Termin (A) und zu Hause (B) */
+  function pflichtVon(lektion) {
+    return stationenVon(lektion).filter(function (a) { return a.teil === 'A' || a.teil === 'B'; });
   }
   /* titel: kurs.json, fragen ({Kennung: Fragetext}); ohne Eintrag bleibt die Kennung */
   function quizTitel(id, titel) {
@@ -133,19 +139,20 @@
   }
 
   /* ── Personen ────────────────────────────────────────────── */
-  /* Reihenfolge nach Beitritt: Wer neu dazukommt, verschiebt die Nummern der anderen nicht */
+  /* Die feste Nummer (nr) kommt vom Server; ohne sie zählt die Reihenfolge des Beitritts */
   function personen(daten) {
     var liste = ((daten && daten.studierende) || []).slice().sort(function (a, b) {
-      return String(a.seit || '').localeCompare(String(b.seit || '')) || String(a.id).localeCompare(String(b.id));
+      return (a.nr || 0) - (b.nr || 0) || String(a.seit || '').localeCompare(String(b.seit || '')) || String(a.id).localeCompare(String(b.id));
     });
     var namen = Object.create(null);
     liste.forEach(function (s) { namen[s.name] = (namen[s.name] || 0) + 1; });
     return liste.map(function (s, i) {
-      return { id: s.id, nr: i + 1, name: s.name || '', kuerzel: s.kuerzel || '', doppelt: namen[s.name] > 1 };
+      return { id: s.id, nr: s.nr || i + 1, name: s.name || '', kuerzel: s.kuerzel || '', doppelt: namen[s.name] > 1 };
     });
   }
+  function kontoName(nr) { return 'Konto ' + (nr < 10 ? '0' : '') + nr; }
   function anzeigeName(p, zeigen) {
-    if (!zeigen || !p.name) return 'Person ' + p.nr;
+    if (!zeigen || !p.name) return kontoName(p.nr);
     return p.doppelt && p.kuerzel ? p.name + ' (' + p.kuerzel + ')' : p.name;
   }
 
@@ -178,7 +185,7 @@
         weitere: wartend.filter(function (w) { return w.s !== h.s; }).sort(function (a, b) { return a.x.h.localeCompare(b.x.h); }).map(function (w) { return w.s; }) });
       else if (v) versuche.push({ person: p, station: v.s, art: 'versuche', f: v.x.f, e: v.x.e, h: null, summe: summe, weitere: [] });
     });
-    haengen.sort(function (a, b) { return a.h.localeCompare(b.h) || a.person.nr - b.person.nr; });   /* wartet am längsten zuerst */
+    haengen.sort(function (a, b) { return b.h.localeCompare(a.h) || a.person.nr - b.person.nr; });   /* neueste zuerst: Sie darf nicht abgeschnitten werden */
     versuche.sort(function (a, b) { return b.summe - a.summe || a.person.nr - b.person.nr; });
     return { aufgaben: aufgaben, personen: haengen.concat(versuche).slice(0, HOECHSTENS) };
   }
@@ -187,7 +194,7 @@
   function aufgaben(daten, nr, stationen) {
     var leute = personen(daten);
     var zeilen = stationen.map(function (s, i) {
-      var z = { station: s, reihe: i, begonnen: 0, geloest: 0, haengt: 0, schwer: 0, quote: null }, versuche = [], zeit = [], fehler = [];
+      var z = { station: s, reihe: i, begonnen: 0, geloest: 0, haengt: 0, schwer: 0, mitTipp: 0, quote: null }, versuche = [], zeit = [], fehler = [];
       leute.forEach(function (p) {
         var x = standVon(daten, p.id, nr, s);
         if (x.status === 'offen') return;
@@ -195,6 +202,7 @@
         if (x.status === 'geloest') z.geloest++;
         if (x.status === 'haengt') z.haengt++;
         if (x.m === 'schwer') z.schwer++;
+        if (x.t > 0) z.mitTipp++;
         if (x.n > 0) versuche.push(x.n);
         if (x.a > 0) zeit.push(x.a);
         fehler = fehler.concat(x.fehler);
@@ -214,6 +222,198 @@
         || b.schwer - a.schwer
         || a.reihe - b.reihe;
     });
+  }
+
+  /* die Aufgaben mit den meisten Schwierigkeiten (für „Vorbereiten“): in der Reihenfolge von aufgaben() */
+  function schwierigste(daten, nr, stationen, anzahl) {
+    return aufgaben(daten, nr, stationen).filter(function (z) { return z.begonnen > z.geloest; }).slice(0, anzahl || 3);
+  }
+
+  /* Stand der Aufgaben an einem Tag: gezählt wird nur, wer an diesem Tag an der Aufgabe gearbeitet hat */
+  function standAmTag(daten, nr, stationen, amTag) {
+    var leute = personen(daten);
+    return stationen.map(function (s) {
+      var z = { station: s, geloest: 0, arbeit: 0, haengt: 0, fehlerart: null }, fehler = [];
+      leute.forEach(function (p) {
+        var akten = ((daten.akten || {})[p.id] || {})[nr] || {};
+        if (!s.ids.some(function (id) { return akten[id] && tag(akten[id].z) === amTag; })) return;
+        var x = standVon(daten, p.id, nr, s);
+        if (x.status !== 'offen') z[x.status]++;
+        fehler = fehler.concat(x.fehler);
+      });
+      z.fehlerart = haeufigste(fehler);
+      return z;
+    });
+  }
+
+  /* ── Wer hängt ───────────────────────────────────────────── */
+  /* Offene „Ich hänge“ über alle Termine, neueste zuerst; je Konto und Aufgabe ein Eintrag.
+     aufgaben und seit gehen an PUT /api/dozent/erledigt ({id, termin, aufgaben, bis: seit}). */
+  function haengt(daten, kurs, jetztMs) {
+    var liste = [];
+    personen(daten).forEach(function (p) {
+      ((kurs && kurs.lektionen) || []).forEach(function (lektion) {
+        var akten = ((daten.akten || {})[p.id] || {})[lektion.nr];
+        if (!akten) return;
+        alleStationen(daten, lektion).forEach(function (s) {
+          var x = standVon(daten, p.id, lektion.nr, s);
+          if (x.status !== 'haengt') return;
+          var offen = s.ids.filter(function (id) { return akten[id] && akten[id].h; });
+          var seit = offen.map(function (id) { return akten[id].h; }).sort().pop();
+          liste.push({ person: p, nr: lektion.nr, station: s, aufgaben: offen, seit: seit,
+            wartet: Math.max(0, Math.round((jetztMs - Date.parse(seit)) / 1000)), f: x.f, e: x.e });
+        });
+      });
+    });
+    return liste.sort(function (a, b) { return b.seit.localeCompare(a.seit) || a.person.nr - b.person.nr; });
+  }
+
+  /* ── Konto × Termin ──────────────────────────────────────── */
+  /* Termine mit Seiten, deren Tag erreicht ist, nach Datum: [{nr, tag}] */
+  function gehalten(kurs, heute) {
+    return ((kurs && kurs.lektionen) || []).map(function (l) { return { nr: l.nr, tag: terminDaten(kurs, l.nr).vorlesung }; })
+      .filter(function (t) { return t.tag && t.tag <= heute; })
+      .sort(function (a, b) { return a.tag.localeCompare(b.tag); });
+  }
+  /* {x, y: Pflicht x von y, zuletzt: ISO|null, aktiv: Sekunden, laeufe: Prüfläufe} eines Kontos in einem Termin */
+  function zelle(daten, lektion, id) {
+    var akten = ((daten.akten || {})[id] || {})[lektion.nr] || {};
+    var pflicht = pflichtVon(lektion);
+    var z = { x: 0, y: pflicht.length, zuletzt: null, aktiv: 0, laeufe: 0 };
+    pflicht.forEach(function (s) { if (standVon(daten, id, lektion.nr, s).status === 'geloest') z.x++; });
+    Object.keys(akten).forEach(function (k) {
+      var a = akten[k];
+      z.aktiv += a.a || 0;
+      z.laeufe += a.n || 0;
+      if (a.z && a.z > (z.zuletzt || '')) z.zuletzt = a.z;
+    });
+    return z;
+  }
+  /* Tag der letzten Aktivität eines Kontos, egal in welchem Termin: {zuletzt: ISO|null, geloestAm: ISO|null} */
+  function spur(daten, id) {
+    var r = { zuletzt: null, geloestAm: null };
+    var je = (daten.akten || {})[id] || {};
+    Object.keys(je).forEach(function (nr) {
+      Object.keys(je[nr]).forEach(function (k) {
+        var a = je[nr][k];
+        if (a.z && a.z > (r.zuletzt || '')) r.zuletzt = a.z;
+        if (a.l && a.l > (r.geloestAm || '')) r.geloestAm = a.l;
+      });
+    });
+    return r;
+  }
+  /* Seit zwei Terminen nichts gelöst: kein Lösen seit dem Tag des vorletzten Termins und in beiden Terminen keine
+     gelöste Pflichtaufgabe (die kann ohne Zeit sein, wenn sie vor dem Mitmachen gelöst wurde) */
+  function stillSeit(daten, kurs, id, termine) {
+    if (termine.length < 2) return false;
+    var zwei = termine.slice(-2);
+    var am = tag(spur(daten, id).geloestAm);
+    if (am && am >= zwei[0].tag) return false;
+    return !(kurs.lektionen || []).some(function (l) {
+      return zwei.some(function (t) { return t.nr === l.nr; }) && zelle(daten, l, id).x > 0;
+    });
+  }
+  /* Handlungsbedarf zuerst: seit zwei Terminen nichts gelöst, dann kleiner Anteil der Pflicht in den gehaltenen
+     Terminen, dann am längsten ohne Aktivität, dann die Nummer */
+  function handlungsbedarf(a, b) {
+    return (b.still ? 1 : 0) - (a.still ? 1 : 0)
+      || (a.y ? a.x / a.y : 1) - (b.y ? b.x / b.y : 1)
+      || String(a.zuletzt || '').localeCompare(String(b.zuletzt || ''))
+      || a.person.nr - b.person.nr;
+  }
+  /* {spalten: [nr], zeilen: [{person, termine: {nr: Zelle}, x, y (nur gehaltene Termine), zuletzt, still}]}.
+     Spalten: gehaltene Termine und solche, in denen schon jemand gearbeitet hat. */
+  function kontoTabelle(daten, kurs, heute) {
+    var termine = gehalten(kurs, heute);
+    var war = Object.create(null);
+    termine.forEach(function (t) { war[t.nr] = true; });
+    var leute = personen(daten);
+    var lektionen = ((kurs && kurs.lektionen) || []).filter(function (l) {
+      return war[l.nr] || leute.some(function (p) { return ((daten.akten || {})[p.id] || {})[l.nr] || ((daten.geloest || {})[p.id] || {})[l.nr]; });
+    });
+    var zeilen = leute.map(function (p) {
+      var z = { person: p, termine: {}, x: 0, y: 0, zuletzt: spur(daten, p.id).zuletzt, still: stillSeit(daten, kurs, p.id, termine) };
+      lektionen.forEach(function (l) {
+        var c = z.termine[l.nr] = zelle(daten, l, p.id);
+        if (war[l.nr]) { z.x += c.x; z.y += c.y; }
+      });
+      return z;
+    });
+    return { spalten: lektionen.map(function (l) { return l.nr; }), zeilen: zeilen.sort(handlungsbedarf) };
+  }
+
+  /* Klick auf ein Konto: je Aufgabe eines Termins gelöst, Prüfläufe, aktive Zeit, Tipps, häufigster Fehler */
+  function kontoAufgaben(daten, lektion, id) {
+    return alleStationen(daten, lektion).map(function (s) {
+      var x = standVon(daten, id, lektion.nr, s);
+      return { station: s, status: x.status, laeufe: x.n, aktiv: x.a, tipps: x.t, fehlerart: haeufigste(x.fehler), loesung: loesungText(x.s) };
+    });
+  }
+  /* Neutral: nur, dass und wann. Ob das vor oder nach einer Freigabe war, sagt nichts über die Arbeit. */
+  function loesungText(iso) { var t = tag(iso); return t ? 'Musterlösung geöffnet am ' + kurzDatum(t) : ''; }
+
+  /* ── Kopfzahlen ──────────────────────────────────────────── */
+  /* {aktiv: Konten mit Aktivität seit dem letzten Termin, kursgroesse, zuhause: Konten mit allem Zuhause des
+     Termins zuhauseTermin (der letzte vor heute), still: seit zwei Terminen nichts gelöst, nichtDabei} */
+  function kopfzahlen(daten, kurs, heute, kursgroesse) {
+    var termine = gehalten(kurs, heute), leute = personen(daten);
+    var letzter = termine[termine.length - 1];
+    var vorige = termine.filter(function (t) { return t.tag < heute; }).pop();
+    var lektion = vorige && (kurs.lektionen || []).filter(function (l) { return l.nr === vorige.nr; })[0];
+    var haus = lektion ? pflichtVon(lektion).filter(function (s) { return s.teil === 'B'; }) : [];
+    return {
+      aktiv: leute.filter(function (p) {
+        var t = tag(spur(daten, p.id).zuletzt);
+        return !!t && !!letzter && t >= letzter.tag;
+      }).length,
+      kursgroesse: kursgroesse || null,
+      zuhause: haus.length ? leute.filter(function (p) {
+        return haus.every(function (s) { return standVon(daten, p.id, vorige.nr, s).status === 'geloest'; });
+      }).length : null,
+      zuhauseTermin: haus.length ? vorige.nr : null,
+      still: leute.filter(function (p) { return stillSeit(daten, kurs, p.id, termine); }).length,
+      nichtDabei: kursgroesse ? Math.max(0, kursgroesse - leute.length) : null
+    };
+  }
+
+  /* ── Termine und Lösungen ────────────────────────────────── */
+  function tagPlus(iso, tage) {
+    var d = new Date(iso + 'T00:00:00Z');
+    d.setUTCDate(d.getUTCDate() + tage);
+    return d.toISOString().slice(0, 10);
+  }
+  function planNr(t) { return t.lektion || t.entwurf || 'V' + t.kennung; }
+  /* Neues Vorlesungsdatum eines Termins als Körper für PUT /api/kurs/aktuell ({termine: …}).
+     kurs: mit verschobenen Daten; geplant: kurs.json; eingestellt: Feld termine aus /api/kurs/aktuell.
+     mitziehen: alle folgenden Termine mit Datum rücken um gleich viele Tage mit. Ein leeres Datum stellt
+     nur diesen Termin auf den Plan zurück. */
+  function verschieben(kurs, geplant, eingestellt, nr, datum, mitziehen) {
+    var liste = kurs.termine || [], i, aendern = {};
+    for (i = 0; i < liste.length && planNr(liste[i]) !== nr; i++);
+    var alt = liste[i] && liste[i].freigabe;
+    var tage = alt && datum ? Math.round((Date.parse(datum) - Date.parse(alt)) / 86400000) : 0;
+    function eintrag(k, ab, loesungenAb) {
+      var t = {}, plan = (geplant.termine || []).filter(function (x) { return planNr(x) === k; })[0];
+      if (ab && ab !== (plan && plan.freigabe)) t.ab = ab;
+      if (loesungenAb) t.loesungenAb = loesungenAb;
+      aendern[k] = t.ab || t.loesungenAb ? t : null;
+    }
+    eintrag(nr, datum, null);
+    if (!mitziehen || !tage) return aendern;
+    liste.slice(i + 1).forEach(function (t) {
+      var k = planNr(t), loes = ((eingestellt || {})[k] || {}).loesungenAb;
+      if (t.freigabe) eintrag(k, tagPlus(t.freigabe, tage), loes && tagPlus(loes, tage));
+    });
+    return aendern;
+  }
+  /* Ab wann die Lösungen eines Termins sichtbar sind: {ab (im Termin und Extra), zuhause}; null = gesperrt.
+     Dieselbe Regel wie app/loesungen.js: Zuhause ab dem nächsten Termin, für Termin 01 bis 04 ab dem Folgetag. */
+  function loesungsDaten(kurs, eingestellt, nr) {
+    var vorlesung = terminDaten(kurs, nr).vorlesung;
+    var ab = ((eingestellt || {})[nr] || {}).loesungenAb || (vorlesung ? tagPlus(vorlesung, 1) : null);
+    if (/^V0[1-4]$/.test(nr)) return { ab: ab, zuhause: ab };
+    var folge = terminDaten(kurs, nr).folge;
+    return { ab: ab, zuhause: ab && folge ? (folge > ab ? folge : ab) : null };
   }
 
   /* ── Hausaufgaben ────────────────────────────────────────── */
@@ -261,12 +461,12 @@
   function csv(zeilen) {
     return zeilen.map(function (z) { return z.map(csvZelle).join(';'); }).join('\r\n') + '\r\n';
   }
-  var TEIL_NAME = { L: 'Lerneinheit', A: 'Labor', B: 'Training', K: 'Knobelaufgabe', Q: 'Selbstcheck' };
+  var TEIL_NAME = { L: 'Theorie', A: 'Im Termin', B: 'Zu Hause', K: 'Extra', Q: 'Prüf dich' };
   function teilName(teil) { return TEIL_NAME[teil] || ''; }
   var STATUS_TEXT = { geloest: 'gelöst', haengt: 'hängt', arbeit: 'in Arbeit', offen: 'offen' };
-  var CSV_KOPF = ['Person', 'Kürzel', 'Termin', 'Teil', 'Aufgabe', 'Kennung', 'Stand', 'Prüfversuche', 'Nicht bestanden',
-    'Erstmals gelöst', 'Versuche bis gelöst', 'Aktive Sekunden', 'Tipps', 'Musterlösung', 'Fehlerart', 'Einschätzung', 'Hausaufgabe'];
-  /* eine Zeile je Person und Aufgabe, an der sie gearbeitet hat oder die zum Training gehört */
+  var CSV_KOPF = ['Konto', 'Name', 'Kürzel', 'Termin', 'Teil', 'Aufgabe', 'Kennung', 'Stand', 'Prüfläufe', 'Nicht bestanden',
+    'Erstmals gelöst', 'Versuche bis gelöst', 'Aktive Sekunden', 'Tipps', 'Musterlösung geöffnet', 'Fehlerart', 'Einschätzung', 'Zuhause'];
+  /* eine Zeile je Konto und Aufgabe, an der gearbeitet wurde oder die für zu Hause ist */
   function csvZeilen(daten, kurs) {
     var zeilen = [CSV_KOPF];
     var leute = personen(daten);
@@ -277,7 +477,7 @@
         stationen.forEach(function (s) {
           var x = standVon(daten, p.id, nr, s);
           if (x.status === 'offen' && s.teil !== 'B') return;
-          zeilen.push([p.name, p.kuerzel, lektion.terminLang || nr, teilName(s.teil),
+          zeilen.push([kontoName(p.nr), p.name, p.kuerzel, lektion.terminLang || nr, teilName(s.teil),
             s.titel, s.id, STATUS_TEXT[x.status], x.n, x.f, x.l ? zeitpunkt(x.l) : '', x.nl === null ? '' : x.nl, x.a, x.t,
             x.s ? zeitpunkt(x.s) : '',
             x.e || '', x.m || '', s.teil === 'B' ? einordnungText(einordnung(x, termin)) : '']);
@@ -315,7 +515,9 @@
   global.KursDozentRechnen = {
     tag: tag, zeitpunkt: zeitpunkt, uhr: uhr, kurzDatum: kurzDatum, dauer: dauer,
     median: median, haeufigste: haeufigste,
-    stationenVon: stationenVon, weitereStationen: weitereStationen, alleStationen: alleStationen, teilName: teilName,
+    schwierigste: schwierigste, standAmTag: standAmTag, haengt: haengt, kontoTabelle: kontoTabelle, kontoAufgaben: kontoAufgaben,
+    kopfzahlen: kopfzahlen, verschieben: verschieben, loesungsDaten: loesungsDaten, loesungText: loesungText, kontoName: kontoName,
+    stationenVon: stationenVon, pflichtVon: pflichtVon, weitereStationen: weitereStationen, alleStationen: alleStationen, teilName: teilName,
     quizStationen: quizStationen, quizTitel: quizTitel,
     stand: stand, standVon: standVon, STATUS_TEXT: STATUS_TEXT,
     personen: personen, anzeigeName: anzeigeName,
