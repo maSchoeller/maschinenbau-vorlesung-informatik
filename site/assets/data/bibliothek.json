@@ -6183,13 +6183,13 @@
   },
   {
    "id": "ord-chr",
-   "name": "ord() und chr() (nur lesen)",
+   "name": "ord() und chr()",
    "kategorie": "Variablen & Datentypen",
-   "eingefuehrt": "V10",
+   "eingefuehrt": "V11",
    "ampel": "lesen",
    "kurz": "Zeichen und ihre Zahl im ASCII-Code ineinander umrechnen.",
    "syntax": "ord(\"A\")    chr(65)",
-   "erklaerung": "Jedes Zeichen ist im Rechner eine Zahl. ord(zeichen) liefert diese Zahl, chr(zahl) das Zeichen dazu. Bei diesem Kurs liest du die beiden Befehle nur, schreiben musst du sie nicht.",
+   "erklaerung": "Jedes Zeichen ist im Rechner eine Zahl. ord(zeichen) liefert diese Zahl, chr(zahl) das Zeichen dazu. In der Klausur musst du die beiden Befehle nur lesen.",
    "beispiel": "print(ord(\"A\"))\nprint(chr(66))",
    "wann_nutzen": "Zum Verstehen, dass ein Buchstabe als Zahl gespeichert ist.",
    "transfer": [

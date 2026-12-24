@@ -1,0 +1,276 @@
+---
+titel: "Termin 11 · Geheimbotschaften · Theorie · Informatik Maschinenbau"
+beschreibung: "Zeichen sind Zahlen: eine Nachricht mit der Cäsar-Verschlüsselung verschieben, den Schlüssel durchprobieren und sehen, was wirklich sicher ist."
+body:
+  data-lesson: V11
+  data-page: lerneinheit
+stile:
+  - ../assets/css/dhbw-base.css
+  - ../assets/css/kurs.css
+  - ../assets/css/aufgaben.css
+  - ../assets/css/editor.css
+  - ../assets/css/v11.css
+skripte:
+  - ../assets/js/speicher.js
+  - ../assets/js/icons.js
+  - src: ../assets/js/editor.js
+    defer: true
+  - ../assets/js/explorables-v11.js
+  - ../assets/js/kurs.js
+  - ../assets/js/aufgaben.js
+---
+
+<Lerneinheit nr="V11" name="Termin 11" labor="v11-labor.html">
+
+<Kopf marke="Termin 11 · 1. Semester · Theorie" titel="Geheimbotschaften">
+
+Diese Nachricht kann noch niemand lesen: `HPC OLD WTPDE VLYY ACZRCLXXTPCPY`. Am Ende des Termins liest du sie selbst.
+
+- sagen, welche Zahl hinter einem Zeichen steckt
+- eine Nachricht von Hand ver- und entschlüsseln
+- erklären, warum man die Cäsar-Verschlüsselung knacken kann und was sicher wäre
+
+</Kopf>
+
+<Abschnitt id="g-zeichen" nr="1" titel="Zeichen sind Zahlen">
+
+Ein Rechner kennt nur Zahlen. Auch ein Buchstabe ist eine Zahl: `A` ist 65, `B` ist 66, und so weiter bis `Z` mit 90.
+
+Die 65 passt in ein Byte: `0100 0001`, in Hex `41`. Ob das Byte eine Zahl oder ein `A` ist, entscheidet die Lesart.
+
+<Explorable name="zeichen" titel="Zeichen sind Zahlen">
+
+Vermute zuerst: Welche Zahl hat das Zeichen `5`? Dann probier es aus.
+
+<Ohne>
+
+Für den Baustein wird JavaScript benötigt. Das Zeichen `5` hat die Zahl 53.
+
+</Ohne>
+
+</Explorable>
+
+<Uebung id="u-g-codes" titel="Nummer und Zeichen" teil="A" sterne="1">
+
+<Aufgabe art="gap" id="g-codes" data-mode="code">
+
+Ergänze die Zahlen und Buchstaben. `A` hat die Nummer 65. Rechne ohne den Baustein.
+
+```text class="a-gap__src" data-run="no"
+nummer_c = @@67@@
+nummer_z = @@90@@
+zeichen_72 = "@@H@@"
+zeichen_byte = "@@B@@"    # Byte 0100 0010
+zeichen_hex = "@@D@@"     # Hex 44
+```
+
+<Python rolle="tests" datei="lerneinheit/g-codes.tests.py" />
+
+<Tipps>
+
+1. Zähl im Alphabet: Wie viele Plätze steht der Buchstabe hinter `A`?
+2. Beim Byte zählst du die Stellenwerte unter den Einsen zusammen. Bei Hex ist die linke Ziffer 16 wert.
+
+</Tipps>
+
+</Aufgabe>
+
+</Uebung>
+
+<Video name="v11-geheim-theorie" id="video-theorie" titel="Erklärvideo: Geheimbotschaften" fehlt="Video folgt.">
+
+Erklärvideo: Zeichen als Zahlen, Verschieben, Knacken. Untertitel sind eingeschaltet (Deutsch).
+
+</Video>
+
+</Abschnitt>
+
+<Abschnitt id="g-caesar" nr="2" titel="Verschieben">
+
+Jeder Buchstabe rückt im Alphabet um gleich viele Plätze weiter. Wie viele, sagt der <Begriff e="Die geheime Zahl, die man zum Ver- und Entschlüsseln braucht.">Schlüssel</Begriff>. Nach `Z` geht es bei `A` weiter. Leerzeichen bleiben stehen.
+
+Zum Lesen verschiebt man genauso weit zurück. Das heißt <Begriff e="Ein Verfahren, bei dem jeder Buchstabe um dieselbe Zahl von Plätzen verschoben wird.">Cäsar-Verschlüsselung</Begriff>.
+
+<div class="k-try">
+
+### Vorhersage: Am Ende des Alphabets
+
+<Vorhersage>
+
+Der Schlüssel ist 4. Was wird aus `W`?
+
+- [x] `A`
+- `Z`
+- `B`
+- `S`
+
+Vier Schritte nach `W` sind `X`, `Y`, `Z` und `A`. Nach dem `Z` fängt das Alphabet wieder vorn an.
+
+</Vorhersage>
+
+</div>
+
+<Explorable name="scheibe" titel="Die Chiffrierscheibe">
+
+Dreh die innere Scheibe. Außen steht der Klartext, innen der Geheimtext.
+
+<Ohne>
+
+Für die Scheibe wird JavaScript benötigt. Mit Schlüssel 7 wird aus `GUT GEMACHT` die Nachricht `NBA NLTHJOA`.
+
+</Ohne>
+
+</Explorable>
+
+<Uebung id="u-g-scheibe" titel="Von Hand" teil="A" sterne="2">
+
+<Aufgabe art="trace" id="g-scheibe">
+
+<Daten datei="lerneinheit/g-scheibe.daten.json" />
+
+</Aufgabe>
+
+</Uebung>
+
+</Abschnitt>
+
+<Abschnitt id="g-schluessel" nr="3" titel="Knacken und Schlüssel">
+
+**Durchprobieren.** Es gibt nur 25 Schlüssel, die etwas ändern. Ein Rechner probiert alle in weniger als einer Sekunde.
+
+**Zählen.** In langen deutschen Texten ist `E` der häufigste Buchstabe. Ist im Geheimtext `L` am häufigsten, steht es wohl für `E`. Von `E` bis `L` sind es 7 Plätze.
+
+<div class="k-try">
+
+### Frage an die Gruppe
+
+<Vorhersage>
+
+Angenommen, niemand kennt den Schlüssel. Was verrät der Geheimtext trotzdem, wenn die Leerzeichen stehen bleiben?
+
+- [x] Wie lang die Wörter sind
+- Wie groß der Schlüssel ist
+- Welche Wörter vorkommen
+- Gar nichts
+
+Die Wortlängen bleiben. Ein einzelner Buchstabe oder ein langes Wort hilft beim Raten.
+
+</Vorhersage>
+
+</div>
+
+**Was wirklich hilft.** Du kennst [XOR](v06-hexadezimal-xor-und-schleifen.html#xor). Dort hatte der Schlüssel 5 Bit, also 32 Möglichkeiten. Ist der Schlüssel zufällig, so lang wie die Nachricht und wird nur einmal benutzt, hilft Probieren nicht mehr: Jeder Text dieser Länge könnte dahinterstecken.
+
+Offen bleibt: Wie kommt der Schlüssel zum Empfänger, ohne dass jemand mitliest? Darum geht es im 2. Semester.
+
+</Abschnitt>
+
+<Abschnitt id="g-selbstcheck" nr="4" titel="Prüf dich: Theorie">
+
+<Quiz id="v11-g-theorie">
+
+<Frage id="g-code" typ="num" punkte="2" antwort="68" tol="0" titel="Nummer eines Buchstabens">
+
+`A` hat die Nummer 65. Welche Nummer hat `D`?
+
+<Erklaerung>
+
+`B` ist 66, `C` 67, `D` 68.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="g-anzahl" typ="mc" punkte="2" titel="Wie viele Zeichen">
+
+Der ASCII-Code hat 7 Bit je Zeichen. Wie viele verschiedene Zeichen passen hinein?
+
+- [x] 128
+- 127
+- 256
+- 14
+
+<Erklaerung>
+
+Jedes Bit verdoppelt: 2 hoch 7 ist 128, die Nummern gehen von 0 bis 127.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="g-verschieben" typ="mc" punkte="3" titel="Verschlüsseln">
+
+Was wird aus `ROT` mit dem Schlüssel 3?
+
+- [x] `URW`
+- `OLQ`
+- `SPU`
+- `UOT`
+
+<Erklaerung>
+
+`R` wird `U`, `O` wird `R`, `T` wird `W`. `OLQ` wäre zurück statt vor.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="g-haeufig" typ="mc" punkte="3" titel="Häufigster Buchstabe">
+
+In einem langen deutschen Geheimtext ist `H` am häufigsten. Welcher Schlüssel ist am wahrscheinlichsten?
+
+- [x] 3
+- 7
+- 8
+- 4
+
+<Erklaerung>
+
+`H` steht wohl für `E`. Von `E` über `F`, `G` nach `H` sind es 3 Plätze.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="g-einmal" typ="mc" punkte="3" titel="Sicherer Schlüssel">
+
+Der Schlüssel ist zufällig, so lang wie die Nachricht und wird nur einmal benutzt. Warum hilft Durchprobieren nicht?
+
+- [x] Jeder gleich lange Text kann herauskommen.
+- Das Probieren dauert auf jedem Rechner zu lang.
+- Der Geheimtext enthält dann keine Buchstaben mehr.
+- Der häufigste Buchstabe bleibt immer das E.
+
+<Erklaerung>
+
+Zu jedem möglichen Klartext gibt es einen passenden Schlüssel. Welcher der richtige ist, lässt sich nicht erkennen.
+
+</Erklaerung>
+
+</Frage>
+
+</Quiz>
+
+</Abschnitt>
+
+<Weiter ziel="v11-labor.html">
+
+Jetzt bist du dran: Ein Roboter sammelt eine Botschaft ein, und am Ende knackst du die Nachricht von oben.
+
+</Weiter>
+
+<Dozent titel="Ablauf Termin 11">
+
+1. **Zeichen und Verschieben:** Nachricht an die Wand, Video oder [Scheibe](v11-geheimbotschaften.html#g-caesar). Frage: Was wird aus W bei Schlüssel 4? Dann [Von Hand](v11-geheimbotschaften.html#u-g-scheibe).
+2. **Knacken:** [Knacken und Schlüssel](v11-geheimbotschaften.html#g-schluessel). Frage: Was verraten die Leerzeichen? Danach [Zeichen für Zeichen](v11-labor.html#g-text) und [Botschaft einsammeln](v11-labor.html#g-botschaft).
+3. **ord und chr:** [Zahl und Zeichen](v11-labor.html#g-ord) zeigen. Frage: Was passiert beim Z? Dann [Ein Buchstabe weiter](v11-labor.html#g-weiter) und [Verschlüsseln](v11-labor.html#g-verschluesseln).
+4. **Knacken:** [Geknackt](v11-labor.html#g-geknackt) gemeinsam auflösen lassen, dann [Deine Botschaft](v11-labor.html#g-deine) und mit dem Nachbarn tauschen.
+
+**Wird es knapp**
+
+- Von Hand nur die erste Zeile gemeinsam lösen.
+- Deine Botschaft zu Hause fertig machen lassen.
+
+</Dozent>
+
+</Lerneinheit>

@@ -74,7 +74,7 @@ NEUE_TERMINE = {
     "V07": ["def", "return", "parameter", "type", "round", "potenz"],
     "V08": ["str-text", "modulo", "lokale-variablen"],
     "V09": ["import-random", "random-randint"],
-    "V10": ["ord-chr"],
+    "V11": ["ord-chr"],
     "V12": ["liste", "index", "len"],
     "V13": ["for-liste", "append"],
     "V14": ["sum-min-max", "range-len"],

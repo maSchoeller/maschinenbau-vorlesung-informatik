@@ -1,0 +1,57 @@
+/* =============================================================
+   v11.css – Bausteine von Termin 11 (zeichen, scheibe, durchgehen, ordchr in explorables-v11.js, Präfix v11-)
+   Baut auf kurs.css auf. Feste Höhen, damit beim Bedienen nichts springt. Nur Desktop und Tablet.
+   ============================================================= */
+.v11-reihe { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-3); }
+.v11-name { font-weight: 600; }
+.v11-titel { margin: 0; font-size: var(--fs-sm); font-weight: 600; color: var(--k-muted); }
+.v11-knopf { min-height: 44px; min-width: 44px; padding: var(--sp-2) var(--sp-3); font: inherit; font-weight: 600; color: var(--text); background: var(--surface); cursor: pointer; border: 2px solid var(--text); border-radius: var(--r-base); }
+.v11-knopf[aria-pressed="true"] { background: var(--red-tint); border-color: var(--red-dark); box-shadow: inset 0 -4px 0 var(--red-dark); }
+.v11-knopf[aria-disabled="true"] { opacity: .5; cursor: default; }
+.v11-knopf:focus-visible, .v11-feld:focus-visible, .v11-rad:focus-visible { outline: 3px solid var(--k-focus); outline-offset: 2px; }
+.v11-feldzeile { display: grid; gap: var(--sp-1); margin-bottom: var(--sp-3); max-width: 280px; }
+.v11-feldzeile label { font-size: var(--fs-sm); font-weight: 600; }
+.v11-feld { font: inherit; font-family: var(--font-mono, ui-monospace, Consolas, monospace); min-height: 44px; padding: var(--sp-2) var(--sp-3); color: var(--text); background: var(--surface); border: 2px solid var(--text); border-radius: var(--r-base); max-width: 100%; }
+.v11-wert { min-width: 2.2em; text-align: center; font-size: 1.4em; font-weight: 700; font-variant-numeric: tabular-nums; }
+.v11-wert--gross { font-size: 2.2em; font-family: var(--font-mono, ui-monospace, Consolas, monospace); }
+.v11-code { margin: 0 0 var(--sp-3); padding: var(--sp-3); background: var(--code-bg); color: var(--code-text); border-radius: var(--r-base); overflow-x: auto; font-size: var(--fs-sm); }
+.v11-jetzt { margin: 0 0 var(--sp-2); font-weight: 600; min-height: 1.6em; }
+
+/* zeichen */
+.v11-karten { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; min-height: 8.5em; align-content: flex-start; }
+.v11-karte { display: grid; justify-items: center; min-width: 6em; padding: var(--sp-2); border: 2px solid var(--text); border-radius: var(--r-base); background: var(--surface); }
+.v11-karte__zeichen { font-family: var(--font-mono, ui-monospace, Consolas, monospace); font-size: 1.8em; font-weight: 700; line-height: 1.1; }
+.v11-karte__code { font-size: 1.4em; font-weight: 700; color: var(--akzent-text); font-variant-numeric: tabular-nums; }
+.v11-karte__klein { font-size: var(--fs-sm); min-height: 1.4em; font-variant-numeric: tabular-nums; }
+
+/* scheibe */
+.v11-scheibe { display: flex; flex-wrap: wrap; gap: var(--sp-5); align-items: flex-start; }
+.v11-scheibe__rad { flex: 1 1 260px; max-width: 360px; min-width: 260px; }
+.v11-scheibe__rechts { flex: 1 1 240px; min-width: 0; }
+.v11-rad { display: block; width: 100%; height: auto; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; border-radius: 50%; }
+.v11-rad__aussen { fill: var(--surface); stroke: var(--text); stroke-width: 2; }
+.v11-rad__innen { fill: var(--flaeche-leise, var(--canvas)); stroke: var(--text); stroke-width: 2; }
+.v11-rad__klar { font-size: 17px; font-weight: 700; fill: var(--text); }
+.v11-rad__geheim { font-size: 16px; font-weight: 700; fill: var(--akzent-text); }
+.v11-rad__marke { fill: none; stroke: var(--red); stroke-width: 3; }
+.v11-rad__mitte { font-size: 20px; font-weight: 700; fill: var(--text); }
+.v11-rad__paar { font-size: 22px; font-weight: 700; fill: var(--akzent-text); }
+.v11-ergebnis { margin: 0; min-height: 2em; font-family: var(--font-mono, ui-monospace, Consolas, monospace); font-size: 1.4em; font-weight: 700; white-space: pre-wrap; }
+
+/* durchgehen */
+.v11-tabelle { margin: 0; width: 100%; table-layout: fixed; }
+.v11-tabelle td, .v11-tabelle th { height: 2.2em; text-align: center; font-family: var(--font-mono, ui-monospace, Consolas, monospace); }
+.v11-tabelle tbody th { border-bottom: 1px solid var(--border); }
+.v11-tabelle tr.is-jetzt th, .v11-tabelle tr.is-jetzt td { background: var(--red-tint); font-weight: 700; }
+
+/* ordchr */
+.v11-streifen { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: var(--sp-1); }
+.v11-streifen .v11-knopf { padding: 0; }
+
+/* die Nachricht vom Anfang darf umbrechen */
+[data-lesson="V11"] code.k-i { overflow-wrap: break-word; }
+
+/* iPad hochkant: die längste Lückenzeile passt ohne Querscrollen ins Feld */
+@media (max-width: 900px) {
+  .a-task[data-id="g-1"] .a-gap__code { font-size: 15px; padding-left: 10px; padding-right: 4px; }
+}

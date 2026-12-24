@@ -1,0 +1,18 @@
+[
+ {
+  "p": 1,
+  "t": "text und buchstabe werden eingelesen, und anzahl = 0 steht vor der Schleife"
+ },
+ {
+  "p": 1,
+  "t": "for zeichen in text: mit Doppelpunkt am Ende der Zeile"
+ },
+ {
+  "p": 1,
+  "t": "if zeichen == buchstabe: steht eingerückt, mit zwei Gleichheitszeichen"
+ },
+ {
+  "p": 1,
+  "t": "anzahl = anzahl + 1 steht im if, print ohne Einrückung nach der Schleife"
+ }
+]

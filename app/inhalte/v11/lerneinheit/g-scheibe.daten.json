@@ -1,0 +1,50 @@
+{
+ "sprache": "tabelle",
+ "leerzeichen": false,
+ "ausgabe": false,
+ "gross": false,
+ "typhinweis": false,
+ "code": [
+  "HAUS verschlüsseln, Schlüssel 3",
+  "ZUG verschlüsseln, Schlüssel 2",
+  "OHSSV entschlüsseln, Schlüssel 7",
+  "FDIH entschlüsseln, Schlüssel 3"
+ ],
+ "vars": [
+  "Ergebnis"
+ ],
+ "steps": [
+  {
+   "line": 1,
+   "set": {
+    "Ergebnis": "KDXV"
+   },
+   "frage": "Zeile 1: HAUS verschlüsseln, Schlüssel 3. Trag das Ergebnis ein, ohne Anführungszeichen.",
+   "hint": "Jeden Buchstaben 3 Plätze weiter: H wird K."
+  },
+  {
+   "line": 2,
+   "set": {
+    "Ergebnis": "BWI"
+   },
+   "frage": "Zeile 2: ZUG verschlüsseln, Schlüssel 2. Trag das Ergebnis ein, ohne Anführungszeichen.",
+   "hint": "Nach Z geht es bei A weiter: Z, A, B."
+  },
+  {
+   "line": 3,
+   "set": {
+    "Ergebnis": "HALLO"
+   },
+   "frage": "Zeile 3: OHSSV entschlüsseln, Schlüssel 7. Trag das Ergebnis ein, ohne Anführungszeichen.",
+   "hint": "Jeden Buchstaben 7 Plätze zurück: O wird H."
+  },
+  {
+   "line": 4,
+   "set": {
+    "Ergebnis": "CAFE"
+   },
+   "frage": "Zeile 4: FDIH entschlüsseln, Schlüssel 3. Trag das Ergebnis ein, ohne Anführungszeichen.",
+   "hint": "Jeden Buchstaben 3 Plätze zurück: F wird C."
+  }
+ ]
+}
