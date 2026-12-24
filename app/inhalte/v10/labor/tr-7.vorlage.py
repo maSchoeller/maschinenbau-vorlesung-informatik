@@ -1,1 +1,1 @@
-# Bankautomat: Befehle einzahlen, abheben, ende.
+# Befehle: einzahlen, abheben, ende.

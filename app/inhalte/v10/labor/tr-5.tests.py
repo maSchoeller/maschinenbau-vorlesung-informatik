@@ -4,8 +4,8 @@ def _pruefe(zufall, eingaben, aufgaben, falsche):
     z, aufrufe = mit_zufall(zufall, eingaben)
     if aufrufe != [(1, 10)] * (2 * aufgaben):
         fehler("%d Zufallszahlen erwartet, %d gezogen" % (2 * aufgaben, len(aufrufe)), tipp="Zieh für jede Aufgabe zwei neue Zahlen mit random.randint(1, 10).")
-    if not any(zahlen(zeile) == [aufgaben, falsche] for zeile in z):
-        fehler("Eine Zeile mit %d (Aufgaben) und %d (Fehler) fehlt" % (aufgaben, falsche), ausgabe=z[-1] if z else "")
+    # Beide Zahlen dürfen auch in zwei Zeilen stehen.
+    pruefe_ausgabe(eingaben, zufall=zufall, zahlen=[aufgaben, falsche], zusammen=True)
 
 def test_sofort_richtig():
     """Grenzfall: 3 + 4 sofort richtig, nein: 1 Aufgabe, 0 Fehler"""

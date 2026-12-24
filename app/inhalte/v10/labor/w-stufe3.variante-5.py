@@ -8,12 +8,11 @@ def hinweis(geraten, geheim):
     else:
         return "Richtig!"
 
-versuche = 0
-geraten = 0
-geheim = random.randint(1, 100)
-while geraten != geheim
-    geheim = random.randint(1, 100)
-    geraten = int(input("Dein Tipp (1 bis 100): "))
+geheim = random.randint(1,100)
+geraten=0
+versuche=0
+while geraten != geheim:
+    geraten = int(input("Tipp: "))
     versuche = versuche + 1
     print(hinweis(geraten, geheim))
-print(f"Versuche: {versuche}")
+print("Du hast", versuche, "Tipps gebraucht")

@@ -1,3 +1,4 @@
+# Fehler: die Zeile mit den Versuchen steht in der Schleife
 import random
 
 def hinweis(geraten, geheim):
@@ -8,11 +9,11 @@ def hinweis(geraten, geheim):
     else:
         return "Richtig!"
 
-versuche = 0
-geraten = 0
-geheim = random.randint(1, 100)
+geheim = random.randint(1,100)
+geraten=0
+versuche=0
 while geraten != geheim:
-    geraten = int(input("Dein Tipp (1 bis 100): "))
+    geraten = int(input("Tipp: "))
     versuche = versuche + 1
     print(hinweis(geraten, geheim))
-print(f"Versuche: {versuche}")
+    print("Versuche:", versuche)

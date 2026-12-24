@@ -1,14 +1,10 @@
 /* =============================================================
-   pruefe-v10.mjs – Bedienung der Bausteine treppe, zeichen und halbieren im Browser (Termin 10)
-   Aufruf:  node skripte/pruefe-v10.mjs [Ausgabeordner, Standard: dist]   (erst bauen)
+   pruefe-v10.mjs – Termin 10 im Browser: Bausteine treppe und halbieren, Übung „Größen umrechnen“ und Programmieraufgaben
+   Aufruf:  node skripte/pruefe-v10.mjs [Ausgabeordner, Standard: dist] [--port 4510]   (erst bauen)
    Startet einen kleinen statischen Server, kein Emulator nötig. Chromium, 1440×900.
-   Die Lerneinheit wird im Ordner lektionen/ gesucht (Datei beginnt mit v10-, ist nicht das Labor).
    Der Zufall der Seite ist festgelegt (Math.random gibt 0.63): Die geheime Zahl ist dann 64.
-   Geprüft: Speicher-Treppe (Ausgangszustand ohne Zeiten, Zeitlupe erst nach dem Klick, Wartebalken läuft, SSD 17 Minuten,
-   Festplatte 28 Stunden, keine echten Zugriffszeiten, Tastatur), Zeichen sind Zahlen (leeres Feld ohne Tabelle, 5 ist 53, A ist 65,
-   Tauschen ändert nur Buchstaben um 32, fremde Zeichen werden abgelehnt, höchstens 8 Zeichen), Immer die Mitte (Ausgangszustand ohne
-   Folge und ohne Höchstzahl, geheime Zahl erst nach dem Treffer, die Mitte tippen trifft 64 im 7. Versuch, ungültige Tipps),
-   kein Gedankenstrich, keine Skriptfehler.
+   Geprüft: Speicher-Treppe, Immer die Mitte, für jede Programmieraufgabe „Vorlage besteht nicht, Lösung besteht“,
+   das Lager von „Wärmer, kälter“, keine Skriptfehler.
    ============================================================= */
 import http from 'node:http';
 import fs from 'node:fs';
@@ -17,12 +13,15 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const HIER = path.dirname(fileURLToPath(import.meta.url));
-const WURZEL = path.resolve(HIER, '..', process.argv[2] || 'dist');
+const args = process.argv.slice(2);
+const PORT = args.includes('--port') ? Number(args.splice(args.indexOf('--port'), 2)[1]) : 0;
+const WURZEL = path.resolve(HIER, '..', args[0] || 'dist');
+const QUELLE = path.join(HIER, '..', 'inhalte', 'v10', 'labor');
 if (!fs.existsSync(WURZEL)) { console.error('Ausgabeordner fehlt: ' + WURZEL); process.exit(2); }
 const SEITEN = path.join(WURZEL, 'lektionen');
 const seite = fs.existsSync(SEITEN) ? fs.readdirSync(SEITEN).find((n) => /^v10-.*\.html$/.test(n) && !/labor/.test(n)) : null;
 if (!seite) { console.error('Lerneinheit von Termin 10 nicht gefunden in ' + SEITEN); process.exit(2); }
-const TYPEN = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' };
+const TYPEN = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.zip': 'application/zip', '.whl': 'application/zip', '.py': 'text/plain; charset=utf-8' };
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]);
   if (p.endsWith('/')) p += 'index.html';
@@ -31,7 +30,7 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { 'content-type': TYPEN[path.extname(f)] || 'application/octet-stream' });
   fs.createReadStream(f).pipe(res);
 });
-await new Promise((r) => server.listen(0, '127.0.0.1', r));
+await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
 const BASIS = 'http://127.0.0.1:' + server.address().port;
 
 const ok = [], fehler = [];
@@ -40,7 +39,6 @@ function pruefe(b, text, info) {
   (b ? ok : fehler).push(z);
   console.log((b ? '  ok      ' : '  FEHLER  ') + z);
 }
-const M = '−';
 const browser = await chromium.launch();
 try {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'de-DE', serviceWorkers: 'block', reducedMotion: 'no-preference' });
@@ -92,34 +90,19 @@ try {
   pruefe(!/Nanosekunde|Mikrosekunde|Millisekunde|\bns\b|µs|\bms\b/.test(await t.innerText()), 'echte Zugriffszeiten stehen nirgends');
   pruefe(!/[–—]/.test(await t.innerText()), 'kein Gedankenstrich im Baustein');
 
-  console.log('\n== zeichen');
-  const z = p.locator('[data-explorable="zeichen"]');
-  const feld = z.locator('input[type="text"]');
-  const karten = z.locator('.v10-karte');
-  const tauschen = z.getByRole('button', { name: 'Groß und klein tauschen' });
-  pruefe(await feld.inputValue() === '' && await karten.count() === 0, 'im Ausgangszustand ist das Feld leer und es steht keine Tabelle da');
-  pruefe(!/\b(65|53|97|90|122)\b/.test(await z.innerText()), 'im Ausgangszustand steht keine Zahl da');
-  pruefe(await tauschen.getAttribute('aria-disabled') === 'true', 'ohne Zeichen ist „Groß und klein tauschen“ gesperrt');
-  await feld.fill('5');
-  pruefe(await karten.count() === 1 && /53/.test(await text(karten.first())), 'das Zeichen 5 hat die Zahl 53', await text(karten.first()));
-  await feld.fill('A a');
-  pruefe((await karten.locator('.v10-karte__code').allInnerTexts()).map((x) => x.trim()).join('|') === '65|32|97', 'A, Leerzeichen, a sind 65, 32, 97');
-  await feld.fill('Ab 5');
-  await tauschen.click();
-  pruefe(await feld.inputValue() === 'aB 5', 'Tauschen macht aus „Ab 5“ „aB 5“', await feld.inputValue());
-  pruefe((await karten.locator('.v10-karte__code').allInnerTexts()).map((x) => x.trim()).join('|') === '97|66|32|53', 'die Zahlen sind jetzt 97, 66, 32, 53');
-  pruefe((await karten.locator('.v10-karte__aend').allInnerTexts()).map((x) => x.trim()).join('|') === '+32|' + M + '32', 'nur Buchstaben ändern sich: +32 und −32');
-  await feld.fill('Zürich');
-  pruefe(await feld.getAttribute('aria-invalid') === 'true' && /Dieses Zeichen kennt der Baustein nicht\./.test(await z.innerText()), 'Umlaut wird abgelehnt, mit Satz');
-  pruefe(await karten.count() === 0 && await tauschen.getAttribute('aria-disabled') === 'true', 'bei ungültiger Eingabe stehen keine Karten da und Tauschen ist gesperrt');
-  await feld.fill('a!');
-  pruefe(/Dieses Zeichen kennt der Baustein nicht\./.test(await z.innerText()), 'ein Satzzeichen wird abgelehnt');
-  await feld.fill('123456789');
-  pruefe(await feld.getAttribute('aria-invalid') === 'true' && /höchstens 8 Zeichen/.test(await z.innerText()), 'mehr als 8 Zeichen werden abgelehnt');
-  await feld.fill('Hallo');
-  pruefe(await feld.getAttribute('aria-invalid') === null && await karten.count() === 5, 'nach einer gültigen Eingabe verschwindet die Meldung');
-  pruefe((await z.locator('[role="status"]').innerText()).length > 0, 'die Live-Ansage hat einen Text');
-  pruefe(!/[–—]/.test(await z.innerText()), 'kein Gedankenstrich im Baustein');
+  console.log('\n== Größen umrechnen');
+  const u = p.locator('.a-task[data-id="u-groessen"]');
+  await u.scrollIntoViewIfNeeded();
+  pruefe(await u.locator('input').count() >= 1 && /Wie viele KB sind 3 MB/.test(await u.innerText()), 'die erste Frage steht da');
+  for (const antwort of ['3000', '2000', '800', '2000']) {
+    await u.locator('input').last().fill(antwort);
+    await u.getByRole('button', { name: 'Zeile prüfen' }).click();
+    await p.waitForTimeout(200);
+  }
+  pruefe(await u.getByRole('button', { name: 'Zeile prüfen' }).isHidden() || await u.getByRole('button', { name: 'Zeile prüfen' }).isDisabled(), 'alle vier Antworten werden angenommen', (await u.innerText()).slice(-160));
+
+  await p.goto(BASIS + '/lektionen/v10-labor.html#a-zaehlen');
+  await p.locator('[data-explorable="halbieren"] .v10-zaehler').waitFor({ timeout: 30000 });
 
   console.log('\n== halbieren');
   const h = p.locator('[data-explorable="halbieren"]');
@@ -165,6 +148,32 @@ try {
   pruefe(await treffer.isHidden() && await tippFeld.isEnabled(), 'nach „Neue Zahl“ ist wieder alles frei, der Treffer ist verborgen');
   pruefe((await h.locator('[role="status"]').innerText()).length > 0, 'die Live-Ansage hat einen Text');
   pruefe(!/[–—]/.test(await h.innerText()), 'kein Gedankenstrich im Baustein');
+
+  console.log('\n== Programmieraufgaben');
+  const aufgabe = (id) => p.locator(`.a-task[data-id="${id}"]`);
+  const setze = (id, code) => p.evaluate(([i, c]) => window.KursEditor.setValue(document.querySelector(`.a-task[data-id="${i}"] textarea`), c), [id, code]);
+  const fertig = (id) => p.waitForFunction((i) => { const b = [...document.querySelectorAll(`.a-task[data-id="${i}"] button`)].find((x) => x.textContent === 'Prüfen'); return b && !b.disabled; }, id, { timeout: 120000 });
+  const ergebnis = async (id) => (await aufgabe(id).locator('.a-results, .a-banner').allInnerTexts()).join(' ');
+  const datei = (name) => fs.readFileSync(path.join(QUELLE, name), 'utf8');
+  /* „Dein Spiel“ hat einen eigenen Erfolgssatz (data-erfolg) */
+  const BESTANDEN = /Alle \d+ Tests bestanden|Dein Spiel läuft\./;
+  const laeufe = [['w-stufe2', 'a-stufe2'], ['w-stufe3', 'a-stufe3'], ['r-1', 'a-waermer'], ['w-stufe4', 'a-stufe4'], ['tr-5', 't-5'],
+    ['w-raet', 'a-raet'], ['w-ausbau-a', 'a-ausbau-a'], ['w-ausbau-b', 'a-ausbau-b'], ['tr-6', 't-6'], ['tr-7', 't-7']];
+  for (const [id, station] of laeufe) {
+    await p.goto(BASIS + '/lektionen/v10-labor.html#' + station);
+    await aufgabe(id).locator('.cm-editor').waitFor({ timeout: 30000 });
+    if (id === 'r-1') pruefe(await aufgabe(id).locator('svg.kr-bild .kr-figur').count() === 1, id + ': Lager ist vor dem ersten Lauf gezeichnet');
+    await aufgabe(id).getByRole('button', { name: 'Prüfen', exact: true }).click();
+    await fertig(id);
+    pruefe(!BESTANDEN.test(await ergebnis(id)), id + ': Vorlage besteht nicht');
+    for (const name of id === 'w-stufe4' ? [id + '.variante-2.py', id + '.solution.py'] : [id + '.solution.py']) {
+      await setze(id, datei(name));
+      await aufgabe(id).getByRole('button', { name: 'Prüfen', exact: true }).click();
+      await fertig(id);
+      await p.waitForFunction((i) => /Alle \d+ Tests bestanden|Dein Spiel läuft\./.test([...document.querySelectorAll(`.a-task[data-id="${i}"] .a-results, .a-task[data-id="${i}"] .a-banner`)].map((e) => e.textContent).join(' ')), id, { timeout: 60000 }).catch(() => {});
+      pruefe(BESTANDEN.test(await ergebnis(id)), name + ' besteht', (await ergebnis(id)).slice(0, 250));
+    }
+  }
 
   pruefe(probleme.length === 0, 'keine Skriptfehler', probleme.slice(0, 3));
 } finally { await browser.close(); server.close(); }

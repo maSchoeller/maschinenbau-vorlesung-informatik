@@ -1,4 +1,4 @@
-# Der Rechner rät deine Zahl von 1 bis 100 mit der Mitte.
+# Der Rechner tippt immer die Mitte.
 unten = 1
 oben = 100
 versuche = 0

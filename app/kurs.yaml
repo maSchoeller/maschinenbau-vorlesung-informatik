@@ -177,10 +177,10 @@ lektionen:
     notebook: null
     freigabe: 2027-02-09
   - nr: V10
-    titel: "Schnell, groß, Zahlen: Speicher und dein fertiges Spiel"
+    titel: "Speicher und dein fertiges Spiel"
     kurz: "Speicher, Zahlenraten"
     hook: "Dein erstes Spiel läuft"
-    python: ["Zahlenraten zusammensetzen: random, while, def, return", "ord und chr (nur lesen)"]
+    python: ["Zahlenraten zusammensetzen: random, while, def, return"]
     semester: 1
     lerneinheit: v10-speicher-und-zahlenraten.html
     labor: v10-labor.html
