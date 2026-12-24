@@ -362,7 +362,7 @@
           input.setAttribute('inputmode', 'decimal');
           input.setAttribute('placeholder', q.getAttribute('data-unit') ? 'Zahl in ' + q.getAttribute('data-unit') : 'Zahl');
         } else {
-          input.setAttribute('placeholder', 'Ausgabe, genau wie Python sie druckt');
+          input.setAttribute('placeholder', 'Ausgabe wie in Python');
         }
         input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); checkBtn.click(); } });
         getAnswer = function () {

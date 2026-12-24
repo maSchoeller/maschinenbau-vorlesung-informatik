@@ -57,8 +57,6 @@
 @media (max-width: 1099px) { .v10-halbieren { grid-template-columns: minmax(0, 1fr); } .v10-reihe { grid-template-columns: minmax(0, 1fr); } }
 /* Schmaler Inhalt (breites Tutor-Panel): einspaltig wie unter 1100 px */
 html.app-eng .v10-halbieren, html.app-eng .v10-reihe { grid-template-columns: minmax(0, 1fr); }
-/* Die Fußzeile in den beiden Rasterbildern ist breiter als das Bild und steht schon im Text: unten abschneiden. */
-.k-figure img[src*="v10-lauflaenge-"] { aspect-ratio: 600 / 298; height: auto; object-fit: cover; object-position: top; }
 /* Platz für Meldung, Bereichszeile und Tipps vorab: Beim Tippen rückt nichts nach. Mehr als sechs Tipps zeigt die Liste nie. */
 .v10-platz { min-height: 5.6em; }
 .v10-tipps { min-height: 18.5em; align-content: start; }

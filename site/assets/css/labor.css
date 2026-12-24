@@ -14,7 +14,8 @@ body[data-page="labor"] .app-inhalt { height: 100%; overflow: clip; }
   height: 100%; box-sizing: border-box;
   padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
 }
-.lab__main { height: 100%; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--sp-4); outline: none; container: labmain / inline-size; }
+/* position: relative an jedem Rollbereich: Sonst zählen versteckte Vorlesetexte (.k-sr) zur Seitenhöhe und die ganze Arbeitsfläche lässt sich wegrollen. */
+.lab__main { position: relative; height: 100%; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--sp-4); outline: none; container: labmain / inline-size; }
 
 /* ── Eine Spalte (Lernen, Video, Karten, Fehler finden) ─────── */
 .l-task:not(.l-task--flaeche) { max-width: 52rem; margin: 0 auto; padding: var(--sp-5) 0 var(--sp-6); }
@@ -61,7 +62,7 @@ body[data-page="labor"] .app-inhalt { height: 100%; overflow: clip; }
 .a-task.l-split[hidden] { display: none; }
 html.teiler-zieht .a-task.l-split { transition: none; }
 html.teiler-zieht, html.teiler-zieht * { user-select: none !important; -webkit-user-select: none !important; cursor: col-resize !important; }
-.l-lese { grid-column: 1; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--sp-3) 12px var(--sp-4) 0; }
+.l-lese { position: relative; grid-column: 1; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--sp-3) 12px var(--sp-4) 0; }
 html.teiler-zu .l-lese { visibility: hidden; }
 .l-lese > * + * { margin-top: var(--k-block-gap); }
 .l-lese > .l-task__head { margin-bottom: var(--sp-3); }
@@ -107,7 +108,7 @@ html.teiler-zu .l-lese { visibility: hidden; }
 /* 3D-Vorschau: Das Bauteil soll ohne Rollen zu sehen sein */
 .a-task[data-files*="bauteil3d"] .l-werk--editor > .l-unten { flex-basis: clamp(260px, 48%, 440px); }
 .l-werk--frei > .l-unten { flex: 1 1 0; }
-.l-melde { flex: none; display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; gap: 0 var(--sp-3); height: 48px; overflow-y: auto; }
+.l-melde { position: relative; flex: none; display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; gap: 0 var(--sp-3); height: 48px; overflow-y: auto; }
 .a-task[data-a="parsons"] .l-melde, .a-task[data-a="trace"] .l-melde { display: block; height: 68px; }
 .lab .l-melde > .a-status { flex: 1 1 8rem; min-width: 0; margin: 0; text-align: left; min-height: 0; line-height: 1.4; }
 .l-melde > .k-term__abbruch[hidden] { display: none; }

@@ -184,7 +184,7 @@ body.app--ziehen .app-panel, body.app--ziehen .app-inhalt { transition: none !im
 .app-panel__zu { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; color: var(--k-muted); background: none; border: 0; border-radius: var(--r-base); cursor: pointer; }
 .app-panel__zu:hover { background: var(--app-flaeche); color: var(--text); }
 .app-panel__zu .k-ic { width: 20px; height: 20px; vertical-align: 0; }
-.app-panel__inhalt { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: var(--sp-4) var(--sp-5); }
+.app-panel__inhalt { position: relative; flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: var(--sp-4) var(--sp-5); }
 .app-panel__hinweis { color: var(--k-muted); }
 
 /* Schwebender Knopf der Befehls-Bibliothek (nur ohne Kopfzeile): nicht unter das Panel legen */

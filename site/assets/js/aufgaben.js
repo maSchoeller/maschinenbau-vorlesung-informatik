@@ -129,6 +129,8 @@ def _hint(e):
         return "Index außerhalb der Liste. Eine Liste mit n Elementen hat die Indizes 0 bis n-1."
     if isinstance(e, FileNotFoundError):
         return "Datei nicht gefunden. Stimmen Name, Endung und Ordner? Groß-/Kleinschreibung beachten."
+    if isinstance(e, TypeError) and "ord() expected a character" in m:
+        return "ord() nimmt genau ein Zeichen. Mit  for zeichen in text:  bekommst du sie nacheinander."
     if isinstance(e, TypeError) and "can only concatenate str" in m:
         return 'Text plus Zahl geht nicht. In einer Ausgabe hilft ein Komma: print("Summe:", summe). Soll gerechnet werden, wandle den Text vorher mit int() oder float() um.'
     if isinstance(e, TypeError):
@@ -1330,27 +1332,12 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
 
   /* ── Klausur-Modus ───────────────────────────────────────── */
   function initKlausur(root, ta, ui, o) {
-    var minutes = parseInt(root.getAttribute('data-minutes') || '0', 10);
     var schemeEl = $('script[data-role="scheme"]', root);
     var scheme = [];
     try { scheme = schemeEl ? JSON.parse(schemeEl.textContent) : []; } catch (e) { scheme = []; }
     var maxPts = scheme.reduce(function (s, x) { return s + (x.p || 0); }, 0);
     var boxes = [];
-    var timerEl = el('span', { class: 'a-timer', 'aria-live': 'off' });
-    var started = 0, tick = null, submitted = false;
-    function fmt(ms) { var s = Math.floor(ms / 1000); return ('0' + Math.floor(s / 60)).slice(-2) + ':' + ('0' + (s % 60)).slice(-2); }
-    function showTimer() {
-      var t = started ? fmt(Date.now() - started) : '00:00';
-      timerEl.textContent = 'Zeit ' + t + (minutes ? ' · Richtzeit ' + minutes + ' Min' : '');
-    }
-    showTimer();
-    ui.bar.insertBefore(timerEl, ui.status);
-    function startTimer() {
-      if (started || submitted) return;
-      started = Date.now(); tick = setInterval(showTimer, 1000);
-    }
-    ta.addEventListener('input', startTimer);
-    ta.addEventListener('keydown', startTimer);
+    var submitted = false;   /* ohne Uhr: Studierende sehen keine Zeiten */
 
     var schemeBox = el('div', { class: 'a-scheme', hidden: '' });
     o.cursor.insertAdjacentElement('afterend', schemeBox);
@@ -1388,7 +1375,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
 
     o.submitBtn.addEventListener('click', function () {
       if (!ta.value.trim()) { ui.status.textContent = 'Schreib erst etwas, dann abgeben.'; return; }
-      submitted = true; if (tick) clearInterval(tick);
+      submitted = true;
       ta.readOnly = true; ta.setAttribute('aria-readonly', 'true');
       root.classList.add('is-submitted');
       o.speichern();
@@ -1404,7 +1391,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
     });
     o.resetBtn.hidden = true;
     o.resetBtn.addEventListener('click', function () {
-      submitted = false; started = 0; if (tick) clearInterval(tick); showTimer();
+      submitted = false;
       ta.readOnly = false; ta.removeAttribute('aria-readonly');
       setValue(ta, '');
       root.classList.remove('is-submitted');
@@ -1421,7 +1408,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       stand: function () { return submitted ? boxes.map(function (b) { return b.cb.checked ? 1 : 0; }) : null; },
       stelle: function (w) {
         if (submitted || !ta.value.trim()) return;
-        submitted = true; if (tick) clearInterval(tick);
+        submitted = true;
         ta.readOnly = true; ta.setAttribute('aria-readonly', 'true');
         root.classList.add('is-submitted');
         if (loesungFrei(root)) ui.zeigeLoesung(true);

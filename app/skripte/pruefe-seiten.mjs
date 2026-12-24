@@ -56,7 +56,7 @@ async function knobelRegeln(page) {
     const warte = (ms) => new Promise((x) => setTimeout(x, ms));
     const alle = [...document.querySelectorAll('.l-task')];
     const pflicht = alle.filter((s) => !s.hasAttribute('data-knobel'));
-    if (kn.length > 2) r.push('Knobel: mehr als 2 Aufgaben');
+    if (kn.length > 5) r.push('Extra: mehr als 5 Aufgaben');
     if (alle.slice(pflicht.length).some((s) => !s.hasAttribute('data-knobel'))) r.push('Knobel: nicht die letzte Gruppe');
     const gruppen = [...document.querySelectorAll('[data-lab-items] .lab__group')];
     if (!gruppen.length || gruppen[gruppen.length - 1].textContent.trim() !== 'Extra') r.push('Knobel: letzte Gruppe der Liste heißt nicht „Extra“');
@@ -65,13 +65,12 @@ async function knobelRegeln(page) {
     if (!kg || !kg.classList.contains('lab__group--knobel') || !kl || kl.tagName !== 'OL' || kl.children.length !== kn.length || kl.nextElementSibling) r.push('Knobel: die Gruppe am Ende der Liste enthält nicht genau die Knobel-Einträge');
     for (const s of kn) {
       const nr = s.id;
-      if (!/^kn-[12]$/.test(nr)) r.push('Knobel: Station ' + nr + ' heißt nicht kn-1 oder kn-2');
       const a = s.querySelectorAll('[data-a][data-id]');
-      if (a.length !== 1 || !/^k-[12]$/.test(a[0].getAttribute('data-id')) || !a[0].hasAttribute('data-knobel')) r.push('Knobel: ' + nr + ' braucht genau eine Aufgabe k-1/k-2 mit data-knobel');
-      if (s.getAttribute('data-min') || s.getAttribute('data-stars') || s.getAttribute('data-extra')) r.push('Knobel: ' + nr + ' trägt Minuten, Sterne oder Zusatz');
+      if (a.length !== 1 || !a[0].hasAttribute('data-knobel')) r.push('Extra: ' + nr + ' braucht genau eine Aufgabe mit data-knobel');
+      if (s.getAttribute('data-min') || s.getAttribute('data-extra')) r.push('Extra: ' + nr + ' trägt Minuten oder Zusatz');
       if (!/freiwillig/.test((s.querySelector('.l-task__kicker') || {}).textContent || '')) r.push('Knobel: ' + nr + ' ohne Kennzeichnung „Knobelaufgabe · freiwillig“');
       const satz = (s.querySelector('.l-task__knobel') || {}).textContent || '';
-      if (!/Zugabe/.test(satz) || !/nicht zu deinem Fortschritt/.test(satz) || !/Klausur/.test(satz) || /!/.test(satz)) r.push('Knobel: ' + nr + ' ohne den festen Einleitungssatz');
+      if (!/Zugabe/.test(satz) || !/nicht zu deinem Fortschritt/.test(satz) || (!s.classList.contains('l-task--extra') && !/Klausur/.test(satz)) || /!/.test(satz)) r.push('Knobel: ' + nr + ' ohne den festen Einleitungssatz');
       if (!document.querySelector('[data-lab-items] a[href="#' + nr + '"]')) r.push('Knobel: ' + nr + ' fehlt in der Liste');
     }
     /* Zähler: nur Pflichtaufgaben */
@@ -90,7 +89,8 @@ async function knobelRegeln(page) {
     const alt = KS.sofort.lesen(KS.pfad(document.body.getAttribute('data-lesson'), 'aufg'));
     const lek = document.body.getAttribute('data-lesson');
     const eintrag = (s) => document.querySelector('[data-lab-items] a[href="#' + s.id + '"]');
-    const ohneStatus = (s) => { const e = eintrag(s), m = e.querySelector('.lab__mark'); return !m.querySelector('svg, use, .k-ic') && !m.textContent.trim() && e.getAttribute('data-status') === 'frei' && !/offen|begonnen|gelöst/.test(e.querySelector('.k-sr').textContent) && /freiwillig/.test(e.querySelector('.k-sr').textContent); };
+    const sr = (e) => [...e.querySelectorAll('.k-sr')].pop().textContent;   /* der letzte Vorlesetext ist der Status, davor stehen die Sterne */
+    const ohneStatus = (s) => { const e = eintrag(s), m = e.querySelector('.lab__mark'); return !m.querySelector('svg, use, .k-ic') && !m.textContent.trim() && e.getAttribute('data-status') === 'frei' && !/offen|begonnen|gelöst/.test(sr(e)) && /freiwillig/.test(sr(e)); };
     /* offen und begonnen: kein Status in der Liste (leerer Markenplatz, kein „offen“/„begonnen“ im Vorlesetext) */
     if (kn.some((s) => !ohneStatus(s))) r.push('Knobel: offene Knobelaufgabe zeigt in der Liste einen Status');
     const altB = KS.sofort.lesen(KS.pfad(lek, 'begonnen'));
@@ -102,7 +102,7 @@ async function knobelRegeln(page) {
     const neu = {}; ids.forEach((i) => { neu[i] = 1; });
     KS.sofort.schreiben(KS.pfad(lek, 'aufg'), neu);
     document.dispatchEvent(new CustomEvent('kurs:progress')); await warte(150);
-    if (kn.some((s) => eintrag(s).getAttribute('data-status') !== 'done' || !eintrag(s).querySelector('.lab__mark svg, .lab__mark use, .lab__mark .k-ic') || !/gelöst/.test(eintrag(s).querySelector('.k-sr').textContent))) r.push('Knobel: gelöste Knobelaufgabe wird in der Liste nicht als gelöst (mit Haken) gezeigt');
+    if (kn.some((s) => eintrag(s).getAttribute('data-status') !== 'done' || !eintrag(s).querySelector('.lab__mark svg, .lab__mark use, .lab__mark .k-ic') || !/gelöst/.test(sr(eintrag(s))))) r.push('Knobel: gelöste Knobelaufgabe wird in der Liste nicht als gelöst (mit Haken) gezeigt');
     if ((document.querySelector('[data-lab-count] [aria-hidden]') || {}).textContent !== '0/' + n || (document.querySelector('.a-progress__text') || {}).textContent !== '0 von ' + n + ' Aufgaben gelöst') r.push('Knobel: gelöste Knobelaufgaben verändern „x von y gelöst“');
     if (alt) KS.sofort.schreiben(KS.pfad(lek, 'aufg'), alt); else KS.sofort.loeschen(KS.pfad(lek, 'aufg'));
     return r;
@@ -282,7 +282,7 @@ async function knobelKurs() {
     for (const a of kn) {
       if (a.teil !== 'K' || !Array.isArray(a.knobel) || !a.knobel.length) r.push(`${l.nr} ${a.id}: Knobel-Station ohne Teil K oder ohne knobel-Kennungen`);
       if (a.pruefbar.length) r.push(`${l.nr} ${a.id}: Knobel-Station hat prüfbare Teile`);
-      if (a.minuten !== null || a.sterne !== null) r.push(`${l.nr} ${a.id}: Knobel-Station mit Minuten oder Sternen`);
+      if (a.minuten !== null) r.push(`${l.nr} ${a.id}: Extra-Station mit Minuten`);
       for (const i of a.knobel || []) if (pruefbar.has(i)) r.push(`${l.nr}: ${i} steht auch in einer prüfbaren Liste`);
     }
   }
@@ -358,6 +358,8 @@ async function main() {
           if (!q('.app-inhalt #inhalt')) r.push('#inhalt fehlt in .app-inhalt');
           if (document.querySelectorAll('header.dhbw-header, footer.dhbw-footer').length) r.push('Bestands-Kopf/Fuß noch vorhanden');
           if (!window.KursApp) r.push('KursApp fehlt');
+          /* Arbeitsfläche: gerollt wird nur in den Bereichen, nie die ganze Seite */
+          if (document.body.classList.contains('app--termin') && document.documentElement.scrollHeight > innerHeight + 1) r.push('Arbeitsfläche: die ganze Seite lässt sich rollen (' + document.documentElement.scrollHeight + ' > ' + innerHeight + ' px)');
           const sw = document.documentElement.scrollWidth, cw = document.documentElement.clientWidth;
           if (sw > cw + 1) r.push(`horizontales Scrollen (${sw} > ${cw})`);
           const art = document.body.getAttribute('data-page');

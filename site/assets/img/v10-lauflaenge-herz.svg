@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 322" width="600" height="322" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 298" width="600" height="298" role="img" aria-labelledby="t d">
 <title id="t">Lösung des Rätsels: ein Herz</title>
 <desc id="d">Das Raster aus 8 mal 8 Feldern, schwarz oder weiß, ergibt ein Herz. Rechts je Zeile die Lauflängen: Zeile 1: 1 2 2 2 1; Zeile 2: 0 8; Zeile 3: 0 8; Zeile 4: 0 8; Zeile 5: 1 6 1; Zeile 6: 2 4 2; Zeile 7: 3 2 3; Zeile 8: 8.</desc>
-<rect width="600" height="322" fill="#FFFFFF"/>
+<rect width="600" height="298" fill="#FFFFFF"/>
 <text x="50" y="32" font-family="'Source Sans 3', Arial, Helvetica, sans-serif" font-size="16" font-weight="600" fill="#1A1A1A">Bild</text>
 <text x="330" y="32" font-family="'Source Sans 3', Arial, Helvetica, sans-serif" font-size="16" font-weight="600" fill="#1A1A1A">Lauflängen je Zeile</text>
 <text x="20" y="73" font-family="'Source Sans 3', Arial, Helvetica, sans-serif" font-size="14" fill="#6B7280">1</text>
@@ -84,5 +84,4 @@
 <rect x="230" y="262" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
 <rect x="260" y="262" width="30" height="30" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
 <text x="330" y="283" font-family="Fira Code, Consolas, monospace" font-size="18" font-weight="600" fill="#1A1A1A">8</text>
-<text x="20" y="312" font-family="'Source Sans 3', Arial, Helvetica, sans-serif" font-size="13" fill="#6B7280">schwarz = 1, weiß = 0. Die Lauflängen zählen im Wechsel weiß, schwarz, weiß ... Eine Zeile mit Schwarz am Anfang beginnt mit 0.</text>
 </svg>
