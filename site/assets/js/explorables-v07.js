@@ -3,7 +3,8 @@
      data-explorable="kreis"    „Zahlenkreis“: Zähler mit 4 oder 8 Bit, +1, −1, Start setzen, Schalter „Mit Vorzeichen“ (nur bei 8 Bit);
                                 Kreis mit Zeiger, die Zahl groß, die Bits in Vierergruppen, bei Überlauf „Python rechnet: 256“
      data-explorable="maschine" „Funktionsmaschine“: begruessen(name), quadrat(x), doppelt(x), ein Eingabefeld, Schalter „print statt return“,
-                                Kiste mit Eingang und Ausgang, Programm mit aktiver Zeile, Tabelle für Parameter und Ergebnisvariable
+                                Kiste mit Eingang und Ausgang, Programm mit aktiver Zeile, Tabelle für Parameter und Ergebnisvariable.
+                                data-funktionen="begruessen" oder "quadrat,doppelt" zeigt nur diese; ohne Angabe alle
      data-explorable="lupe"     „Kommazahl unter der Lupe“: zwei Zahlen addieren, so wie Python sie zeigt und mit 20 Nachkommastellen,
                                 Ampel genau / nicht genau, == und round(…, 2) ==; zehnmal 0.1 aufsummieren, Schritt für Schritt
    Eigenständig wie alle explorables-vNN.js: keine Bibliothek, Texte per textContent.
@@ -429,10 +430,12 @@
   /* ── maschine ─────────────────────────────────────────────── */
   function initMaschine(host) {
     var id = 'v07-masch-' + (++nr);
-    var f = 'begruessen', eing = { begruessen: FUNKTIONEN.begruessen.start, quadrat: FUNKTIONEN.quadrat.start, doppelt: FUNKTIONEN.doppelt.start };
+    var namen = String(host.getAttribute('data-funktionen') || '').split(',').filter(function (n) { return NAMEN.indexOf(n) >= 0; });
+    if (!namen.length) namen = NAMEN;
+    var f = namen[0], eing = { begruessen: FUNKTIONEN.begruessen.start, quadrat: FUNKTIONEN.quadrat.start, doppelt: FUNKTIONEN.doppelt.start };
     var wert = pruefeEingabe(f, eing[f]).wert, mitPrint = false, p = 0;
     host.textContent = '';
-    var auswahl = wahl('Funktion', NAMEN.map(function (n) { return { wert: n, text: FUNKTIONEN[n].kopf }; }), function (n) {
+    var auswahl = wahl('Funktion', namen.map(function (n) { return { wert: n, text: FUNKTIONEN[n].kopf }; }), function (n) {
       f = n; if (f === 'begruessen') mitPrint = false;
       feld.value = eing[f]; feld.removeAttribute('aria-invalid'); meld.hidden = true; wert = pruefeEingabe(f, eing[f]).wert; p = 0;
       zeige(true, 'Funktion ' + FUNKTIONEN[f].kopf + '. Das Programm steht am Anfang. ');
@@ -500,16 +503,16 @@
       ausEl.textContent = s.ausgabe.length ? s.ausgabe.join('\n') : 'noch nichts ausgegeben';
       ausEl.classList.toggle('is-leer', !s.ausgabe.length);
       setzeSchalter(sw, mitPrint, f === 'begruessen');
-      swHinweis.hidden = f !== 'begruessen';
+      swHinweis.hidden = f !== 'begruessen' || namen.length === 1;
       sperre(einer, s.fertig); sperre(zurueck, p === 0);
       if (ansagen) status.textContent = (vorsatz || '') + (p === 0 ? 'Das Programm steht am Anfang.' : s.satz);
     }
     zeige(false);
     host.appendChild(el('div', { class: 'v07-maschine' }, [
       el('div', { class: 'v07-maschine__links' }, [
-        el('p', { class: 'v07-titel', text: 'Funktion wählen' }), auswahl.host,
+        namen.length > 1 ? el('p', { class: 'v07-titel', text: 'Funktion wählen' }) : null, namen.length > 1 ? auswahl.host : null,
         el('div', { class: 'v07-feldzeile' }, [feldName, feld]), meld,
-        el('div', { class: 'v07-schalterreihe' }, [sw.knopf]), swHinweis,
+        namen.length > 1 || namen[0] !== 'begruessen' ? el('div', { class: 'v07-schalterreihe' }, [sw.knopf]) : null, swHinweis,
         codeEl, el('div', { class: 'v07-aktionen' }, [einer, zurueck])
       ]),
       el('div', { class: 'v07-maschine__rechts' }, [

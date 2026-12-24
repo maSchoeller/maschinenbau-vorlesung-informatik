@@ -1,4 +1,4 @@
-# Zeit in Sekunden, gezählt in Zehntelsekunden
+# Uhr zählt in Zehntelsekunden
 def zeit(zehntel):
     sekunden = zehntel / 10
     return sekunden

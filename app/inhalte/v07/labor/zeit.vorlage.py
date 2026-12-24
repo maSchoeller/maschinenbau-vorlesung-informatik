@@ -1,4 +1,4 @@
-# Zeit in Sekunden, gezählt in Zehntelsekunden
+# Uhr zählt in Zehntelsekunden
 def zeit(zehntel):
     summe = 0.0
     for i in range(zehntel):

@@ -1,4 +1,4 @@
-# Hin und zurück: fahrenheit gibt es schon, celsius schreibst du.
+# fahrenheit gibt es schon, celsius schreibst du.
 def fahrenheit(c):
     return c * 9 / 5 + 32
 
