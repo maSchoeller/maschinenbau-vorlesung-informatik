@@ -1,6 +1,6 @@
-# Wie oft läuft der innere Rumpf? Die feste Fassung zählt schon.
-# Ergänze die abhängige Fassung (die innere Schleife beginnt bei a) und die Ausgabe.
-n = int(input("Zahl der Augenzahlen: "))
+# fest zählt schon.
+# Es fehlen abhaengig und die Ausgabe.
+n = int(input("n: "))
 fest = 0
 abhaengig = 0
 for a in range(0, n):

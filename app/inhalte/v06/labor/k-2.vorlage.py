@@ -1,3 +1,3 @@
-# Pythagoras-Tripel bis zu einer Grenze.
+# Pythagoras-Tripel
 grenze = int(input("Grenze: "))
 # Ab hier entscheidest du.

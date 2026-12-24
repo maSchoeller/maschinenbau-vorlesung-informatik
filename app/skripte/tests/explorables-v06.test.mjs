@@ -179,3 +179,15 @@ test('xorschrift: Eingaben prüfen (1 bis 6 Buchstaben, Schlüssel 0 bis 31)', (
   assert.equal(V6.satzXor(V6.xor5('HALLO', 13), V6.nocheinmal(V6.xor5('HALLO', 13))),
     'Wort HALLO, Schlüssel 13 (01101). Ergebnis als Zahlen: 5, 12, 1, 1, 2, als Buchstaben: ELAAB. Noch einmal mit demselben Schlüssel ergibt HALLO.');
 });
+
+/* ── sprung ───────────────────────────────────────────────── */
+test('sprung: Werte von range mit Schrittweite, Schritt 0 und leere Folge', () => {
+  assert.deepEqual(V6.rangeWerte(0, 11, 3), [0, 3, 6, 9]);
+  assert.deepEqual(V6.rangeWerte(10, 0, -3), [10, 7, 4, 1]);
+  assert.deepEqual(V6.rangeWerte(5, 0, -1), [5, 4, 3, 2, 1]);
+  assert.deepEqual(V6.rangeWerte(5, 0, 1), []);
+  assert.equal(V6.rangeWerte(1, 5, 0), null);
+  assert.match(V6.satzSprung(5, 0, 1), /keine Zahl/);
+  assert.match(V6.satzSprung(1, 5, 0), /ValueError/);
+  assert.equal(V6.satzSprung(0, 11, 3), 'range(0, 11, 3) ergibt 0, 3, 6, 9. Der Stoppwert 11 gehört nicht dazu.');
+});

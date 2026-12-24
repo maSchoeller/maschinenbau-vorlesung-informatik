@@ -1,8 +1,8 @@
 /* =============================================================
-   pruefe-v06.mjs – Bedienung der Bausteine hexfarbe, doppelschleife und xorschrift im Browser (Termin 06)
-   Aufruf:  node skripte/pruefe-v06.mjs [Ausgabeordner, Standard: dist]   (erst bauen)
+   pruefe-v06.mjs – Termin 06 im Browser: Bausteine hexfarbe, xorschrift, sprung und doppelschleife, Roboteraufgaben und Säulenreihe in 3D
+   Aufruf:  node skripte/pruefe-v06.mjs [Ausgabeordner, Standard: dist] [--port 4506]   (erst bauen)
    Startet einen kleinen statischen Server, kein Emulator nötig. Chromium, 1440×900.
-   Geprüft: Hex-Farbmischer (Regler, Zahlfeld, Farbcode eintippen, ungültige Eingabe, Farbe als Text), Schleife in Schleife
+   Geprüft: Hex-Farbmischer (Regler, Zahlfeld, Farbcode eintippen, ungültige Eingabe, Farbe als Text), Sprünge, Schleife in Schleife
    (Schritt für Schritt, j beginnt wieder bei 1, Grenzen, Würfelmodus mit 6 Treffern), XOR-Geheimschrift (ELAAB, ?WZZY,
    noch einmal ergibt das Wort, Schlüssel 0, ungültiges Wort), Tastatur an den Schaltern, keine Skriptfehler.
    ============================================================= */
@@ -13,9 +13,12 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const HIER = path.dirname(fileURLToPath(import.meta.url));
-const WURZEL = path.resolve(HIER, '..', process.argv[2] || 'dist');
+const args = process.argv.slice(2);
+const PORT = args.includes('--port') ? Number(args.splice(args.indexOf('--port'), 2)[1]) : 0;
+const WURZEL = path.resolve(HIER, '..', args[0] || 'dist');
+const QUELLE = path.join(HIER, '..', 'inhalte', 'v06', 'labor');
 if (!fs.existsSync(WURZEL)) { console.error('Ausgabeordner fehlt: ' + WURZEL); process.exit(2); }
-const TYPEN = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' };
+const TYPEN = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.zip': 'application/zip', '.whl': 'application/zip', '.py': 'text/plain; charset=utf-8' };
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]);
   if (p.endsWith('/')) p += 'index.html';
@@ -24,7 +27,7 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { 'content-type': TYPEN[path.extname(f)] || 'application/octet-stream' });
   fs.createReadStream(f).pipe(res);
 });
-await new Promise((r) => server.listen(0, '127.0.0.1', r));
+await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
 const BASIS = 'http://127.0.0.1:' + server.address().port;
 
 const ok = [], fehler = [];
@@ -65,7 +68,50 @@ try {
   await p.keyboard.press('End');
   pruefe((await hex.locator('.v06-codegross').innerText()).trim() === '#FFFF00', 'Taste Ende am Rot-Regler ergibt #FFFF00', await hex.locator('.v06-codegross').innerText());
 
+  console.log('\n== xorschrift');
+  const xor = p.locator('[data-explorable="xorschrift"]');
+  pruefe(/Geheimtext: ELAAB/.test(await xor.innerText()), 'HALLO mit 13 ergibt ELAAB');
+  await xor.getByRole('button', { name: 'Noch einmal mit demselben Schlüssel' }).click();
+  pruefe(/Danach: HALLO/.test(await xor.innerText()), 'noch einmal mit demselben Schlüssel ergibt HALLO');
+  const schl = xor.locator('input[type="number"]');
+  await schl.fill('22');
+  pruefe(/Geheimtext: \?WZZY/.test(await xor.innerText()), 'Schlüssel 22 ergibt ?WZZY');
+  pruefe(/Für 30 gibt es keinen Buchstaben\. Er bleibt als Zahl stehen\./.test(await xor.innerText()), 'der Satz zur 30 steht da');
+  await xor.getByRole('button', { name: 'Noch einmal mit demselben Schlüssel' }).click();
+  pruefe(/Danach: HALLO/.test(await xor.innerText()), 'auch mit Fragezeichen kommt das Wort zurück');
+  await schl.fill('0');
+  pruefe(/Dieser Schlüssel ändert nichts\./.test(await xor.innerText()) && /Geheimtext: HALLO/.test(await xor.innerText()), 'Schlüssel 0 ändert nichts, mit Hinweis');
+  const kipp = xor.locator('.v06-bit');
+  pruefe(await kipp.count() === 5, 'fünf Kippschalter für den Schlüssel');
+  await kipp.last().focus();
+  await p.keyboard.press('Enter');
+  pruefe(await kipp.last().getAttribute('aria-checked') === 'true' && await schl.inputValue() === '1', 'Eingabetaste am Schalter 1 ergibt Schlüssel 1', await schl.inputValue());
+  const wortFeld = xor.locator('input[type="text"]');
+  await wortFeld.fill('GRÖSSE');
+  pruefe(await wortFeld.getAttribute('aria-invalid') === 'true' && /Umlaute und Zahlen gehen nicht/.test(await xor.innerText()), 'ein Wort mit Umlaut wird abgelehnt');
+  await wortFeld.fill('zebra');
+  pruefe(/Wort ZEBRA/.test(await xor.innerText()), 'Kleinbuchstaben werden zu Großbuchstaben');
+
+
+  console.log('\n== sprung');
+  await p.goto(BASIS + '/lektionen/v06-labor.html#a-schritt');
+  const sp = p.locator('[data-explorable="sprung"]');
+  await sp.locator('.v06-sprung__feld').waitFor({ timeout: 30000 });
+  pruefe(/range\(0, 11, 3\) ergibt 0, 3, 6, 9/.test(await sp.innerText()), 'Start: 0, 3, 6, 9');
+  pruefe(await sp.locator('.v06-sprung__zelle').count() === 13 && await sp.locator('.is-dabei').count() === 4, '13 Zellen, 4 getroffen');
+  const hoehe = async () => (await sp.boundingBox()).height;
+  const h0 = await hoehe();
+  const minus = sp.getByRole('button', { name: 'Schritt verkleinern' });
+  for (let i = 0; i < 3; i++) await minus.click({ force: true });
+  pruefe(/ValueError/.test(await sp.innerText()), 'Schritt 0 meldet ValueError');
+  for (let i = 0; i < 3; i++) await minus.click({ force: true });
+  pruefe(await minus.getAttribute('aria-disabled') === 'true' && /keine Zahl/.test(await sp.innerText()), 'Schritt −3 von 0 bis 11: keine Zahl, Untergrenze erreicht');
+  pruefe(Math.abs(await hoehe() - h0) < 2, 'nichts springt beim Bedienen', [h0, await hoehe()]);
+  const klein = await sp.locator('button').evaluateAll((l) => l.filter((b) => { const r = b.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).length);
+  pruefe(klein === 0, 'alle Knöpfe mindestens 44 px', klein);
   console.log('\n== doppelschleife');
+  await p.goto(BASIS + '/lektionen/v06-labor.html#a-doppel');
+  await p.locator('[data-explorable="doppelschleife"] .v06-raster').waitFor({ timeout: 30000 });
   const ds = p.locator('[data-explorable="doppelschleife"]');
   pruefe(/for i in range\(1, 4\):/.test(await ds.innerText()) && /for j in range\(1, 5\):/.test(await ds.innerText()), 'vorbelegt: range(1, 4) und range(1, 5)');
   pruefe(!/12 Durchl/.test(await ds.innerText()), 'am Anfang steht die Zahl der Durchläufe noch nicht da (Vermutung)');
@@ -90,29 +136,27 @@ try {
   pruefe(/Summe 7/.test(await ds.locator('.v06-zelle.is-treffer').first().innerText()), 'ein Treffer trägt das Wort „Summe 7“');
   pruefe(/Treffer bisher: 6/.test(await ds.innerText()), 'der Zähler steht auf 6');
 
-  console.log('\n== xorschrift');
-  const xor = p.locator('[data-explorable="xorschrift"]');
-  pruefe(/Geheimtext: ELAAB/.test(await xor.innerText()), 'HALLO mit 13 ergibt ELAAB');
-  await xor.getByRole('button', { name: 'Noch einmal mit demselben Schlüssel' }).click();
-  pruefe(/Danach: HALLO/.test(await xor.innerText()), 'noch einmal mit demselben Schlüssel ergibt HALLO');
-  const schl = xor.locator('input[type="number"]');
-  await schl.fill('22');
-  pruefe(/Geheimtext: \?WZZY/.test(await xor.innerText()), 'Schlüssel 22 ergibt ?WZZY');
-  pruefe(/Für 30 gibt es keinen Buchstaben\. Er bleibt als Zahl stehen\./.test(await xor.innerText()), 'der Satz zur 30 steht da');
-  await xor.getByRole('button', { name: 'Noch einmal mit demselben Schlüssel' }).click();
-  pruefe(/Danach: HALLO/.test(await xor.innerText()), 'auch mit Fragezeichen kommt das Wort zurück');
-  await schl.fill('0');
-  pruefe(/Dieser Schlüssel ändert nichts\./.test(await xor.innerText()) && /Geheimtext: HALLO/.test(await xor.innerText()), 'Schlüssel 0 ändert nichts, mit Hinweis');
-  const kipp = xor.locator('.v06-bit');
-  pruefe(await kipp.count() === 5, 'fünf Kippschalter für den Schlüssel');
-  await kipp.last().focus();
-  await p.keyboard.press('Enter');
-  pruefe(await kipp.last().getAttribute('aria-checked') === 'true' && await schl.inputValue() === '1', 'Eingabetaste am Schalter 1 ergibt Schlüssel 1', await schl.inputValue());
-  const wortFeld = xor.locator('input[type="text"]');
-  await wortFeld.fill('GRÖSSE');
-  pruefe(await wortFeld.getAttribute('aria-invalid') === 'true' && /Umlaute und Zahlen gehen nicht/.test(await xor.innerText()), 'ein Wort mit Umlaut wird abgelehnt');
-  await wortFeld.fill('zebra');
-  pruefe(/Wort ZEBRA/.test(await xor.innerText()), 'Kleinbuchstaben werden zu Großbuchstaben');
+
+  console.log('\n== Verfolgen, Roboter und 3D');
+  const aufgabe = (id) => p.locator(`.a-task[data-id="${id}"]`);
+  const setze = (id, code) => p.evaluate(([i, c]) => window.KursEditor.setValue(document.querySelector(`.a-task[data-id="${i}"] textarea`), c), [id, code]);
+  const fertig = (id) => p.waitForFunction((i) => { const b = [...document.querySelectorAll(`.a-task[data-id="${i}"] button`)].find((x) => x.textContent === 'Prüfen'); return b && !b.disabled; }, id, { timeout: 120000 });
+  const ergebnis = (id) => aufgabe(id).locator('.a-results, .a-banner').first().innerText();
+  const loesung = (name) => fs.readFileSync(path.join(QUELLE, name), 'utf8');
+  pruefe(await aufgabe('w-sitze').locator('input').count() > 0, 'w-sitze: Ablauf in der Lernstation ist bedienbar');
+  for (const [id, station, lager] of [['tr-3', 't-3', 0], ['r-1', 'a-fegen', 2], ['w-3d', 'a-saeulen', 0], ['r-2', 'a-flagge', 2], ['r-3', 'x-schach', 2]]) {
+    await p.goto(BASIS + '/lektionen/v06-labor.html#' + station);
+    await aufgabe(id).locator('.cm-editor').waitFor({ timeout: 30000 });
+    if (lager) pruefe(await aufgabe(id).locator('svg.kr-bild .kr-figur').count() === 1, id + ': Lager ist vor dem ersten Lauf gezeichnet');
+    await aufgabe(id).getByRole('button', { name: 'Prüfen', exact: true }).click();
+    await fertig(id);
+    pruefe(!/Alle \d+ Tests bestanden/.test(await ergebnis(id)), id + ': Vorlage besteht nicht');
+    await setze(id, loesung(id + '.solution.py'));
+    await aufgabe(id).getByRole('button', { name: 'Prüfen', exact: true }).click();
+    await fertig(id);
+    await p.waitForFunction((i) => /Alle \d+ Tests bestanden/.test((document.querySelector(`.a-task[data-id="${i}"] .a-results, .a-task[data-id="${i}"] .a-banner`) || {}).textContent || ''), id, { timeout: 60000 }).catch(() => {});
+    pruefe(/Alle \d+ Tests bestanden/.test(await ergebnis(id)), id + ': Lösung besteht', (await ergebnis(id)).slice(0, 300));
+  }
 
   pruefe(probleme.length === 0, 'keine Skriptfehler', probleme.slice(0, 3));
 } finally { await browser.close(); server.close(); }

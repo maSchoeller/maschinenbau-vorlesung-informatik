@@ -4,6 +4,7 @@
                                       je Byte zwei Vierergruppen mit Hex-Ziffer, der Farbcode und die Farbfläche, die Farbe immer auch als Text
      data-explorable="doppelschleife" „Schleife in Schleife“: Grenzen für i und j mit Plus und Minus, Schalter „Würfelpaare“,
                                       die zwei for-Zeilen, Tabelle i, j, Durchläufe und ein Raster, das sich Zelle für Zelle füllt
+     data-explorable="sprung"         „Sprünge von Hand“: Start, Stopp und Schritt mit Plus und Minus, Zahlenfeld 0 bis 12 mit den getroffenen Werten
      data-explorable="xorschrift"     „XOR-Geheimschrift“: ein Wort aus 1 bis 6 Buchstaben, ein Schlüssel von 0 bis 31 (fünf Schalter oder Zahl),
                                       je Buchstabe Zahl, 5 Bit, Schlüssel und XOR-Ergebnis; „Noch einmal mit demselben Schlüssel“ ergibt das Wort
    Eigenständig wie alle explorables-vNN.js: keine Bibliothek, Texte per textContent.
@@ -128,6 +129,23 @@
     return r;
   }
 
+  /* ── Rechenkern: Sprünge mit range (ohne DOM) ─────────────── */
+  var SPRUNG_MAX = 12, SCHRITT_MAX = 3;
+  /* die Werte von range(start, stopp, schritt); null bei Schritt 0 (ValueError) */
+  function rangeWerte(start, stopp, schritt) {
+    if (schritt === 0) return null;
+    var r = [], i;
+    for (i = start; schritt > 0 ? i < stopp : i > stopp; i += schritt) r.push(i);
+    return r;
+  }
+  function rangeText(start, stopp, schritt) { return 'range(' + start + ', ' + stopp + ', ' + schritt + ')'; }
+  function satzSprung(start, stopp, schritt) {
+    var w = rangeWerte(start, stopp, schritt), t = rangeText(start, stopp, schritt);
+    if (w === null) return t + ': ValueError, der Schritt darf nicht 0 sein.';
+    if (!w.length) return t + ' ergibt keine Zahl. Der Rumpf läuft nie.';
+    return t + ' ergibt ' + w.join(', ') + '. Der Stoppwert ' + stopp + ' gehört nicht dazu.';
+  }
+
   /* ── Rechenkern: XOR-Geheimschrift (ohne DOM) ─────────────── */
   var A_BIS_Z = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   function zahlVon(buchstabe) { return A_BIS_Z.indexOf(buchstabe) + 1; }
@@ -194,6 +212,7 @@
       pruefeFarbcode: pruefeFarbcode, pruefeKanal: pruefeKanal, ansichtFarbe: ansichtFarbe, MELDUNG_CODE: MELDUNG_CODE,
       GRENZE_MAX: GRENZE_MAX, GRENZE_MIN: GRENZE_MIN, einstellung: einstellung, durchlaeufeInnen: durchlaeufeInnen, rechnungInnen: rechnungInnen,
       zeilenText: zeilenText, durchlaeufe: durchlaeufe, trefferGesamt: trefferGesamt, satzSchleife: satzSchleife, aktiveZeilen: aktiveZeilen,
+      SPRUNG_MAX: SPRUNG_MAX, SCHRITT_MAX: SCHRITT_MAX, rangeWerte: rangeWerte, rangeText: rangeText, satzSprung: satzSprung,
       zahlVon: zahlVon, buchstabeVon: buchstabeVon, fuenf: fuenf, xorBits: xorBits, xorZahl: xorZahl, keinBuchstabe: keinBuchstabe, spalte: spalte, xor5: xor5,
       nocheinmal: nocheinmal, pruefeWort: pruefeWort, pruefeSchluessel: pruefeSchluessel, schluesselHinweis: schluesselHinweis, satzXor: satzXor
     };
@@ -424,6 +443,37 @@
     ]));
   }
 
+  /* ── sprung ───────────────────────────────────────────────── */
+  function initSprung(host) {
+    var start = 0, stopp = 11, schritt = 3;
+    host.textContent = '';
+    var codeEl = el('p', { class: 'v06-sprung__code' });
+    var feld = el('ol', { class: 'v06-sprung__feld', 'aria-hidden': 'true' });
+    var satz = el('p', { class: 'v06-sprung__satz' });
+    var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
+    function zeige(ansagen) {
+      var w = rangeWerte(start, stopp, schritt) || [], i;
+      codeEl.textContent = 'for i in ' + rangeText(start, stopp, schritt) + ':';
+      feld.textContent = '';
+      for (i = 0; i <= SPRUNG_MAX; i++) {
+        var k = w.indexOf(i), istStopp = i === stopp;
+        feld.appendChild(el('li', { class: 'v06-sprung__zelle' + (k >= 0 ? ' is-dabei' : '') + (istStopp ? ' is-stopp' : '') }, [
+          el('span', { class: 'v06-sprung__zahl', text: String(i) }),
+          el('span', { class: 'v06-sprung__marke', text: k >= 0 ? (k + 1) + '.' : (istStopp ? 'Stopp' : '') })
+        ]));
+      }
+      satz.textContent = satzSprung(start, stopp, schritt);
+      if (ansagen) status.textContent = satz.textContent;
+    }
+    var s1 = stepper('Start', start, 0, SPRUNG_MAX, function (x) { start = x; zeige(true); });
+    var s2 = stepper('Stopp', stopp, 0, SPRUNG_MAX, function (x) { stopp = x; zeige(true); });
+    var s3 = stepper('Schritt', schritt, -SCHRITT_MAX, SCHRITT_MAX, function (x) { schritt = x; zeige(true); });
+    zeige(false);
+    host.appendChild(el('div', { class: 'v06-sprung' }, [
+      el('div', { class: 'v06-sprung__regler' }, [s1.zeile, s2.zeile, s3.zeile]), codeEl, feld, satz, status
+    ]));
+  }
+
   /* ── xorschrift ───────────────────────────────────────────── */
   function initXorschrift(host) {
     var id = 'v06-xor-' + (++nr);
@@ -522,7 +572,7 @@
   }
 
   function init() {
-    var map = { hexfarbe: initHexfarbe, doppelschleife: initDoppelschleife, xorschrift: initXorschrift };
+    var map = { hexfarbe: initHexfarbe, doppelschleife: initDoppelschleife, sprung: initSprung, xorschrift: initXorschrift };
     Object.keys(map).forEach(function (k) {
       Array.prototype.forEach.call(document.querySelectorAll('[data-explorable="' + k + '"]'), function (host) {
         if (host._v06) return;
