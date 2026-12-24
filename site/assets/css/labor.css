@@ -67,6 +67,8 @@ html.teiler-zu .l-lese { visibility: hidden; }
 .l-lese > * + * { margin-top: var(--k-block-gap); }
 .l-lese > .l-task__head { margin-bottom: var(--sp-3); }
 .l-lese .l-task__title { font-size: var(--fs-md); }
+/* „gelöst“ steht schon im Kopf der Station; ein zweites Mal bricht der Titel um und schiebt den Text nach unten */
+.l-lese:has(> .l-task__head) .a-task__head > .a-badge { display: none; }
 /* .kr-bild füllt seine Bühne; height: auto ließe das Lager über die Tasten laufen */
 .l-lese figure, .l-lese img, .l-lese svg:not(.pap, .kr-bild) { max-width: 100%; height: auto; }
 /* Teiler: 20 px breit, Trefferfläche 44 px; die Überstände liegen im Innenabstand der Spalten */
@@ -106,7 +108,15 @@ html.teiler-zu .l-lese { visibility: hidden; }
 .l-werk--editor > .l-unten { flex: 0 0 clamp(150px, 30%, 280px); }
 .l-werk--plan > .l-unten { flex: 0 0 clamp(120px, 26%, 260px); }
 /* 3D-Vorschau: Das Bauteil soll ohne Rollen zu sehen sein */
-.a-task[data-files*="bauteil3d"] .l-werk--editor > .l-unten { flex-basis: clamp(260px, 48%, 440px); }
+.a-task[data-files*="bauteil3d"] .l-werk--editor > .l-unten { flex-basis: clamp(300px, 56%, 440px); }
+/* Die Bühne richtet sich nach dem Fenster statt nach der Spaltenbreite, das Ausgabefeld wächst mit: Das Bauteil steht ganz da */
+.a-task[data-files*="bauteil3d"] .l-rollt .k-lauf__ausinnen { height: auto; max-height: none; overflow: visible; }
+.a-task[data-files*="bauteil3d"] .l-rollt .v3d__stage { aspect-ratio: auto; min-height: 0; height: clamp(165px, min(24vh, 40vh - 133px), 360px); }
+.a-task[data-files*="bauteil3d"] .l-rollt .k-runner__out--rich:empty { display: none; }
+.a-task[data-files*="bauteil3d"] .l-rollt .k-rich__3d { margin-top: var(--sp-2); }
+.k-lauf__ausinnen .v3d__hint, .k-lauf__ausinnen .v3d__info { color: var(--code-dim); }
+.k-lauf__ausinnen .v3d__btn { color: var(--code-text); border-color: var(--code-rand-knopf); }
+.k-lauf__ausinnen .v3d__btn:hover { background: var(--code-bg-2); }
 .l-werk--frei > .l-unten { flex: 1 1 0; }
 .l-melde { position: relative; flex: none; display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; gap: 0 var(--sp-3); height: 48px; overflow-y: auto; }
 .a-task[data-a="parsons"] .l-melde, .a-task[data-a="trace"] .l-melde { display: block; height: 68px; }
@@ -114,20 +124,37 @@ html.teiler-zu .l-lese { visibility: hidden; }
 .l-melde > .k-term__abbruch[hidden] { display: none; }
 .l-neben { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sp-3); margin-left: auto; }
 .l-neben > .k-btn { min-height: 44px; margin: 0; padding-left: 4px; padding-right: 4px; }
-.l-neben > button[hidden] { display: inline-flex; visibility: hidden; }
+/* „ansehen“ und „verbergen“ sind verschieden lang: Die Nachbarn rücken nicht */
+.l-neben > .k-btn:last-child:not(.kp-haengt) { min-width: 11.5em; justify-content: center; }
+.l-neben > button[hidden] { display: inline-flex !important; visibility: hidden; }   /* Platz bleibt, auch gegen [hidden] aus kurs.css */
 .l-melde > .a-p-fb, .l-melde > .a-trace__msg { margin: 0; font-size: var(--fs-sm); }
 .l-melde > .a-p-fb.is-ok, .l-melde > .a-p-fb.is-bad { padding: var(--sp-2) var(--sp-3); }
 .l-rollt { flex: 1 1 0; min-height: 0; overflow: auto; overscroll-behavior: contain; position: relative; outline: none; }
 .l-rollt > * + * { margin-top: var(--sp-3); }
 .l-rollt > :first-child { margin-top: 0; }
 .l-rollt > .k-lauf__aus { background: var(--code-out-bg); border-radius: var(--r-base); }
+/* Nach dem Prüfen ohne eigene Ausgabe: kein leerer dunkler Balken über den Ergebnissen */
+.l-rollt:has(> .a-results > *) > .k-lauf__aus:not(:has(.k-runner__out:not(:empty), .a-inputbox:not([hidden]), .v3d__stage, canvas)) { display: none; }
 .l-rollt .k-lauf__ausinnen { display: flex; flex-direction: column; min-height: 72px; max-height: 240px; overflow: auto; }
 .l-rollt .k-runner__out { flex: 1 0 auto; min-height: 0; max-height: none; margin: 0; overflow: visible; border-radius: 0; }
 .l-rollt .k-runner__out:not(.k-runner__out--rich):empty::before { content: attr(data-leer); color: var(--code-dim); white-space: normal; }
 .l-rollt .k-rich { padding: 0 var(--sp-4) var(--sp-3); }
 
-/* Klausuraufgabe: Der Platz unter dem Feld ist reserviert und sagt wofür */
-.a-task[data-a="klausur"]:not(.is-submitted) .l-melde::after { content: "Nach dem Abgeben stehen hier die Tests und deine Punkte."; font-size: var(--fs-sm); color: var(--k-muted); }
+/* Klausuraufgabe: Der Platz unter dem Feld sagt, wofür er da ist */
+.a-task[data-a="klausur"]:not(.is-submitted) .l-rollt::before { content: "Nach dem Abgeben stehen hier die Tests und deine Punkte."; display: block; margin-bottom: var(--sp-3); font-size: var(--fs-sm); color: var(--k-muted); }
+/* „Ich hänge“ (app/protokoll.js) steht mit in der Meldezeile */
+.l-neben > .kp-haengt { padding: 0 8px; }
+.l-neben > .kp-haengt[aria-pressed="true"] { background: var(--k-info-bg); box-shadow: inset 0 0 0 2px var(--k-info); font-weight: 700; }
+/* Schmale Spalte: Meldung und Knöpfe bekommen von Anfang an je eine eigene Zeile, nichts wird angeschnitten und nichts springt */
+@container (max-width: 759px) {
+  .a-task .l-melde:has(> .l-neben) { height: 88px; align-content: space-between; }   /* Kurzergebnis (44 px) über den Knöpfen */
+  .a-task .l-melde > .l-neben { flex: 1 0 100%; justify-content: flex-end; }
+}
+@container (max-width: 560px) {
+  .a-task .l-melde:has(> .l-neben) { height: 92px; }
+  .l-neben { column-gap: 8px; }
+  .l-neben > .k-btn { font-size: var(--fs-sm); }
+}
 /* Ablauf verfolgen: Code und Tabelle nebeneinander erst, wenn beide Platz haben */
 @container (max-width: 760px) { .l-werk .a-trace { grid-template-columns: minmax(0, 1fr); } }
 /* In schmalen Spalten brauchen Hinweise vier Zeilen */

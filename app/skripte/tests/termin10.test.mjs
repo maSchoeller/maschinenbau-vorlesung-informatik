@@ -65,10 +65,10 @@ test('Termin 10, Quiz: je vier, vier und drei Fragen, Antworten nachgerechnet', 
   assert.equal(antwort(t, 'fotos-auf-dem-stick'), String(2000 / 4));
   assert.equal(antwort(t, 'kuerzere-dateien'), String(2 ** 4 - 1));
   assert.equal(parseInt('00101100', 2), 0x2c);
-  assert.equal(antwort(auftakt, 'rueckgabe'), String(3 * 2 + 1));
+  assert.equal(antwort(auftakt, 'rueckgabe'), String(17 % 5 + 1));
   let zahl = 20; while (zahl > 5) zahl -= 6;
   assert.equal(antwort(auftakt, 'abbruch'), String(zahl));
-  assert.equal(17 % 5, 2);
+  assert.equal(/^- \[x\] (.+)$/m.exec(auftakt.find((f) => f[1].includes('id="rest"'))[2])[1], String(23 % 4));
   assert.equal(antwort(p, 'halbieren'), '7');
   assert.equal(antwort(p, 'zweiter-tipp'), String(Math.trunc((1 + (Math.trunc(101 / 2) - 1)) / 2)));
 });

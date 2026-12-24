@@ -1,13 +1,22 @@
 # Geprüft werden beide Zahlen in einer Zeile und der Sieger in der letzten Zeile. Die Würfe sind für den Test festgelegt.
 
+def _nicht_laufend(z, treffer):
+    # Derselbe Satz mehrfach mit wachsenden Zahlen: print steht in der Schleife
+    import re
+    form = lambda t: re.sub(r"\d+(?:\.\d+)?", "#", t)
+    gleich = [zahlen(t) for t in z if form(t) == form(treffer)]
+    if len(gleich) > 1 and all(a <= b for alt, neu in zip(gleich, gleich[1:]) for a, b in zip(alt, neu)):
+        fehler("Das Ergebnis erscheint %d-mal statt einmal" % len(gleich), ausgabe=treffer, tipp="print steht nach der Schleife, ohne Einrückung.")
+
 def _pruefe(wuerfe, sieger):
     z, aufrufe = mit_zufall(wuerfe, [len(wuerfe)])
     if aufrufe != [(1, 2)] * len(wuerfe):
-        fehler("%d Würfe erwartet, %d-mal gezogen" % (len(wuerfe), len(aufrufe)), tipp="Zieh bei jedem Wurf neu mit random.randint(1, 2).")
+        fehler("%d Würfe erwartet, %d-mal gezogen" % (len(wuerfe), len(aufrufe)), tipp="Wirf je Runde nur einmal und merk dir das Ergebnis: wurf = muenze()." if len(aufrufe) > len(wuerfe) else "Zieh bei jedem Wurf neu mit random.randint(1, 2).")
     kopf = wuerfe.count(1)
     zahl = wuerfe.count(2)
     if not any(zahlen(zeile) == [kopf, zahl] for zeile in z):
         fehler("Eine Zeile mit %d (Kopf) und %d (Zahl) fehlt" % (kopf, zahl), ausgabe=z[-1] if z else "")
+    _nicht_laufend(z, [zeile for zeile in z if zahlen(zeile) == [kopf, zahl]][-1])
     letzte = z[-1] if z else ""
     if sieger.lower() not in letzte.lower():
         fehler("In der letzten Zeile fehlt „%s“" % sieger, ausgabe=letzte)

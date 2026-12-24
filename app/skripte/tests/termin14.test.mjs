@@ -245,7 +245,7 @@ test('Termin 14, Ablaufplan: vier Blöcke mit höchstens 28 verplanten Minuten, 
   const letzter = text(zeilen[4]);
   const [vorAuftrag, auftrag] = letzter.split('Auftrag für zu Hause');
   assert.equal(summe(vorAuftrag), 22);
-  assert.match(auftrag, /Pflicht, zusammen 47 Minuten: Ablauf verfolgen \(5\), Abkürzung \(5\), Selbstcheck \(7\), Training \(30\) \(2\)\. Termin 15 beginnt mit Training 1 „Funktion mit einer Liste von Hand“ auf Papier\./);
+  assert.match(auftrag, /Pflicht, zusammen 47 Minuten: Ablauf verfolgen \(5\), Abkürzung \(5\), Selbstcheck \(7\), Zu Hause weiter \(30\) \(2\)\. Termin 15 beginnt mit „Funktion mit einer Liste von Hand“ auf Papier\./);
   assert.equal(5 + 5 + 7 + 30, 47);
   assert.equal(22 + 2, 24);
   assert.equal(47 + 12, 59, 'Pflicht wächst auf 59 Minuten, wenn Station 7 nach Hause geht');

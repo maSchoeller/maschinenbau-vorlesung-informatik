@@ -111,14 +111,24 @@ def _hint(e):
     m = str(e)
     if isinstance(e, IndentationError):
         return "Einrückung prüfen: Zeilen im selben Block stehen gleich weit eingerückt (4 Leerzeichen), nach einem Doppelpunkt eine Stufe tiefer."
+    if isinstance(e, SyntaxError) and re.match(r"\s*for\s+\w+\s+von\b", e.text or ""):
+        return "In der Zählschleife steht Python, zum Beispiel  i in range(1, 6)."
+    if isinstance(e, SyntaxError) and "invalid decimal literal" in m:
+        return "Eine Zahl klebt direkt an einem Namen. Mal schreibt Python mit *: 2 * d."
     if isinstance(e, SyntaxError):
         return "Syntaxfehler: Klammern, Anführungszeichen und Doppelpunkte prüfen. Dezimalzahlen schreibt Python mit Punkt, nicht mit Komma."
     if isinstance(e, UnboundLocalError):
         return "Dieser Name bekommt auf diesem Weg durch die Funktion noch keinen Wert. Steht in jedem Zweig eine Zeile, die ihn setzt? Oder gib den Wert über einen Parameter hinein."
+    if isinstance(e, NameError) and ("'random'" in m or "'math'" in m):
+        return "Ganz oben fehlt das import, zum Beispiel: import " + ("math" if "'math'" in m else "random")
     if isinstance(e, NameError):
-        return "Dieser Name ist unbekannt. Tippfehler? Groß-/Kleinschreibung? Oder die Variable wird erst weiter unten definiert? Oder der Name gilt nur in einer Funktion?"
+        return "Dieser Name ist unbekannt. Soll es ein Text sein? Dann gehört er in Anführungszeichen. Sonst: Tippfehler? Groß-/Kleinschreibung? Oder die Variable wird erst weiter unten definiert? Oder der Name gilt nur in einer Funktion?"
     if isinstance(e, TypeError) and ("positional argument" in m or "unexpected keyword" in m):
         return "Anzahl oder Namen der Argumente beim Aufruf prüfen: Passen sie zu den Parametern im def?"
+    if isinstance(e, TypeError) and "takes" in m and "argument" in m:
+        return "Diese Funktion nimmt andere Werte in der Klammer. Stimmt der Name der Funktion?"
+    if isinstance(e, TypeError) and "'dict' and 'dict'" in m:
+        return "Zwei Körper verbindest du mit vereinige(a, b), nicht mit +."
     if isinstance(e, TypeError) and "NoneType" in m:
         return "Ein Wert ist None (nichts). Fehlt in der Funktion ein return? print() zeigt nur an, gibt aber nichts zurück."
     if isinstance(e, TypeError) and "not subscriptable" in m:
@@ -129,14 +139,22 @@ def _hint(e):
         return "Index außerhalb der Liste. Eine Liste mit n Elementen hat die Indizes 0 bis n-1."
     if isinstance(e, FileNotFoundError):
         return "Datei nicht gefunden. Stimmen Name, Endung und Ordner? Groß-/Kleinschreibung beachten."
+    if isinstance(e, TypeError) and "ord() expected" in m and "int found" in m:
+        return "ord() macht aus einem Zeichen eine Zahl. Aus einer Zahl macht chr() ein Zeichen."
     if isinstance(e, TypeError) and "ord() expected a character" in m:
         return "ord() nimmt genau ein Zeichen. Mit  for zeichen in text:  bekommst du sie nacheinander."
     if isinstance(e, TypeError) and "can only concatenate str" in m:
         return 'Text plus Zahl geht nicht. In einer Ausgabe hilft ein Komma: print("Summe:", summe). Soll gerechnet werden, wandle den Text vorher mit int() oder float() um.'
     if isinstance(e, TypeError):
-        return "Die Typen passen nicht zusammen. input() liefert immer Text (str): mit float() oder int() in eine Zahl umwandeln, bevor du rechnest."
+        return "Die Typen passen nicht zusammen. input() liefert immer Text: mit int() oder float() in eine Zahl umwandeln, bevor du rechnest. Beim Roboter gilt das auch für lies()."
     if isinstance(e, ValueError) and m.endswith(": ''"):
-        return "Der Text ist leer, daraus wird keine Zahl. Fehlt eine Eingabe?"
+        return "Der Text ist leer, daraus wird keine Zahl. Fehlt eine Eingabe? Beim Roboter: Liegt hier überhaupt ein Paket? Frag vorher mit if paket_da():"
+    if isinstance(e, ValueError) and "invalid literal for int() with base 10" in m:
+        return "int() nimmt nur ganze Zahlen. Kommazahlen liest du mit float(input(...)) ein."
+    if isinstance(e, ValueError) and "could not convert string to float" in m:
+        return "Daraus wird keine Zahl. Kommazahlen brauchen einen Punkt, zum Beispiel 2.5."
+    if isinstance(e, ValueError) and "invalid literal" not in m:
+        return ""
     if isinstance(e, ValueError):
         return "Dieser Text passt nicht zur Umwandlung. Prüfe Komma statt Punkt und das Zahlensystem: int('2.5') geht nicht, int('102', 2) auch nicht (2 ist keine Binärziffer)."
     if isinstance(e, EOFError):
@@ -916,7 +934,8 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
     }
     /* Nur die erste Meldung steht offen da; weitere sind eingeklappt (meist derselbe Fehler, nur andere Eingaben) */
     var ok = 0, list = el('ul', { class: 'a-tests' }), offen = 0;
-    r.results.forEach(function (t) {
+    /* Nicht bestandene zuerst, damit die Meldung im Bild steht; nur die Anzeige, r.results bleibt in Testreihenfolge */
+    r.results.filter(function (t) { return !t.ok; }).concat(r.results.filter(function (t) { return t.ok; })).forEach(function (t) {
       if (t.ok) ok++;
       var li = el('li', { class: t.ok ? 'is-ok' : 'is-bad' }, [
         el('span', { class: 'a-tests__mark', 'aria-hidden': 'true' }, [window.KIcon(t.ok ? 'check' : 'x')]),
@@ -1058,7 +1077,8 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       var vorab = !KP || !KP.modus || KP.modus() === 'vorab';
       // vorab: Feld wie bisher (bei data-inputs immer, sonst sobald der Code input() enthält)
       ui.inputBox.hidden = !(vorab ? (inputsAttr !== null || hatInput()) : (!KP.terminal && inputsAttr !== null));
-      if (schalter) schalter.el.hidden = !hatInput();
+      /* Die Zeile steht von Anfang an da, wenn die Aufgabe input() braucht: kein Sprung beim Tippen */
+      if (schalter) schalter.el.hidden = !(hatInput() || /\binput\s*\(/.test(original + '\n' + solution));
       if (ui.out && KP && KP.leerText) KP.leerText(ui.out, termMode());
     }
 
@@ -1202,6 +1222,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
 
     function doRun(opt) {
       if (running) return;
+      if (ui.results.firstChild && !ui.sum.firstChild) ui.results.innerHTML = '';   // Ergebnis gehört zu älterem Code
       if (term) term.stop();
       vizNachLauf = !!(opt && opt.viz);
       if (lager) lager.zurueck();   // bricht der Lauf ohne Fahrt ab, steht keine alte mehr da
@@ -1373,11 +1394,28 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       schemeBox.hidden = false;
     }
 
+    /* Nach dem Abgeben wird aus „Abgeben und prüfen“ „Verbessern“: Der Code bleibt stehen, „Neu schreiben“ leert */
+    function gesperrt(an) {
+      submitted = an; ta.readOnly = an;
+      if (an) ta.setAttribute('aria-readonly', 'true'); else ta.removeAttribute('aria-readonly');
+      root.classList.toggle('is-submitted', an);
+      if (!o.submitBtn.style.minWidth && o.submitBtn.offsetWidth) o.submitBtn.style.minWidth = o.submitBtn.offsetWidth + 'px';
+      o.submitBtn.textContent = an ? 'Verbessern' : 'Abgeben und prüfen';
+      o.resetBtn.hidden = !an;
+    }
+    function verbessern() {
+      gesperrt(false);
+      ui.results.innerHTML = ''; ui.sum.textContent = ''; ui.sum.className = 'a-sum';
+      schemeBox.hidden = true; schemeBox.innerHTML = '';
+      ui.zeigeLoesung(false);
+      ui.status.textContent = 'Verbessere deinen Code und gib noch einmal ab.';
+      o.speichern(); ta.focus();
+    }
+
     o.submitBtn.addEventListener('click', function () {
+      if (submitted) { verbessern(); return; }
       if (!ta.value.trim()) { ui.status.textContent = 'Schreib erst etwas, dann abgeben.'; return; }
-      submitted = true;
-      ta.readOnly = true; ta.setAttribute('aria-readonly', 'true');
-      root.classList.add('is-submitted');
+      gesperrt(true);
       o.speichern();
       o.doCheck(function (all) {
         if (ui.solBox) {
@@ -1387,17 +1425,13 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
         buildScheme(all);
         if (all) { markSolved(root); addBadge(root); }
       });
-      o.submitBtn.hidden = true; o.resetBtn.hidden = false;
     });
     o.resetBtn.hidden = true;
     o.resetBtn.addEventListener('click', function () {
-      submitted = false;
-      ta.readOnly = false; ta.removeAttribute('aria-readonly');
+      gesperrt(false);
       setValue(ta, '');
-      root.classList.remove('is-submitted');
       ui.results.innerHTML = ''; schemeBox.hidden = true; schemeBox.innerHTML = '';
       ui.zeigeLoesung(false);
-      o.submitBtn.hidden = false; o.resetBtn.hidden = true;
       ui.status.textContent = 'Neu starten: schreibe deinen Code ohne Ausführen.';
       o.loeschen();
       ta.focus();
@@ -1408,16 +1442,13 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       stand: function () { return submitted ? boxes.map(function (b) { return b.cb.checked ? 1 : 0; }) : null; },
       stelle: function (w) {
         if (submitted || !ta.value.trim()) return;
-        submitted = true;
-        ta.readOnly = true; ta.setAttribute('aria-readonly', 'true');
-        root.classList.add('is-submitted');
+        gesperrt(true);
         if (loesungFrei(root)) ui.zeigeLoesung(true);
         buildScheme(false);
         if (Array.isArray(w.haken) && w.haken.length === boxes.length) {
           boxes.forEach(function (b, i) { b.cb.checked = !!w.haken[i]; });
           if (boxes.some(function (b) { return b.cb.checked; })) buildScheme.zeige();
         }
-        o.submitBtn.hidden = true; o.resetBtn.hidden = false;
         ui.status.textContent = 'Abgegeben. Dein Stand wurde wiederhergestellt; die Tests laufen erst bei einer neuen Abgabe.';
       }
     };

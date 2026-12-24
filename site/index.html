@@ -20,10 +20,8 @@
       </a>
       <nav class="k-nav" aria-label="Hauptnavigation">
         <a href="#leitidee" aria-current="page">Leitidee</a>
-        <a href="#lernpfad">Lernpfad</a>
         <a href="#termin">Ablauf</a>
-        <a href="bibliothek.html">Bibliothek</a>
-        <a href="pap-editor.html">PAP-Editor</a>
+        <a href="bibliothek.html">Befehle</a>
       </nav>
     </div>
   </header>
@@ -33,20 +31,16 @@
       <div>
         <p class="k-title__label">Informatik · Maschinenbau · T4MB1006</p>
         <h1 id="h-titel">Erst der Ablauf, dann der Code</h1>
-        <p class="k-title__lead">20 Termine, mehr als die Hälfte davon Programmieren. Je Termin gibt es eine Lerneinheit zum Verstehen und ein Programmierlabor zum Selbermachen. Alles läuft im Browser, ohne Installation.</p>
+        <p class="k-title__lead">22 Termine, 11 je Semester. In jedem Termin kommt erst die Theorie, dann das Programmieren. Alles läuft im Browser, ohne Installation.</p>
         <div class="k-intro__cta">
-          <a class="k-btn" href="lektionen/v01-ablauf-und-erste-programme.html">Mit V01 starten</a>
-          <a href="#lernpfad">Lernpfad ansehen</a>
+          <a class="k-btn" href="lektionen/v01-ablauf-und-erste-programme.html">Mit Termin 01 starten</a>
         </div>
       </div>
-      <figure>
-        <picture><source srcset="assets/img/hero-lernpfad.webp" type="image/webp"><img src="assets/img/hero-lernpfad.png" alt="Illustration: Lernpfad vom Fundament über das Werkzeug zum Projekt" onerror="this.closest('figure').hidden=true"></picture>
-      </figure>
     </div>
 
     <section class="k-section" id="leitidee" aria-labelledby="h-leit">
       <h2 class="k-section__title" id="h-leit"><span class="k-section__num" aria-hidden="true">1</span> Warum noch programmieren lernen?</h2>
-      <p>Weil KI Code in Sekunden liefern kann – und du in der Praxis trotzdem unterschreibst. Vier Gründe:</p>
+      <p>KI liefert Code in Sekunden, und trotzdem unterschreibst du in der Praxis. Vier Gründe:</p>
       <ol class="k-args">
         <li><strong>Lesen vor Prüfen</strong>Was du nicht lesen kannst, kannst du nicht prüfen. Die Haftung liegt beim Menschen, nicht beim Modell.</li>
         <li><strong>Erst der Plan, dann der Code</strong>Einen Denkfehler findest du im Programmablaufplan in Sekunden, im fertigen Code oft erst nach langem Suchen.</li>
@@ -55,106 +49,27 @@
       </ol>
     </section>
 
-    <section class="k-section" id="lernpfad" aria-labelledby="h-pfad">
-      <h2 class="k-section__title" id="h-pfad"><span class="k-section__num" aria-hidden="true">2</span> Dein Lernpfad</h2>
-      <p>Drei Phasen, 22 Termine. Jeder Termin hat zwei Seiten: die <strong>Lerneinheit</strong> (verstehen: Warum, Theorie, Ausprobieren, Selbstcheck) und das <strong>Programmierlabor</strong> (selbst programmieren, in Präsenz und zu Hause). Jedes Python-Konzept wird einmal eingeführt und danach ständig wiederverwendet. In diesem Prototyp ist V03 fertig; alle anderen Stationen sind in Vorbereitung.</p>
-      <p class="k-small" id="v03-progress" data-lesson-progress="V03" data-total="5" hidden></p>
-      <p class="k-small" id="v03-training" data-a-index="V03" data-total="8" hidden></p>
-      <div class="k-phase">
-          <div class="k-phase__head"><h3>Phase 1 · Fundament</h3><p>V01–V09 · KI als Erklärer, nicht als Generator. Du tippst selbst.</p></div>
-          <ol class="k-path">
-            
-            <li class="k-station k-station--live"><span class="k-station__nr">V01</span><span class="k-station__title">Warum programmieren, wenn KI es kann?</span><span class="k-station__hook">KI-Rechnung um Faktor 1000 falsch</span><span class="k-station__py"><strong>Python:</strong> print, Variablen &amp; Zuweisung, Kommentare, input, Namensregeln</span><span class="k-station__links"><a href="lektionen/v01-ablauf-und-erste-programme.html">Lerneinheit</a><a href="lektionen/v01-labor.html">Labor</a></span></li>
-            
-            <li class="k-station k-station--live"><span class="k-station__nr">V02</span><span class="k-station__title">Bits, Binär, Hex, Zweierkomplement</span><span class="k-station__hook">Encoder-Zähler läuft über</span><span class="k-station__py"><strong>Python:</strong> int, Rechenoperatoren (+ - * / // % **), Operatorrangfolge, int(text), bin()/hex()/int(x, 2)</span><span class="k-station__links"><span>Lerneinheit</span><span>Labor</span></span></li>
-            
-            <li class="k-station k-station--live"><span class="k-station__nr">V03</span><span class="k-station__title">Fließkommazahlen &amp; Datentypen</span><span class="k-station__hook">0.1+0.2, Toleranzen addieren</span><span class="k-station__py"><strong>Python:</strong> float, type(), Typumwandlung, input → Zahl, f-Strings mit Format, math-Modul, math.isclose</span><span class="k-station__links"><span>Lerneinheit</span><span>Labor</span></span></li>
-            
-            <li class="k-station k-station--live"><span class="k-station__nr">V04</span><span class="k-station__title">Logik &amp; Verzweigungen</span><span class="k-station__hook">Zweihand-Sicherheitsschaltung</span><span class="k-station__py"><strong>Python:</strong> bool, Vergleichsoperatoren, and/or/not, if / elif / else, Einrückung</span><span class="k-station__links"><span>Lerneinheit</span><span>Labor</span></span></li>
-            
-            <li class="k-station k-station--live"><span class="k-station__nr">V05</span><span class="k-station__title">Problemanalyse &amp; Programmablaufplan</span><span class="k-station__hook">Der PAP wird zum Prompt</span><span class="k-station__py"><strong>Python:</strong> PAP → Code, verschachtelte Verzweigungen, Eingabe prüfen</span><span class="k-station__links"><span>Lerneinheit</span><span>Labor</span></span></li>
-            
-            <li class="k-station k-station--live"><span class="k-station__nr">V06</span><span class="k-station__title">Schleifen</span><span class="k-station__hook">Abkühlkurve, Newton-Verfahren</span><span class="k-station__py"><strong>Python:</strong> while, for, range, break/continue, Zähler &amp; Summen</span><span class="k-station__links"><span>Lerneinheit</span><span>Labor</span></span></li>
-            
-            <li class="k-station k-station--live"><span class="k-station__nr">V07</span><span class="k-station__title">Funktionen, Zerlegung, KISS/DRY</span><span class="k-station__hook">Wellen-Rechner aus Bausteinen</span><span class="k-station__py"><strong>Python:</strong> def, Parameter, return, Default-Werte, Docstring, lokale Variablen</span><span class="k-station__links"><span>Lerneinheit</span><span>Labor</span></span></li>
-            
-            <li class="k-station k-station--live"><span class="k-station__nr">V08</span><span class="k-station__title">Datenstrukturen (Basis)</span><span class="k-station__hook">Stückliste, Messreihe</span><span class="k-station__py"><strong>Python:</strong> Listen (Index, Slicing, append, len), for über Listen, Tupel, Dictionaries</span><span class="k-station__links"><span>Lerneinheit</span><span>Labor</span></span></li>
-            
-            <li class="k-station k-station--live"><span class="k-station__nr">V09</span><span class="k-station__title">Dateien &amp; Fehlerbehandlung</span><span class="k-station__hook">eigene Smartphone-Messdaten (phyphox)</span><span class="k-station__py"><strong>Python:</strong> Strings (split, strip), with open, csv-Modul, try/except</span><span class="k-station__links"><span>Lerneinheit</span><span>Labor</span></span></li>
-          </ol>
-        </div>
-      <div class="k-phase">
-          <div class="k-phase__head"><h3>Phase 2 · Werkzeug</h3><p>V10–V13 · KI erzeugt, du prüfst (Testfälle vorher von Hand).</p></div>
-          <ol class="k-path">
-            
-            <li class="k-station k-station--live"><span class="k-station__nr">V10</span><span class="k-station__title">Wie funktioniert KI?</span><span class="k-station__hook">warum KI selbstbewusst falsch liegt</span><span class="k-station__py"><strong>Python:</strong> String-Methoden vertieft, List Comprehension, einfacher Tokenizer</span><span class="k-station__links"><span>Lerneinheit</span><span>Labor</span></span></li>
-            
-            <li class="k-station k-station--live"><span class="k-station__nr">V11</span><span class="k-station__title">Programmieren mit Copilot</span><span class="k-station__hook">Prompt A vs. PAP als Prompt</span><span class="k-station__py"><strong>Python:</strong> import, Module &amp; pip, Codespaces/VS Code, Copilot-Workflow</span><span class="k-station__links"><span>Lerneinheit</span><span>Labor</span></span></li>
-            
-            <li class="k-station k-station--live"><span class="k-station__nr">V12</span><span class="k-station__title">Testen &amp; Debuggen von KI-Code</span><span class="k-station__hook">Testfälle von Hand, Grenzwerte</span><span class="k-station__py"><strong>Python:</strong> assert, Testfälle schreiben, Tracebacks lesen, Debugger</span><span class="k-station__links"><span>Lerneinheit</span><span>Labor</span></span></li>
-            
-            <li class="k-station k-station--live"><span class="k-station__nr">V13</span><span class="k-station__title">Laufzeit-Intuition</span><span class="k-station__hook">1 Mio. Messpunkte: Schleife vs. Vektor</span><span class="k-station__py"><strong>Python:</strong> NumPy-Arrays, Vektorisierung, Zeit messen</span><span class="k-station__links"><span>Lerneinheit</span><span>Labor</span></span></li>
-          </ol>
-        </div>
-      <div class="k-phase">
-          <div class="k-phase__head"><h3>Phase 3 · Projekt</h3><p>V14–V22 · Jeweils die letzten 30 Min: kleines Ingenieurwerkzeug mit Copilot.</p></div>
-          <ol class="k-path">
-            
-            <li class="k-station k-station--live"><span class="k-station__nr">V14</span><span class="k-station__title">Visualisierung &amp; Projekt-Kickoff</span><span class="k-station__hook">Diagramme, die täuschen</span><span class="k-station__py"><strong>Python:</strong> matplotlib (plot, Achsen, Einheiten, Subplots)</span><span class="k-station__links"><span>Lerneinheit</span><span>Labor</span><a href="projekt.html">Projekt</a></span></li>
-            
-            <li class="k-station k-station--live"><span class="k-station__nr">V15</span><span class="k-station__title">Datenanalyse mit pandas</span><span class="k-station__hook">Cp/Cpk, SPC-Regelkarte</span><span class="k-station__py"><strong>Python:</strong> pandas (read_csv, Filtern, groupby, describe)</span><span class="k-station__links"><span>Lerneinheit</span><span>Labor</span><a href="projekt.html">Projekt</a></span></li>
-            
-            <li class="k-station k-station--live"><span class="k-station__nr">V16</span><span class="k-station__title">Rechner &amp; Betriebssystem kompakt</span><span class="k-station__hook">Warum ruckelt mein CAD?</span><span class="k-station__py"><strong>Python:</strong> pathlib/os, Dateien durchsuchen, Prozesse/Zeit</span><span class="k-station__links"><span>Lerneinheit</span><span>Labor</span></span></li>
-            
-            <li class="k-station k-station--live"><span class="k-station__nr">V17</span><span class="k-station__title">Netzwerke &amp; Industrie 4.0</span><span class="k-station__hook">IP/Subnetz einer Fertigungszelle, MQTT</span><span class="k-station__py"><strong>Python:</strong> JSON, requests (HTTP-API abfragen)</span><span class="k-station__links"><span>Lerneinheit</span><span>Labor</span><a href="projekt.html">Projekt</a></span></li>
-            
-            <li class="k-station k-station--live"><span class="k-station__nr">V18</span><span class="k-station__title">IT-Sicherheit für Ingenieure</span><span class="k-station__hook">CRA, Firmware-Signatur, KI &amp; vertrauliche Daten</span><span class="k-station__py"><strong>Python:</strong> hashlib, Prüfsummen von Dateien</span><span class="k-station__links"><span>Lerneinheit</span><span>Labor</span><a href="projekt.html">Projekt</a></span></li>
-            
-            <li class="k-station k-station--live"><span class="k-station__nr">V19</span><span class="k-station__title">Datenbanken &amp; SQL</span><span class="k-station__hook">Fertigungsaufträge abfragen, SQL-Injection</span><span class="k-station__py"><strong>Python:</strong> sqlite3, Parameter-Platzhalter</span><span class="k-station__links"><span>Lerneinheit</span><span>Labor</span><a href="projekt.html">Projekt</a></span></li>
-            
-            <li class="k-station k-station--live"><span class="k-station__nr">V20</span><span class="k-station__title">Objekte &amp; CAD-Automatisierung</span><span class="k-station__hook">parametrisches Bauteil per Skript</span><span class="k-station__py"><strong>Python:</strong> class, __init__, Attribute, Methoden (lesen &amp; einfach schreiben)</span><span class="k-station__links"><span>Lerneinheit</span><span>Labor</span></span></li>
-            
-            <li class="k-station k-station--live"><span class="k-station__nr">V21</span><span class="k-station__title">Projektwerkstatt</span><span class="k-station__hook">Werkzeug fertigstellen</span><span class="k-station__py"><strong>Python:</strong> Wiederholung nach Bedarf</span><span class="k-station__links"><span>Werkstatt</span><a href="projekt.html">Projekt</a></span></li>
-            
-            <li class="k-station k-station--live"><span class="k-station__nr">V22</span><span class="k-station__title">Code-Walkthroughs &amp; Klausurtraining</span><span class="k-station__hook">eigenen Code erklären</span><span class="k-station__py"><strong>Python:</strong> Klausuraufgaben von Hand</span><span class="k-station__links"><span>Lerneinheit</span><a href="probeklausur-2026-27.html">Probeklausur</a><a href="klausurtrainer.html">Trainer</a></span></li>
-          </ol>
-        </div>
-    </section>
-
     <section class="k-section" id="termin" aria-labelledby="h-termin">
-      <h2 class="k-section__title" id="h-termin"><span class="k-section__num" aria-hidden="true">3</span> So läuft ein Termin</h2>
-      <p>Jeder Termin hat einen Auftakt und vier Blöcke in Präsenz, dazu das Training zu Hause. Das Training ist Pflicht und fester Bestandteil jedes Termins (Selbststudium laut Modul). Vor dem Termin schaust du Video und Explorables an (freiwillig, aber es lohnt sich). Ab Termin 03 gehört zu Theorie und Labor je eine Vertiefung, die eine Ebene tiefer geht. Was zählt, ist dein Fortschritt: Die App zeigt dir, was du schon gelöst hast.</p>
+      <h2 class="k-section__title" id="h-termin"><span class="k-section__num" aria-hidden="true">2</span> So läuft ein Termin</h2>
+      <p>Der Kurs hat 22 Termine, 11 je Semester. Im 1. Semester baust du dein erstes Spiel, Zahlenraten, und knackst Geheimbotschaften. Im 2. Semester kommen Listen, Messwerte und ein Spielfeld, am Ende steht Schiffe versenken gegen den Computer.</p>
+      <p>Jeder Termin hat zwei Seiten: <strong>Theorie</strong> und <strong>Programmieren</strong>. Die Aufgaben stehen in einer Liste, du gehst sie von oben nach unten durch. Was zählt, ist dein Fortschritt: Die App zeigt dir, was du schon gelöst hast.</p>
       <ol class="k-timeline">
-        <li><span class="k-timeline__time">Auftakt</span><strong>Warm-up</strong><br>Eine Aufgabe aus dem Training des letzten Termins, dazu ein kurzer Rückblick.</li>
-        <li><span class="k-timeline__time">Block 1</span><strong>Theorie-Block</strong><br>Lerneinheit: Explorable ausprobieren, Vorhersage treffen, dann prüfen.</li>
-        <li><span class="k-timeline__time">Block 2</span><strong>Programmieren 1: der Plan zuerst</strong><br>Programmierlabor, Teil A: Werkzeugkasten, Vorgerechnetes Beispiel, Ablauf verfolgen, Plan zeichnen.</li>
-        <li><span class="k-timeline__time">Block 3</span><strong>Programmieren 2: der Code</strong><br>Programmierlabor, Teil A: Zeilen ordnen, Lücken füllen, erste eigene Aufgabe mit automatischen Tests, Fehler finden.</li>
-        <li><span class="k-timeline__time">Block 4</span><strong>Programmieren 3 oder zweiter Theorie-Block, Selbstcheck</strong><br>Je nach Termin Programmieren oder Theorie. Zum Schluss der Selbstcheck: Was nimmst du mit? Und welche Aufgaben erledigst du zu Hause?</li>
-        <li class="is-home"><span class="k-timeline__time">zu Hause</span><strong>Programmierlabor, Teil B: Training</strong><br>Gestufte Aufgaben mit automatischer Prüfung im Browser, auch in der Form der Klausur: Plan auf Papier zeichnen, Plan in Code übertragen, Ausgabe vorhersagen. <span>Beispiel: Training zu Termin 01</span></li>
+        <li><span class="k-timeline__time">zuerst</span><strong>Theorie</strong><br>Verstehen und ausprobieren: erst vermuten, dann prüfen. Am Schluss steht der Selbstcheck.</li>
+        <li><span class="k-timeline__time">danach</span><strong>Programmieren</strong><br>Du schreibst selbst, die App prüft im Browser. Bis zur Marke „Bis hier im Termin“ arbeitest du in der Vorlesung.</li>
+        <li class="is-home"><span class="k-timeline__time">zu Hause</span><strong>Zu Hause weiter</strong><br>Alles unter dieser Marke gehört zum Termin und ist Pflicht. Es kommen auch Aufgaben in der Form der Klausur dran: Plan zeichnen, Plan in Code übertragen, Ausgabe vorhersagen.</li>
+        <li class="is-home"><span class="k-timeline__time">freiwillig</span><strong>Extra</strong><br>Am Ende der Liste stehen Aufgaben für alle, die mehr wollen. Sie zählen nicht zum Fortschritt.</li>
       </ol>
     </section>
 
-    <section class="k-section" id="werkzeuge" aria-labelledby="h-werkzeuge">
-      <h2 class="k-section__title" id="h-werkzeuge"><span class="k-section__num" aria-hidden="true">4</span> Werkzeuge</h2>
-      <ul class="k-werkzeuge">
-        <li><a href="pap-editor.html"><strong>PAP-Editor</strong></a> – Programmablaufpläne nach DIN 66001 per Klick bauen. Daneben entsteht ausführbarer Python-Code, und aus Code wird ein PAP. Export als SVG oder PNG.</li>
-        <li><a href="bibliothek.html"><strong>Befehls-Bibliothek</strong></a> – alle Python-Befehle des Kurses mit Beispiel zum Ausführen, gefiltert nach deinem Stand.</li>
-        <li><a href="klausurtrainer.html"><strong>Klausurtrainer</strong></a> – gemischte Klausuraufgaben aus allen Lektionen: erst auf Papier schreiben, dann aufdecken, prüfen und nach Punkteschema bewerten.</li>
-        <li><a href="probeklausur-2026-27.html"><strong>Probeklausur 2026/27</strong></a> – 90 Minuten, 90 Punkte, mit Musterlösung und Punkteschema, druckbar.</li>
-        <li><a href="werkzeuge/3d-vorschau.html"><strong>3D-Vorschau</strong></a> – Bauteile, die ein Python-Programm berechnet, drehbar ansehen und als STL speichern (ab V20).</li>
-      </ul>
-    </section>
-
     <section class="k-section" id="startklar" aria-labelledby="h-start">
-      <h2 class="k-section__title" id="h-start"><span class="k-section__num" aria-hidden="true">5</span> Startklar in 10 Minuten</h2>
+      <h2 class="k-section__title" id="h-start"><span class="k-section__num" aria-hidden="true">3</span> Startklar</h2>
       <div class="k-start">
         <h3>Alles läuft im Browser</h3>
         <p>Du brauchst keine Installation und keinen Account. Python läuft direkt in der Lern-App, auf dem Laptop oder dem Tablet.</p>
         <ol class="k-steps">
           <li>Öffne die Lern-App in einem aktuellen Browser.</li>
-          <li>Starte mit Termin 01: erst die Lerneinheit, dann das Programmierlabor.</li>
-          <li>Willst du deinen Stand auf mehreren Geräten haben, melde dich unter „Konto“ mit GitHub an. Ohne Konto bleibt er in diesem Browser.</li>
-          <li>Kommst du nicht weiter, frag den Tutor. Er erklärt, verrät aber keine Lösungen. Dafür meldest du dich unter „Konto“ mit GitHub an.</li>
+          <li>Starte mit Termin 01: erst die Theorie, dann das Programmieren.</li>
+          <li>Willst du deinen Stand auf mehreren Geräten haben, melde dich unter „Anmelden“ mit GitHub an. Ohne Konto bleibt er in diesem Browser.</li>
         </ol>
         <div class="hinweis hinweis--achtung"><strong class="hinweis__title">Achtung</strong><p>Du tippst selbst. In der Klausur gibt es keine Hilfsmittel, die Syntax der Kursbausteine und die Symbole des Programmablaufplans musst du im Kopf haben.</p></div>
       </div>
@@ -164,7 +79,7 @@
   <footer class="dhbw-footer k-footer">
     <div class="dhbw-footer__inner">
       <span><span class="dhbw-footer__brand">DHBW Stuttgart</span> · Campus Horb</span>
-      <span>Informatik für Maschinenbau · Studienjahr 2026/27 · Prototyp</span>
+      <span>Informatik für Maschinenbau · Studienjahr 2026/27</span>
     </div>
   </footer>
 

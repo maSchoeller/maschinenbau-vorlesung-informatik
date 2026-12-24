@@ -1,3 +1,4 @@
 from roboter import *
 
-# Fahr bis zur Wand und zähl die Felder.
+# Fahr bis zur Wand,
+# zähl dabei die Felder.

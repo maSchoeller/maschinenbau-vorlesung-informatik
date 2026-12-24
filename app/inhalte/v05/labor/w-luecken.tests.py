@@ -2,7 +2,7 @@
 
 def _pruefe(eingaben, summe):
     mittel = summe / 7
-    pruefe_ausgabe([str(e) for e in eingaben], zahlen=[summe, mittel], toleranz=0.06,
+    pruefe_ausgabe([str(e) for e in eingaben], zahlen=[summe, mittel], toleranz=0.06, zusammen=True,
                    tipps={summe - eingaben[-1]: "Es fehlt ein Tag. Der Stoppwert von range gehört nicht mehr dazu."},
                    bei="Bei den Schritten %s" % ", ".join(str(e) for e in eingaben),
                    beispiel="Woche: %d Schritte, im Schnitt %.1f am Tag" % (summe, mittel))

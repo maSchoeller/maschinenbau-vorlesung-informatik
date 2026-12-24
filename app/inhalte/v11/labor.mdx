@@ -48,20 +48,22 @@ Was ergeben `26 % 26` und `28 % 26`?
 
 </Frage>
 
-<Frage id="g-antwort" typ="output" punkte="1" antwort="7" titel="Funktion mit Antwort">
+<Frage id="g-antwort" typ="output" punkte="1" antwort="3" titel="Funktion mit Antwort">
 
 ```python class="k-code" data-run="nach-antwort"
-def doppelt(x):
-    return 2 * x
+def preis(alter):
+    if alter < 6:
+        return 0
+    return 3
 
-print(doppelt(3) + 1)
+print(preis(5) + preis(6))
 ```
 
 Was gibt das Programm aus?
 
 <Erklaerung>
 
-`doppelt(3)` gibt 6 zurück, dann kommt 1 dazu.
+5 ist kleiner als 6, also 0. Bei 6 gilt das nicht mehr, also 3.
 
 </Erklaerung>
 

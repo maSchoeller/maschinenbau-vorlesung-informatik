@@ -62,7 +62,7 @@ test('Termin 11: Quizantworten und Vorhersagen nachgerechnet', () => {
   assert.equal(richtig('g-verschieben'), '`' + V11.verschluessle('ROT', 3) + '`');
   assert.equal(V11.schiebe('E', Number(richtig('g-haeufig'))), 'H');
   assert.equal(richtig('g-rest'), `${26 % 26} und ${28 % 26}`);
-  assert.equal(antwort('g-antwort'), '7');
+  assert.equal(antwort('g-antwort'), String((5 < 6 ? 0 : 3) + (6 < 6 ? 0 : 3)));
   assert.equal(antwort('g-zaehlen'), '4');
   assert.equal(richtig('g-xor'), `${1 ^ 1} und ${1 ^ 0}`);
   assert.equal(antwort('g-ordchr'), String.fromCharCode('C'.charCodeAt(0) + 2));

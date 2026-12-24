@@ -289,6 +289,93 @@ async function knobelKurs() {
   return { r, anzahl };
 }
 
+/* Arbeitsfläche (Code- und Klausuraufgaben) bei iPad quer, iPad hoch und Laptop:
+   1. Meldezeile: Auch im vollsten Zustand (Kurzergebnis, Meldung, alle Knöpfe samt „Ich hänge“) ist nichts angeschnitten.
+      Der Zustand wird in der Seite nachgestellt, es läuft kein Python.
+   2. 3D-Aufgaben: Nach „Ausführen“ der Musterlösung steht das ganze Bauteil ohne Rollen in der Ausgabe. */
+const FLAECHEN = [{ width: 1180, height: 748, hasTouch: true }, { width: 820, height: 1106, hasTouch: true }, { width: 1440, height: 900, hasTouch: false }];
+
+/* Station und Aufgabe nach vorne holen; die Aufgabe bekommt eine Kennung zum Ansprechen */
+const zeigeAufgabe = (page, id) => page.evaluate(async (id) => {
+  const a = document.querySelector('.a-task[data-id="' + id + '"]'), t = a.closest('.l-task');
+  location.hash = t.id;
+  await new Promise((r) => setTimeout(r, 250));
+  if (a.hidden) t.querySelectorAll('.l-wahl__knopf')[[...t.querySelectorAll('.a-task.l-split')].indexOf(a)].click();
+  if (!a.id) a.id = 'pruef-' + id;
+  return a.id;
+}, id);
+
+async function meldezeilen(page) {
+  const fehler = [];
+  const ids = await page.evaluate(() => [...document.querySelectorAll('.a-task.l-split[data-id]')].filter((a) => a.querySelector('.l-werk > .l-unten .l-neben')).map((a) => a.getAttribute('data-id')));
+  for (const id of ids) {
+    await zeigeAufgabe(page, id);
+    const befund = await page.evaluate((id) => {
+      const a = document.querySelector('.a-task[data-id="' + id + '"]');
+      const melde = a.querySelector('.l-werk > .l-unten > .l-melde'), neben = melde.querySelector('.l-neben');
+      const status = melde.querySelector('.a-status'), sum = melde.querySelector('.a-sum');
+      if (status) status.textContent = 'Ab Mittwoch, 13.01. sichtbar.';
+      if (sum) sum.innerHTML = '<button type="button" class="a-sum__btn">1 von 3 Tests bestanden</button>';
+      neben.querySelectorAll('button[hidden]').forEach((b) => { b.hidden = false; });
+      if (a.getAttribute('data-a') !== 'klausur' && !neben.querySelector('.kp-haengt')) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'k-btn k-btn--small k-btn--ghost kp-haengt'; b.textContent = 'Ich hänge';
+        neben.insertBefore(b, neben.firstChild);
+      }
+      const m = melde.getBoundingClientRect();
+      const weg = [...melde.querySelectorAll('button, .a-status')].filter((x) => x.offsetParent !== null && x.textContent.trim()).filter((x) => {
+        const r = x.getBoundingClientRect();
+        return r.bottom > m.bottom + 1 || r.right > m.right + 1 || r.left < m.left - 1;
+      }).map((x) => x.textContent.trim().slice(0, 30));
+      return weg.length ? 'Meldezeile „' + id + '“: angeschnitten ' + weg.join(', ') : '';
+    }, id);
+    if (befund) fehler.push(befund);
+  }
+  return fehler;
+}
+
+async function bauteilSichtbar(page, termin, id) {
+  const datei = new URL(`../inhalte/${termin}/labor/${id}.solution.py`, import.meta.url);
+  if (!fs.existsSync(datei)) return [];
+  const aid = await zeigeAufgabe(page, id);
+  const werk = page.locator(`#${aid} > .l-werk`);
+  await werk.locator('textarea').first().evaluate((ta, text) => { ta.value = text; ta.dispatchEvent(new Event('input', { bubbles: true })); }, fs.readFileSync(datei, 'utf8'));
+  await werk.getByRole('button', { name: 'Ausführen', exact: true }).click();
+  await werk.locator('.v3d__stage canvas').waitFor({ timeout: 90000 });
+  await page.waitForTimeout(500);
+  const m = await werk.evaluate((w) => {
+    const r = w.querySelector('.l-rollt').getBoundingClientRect(), s = w.querySelector('.v3d__stage').getBoundingClientRect();
+    return { oben: Math.round(s.top - r.top), unten: Math.round(r.bottom - s.bottom), hoch: Math.round(s.height) };
+  });
+  return m.oben < 0 || m.unten < 0 || m.hoch < 150 ? [`3D „${id}“: Bauteil nicht ganz zu sehen (Abstand oben ${m.oben}, unten ${m.unten}, Höhe ${m.hoch})`] : [];
+}
+
+async function flaechenRegeln(browser, liste) {
+  const fehler = [];
+  for (const g of FLAECHEN) {
+    const ctx = await browser.newContext({ viewport: { width: g.width, height: g.height }, hasTouch: g.hasTouch, locale: 'de-DE', serviceWorkers: 'block' });
+    const groesse = `${g.width}x${g.height}`;
+    for (const s of liste.filter((x) => /(^|\/)v\d\d-labor\.html$/.test(x))) {
+      const page = await ctx.newPage();
+      const eigene = [];
+      try {
+        await page.goto(`${basis}/${s}`, { waitUntil: 'load', timeout: 45000 });
+        await page.waitForTimeout(600);
+        const raeumen = () => page.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
+        await raeumen();
+        const bauteile = await page.evaluate(() => [...document.querySelectorAll('.a-task.l-split[data-files*="bauteil3d"][data-a="code"]')].map((a) => a.getAttribute('data-id')));
+        for (const id of bauteile) eigene.push(...(await bauteilSichtbar(page, /(v\d\d)-labor/.exec(s)[1], id)));
+        eigene.push(...(await meldezeilen(page)));
+      } catch (e) { eigene.push('Arbeitsfläche ließ sich nicht prüfen: ' + String(e.message || e).split('\n')[0]); }
+      await page.close();
+      if (eigene.length) { fehler.push({ seite: s, groesse, eigene }); console.log(`FEHLER ${groesse} ${s}\n  - ${eigene.join('\n  - ')}`); }
+      else console.log(`ok     ${groesse} ${s} (Arbeitsfläche)`);
+    }
+    await ctx.close();
+  }
+  return fehler;
+}
+
 async function main() {
   if (!fs.existsSync(DIST)) throw new Error('app/dist fehlt: erst npm run build');
   /* API fehlt: Azure liefert dann 404, der SWA-Emulator ohne --api-location 502 */
@@ -447,6 +534,7 @@ async function main() {
     }
     await ctx.close();
   }
+  fehler.push(...(await flaechenRegeln(browser, liste)));
   await browser.close();
   if (bestandsmaengel.size) {
     const liste = [...bestandsmaengel].sort();

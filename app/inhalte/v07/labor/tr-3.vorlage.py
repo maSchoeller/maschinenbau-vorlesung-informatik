@@ -1,4 +1,4 @@
-# Kosten zwei Preise zusammen 0.30 Euro?
+# Zusammen genau 0.30 Euro?
 a = float(input("Preis 1: "))
 b = float(input("Preis 2: "))
 if gesamt(a, b) == 0.3:

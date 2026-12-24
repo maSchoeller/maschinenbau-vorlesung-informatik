@@ -10,7 +10,7 @@ def _pruefe(n):
                    bei="Bei n = %s" % n, beispiel="fest: %s, abhängig: %s" % (fest, abh))
 
 def test_domino():
-    """n = 7 (Augenzahlen 0 bis 6): fest 49 Durchläufe, abhängig 28"""
+    """n = 7: fest 49 Durchläufe, abhängig 28"""
     _pruefe(7)
 
 def test_klein():

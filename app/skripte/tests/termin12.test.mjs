@@ -189,7 +189,7 @@ test('Termin 12, Vermutungen: die Antwort steht nicht im Text davor', () => {
 });
 
 test('Termin 12, Selbstcheck: sechs Fragen mit zusammen 20 Punkten, jede mit Erklärung und richtiger Antwort', () => {
-  const { text, fragen } = quizDaten('v12');
+  const { text, fragen } = quizDaten('v12-liste');
   assert.equal(fragen.length, 6);
   const punkte = fragen.map((f) => Number(/punkte="(\d+)"/.exec(f[1])[1]));
   assert.deepEqual(punkte, [3, 3, 4, 3, 4, 3]);
@@ -275,7 +275,7 @@ test('Termin 12, Einbindung: drei Bausteine mit Text ohne JavaScript, Adressen u
   assert.equal([...lerneinheit.matchAll(/<Explorable /g)].length, 3, 'genau drei Bausteine');
   assert.equal([...lerneinheit.matchAll(/<Quiz /g)].length, 2, 'zwei Quiz auf einer Seite');
   assert.match(lerneinheit, /<Quiz id="v12-auffrischer">/);
-  assert.match(lerneinheit, /<Quiz id="v12">/);
+  assert.match(lerneinheit, /<Quiz id="v12-liste">/);
   assert.match(lerneinheit, /\.\.\/assets\/js\/explorables-v12\.js/);
   assert.match(lerneinheit, /\.\.\/assets\/css\/v12\.css/);
   assert.match(lerneinheit, /\.\.\/assets\/css\/v05\.css/);

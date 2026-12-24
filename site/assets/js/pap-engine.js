@@ -363,7 +363,7 @@
         out.push({ ind: level, text: 'while ' + condOf(n, 'False') + ':', id: n.id, role: 'while' });
         if (n.body.length) toLines(n.body, level + 1, out); else out.push({ ind: level + 1, text: 'pass', id: n.id, role: 'pass' });
       } else if (n.k === 'for') {
-        out.push({ ind: level, text: 'for ' + (condOf(n, 'i in range(1, 6)')) + ':', id: n.id, role: 'for' });
+        out.push({ ind: level, text: 'for ' + forPy(condOf(n, 'i in range(1, 6)')) + ':', id: n.id, role: 'for' });
         if (n.body.length) toLines(n.body, level + 1, out); else out.push({ ind: level + 1, text: 'pass', id: n.id, role: 'pass' });
       } else if (n.k === 'repeat') {
         out.push({ ind: level, text: 'while True:', id: n.id, role: 'while' });
@@ -403,9 +403,18 @@
     return String(s).replace(/<=/g, '≤').replace(/>=/g, '≥').replace(/!=/g, '≠').replace(/==/g, '=')
       .replace(/\band\b/g, 'und').replace(/\bor\b/g, 'oder').replace(/\bnot\b/g, 'nicht');
   }
+  /* Wer in die Zählschleife schreibt, was die Raute zeigt („i von 1 bis n“, auch mit „, Schritt s“), bekommt „i in range(1, n + 1)“. */
+  function forPy(s) {
+    var m = /^(?:für\s+)?(\w+)\s+von\s+(.+?)\s+bis\s+(.+?)(?:\s*,?\s*Schritt\s+(-?\s*\w+))?$/.exec(s);
+    if (!m) return s;
+    var st = m[4] ? m[4].replace(/\s+/g, '') : '', neg = st.charAt(0) === '-', bis = m[3];
+    var minus = !neg && /^(.+?)\s*-\s*1$/.exec(bis);
+    var ende = /^-?\d+$/.test(bis) ? String(parseInt(bis, 10) + (neg ? -1 : 1)) : minus ? minus[1] : bis + (neg ? ' - 1' : ' + 1');
+    return m[1] + ' in range(' + m[2] + ', ' + ende + (st ? ', ' + st : '') + ')';
+  }
   /* Raute einer Zählschleife: „i in range(1, 11)“ -> „i von 1 bis 10“. Alles, was nicht so aussieht, bleibt wie es ist (nice). */
   function forText(v) {
-    var s = toPy(String(v).trim().replace(/\s*\?+$/, '')), m = /^(\w+)\s+in\s+range\((.*)\)$/.exec(s);
+    var s = forPy(toPy(String(v).trim().replace(/\s*\?+$/, ''))), m = /^(\w+)\s+in\s+range\((.*)\)$/.exec(s);
     if (!m) return nice(s || '…');
     var args = [], depth = 0, cur = '', i, ch;
     for (i = 0; i < m[2].length; i++) {

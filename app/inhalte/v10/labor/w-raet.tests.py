@@ -23,6 +23,11 @@ def _pruefe(geheim):
                           len(ant) + 1: "Jeder Tipp zählt genau einmal."},
                    bei="Bei deiner Zahl %d (Antworten: %s)" % (geheim, ", ".join(ant)),
                    beispiel="Gefunden nach %d Versuchen" % len(ant))
+    # Die Schlusszeile steht einmal da, nicht nach jedem Tipp
+    import re
+    form = [re.sub(r"\d+", "#", z) for z in zeilen(run_program(ant))]
+    if sum(f.endswith(form[-1]) for f in form) > 1:
+        fehler("Die Schlusszeile erscheint nach jedem Tipp", tipp="print steht nach der Schleife, ohne Einrückung.")
 
 def _pruefe_tipps(geheim):
     ant = _antworten(geheim)

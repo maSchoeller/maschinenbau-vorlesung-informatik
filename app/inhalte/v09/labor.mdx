@@ -177,7 +177,7 @@ print(zahl)
 
 <Video name="v09-python" titel="random und Programme zerlegen" fehlt="Video folgt.">
 
-random und ein Programm in Funktionen. Untertitel sind eingeschaltet (Deutsch).
+random und ein Programm in Funktionen. Der zweite Teil gehört zu [In Funktionen zerlegen](#a-zerlegen) weiter unten. Untertitel sind eingeschaltet (Deutsch).
 
 </Video>
 
@@ -304,7 +304,7 @@ melde(a + b)
 
 <Video name="v09-beispiel" titel="Vorgerechnet: Getränkeautomat" fehlt="Video folgt.">
 
-Vorgerechnet: Getränkeautomat zerlegen. Untertitel sind eingeschaltet (Deutsch).
+Vorgerechnet: Getränkeautomat zerlegen. Im Video lautet die Ausgabe etwas anders als oben, das Programm ist dasselbe. Die Frage am Ende beantwortest du im Kopf: Was erscheint bei 1 und 3, wenn die Cola 3.0 kostet? Untertitel sind eingeschaltet (Deutsch).
 
 </Video>
 
@@ -699,17 +699,17 @@ Rückgabe: text
 
 </Extra>
 
-<Extra id="a-fair" titel="Ist der Würfel fair?" sterne="3">
+<Extra id="a-fair" titel="Wie oft kommt ein Pasch?" sterne="3">
 
 <Aufgabe art="code" id="w-fair" data-mode="programm" data-inputs="600">
 
 <div class="a-task__text">
 
-`wurf()` gibt eine gewürfelte Zahl von 1 bis 6 zurück. `anteil_sechsen(n)` würfelt `n`-mal damit und gibt den Anteil der Sechsen zurück. Probier 60 und 6000 Würfe: Was schwankt stärker?
+`wurf()` gibt eine gewürfelte Zahl von 1 bis 6 zurück. Ein Pasch sind zwei Würfel mit gleicher Zahl. `anteil_pasch(n)` würfelt `n`-mal zwei Würfel und gibt den Anteil der Würfe mit Pasch zurück. `:.3f` zeigt drei Nachkommastellen, so wie `:.2f` zwei zeigt. Probier 60 und 6000 Würfe: Was schwankt stärker?
 
 </div>
 
-<Editor datei="labor/w-fair.vorlage.py" aria-label="Python-Code: Ist der Würfel fair?" />
+<Editor datei="labor/w-fair.vorlage.py" aria-label="Python-Code: Wie oft kommt ein Pasch?" />
 
 <Python rolle="tests" datei="labor/w-fair.tests.py" />
 
@@ -718,8 +718,8 @@ Rückgabe: text
 <Tipps>
 
 1. `wurf()` hat nur eine Zeile: Sie gibt zurück, was `random.randint(1, 6)` liefert.
-2. In `anteil_sechsen` brauchst du einen Zähler, der vor der Schleife bei 0 beginnt. In der Schleife fragst du `if wurf() == 6:` und zählst hoch.
-3. Der Anteil ist `sechsen / n`. Die Funktion gibt ihn mit `return` zurück, ganz am Ende, nicht in der Schleife.
+2. In `anteil_pasch` brauchst du einen Zähler, der vor der Schleife bei 0 beginnt. In der Schleife würfelst du `a = wurf()` und `b = wurf()`. Bei `a == b` zählst du hoch.
+3. Der Anteil ist `pasch / n`. Die Funktion gibt ihn mit `return` zurück, ganz am Ende, nicht in der Schleife.
 
 </Tipps>
 
@@ -789,7 +789,7 @@ Anna und Ben spielen mehrere Runden. Jede Runde würfelt zuerst Anna zwei Würfe
 
 <div class="a-task__text">
 
-Der Spielzeug-Rechner kann nur addieren. Schaffst du das auch? Eingelesen werden eine Zahl `a` und ein Exponent `b` (ganze Zahlen, `a` höchstens 10, `b` höchstens 5). Eine Funktion `hoch(a, b)` gibt `a` hoch `b` zurück, **ohne `*` und ohne `**`**. Ausgegeben wird zum Beispiel `2 hoch 10 ist 1024`. Den Satz darfst du anders formulieren. Geprüft wird das Ergebnis.
+Der Spielzeug-Rechner kann nur addieren. Schaffst du das auch? Eingelesen werden eine Zahl `a` und ein Exponent `b` (ganze Zahlen, `a` höchstens 10, `b` höchstens 10). Eine Funktion `hoch(a, b)` gibt `a` hoch `b` zurück, **ohne `*` und ohne `**`**. Ausgegeben wird zum Beispiel `2 hoch 10 ist 1024`. Den Satz darfst du anders formulieren. Geprüft wird das Ergebnis.
 
 </div>
 

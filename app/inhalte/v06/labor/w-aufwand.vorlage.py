@@ -1,5 +1,5 @@
 # fest zählt schon.
-# Es fehlen abhaengig und die Ausgabe.
+# abhaengig und Ausgabe fehlen.
 n = int(input("n: "))
 fest = 0
 abhaengig = 0

@@ -66,8 +66,8 @@ test('Fahren, drehen, nehmen, ablegen, malen, lesen, sagen; jede Aktion trägt i
 });
 
 test('Fehler nennen Stelle und Ursache', mitPython, () => {
-  assert.equal(fahre('>..#', 'vor()\nvor()\nvor()').fehler, 'Vor dem Roboter steht ein Regal (Spalte 4, Zeile 1).');
-  assert.equal(fahre('>.', 'vor()\nvor()').fehler, 'Vor dem Roboter ist die Wand. Er steht in Spalte 2, Zeile 1.');
+  assert.equal(fahre('>..#', 'vor()\nvor()\nvor()').fehler, 'Vor dem Roboter steht ein Regal (Spalte 4, Reihe 1).');
+  assert.equal(fahre('>.', 'vor()\nvor()').fehler, 'Vor dem Roboter ist die Wand. Er steht in Spalte 2, Reihe 1.');
   assert.match(fahre('>.', 'nimm()').fehler, /kein Paket/);
   assert.match(fahre('>.', 'ablegen()').fehler, /trägt kein Paket/);
   assert.match(fahre('>PP', 'vor()\nnimm()\nvor()\nnimm()').fehler, /trägt schon ein Paket/);

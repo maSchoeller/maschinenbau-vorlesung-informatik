@@ -1,5 +1,5 @@
 /* app/lager.css – „Unser Lager“ (app/lager.js): Regal auf „Heute“ und groß am Beamer. Klassen: lg-. */
-.lg { max-width: 640px; }
+.lg { max-width: 640px; margin-top: var(--sp-6); }
 .lg-titel { margin: 0; font-size: var(--fs-md); }
 .lg-zahl { margin: var(--sp-1) 0 0; min-height: 1.15em; font-size: var(--fs-xl); font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .lg-ziel { margin: 0; min-height: 1.5em; font-size: var(--fs-sm); color: var(--k-muted); }

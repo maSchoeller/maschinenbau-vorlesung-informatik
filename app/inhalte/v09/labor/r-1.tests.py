@@ -30,6 +30,13 @@ def test_ohne_abbruch():
             if fehlertext:
                 lauf.fehler(fehlertext, tipp=tipp)
 
+def test_wuerfeln():
+    """Er würfelt in jedem der 200 Schritte neu"""
+    z, aufrufe = mit_zufall([3])
+    if len(aufrufe) < 200:
+        fehler("Erwartet waren 200 Würfe, gewürfelt wurde %d-mal." % len(aufrufe),
+               tipp="random.randint gehört in die Schleife.")
+
 def test_genug_felder():
     """Er färbt mindestens 14 Felder"""
     for lauf, proben in _je_lager():
@@ -54,10 +61,3 @@ def test_beide_richtungen():
         for name, wort in (("links", "links"), ("rechts", "rechts")):
             if name not in befehle:
                 lauf.fehler("Erwartet waren Drehungen in beide Richtungen, nach %s dreht er nie." % wort)
-
-def test_wuerfeln():
-    """Er würfelt in jedem der 200 Schritte neu"""
-    z, aufrufe = mit_zufall([3])
-    if len(aufrufe) < 200:
-        fehler("Erwartet waren 200 Würfe, gewürfelt wurde %d-mal." % len(aufrufe),
-               tipp="random.randint gehört in die Schleife.")

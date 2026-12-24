@@ -8,7 +8,8 @@ def hinweis(geraten, geheim):
     else:
         return "Richtig!"
 
-# Zieh geheim: eine Zahl von 1 bis 100.
+# Zieh geheim: eine Zahl
+# von 1 bis 100.
 # geraten braucht den Startwert 0.
 # Solange geraten nicht geheim ist:
 #     lies einen Tipp ein

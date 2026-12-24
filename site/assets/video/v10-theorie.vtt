@@ -27,19 +27,3 @@ Von Einheit zu Einheit geht es mal 1000. Ein KB sind 1000 Byte, ein MB sind 1000
 7
 00:01:03.326 --> 00:01:19.000
 Eine Textseite hat etwa 2 KB. Ein Foto hat etwa 3 MB. Ein Film hat etwa 2 GB, das sind 2000 MB.
-
-8
-00:01:19.900 --> 00:01:27.400
-Der Rechner kennt nur Zahlen. Darum ist auch jeder Buchstabe eine Zahl. Diese Zuordnung heißt Code.
-
-9
-00:01:27.250 --> 00:01:33.860
-Ein einfacher Code ist ASCII. Er hat 7 Bit, das sind 128 Zeichen.
-
-10
-00:01:33.710 --> 00:01:46.407
-Das große A ist die 65. In Bits ist das 100 0001. Das B ist die 66, das C die 67, und so geht es weiter.
-
-11
-00:01:46.257 --> 00:01:56.430
-Das kleine a ist die 97, in Bits 110 0001. Zwischen groß und klein liegen immer 32.

@@ -15,4 +15,4 @@ def test_muster():
             lauf.fehler("Nebeneinander liegende Felder sehen gleich aus.")
         elif falsch:
             s, z = falsch[0]
-            lauf.fehler("Das Muster stimmt in Spalte %d, Zeile %d nicht." % (s, z))
+            lauf.fehler("Das Muster stimmt in Spalte %d, Reihe %d nicht." % (s, z))

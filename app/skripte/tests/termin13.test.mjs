@@ -149,8 +149,8 @@ test('Termin 13, Vermutungen: die Antwort steht nicht im Text davor, der Ausgang
 });
 
 test('Termin 13, Selbstcheck: sechs Fragen mit zusammen 20 Punkten, jede mit Erklärung und richtiger Antwort', () => {
-  const quiz = /<Quiz id="v13">([\s\S]*?)<\/Quiz>/.exec(lerneinheit);
-  assert.ok(quiz, 'Quiz v13 fehlt');
+  const quiz = /<Quiz id="v13-ki">([\s\S]*?)<\/Quiz>/.exec(lerneinheit);
+  assert.ok(quiz, 'Quiz v13-ki fehlt');
   const fragen = [...quiz[1].matchAll(/<Frage ([^>]*)>([\s\S]*?)<\/Frage>/g)];
   assert.equal(fragen.length, 6);
   const punkte = fragen.map((f) => Number(/punkte="(\d+)"/.exec(f[1])[1]));
@@ -199,7 +199,7 @@ test('Termin 13, Ablaufplan: vier Blöcke mit höchstens 28 verplanten Minuten, 
   const letzter = text(zeilen[4]);
   const [vorAuftrag, auftrag] = letzter.split('Auftrag für zu Hause');
   assert.equal(summe(vorAuftrag), 19);
-  assert.match(auftrag, /Pflicht, zusammen 44 Minuten: Ablauf verfolgen: Summe über eine Liste \(4\), Fehler finden: Das größte Element \(5\), Selbstcheck \(7\), Training \(28\) \(2\)\. Termin 14 beginnt mit Training 1 „Liste durchgehen von Hand“ auf Papier \(1\)/);
+  assert.match(auftrag, /Pflicht, zusammen 44 Minuten: Ablauf verfolgen: Summe über eine Liste \(4\), Fehler finden: Das größte Element \(5\), Selbstcheck \(7\), Zu Hause weiter \(28\) \(2\)\. Termin 14 beginnt mit „Liste durchgehen von Hand“ auf Papier \(1\)/);
   assert.equal(4 + 5 + 7 + 28, 44);
   assert.equal(19 + 2 + 1, 22);
   assert.equal(6 + 8 + 6 + 8, 28, 'Training');

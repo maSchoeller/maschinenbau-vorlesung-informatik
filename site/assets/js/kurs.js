@@ -307,6 +307,11 @@
       var explHTML = explSrc ? explSrc.innerHTML : '';
       if (explSrc) explSrc.hidden = true;
       var fb = el('div', { class: 'k-q__fb', role: 'status', 'aria-live': 'polite', hidden: '' });
+      /* Unsichtbar dahinter liegt die Erklärung und hält ihren Platz frei: nichts rutscht, wenn sie erscheint */
+      var platz = el('div', { class: 'k-q__platz' }), mass = el('div', { class: 'k-q__mass', 'aria-hidden': 'true' });
+      mass.innerHTML = '<strong>Richtig.</strong><div>' + explHTML + '</div>';
+      $$('[id]', mass).forEach(function (n) { n.removeAttribute('id'); });
+      platz.appendChild(fb); platz.appendChild(mass);
       var actions = el('div', { class: 'k-q__actions' });
       var checkBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--ghost', text: 'Prüfen' });
       var retryBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--link', text: 'Nochmal versuchen', hidden: '' });
@@ -351,12 +356,12 @@
           return true;
         };
         q.appendChild(fs); // ensure position
-        q.appendChild(actions); q.appendChild(fb);
+        q.appendChild(actions); q.appendChild(platz);
       } else {
         var input = el('input', { type: 'text', class: 'k-q__input', id: quizId + '-' + id + '-in', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
         var label = el('label', { 'for': input.id, class: 'k-sr', text: 'Deine Antwort' });
         var row = el('div'); row.appendChild(label); row.appendChild(input);
-        q.appendChild(row); q.appendChild(actions); q.appendChild(fb);
+        q.appendChild(row); q.appendChild(actions); q.appendChild(platz);
         var ans = q.getAttribute('data-answer') || '';
         if (type === 'num') {
           input.setAttribute('inputmode', 'decimal');
@@ -437,7 +442,8 @@
         }
         if (explHTML) { var d = el('div'); d.innerHTML = explHTML; fb.appendChild(d); }
         checkBtn.hidden = true; retryBtn.hidden = true; loesungBtn.hidden = true;
-        setTimeout(function () { releasePres(q); }, 0);
+        var anker = stelleWieder ? null : actions;
+        setTimeout(function () { releasePres(q, anker); }, 0);
       }
       /* Eingabe wieder frei und leer: zweiter Versuch */
       function neuerVersuch() {
@@ -1712,8 +1718,26 @@ _result
       }).catch(function () { /* ohne Farben weiter */ });
     }
   }
-  function releasePres(q) {
-    $$('pre[data-run="nach-antwort"]', q).forEach(function (pre) {
+  /* Der Code über der Frage wird nach der Antwort größer: Die Frage bleibt stehen, der Code wächst nach oben weg.
+     Der Editor lädt nach, deshalb gut eine Sekunde lang; wer selbst rollt oder tippt, hat Vorrang. */
+  function halteStelle(anker) {
+    var box = anker.parentElement, y = anker.getBoundingClientRect().top, ende = Date.now() + 1500, aus = false;
+    while (box && box !== document.body && !/auto|scroll/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
+    if (!box || box === document.body) box = document.scrollingElement || document.documentElement;
+    var stopp = function () { aus = true; }, was = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+    was.forEach(function (n) { window.addEventListener(n, stopp, { capture: true, passive: true }); });
+    (function nach() {
+      if (!aus && anker.isConnected && Date.now() < ende) {
+        var d = anker.getBoundingClientRect().top - y;
+        if (Math.abs(d) >= 1) box.scrollTo({ top: box.scrollTop + d, behavior: 'instant' });
+        window.requestAnimationFrame(nach);
+      } else was.forEach(function (n) { window.removeEventListener(n, stopp, { capture: true }); });
+    })();
+  }
+  function releasePres(q, anker) {
+    var pres = $$('pre[data-run="nach-antwort"]', q);
+    if (anker && pres.length) halteStelle(anker);
+    pres.forEach(function (pre) {
       if (pre._kHint && pre._kHint.parentNode) pre._kHint.parentNode.removeChild(pre._kHint);
       pre._kRelease = true;
       convertPre(pre);
@@ -2010,17 +2034,24 @@ _result
     var opts = mische(optsOrig.slice());
     var frage = $('.k-predict__q', predict);
     var st = stand('tipp:' + kurzHash((frage ? frage.textContent : '') + '\n' + optsOrig.map(function (b) { return b.textContent + (b.hasAttribute('data-correct') ? '+' : ''); }).join('\n') + '\n'));
-    function zeige(b) {
+    /* Platz für die Auflösung vorab: längste falsche Antwort samt Erklärung, unsichtbar (kein Sprung beim Antippen) */
+    var lang = opts.map(function (o) { return o.textContent; }).sort(function (a, b) { return b.length - a.length; })[0] || '';
+    res.classList.add('is-vorab'); res.setAttribute('aria-hidden', 'true');
+    res.appendChild(el('strong', { text: 'Dein Tipp war „' + lang + '“, das stimmt nicht. ' }));
+    if (expl) { var vor = el('span'); vor.innerHTML = expl.innerHTML; res.appendChild(vor); }
+    function zeige(b, geklickt) {
       opts.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
       var gut = b.hasAttribute('data-correct');
+      if (res.offsetHeight) { res.style.boxSizing = 'border-box'; res.style.minHeight = res.offsetHeight + 'px'; }   // richtige Antwort ist kürzer: nichts rutscht hoch
+      res.classList.remove('is-vorab'); res.removeAttribute('aria-hidden');
       res.innerHTML = '';
       res.appendChild(el('strong', { text: gut ? 'Dein Tipp „' + b.textContent + '“ stimmt. ' : 'Dein Tipp war „' + b.textContent + '“, das stimmt nicht. ' }));
       if (expl) { var c = el('span'); c.innerHTML = expl.innerHTML; res.appendChild(c); }
-      if (tryBox) setTimeout(function () { releasePres(tryBox); }, 0);
+      if (tryBox) setTimeout(function () { releasePres(tryBox, geklickt ? b : null); }, 0);
     }
     opts.forEach(function (b) {
       b.setAttribute('aria-pressed', 'false');
-      b.addEventListener('click', function () { zeige(b); st.aendern(function () { return { v: 1, t: b.textContent, g: 1 }; }); });
+      b.addEventListener('click', function () { zeige(b, true); st.aendern(function () { return { v: 1, t: b.textContent, g: 1 }; }); });
     });
     st.wiederherstellen(function (w) {
       if (!w || typeof w.t !== 'string') return false;

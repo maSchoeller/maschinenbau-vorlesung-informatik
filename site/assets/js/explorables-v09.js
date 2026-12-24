@@ -458,7 +458,7 @@
       ablaufEl.hidden = !(zerlegt && gelaufen);
       if (zerlegt && gelaufen) ablaufEl.textContent = satzAblauf(folge, ap);
       sperre(zerlegeKnopf, zerlegt); sperre(laufKnopf, !zerlegt);
-      hinweis.hidden = zerlegt;
+      hinweis.textContent = zerlegt ? 'Jetzt kannst du beide Fassungen laufen lassen.' : 'Zum Laufenlassen zerlege zuerst das Programm.';
       einer.hidden = !(zerlegt && gelaufen); zurueckSchritt.hidden = !(zerlegt && gelaufen);
       if (zerlegt && gelaufen) { sperre(einer, ap >= folge.length); sperre(zurueckSchritt, ap === 0); }
       if (ansagen) status.textContent = (vorsatz || '') + (gelaufen ? 'Lang: ' + ausgabeLang(gw, gg) + '. ' + (zerlegt ? 'Zerlegt: ' + ausgabeZerlegt(gw, gg) + '. ' + satzAblauf(folge, ap) : '') : '');

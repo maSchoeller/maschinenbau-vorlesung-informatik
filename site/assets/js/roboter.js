@@ -67,7 +67,7 @@
   }
   function leeren(n) { while (n.firstChild) n.removeChild(n.firstChild); }
   function zelle(k) { var p = k.split(','); return { x: (p[0] - 1) * 100, y: (p[1] - 1) * 100 }; }
-  function ort(k) { var p = k.split(','); return 'Spalte ' + p[0] + ', Zeile ' + p[1]; }
+  function ort(k) { var p = k.split(','); return 'Spalte ' + p[0] + ', Reihe ' + p[1]; }
   function ruhig() { return !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches); }
   function gemerktesTempo() {
     try { var i = TEMPI.map(function (t) { return t[0]; }).indexOf(global.localStorage.getItem(TEMPO_KEY)); return i < 0 ? 1 : i; } catch (e) { return 1; }
@@ -98,8 +98,8 @@
     return e.a + '()';
   }
   function beschreibung(w) {
-    var teile = [w.spalten + ' Spalten, ' + w.zeilen + ' Zeilen.',
-      'Roboter in Spalte ' + w.start.s + ', Zeile ' + w.start.y + ', schaut nach ' + HIMMEL[w.start.r] + '.'];
+    var teile = [w.spalten + ' Spalten, ' + w.zeilen + ' Reihen.',
+      'Roboter in Spalte ' + w.start.s + ', Reihe ' + w.start.y + ', schaut nach ' + HIMMEL[w.start.r] + '.'];
     [['Pakete', w.pakete], ['Ziele', w.ziele], ['Regale', w.regale]].forEach(function (a) {
       var k = Object.keys(a[1]);
       if (k.length) teile.push(a[0] + (k.length > 24 ? ': ' + k.length + ' Felder.' : ': ' + k.map(ort).join('; ') + '.'));
@@ -314,7 +314,7 @@
       if (e && e.a === 'fehler') { zeileUnd((e.z ? 'Zeile ' + e.z + ': ' : '') + e.t, true); return; }
       var hinweise = '';
       if (fahrt.klammern.length) hinweise = ' Fehlen die Klammern? In Zeile ' + fahrt.klammern[0][0] + ' steht ' + fahrt.klammern[0][1] + ' ohne ().';
-      else if (!n) hinweise = ' Ruf einen Befehl auf, zum Beispiel vor().';
+      else if (!n) hinweise = ' Steht rechts kein Fehler, fehlt ein Aufruf wie vor().';
       if (!n) { zeileUnd('Der Roboter hat nichts gemacht.' + hinweise, true); return; }
       var letzter = stand[n].schritt, scheitert = gescheitert === nr ? ' Hier scheitert die Prüfung.' : '';
       if (i === 0) {

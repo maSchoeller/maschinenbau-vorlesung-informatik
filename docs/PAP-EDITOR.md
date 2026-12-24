@@ -45,7 +45,7 @@ host.innerHTML = KursPAP.figure([
 | Eingabe | `x = float(input("x: "))`, `int(...)`, oder nur `input(...)` |
 | Ausgabe | `print(…)` |
 | Operation | Anweisung |
-| Unterprogramm | Funktionsaufruf, z. B. `abs(-3)` |
+| Unterprogramm | Funktionsaufruf, z. B. `text = urteil(a, b)` |
 | Verzweigung | `if`; Raute direkt im Nein-Zweig → `elif`; sonst `else:` |
 | Schleife kopfgesteuert | `while bedingung:` |
 | Zählschleife | `for i in range(1, 6):` (im PAP eine Raute mit Rückführung; sie zeigt „i von 1 bis 5?“: `range(a, b)` wird zu „von a bis b − 1“ mit ausgerechneter Zahl, `range(a, n + 1)` zu „von a bis n“, `range(b)` zu „von 0 bis b − 1“; mit Schrittweite (ab Termin 06) wird `range(2, 20, 3)` zu „i von 2 bis 19, Schritt 3“, `range(0, hoehe + 1, abstand)` zu „y von 0 bis hoehe, Schritt abstand“ und `range(5, 0, -1)` zu „i von 5 bis 1, Schritt −1“ („bis“ heißt „nicht weiter als“; bei negativem Schritt nur mit Zahlen), alles andere bleibt wie getippt) |

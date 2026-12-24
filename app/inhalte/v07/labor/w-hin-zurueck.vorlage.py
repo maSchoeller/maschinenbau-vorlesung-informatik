@@ -1,4 +1,5 @@
-# fahrenheit gibt es schon, celsius schreibst du.
+# fahrenheit gibt es schon,
+# celsius schreibst du.
 def fahrenheit(c):
     return c * 9 / 5 + 32
 
@@ -7,8 +8,10 @@ def fahrenheit(c):
 x = float(input("Grad Celsius: "))
 hin = fahrenheit(x)
 zurueck = celsius(hin)
-print(f"Hin: {hin:.1f} Grad Fahrenheit")
-print(f"Zurück: {zurueck:.1f} Grad Celsius")
+print(f"Hin: {hin:.1f} °F")
+print(f"Zurück: {zurueck:.1f} °C")
 
-# 2. Hier die Probe: Kommt zurueck bei x an?
-# Gib "Probe: stimmt" oder "Probe: stimmt nicht" aus.
+# 2. Hier die Probe:
+# Kommt zurueck bei x an?
+# Gib "Probe: stimmt" oder
+# "Probe: stimmt nicht" aus.

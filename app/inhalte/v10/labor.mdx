@@ -48,20 +48,20 @@ Bei `randint` gehören beide Grenzen dazu. Bei `range(3, 6)` wäre die 6 nicht d
 
 </Frage>
 
-<Frage id="rueckgabe" typ="output" punkte="1" antwort="7" titel="Funktion mit Rückgabe">
+<Frage id="rueckgabe" typ="output" punkte="1" antwort="3" titel="Funktion mit Rückgabe">
 
 Was gibt das Programm aus?
 
 ```python class="k-code" data-run="nach-antwort"
-def doppelt(x):
-    return x * 2
+def rest(a, b):
+    return a % b
 
-print(doppelt(3) + 1)
+print(rest(17, 5) + 1)
 ```
 
 <Erklaerung>
 
-`doppelt(3)` gibt 6 zurück. Damit wird weitergerechnet: 6 + 1 ist 7.
+`rest(17, 5)` gibt 2 zurück. Damit wird weitergerechnet: 2 + 1 ist 3.
 
 </Erklaerung>
 
@@ -88,16 +88,16 @@ print(zahl)
 
 <Frage id="rest" typ="mc" punkte="1" titel="Rest">
 
-Was ergibt `17 % 5`?
+Was ergibt `23 % 4`?
 
-- [x] 2
-- 3
+- [x] 3
+- 4
 - 5
-- 12
+- 19
 
 <Erklaerung>
 
-5 passt dreimal in 17, das sind 15. Übrig bleiben 2.
+4 passt fünfmal in 23, das sind 20. Übrig bleiben 3.
 
 </Erklaerung>
 
@@ -377,7 +377,7 @@ while weiter == "ja":
 
 <Video name="v10-python" titel="Mehr als ein Grund zum Aufhören" fehlt="Video folgt.">
 
-Mehr als ein Grund zum Aufhören. Untertitel sind eingeschaltet (Deutsch).
+Mehr als ein Grund zum Aufhören: `and` und „Noch einmal?“. Die Mitte, die das Video am Anfang ankündigt, brauchst du nur für das Extra [Der Rechner rät](#a-raet). Untertitel sind eingeschaltet (Deutsch).
 
 </Video>
 
@@ -395,7 +395,7 @@ Mehr als ein Grund zum Aufhören. Untertitel sind eingeschaltet (Deutsch).
 
 Deine Hinweise enthalten „zu klein“, „zu groß“ und „richtig“. Beispiel bei der Zahl 30: Tipps 50, 20, 30 ergeben Zu groß, Zu klein, Richtig!, `Versuche: 3`.
 
-Wenn du willst: Frag „Noch einmal?“ oder erlaub höchstens 10 Versuche.
+Wenn du willst: Frag `Noch einmal? (ja/nein)`, bei `nein` ist Schluss. Oder erlaub höchstens 10 Versuche.
 
 </div>
 

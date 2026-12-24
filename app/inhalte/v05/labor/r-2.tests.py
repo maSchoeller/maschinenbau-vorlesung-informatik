@@ -25,4 +25,5 @@ def test_anzahl():
         elif len(mit_zahl) > 1:
             lauf.fehler("Es erscheinen %d Zeilen mit Zahlen statt einer." % len(mit_zahl), tipp="Ausgegeben wird erst, wenn der Gang zu Ende ist.")
         elif soll not in zahlen(mit_zahl[0]):
-            lauf.fehler("%d Pakete erwartet, ausgegeben wurde: %s" % (soll, mit_zahl[0]))
+            lauf.fehler("%d Pakete erwartet, ausgegeben wurde: %s" % (soll, mit_zahl[0]),
+                        tipp="Auf dem letzten Feld fragt der Roboter nicht mehr. Erst fahren, dann fragen." if soll - 1 in zahlen(mit_zahl[0]) else None)

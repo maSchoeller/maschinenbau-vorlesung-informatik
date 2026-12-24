@@ -181,7 +181,7 @@ print("fertig")
 
 <Video name="v05-python" titel="for, range und if ohne else" fehlt="Video folgt.">
 
-for, range und if ohne else. Untertitel sind eingeschaltet (Deutsch).
+for und range. Der zweite Teil über if ohne else kommt weiter unten bei [Nur wenn](#a-wenn) dran. Untertitel sind eingeschaltet (Deutsch).
 
 </Video>
 
@@ -196,6 +196,8 @@ for, range und if ohne else. Untertitel sind eingeschaltet (Deutsch).
 <div class="a-task__text">
 
 Er kann `vor()`, `links()`, `rechts()`, `nimm()` und `ablegen()`. Unter dem Lager spielst du die Fahrt ab.
+
+Die erste Zeile `from roboter import *` holt die Befehle des Roboters ins Programm. Lass sie stehen.
 
 **Auftrag:** Dasselbe mit zwei Zählschleifen und höchstens 7 Befehlszeilen (ohne `from`).
 
@@ -318,7 +320,7 @@ Für den Baustein wird JavaScript benötigt. Mit 8, 10, 4, 8 wächst die Summe a
 n = int(input("Wie viele Tage? "))
 summe = 0
 for i in range(1, n + 1):
-    minuten = int(input(f"Minuten an Tag {i}: "))
+    minuten = int(input(f"Tag {i}: "))
     summe = summe + minuten
 print("Im Schnitt:", summe / n)
 ```
@@ -339,7 +341,7 @@ Vorgerechnet: Pendelzeit. Untertitel sind eingeschaltet (Deutsch).
 
 <Station id="a-luecken" titel="Wochenschritte" teil="A" art="ueben" sterne="1">
 
-<p class="l-task__intro">Eingelesen werden die Schritte an 7 Tagen. Ausgegeben werden die Summe und der Durchschnitt am Tag. Ergänze die vier Lücken.</p>
+<p class="l-task__intro">Eingelesen werden die Schritte an 7 Tagen. Ausgegeben werden die Summe und der Durchschnitt am Tag. Ergänze die vier Lücken. <code class="k-i">:.1f</code> zeigt eine Nachkommastelle, so wie <code class="k-i">:.2f</code> zwei zeigt.</p>
 
 <Aufgabe art="gap" id="w-luecken" data-mode="programm">
 
@@ -359,10 +361,11 @@ Ausgabe: summe, mittel
 ```text class="a-gap__src" data-run="no"
 summe = @@0@@
 @@for@@ i in range(1, @@8@@):
-    schritte = int(input(f"Schritte an Tag {i}: "))
+    schritte = int(input(f"Tag {i}: "))
     summe = @@summe@@ + schritte
 mittel = summe / 7
-print(f"{summe} Schritte, {mittel:.1f} am Tag")
+print(f"{summe} Schritte")
+print(f"{mittel:.1f} am Tag")
 ```
 
 <Python rolle="tests" datei="labor/w-luecken.tests.py" />

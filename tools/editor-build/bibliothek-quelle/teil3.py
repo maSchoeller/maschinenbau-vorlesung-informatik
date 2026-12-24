@@ -370,7 +370,7 @@ S("tokenizer", "Tokenizer", AU, "V10", "lesen",
   "text.split()  → vereinfachter Tokenizer", ["split"])
 S("import", "import & Module", AU, "V11", "kopf",
   "Holt fremden Code in dein Programm: import modul, from modul import name.",
-  "import modul    from modul import name    import modul as kurz", ["import-math"], bez=["from"])
+  "import modul    from modul import name    import modul as kurz", ["import-math"], bez=["import-Module"])
 S("pip", "pip install", AU, "V11", "lesen",
   "Installiert zusätzliche Pakete aus dem Internet (Terminal).",
   "pip install paketname", [])

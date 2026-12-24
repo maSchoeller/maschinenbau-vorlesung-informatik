@@ -1276,7 +1276,7 @@
    "id": "not",
    "name": "not",
    "kategorie": "Bedingungen",
-   "eingefuehrt": "einem späteren Termin",
+   "eingefuehrt": "V04",
    "ampel": "kopf",
    "kurz": "Dreht einen Wahrheitswert um.",
    "syntax": "not bedingung",
@@ -1307,7 +1307,6 @@
    ],
    "lauffaehig": true,
    "suchbegriffe": [],
-   "eingefuehrt_alt": "V04",
    "beispiel_ausgabe": "True\nMaschine darf starten",
    "typische_fehler": [
     {
@@ -3054,7 +3053,7 @@
     "import-math"
    ],
    "bezeichner": [
-    "from"
+    "import-Module"
    ],
    "eingefuehrt_alt": "V11"
   },
@@ -6271,6 +6270,95 @@
      "beschreibung": "len vergessen",
      "code": "w = [1, 2, 3]\nfor i in range(w):\n    print(i)",
      "meldung": "TypeError: 'list' object cannot be interpreted as an integer"
+    }
+   ]
+  },
+  {
+   "id": "roboter-import",
+   "name": "from roboter import *",
+   "kategorie": "Roboter im Lager",
+   "eingefuehrt": "V05",
+   "ampel": "lesen",
+   "kurz": "Holt die Befehle des Lagerroboters in dein Programm.",
+   "syntax": "from roboter import *",
+   "erklaerung": "Diese Zeile steht ganz oben im Programm. Danach kennt Python vor(), links(), rechts(), nimm(), ablegen(), frei() und paket_da(). In den Aufgaben steht die Zeile schon da, lass sie stehen. Mit halle(6, 4) baust du dir eine leere Halle zum Ausprobieren.",
+   "beispiel": "from roboter import *\nhalle(6, 4)\nfor i in range(3):\n    vor()\nprint(frei())",
+   "wann_nutzen": "In jedem Programm, das den Lagerroboter steuert.",
+   "transfer": [
+    {
+     "situation": "Fahren, bis die Wand kommt",
+     "code": "from roboter import *\nhalle(6, 4)\nwhile frei():\n    vor()\nprint(\"Wand erreicht\")"
+    },
+    {
+     "situation": "Einmal abbiegen",
+     "code": "from roboter import *\nhalle(6, 4)\nvor()\nrechts()\nvor()\nprint(frei())"
+    }
+   ],
+   "verwandt": [
+    "for",
+    "while"
+   ],
+   "bezeichner": [
+    "from"
+   ],
+   "lauffaehig": false,
+   "suchbegriffe": [],
+   "beispiel_ausgabe": "True",
+   "typische_fehler": [
+    {
+     "beschreibung": "Zeile mit import vergessen",
+     "code": "vor()",
+     "meldung": "NameError: name 'vor' is not defined"
+    },
+    {
+     "beschreibung": "Gegen die Wand gefahren",
+     "code": "from roboter import *\nhalle(3, 1)\nfor i in range(5):\n    vor()",
+     "meldung": "RoboterFehler: Vor dem Roboter ist die Wand. Er steht in Spalte 3, Reihe 1."
+    }
+   ]
+  },
+  {
+   "id": "for-text",
+   "name": "for zeichen in text",
+   "kategorie": "Schleifen",
+   "eingefuehrt": "V11",
+   "ampel": "kopf",
+   "kurz": "Geht einen Text Zeichen für Zeichen durch.",
+   "syntax": "for zeichen in text:\n    anweisungen",
+   "erklaerung": "Die Schleifenvariable bekommt nacheinander jedes Zeichen des Textes, auch Leerzeichen und Ziffern. Die Schleife läuft so oft, wie der Text Zeichen hat.",
+   "beispiel": "wort = \"HALLO\"\nfor zeichen in wort:\n    print(zeichen)",
+   "wann_nutzen": "Wenn du in einem Text etwas zählen oder jedes Zeichen verändern willst.",
+   "transfer": [
+    {
+     "situation": "Ein Zeichen zählen",
+     "code": "anzahl = 0\nfor zeichen in \"ANANAS\":\n    if zeichen == \"A\":\n        anzahl = anzahl + 1\nprint(anzahl)"
+    },
+    {
+     "situation": "Neuen Text aufbauen",
+     "code": "neu = \"\"\nfor zeichen in \"OTTO\":\n    neu = neu + zeichen + \".\"\nprint(neu)"
+    }
+   ],
+   "verwandt": [
+    "for",
+    "ord-chr",
+    "str-text"
+   ],
+   "bezeichner": [
+    "for zeichen in"
+   ],
+   "lauffaehig": true,
+   "suchbegriffe": [],
+   "beispiel_ausgabe": "H\nA\nL\nL\nO",
+   "typische_fehler": [
+    {
+     "beschreibung": "Doppelpunkt vergessen",
+     "code": "for zeichen in \"AB\"\n    print(zeichen)",
+     "meldung": "SyntaxError: expected ':'"
+    },
+    {
+     "beschreibung": "Einrückung vergessen",
+     "code": "for zeichen in \"AB\":\nprint(zeichen)",
+     "meldung": "IndentationError: expected an indented block after 'for' statement on line 2"
     }
    ]
   }

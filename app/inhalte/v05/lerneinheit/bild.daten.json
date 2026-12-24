@@ -1,9 +1,9 @@
 {
  "sprache": "tabelle",
  "code": [
-  "Muster = ##....##",
-  "Muster = #.####.#",
-  "Muster = .#....#.",
+  "Bildzeile 5: ##....##",
+  "Bildzeile 6: #.####.#",
+  "Bildzeile 7: .#....#.",
   "Bild = 8 x 8 Pixel mit 256 Graustufen"
  ],
  "vars": [
@@ -18,19 +18,19 @@
   {
    "line": 1,
    "set": { "Bits": "11000011", "Zahl": "195" },
-   "frage": "Zeile 5 des Bildes: Ein # ist eine 1, ein Punkt eine 0. Trag die acht Bits ein (die Lücke in der Mitte darfst du weglassen) und die Zahl dazu, ohne Anführungszeichen.",
+   "frage": "Bildzeile 5: Ein # ist eine 1, ein Punkt eine 0. Trag die acht Bits ein (die Lücke in der Mitte darfst du weglassen) und die Zahl dazu, ohne Anführungszeichen.",
    "hint": "Schreib unter jedes Zeichen 1 oder 0 und addier die Stellenwerte 128, 64, 32, 16, 8, 4, 2, 1 über den Einsen."
   },
   {
    "line": 2,
    "set": { "Bits": "10111101", "Zahl": "189" },
-   "frage": "Zeile 6 des Bildes: Trag die acht Bits und die Zahl ein, ohne Anführungszeichen.",
+   "frage": "Bildzeile 6: Trag die acht Bits und die Zahl ein, ohne Anführungszeichen.",
    "hint": "Schreib unter jedes Zeichen 1 oder 0 und addier die Stellenwerte 128, 64, 32, 16, 8, 4, 2, 1 über den Einsen."
   },
   {
    "line": 3,
    "set": { "Bits": "01000010", "Zahl": "66" },
-   "frage": "Zeile 7 des Bildes: Trag die acht Bits und die Zahl ein, ohne Anführungszeichen.",
+   "frage": "Bildzeile 7: Trag die acht Bits und die Zahl ein, ohne Anführungszeichen.",
    "hint": "Schreib unter jedes Zeichen 1 oder 0 und addier die Stellenwerte 128, 64, 32, 16, 8, 4, 2, 1 über den Einsen."
   },
   {

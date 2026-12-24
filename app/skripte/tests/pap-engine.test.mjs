@@ -265,3 +265,10 @@ test('Schleife über eine Liste: Raute heißt „p in punkte?“, Code bleibt fo
   const svg = P.svgAll(baum);
   assert.ok(String(svg).includes('p in punkte?'));
 });
+
+test('Zählschleife: „i von 1 bis n“ im Feld wird zu range, die Raute zeigt denselben Text', () => {
+  for (const [eingabe, kopf] of [['i von 1 bis n', 'for i in range(1, n + 1):'], ['i von 1 bis 5?', 'for i in range(1, 6):'], ['i von 1 bis n - 1', 'for i in range(1, n):'], ['i von 5 bis 1, Schritt −1', 'for i in range(5, 0, -1):']]) {
+    assert.equal(P.toText([P.nFor(eingabe, [])]).split('\n')[0], kopf);
+    assert.equal(P.forText(eingabe), eingabe.replace('?', '').replace(' - ', ' − '));
+  }
+});

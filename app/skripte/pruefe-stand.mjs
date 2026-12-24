@@ -185,11 +185,11 @@ async function klausur(k) {
     abgegeben: a.classList.contains('is-submitted'),
     gesperrt: a.querySelector('textarea').readOnly,
     haken: [...a.querySelectorAll('.a-scheme__item input')].map((c) => (c.checked ? 1 : 0)),
-    abgabeKnopf: [...a.querySelectorAll('button')].filter((b) => /Abgeben/.test(b.textContent)).every((b) => b.hidden),
+    verbessern: [...a.querySelectorAll('button')].some((b) => /Verbessern/.test(b.textContent) && !b.hidden),
     neu: [...a.querySelectorAll('button')].some((b) => /Neu schreiben/.test(b.textContent) && !b.hidden),
     text: a.querySelector('.a-scheme__score').textContent
   }));
-  pruefe(zustand.abgegeben && zustand.gesperrt && zustand.abgabeKnopf && zustand.neu, 'Nach dem Neuladen: abgegeben, Code gesperrt, „Neu schreiben“ da', zustand);
+  pruefe(zustand.abgegeben && zustand.gesperrt && zustand.verbessern && zustand.neu, 'Nach dem Neuladen: abgegeben, Code gesperrt, „Verbessern“ und „Neu schreiben“ da', zustand);
   pruefe(zustand.haken[0] === 1 && zustand.haken.slice(1).every((h) => h === 0) && /Du gibst dir \d+ von \d+ Punkten/.test(zustand.text), 'Haken und Punktestand sind wieder da', zustand.haken.join(','));
   pruefe(/verdienst/.test(await editorText(p, 'tr-4')), 'Der abgegebene Code ist wieder da');
   await t.locator('button', { hasText: 'Neu schreiben' }).click();

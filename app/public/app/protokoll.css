@@ -20,4 +20,4 @@ body.kp-mit-leiste { padding-bottom: 88px; }
 /* Aufgabenliste im Labor und die Spalten der PAP-Werkbank rollen selbst oder stehen fest: Sie enden über der Leiste */
 @media (min-width: 1024px) { body.kp-mit-leiste .lab__list { max-height: calc(100vh - var(--app-oben, 0px) - 88px); } }
 
-@media print { .kp-zeile, .kp-hinweis { display: none; } body.kp-mit-leiste { padding-bottom: 0; } }
+@media print { .kp-zeile, .kp-haengt, .kp-hinweis { display: none; } body.kp-mit-leiste { padding-bottom: 0; } }

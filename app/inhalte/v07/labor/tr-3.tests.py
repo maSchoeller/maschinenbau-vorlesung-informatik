@@ -3,6 +3,9 @@
 def _pruefe(a, b, passt):
     bei = "Bei den Preisen %s und %s" % (a, b)
     if passt:
+        text = run_program([str(a), str(b)])
+        if enthaelt(text[run_program.__globals__.get("_NACH_EINGABE", [0])[0]:], "nicht"):
+            fehler("Erwartet war: Passt", ausgabe="Passt nicht", tipp="%s + %s ist im Speicher nicht genau 0.3. Runde die Summe vor dem Vergleich." % (a, b))
         pruefe_ausgabe([a, b], woerter=["passt"], nicht=["nicht"], bei=bei, beispiel="Passt")
     else:
         pruefe_ausgabe([a, b], woerter=["passt", "nicht"], bei=bei, beispiel="Passt nicht")

@@ -18,20 +18,6 @@ def test_ohne_abbruch():
             lauf.fehler("Das Programm rechnet mit Text statt mit einer Zahl.", tipp="lies() liefert Text. Mach mit int(...) eine Zahl daraus.")
     pruefe_ohne_abbruch()
 
-def test_sortiert():
-    """Pakete mit gerader Zahl liegen oben, die anderen noch im Gang"""
-    pruefe_ohne_abbruch()
-    for lauf in fahrten():
-        soll = _soll(lauf.start)
-        ist = set(lauf.pakete)
-        falsch = sorted(soll - ist)
-        if falsch or lauf.traegt:
-            if lauf.traegt:
-                lauf.fehler("Der Roboter trägt am Ende noch ein Paket.")
-            spalte, zeile = falsch[0]
-            wo = "oben" if zeile == 1 else "im Gang"
-            lauf.fehler("Das Paket aus Spalte %d sollte %s liegen." % (spalte, wo))
-
 def _funktion():
     # Nur die Funktion aus dem Programm nehmen, ohne die Fahrt.
     import ast
@@ -53,3 +39,17 @@ def test_ist_gerade():
             fehler("ist_gerade(%d) gibt nichts zurück" % zahl, tipp="print zeigt nur an. Die Funktion braucht return.")
         if antwort is not soll:
             fehler("ist_gerade(%d) gibt %r statt %s" % (zahl, antwort, soll))
+
+def test_sortiert():
+    """Pakete mit gerader Zahl liegen oben, die anderen noch im Gang"""
+    pruefe_ohne_abbruch()
+    for lauf in fahrten():
+        soll = _soll(lauf.start)
+        ist = set(lauf.pakete)
+        falsch = sorted(soll - ist)
+        if falsch or lauf.traegt:
+            if lauf.traegt:
+                lauf.fehler("Der Roboter trägt am Ende noch ein Paket.")
+            spalte, zeile = falsch[0]
+            wo = "oben" if zeile == 1 else "im Gang"
+            lauf.fehler("Das Paket aus Spalte %d sollte %s liegen." % (spalte, wo))

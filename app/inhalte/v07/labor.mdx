@@ -163,12 +163,6 @@ linie()
 
 </Syntaxkarte>
 
-<Video name="v07-python" titel="hoch lesen, def, return, type und round" fehlt="Video folgt.">
-
-Überblick über den Termin: hoch lesen, def, return, type und round. Parameter und `return` kommen gleich noch einzeln dran. Untertitel sind eingeschaltet (Deutsch).
-
-</Video>
-
 </Station>
 
 <Station id="a-dreh" titel="Dreh dich um" teil="A" art="ueben" sterne="1">
@@ -383,9 +377,19 @@ Rückgabe: grad
 
 <Video name="v07-beispiel" titel="Vorgerechnet: Fahrenheit" fehlt="Video folgt.">
 
-Vorgerechnet: Fahrenheit. Untertitel sind eingeschaltet (Deutsch).
+Vorgerechnet: Fahrenheit. Die Frage am Ende probierst du mit dem Programm darunter aus. Untertitel sind eingeschaltet (Deutsch).
 
 </Video>
+
+```python data-stdin="20"
+def fahrenheit(c):
+    grad = c * 9 / 5 + 32
+    return grad
+
+celsius = float(input("°C: "))
+fahr = fahrenheit(celsius)
+print(f"Fahrenheit: {fahr:.2f}")
+```
 
 </Station>
 
@@ -417,8 +421,6 @@ for runde in range(1, 4):
 </Tipps>
 
 </Aufgabe>
-
-<p class="k-small k-muted">Probier danach <code class="k-i">print</code> statt der zweiten Lücke und lies, was passiert.</p>
 
 </Station>
 
@@ -521,6 +523,12 @@ print(round(celsius(fahrenheit(18.4)), 2) == 18.4)
 </Frage>
 
 </Quiz>
+
+<Video name="v07-python" titel="Zum Nachschauen: hoch lesen, def, return, type und round" fehlt="Video folgt.">
+
+Zum Nachschauen: hoch lesen, `def`, `return`, `type` und `round` in einem Video. Untertitel sind eingeschaltet (Deutsch).
+
+</Video>
 
 </Station>
 

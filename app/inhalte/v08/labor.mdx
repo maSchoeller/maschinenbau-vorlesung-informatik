@@ -195,12 +195,6 @@ Erklärvideo: Zahl oder Text? Untertitel sind eingeschaltet (Deutsch).
 
 </Video>
 
-<Video name="v08-python" titel="Python-Karten: Text, umwandeln, Namen, Rest" fehlt="Video folgt.">
-
-Python-Karten: Text, umwandeln, Namen, Rest. Untertitel sind eingeschaltet (Deutsch).
-
-</Video>
-
 </Station>
 
 <Station id="t-3" titel="Bonus zu den Punkten" teil="A" art="ueben" sterne="1">
@@ -376,9 +370,28 @@ if passt(60):
 
 <Video name="v08-beispiel" titel="Vorgerechnet: Fingerspiel" fehlt="Video folgt.">
 
-Vorgerechnet: Fingerspiel. Untertitel sind eingeschaltet (Deutsch).
+Vorgerechnet: Fingerspiel. Den Plan von `sieger` musst du nicht zeichnen. Die Frage am Ende probierst du mit dem Programm darunter aus. Untertitel sind eingeschaltet (Deutsch).
 
 </Video>
+
+```python data-stdin="2\n3"
+def ist_gerade(n):
+    if n % 2 == 0:
+        return True
+    else:
+        return False
+
+def sieger(summe):
+    if ist_gerade(summe):
+        return "Anna"
+    else:
+        return "Ben"
+
+anna = int(input("Finger von Anna: "))
+ben = int(input("Finger von Ben: "))
+wer = sieger(anna + ben)
+print("Sieger:", wer)
+```
 
 </Station>
 
@@ -427,14 +440,14 @@ Eine Schraube hat unten einen Kopf, darauf steht der Schaft. Der Kopf ist doppel
 **Auftrag:** Schreib `schraube(d, l)` nach dem Plan, `d` ist der Durchmesser des Schafts, `l` seine Länge.
 
 - `zylinder(durchmesser, laenge)` baut einen Zylinder.
-- `verschiebe(körper, dx, dy, dz)` schiebt ihn, `dz` geht nach oben.
+- `verschiebe(körper, dx, dy, dz)` gibt den verschobenen Körper zurück, `dz` geht nach oben.
 - `vereinige(a, b)` fügt zwei Körper zusammen.
 
 <Plan titel="Schraube, Funktion">
 
 ```text
 Funktion: schraube(d, l)
-kopf = Zylinder, Durchmesser 2 · d, Länge d
+kopf = Zylinder, Durchmesser 2 * d, Länge d
 schaft = Zylinder, Durchmesser d, Länge l, um d nach oben gesetzt
 Rückgabe: Kopf und Schaft vereinigt
 ```
@@ -630,6 +643,12 @@ print(meldung(9))
 </Frage>
 
 </Quiz>
+
+<Video name="v08-python" titel="Zum Nachschauen: Text, umwandeln, Namen, Rest" fehlt="Video folgt.">
+
+Zum Nachschauen: die vier Karten von heute in einem Video. Untertitel sind eingeschaltet (Deutsch).
+
+</Video>
 
 </Station>
 

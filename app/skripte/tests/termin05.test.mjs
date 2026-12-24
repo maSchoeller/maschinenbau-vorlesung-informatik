@@ -47,7 +47,7 @@ test('Termin 05, Übungen der Theorie: Zahlen stimmen mit der Rechnung überein'
   const b = daten('bild.daten.json');
   const bitsVon = (z) => [...z].map((c) => (c === '#' ? 1 : 0)).join('');
   ['##....##', '#.####.#', '.#....#.'].forEach((z, i) => {
-    assert.equal(b.code[i], `Muster = ${z}`);
+    assert.equal(b.code[i], `Bildzeile ${5 + i}: ${z}`);
     assert.deepEqual(b.steps[i].set, { Bits: bitsVon(z), Zahl: String(parseInt(bitsVon(z), 2)) });
   });
   assert.deepEqual(b.steps[3].set, { Byte: String((8 * 8 * 8) / 8) });

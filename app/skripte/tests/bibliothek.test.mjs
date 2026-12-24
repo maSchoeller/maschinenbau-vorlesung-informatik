@@ -28,7 +28,7 @@ test('Bibliothek: Zuordnungen zu entfernten Lektionen sind neutral und die alte 
 });
 
 test('Bibliothek: Sprachmittel der gebauten Termine gelten ab ihrem Termin, nicht „später“', () => {
-  const soll = { V01: ['int', 'float', 'typumwandlung', 'rechenoperatoren'], V02: ['bool', 'vergleiche', 'if', 'else', 'einrueckung', 'fstring'], V03: ['elif', 'and-or'], V07: ['def', 'return', 'parameter', 'type', 'round', 'potenz'], V08: ['str-text', 'modulo', 'lokale-variablen'], V09: ['import-random', 'random-randint'], V11: ['ord-chr'], V12: ['liste', 'index', 'len'], V13: ['for-liste', 'append'], V14: ['sum-min-max', 'range-len'] };
+  const soll = { V01: ['int', 'float', 'typumwandlung', 'rechenoperatoren'], V02: ['bool', 'vergleiche', 'if', 'else', 'einrueckung', 'fstring'], V03: ['elif', 'and-or'], V04: ['while', 'not'], V05: ['for', 'range', 'roboter-import'], V07: ['def', 'return', 'parameter', 'type', 'round', 'potenz'], V08: ['str-text', 'modulo', 'lokale-variablen'], V09: ['import-random', 'random-randint'], V11: ['ord-chr', 'for-text'], V12: ['liste', 'index', 'len'], V13: ['for-liste', 'append'], V14: ['sum-min-max', 'range-len'] };
   for (const [v, ids] of Object.entries(soll)) {
     for (const id of ids) {
       const e = bib.eintraege.find((x) => x.id === id);
@@ -36,8 +36,8 @@ test('Bibliothek: Sprachmittel der gebauten Termine gelten ab ihrem Termin, nich
       assert.equal(e.eingefuehrt, v, `${id}: eingefuehrt ist „${e.eingefuehrt}“, erwartet ${v}`);
     }
   }
-  /* not und verschachtelte Verzweigungen kommen später */
-  assert.match(bib.eintraege.find((x) => x.id === 'not').eingefuehrt, /späteren/);
+  /* verschachtelte Verzweigungen kommen später (not gilt ab Termin 04) */
+  assert.match(bib.eintraege.find((x) => x.id === 'verschachtelte-if').eingefuehrt, /späteren/);
 });
 
 test('Bibliothek: keine Kategorie „ab V10“, Stand-Auswahl über alle 22 Termine', () => {

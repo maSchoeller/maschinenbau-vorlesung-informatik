@@ -1,6 +1,14 @@
 # Geprüft werden die gewonnenen Runden (Anna, dann Ben) und der Sieger in der letzten Zeile. Die Würfe sind für den Test festgelegt.
 # Reihenfolge je Runde: Würfel 1 und 2 von Anna, dann Würfel 1 und 2 von Ben.
 
+def _nicht_laufend(z, treffer):
+    # Derselbe Satz mehrfach mit wachsenden Zahlen: print steht in der Schleife
+    import re
+    form = lambda t: re.sub(r"\d+(?:\.\d+)?", "#", t)
+    gleich = [zahlen(t) for t in z if form(t) == form(treffer)]
+    if len(gleich) > 1 and all(a <= b for alt, neu in zip(gleich, gleich[1:]) for a, b in zip(alt, neu)):
+        fehler("Das Ergebnis erscheint %d-mal statt einmal" % len(gleich), ausgabe=treffer, tipp="print steht nach der Schleife, ohne Einrückung.")
+
 def _pruefe(wuerfe, anna, ben, sieger):
     runden = len(wuerfe) // 4
     z, aufrufe = mit_zufall(wuerfe, [runden])
@@ -9,6 +17,7 @@ def _pruefe(wuerfe, anna, ben, sieger):
     if not any(zahlen(zeile) == [anna, ben] for zeile in z):
         fehler("Eine Zeile mit %d (Anna) und %d (Ben) fehlt" % (anna, ben), ausgabe=z[-1] if z else "",
                tipp="Ein Pasch zählt doppelt. Erst zwei Würfel für Anna, dann zwei für Ben.")
+    _nicht_laufend(z, [zeile for zeile in z if zahlen(zeile) == [anna, ben]][-1])
     letzte = z[-1] if z else ""
     if sieger.lower() not in letzte.lower():
         fehler("In der letzten Zeile fehlt „%s“" % sieger, ausgabe=letzte)

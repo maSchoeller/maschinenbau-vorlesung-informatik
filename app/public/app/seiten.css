@@ -174,3 +174,6 @@
   .gl-buchstaben a { min-width: 44px; height: 44px; }
   .gl-gruppe, .gl-eintrag { scroll-margin-top: calc(var(--app-bar-h) + 112px); }
 }
+
+/* Finger: mindestens 44 px, auch auf dem Tablet quer */
+@media (pointer: coarse) { .lp-labor { min-height: 44px; } }

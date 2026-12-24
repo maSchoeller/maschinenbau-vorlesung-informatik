@@ -1,2 +1,2 @@
 # Papier falten
-hoehe = float(input("Höhe in Metern: "))
+hoehe = float(input("Höhe in m: "))

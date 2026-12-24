@@ -233,6 +233,8 @@ print(&quot;Hallo, Welle!&quot;)"></textarea>
 
       function render() {
         renderCats();
+        /* Kein Befehl offen: Anker entfernen, sonst bliebe ein neuer Treffer auf denselben Befehl ohne Wirkung */
+        if (!state.open && state.mode === 'cards' && location.hash) history.replaceState(null, '', location.pathname + location.search);
         var items = filtered();
         var cardsOn = state.mode === 'cards';
         view.hidden = !cardsOn;
@@ -254,14 +256,19 @@ print(&quot;Hallo, Welle!&quot;)"></textarea>
       $('bib-m-sheet').addEventListener('click', function () { state.mode = 'sheet'; state.open = null; render(); });
       $('bib-print').addEventListener('click', function () { state.mode = 'sheet'; state.open = null; render(); window.print(); });
 
-      var h = decodeURIComponent((location.hash || '').slice(1));
-      if (h === 'spickzettel') state.mode = 'sheet';
-      else if (h && L.byId(h)) {
-        state.open = h;
-        /* Verweis (z. B. aus der Suche) auf ein späteres Thema: Stand-Filter für diesen Besuch aufheben, damit der Eintrag erscheint */
-        if (state.stand && L.isLater(L.byId(h), state.stand)) { state.stand = null; $('bib-stand').value = 'alle'; }
+      /* Anker aus der Adresse: beim Laden und wenn ein Suchtreffer bei offener Seite auf einen anderen Befehl führt */
+      function ausHash() {
+        var h = decodeURIComponent((location.hash || '').slice(1));
+        if (h === 'spickzettel') { state.mode = 'sheet'; state.open = null; }
+        else if (h && L.byId(h)) {
+          state.mode = 'cards'; state.open = h;
+          /* Verweis auf ein späteres Thema: Stand-Filter für diesen Besuch aufheben, damit der Eintrag erscheint */
+          if (state.stand && L.isLater(L.byId(h), state.stand)) { state.stand = null; $('bib-stand').value = 'alle'; }
+        }
+        render();
       }
-      render();
+      window.addEventListener('hashchange', ausHash);
+      ausHash();
     });
   });
   </script>

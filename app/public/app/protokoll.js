@@ -213,6 +213,10 @@
     function zeigen() {
       var a = lesen(pfad(lektion, kennung(id))) || {};
       var fertig = !!a.l || !!(KS.sofort.lesen(KS.pfad(lektion, 'aufg')) || {})[id];
+      /* Auf der Arbeitsfläche steht der Knopf in der Meldezeile, damit man ihn ohne Rollen sieht. In der Klausuraufgabe fehlt dort der Platz. */
+      var neben = aufgabe.querySelector('.l-neben');
+      if (neben && aufgabe.getAttribute('data-a') !== 'klausur' && hk.parentNode !== neben) { hk.classList.add('kp-haengt'); neben.insertBefore(hk, neben.firstChild); }
+      hk.style.visibility = fertig ? 'hidden' : '';
       box.classList.toggle('is-geloest', fertig);
       hk.setAttribute('aria-pressed', a.h ? 'true' : 'false');
       hinweis.textContent = a.h ? 'Dein Dozent sieht das.' : '';
@@ -221,13 +225,13 @@
     hk.addEventListener('click', function () { haengt(lektion, id, hk.getAttribute('aria-pressed') !== 'true'); zeigen(); });
     aufgabe.appendChild(box);
     zeigen();
-    return { box: box, zeigen: zeigen };
+    return { box: box, knopf: hk, zeigen: zeigen };
   }
   function zeilenAktualisieren() { zeilen.forEach(function (z) { z.zeigen(); }); }
   function zeilenAnpassen() {
     if (!lektionOk(doc.body && doc.body.getAttribute('data-lesson'))) return;
     if (!aktiv()) {
-      zeilen.forEach(function (z) { if (z.box.parentNode) z.box.parentNode.removeChild(z.box); });
+      zeilen.forEach(function (z) { [z.box, z.knopf].forEach(function (n) { if (n.parentNode) n.parentNode.removeChild(n); }); });
       zeilen = [];
     } else if (!zeilen.length) {
       zeilen = Array.prototype.slice.call(doc.querySelectorAll(PRUEFBAR)).map(baueZeile);

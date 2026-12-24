@@ -188,7 +188,7 @@ print(f"Versuche: {anzahl}")
 
 <Station id="a-grenze" titel="Begrenzte Versuche" teil="A" sterne="2" min="9">
 
-<p class="l-task__intro">Jetzt bekommt dein Spiel eine Grenze. Mit „Meinen Code laden“ holst du deinen Code aus Station 3 in den Editor.</p>
+<p class="l-task__intro">Jetzt bekommt dein Spiel eine Grenze. Mit „Meinen Code laden“ holst du deinen Code aus Station 3 in den Editor. Hast du in Termin 10 schon das Extra „Sieben Versuche“ gelöst, kopier deinen Code von dort hierher.</p>
 
 <Aufgabe art="code" id="w-grenze" titel="Begrenzte Versuche" data-mode="programm" data-start-aus="w-laden" data-loesung-nach-tipps="ja">
 
@@ -220,15 +220,15 @@ Nach 7 Versuchen ist Schluss. Hat der Spieler die Zahl gefunden, zeigt `spiel()`
 
 <p class="l-task__intro">Das Spiel ist fertig und steckt in der Funktion `spiel()`. Jetzt planst du das Hauptprogramm. Die zwei Funktionen und die Zeile `import random` stehen schon im Editor. „Prüfen“ führt deinen Plan mit Beispielwerten aus.</p>
 
-<Aufgabe art="pap-zeichnen" id="w-plan" titel="Noch einmal und Bestwert" data-timeout="8000" data-erlaubt="in,out,op,while,if,call" data-ohne-code>
+<Aufgabe art="pap-zeichnen" id="l-plan" titel="Noch einmal und Bestwert" data-timeout="8000" data-erlaubt="in,out,op,while,if,call" data-ohne-code>
 
 Die Funktion `spiel()` zeigt selbst `Gewonnen!` oder `Verloren` und gibt die Zahl der Versuche zurück. Das Hauptprogramm soll das Spiel so oft wiederholen, wie der Spieler `ja` sagt. Nach jedem Spiel zeigt es den Bestwert, zum Beispiel `Bestwert: 2`: die wenigsten Versuche in einer Runde. Zeichne den übrigen Hauptplan. Bei der Eingabe von `weiter` wählst du den Datentyp **Text**.
 
-<Python rolle="tests" datei="labor/w-plan.tests.py" />
+<Python rolle="tests" datei="labor/l-plan.tests.py" />
 
-<Daten datei="labor/w-plan.start.json" rolle="start" />
+<Daten datei="labor/l-plan.start.json" rolle="start" />
 
-<Daten datei="labor/w-plan.solution.json" rolle="solution" />
+<Daten datei="labor/l-plan.solution.json" rolle="solution" />
 
 <Tipps>
 
@@ -351,9 +351,9 @@ Die Liste `punkte = [8, 5, 12, 6]` steht im Editor. Das Programm liest zwei Zahl
 
 <p class="l-task__intro">Die Aufgaben ab hier gehören zum Termin. Es geht um alles, was in diesem Termin vorkam. Die erste Aufgabe: Rechne zuerst auf Papier, dann prüf hier. Das Y ist `(A UND B) ODER NICHT C`. Trag in jeder Zeile die drei Spalten ein, je 0 oder 1.</p>
 
-<Aufgabe art="trace" id="tr-1" titel="Wahrheitstabelle ausfüllen">
+<Aufgabe art="trace" id="l-tr-1" titel="Wahrheitstabelle ausfüllen">
 
-<Daten datei="labor/tr-1.daten.json" />
+<Daten datei="labor/l-tr-1.daten.json" />
 
 </Aufgabe>
 
@@ -363,7 +363,7 @@ Die Liste `punkte = [8, 5, 12, 6]` steht im Editor. Das Programm liest zwei Zahl
 
 <p class="l-task__intro">Klausurform „Plan in Code übertragen“: Schreib das Programm wie auf Papier, ohne Ausführen und ohne Vorschläge des Editors. Dann abgeben und mit der Lösung vergleichen.</p>
 
-<Aufgabe art="klausur" id="tr-2" titel="Bestzeit mit for" data-mode="programm" data-minutes="10">
+<Aufgabe art="klausur" id="l-tr-2" titel="Bestzeit mit for" data-mode="programm" data-minutes="10">
 
 <div class="a-task__text">
 
@@ -387,11 +387,11 @@ Ausgabe: "Bestzeit:", bestzeit
 
 <Editor data-assist="off" aria-label="Python-Code von Hand schreiben, ohne Ausführen" />
 
-<Python rolle="tests" datei="labor/tr-2.tests.py" />
+<Python rolle="tests" datei="labor/l-tr-2.tests.py" />
 
-<Python rolle="solution" datei="labor/tr-2.solution.py" />
+<Python rolle="solution" datei="labor/l-tr-2.solution.py" />
 
-<Daten datei="labor/tr-2.scheme.json" rolle="scheme" />
+<Daten datei="labor/l-tr-2.scheme.json" rolle="scheme" />
 
 <Tipps>
 
@@ -420,9 +420,9 @@ print(punkte[len(punkte) - 1])
 
 <p class="l-task__intro">Beantworte die Fragen zu dem, was nach den beiden Änderungen gilt. Rechne auf Papier und trag die Zahl ein.</p>
 
-<Aufgabe art="trace" id="tr-3" titel="Liste verfolgen">
+<Aufgabe art="trace" id="l-tr-3" titel="Liste verfolgen">
 
-<Daten datei="labor/tr-3.daten.json" />
+<Daten datei="labor/l-tr-3.daten.json" />
 
 </Aufgabe>
 
@@ -439,7 +439,7 @@ Vermute zuerst, dann klapp auf: `[10, 9, 2, 8]`. Vergleiche mit deinen Antworten
 
 <p class="l-task__intro">In diesem Programm stecken zwei Fehler: einer, den Python meldet, und einer, den du nur an der Ausgabe findest.</p>
 
-<Aufgabe art="code" id="tr-4" titel="Erste und letzte Note" data-mode="programm">
+<Aufgabe art="code" id="l-tr-4" titel="Erste und letzte Note" data-mode="programm">
 
 <div class="a-task__text">
 
@@ -447,11 +447,11 @@ Das Programm soll die erste und die letzte Note zeigen: `Erste Note: 2` und `Let
 
 </div>
 
-<Editor datei="labor/tr-4.vorlage.py" aria-label="Python-Code: Erste und letzte Note" />
+<Editor datei="labor/l-tr-4.vorlage.py" aria-label="Python-Code: Erste und letzte Note" />
 
-<Python rolle="tests" datei="labor/tr-4.tests.py" />
+<Python rolle="tests" datei="labor/l-tr-4.tests.py" />
 
-<Python rolle="solution" datei="labor/tr-4.solution.py" />
+<Python rolle="solution" datei="labor/l-tr-4.solution.py" />
 
 <Tipps>
 
@@ -465,9 +465,9 @@ Das Programm soll die erste und die letzte Note zeigen: `Erste Note: 2` und `Let
 
 </Station>
 
-<Knobel id="kn-1" titel="Einsen zählen">
+<Extra id="kn-1" titel="Einsen zählen">
 
-<Aufgabe art="code" id="k-1" data-mode="code">
+<Aufgabe art="code" id="l-k-1" data-mode="code">
 
 <div class="a-task__text">
 
@@ -475,11 +475,11 @@ Schreib die Funktion `einsen(n)`: Sie gibt zurück, wie viele Einsen die Zahl `n
 
 </div>
 
-<Editor datei="labor/k-1.vorlage.py" aria-label="Python-Code: Einsen zählen" />
+<Editor datei="labor/l-k-1.vorlage.py" aria-label="Python-Code: Einsen zählen" />
 
-<Python rolle="tests" datei="labor/k-1.tests.py" />
+<Python rolle="tests" datei="labor/l-k-1.tests.py" />
 
-<Python rolle="solution" datei="labor/k-1.solution.py" />
+<Python rolle="solution" datei="labor/l-k-1.solution.py" />
 
 <Tipps>
 
@@ -491,11 +491,11 @@ Schreib die Funktion `einsen(n)`: Sie gibt zurück, wie viele Einsen die Zahl `n
 
 </Aufgabe>
 
-</Knobel>
+</Extra>
 
-<Knobel id="kn-2" titel="Der Schnitt des Computers">
+<Extra id="kn-2" titel="Der Schnitt des Computers">
 
-<Aufgabe art="code" id="k-2" data-mode="code">
+<Aufgabe art="code" id="l-k-2" data-mode="code">
 
 <div class="a-task__text">
 
@@ -503,11 +503,11 @@ Der Computer rät deine Zahl mit der Mitte. Die Funktion `computer_raet(geheim)`
 
 </div>
 
-<Editor datei="labor/k-2.vorlage.py" aria-label="Python-Code: Der Schnitt des Computers" />
+<Editor datei="labor/l-k-2.vorlage.py" aria-label="Python-Code: Der Schnitt des Computers" />
 
-<Python rolle="tests" datei="labor/k-2.tests.py" />
+<Python rolle="tests" datei="labor/l-k-2.tests.py" />
 
-<Python rolle="solution" datei="labor/k-2.solution.py" />
+<Python rolle="solution" datei="labor/l-k-2.solution.py" />
 
 <Tipps>
 
@@ -519,6 +519,6 @@ Der Computer rät deine Zahl mit der Mitte. Die Funktion `computer_raet(geheim)`
 
 </Aufgabe>
 
-</Knobel>
+</Extra>
 
 </Labor>

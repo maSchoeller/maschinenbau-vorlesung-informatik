@@ -1,16 +1,18 @@
-# Fehler: geteilt durch 6 statt durch n, der Anteil stimmt nur zufällig
+# Fehler: geteilt durch 6 statt durch n
 import random
 
 def wurf():
     return random.randint(1, 6)
 
-def anteil_sechsen(n):
-    sechsen = 0
+def anteil_pasch(n):
+    pasch = 0
     for i in range(0, n):
-        if wurf() == 6:
-            sechsen = sechsen + 1
-    return sechsen / 6
+        a = wurf()
+        b = wurf()
+        if a == b:
+            pasch = pasch + 1
+    return pasch / 6
 
 n = int(input("Wie viele Würfe? "))
-anteil = anteil_sechsen(n)
-print(f"Anteil Sechsen: {anteil:.3f}")
+anteil = anteil_pasch(n)
+print(f"Anteil Pasch: {anteil:.3f}")

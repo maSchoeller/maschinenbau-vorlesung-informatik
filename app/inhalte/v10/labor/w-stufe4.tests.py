@@ -46,7 +46,7 @@ class _Lauf:
             random.randint = echt
         self.nach = [zeilen(text[ende:(stellen + [(len(text), 0)])[i + 1][0]]) for i, (_, ende) in enumerate(stellen)]
 
-MEHRFACH = "Zieh die Zahl genau einmal, vor der Schleife. Ruf spiel() für eine Runde auch nur einmal auf."
+MEHRFACH = "Zieh die Zahl genau einmal, vor der Schleife. Ruf spiel() für eine Runde auch nur einmal auf. Fragst du „Noch einmal?“, muss bei nein Schluss sein."
 
 def _abbruch(lauf):
     t = str(lauf.abbruch)
@@ -81,7 +81,8 @@ def _tipps(lauf, geheim, tipps):
             fehler("„%s“ statt „%s“ %s" % (falsch[0], soll, wo), ausgabe=zeige,
                    tipp="Prüf die Richtung des Vergleichs." if {falsch[0], soll} == {K, G} else None)
         if soll not in ist:
-            fehler("Hinweis „%s“ fehlt %s" % (soll, wo), ausgabe=zeige, tipp="Nach jedem Tipp zeigst du einen Hinweis, also im Rumpf der Schleife.")
+            fehler("Hinweis „%s“ fehlt %s" % (soll, wo), ausgabe=zeige,
+                   tipp="Im Hinweis müssen die Wörter „%s“ vorkommen." % soll if zeige else "Nach jedem Tipp zeigst du einen Hinweis, also im Rumpf der Schleife.")
 
 def _versuche(lauf, region, n):
     # region: Zeilen, in denen die Zahl der Versuche stehen muss
@@ -100,11 +101,12 @@ FEHLT = "Das Hauptprogramm zeigt die Zahl, die spiel() zurückgibt."
 
 def _pruefe(geheim, tipps):
     import sys
-    enden = []
+    enden, kennt = [], []
     def merke(frame, ereignis, wert):
         # was spiel() zurückgibt und was danach noch ausgegeben wird
         if ereignis == "return" and frame.f_code.co_name == "spiel":
             enden.append((wert, len(sys.stdout.getvalue()), sys.stdout))
+            kennt.append("versuche" in frame.f_locals)
     vorher = sys.getprofile()
     sys.setprofile(merke)
     try:
@@ -112,6 +114,9 @@ def _pruefe(geheim, tipps):
         lauf = _Lauf([geheim, 99, 5], tipps + ["nein"])
     finally:
         sys.setprofile(vorher)
+    # spiel() kennt versuche, das Hauptprogramm nicht: Dann fehlt dort die gespeicherte Rückgabe, nicht ein Startwert.
+    if True in kennt and "name 'versuche' is not defined" in str(lauf.abbruch):
+        fehler("versuche gibt es nur in spiel()", tipp="spiel() gibt die Zahl mit return zurück. Merk sie dir im Hauptprogramm: anzahl = spiel(). Dann zeigst du anzahl an.")
     if not enden and not lauf.abbruch:
         fehler("spiel() wird nicht aufgerufen", tipp="Schreib def spiel(): und ruf die Funktion im Hauptprogramm auf.")
     _tipps(lauf, geheim, tipps)

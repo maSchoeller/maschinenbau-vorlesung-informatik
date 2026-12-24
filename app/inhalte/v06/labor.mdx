@@ -175,7 +175,7 @@ print("fertig")
 
 <Video name="v06-python" titel="range mit Schritt, Schleife in Schleife" fehlt="Video folgt.">
 
-range mit Schrittweite und Schleife in Schleife. Die letzte Karte über Hex und Bits in Python brauchst du hier nicht. Untertitel sind eingeschaltet (Deutsch).
+range mit Schrittweite und Schleife in Schleife. Der zweite Teil, Schleife in Schleife, kommt weiter unten [einzeln dran](#a-doppel). Karte 3, die das Video am Anfang ankündigt, brauchst du nicht. Untertitel sind eingeschaltet (Deutsch).
 
 </Video>
 
@@ -279,9 +279,22 @@ print("fertig")
 
 <Video name="v06-beispiel" titel="Vorgerechnet: Kino" fehlt="Video folgt.">
 
-Vorgerechnet: Kino. Die Frage am Ende ist zum Überlegen, das Programm dazu steht nicht auf dieser Seite. Untertitel sind eingeschaltet (Deutsch).
+Vorgerechnet: Kino. Die Frage am Ende probierst du mit dem Programm darunter aus, mit 2 Reihen und 3 Plätzen. Je Platz tippst du 1 für belegt oder 0 für frei. Untertitel sind eingeschaltet (Deutsch).
 
 </Video>
+
+```python data-stdin="2\n3\n1\n0\n1\n1\n1\n0"
+reihen = int(input("Reihen? "))
+plaetze = int(input("Plätze? "))
+belegt = 0
+for i in range(1, reihen + 1):
+    for j in range(1, plaetze + 1):
+        platz = int(input("1/0: "))
+        if platz == 1:
+            belegt = belegt + 1
+gesamt = reihen * plaetze
+print(f"{belegt} von {gesamt}")
+```
 
 </Station>
 
@@ -293,7 +306,7 @@ Vorgerechnet: Kino. Die Frage am Ende ist zum Überlegen, das Programm dazu steh
 
 <div class="a-task__text">
 
-**Auftrag:** Jedes Feld wird blau, mit höchstens 16 Befehlszeilen. Eine `for`-Schleife für die drei Reihen, darin fährst du mit `while frei():`. `male("blau")` färbt das Feld unter dem Roboter.
+**Auftrag:** Jedes Feld wird blau, mit höchstens 16 Befehlszeilen. Eine `for`-Schleife für die drei Reihen, darin fährst du mit `while frei():`. `frei()` sagt dir, ob das Feld vor dem Roboter frei ist. `male("blau")` färbt das Feld unter dem Roboter.
 
 </div>
 
@@ -332,7 +345,7 @@ Vorgerechnet: Kino. Die Frage am Ende ist zum Überlegen, das Programm dazu steh
 ```text
 reihe = Säule bei x = 0
 Schleife: x von 25 bis 100, Schritt 25?
-  reihe = reihe plus Säule bei x
+  reihe = reihe vereinigt mit Säule bei x
 Ausgabe: reihe zeigen
 ```
 
@@ -458,6 +471,8 @@ Die innere Schleife beginnt bei `a`. Der Rumpf läuft 4, 3, 2 und 1 Mal, zusamme
 <Aufgabe art="pap-zeichnen" id="w-plan" data-timeout="8000" data-erlaubt="in,out,op,for">
 
 Eingelesen werden n und m. Ausgegeben wird jedes Produkt `i * j` mit `i` von 1 bis n und `j` von 1 bis m, jedes in einer eigenen Zeile, zuerst alle für `i = 1`. Bei n = 2 und m = 3 erscheinen 1, 2, 3, 2, 4, 6.
+
+In die Zählschleife kannst du wie in der Raute `i von 1 bis n` schreiben. Im erzeugten Python-Code steht dafür `i in range(1, n + 1)`.
 
 <Python rolle="tests" datei="labor/w-plan.tests.py" />
 
@@ -589,7 +604,7 @@ Erwachsene zahlen 9 Euro, Kinder 4 Euro. Eingelesen wird ein Budget in ganzen Eu
 
 <Tipps>
 
-1. Merk dir in einer Variable, welche Farbe als Nächstes dran ist, und wechsle sie nach jedem Schritt.
+1. Merk dir in einer Variable mit 0 oder 1, welche Farbe als Nächstes dran ist, und wechsle sie nach jedem Schritt.
 2. Jede Reihe beginnt mit der anderen Farbe als die Reihe davor.
 3. Gerüst: eine Variable für die erste Farbe der Reihe, `for reihe in range(4):`, darin streichen, die erste Farbe wechseln, zur nächsten Reihe fahren.
 

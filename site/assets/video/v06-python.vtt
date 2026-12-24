@@ -59,19 +59,3 @@ Die Ausgabe ist 1 und 1, 1 und 2, 1 und 3, dann 2 und 1, 2 und 2, 2 und 3. Das s
 15
 00:01:52.267 --> 00:01:58.100
 Das fertig steht ganz links. Es läuft erst nach beiden Schleifen, einmal.
-
-16
-00:01:59.000 --> 00:02:04.253
-Karte 3 ist nur zum Nachprüfen, nicht für Aufgaben. Rechne zuerst auf Papier.
-
-17
-00:02:05.308 --> 00:02:18.413
-0xE2 ist die Hexzahl E2 und ergibt 226. Dasselbe ist 0b11100010, das Byte in binär.
-
-18
-00:02:18.911 --> 00:02:32.250
-hex(226) gibt 0xe2 aus, denn Python schreibt klein. int("E2", 16) liest den Text E2 als Hexzahl.
-
-19
-00:02:32.577 --> 00:02:49.130
-Für XOR schreibt Python ein Dach: a ^ b. Mit a gleich 1100 und b gleich 1010 kommt 6 heraus, binär 110. Das Dach ist hier XOR, nicht hoch.

@@ -9,7 +9,7 @@ from pathlib import Path
 HIER = Path(__file__).resolve().parent
 sys.path.insert(0, str(HIER))
 import helfer  # noqa: E402
-import teil1, teil2, teil3, teil4_v16, teil5_v20, teil6_v09_10, teil7_v12_14  # noqa: E402,F401
+import teil1, teil2, teil3, teil4_v16, teil5_v20, teil6_v09_10, teil7_v12_14, teil8_v05_v11  # noqa: E402,F401
 
 ZIEL = HIER.parents[2] / "site" / "assets" / "data" / "bibliothek.json"
 PROBLEME = []
@@ -64,17 +64,17 @@ for _e in helfer.EINTRAEGE:
 
 # Sprachmittel, die die gebauten Termine einführen oder voraussetzen (Termin 01: Rechnen, int/float, Umwandlung; Termin 02: Vergleiche,
 # if/else, bool, Einrückung, f-String; Termin 03: elif, and/or). Sie gelten ab diesem Termin, nicht „später“; die alte Kennung entfällt.
-# not und verschachtelte Verzweigungen bleiben später. Dieselbe Zuordnung prüft app/skripte/tests/bibliothek.test.mjs.
+# Verschachtelte Verzweigungen bleiben später. Dieselbe Zuordnung prüft app/skripte/tests/bibliothek.test.mjs.
 NEUE_TERMINE = {
     "V01": ["int", "float", "typumwandlung", "rechenoperatoren"],
     "V02": ["bool", "vergleiche", "if", "else", "einrueckung", "fstring"],
     "V03": ["elif", "and-or"],
-    "V04": ["while"],
-    "V05": ["for", "range"],
+    "V04": ["while", "not"],
+    "V05": ["for", "range", "roboter-import"],
     "V07": ["def", "return", "parameter", "type", "round", "potenz"],
     "V08": ["str-text", "modulo", "lokale-variablen"],
     "V09": ["import-random", "random-randint"],
-    "V11": ["ord-chr"],
+    "V11": ["ord-chr", "for-text"],
     "V12": ["liste", "index", "len"],
     "V13": ["for-liste", "append"],
     "V14": ["sum-min-max", "range-len"],

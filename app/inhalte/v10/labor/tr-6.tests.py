@@ -7,6 +7,8 @@ def _pruefe(wuerfe, antworten, punkte):
     ergebnis = [zeile for zeile in z if enthaelt(zeile, "Ergebnis")]
     if not ergebnis or zahlen(ergebnis[-1])[-1:] != [punkte]:
         fehler("Zeile mit Ergebnis: %d Punkte erwartet" % punkte, ausgabe=z[-1] if z else "")
+    if len(ergebnis) > 1:
+        fehler("Das Ergebnis erscheint %d-mal statt einmal" % len(ergebnis), ausgabe=ergebnis[-1], tipp="print steht nach der Schleife, ohne Einrückung.")
 
 def test_zwei_wuerfe():
     """4, 5, dann nein: 9 Punkte"""

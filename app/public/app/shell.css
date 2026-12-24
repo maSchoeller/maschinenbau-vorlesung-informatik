@@ -351,3 +351,6 @@ body.app.app--termin .k-toc__lab { display: block; }
 @media print {
   body.app.app--termin .k-toc { display: none; }
 }
+
+/* Finger: mindestens 44 px */
+@media (pointer: coarse) { .app-darstellung__knopf { width: 44px; height: 44px; } }

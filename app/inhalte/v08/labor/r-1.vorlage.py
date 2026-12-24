@@ -3,7 +3,7 @@ from roboter import *
 # 1. Schreib hier ist_gerade(zahl).
 
 
-# Paket eine Reihe höher ablegen (fertig):
+# Paket eine Reihe höher (fertig):
 def hochlegen():
     nimm()
     links()

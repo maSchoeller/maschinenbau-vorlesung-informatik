@@ -1,5 +1,7 @@
 /* app/startdialog.css – Startdialog nach der Anmeldung (app/startdialog.js). Klassen: sd-. */
 .sd { margin: auto; width: min(440px, calc(100% - 32px)); box-sizing: border-box; padding: var(--sp-5); border: 0; border-radius: var(--r-base); background: var(--flaeche-hoch); color: var(--text); box-shadow: 0 16px 48px rgba(0, 0, 0, .28); }
+/* Der Dialog selbst bekommt auf Touchgeräten den Fokus: ohne Rahmen. Felder und Knöpfe behalten ihren. */
+.sd:focus, .sd:focus-visible { outline: none; }
 .sd::backdrop { background: rgba(0, 0, 0, .4); }
 .sd h2 { margin: 0 0 var(--sp-3); font-size: var(--fs-lg); }
 .sd input { font: inherit; font-size: max(16px, var(--fs-text)); width: 100%; box-sizing: border-box; min-height: 48px; padding: 0 var(--sp-3); border: 1px solid var(--linie-feld); border-radius: var(--r-base); background: var(--surface); color: var(--text); }

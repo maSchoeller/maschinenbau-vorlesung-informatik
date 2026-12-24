@@ -162,7 +162,7 @@ def _frage():
 
 
 def _ort():
-    return "Spalte %d, Zeile %d" % (_lage.spalte, _lage.zeile)
+    return "Spalte %d, Reihe %d" % (_lage.spalte, _lage.zeile)
 
 
 def _voraus():
@@ -181,7 +181,7 @@ def vor():
     if not _im_lager(p):
         _stopp("Vor dem Roboter ist die Wand. Er steht in %s." % _ort(), hs=p[0], hy=p[1])
     if p in _lage.welt.regale:
-        _stopp("Vor dem Roboter steht ein Regal (Spalte %d, Zeile %d)." % p, hs=p[0], hy=p[1])
+        _stopp("Vor dem Roboter steht ein Regal (Spalte %d, Reihe %d)." % p, hs=p[0], hy=p[1])
     _lage.spalte, _lage.zeile = p
     _lage.besucht.add(p)
     _schritt("vor")
@@ -332,7 +332,7 @@ def _gleich(a, b):
 
 
 def _feld(p):
-    return "Spalte %d, Zeile %d" % p
+    return "Spalte %d, Reihe %d" % p
 
 
 def _anzahl_befehle(quelle):
@@ -376,7 +376,7 @@ class _Lauf:
             if klammern:
                 tipp = "Fehlen die Klammern? In Zeile %d steht %s ohne (), so passiert nichts." % klammern[0]
             elif not tipp:
-                tipp = "Der Roboter hat nichts getan. Ruf einen Befehl auf, zum Beispiel vor()."
+                tipp = "Der Roboter hat nichts getan. Ruf einen Befehl oder deine Funktion auf."
         self._pruefung.melde((self.name + ": " if self.name else "") + problem, tipp=tipp)
 
 
