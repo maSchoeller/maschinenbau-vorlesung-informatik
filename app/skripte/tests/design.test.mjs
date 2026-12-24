@@ -13,7 +13,7 @@ import path from 'node:path';
 import { APP, SITE, PUBLIC_APP } from '../../src/lib/pfade.mjs';
 
 const CSS = path.join(SITE, 'assets', 'css');
-const GEMEINSAM = ['dhbw-base', 'kurs', 'aufgaben', 'editor', 'labor', 'pap-editor', 'runner', 'begriff', 'viz', 'vorschau3d'];
+const GEMEINSAM = ['dhbw-base', 'kurs', 'aufgaben', 'editor', 'labor', 'pap-editor', 'runner', 'begriff', 'viz', 'vorschau3d', 'roboter'];
 const termine = fs.readdirSync(path.join(APP, 'inhalte')).filter((d) => /^v\d\d$/.test(d)).filter((d) => fs.existsSync(path.join(CSS, d + '.css')));
 const dateien = [
   ...GEMEINSAM.map((n) => path.join(CSS, n + '.css')),

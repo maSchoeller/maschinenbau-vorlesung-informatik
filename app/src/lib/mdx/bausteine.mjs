@@ -21,6 +21,7 @@
      <Python rolle="tests|solution|…" datei="x.py" />   Python aus einer Datei neben der MDX-Datei
      <Editor datei="x.py" … />                    Editor mit Startcode aus einer Datei
      <Daten datei="x.json" [rolle] />             JSON-Angaben einer Aufgabe
+     <Roboter welt="labor/a.welt.txt [b.welt.txt]" />  Lager einer Roboteraufgabe, vor dem <Editor> (docs/ROBOTER.md)
      <Html>{`…`}</Html>                           unverändertes HTML (Notbehelf; neu schreibt man so nichts)
    ============================================================= */
 import fs from 'node:fs';
@@ -34,6 +35,12 @@ let pap = null;
 function papEngine() {
   if (!pap) pap = createRequire(path.join(SITE, 'assets', 'js', 'x.js'))('./pap-engine.js');
   return pap;
+}
+
+/* Lagerkarten prüft beim Bauen dieselbe Leseroutine wie im Browser (ohne DOM) */
+function lagerLesen(text) {
+  if (!globalThis.KursRoboter) createRequire(path.join(SITE, 'assets', 'js', 'x.js'))('./roboter.js');
+  return globalThis.KursRoboter.lies(text);
 }
 
 /* Ablauf eines <Plan> (Text, eine Zeile je Symbol) -> Beschreibung für die Zeichenroutine.
@@ -413,6 +420,24 @@ export function bausteine({ ordner = null, datei = 'MDX' } = {}) {
         einleitung[0] ? h('p', { class: 'k-explorable__lead' }, einleitung[0].kinder) : null,
         h('div', { 'data-explorable': name, ...rest }),
         ohne ? h('noscript', null, ohneLeerraum(ohne.kinder)) : null);
+    },
+
+    /* Roboter im Lager: Die Welten stehen als Text in der Seite, roboter.js zeichnet sie schon vor dem ersten Lauf */
+    Roboter({ welt }) {
+      const namen = String(welt || '').split(/[\s,]+/).filter(Boolean);
+      if (!namen.length) throw new Error('<Roboter welt="…">: mindestens eine Weltdatei');
+      const welten = namen.map((name) => {
+        const text = lies(name).replace(/^\n+|\s+$/g, '');
+        try { return { text, ...lagerLesen(text) }; } catch (e) { throw new Error(`<Roboter> ${name}: ${e.message}`); }
+      });
+      const spalten = Math.max(...welten.map((w) => w.spalten));
+      const zeilen = Math.max(spalten / 2.4, ...welten.map((w) => w.zeilen));
+      return [
+        h('link', { rel: 'stylesheet', href: '../assets/css/roboter.css' }),
+        h('script', { src: '../assets/js/roboter.js' }),
+        h('div', { class: 'k-roboter', 'data-roboter': true, style: `--kr-sp:${spalten};--kr-ze:${zeilen}` },
+          welten.map((w) => h('script', { type: 'text/plain', 'data-role': 'welt' }, '\n' + w.text + '\n'))),
+      ];
     },
 
     Python: ({ rolle, datei: name }) => h('script', { type: 'text/x-python', 'data-role': rolle }, '\n' + lies(name).replace(/\s+$/, '') + '\n'),
