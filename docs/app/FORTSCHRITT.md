@@ -59,7 +59,7 @@ Wert:
 }
 ```
 
-Aufgezeichnet wird nur, wenn angemeldet UND `zustimmung` gesetzt (Stand aus `KursApp.konto`). Aktive Zeit: Abstand zwischen aufeinanderfolgenden Eingaben (keydown, input, pointerdown) innerhalb derselben Aufgabe, nur Abstände bis 120 s zählen, nur bei sichtbarem Tab. Geschrieben wird gebündelt (nicht bei jedem Tastendruck; höchstens alle 20 s für reine Zeit, sofort bei Prüfversuch, Lösen, Tipp, „Ich hänge“, Einschätzung).
+Aufgezeichnet wird nur, wenn angemeldet UND `zustimmung` gesetzt (Stand aus `KursApp.konto`). Aktive Zeit: Abstand zwischen aufeinanderfolgenden Eingaben (keydown, input, pointerup; ein `pointerup` zählt nur auf Bedienelementen, damit Wischen zum Rollen und ein Tipp auf Text keine Akte anlegen und die Aufgabe nicht „in Arbeit“ zeigt) innerhalb derselben Aufgabe, nur Abstände bis 120 s zählen, nur bei sichtbarem Tab. Geschrieben wird gebündelt (nicht bei jedem Tastendruck; höchstens alle 20 s für reine Zeit, sofort bei Prüfversuch, Lösen, Tipp, „Ich hänge“, Einschätzung).
 
 Server: Pfade mit `akte:` bekommen beim Schreiben ein `ttl` bis 2027-09-30T00:00:00Z.
 
@@ -102,7 +102,7 @@ Kurzer Check ohne Hilfen zu Beginn eines Termins.
 - Übersteuern: Die Dozentin oder der Dozent kann je Lektion „frei“, „gesperrt“ oder „nach Datum“ wählen. Ablage im Dokument `kurs-einstellung`, Feld `loesungen: {V04:'frei'|'zu'}`.
 - `GET /api/kurs/aktuell` → `{aktuell, loesungen: {…}, termine: {…}, heute: 'JJJJ-MM-TT' (Server, Europe/Berlin)}`. `PUT /api/kurs/aktuell` nimmt `aktuell`, `loesungen: {V04: 'frei'|'zu'|null}` und/oder `termine: {V05: {ab?, loesungenAb?}|null}` (ersetzt den Eintrag der Lektion).
 - Client `window.KursLoesung`: `frei()` → bool, `abText()` → „Ab Mittwoch, 16.12. sichtbar.“, `an(fn)` bei Änderungen. Lektionsseiten tragen `data-loesungen-ab="JJJJ-MM-TT"` am `body` (fehlt = gesperrt); Seiten ohne `data-lesson` der Form `V04` sind frei (auch die Werkbank mit `PAP`). Ausklappkästen mit Ergebnissen und anderer Überschrift tragen `data-loesung`. Servertag und Übersteuerung werden in localStorage gemerkt; ohne Netz gilt das Gerätedatum. Dozentenkonten sehen immer alles.
-- Gesperrt werden alle ausdrücklichen Auflösungen: Musterlösung (Code, Klausur, Lücken, PAP), „Lösung dieser Zeile zeigen“ (Ablauf verfolgen), Lösung bei Zeilen ordnen, „Lösung zeigen“ und die Auflösung nach dem zweiten falschen Prüfen (Quiz), die Erklärung und die übersehenen Zeilen bei Fehlersuche. Erlaubt bleiben: Tipps, richtig/falsch, „Prüfen“ bei Fehlersuche (zeigt Treffer und Fehlalarme), Testmeldungen, Erklärung nach richtiger Antwort, Vorhersage (der Programmlauf zeigt die Ausgabe ohnehin), Startcode aus einer Vorstufe.
+- Gesperrt werden alle ausdrücklichen Auflösungen: Musterlösung (Code, Klausur, Lücken, PAP), „Lösung dieser Zeile zeigen“ (Ablauf verfolgen), Lösung bei Zeilen ordnen, „Lösung zeigen“ und die Auflösung nach dem zweiten falschen Prüfen (Quiz), die Erklärung und die übersehenen Zeilen bei Fehlersuche. Erlaubt bleiben: Tipps, richtig/falsch, „Prüfen“ bei Fehlersuche (zeigt Treffer und Fehlalarme; ist die Lösung frei, löst erst das zweite falsche Prüfen auf, damit die Aufgabe nach dem ersten Fehlversuch noch gelöst werden kann), Testmeldungen, Erklärung nach richtiger Antwort, Vorhersage (der Programmlauf zeigt die Ausgabe ohnehin), Startcode aus einer Vorstufe.
 - Nach der Freigabe ist kein eigener Versuch mehr nötig (auch `data-loesung-nach-tipps` entfällt dann).
 - Vor der Freigabe steht am gesperrten Knopf und in der Statuszeile `abText()`. Kein Layoutsprung.
 
@@ -115,7 +115,7 @@ Kurzer Check ohne Hilfen zu Beginn eines Termins.
 ### Dozent (`dozent.html`, nur Dozentenkonto)
 Reiter (Adresse per #anker): 
 1. **Jetzt** (Hörsaal): gewählter Termin, je Aufgabe (auch die der Lerneinheit und die freiwilligen, aus `kurs.json`, Feld `weitere`) wie viele gelöst / in Arbeit / hängen, häufigste Fehlerart; darunter höchstens 5 Personen, die „Ich hänge“ gedrückt haben, dann die mit den meisten erfolglosen Versuchen ohne Lösung. Aktualisiert sich alle 20 s bei sichtbarem Tab.
-2. **Matrix**: Personen × Aufgaben (Zeichen + Text, nie nur Farbe): gelöst mit Zeit und Versuchen, hängt, in Arbeit, –. Teil A und Training getrennt.
+2. **Matrix**: Personen × Aufgaben (Zeichen + Text, nie nur Farbe): gelöst mit Zeit und Versuchen, hängt, in Arbeit, –. „Im Termin“ und „Zu Hause“ getrennt.
 3. **Aufgaben**: je Aufgabe Lösungsquote, Median Versuche, Median aktive Zeit, häufigste Fehlerart, Anzahl „schwer“; sortiert „wo hakt es“.
 4. **Hausaufgaben**: je Person und Training-Aufgabe wann gelöst, eingeordnet: am Vorlesungstag, zwischen den Terminen (mit Datum), erst nach dem Folgetermin, offen.
 5. **Person**: eine Person, alle Termine: Verlauf, Versuche, Musterlösung angesehen, Code (nur per textContent); Reihenfolge wie in „Jetzt“ und „Matrix“.

@@ -1,13 +1,7 @@
-folge = [3, 3, 5, 5, 5, 2, 2]
-vorher = folge[0]
-serie = 0
-beste = 0
-for w in folge:
-    if w == vorher:
-        serie = serie + 1
-    else:
-        serie = 1
-    if serie > beste:
-        beste = serie
-    vorher = w
-print(beste)
+def einsen(n):
+    anzahl = 0
+    while n > 0:
+        if n % 2 == 1:
+            anzahl = anzahl + 1
+        n = int(n / 2)
+    return anzahl

@@ -1,0 +1,18 @@
+[
+ {
+  "p": 1,
+  "t": "anzahl = 0 steht vor der Schleife"
+ },
+ {
+  "p": 1,
+  "t": "die Schleife läuft über die Liste: for w in werte: mit Doppelpunkt am Ende der Zeile"
+ },
+ {
+  "p": 1,
+  "t": "der Vergleich heißt w > grenze (größer, nicht größer oder gleich)"
+ },
+ {
+  "p": 1,
+  "t": "return anzahl steht am Ende der Funktion, nicht print"
+ }
+]

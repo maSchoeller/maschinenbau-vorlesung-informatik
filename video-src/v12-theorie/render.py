@@ -2,7 +2,7 @@
 Mini-Sprachmodell mit Zählung nach ist und von, Halluzination).
 Aufruf: python render.py [text|zeiten|scan|probe [Ordner]|stills t1 t2 ..]
 Vertonung (tts) sowie full und mux startet nur der Orchestrator.
-Daten und Ergebnisse wie im Zuschnitt (briefing/termin-12-zuschnitt.md, Festlegung 4 und 5), mit Python 3.13 nachgerechnet."""
+Daten und Ergebnisse wie im Zuschnitt (briefing/termin-13-zuschnitt.md, Festlegung 4 und 5), mit Python 3.13 nachgerechnet."""
 import os, sys, math
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "v01-common"))

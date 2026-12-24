@@ -32,6 +32,8 @@ export const BEREICHE = [
 
 /* Unten in der Leiste */
 export const UNTEN = [
+  /* „Kurs“ (Dozentenansicht): nur sichtbar, wenn /api/ich eine Dozentenrolle meldet (app/shell.js) */
+  { id: 'dozent', name: 'Kurs', icon: 'users', ziel: 'dozent.html', nurDozent: true },
   { id: 'tutor', name: 'Tutor', icon: 'chat', aktion: 'tutor' },
   { id: 'konto', name: 'Konto', icon: 'user', ziel: 'konto.html' },
 ];
@@ -50,7 +52,7 @@ export const SEITEN = {
   'werkzeuge/3d-vorschau.html': { bereich: 'werkbank', reiter: '3d-vorschau', titel: '3D-Vorschau' },
   'bibliothek.html': { bereich: 'nachschlagen', reiter: 'befehle', titel: 'Befehle' },
   'konto.html': { bereich: 'konto', reiter: null, titel: 'Konto' },
-  'dozent.html': { bereich: 'konto', reiter: null, titel: 'Kursübersicht' },
+  'dozent.html': { bereich: 'dozent', reiter: null, titel: 'Kursübersicht' },
   'offline.html': { bereich: null, reiter: null, titel: 'Offline' },
   '404.html': { bereich: null, reiter: null, titel: 'Seite nicht gefunden' },
 };

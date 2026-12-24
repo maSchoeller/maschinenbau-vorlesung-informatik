@@ -129,7 +129,7 @@ print(&quot;Hallo, Welle!&quot;)"></textarea>
     }
 
     Promise.all([L.load(), L.loadBundle().catch(function () { return null; }), aktuellerTermin()]).then(function (erg) {
-      if (gespeichert === null && erg[2]) state.stand = Math.min(20, erg[2]);   // Standard: bis zu deinem Termin
+      if (gespeichert === null && erg[2]) state.stand = Math.min(22, erg[2]);   // Standard: bis zu deinem Termin
       var entries = L.entries;
       var cats = [];
       entries.forEach(function (e) { if (cats.indexOf(e.kategorie) < 0) cats.push(e.kategorie); });
@@ -137,8 +137,8 @@ print(&quot;Hallo, Welle!&quot;)"></textarea>
       // Stand-Auswahl
       var sel = $('bib-stand');
       sel.appendChild(el('option', { value: 'alle', text: 'Alles anzeigen' }));
-      for (var i = 1; i <= 20; i++) sel.appendChild(el('option', { value: String(i), text: 'bis ' + L.lessonName(i) }));
-      sel.value = state.stand ? String(Math.min(20, state.stand)) : 'alle';
+      for (var i = 1; i <= 22; i++) sel.appendChild(el('option', { value: String(i), text: 'bis ' + L.lessonName(i) }));
+      sel.value = state.stand ? String(Math.min(22, state.stand)) : 'alle';
 
       // Kategorie-Knöpfe: nur Kategorien mit Treffern; mehr als KAT_SICHTBAR liegen hinter „Weitere Kategorien“
       var catBox = $('bib-cats');
@@ -200,13 +200,13 @@ print(&quot;Hallo, Welle!&quot;)"></textarea>
         });
         view.appendChild(ul);
         if (!items.length) view.appendChild(el('p', { class: 'kb-note', text: 'Nichts gefunden. Versuche ein anderes Stichwort.' }));
-        count.textContent = items.length + (items.length === 1 ? ' Eintrag' : ' Einträge') + (state.stand ? ' bis ' + L.lessonName(Math.min(20, state.stand)) : '');
+        count.textContent = items.length + (items.length === 1 ? ' Eintrag' : ' Einträge') + (state.stand ? ' bis ' + L.lessonName(Math.min(22, state.stand)) : '');
       }
 
       function renderSheet(items) {
         sheet.innerHTML = '';
         var shown = items.filter(function (e) { return !state.stand || !L.isLater(e, state.stand) || e.stichwort; });
-        var stN = Math.min(20, state.stand || 20); var head = state.stand ? 'Spickzettel Python bis ' + L.lessonName(stN) : 'Spickzettel Python für alle Termine';
+        var stN = Math.min(22, state.stand || 22); var head = state.stand ? 'Spickzettel Python bis ' + L.lessonName(stN) : 'Spickzettel Python für alle Termine';
         sheet.appendChild(el('p', { class: 'bib-sheet-intro', text: head + ' · Informatik Maschinenbau, DHBW Stuttgart Campus Horb' }));
         var byCat = {};
         shown.forEach(function (e) {

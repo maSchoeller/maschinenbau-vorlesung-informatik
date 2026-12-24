@@ -43,7 +43,7 @@ function seite({ konto = ZUGESTIMMT, lektion = 'V04', lokal = ablage() } = {}) {
     P, speicher, lokal, uhren, document,
     vor: (sek) => { jetzt += sek * 1000; },
     kontoSetzen: (s) => { stand = s; },
-    ausloesen: (typ) => (hoerer[typ] || []).forEach((fn) => fn({ target: null })),
+    ausloesen: (typ, target = null) => (hoerer[typ] || []).forEach((fn) => fn({ type: typ, target })),
     geschrieben: () => geschrieben,
     pfade: () => Object.keys(speicher),
     akte: (id, l = 'v04') => {
@@ -163,6 +163,17 @@ test('Aktive Zeit: nur Abstände bis 120 s in derselben Aufgabe bei sichtbarem T
   s.vor(4); s.P.eingabe('V04', 't-1');
   s.P.versuch('V04', 't-1', { ok: false });       /* Prüfversuch schreibt sofort, mit der offenen Zeit */
   assert.equal(s.akte('t-1').a, 19);
+});
+
+test('Wischen und ein Tipp auf Text legen keine Akte an (sonst „in Arbeit“), Loslassen auf einem Knopf schon', () => {
+  const s = seite();
+  const ziel = (bedienbar) => ({ closest: (sel) => (sel.startsWith('[data-akte]') ? { closest: () => null, getAttribute: (n) => (n === 'data-akte' ? 'fehler.x' : null) } : sel.startsWith('button') ? bedienbar : null) });
+  const zeige = (typ, t) => { s.ausloesen(typ, t); s.vor(5); s.ausloesen(typ, t); s.P.sichern(); };
+  zeige('pointerdown', ziel(true));    /* so beginnt auch jedes Wischen zum Rollen */
+  zeige('pointerup', ziel(false));     /* Tipp auf Text */
+  assert.deepEqual(s.pfade(), []);
+  zeige('pointerup', ziel(true));
+  assert.equal(s.akte('fehler.x').a, 5);
 });
 
 test('eine Akte von einer früheren Zustimmung wird verworfen, samt offener Zeit', () => {

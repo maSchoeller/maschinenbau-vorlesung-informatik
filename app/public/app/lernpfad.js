@@ -1,6 +1,6 @@
 /* =============================================================
    app/lernpfad.js – Stand und Hervorhebung auf dem statisch gerenderten Lernpfad (Rolle Navigation)
-   Der Lernpfad zeigt die 20 Termine des Plans. Stand gibt es zu den Lektionen mit Seiten: Jedes
+   Der Lernpfad zeigt die 22 Termine des Plans. Stand gibt es zu den Lektionen mit Seiten: Jedes
    Element mit data-nr="V01" (Kennung, nie sichtbar; eigene Seiten eines Termins; Material aus stoff gibt es zurzeit nicht) bekommt Stand
    und Zahlen. Eine Lektion kann bei mehreren Terminen stehen. Ohne JavaScript bleibt die Liste
    vollständig benutzbar.
@@ -64,12 +64,12 @@
       if (z) {
         var teile = [];
         if (s && art === 'begonnen') {
-          if (s.verstehen.gesamt) teile.push(s.verstehen.fertig + ' von ' + s.verstehen.gesamt);
-          if (s.labor.vorhanden) teile.push(s.labor.geloest + ' von ' + s.labor.gesamt);
+          if (s.abschnitte.gesamt) teile.push(s.abschnitte.fertig + ' von ' + s.abschnitte.gesamt);
+          if (s.aufgaben.gesamt) teile.push(s.aufgaben.geloest + ' von ' + s.aufgaben.gesamt);
         }
         z.textContent = teile.join(' · ');
         /* Vorleseform: die Kurzform „3 von 11“ allein sagt nicht, wovon */
-        if (teile.length) z.setAttribute('aria-label', 'Verstehen ' + s.verstehen.fertig + ' von ' + s.verstehen.gesamt + (s.labor.vorhanden ? ', Labor ' + s.labor.geloest + ' von ' + s.labor.gesamt + ' gelöst' : ''));
+        if (teile.length) z.setAttribute('aria-label', 'Abschnitte ' + s.abschnitte.fertig + ' von ' + s.abschnitte.gesamt + (s.aufgaben.gesamt ? ', Aufgaben ' + s.aufgaben.geloest + ' von ' + s.aufgaben.gesamt + ' gelöst' : ''));
         else z.removeAttribute('aria-label');
       }
 

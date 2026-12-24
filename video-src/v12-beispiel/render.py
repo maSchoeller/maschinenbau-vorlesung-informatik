@@ -2,7 +2,7 @@
 Probe mit allen fünf Noten als Tabelle, Grenzfall mit einem Element).
 Aufruf: python render.py [text|zeiten|scan|probe [Ordner]|stills t1 t2 ..]
 Vertonung (tts) sowie full und mux startet nur der Orchestrator.
-Der Code muss zeichengleich mit der Musterlösung der Station 4 im Zuschnitt sein (briefing/termin-12-zuschnitt.md, Abschnitt F, Station 4)
+Der Code muss zeichengleich mit der Musterlösung der Station 4 im Zuschnitt sein (briefing/termin-13-zuschnitt.md, Abschnitt F, Station 4)
 und mit der Datei app/inhalte/v12/labor/w-code.solution.py."""
 import os, sys, math
 HERE = os.path.dirname(os.path.abspath(__file__))

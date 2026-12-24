@@ -25,7 +25,7 @@ const ERSATZ_MIT_AUFGABE = 'Da würde ich dir zu viel verraten, und dann hättes
 const ERSATZ_OHNE_AUFGABE = 'Da würde ich dir zu viel verraten. Erzähl mir lieber, was du schon versucht hast und an welcher Stelle du nicht weiterkommst. Dann suchen wir zusammen den nächsten kleinen Schritt.';
 // Reine Konzeptfrage ohne Aufgabenbezug: ehrlich und neutral (Grund kann Länge oder Nähe zu einer
 // Kursaufgabe sein), statt „zu viel verraten“
-const ERSATZ_KONZEPT = 'Mein Beispiel dazu ist zu lang oder zu nah an einer Kursaufgabe geraten, deshalb halte ich es zurück. Magst du die Frage enger stellen, zum Beispiel nach einem einzelnen Teil davon? Kurze Beispiele zur Schreibweise findest du auch in den Syntax-Karten im Labor und in der Bibliothek der Lektion.';
+const ERSATZ_KONZEPT = 'Mein Beispiel dazu ist zu lang oder zu nah an einer Kursaufgabe geraten, deshalb halte ich es zurück. Magst du die Frage enger stellen, zum Beispiel nach einem einzelnen Teil davon? Kurze Beispiele zur Schreibweise findest du auch in den Syntax-Karten beim Programmieren und in der Bibliothek der Lektion.';
 const ERSATZ_TEXTE = [ERSATZ_MIT_AUFGABE, ERSATZ_OHNE_AUFGABE, ERSATZ_KONZEPT];
 const ABLEHNUNG = 'Dabei kann ich dir nicht helfen. Wenn du eine Frage zu Python oder zu einer Aufgabe aus dem Kurs hast, bin ich gern für dich da. Woran arbeitest du gerade?';
 

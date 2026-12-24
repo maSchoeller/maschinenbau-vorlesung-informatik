@@ -1,7 +1,7 @@
 """Termin 12, Video 2: Python-Werkzeugkasten: Durch die Liste (Schleife über eine Liste, Durchschnitt, leere Liste und append, Merker für das Minimum).
 Aufruf: python render.py [text|zeiten|scan|probe [Ordner]|stills t1 t2 ..]
 Vertonung (tts) sowie full und mux startet nur der Orchestrator.
-Code und Ausgaben wie im Labor, Station 1 (Zuschnitt briefing/termin-12-zuschnitt.md, Abschnitt F, Station 1); alles mit Python 3.13 nachgerechnet."""
+Code und Ausgaben wie im Labor, Station 1 (Zuschnitt briefing/termin-13-zuschnitt.md, Abschnitt F, Station 1); alles mit Python 3.13 nachgerechnet."""
 import os, sys, math
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "v01-common"))

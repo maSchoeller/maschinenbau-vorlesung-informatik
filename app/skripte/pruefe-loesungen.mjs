@@ -10,7 +10,7 @@
      pap-zeichnen    Musterplan (JSON, data-role="solution") in Python übersetzt wie im Editor
    Knobelaufgaben (data-knobel, freiwillig) gehören dazu wie jede Aufgabe; eine Knobelaufgabe ohne Tests ist ein Fehler.
    Außerdem: Die Startvorlage einer Code-Aufgabe darf die Tests NICHT bestehen (sonst wäre nichts zu tun),
-   und jede Aufgabe mit Tests hat eine Lösung. Ausnahme: data-vorlage-fertig (die Vorlage ist das fertige Programm, z. B. V11 w-laden).
+   und jede Aufgabe mit Tests hat eine Lösung. Ausnahme: data-vorlage-fertig (die Vorlage ist das fertige Programm, z. B. V12 w-laden).
    ============================================================= */
 import fs from 'node:fs';
 import http from 'node:http';

@@ -1,40 +1,37 @@
-def _pruefe(werte, erwartet):
-    if "glatt" not in globals() or not callable(glatt):
-        fehler("Funktion glatt(werte) fehlt", tipp="Steht def glatt(werte): im Programm?")
-    liste = list(werte)
-    soll = list(liste)
-    ist = glatt(liste)
-    aufruf = "glatt(%s)" % soll
-    if ist is None:
-        fehler("%s gibt None statt %s" % (aufruf, erwartet), tipp="Fehlt ein return? print zeigt nur an.")
-    if not isinstance(ist, list):
-        fehler("%s gibt %r statt einer Liste" % (aufruf, ist))
-    if liste != soll:
-        fehler("alte Liste verändert: %s statt %s" % (liste, soll), tipp="Gib eine neue Liste zurück, ändere die alte nicht.")
-    if ist != erwartet:
-        tipp = None
-        if len(ist) == len(erwartet) and all(abs(a - b) < 0.005 for a, b in zip(ist, erwartet)):
-            tipp = "Die Werte sollen auf zwei Stellen gerundet sein: round(mittel, 2)."
-        elif len(ist) != len(erwartet):
-            tipp = "Die neue Liste ist zwei Elemente kürzer als die alte."
-        fehler("%s gibt %s statt %s" % (aufruf, ist, erwartet), tipp=tipp)
+# Geprüft wird der zweitgrößte Wert als einzige Zahl, nicht der Satz drumherum.
 
-def test_vier_werte():
-    """glatt([3, 6, 9, 12]) ergibt [6.0, 9.0]"""
-    _pruefe([3, 6, 9, 12], [6.0, 9.0])
+def _pruefe(liste, soll):
+    pruefe_ausgabe([], liste=("werte", liste), zahlen=[soll], tipps={max(liste): "Das ist der größte Wert. Gesucht ist der zweitgrößte."})
+    out, ns = mit_liste("werte", liste)
+    mit_zahlen = [l for l in zeilen(out) if zahlen(l)]
+    if len(mit_zahlen) != 1 or len(zahlen(mit_zahlen[0])) != 1:
+        fehler("%d Zahlen in der Ausgabe statt 1" % sum(len(zahlen(l)) for l in mit_zahlen), ausgabe=mit_zahlen[0] if mit_zahlen else "",
+               tipp="Der zweitgrößte Wert soll die einzige Zahl sein.")
 
-def test_genau_drei_werte():
-    """glatt([4, 4, 4]) ergibt [4.0]"""
-    _pruefe([4, 4, 4], [4.0])
+def test_beispiel():
+    """werte = [4, 9, 2, 7]: der zweitgrößte ist 7"""
+    _pruefe([4, 9, 2, 7], 7)
 
-def test_grenzfall_zu_kurz():
-    """Grenzfall glatt([1, 2]) ergibt []"""
-    _pruefe([1, 2], [])
+def test_grenzfall_zwei_werte():
+    """Grenzfall werte = [1, 2]: der zweitgrößte ist 1"""
+    _pruefe([1, 2], 1)
 
-def test_sechs_werte():
-    """glatt([2, 8, 5, 1, 9, 3]) ergibt [5.0, 4.67, 5.0, 4.33]"""
-    _pruefe([2, 8, 5, 1, 9, 3], [5.0, 4.67, 5.0, 4.33])
+def test_zwei_werte_umgekehrt():
+    """werte = [2, 1]: der zweitgrößte ist 1"""
+    _pruefe([2, 1], 1)
 
-def test_fuenf_werte_letzter_aendert():
-    """glatt([10, 0, 10, 0, 10]) ergibt [6.67, 3.33, 6.67]"""
-    _pruefe([10, 0, 10, 0, 10], [6.67, 3.33, 6.67])
+def test_absteigend():
+    """werte = [9, 8, 7]: der zweitgrößte ist 8"""
+    _pruefe([9, 8, 7], 8)
+
+def test_aufsteigend():
+    """werte = [7, 8, 9]: der zweitgrößte ist 8"""
+    _pruefe([7, 8, 9], 8)
+
+def test_gemischt():
+    """werte = [5, 9, 1, 8, 3]: der zweitgrößte ist 8"""
+    _pruefe([5, 9, 1, 8, 3], 8)
+
+def test_minuszahlen():
+    """werte = [-4, -9, -2, -7]: der zweitgrößte ist -4"""
+    _pruefe([-4, -9, -2, -7], -4)

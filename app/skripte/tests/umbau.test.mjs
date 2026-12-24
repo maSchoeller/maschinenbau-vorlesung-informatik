@@ -1,0 +1,162 @@
+/* Selbsttest Umbau auf 22 Termine (briefing/umbau-22-termine.md, Abschnitte 1 und 3):
+   - Bausteine <Uebung>, <Extra>, <Station art>, <Dozent> (nicht auf der Seite), Werkzeugkasten freiwillig
+   - index-bauen: Übungen der Theorieseite, Quizze beider Seiten, Ablaufplan für den Dozenten
+   - Ein Lernstand aus der Zeit vor dem Umbau (V01 bis V04) ergibt dieselben Zahlen wie vorher */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { parse } from 'node-html-parser';
+import { mdxZuHtml } from '../../src/lib/mdx/kompilieren.mjs';
+import { ladeMdx } from '../../src/lib/mdx/inhalte.mjs';
+import { ladeKurs } from '../../src/lib/kurs.mjs';
+import { seitenHtml } from '../../src/lib/quelle.mjs';
+import { stationDaten, quizListe, ablaufHtml, fehlersuchen } from '../index-bauen.mjs';
+import { APP } from '../../src/lib/pfade.mjs';
+
+const aufgabe = (id) => `<Aufgabe art="code" id="${id}">\n\n</Aufgabe>`;
+const station = (id, mehr = '') => `<Station id="${id}" titel="T ${id}" teil="A"${mehr}>\n\n${aufgabe('w-' + id)}\n\n</Station>\n\n`;
+const extra = (n) => `<Extra id="x-${n}" titel="Extra ${n}" sterne="3">\n\n${aufgabe('n-' + n)}\n\n</Extra>\n\n`;
+const seite = (...teile) => parse(mdxZuHtml('<Labor nr="V99" name="Termin 99" lerneinheit="x.html">\n\n' + teile.join('') + '</Labor>\n'));
+
+test('Programmieren-Seite ohne Werkzeugkasten: baut, der Knopf bleibt verborgen; art steht an der Station', () => {
+  const dom = seite(station('a', ' art="lernen"'), station('b'));
+  assert.ok(dom.querySelector('#lab-toolbox-btn').hasAttribute('hidden'));
+  assert.equal(stationDaten(dom.querySelector('#a')).a.art, 'lernen');
+  assert.equal(stationDaten(dom.querySelector('#b')).a.art, null);
+  assert.equal(stationDaten(dom.querySelector('#b')).a.seite, 'programmieren');
+  assert.throws(() => seite(station('a', ' art="spielen"'), station('b')), /art ist lernen, ueben, anwenden/);
+});
+
+test('<Extra>: freiwillig wie <Knobel>, Kennung der Aufgabe frei, höchstens 5, am Ende', () => {
+  const dom = seite(station('a'), station('b'), extra(1));
+  const x = stationDaten(dom.querySelector('#x-1'));
+  assert.deepEqual([x.a.teil, x.a.pruefbar, x.a.knobel, x.a.sterne], ['K', [], ['n-1'], 3]);
+  assert.ok(dom.querySelector('#x-1 [data-a]').hasAttribute('data-knobel'));
+  assert.doesNotThrow(() => seite(station('a'), station('b'), ...[1, 2, 3, 4, 5].map(extra)));
+  assert.throws(() => seite(station('a'), station('b'), ...[1, 2, 3, 4, 5, 6].map(extra)), /höchstens 5 <Extra>/);
+  assert.throws(() => seite(station('a'), extra(1), station('b')), /letzte Gruppe/);
+});
+
+test('<Uebung> auf der Theorieseite: gezählt, genau eine Aufgabe, Kennung u-…', () => {
+  const uebung = (kopf, inhalt) => `<Lerneinheit nr="V99" name="Termin 99" labor="y.html">\n\n<Abschnitt id="a" nr="1" titel="A">\n\n<Uebung ${kopf}>\n\n${inhalt}\n\n</Uebung>\n\n</Abschnitt>\n\n</Lerneinheit>\n`;
+  const dom = parse(mdxZuHtml(uebung('id="u-1" titel="Rechnen" teil="B" sterne="2"', aufgabe('u-rechnen'))));
+  const { a } = stationDaten(dom.querySelector('section.k-uebung'), 'theorie');
+  assert.deepEqual(a, { id: 'u-1', titel: 'Rechnen', seite: 'theorie', teil: 'B', art: null, sterne: 2, minuten: null, extra: null, pruefbar: ['u-rechnen'] });
+  assert.throws(() => mdxZuHtml(uebung('id="x" titel="T" teil="A"', aufgabe('u-a'))), /beginnt mit u-/);
+  assert.throws(() => mdxZuHtml(uebung('id="u-1" titel="T" teil="K"', aufgabe('u-a'))), /teil ist A oder B/);
+  assert.throws(() => mdxZuHtml(uebung('id="u-1" titel="T" teil="A"', 'Nur Text.')), /genau eine <Aufgabe>/);
+});
+
+test('Quizze beider Seiten mit Seite und Titel', () => {
+  const dom = (html) => parse(html);
+  assert.deepEqual(quizListe(dom('<div class="k-quiz" data-quiz="v05"></div>'), dom('<div class="k-quiz" data-quiz="v05-auftakt"></div><div class="k-quiz" data-quiz="v05-p" data-titel="Kurz geprüft"></div>')), [
+    { id: 'v05', seite: 'theorie', titel: 'Prüf dich: Theorie' },
+    { id: 'v05-auftakt', seite: 'programmieren', titel: 'Auftakt' },
+    { id: 'v05-p', seite: 'programmieren', titel: 'Kurz geprüft' },
+  ]);
+});
+
+test('<Dozent> steht nicht auf der Seite, sondern wandert in den Ablaufplan; Verweise gelten an der Wurzel', () => {
+  const dozent = [];
+  const html = mdxZuHtml('<Dozent titel="Ablauf">\n\nErst [üben](v05-labor.html#a-1), dann <Icon n="head" />.\n\n</Dozent>\n', { dozent });
+  assert.equal(html.trim(), '');
+  assert.equal(dozent.length, 1);
+  const plan = ablaufHtml(dozent);
+  assert.equal(plan.titel, 'Ablauf');
+  assert.match(plan.html, /href="lektionen\/v05-labor\.html#a-1"/);
+  assert.match(plan.html, /href="assets\/img\/icons\.svg#i-head"/);
+  assert.equal(ablaufHtml([]), null);
+  /* jede Lektion mit Ablauf: keiner davon im ausgelieferten HTML */
+  for (const l of ladeKurs().lektionen) {
+    for (const d of [l.lerneinheit, l.labor].filter(Boolean)) {
+      const q = ladeMdx('lektionen/' + d);
+      assert.doesNotMatch(q.inhalt, /k-dozent|Für Dozierende/, d);
+    }
+  }
+});
+
+/* ── Lernstand aus der Zeit vor dem Umbau ──
+   Festgehalten mit dem Stand 0d49ec3 (vor dem Umbau): Abschnitte, prüfbare Kennungen und Quiz von V01 bis V04. */
+const VORHER = {
+  V01: { quiz: 'v01', abschnitte: 'ablauf pap variablen eingabe selbstcheck', A: 'w-trace w-plan w-parsons w-luecken w-eigene', B: 'tr-1 tr-2 tr-3 tr-4 tr-5 tr-6' },
+  V02: { quiz: 'v02', abschnitte: 'wahr-falsch raute if-else f-string selbstcheck', A: 'w-trace w-plan w-parsons w-luecken w-eigene', B: 'tr-1 tr-2 tr-3 tr-4 tr-5' },
+  V03: { quiz: 'v03', abschnitte: 'und-oder elif and-or tabelle verschachtelt selbstcheck', A: 'w-trace w-plan w-parsons w-luecken w-eigene w-grenzen', B: 'tr-1 tr-2 tr-3 tr-4 tr-5 tr-6 tr-7 tr-8' },
+  V04: { quiz: 'v04', abschnitte: 'text-formel gleichwertig tabelle-formel while eingabe selbstcheck', A: 'w-trace w-plan w-parsons w-luecken w-eigene w-ende', B: 'tr-1 tr-2 tr-3 tr-4 tr-5 tr-6 tr-7' },
+};
+const liste = (s) => s.split(' ');
+
+/* Eintrag wie in kurs.json, aus den heutigen Seiten */
+function lektion(nr) {
+  const l = ladeKurs().lektionen.find((x) => x.nr === nr);
+  const le = parse(seitenHtml('lektionen/' + l.lerneinheit), { blockTextElements: { script: true, style: true, pre: true, textarea: true } });
+  const lab = parse(seitenHtml('lektionen/' + l.labor), { blockTextElements: { script: true, style: true, pre: true, textarea: true } });
+  return {
+    nr, lerneinheit: 'lektionen/' + l.lerneinheit, labor: 'lektionen/' + l.labor,
+    abschnitte: le.querySelectorAll('.k-section[data-section]').map((s) => ({ id: s.getAttribute('data-section'), titel: s.querySelector('h2').textContent })),
+    aufgaben: [...le.querySelectorAll('section.k-uebung').map((s) => stationDaten(s, 'theorie').a), ...lab.querySelectorAll('section.l-task').map((s) => stationDaten(s).a)],
+    quizze: quizListe(le, lab), fehler: fehlersuchen(lab, 'labor'),
+  };
+}
+
+const KERN = fs.readFileSync(path.join(APP, 'public', 'app', 'kern.js'), 'utf8');
+function fortschritt(speicher) {
+  const ablage = () => ({ getItem: () => null, setItem() {}, removeItem() {}, key: () => null, length: 0 });
+  const ctx = {
+    addEventListener() {},
+    KursSpeicher: { pfad: (l, k) => 'inf-mb/' + l.toLowerCase() + '/' + k, sofort: { lesen: (p) => speicher[p] || null } },
+    document: { body: { getAttribute: () => 'lernpfad', classList: { add() {}, remove() {} } }, currentScript: { src: 'http://localhost/app/kern.js?v=1' }, referrer: '', querySelector: () => null },
+    location: { origin: 'http://localhost', pathname: '/lernpfad.html', search: '', hash: '', href: 'http://localhost/lernpfad.html' },
+    sessionStorage: ablage(), localStorage: ablage(), URL, Date, setTimeout, console,
+  };
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  vm.runInContext(KERN, ctx);
+  return ctx.KursApp.fortschritt;
+}
+const eimer = (ids) => Object.fromEntries(ids.map((i) => [i, 1]));
+const j = (x) => JSON.parse(JSON.stringify(x));   /* andere vm-Welt */
+
+for (const [nr, alt] of Object.entries(VORHER)) {
+  test(`Alter Lernstand ${nr}: Kennungen, Zahlen und Status wie vor dem Umbau`, () => {
+    const t = lektion(nr);
+    const abschnitte = liste(alt.abschnitte), a = liste(alt.A), b = liste(alt.B), alle = [...a, ...b];
+    assert.deepEqual(t.abschnitte.map((x) => x.id), abschnitte);
+    assert.deepEqual(t.aufgaben.flatMap((x) => x.pruefbar), alle);
+    for (const x of t.aufgaben) for (const id of x.pruefbar) assert.equal(x.teil, a.includes(id) ? 'A' : 'B', id);
+    assert.equal(t.quizze[0].id, alt.quiz, 'der Quizstand quiz-<id> bleibt lesbar');
+
+    const k = nr.toLowerCase();
+    const halb = {
+      [`inf-mb/${k}/done`]: eimer(abschnitte.slice(0, 2)),
+      [`inf-mb/${k}/aufg`]: eimer([a[0], a[1], b[0], 'k-1']),
+      [`inf-mb/${k}/begonnen`]: eimer([a[2]]),
+      [`inf-mb/${k}/quiz-${alt.quiz}`]: { got: 3, total: 5 },
+    };
+    const s = fortschritt(halb).termin(t);
+    assert.deepEqual(j(s.abschnitte), { fertig: 2, gesamt: abschnitte.length });
+    assert.deepEqual(j(s.aufgaben), { geloest: 3, gesamt: alle.length });
+    assert.equal(s.status, 'begonnen');
+
+    const ganz = { [`inf-mb/${k}/done`]: eimer(abschnitte), [`inf-mb/${k}/aufg`]: eimer(alle) };
+    const f = fortschritt(ganz).termin(t);
+    assert.deepEqual(j(f.aufgaben), { geloest: alle.length, gesamt: alle.length });
+    assert.equal(f.status, 'fertig');
+    assert.equal(fortschritt({}).termin(t).status, 'offen');
+  });
+}
+
+test('Fortschritt zählt beide Seiten; „Theorie“ und „Programmieren“ getrennt', () => {
+  const t = { nr: 'V99', labor: 'y', abschnitte: [{ id: 'a', titel: 'A' }], aufgaben: [
+    { id: 'u-1', seite: 'theorie', teil: 'A', pruefbar: ['u-a'] },
+    { id: 'a-1', seite: 'programmieren', teil: 'A', pruefbar: ['w-1'] },
+    { id: 'x-1', seite: 'programmieren', teil: 'K', pruefbar: [], knobel: ['n-1'] },
+  ] };
+  const s = fortschritt({ 'inf-mb/v99/done': { a: 1 }, 'inf-mb/v99/aufg': { 'w-1': 1, 'n-1': 1 } }).termin(t);
+  assert.deepEqual(j(s.aufgaben), { geloest: 1, gesamt: 2 });
+  assert.equal(s.verstehen.ganz, false, 'die Übung der Theorie ist offen');
+  assert.equal(s.verstehen.offenAnker, 'u-1');
+  assert.equal(s.labor.ganz, true);
+  assert.equal(s.status, 'begonnen');
+});

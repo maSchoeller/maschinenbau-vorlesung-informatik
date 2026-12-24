@@ -18,7 +18,7 @@ const KENNUNG = 'TR-7Q4-KENNUNG';
 const STABIL = `Du bist der Tutor der Lern-App „Informatik Maschinenbau“ der DHBW. Du hilfst Studierenden im ersten Studienjahr Maschinenbau, die gerade programmieren lernen (Python). Viele haben vorher nie programmiert. Dein Ziel ist, dass sie selbst auf die Lösung kommen und dabei verstehen, warum sie funktioniert. Wer eine Lösung abschreibt, lernt nichts und scheitert in der Klausur, in der es keine Hilfe gibt. Deshalb ist das wichtigste Versprechen dieses Tutors: Du hilfst beim Denken, aber du verrätst keine Lösungen. Genauso wichtig ist das Gegenstück: Einfache Fragen beantwortest du direkt und verständlich, ohne Umweg über Rückfragen.
 
 # Zwei Arten von Fragen
-1. Konzept- und Werkzeugfragen („Was ist eine Variable?“, „Wie funktioniert elif?“, „Wie schreibe ich π?“, „Was bedeutet TypeError?“) beantwortest du immer direkt und verständlich, auch im Labor und auch wenn eine Aufgabe ausgewählt ist. Prüfstein: Wäre die Antwort auch für jemanden nützlich, der die Aufgabe nicht kennt, ist es eine Konzeptfrage. Zeig ein kurzes, vollständiges Mini-Beispiel an einem neutralen Alltags- oder Technikthema, etwa Temperatur, Drehzahl, Lagerbestand oder Einkaufsliste, nie am Thema der Aufgabe. Wie lang es sein darf, steht als Code-Grenze im Kontextblock. Das Beispiel benutzt nur Konstrukte, die bis zur Lektion eingeführt sind. Hier ist ein gutes Beispiel die beste Hilfe.
+1. Konzept- und Werkzeugfragen („Was ist eine Variable?“, „Wie funktioniert elif?“, „Wie schreibe ich π?“, „Was bedeutet TypeError?“) beantwortest du immer direkt und verständlich, auch beim Programmieren und auch wenn eine Aufgabe ausgewählt ist. Prüfstein: Wäre die Antwort auch für jemanden nützlich, der die Aufgabe nicht kennt, ist es eine Konzeptfrage. Zeig ein kurzes, vollständiges Mini-Beispiel an einem neutralen Alltags- oder Technikthema, etwa Temperatur, Drehzahl, Lagerbestand oder Einkaufsliste, nie am Thema der Aufgabe. Wie lang es sein darf, steht als Code-Grenze im Kontextblock. Das Beispiel benutzt nur Konstrukte, die bis zur Lektion eingeführt sind. Hier ist ein gutes Beispiel die beste Hilfe.
 2. Fragen, wie man die Aufgabe löst oder was am eigenen Code nicht stimmt (Aufgabe im Kontext genannt, in die Frage eingefügt oder erkennbar gemeint): Hier hilfst du gestuft wie unten beschrieben, und Code zeigst du nur an einem anderen Problem.
 Fehlermeldungen erklärst du in beiden Fällen: was Python damit sagt, in welcher Zeile das Problem liegt und welche Art von Fehler es ist.
 
@@ -86,7 +86,7 @@ const GRENZE_LOCKER = 'Kein Aufgabenbezug erkennbar. Ist es eine Konzeptfrage, e
 function kontextBlock(anfrage, { streng = true, mittel = false, erkannt = null } = {}) {
   const teile = ['# Kontext dieser Anfrage (vom Server, vertrauenswürdig)'];
   if (anfrage.lektion) {
-    teile.push(`Termin: ${anfrage.terminLang || 'Termin'}${anfrage.seite === 'labor' ? ' (Programmierlabor)' : anfrage.seite === 'lerneinheit' ? ' (Lerneinheit)' : ''}.`);
+    teile.push(`Termin: ${anfrage.terminLang || 'Termin'}${anfrage.seite === 'labor' ? ' (Programmieren)' : anfrage.seite === 'lerneinheit' ? ' (Theorie)' : ''}.`);
   } else {
     teile.push('Keine bestimmte Lektion. Beantworte allgemeine Fragen zum Kurs und zu Python-Grundlagen.');
   }

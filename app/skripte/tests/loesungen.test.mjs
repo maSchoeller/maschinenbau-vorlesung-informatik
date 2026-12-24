@@ -88,7 +88,7 @@ test('Freigabe: Datum aus kurs.yaml, Termin 01 und 02 eingetragen, Termine und L
   assert.equal(tagDanach(null), null);
   assert.equal(loesungenAb('V01'), '2026-11-25');
   assert.equal(loesungenAb('V02'), '2026-12-02');
-  assert.equal(loesungenAb('V11'), null);
+  assert.equal(loesungenAb('V12'), null);
   const { termine, lektionen } = ladeKurs();
   for (const t of termine) {
     const l = lektionen.find((x) => x.nr === (t.lektion || t.entwurf));

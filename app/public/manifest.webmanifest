@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Informatik Maschinenbau",
   "short_name": "Informatik",
-  "description": "Lern-App zur Vorlesung Informatik für Maschinenbau (DHBW): Lektionen, Python-Labor und Werkbank, auch offline.",
+  "description": "Lern-App zur Vorlesung Informatik für Maschinenbau (DHBW): Theorie, Programmieren und Werkbank, auch offline.",
   "lang": "de",
   "dir": "ltr",
   "start_url": "index.html",

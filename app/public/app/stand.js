@@ -1,7 +1,7 @@
 /* =============================================================
    app/stand.js – gemeinsame Stand-Berechnung für Heute und Lernpfad (Rolle Navigation)
    window.KursStand
-     .von(termin)            -> { verstehen:{fertig,gesamt,offenAnker}, labor:{geloest,gesamt,offenAnker}, status, begonnen }
+     .von(termin)            -> { abschnitte, aufgaben, verstehen (Seite Theorie), labor (Seite Programmieren), status, begonnen }
      .alle(termine)          -> Liste der Stände in Kursreihenfolge
      .aktuell(termine, st, heuteDatum) -> { index, wartet } | null (null = alles fertig)
                               Hat die Dozentin oder der Dozent einen Termin angehakt (/api/kurs/aktuell), gilt dieser.
@@ -9,7 +9,7 @@
                                 sonst die zuletzt bekannten)
      .wahl()                 -> 'V03' | null (die Wahl der Dozentin oder des Dozenten, falls bekannt)
      .setzeWahl(nr)          -> merkt die Wahl (nach dem Anhaken auf der Dozentenseite)
-     .offeneAufgaben(termin) -> offene, prüfbare Laborstationen
+     .offeneAufgaben(termin) -> offene, prüfbare Aufgaben beider Seiten
      .freigabeText(iso)      -> 'ab 03.12.' | ''
      .freigegeben(iso, heute)-> true, wenn kein Datum oder Datum erreicht
    Zählregel: KursApp.fortschritt.termin (kern.js), damit Lektionswähler, Heute und Lernpfad gleich zählen.
@@ -62,7 +62,7 @@
   /* Aktuelle Lektion: dort, wo du zuletzt gearbeitet hast (höchste Lektion mit Abschnitten, Aufgaben oder Versuchen).
      Ist sie fertig, die nächste (wartet: true, solange deren Freigabedatum noch nicht erreicht ist).
      Noch nichts getan: die erste Lektion. Alles fertig: null.
-     Offene Aufgaben früherer Lektionen kommen als Warm-up wieder vor. */
+     Offene Aufgaben für zu Hause nennt „Heute“ (heute.js). */
   function aktuell(termine, st, heute) {
     if (dozentWahl) {
       for (var w = 0; w < termine.length; w++) {

@@ -2,7 +2,7 @@
 das letzte Element und der IndexError). Karte 4 (while mit and, Bestwert) kommt im Video nicht vor.
 Aufruf: python render.py [text|zeiten|scan|probe [Ordner]|stills t1 t2 ..]
 Vertonung (tts) sowie full und mux startet nur der Orchestrator.
-Code und Ausgaben wie im Labor, Station 1 (Zuschnitt briefing/termin-11-zuschnitt.md); alles nachgerechnet."""
+Code und Ausgaben wie im Labor, Station 1 (Zuschnitt briefing/termin-12-zuschnitt.md); alles nachgerechnet."""
 import os, sys, math, io, contextlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "v01-common"))

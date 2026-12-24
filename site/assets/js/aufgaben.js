@@ -1956,7 +1956,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       var lesson = n.getAttribute('data-a-index'), prefix = n.getAttribute('data-prefix') || 'tr-';
       var total = parseInt(n.getAttribute('data-total') || '0', 10), s = Store.solved(lesson);
       var c = Object.keys(s).filter(function (k) { return k.indexOf(prefix) === 0; }).length;
-      if (c > 0) { n.textContent = 'Labor Teil B: ' + c + ' von ' + total + ' Aufgaben gelöst'; n.hidden = false; }
+      if (c > 0) { n.textContent = 'Zu Hause: ' + c + ' von ' + total + ' Aufgaben gelöst'; n.hidden = false; }
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

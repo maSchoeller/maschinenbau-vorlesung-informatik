@@ -1,36 +1,36 @@
-# Eine Quelle für den Kurs (Architektur-Vertrag, Abschnitte 2 und 16). Plan nach KONZEPT.md, Stand 2026-11-23.
+# Eine Quelle für den Kurs (Architektur-Vertrag, Abschnitte 2 und 16). Plan nach briefing/umbau-22-termine.md und KONZEPT.md.
 #
 # semester   die zwei Semester.
-# einheiten  der Stoff: Programmierstrang P1–P11 und Theoriestrang T1–T11.
+# einheiten  der Stoff: Programmierstrang P1–P13 und Theoriestrang T1–T13.
 #            bloecke: Blöcke à 30 Minuten im ganzen Kurs (wird gegen die Termine geprüft).
-#            Alle Einheiten werden neu gebaut; die Lektionen des alten Kurses sind entfernt (2026-11-24).
 #            (stoff: [V..] würde Lektionen nennen, die bis zum Neubau als Material zu einem Termin gehören;
 #            src/lib/kurs.mjs versteht die Angabe weiter, zurzeit benutzt sie keine Einheit.)
-# termine    die 20 Termine in Kursreihenfolge, je Termin 4 Blöcke (theorie, programmieren, puffer).
+# termine    die 22 Termine in Kursreihenfolge, je Termin 4 Blöcke (theorie, programmieren, puffer).
 #            lektion:  Kennung der eigenen Seiten des Termins, sobald es sie gibt (Eintrag unter lektionen).
 #                      Zeigt sie auf eine Lektion mit aktiv: false, ist der Termin ein Entwurf: Er gilt wie ein
 #                      Termin ohne Seiten (Lernpfad: "Seiten folgen.", kein Verweis), die Seiten bleiben unter
 #                      ihrer Adresse aufrufbar (Durchsicht durch den Dozenten). Freischalten = aktiv: false streichen.
-#            freigabe: Datum (JJJJ-MM-TT) oder weglassen.
-# lektionen  Seiten, die es gibt: die fertigen Termine (bisher V01 bis V05 = Termin 01 bis 05, dazu die Entwürfe V06 bis V13). Termin NN bekommt die Kennung VNN.
+#            freigabe: Datum (JJJJ-MM-TT) oder weglassen. Termin 11 bis 22 tragen keins; der Dozent setzt sie in den Einstellungen.
+# lektionen  Seiten, die es gibt: V01 bis V10 und V12 bis V14 (Termin 11 folgt, Termin 15 bis 22 sind nur geplant).
+#            Termin NN bekommt die Kennung VNN.
 #            Dateinamen sind die Adressen unter lektionen/; die Quelle liegt in app/inhalte/vNN/ (MDX).
 #            Fehlt eine genannte Datei, bricht der Build ab (src/lib/kurs.mjs).
 #            aktiv: false schaltet eine Lektion ab: Ihre Seiten werden noch gebaut, aber nirgends angeboten
 #            (nicht im Lernpfad, nicht im Lektionswähler, nicht in Heute, Suche, Glossar und Kursübersicht).
 #            Abgeschaltete Lektionen stehen in dist/app/daten/kurs.json nur unter entwuerfe und sind nicht im
 #            Precache des Service Workers; pruefe-loesungen.mjs prüft sie trotzdem.
-#            Zurzeit ist keine Lektion abgeschaltet; V01 bis V13 sind veröffentlicht (V06 bis V13 seit 2026-12-01).
-#            Wochentakt (2026-12-01): jeden Dienstag ein Termin weiter, Termin 02 am 2026-12-01 bis Termin 10 am 2027-02-16,
-#            dann Praxisphase. Weihnachtspause: letzte Vorlesung 2026-12-15, weiter am 2027-01-12 (22.12., 29.12., 05.01. fallen aus). Termin 01 bis 10 tragen das Datum unter termine und lektionen; Termin 11 bis 13 haben noch keins.
+#            Zurzeit ist keine Lektion abgeschaltet.
+#            Wochentakt: jeden Dienstag ein Termin weiter, Termin 02 am 2026-12-01 bis Termin 10 am 2027-02-16.
+#            Weihnachtspause: letzte Vorlesung 2026-12-15, weiter am 2027-01-12 (22.12., 29.12., 05.01. fallen aus).
 
 semester:
   - nr: 1
     name: 1. Semester
-    bereich: Termin 01 bis 10
-    leitsatz: Erst der Ablauf, dann der Code. Am Ende steht dein erstes Spiel, Zahlenraten.
+    bereich: Termin 01 bis 11
+    leitsatz: Erst der Ablauf, dann der Code. Am Ende steht dein erstes Spiel, Zahlenraten, und du knackst Geheimbotschaften.
   - nr: 2
     name: 2. Semester
-    bereich: Termin 11 bis 20
+    bereich: Termin 12 bis 22
     leitsatz: Listen, Messwerte und ein Spielfeld. Am Ende baust du Schiffe versenken gegen den Computer.
 
 einheiten:
@@ -45,6 +45,8 @@ einheiten:
   P9: { name: "Raster (Liste in Liste)", kurz: Raster, bloecke: 2 }
   P10: { name: Schiffe versenken gegen den Computer, kurz: Schiffe versenken, bloecke: 9 }
   P11: { name: Klausurtraining Programmierteil, kurz: Klausurtraining Programmieren, bloecke: 2 }
+  P12: { name: Geheimbotschaften programmieren, kurz: Geheimbotschaften programmieren, bloecke: 2 }
+  P13: { name: Zustandsautomaten programmieren, kurz: Automaten programmieren, bloecke: 2 }
   T1: { name: "Problemanalyse, Algorithmus, PAP-Symbole", kurz: Problemanalyse und PAP, bloecke: 2 }
   T2: { name: "Boolesche Logik: und, oder, nicht, Wahrheitstabelle, Gleichwertigkeit", kurz: Boolesche Logik, bloecke: 5 }
   T3: { name: "Zahlensysteme: dezimal, binär, hexadezimal", kurz: Zahlensysteme, bloecke: 2 }
@@ -56,6 +58,8 @@ einheiten:
   T9: { name: Datenbanken, kurz: Datenbanken, bloecke: 3 }
   T10: { name: Netzwerke und IT-Sicherheit, kurz: Netzwerke und IT-Sicherheit, bloecke: 5 }
   T11: { name: Klausurtraining Theorieteil, kurz: Klausurtraining Theorie, bloecke: 2 }
+  T12: { name: Geheimbotschaften, kurz: Geheimbotschaften, bloecke: 2 }
+  T13: { name: Zustandsautomaten, kurz: Zustandsautomaten, bloecke: 2 }
 
 termine:
   - { nr: 1,  theorie: { T1: 2 },        programmieren: { P1: 2 }, lektion: V01, freigabe: 2026-11-24 }
@@ -68,16 +72,18 @@ termine:
   - { nr: 8,  theorie: { T5: 1 },        programmieren: { P4: 3 }, lektion: V08, freigabe: 2027-02-02 }
   - { nr: 9,  theorie: { T6: 2 },        programmieren: { P4: 1, P5: 1 }, lektion: V09, freigabe: 2027-02-09 }
   - { nr: 10, theorie: { T6: 1 },        programmieren: { P5: 3 }, lektion: V10, freigabe: 2027-02-16 }
-  - { nr: 11, theorie: { T7: 1 },        programmieren: { P6: 2, P7: 1 }, lektion: V11 }
-  - { nr: 12, theorie: { T8: 2 },        programmieren: { P7: 2 }, lektion: V12 }
-  - { nr: 13, theorie: { T8: 1 },        programmieren: { P7: 3 }, lektion: V13 }
-  - { nr: 14, theorie: { T9: 2 },        programmieren: { P8: 2 } }
-  - { nr: 15, theorie: { T9: 1 },        programmieren: { P8: 1, P9: 2 } }
-  - { nr: 16, theorie: { T10: 2 },       programmieren: { P10: 2 } }
-  - { nr: 17, theorie: { T10: 1 },       programmieren: { P10: 3 } }
+  - { nr: 11, theorie: { T12: 2 },       programmieren: { P12: 2 } }
+  - { nr: 12, theorie: { T7: 1 },        programmieren: { P6: 2, P7: 1 }, lektion: V12 }
+  - { nr: 13, theorie: { T8: 2 },        programmieren: { P7: 2 }, lektion: V13 }
+  - { nr: 14, theorie: { T8: 1 },        programmieren: { P7: 3 }, lektion: V14 }
+  - { nr: 15, theorie: { T9: 2 },        programmieren: { P8: 2 } }
+  - { nr: 16, theorie: { T9: 1 },        programmieren: { P8: 1, P9: 2 } }
+  - { nr: 17, theorie: { T13: 2 },       programmieren: { P13: 2 } }
   - { nr: 18, theorie: { T10: 2 },       programmieren: { P10: 2 } }
-  - { nr: 19, puffer: 2,                 programmieren: { P10: 2 } }
-  - { nr: 20, theorie: { T11: 2 },       programmieren: { P11: 2 } }
+  - { nr: 19, theorie: { T10: 1 },       programmieren: { P10: 3 } }
+  - { nr: 20, theorie: { T10: 2 },       programmieren: { P10: 2 } }
+  - { nr: 21, puffer: 2,                 programmieren: { P10: 2 } }
+  - { nr: 22, theorie: { T11: 2 },       programmieren: { P11: 2 } }
 
 lektionen:
   - nr: V01
@@ -180,33 +186,33 @@ lektionen:
     labor: v10-labor.html
     notebook: null
     freigabe: 2027-02-16
-  - nr: V11
+  - nr: V12
     titel: "Wieder da: Auffrischer, dein Spiel und die erste Liste"
     kurz: "Auffrischer, Listen"
     hook: "Vier Punktestände, eine Variable"
     python: ["Liste: [7, 3, 9]", "Index ab 0: punkte[i]", "len(punkte)", "Element ändern: punkte[i] = x", "IndexError (nur lesen)", "Bestwert merken (Auffrischer)"]
     semester: 2
-    lerneinheit: v11-auffrischer-und-listen.html
-    labor: v11-labor.html
+    lerneinheit: v12-auffrischer-und-listen.html
+    labor: v12-labor.html
     notebook: null
     freigabe: null
-  - nr: V12
+  - nr: V13
     titel: "Wie lernt ein Rechner? Beispiele, Wörter und Listen durchgehen"
     kurz: "KI, Listen durchgehen"
     hook: "Der Rechner rät das nächste Wort"
     python: ["for p in liste:", "leere Liste [] und liste.append(x)", "Minimum und Maximum mit einem Merker"]
     semester: 2
-    lerneinheit: v12-ki-und-listen.html
-    labor: v12-labor.html
+    lerneinheit: v13-ki-und-listen.html
+    labor: v13-labor.html
     notebook: null
     freigabe: null
-  - nr: V13
+  - nr: V14
     titel: "Wem glaubst du? KI prüfen, Listen zählen, eine Welle bauen"
     kurz: "KI prüfen, Listen, Welle"
     hook: "Eine Welle aus einer Liste"
     python: ["for i in range(len(liste)):", "Zählliste", "Liste als Parameter einer Funktion", "sum, min, max"]
     semester: 2
-    lerneinheit: v13-ki-pruefen-und-listen.html
-    labor: v13-labor.html
+    lerneinheit: v14-ki-pruefen-und-listen.html
+    labor: v14-labor.html
     notebook: null
     freigabe: null

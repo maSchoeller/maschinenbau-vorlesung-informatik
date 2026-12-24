@@ -1,8 +1,8 @@
 /* kurs.yaml lesen und prüfen. Eine Quelle für den Kurs (Vertrag, Abschnitt 16):
      semester   die zwei Semester
-     einheiten  der Stoff (P1–P11, T1–T11) mit Blöcken; optional stoff: Lektionen, die bis zum Neubau als Material
+     einheiten  der Stoff (P1–P13, T1–T13) mit Blöcken; optional stoff: Lektionen, die bis zum Neubau als Material
                 zu den Terminen der Einheit gehören (seit dem Entfernen des alten Kurses nennt keine Einheit welche)
-     termine    die 20 Termine des Plans, je 4 Blöcke
+     termine    die 22 Termine des Plans, je 4 Blöcke
      lektionen  Seiten, die es gibt (Lerneinheit, Labor, Notebook): je fertigem Termin NN die Lektion VNN.
                 aktiv: false = gebaut, aber nirgends angeboten (zurzeit bei keiner Lektion); ein Termin darf
                 trotzdem darauf zeigen: Er hat dann lektion: null und entwurf: 'VNN' (Entwurf, siehe terminLektion)
@@ -13,7 +13,7 @@ import path from 'node:path';
 import YAML from 'yaml';
 import { APP, SITE } from './pfade.mjs';
 
-export const TERMINE = 20;
+export const TERMINE = 22;
 export const BLOECKE_JE_TERMIN = 4;
 
 let zwischen = null;
@@ -96,7 +96,7 @@ export function ladeKurs() {
 
   /* ── Einheiten ── */
   const einheiten = Object.entries(roh.einheiten).map(([id, e]) => {
-    if (!/^[PT]\d{1,2}$/.test(id)) fehler(`Einheit "${id}": Kennung muss P1…P11 oder T1…T11 sein`);
+    if (!/^[PT]\d{1,2}$/.test(id)) fehler(`Einheit "${id}": Kennung muss P1…P13 oder T1…T13 sein`);
     if (!e || !e.name || !Number.isInteger(e.bloecke) || e.bloecke < 1) fehler(`${id}: name und bloecke (ganze Zahl) sind Pflicht`);
     const stoff = Array.isArray(e.stoff) ? e.stoff.map(String) : [];
     for (const nr of stoff) if (!gibtLektion(nr)) fehler(`${id}: stoff nennt ${nr}, diese Lektion gibt es nicht`);

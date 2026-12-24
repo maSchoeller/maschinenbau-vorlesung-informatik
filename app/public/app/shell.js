@@ -73,6 +73,16 @@
     }
   }
 
+  /* ── Eintrag „Kurs“ nur für den Dozenten ─────────────────── */
+  function dozentZeigen(k) {
+    $$('[data-app-nur-dozent]').forEach(function (n) { n.hidden = !(k && k.angemeldet && k.dozent); });
+  }
+  if (A.konto) {
+    dozentZeigen(A.konto.stand());   /* der gemerkte Stand gilt sofort, die Antwort des Servers korrigiert ihn */
+    A.an('konto', dozentZeigen);
+    A.konto.status().then(dozentZeigen, function () { /* ohne Netz: der gemerkte Stand */ });
+  }
+
   /* ── Panel ───────────────────────────────────────────────── */
   var panelEl = $('[data-app-slot="panel"]');
   var tutorKnopf = $('[data-app-aktion="tutor"]');

@@ -45,7 +45,7 @@ async function uebersicht(request) {
 const NR_RE = /^V\d{2}$/;
 const KONTO_RE = /^[0-9a-f]{32}$/;
 const CODE_RE = /^inf-mb\/(v\d{2})\/code:(.+)$/;
-const ALLE_LEKTIONEN = Array.from({ length: 20 }, (_, i) => 'V' + String(i + 1).padStart(2, '0'));
+const ALLE_LEKTIONEN = Array.from({ length: 22 }, (_, i) => 'V' + String(i + 1).padStart(2, '0'));
 
 function verlangeDozent(request) {
   const b = verlangeBenutzer(request);

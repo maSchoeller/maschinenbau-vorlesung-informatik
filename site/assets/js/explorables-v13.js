@@ -1,147 +1,211 @@
 /* =============================================================
-   explorables-v13.js – interaktive Bausteine für Termin 13 (KI prüfen, Zählliste, Listen in Funktionen)
-     data-explorable="daten"          „Daten und Ergebnis“: drei ausgedachte Datensätze (Lieder mit Tempo und Lautstärke, Klassen Lernen und Sport),
-                                      acht Testlieder, die in keinem Datensatz vorkommen. Knopf „Testlieder prüfen“ lässt den nächsten Nachbarn
-                                      (ein Nachbar, Abstand mit Math.hypot) jedes Testlied einordnen: Haken oder Kreuz je Lied und „Treffer: n von 8“.
-                                      Im Ausgangszustand ist kein Datensatz gewählt: nur die Tabelle der Testlieder, keine Vorschläge, keine Zahl.
-     data-explorable="zaehlliste"     „Die Zählliste“: sechs Knöpfe 1 bis 6 (Wurf eingeben), Wurfliste, Zählliste mit Plätzen 0 bis 5 und die Zeile
-                                      haeufigkeit[w - 1] = haeufigkeit[w - 1] + 1 mit eingesetztem Wert. Im Ausgangszustand nur sechs Nullen.
-     data-explorable="listefunktion"  „Dieselbe Liste“: Funktion mit einer Zahl oder mit einer Liste, „Aufrufen“ läuft Zeile für Zeile, danach zeigt
-                                      print im Hauptprogramm den Wert. Im Ausgangszustand ist nichts aufgerufen und kein Ergebnis sichtbar.
+   explorables-v13.js – interaktive Bausteine für Termin 13 (KI aus Beispielen, Listen durchgehen)
+     data-explorable="nachbar"  „Nächster Nachbar“: zehn ausgedachte Lieder (Tempo, Lautstärke, Klasse Lernen oder Sport) im Feld von 0 bis 10,
+                                zwei Regler oder ein Klick ins Feld setzen das neue Lied, Umschalter 1 oder 3 Nachbarn, Linien mit Abstand,
+                                darunter der Vorschlag. Im Ausgangszustand ist kein neues Lied gesetzt, es gibt keinen Vorschlag.
+     data-explorable="merker"   „Der Merker“: eine Liste von Zahlen Element für Element durchgehen, der Merker kleinste und der Zähler
+                                „neu gesetzt“. Im Ausgangszustand ist der Merker leer, der Zähler steht auf 0, ein Ergebnis fehlt.
+     data-explorable="wort"     „Das nächste Wort“: Mini-Sprachmodell, das nur aufs letzte Wort schaut. Trainingstext mit sechs Sätzen immer
+                                sichtbar, Startwort wählen, Wort für Wort oder ganzen Satz ziehen, Balken mit Anzahl und Prozent, Zähler
+                                „Sätze: n, davon falsch: m“. Im Ausgangszustand ist kein Startwort gewählt.
    Eigenständig wie alle explorables-vNN.js: keine Bibliothek, Texte per textContent.
    Der Rechenkern steht oben und ist ohne Browser prüfbar (module.exports, app/skripte/tests/explorables-v13.test.mjs).
-   Alle Daten und Ergebnisse sind mit Python 3.13 nachgerechnet. Die Daten sind ausgedacht.
-   Meldungstexte ohne Gedankenstrich. Zustand steht immer auch als Wort, Zeichen oder Linienstärke da, nie nur als Farbe.
+   Alle Daten sind ausgedacht. Echte Systeme nutzen sehr viele Beispiele, viele Merkmale und viel mehr Text.
+   Meldungstexte ohne Gedankenstrich. Zustand steht immer auch als Wort, Form oder Linienstärke da, nie nur als Farbe.
    ============================================================= */
 (function () {
   'use strict';
 
-  function komma(x) { return String(x).replace('.', ','); }
+  var MINUS = '−';
+  function komma(x, stellen) { return x.toFixed(stellen).replace('.', ','); }
 
-  /* ── Rechenkern: Daten und Ergebnis ───────────────────────── */
-  var LERNEN = 'Lernen', SPORT = 'Sport';
-  function bsp(tempo, laut, klasse) { return { tempo: tempo, laut: laut, klasse: klasse }; }
-  /* Die zehn Beispiele aus Termin 12; Nr 10 (2,6; 5,9) ist in Datensatz 1 richtig als Lernen eingeordnet, in Datensatz 3 falsch als Sport */
-  var BASIS = [
-    bsp(3.2, 3.6, LERNEN), bsp(4.7, 1.9, LERNEN), bsp(2.0, 1.8, LERNEN), bsp(1.4, 3.7, LERNEN), bsp(1.1, 1.3, LERNEN),
-    bsp(8.5, 6.4, SPORT), bsp(7.0, 8.4, SPORT), bsp(5.9, 9.4, SPORT), bsp(6.9, 6.9, SPORT)
+  /* ── Rechenkern: nächster Nachbar ─────────────────────────── */
+  /* Zehn ausgedachte Lieder, Beispiel 10 ist falsch einsortiert (langsam, aber bei Sport gelandet) */
+  var BEISPIELE = [
+    { nr: 1, tempo: 3.2, laut: 3.6, klasse: 'Lernen' },
+    { nr: 2, tempo: 4.7, laut: 1.9, klasse: 'Lernen' },
+    { nr: 3, tempo: 2.0, laut: 1.8, klasse: 'Lernen' },
+    { nr: 4, tempo: 1.4, laut: 3.7, klasse: 'Lernen' },
+    { nr: 5, tempo: 1.1, laut: 1.3, klasse: 'Lernen' },
+    { nr: 6, tempo: 8.5, laut: 6.4, klasse: 'Sport' },
+    { nr: 7, tempo: 7.0, laut: 8.4, klasse: 'Sport' },
+    { nr: 8, tempo: 5.9, laut: 9.4, klasse: 'Sport' },
+    { nr: 9, tempo: 6.9, laut: 6.9, klasse: 'Sport' },
+    { nr: 10, tempo: 2.6, laut: 5.9, klasse: 'Sport' }
   ];
-  var D2_LERNEN = [[3.8, 4.3], [2.3, 2.8], [1.1, 5.4], [4.8, 2.3], [1.6, 5.2], [1.5, 1.9], [0.8, 0.9], [2.0, 0.8],
-    [3.7, 1.0], [1.4, 3.5], [2.6, 1.7], [0.8, 4.8], [2.8, 4.5], [4.4, 1.3], [0.7, 1.2], [6.1, 4.5]];
-  var DATENSAETZE = [
-    { id: 'd1', name: 'Datensatz 1: 10 Lieder', beispiele: BASIS.concat([bsp(2.6, 5.9, LERNEN)]) },
-    { id: 'd2', name: 'Datensatz 2: 18 Lieder', beispiele: D2_LERNEN.map(function (p) { return bsp(p[0], p[1], LERNEN); }).concat([bsp(8.2, 9.2, SPORT), bsp(8.4, 9.0, SPORT)]) },
-    { id: 'd3', name: 'Datensatz 3: 10 Lieder', beispiele: BASIS.concat([bsp(2.6, 5.9, SPORT)]) }
-  ];
-  /* richtig: so hat ein Mensch das Lied eingeordnet (Regel dahinter: Sport, wenn Tempo plus Lautstärke mindestens 11 ist; sie wird nicht gezeigt) */
-  var TESTLIEDER = [
-    { name: 'a', tempo: 8.9, laut: 5.1, richtig: SPORT }, { name: 'b', tempo: 3.2, laut: 3.0, richtig: LERNEN },
-    { name: 'c', tempo: 3.9, laut: 2.2, richtig: LERNEN }, { name: 'd', tempo: 7.1, laut: 8.3, richtig: SPORT },
-    { name: 'e', tempo: 8.1, laut: 4.4, richtig: SPORT }, { name: 'f', tempo: 9.4, laut: 3.1, richtig: SPORT },
-    { name: 'g', tempo: 4.9, laut: 0.8, richtig: LERNEN }, { name: 'h', tempo: 1.0, laut: 6.3, richtig: LERNEN }
-  ];
-  function abstand(a, c) { return Math.hypot(a.tempo - c.tempo, a.laut - c.laut); }
-  /* Klasse des nächsten Beispiels (ein Nachbar); bei genau gleichem Abstand gewinnt das erste in der Liste (kommt in den Daten nicht vor) */
-  function naechster(beispiele, lied) {
-    var best = null, d, i;
-    for (i = 0; i < beispiele.length; i++) {
-      d = abstand(beispiele[i], lied);
-      if (best === null || d < best.abstand) best = { klasse: beispiele[i].klasse, abstand: d, index: i };
-    }
-    return best;
+  var KLASSEN = ['Lernen', 'Sport'];
+  var MAX_WERT = 10;
+  var HINWEIS_NACHBAR = 'Ausgedachte Lieder. Echte Systeme haben sehr viele Beispiele und viele Merkmale statt zwei.';
+  var NACHBAR_START = 'Noch kein neues Lied gesetzt. Stell Tempo und Lautstärke ein oder klick ins Feld.';
+  function abstand(b, punkt) { return Math.hypot(b.tempo - punkt.tempo, b.laut - punkt.laut); }
+  function ganzGrenze(x) {
+    var n = Math.round(Number(x));
+    if (!isFinite(n)) return 0;
+    return Math.max(0, Math.min(MAX_WERT, n));
   }
-  /* Prüft alle Testlieder: je Lied Vorschlag und ob er stimmt, dazu die Zahl der Treffer */
-  function treffer(beispiele, tests) {
-    var zeilen = [], n = 0;
-    tests.forEach(function (t) {
-      var v = naechster(beispiele, t), ok = v.klasse === t.richtig;
-      if (ok) n++;
-      zeilen.push({ name: t.name, vorschlag: v.klasse, richtig: t.richtig, ok: ok, abstand: v.abstand });
+  /* Die k nächsten Beispiele (bei gleichem Abstand gewinnt die kleinere Nummer) und die Mehrheit ihrer Klassen. k ist 1 oder 3, also nie Gleichstand. */
+  function vorschlag(beispiele, punkt, k) {
+    var sortiert = beispiele.map(function (b) { return { b: b, d: abstand(b, punkt) }; });
+    sortiert.sort(function (a, c) { return a.d - c.d || a.b.nr - c.b.nr; });
+    var nachbarn = sortiert.slice(0, k).map(function (x) { return { nr: x.b.nr, klasse: x.b.klasse, abstand: x.d, tempo: x.b.tempo, laut: x.b.laut }; });
+    var stimmen = {};
+    nachbarn.forEach(function (n) { stimmen[n.klasse] = (stimmen[n.klasse] || 0) + 1; });
+    var klasse = KLASSEN[0];
+    KLASSEN.forEach(function (c) { if ((stimmen[c] || 0) > (stimmen[klasse] || 0)) klasse = c; });
+    return { klasse: klasse, nachbarn: nachbarn, stimmen: stimmen };
+  }
+  function abstandText(x) { return komma(x, 2); }
+  function satzVorschlag(v) { return 'Vorschlag: ' + v.klasse; }
+  function satzNachbarn(v, k) {
+    var teile = v.nachbarn.map(function (n) { return 'Beispiel ' + n.nr + ' (' + n.klasse + '), Abstand ' + abstandText(n.abstand); });
+    return (k === 1 ? 'Der nächste Nachbar ist ' : 'Die drei nächsten Nachbarn sind ') + teile.join('; ') + '.';
+  }
+
+  /* ── Rechenkern: der Merker ───────────────────────────────── */
+  var LISTEN = [
+    { schluessel: 'gemischt', name: 'gemischt', werte: [5, 3, 8, 1, 9, 2] },
+    { schluessel: 'aufsteigend', name: 'aufsteigend', werte: [1, 2, 3, 5, 8, 9] },
+    { schluessel: 'absteigend', name: 'absteigend', werte: [9, 8, 5, 3, 2, 1] },
+    { schluessel: 'doppelt', name: 'mit Doppeltem', werte: [5, 3, 8, 3, 9, 1] }
+  ];
+  var MERKER_START = 'Noch nicht gestartet. Der Merker ist leer.';
+  function listeVon(schluessel) {
+    for (var i = 0; i < LISTEN.length; i++) if (LISTEN[i].schluessel === schluessel) return LISTEN[i];
+    return LISTEN[0];
+  }
+  /* Zustand vor dem ersten Schritt: noch kein Element angesehen, Merker leer */
+  function merkerNeu(werte) { return { werte: werte.slice(), index: -1, merker: null, zaehler: 0, neu: false, fertig: false }; }
+  /* Ein Schritt: Das erste Element wird der Merker (zählt nicht), danach nur bei einem kleineren Wert (<, nicht <=) */
+  function merkerSchritt(s) {
+    if (s.fertig) return s;
+    var i = s.index + 1, w = s.werte[i], merker = s.merker, zaehler = s.zaehler, neu = false;
+    if (i === 0) merker = w;
+    else if (w < merker) { merker = w; zaehler += 1; neu = true; }
+    return { werte: s.werte, index: i, merker: merker, zaehler: zaehler, neu: neu, fertig: i === s.werte.length - 1 };
+  }
+  function merkerLauf(werte) {
+    var s = merkerNeu(werte);
+    while (!s.fertig) s = merkerSchritt(s);
+    return s;
+  }
+  function malWort(n) { return n === 1 ? '1-mal' : n + '-mal'; }
+  function satzZaehler(n) { return 'Der Merker wurde ' + malWort(n) + ' neu gesetzt'; }
+  function satzMerker(s) {
+    if (s.index < 0) return MERKER_START;
+    var w = s.werte[s.index], t;
+    if (s.index === 0) t = 'Das erste Element ' + w + ' wird der Merker.';
+    else if (s.neu) t = w + ' ist kleiner als der Merker. Der Merker ist jetzt ' + s.merker + '.';
+    else t = w + ' ist nicht kleiner als der Merker ' + s.merker + '. Der Merker bleibt.';
+    if (s.fertig) t += ' Die Liste ist zu Ende. Die kleinste Zahl ist ' + s.merker + '. ' + satzZaehler(s.zaehler) + '.';
+    return t;
+  }
+
+  /* ── Rechenkern: das nächste Wort ─────────────────────────── */
+  var TEXT = [
+    'Paris ist die Hauptstadt von Frankreich .',
+    'Berlin ist die Hauptstadt von Deutschland .',
+    'Rom ist die Hauptstadt von Italien .',
+    'Paris ist eine große Stadt .',
+    'Berlin ist eine große Stadt .',
+    'Rom ist eine große Stadt .'
+  ];
+  var STARTWORTE = ['Paris', 'Berlin', 'Rom'];
+  var PAARE = { Paris: 'Frankreich', Berlin: 'Deutschland', Rom: 'Italien' };
+  var ENDE = '.';
+  var HINWEIS_WORT = 'Ausgedachter Text. Echte Sprachmodelle lesen sehr viel mehr Text und schauen auf viele Wörter davor. Das Urteil stimmt oder stimmt nicht kommt vom Baustein, nicht vom Modell.';
+  var WORT_START = 'Noch kein Startwort gewählt.';
+  function woerter(satz) { return satz.split(' '); }
+  /* modell: je Wort die Folgewörter mit Anzahl, in der Reihenfolge ihres ersten Auftretens */
+  function zaehleModell(saetze) {
+    var m = {};
+    saetze.forEach(function (satz) {
+      var w = woerter(satz), i, a, b, liste, j, gefunden;
+      for (i = 0; i < w.length - 1; i++) {
+        a = w[i]; b = w[i + 1];
+        if (!Object.prototype.hasOwnProperty.call(m, a)) m[a] = [];
+        liste = m[a]; gefunden = false;
+        for (j = 0; j < liste.length; j++) if (liste[j].wort === b) { liste[j].anzahl += 1; gefunden = true; }
+        if (!gefunden) liste.push({ wort: b, anzahl: 1 });
+      }
     });
-    return { n: n, gesamt: tests.length, zeilen: zeilen };
+    return m;
   }
-  function satzTreffer(n, gesamt) { return 'Treffer: ' + n + ' von ' + gesamt; }
-  function satzDaten(datensatz, erg) {
-    var fehl = erg.zeilen.filter(function (z) { return !z.ok; }).map(function (z) { return z.name; });
-    return datensatz.name + '. ' + satzTreffer(erg.n, erg.gesamt) + '. ' + (fehl.length ? 'Falsch eingeordnet: ' + fehl.join(', ') + '.' : 'Alle richtig.');
+  /* Wahrscheinlichkeit gleich Anzahl durch Summe */
+  function folgen(modell, wort) {
+    var liste = Object.prototype.hasOwnProperty.call(modell, wort) ? modell[wort] : [];
+    var summe = liste.reduce(function (s, x) { return s + x.anzahl; }, 0);
+    return liste.map(function (x) { return { wort: x.wort, anzahl: x.anzahl, summe: summe, anteil: x.anzahl / summe, prozent: Math.round(100 * x.anzahl / summe) }; });
   }
-  var DATEN_START = 'Noch kein Datensatz gewählt. Die Tabelle zeigt, wie ein Mensch die acht Testlieder eingeordnet hat.';
-  var MELDUNG_DATENSATZ = 'Wähle zuerst einen Datensatz.';
-  function satzGewaehlt(datensatz) { return datensatz.name + ' gewählt. Die Testlieder sind noch nicht geprüft.'; }
-
-  /* ── Rechenkern: Zählliste ────────────────────────────────── */
-  var PLAETZE = 6, MAX_WUERFE = 12;
-  var MELDUNG_VOLL = 'Höchstens 12 Würfe. Drück „Von vorn“, dann geht es neu los.';
-  function neueZaehlliste() { return { wuerfe: [], liste: [0, 0, 0, 0, 0, 0], letzter: null }; }
-  /* Ein Wurf w (1 bis 6) erhöht den Platz w - 1 */
-  function wirf(z, w) {
-    if (!(w >= 1 && w <= PLAETZE) || w !== Math.floor(w) || z.wuerfe.length >= MAX_WUERFE) return { zustand: z, geaendert: false };
-    var liste = z.liste.slice(), platz = w - 1, vorher = liste[platz];
-    liste[platz] = vorher + 1;
-    return { zustand: { wuerfe: z.wuerfe.concat([w]), liste: liste, letzter: { w: w, platz: platz, vorher: vorher, nachher: vorher + 1 } }, geaendert: true };
-  }
-  var ZEILE_ALLGEMEIN = 'haeufigkeit[w - 1] = haeufigkeit[w - 1] + 1';
-  function zeileEingesetzt(l) { return 'haeufigkeit[' + l.w + ' - 1] = haeufigkeit[' + l.w + ' - 1] + 1'; }
-  function zeileGerechnet(l) { return 'haeufigkeit[' + l.platz + '] = ' + l.vorher + ' + 1'; }
-  function listeText(liste) { return '[' + liste.join(', ') + ']'; }
-  var ZAEHL_START = 'Noch kein Wurf. Die Liste hat sechs Plätze, alle mit 0.';
-  function satzZaehl(z) {
-    if (!z.letzter) return ZAEHL_START;
-    var l = z.letzter;
-    return 'Wurf ' + l.w + ': Platz ' + l.platz + ' wird von ' + l.vorher + ' auf ' + l.nachher + ' erhöht. Die Liste ist ' + listeText(z.liste) + '.';
-  }
-
-  /* ── Rechenkern: Dieselbe Liste ───────────────────────────── */
-  var VARIANTEN = [
-    { id: 'zahl', name: 'Funktion mit einer Zahl', draussen: 'zahl', parameter: 'x',
-      haupt: ['zahl = 5', 'erhoehe(zahl)', 'print(zahl)'],
-      funktion: ['def erhoehe(x):', '    x = x + 1'] },
-    { id: 'liste', name: 'Funktion mit einer Liste', draussen: 'punkte', parameter: 'werte',
-      haupt: ['punkte = [5, 1, 4]', 'verdopple(punkte)', 'print(punkte)'],
-      funktion: ['def verdopple(werte):', '    for i in range(len(werte)):', '        werte[i] = werte[i] * 2'] }
-  ];
-  function fr(ort, zeile, draussen, drinnen, ausgabe, satz) { return { ort: ort, zeile: zeile, draussen: draussen, drinnen: drinnen, ausgabe: ausgabe, satz: satz }; }
-  /* Die Schritte eines Aufrufs. draussen und drinnen sind die Werte der Namen, null heißt: den Namen gibt es (noch) nicht */
-  function lauf(id) {
-    if (id === 'zahl') {
-      return [
-        fr('haupt', 0, '5', null, null, 'zahl ist 5.'),
-        fr('haupt', 1, '5', '5', null, 'Der Aufruf: Der Parameter x bekommt den Wert von zahl, 5.'),
-        fr('funktion', 1, '5', '6', null, 'In der Funktion wird x um 1 erhöht: x ist 6.'),
-        fr('haupt', 2, '5', null, '5', 'Zurück im Hauptprogramm: x gibt es nicht mehr. print zeigt zahl.')
-      ];
+  /* Zieht das nächste Wort mit einer Zufallszahl r aus [0, 1): die Anteile liegen hintereinander auf dem Strahl */
+  function ziehe(modell, wort, r) {
+    var f = folgen(modell, wort), grenze = 0, i;
+    if (!f.length) return null;
+    for (i = 0; i < f.length; i++) {
+      grenze += f[i].anteil;
+      if (r < grenze - 1e-12) return f[i].wort;
     }
-    var d = ['[5, 1, 4]', '[10, 1, 4]', '[10, 2, 4]', '[10, 2, 8]'];
-    return [
-      fr('haupt', 0, d[0], null, null, 'punkte ist [5, 1, 4].'),
-      fr('haupt', 1, d[0], d[0], null, 'Der Aufruf: Der Parameter werte bekommt die Liste von punkte.'),
-      fr('funktion', 1, d[0], d[0], null, 'i ist 0.'),
-      fr('funktion', 2, d[1], d[1], null, 'werte[0] wird 10.'),
-      fr('funktion', 1, d[1], d[1], null, 'i ist 1.'),
-      fr('funktion', 2, d[2], d[2], null, 'werte[1] wird 2.'),
-      fr('funktion', 1, d[2], d[2], null, 'i ist 2.'),
-      fr('funktion', 2, d[3], d[3], null, 'werte[2] wird 8.'),
-      fr('haupt', 2, d[3], null, d[3], 'Zurück im Hauptprogramm: print zeigt punkte.')
-    ];
+    return f[f.length - 1].wort;
   }
-  function ergebnisLauf(id) { var f = lauf(id); return f[f.length - 1].ausgabe; }
-  var LAUF_START = 'Noch nicht aufgerufen. Das Programm hat noch nichts gezeigt.';
-  function satzEnde(id) {
-    return id === 'zahl'
-      ? 'print zeigt ' + ergebnisLauf('zahl') + '. Die Zahl draußen ist gleich geblieben: x war nur ein Wert für die Funktion.'
-      : 'print zeigt ' + ergebnisLauf('liste') + '. Die Funktion hat dieselbe Liste geändert, keine Kopie.';
+  /* Ganzer Satz ab dem Startwort; zufall liefert Zahlen aus [0, 1) */
+  function ziehSatz(modell, start, zufall) {
+    var satz = [start], w = start, n = 0;
+    while (w !== ENDE && n < 50) { w = ziehe(modell, w, zufall()); satz.push(w); n += 1; }
+    return satz;
   }
-  function variante(id) { return VARIANTEN.filter(function (v) { return v.id === id; })[0]; }
+  function satzText(woerterListe) { return woerterListe.join(' '); }
+  /* Stimmt ein Hauptstadt-Satz? Andere Sätze (eine große Stadt) werden nicht bewertet: null */
+  function bewerte(woerterListe) {
+    if (woerterListe[1] !== 'ist' || woerterListe[2] !== 'die' || woerterListe[3] !== 'Hauptstadt' || woerterListe[4] !== 'von') return null;
+    return PAARE[woerterListe[0]] === woerterListe[5];
+  }
+  function wortNeu() { return { start: null, satz: [], fertig: false, gezogen: [], anzahl: 0, falsch: 0 }; }
+  function wortWaehle(s, start) {
+    return { start: start, satz: [start], fertig: false, gezogen: s.gezogen, anzahl: s.anzahl, falsch: s.falsch };
+  }
+  /* Ein Wort ziehen. Ist der letzte Satz fertig, beginnt ein neuer beim Startwort. */
+  function wortSchritt(modell, s, zufall) {
+    if (s.start === null) return s;
+    var satz = s.fertig ? [s.start] : s.satz.slice();
+    var w = ziehe(modell, satz[satz.length - 1], zufall());
+    satz.push(w);
+    var fertig = w === ENDE, gezogen = s.gezogen, anzahl = s.anzahl, falsch = s.falsch, b;
+    if (fertig) {
+      b = bewerte(satz);
+      gezogen = gezogen.concat([{ text: satzText(satz), urteil: b }]);
+      anzahl += 1; if (b === false) falsch += 1;
+    }
+    return { start: s.start, satz: satz, fertig: fertig, gezogen: gezogen, anzahl: anzahl, falsch: falsch };
+  }
+  /* Ganzen Satz ziehen: einen angefangenen Satz zu Ende, sonst einen neuen */
+  function wortSatz(modell, s, zufall) {
+    if (s.start === null) return s;
+    var t = s.fertig ? wortSchritt(modell, { start: s.start, satz: [s.start], fertig: false, gezogen: s.gezogen, anzahl: s.anzahl, falsch: s.falsch }, zufall) : wortSchritt(modell, s, zufall);
+    var n = 0;
+    while (!t.fertig && n < 50) { t = wortSchritt(modell, t, zufall); n += 1; }
+    return t;
+  }
+  function satzZahl(s) { return 'Sätze: ' + s.anzahl + ', davon falsch: ' + s.falsch; }
+  function urteilWort(b) { return b === true ? 'stimmt' : (b === false ? 'stimmt nicht' : ''); }
+  function satzWort(s) {
+    if (s.start === null) return WORT_START;
+    var t = 'Der Satz lautet: ' + satzText(s.satz) + '.';
+    if (s.fertig) { var b = bewerte(s.satz); t = 'Der Satz ist zu Ende: ' + satzText(s.satz) + (b === null ? '' : ' (' + urteilWort(b) + ')') + '. ' + satzZahl(s) + '.'; }
+    return t;
+  }
+  function balkenFrage(wort) { return 'Wie geht es nach ' + wort + ' weiter?'; }
+  function balkenText(f) { return f.wort + ': ' + f.anzahl + ' von ' + f.summe + ' (' + f.prozent + ' %)'; }
 
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
-      komma: komma, LERNEN: LERNEN, SPORT: SPORT,
-      DATENSAETZE: DATENSAETZE, TESTLIEDER: TESTLIEDER, abstand: abstand, naechster: naechster, treffer: treffer,
-      satzTreffer: satzTreffer, satzDaten: satzDaten, DATEN_START: DATEN_START, MELDUNG_DATENSATZ: MELDUNG_DATENSATZ, satzGewaehlt: satzGewaehlt,
-      PLAETZE: PLAETZE, MAX_WUERFE: MAX_WUERFE, MELDUNG_VOLL: MELDUNG_VOLL, neueZaehlliste: neueZaehlliste, wirf: wirf,
-      ZEILE_ALLGEMEIN: ZEILE_ALLGEMEIN, zeileEingesetzt: zeileEingesetzt, zeileGerechnet: zeileGerechnet, listeText: listeText,
-      ZAEHL_START: ZAEHL_START, satzZaehl: satzZaehl,
-      VARIANTEN: VARIANTEN, lauf: lauf, ergebnisLauf: ergebnisLauf, LAUF_START: LAUF_START, satzEnde: satzEnde, variante: variante
+      MINUS: MINUS, komma: komma,
+      BEISPIELE: BEISPIELE, KLASSEN: KLASSEN, MAX_WERT: MAX_WERT, HINWEIS_NACHBAR: HINWEIS_NACHBAR, NACHBAR_START: NACHBAR_START,
+      abstand: abstand, ganzGrenze: ganzGrenze, vorschlag: vorschlag, abstandText: abstandText, satzVorschlag: satzVorschlag, satzNachbarn: satzNachbarn,
+      LISTEN: LISTEN, MERKER_START: MERKER_START, listeVon: listeVon, merkerNeu: merkerNeu, merkerSchritt: merkerSchritt, merkerLauf: merkerLauf,
+      malWort: malWort, satzZaehler: satzZaehler, satzMerker: satzMerker,
+      TEXT: TEXT, STARTWORTE: STARTWORTE, PAARE: PAARE, ENDE: ENDE, HINWEIS_WORT: HINWEIS_WORT, WORT_START: WORT_START,
+      zaehleModell: zaehleModell, folgen: folgen, ziehe: ziehe, ziehSatz: ziehSatz, satzText: satzText, bewerte: bewerte,
+      wortNeu: wortNeu, wortWaehle: wortWaehle, wortSchritt: wortSchritt, wortSatz: wortSatz, satzZahl: satzZahl, urteilWort: urteilWort,
+      satzWort: satzWort, balkenFrage: balkenFrage, balkenText: balkenText
     };
   }
   if (typeof document === 'undefined') return;
@@ -159,249 +223,229 @@
     (kinder || []).forEach(function (c) { if (c) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
     return n;
   }
-  function sv(tag, attrs, kinder) {
+  function sv(tag, attrs, text) {
     var n = document.createElementNS(SVGNS, tag);
-    Object.keys(attrs || {}).forEach(function (k) { if (k === 'text') n.textContent = attrs[k]; else n.setAttribute(k, attrs[k]); });
-    (kinder || []).forEach(function (c) { if (c) n.appendChild(c); });
+    Object.keys(attrs || {}).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+    if (text !== undefined) n.textContent = text;
     return n;
   }
   function aktion(text, leise) { return el('button', { type: 'button', class: 'v13-aktion' + (leise ? ' v13-aktion--leise' : ''), text: text }); }
-  function sperre(bt, aus) { bt.setAttribute('aria-disabled', aus ? 'true' : 'false'); bt.classList.toggle('is-aus', !!aus); }
-  function reduziert() {
-    try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
-  }
+  function sperre(b, aus) { b.setAttribute('aria-disabled', aus ? 'true' : 'false'); b.classList.toggle('is-aus', !!aus); }
+  function prozent(x) { return (Math.round(x * 1000) / 10) + '%'; }
 
-  /* ── daten ────────────────────────────────────────────────── */
-  var FELD = { l: 34, o: 10, seite: 290 };
-  function fx(v) { return FELD.l + v * FELD.seite / 10; }
-  function fy(v) { return FELD.o + FELD.seite - v * FELD.seite / 10; }
-  function initDaten(host) {
-    var id = 'v13-daten-' + (++nr);
-    var gewaehlt = -1, geprueft = false, erg = null;
+  /* ── nachbar ──────────────────────────────────────────────── */
+  var FELD = 440, RAND = 36;
+  function px(x) { return RAND + (x / MAX_WERT) * (FELD - 2 * RAND); }
+  function py(y) { return FELD - RAND - (y / MAX_WERT) * (FELD - 2 * RAND); }
+  function marke(b, klein) {
+    /* Kreis für Lernen, Quadrat für Sport */
+    var r = klein ? 7 : 9, x = px(b.tempo), y = py(b.laut);
+    return b.klasse === 'Lernen'
+      ? sv('circle', { cx: x, cy: y, r: r, class: 'v13-m v13-m--lernen' })
+      : sv('rect', { x: x - r, y: y - r, width: 2 * r, height: 2 * r, class: 'v13-m v13-m--sport' });
+  }
+  function initNachbar(host) {
+    var id = 'v13-nachbar-' + (++nr);
+    var punkt = null, k = 1;
     host.textContent = '';
-    var meld = el('p', { class: 'v13-meldung', role: 'alert', hidden: '' });
-    var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
-    var jetzt = el('p', { class: 'v13-jetzt', text: DATEN_START });
-    var gruppe = el('fieldset', { class: 'v13-wahl' }, [el('legend', { text: 'Datensatz' })]);
-    DATENSAETZE.forEach(function (d, i) {
-      var r = el('input', { type: 'radio', name: id + '-ds', id: id + '-r' + i, value: String(i) });
-      r.addEventListener('change', function () { waehle(i); });
-      gruppe.appendChild(el('label', { class: 'v13-wahl__zeile', for: id + '-r' + i }, [r, el('span', { text: d.name })]));
-    });
-    var pruef = aktion('Testlieder prüfen');
-    var trefferEl = el('p', { class: 'v13-treffer', hidden: '' });
-    /* Feld */
-    var svg = sv('svg', { class: 'v13-feld', viewBox: '0 0 340 340', role: 'img', 'aria-label': 'Feld mit Tempo nach rechts und Lautstärke nach oben, jeweils von 0 bis 10' });
-    var t;
-    svg.appendChild(sv('rect', { x: FELD.l, y: FELD.o, width: FELD.seite, height: FELD.seite, class: 'v13-feld__rahmen' }));
-    for (t = 0; t <= 10; t += 5) {
-      svg.appendChild(sv('text', { x: fx(t), y: FELD.o + FELD.seite + 18, class: 'v13-feld__skala', 'text-anchor': 'middle', text: String(t) }));
-      svg.appendChild(sv('text', { x: FELD.l - 8, y: fy(t) + 4, class: 'v13-feld__skala', 'text-anchor': 'end', text: String(t) }));
+    var tempo = el('input', { type: 'range', id: id + '-tempo', class: 'v13-regler', min: '0', max: String(MAX_WERT), step: '1', value: '5' });
+    var laut = el('input', { type: 'range', id: id + '-laut', class: 'v13-regler', min: '0', max: String(MAX_WERT), step: '1', value: '5' });
+    var tempoWert = el('output', { class: 'v13-wert', 'for': id + '-tempo', text: '–' });
+    var lautWert = el('output', { class: 'v13-wert', 'for': id + '-laut', text: '–' });
+    var knopf1 = el('button', { type: 'button', class: 'v13-wahl', 'aria-pressed': 'true', text: '1 Nachbar' });
+    var knopf3 = el('button', { type: 'button', class: 'v13-wahl', 'aria-pressed': 'false', text: '3 Nachbarn' });
+    var svg = sv('svg', { viewBox: '0 0 ' + FELD + ' ' + FELD, class: 'v13-feld', role: 'img', 'aria-label': 'Feld mit zehn Beispielliedern. Klick setzt ein neues Lied.' });
+    var ebeneLinien = sv('g', {}), ebeneBeispiele = sv('g', {}), ebeneNeu = sv('g', {});
+    var i;
+    for (i = 0; i <= MAX_WERT; i += 2) {
+      svg.appendChild(sv('line', { x1: px(i), y1: py(0), x2: px(i), y2: py(MAX_WERT), class: 'v13-gitter' }));
+      svg.appendChild(sv('line', { x1: px(0), y1: py(i), x2: px(MAX_WERT), y2: py(i), class: 'v13-gitter' }));
+      svg.appendChild(sv('text', { x: px(i), y: FELD - RAND + 18, class: 'v13-achse', 'text-anchor': 'middle' }, String(i)));
+      svg.appendChild(sv('text', { x: RAND - 8, y: py(i) + 4, class: 'v13-achse', 'text-anchor': 'end' }, String(i)));
     }
-    svg.appendChild(sv('text', { x: FELD.l + FELD.seite / 2, y: 336, class: 'v13-feld__achse', 'text-anchor': 'middle', text: 'Tempo' }));
-    svg.appendChild(sv('text', { x: 10, y: FELD.o + FELD.seite / 2, class: 'v13-feld__achse', 'text-anchor': 'middle', transform: 'rotate(-90 10 ' + (FELD.o + FELD.seite / 2) + ')', text: 'Lautstärke' }));
-    var schichtB = sv('g', { class: 'v13-feld__beispiele' }), schichtT = sv('g', { class: 'v13-feld__tests' });
-    svg.appendChild(schichtB); svg.appendChild(schichtT);
-    var marken = [];
-    TESTLIEDER.forEach(function (tl) {
-      var x = fx(tl.tempo), y = fy(tl.laut);
-      var raute = sv('polygon', { points: [x, y - 8, x + 8, y, x, y + 8, x - 8, y].join(','), class: 'v13-test' });
-      var buchstabe = sv('text', { x: x + 11, y: y - 8, class: 'v13-test__name', text: tl.name });
-      schichtT.appendChild(raute); schichtT.appendChild(buchstabe);
-      marken.push({ raute: raute, name: buchstabe });
+    svg.appendChild(sv('rect', { x: px(0), y: py(MAX_WERT), width: px(MAX_WERT) - px(0), height: py(0) - py(MAX_WERT), class: 'v13-rahmen' }));
+    svg.appendChild(sv('text', { x: FELD / 2, y: FELD - 4, class: 'v13-achse v13-achse--name', 'text-anchor': 'middle' }, 'Tempo'));
+    svg.appendChild(sv('text', { x: 10, y: FELD / 2, class: 'v13-achse v13-achse--name', 'text-anchor': 'middle', transform: 'rotate(-90 10 ' + (FELD / 2) + ')' }, 'Lautstärke'));
+    svg.appendChild(ebeneLinien); svg.appendChild(ebeneBeispiele); svg.appendChild(ebeneNeu);
+    BEISPIELE.forEach(function (b) {
+      var g = sv('g', {});
+      g.appendChild(marke(b, false));
+      g.appendChild(sv('text', { x: px(b.tempo) + 12, y: py(b.laut) - 10, class: 'v13-beschr' }, b.nr + ' ' + b.klasse));
+      ebeneBeispiele.appendChild(g);
     });
-    /* Tabelle */
-    var koerper = el('tbody');
-    var zeilenEl = TESTLIEDER.map(function (tl) {
-      var vorschlag = el('td', { class: 'v13-vorschlag' });
-      koerper.appendChild(el('tr', null, [
-        el('th', { scope: 'row', text: tl.name }), el('td', { text: komma(tl.tempo) }), el('td', { text: komma(tl.laut) }),
-        el('td', { text: tl.richtig }), vorschlag
-      ]));
-      return vorschlag;
-    });
-    var tabelle = el('table', { class: 'k-types v13-tabelle' }, [
-      el('caption', { class: 'k-sr', text: 'Die acht Testlieder' }),
-      el('thead', null, [el('tr', null, [
-        el('th', { scope: 'col', text: 'Testlied' }), el('th', { scope: 'col', text: 'Tempo' }), el('th', { scope: 'col', text: 'Lautstärke' }),
-        el('th', { scope: 'col', text: 'richtig' }), el('th', { scope: 'col', text: 'Vorschlag des Verfahrens' })
-      ])]), koerper
+    var legende = el('p', { class: 'v13-legende k-small' }, [
+      'Kreis: Lernen. Quadrat: Sport. Raute: das neue Lied.'
     ]);
-    function zeichneBeispiele() {
-      schichtB.textContent = '';
-      if (gewaehlt < 0) return;
-      DATENSAETZE[gewaehlt].beispiele.forEach(function (b) {
-        var x = fx(b.tempo), y = fy(b.laut);
-        schichtB.appendChild(b.klasse === LERNEN
-          ? sv('circle', { cx: x, cy: y, r: 5.5, class: 'v13-bsp v13-bsp--lernen' })
-          : sv('rect', { x: x - 5.5, y: y - 5.5, width: 11, height: 11, class: 'v13-bsp v13-bsp--sport' }));
-      });
-    }
-    function zeigeErgebnis() {
-      zeilenEl.forEach(function (td, k) {
-        if (!geprueft) { td.textContent = ''; td.className = 'v13-vorschlag'; marken[k].raute.setAttribute('class', 'v13-test'); marken[k].name.textContent = TESTLIEDER[k].name; return; }
-        var z = erg.zeilen[k];
-        td.textContent = z.vorschlag + (z.ok ? ' ✓ richtig' : ' ✗ falsch');
-        td.className = 'v13-vorschlag ' + (z.ok ? 'is-ok' : 'is-falsch');
-        marken[k].raute.setAttribute('class', 'v13-test ' + (z.ok ? 'is-ok' : 'is-falsch'));
-        marken[k].name.textContent = TESTLIEDER[k].name + (z.ok ? ' ✓' : ' ✗');
-      });
-      trefferEl.hidden = !geprueft;
-      if (geprueft) trefferEl.textContent = satzTreffer(erg.n, erg.gesamt);
-    }
-    function waehle(k) {
-      gewaehlt = k; geprueft = false; erg = null; meld.hidden = true;
-      zeichneBeispiele(); zeigeErgebnis();
-      jetzt.textContent = satzGewaehlt(DATENSAETZE[k]); status.textContent = jetzt.textContent;
-    }
-    pruef.addEventListener('click', function () {
-      if (gewaehlt < 0) { meld.textContent = MELDUNG_DATENSATZ; meld.hidden = false; status.textContent = MELDUNG_DATENSATZ; return; }
-      meld.hidden = true;
-      erg = treffer(DATENSAETZE[gewaehlt].beispiele, TESTLIEDER); geprueft = true;
-      zeigeErgebnis();
-      jetzt.textContent = satzDaten(DATENSAETZE[gewaehlt], erg); status.textContent = jetzt.textContent;
-    });
-    zeigeErgebnis();
-    host.appendChild(el('div', { class: 'v13-daten' }, [
-      el('div', { class: 'v13-daten__links' }, [
-        gruppe, el('div', { class: 'v13-aktionen' }, [pruef]), meld, trefferEl,
-        el('p', { class: 'v13-legende k-small k-muted', text: 'Kreis: Beispiel der Klasse Lernen. Quadrat: Beispiel der Klasse Sport. Raute mit Buchstaben: Testlied. Ausgedachte Daten, ein Nachbar, nur zwei Merkmale.' })
-      ]),
-      el('div', { class: 'v13-daten__mitte' }, [svg]),
-      el('div', { class: 'v13-daten__rechts' }, [tabelle]),
-      jetzt, status
-    ]));
-  }
-
-  /* ── zaehlliste ───────────────────────────────────────────── */
-  function initZaehlliste(host) {
-    var z = neueZaehlliste();
-    host.textContent = '';
-    var wuerfeEl = el('p', { class: 'v13-wuerfe' });
-    var zellen = [], felder = el('div', { class: 'v13-zellen', role: 'group', 'aria-label': 'Die Liste haeufigkeit mit sechs Plätzen' });
-    var k;
-    for (k = 0; k < PLAETZE; k++) {
-      var inhalt = el('span', { class: 'v13-zelle__inhalt', text: '0' });
-      var zelle = el('div', { class: 'v13-zelle' }, [el('span', { class: 'v13-zelle__index', text: String(k) }), inhalt]);
-      zellen.push({ zelle: zelle, inhalt: inhalt }); felder.appendChild(zelle);
-    }
-    var zeile1 = el('p', { class: 'v13-code', hidden: '' }), zeile2 = el('p', { class: 'v13-code', hidden: '' }), zeile3 = el('p', { class: 'v13-code', hidden: '' });
-    var jetzt = el('p', { class: 'v13-jetzt', text: ZAEHL_START });
-    var meld = el('p', { class: 'v13-meldung', role: 'alert', hidden: '' });
+    var hinweis = el('p', { class: 'k-small k-muted v13-hinweis-klein', text: HINWEIS_NACHBAR });
+    var ergebnis = el('p', { class: 'v13-ergebnis', text: '' });
+    var liste = el('ul', { class: 'v13-nachbarn', 'aria-label': 'Die gewählten Nachbarn' });
+    var jetzt = el('p', { class: 'v13-jetzt', text: NACHBAR_START });
     var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
-    var knoepfe = el('div', { class: 'v13-aktionen', role: 'group', 'aria-label': 'Wurf eingeben' });
-    var wk = [];
     function zeige(ansagen) {
-      var l = z.letzter;
-      zellen.forEach(function (c, i) {
-        c.inhalt.textContent = String(z.liste[i]);
-        c.zelle.classList.toggle('is-aktiv', !!l && l.platz === i);
+      ebeneLinien.textContent = ''; ebeneNeu.textContent = ''; liste.textContent = '';
+      knopf1.setAttribute('aria-pressed', k === 1 ? 'true' : 'false'); knopf3.setAttribute('aria-pressed', k === 3 ? 'true' : 'false');
+      if (!punkt) {
+        ergebnis.textContent = ''; ergebnis.hidden = true; jetzt.textContent = NACHBAR_START;
+        tempoWert.textContent = '–'; lautWert.textContent = '–';
+        if (ansagen) status.textContent = NACHBAR_START;
+        return;
+      }
+      var v = vorschlag(BEISPIELE, punkt, k);
+      v.nachbarn.forEach(function (n) {
+        var x1 = px(punkt.tempo), y1 = py(punkt.laut), x2 = px(n.tempo), y2 = py(n.laut);
+        ebeneLinien.appendChild(sv('line', { x1: x1, y1: y1, x2: x2, y2: y2, class: 'v13-linie' }));
+        var t = sv('text', { x: (x1 + x2) / 2 + 6, y: (y1 + y2) / 2 - 6, class: 'v13-abst' }, abstandText(n.abstand));
+        ebeneLinien.appendChild(t);
+        liste.appendChild(el('li', { class: 'v13-nachbarn__zeile' }, [
+          el('span', { class: 'v13-nachbarn__nr', text: 'Beispiel ' + n.nr }), el('span', { text: n.klasse }), el('span', { class: 'v13-nachbarn__abst', text: 'Abstand ' + abstandText(n.abstand) })
+        ]));
       });
-      wuerfeEl.textContent = z.wuerfe.length ? 'Würfe: ' + z.wuerfe.join(', ') : 'Noch kein Wurf.';
-      zeile1.hidden = zeile2.hidden = zeile3.hidden = !l;
-      if (l) { zeile1.textContent = ZEILE_ALLGEMEIN; zeile2.textContent = zeileEingesetzt(l); zeile3.textContent = zeileGerechnet(l); }
-      meld.hidden = true;
-      jetzt.textContent = satzZaehl(z);
-      var voll = z.wuerfe.length >= MAX_WUERFE;
-      wk.forEach(function (bt) { sperre(bt, voll); });
-      if (ansagen) status.textContent = satzZaehl(z);
+      var cx = px(punkt.tempo), cy = py(punkt.laut), r = 11;
+      ebeneNeu.appendChild(sv('polygon', { points: [cx + ',' + (cy - r), (cx + r) + ',' + cy, cx + ',' + (cy + r), (cx - r) + ',' + cy].join(' '), class: 'v13-m v13-m--neu' }));
+      tempoWert.textContent = String(punkt.tempo); lautWert.textContent = String(punkt.laut);
+      ergebnis.hidden = false; ergebnis.textContent = satzVorschlag(v);
+      jetzt.textContent = 'Neues Lied: Tempo ' + punkt.tempo + ', Lautstärke ' + punkt.laut + '. ' + (k === 1 ? '1 Nachbar.' : '3 Nachbarn.');
+      if (ansagen) status.textContent = jetzt.textContent + ' ' + satzNachbarn(v, k) + ' ' + satzVorschlag(v) + '.';
     }
-    for (k = 1; k <= PLAETZE; k++) {
-      (function (w) {
-        var bt = el('button', { type: 'button', class: 'v13-aktion v13-wurf', text: String(w), 'aria-label': 'Wurf ' + w + ' eingeben' });
-        bt.addEventListener('click', function () {
-          var r = wirf(z, w);
-          if (!r.geaendert) { meld.textContent = MELDUNG_VOLL; meld.hidden = false; status.textContent = MELDUNG_VOLL; return; }
-          z = r.zustand; zeige(true);
-        });
-        wk.push(bt); knoepfe.appendChild(bt);
-      })(k);
+    function setze(t, l) {
+      punkt = { tempo: ganzGrenze(t), laut: ganzGrenze(l) };
+      tempo.value = String(punkt.tempo); laut.value = String(punkt.laut);
+      zeige(true);
     }
-    var neu = aktion('Von vorn', true);
-    neu.addEventListener('click', function () { z = neueZaehlliste(); zeige(false); status.textContent = 'Von vorn. ' + ZAEHL_START; });
-    knoepfe.appendChild(neu);
+    tempo.addEventListener('input', function () { setze(tempo.value, laut.value); });
+    laut.addEventListener('input', function () { setze(tempo.value, laut.value); });
+    svg.addEventListener('click', function (e) {
+      var r = svg.getBoundingClientRect();
+      if (!r.width) return;
+      var fx = (e.clientX - r.left) / r.width * FELD, fy = (e.clientY - r.top) / r.height * FELD;
+      setze((fx - RAND) / (FELD - 2 * RAND) * MAX_WERT, (FELD - RAND - fy) / (FELD - 2 * RAND) * MAX_WERT);
+    });
+    knopf1.addEventListener('click', function () { k = 1; zeige(true); });
+    knopf3.addEventListener('click', function () { k = 3; zeige(true); });
     zeige(false);
-    host.appendChild(el('div', { class: 'v13-zaehl' }, [
-      knoepfe, meld, wuerfeEl,
-      el('p', { class: 'v13-titel', text: 'haeufigkeit' }), felder,
-      el('div', { class: 'v13-codeblock' }, [zeile1, zeile2, zeile3]),
-      jetzt, status
+    host.appendChild(el('div', { class: 'v13-nachbar' }, [
+      el('div', { class: 'v13-nachbar__links' }, [
+        el('div', { class: 'v13-reglerzeile' }, [el('label', { for: id + '-tempo', text: 'Tempo (0 bis ' + MAX_WERT + ')' }), tempo, tempoWert]),
+        el('div', { class: 'v13-reglerzeile' }, [el('label', { for: id + '-laut', text: 'Lautstärke (0 bis ' + MAX_WERT + ')' }), laut, lautWert]),
+        el('div', { class: 'v13-wahlgruppe', role: 'group', 'aria-label': 'Wie viele Nachbarn zählen' }, [knopf1, knopf3]),
+        jetzt, ergebnis, liste, hinweis, status
+      ]),
+      el('div', { class: 'v13-nachbar__rechts' }, [svg, legende])
     ]));
   }
 
-  /* ── listefunktion ────────────────────────────────────────── */
-  function initListefunktion(host) {
-    var id = 'v13-liste-' + (++nr);
-    var wahl = 'zahl', timer = null, schritt = -1, laeuft = false;
+  /* ── merker ───────────────────────────────────────────────── */
+  function initMerker(host) {
+    var id = 'v13-merker-' + (++nr);
+    var gewaehlt = LISTEN[0], s = merkerNeu(gewaehlt.werte);
     host.textContent = '';
+    var auswahl = el('select', { id: id + '-liste', class: 'v13-auswahl' });
+    LISTEN.forEach(function (l) { auswahl.appendChild(el('option', { value: l.schluessel, text: l.name })); });
+    var weiter = aktion('Nächstes Element'), vonVorn = aktion('Von vorn', true);
+    var kaesten = el('ol', { class: 'v13-kaesten', 'aria-label': 'Die Liste' });
+    var merkerWert = el('span', { class: 'v13-merker__wert' });
+    var merkerKasten = el('div', { class: 'v13-merker' }, [el('span', { class: 'v13-merker__name', text: 'kleinste' }), merkerWert]);
+    var zaehler = el('p', { class: 'v13-zaehler' });
+    var satz = el('p', { class: 'v13-jetzt' });
+    var ergebnis = el('p', { class: 'v13-ergebnis', hidden: '' });
     var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
-    var jetzt = el('p', { class: 'v13-jetzt', text: LAUF_START });
-    var gruppe = el('fieldset', { class: 'v13-wahl' }, [el('legend', { text: 'Welche Funktion?' })]);
-    VARIANTEN.forEach(function (v) {
-      var r = el('input', { type: 'radio', name: id + '-v', id: id + '-' + v.id, value: v.id });
-      if (v.id === wahl) r.checked = true;
-      r.addEventListener('change', function () { wechsle(v.id); });
-      gruppe.appendChild(el('label', { class: 'v13-wahl__zeile', for: id + '-' + v.id }, [r, el('span', { text: v.name })]));
+    function zeige(ansagen, vorsatz) {
+      kaesten.textContent = '';
+      s.werte.forEach(function (w, i) {
+        var klassen = 'v13-kasten' + (i === s.index ? ' is-jetzt' : '') + (i < s.index ? ' is-gesehen' : '');
+        var li = el('li', { class: klassen }, [el('span', { class: 'v13-kasten__wert', text: String(w) }), el('span', { class: 'v13-kasten__nr', text: 'Index ' + i })]);
+        if (i === s.index) li.setAttribute('aria-current', 'step');
+        kaesten.appendChild(li);
+      });
+      merkerWert.textContent = s.merker === null ? 'leer' : String(s.merker);
+      merkerKasten.classList.toggle('is-leer', s.merker === null);
+      merkerKasten.classList.toggle('is-neu', !!s.neu);
+      zaehler.textContent = satzZaehler(s.zaehler);
+      satz.textContent = satzMerker(s);
+      ergebnis.hidden = !s.fertig;
+      if (s.fertig) ergebnis.textContent = 'Die kleinste Zahl ist ' + s.merker + '.';
+      sperre(weiter, s.fertig);
+      if (ansagen) status.textContent = (vorsatz || '') + satzMerker(s);
+    }
+    weiter.addEventListener('click', function () { if (weiter.getAttribute('aria-disabled') === 'true') return; s = merkerSchritt(s); zeige(true); });
+    vonVorn.addEventListener('click', function () { s = merkerNeu(gewaehlt.werte); zeige(true, 'Von vorn. '); });
+    auswahl.addEventListener('change', function () { gewaehlt = listeVon(auswahl.value); s = merkerNeu(gewaehlt.werte); zeige(true, 'Neue Liste. '); });
+    zeige(false);
+    host.appendChild(el('div', { class: 'v13-merkerbox' }, [
+      el('div', { class: 'v13-feldzeile' }, [el('label', { for: id + '-liste', text: 'Liste' }), auswahl]),
+      kaesten, merkerKasten, zaehler,
+      el('div', { class: 'v13-aktionen' }, [weiter, vonVorn]),
+      satz, ergebnis, status
+    ]));
+  }
+
+  /* ── wort ─────────────────────────────────────────────────── */
+  function initWort(host) {
+    var modell = zaehleModell(TEXT), s = wortNeu();
+    host.textContent = '';
+    var textListe = el('ol', { class: 'v13-trainingstext', 'aria-label': 'Der Trainingstext' });
+    TEXT.forEach(function (t) { textListe.appendChild(el('li', { text: t })); });
+    var startKnoepfe = STARTWORTE.map(function (w) {
+      var b = el('button', { type: 'button', class: 'v13-wahl', 'aria-pressed': 'false', text: w });
+      b.addEventListener('click', function () { s = wortWaehle(s, w); zeige(true); });
+      return b;
     });
-    var aufruf = aktion('Aufrufen'), neu = aktion('Von vorn', true);
-    var hauptEl = el('div', { class: 'v13-prog' }), funkEl = el('div', { class: 'v13-prog' });
-    var drausEl = el('p', { class: 'v13-name' }), drinEl = el('p', { class: 'v13-name' });
-    var strich = el('div', { class: 'v13-strich', 'aria-hidden': 'true' });
-    var ausgabe = el('p', { class: 'v13-ausgabe', hidden: '' });
-    var zeilenH = [], zeilenF = [];
-    function baue() {
-      var v = variante(wahl);
-      hauptEl.textContent = ''; funkEl.textContent = ''; zeilenH = []; zeilenF = [];
-      hauptEl.appendChild(el('p', { class: 'v13-titel', text: 'Hauptprogramm' }));
-      v.haupt.forEach(function (t) { var p = el('pre', { class: 'v13-zeile', text: t }); zeilenH.push(p); hauptEl.appendChild(p); });
-      funkEl.appendChild(el('p', { class: 'v13-titel', text: 'Funktion' }));
-      v.funktion.forEach(function (t) { var p = el('pre', { class: 'v13-zeile', text: t }); zeilenF.push(p); funkEl.appendChild(p); });
-    }
-    function zeigeFrame(f) {
-      var v = variante(wahl);
-      zeilenH.forEach(function (p, i) { p.classList.toggle('is-jetzt', !!f && f.ort === 'haupt' && f.zeile === i); });
-      zeilenF.forEach(function (p, i) { p.classList.toggle('is-jetzt', !!f && f.ort === 'funktion' && f.zeile === i); });
-      drausEl.textContent = f && f.draussen !== null ? v.draussen + ' = ' + f.draussen : '';
-      drinEl.textContent = f && f.drinnen !== null ? v.parameter + ' = ' + f.drinnen : '';
-      strich.classList.toggle('is-an', !!f && f.drinnen !== null);
-      ausgabe.hidden = !(f && f.ausgabe !== null);
-      if (f && f.ausgabe !== null) ausgabe.textContent = 'Ausgabe: ' + f.ausgabe;
-      if (f) jetzt.textContent = f.satz;
-    }
-    function stoppe() { if (timer) { clearTimeout(timer); timer = null; } laeuft = false; }
-    function wechsle(neuId) {
-      stoppe(); wahl = neuId; schritt = -1; baue(); zeigeFrame(null);
-      jetzt.textContent = LAUF_START; sperre(aufruf, false);
-      status.textContent = variante(neuId).name + ' gewählt. ' + LAUF_START;
-    }
-    function weiter(frames) {
-      schritt++;
-      zeigeFrame(frames[schritt]);
-      if (schritt >= frames.length - 1) {
-        laeuft = false; timer = null; jetzt.textContent = satzEnde(wahl); status.textContent = satzEnde(wahl); sperre(aufruf, true); return;
+    var ziehWort = aktion('Nächstes Wort ziehen'), ziehGanz = aktion('Ganzen Satz ziehen'), vonVorn = aktion('Von vorn', true);
+    var satzEl = el('p', { class: 'v13-satz' });
+    var balkenKopf = el('p', { class: 'v13-titel' });
+    var balken = el('ul', { class: 'v13-balken', 'aria-label': 'Wie es weitergeht' });
+    var zaehler = el('p', { class: 'v13-zaehler', hidden: '' });
+    var gezogen = el('ol', { class: 'v13-gezogen', 'aria-label': 'Die letzten gezogenen Sätze' });
+    var hinweis = el('p', { class: 'k-small k-muted v13-hinweis-klein', text: HINWEIS_WORT });
+    var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
+    function zeige(ansagen, vorsatz) {
+      var f, letzte;
+      STARTWORTE.forEach(function (w, i) { startKnoepfe[i].setAttribute('aria-pressed', s.start === w ? 'true' : 'false'); });
+      satzEl.textContent = s.start === null ? WORT_START : satzText(s.satz);
+      satzEl.classList.toggle('is-leer', s.start === null);
+      balken.textContent = ''; gezogen.textContent = '';
+      if (s.start === null || s.fertig) {
+        balkenKopf.textContent = s.fertig ? 'Der Satz ist zu Ende.' : '';
+        balkenKopf.hidden = s.start === null;
+      } else {
+        letzte = s.satz[s.satz.length - 1];
+        f = folgen(modell, letzte);
+        balkenKopf.hidden = false; balkenKopf.textContent = balkenFrage(letzte);
+        f.forEach(function (x) {
+          balken.appendChild(el('li', { class: 'v13-balken__zeile' }, [
+            el('span', { class: 'v13-balken__wort', text: x.wort }),
+            el('span', { class: 'v13-balken__spur', 'aria-hidden': 'true' }, [el('span', { class: 'v13-balken__fuell', style: 'width:' + prozent(x.anteil) })]),
+            el('span', { class: 'v13-balken__zahl', text: x.anzahl + ' von ' + x.summe + ' (' + x.prozent + ' %)' })
+          ]));
+        });
       }
-      timer = setTimeout(function () { weiter(frames); }, 700);
+      zaehler.hidden = s.anzahl === 0;
+      zaehler.textContent = s.anzahl ? satzZahl(s) : '';
+      s.gezogen.slice(-6).reverse().forEach(function (g) {
+        var u = urteilWort(g.urteil);
+        gezogen.appendChild(el('li', { class: 'v13-gezogen__zeile' + (g.urteil === false ? ' is-falsch' : '') }, [
+          el('span', { text: g.text }), u ? el('span', { class: 'v13-gezogen__urteil', text: u }) : null
+        ]));
+      });
+      sperre(ziehWort, s.start === null); sperre(ziehGanz, s.start === null);
+      if (ansagen) status.textContent = (vorsatz || '') + satzWort(s);
     }
-    aufruf.addEventListener('click', function () {
-      if (aufruf.getAttribute('aria-disabled') === 'true' || laeuft) return;
-      stoppe(); schritt = -1; laeuft = true; sperre(aufruf, true);
-      var frames = lauf(wahl);
-      if (reduziert()) schritt = frames.length - 2;
-      weiter(frames);
-    });
-    neu.addEventListener('click', function () { wechsle(wahl); status.textContent = 'Von vorn. ' + LAUF_START; });
-    baue(); zeigeFrame(null);
-    host.appendChild(el('div', { class: 'v13-lf' }, [
-      gruppe, el('div', { class: 'v13-aktionen' }, [aufruf, neu]),
-      el('div', { class: 'v13-lf__spalten' }, [
-        el('div', null, [hauptEl, drausEl]), strich, el('div', null, [funkEl, drinEl])
-      ]),
-      ausgabe, jetzt, status
+    ziehWort.addEventListener('click', function () { if (ziehWort.getAttribute('aria-disabled') === 'true') return; s = wortSchritt(modell, s, Math.random); zeige(true); });
+    ziehGanz.addEventListener('click', function () { if (ziehGanz.getAttribute('aria-disabled') === 'true') return; s = wortSatz(modell, s, Math.random); zeige(true); });
+    vonVorn.addEventListener('click', function () { s = wortNeu(); zeige(true, 'Von vorn. '); });
+    zeige(false);
+    host.appendChild(el('div', { class: 'v13-wortbox' }, [
+      el('p', { class: 'v13-titel', text: 'Der Trainingstext (das hat der Rechner gelesen)' }), textListe,
+      el('p', { class: 'v13-titel', text: 'Startwort' }),
+      el('div', { class: 'v13-wahlgruppe', role: 'group', 'aria-label': 'Startwort' }, startKnoepfe),
+      el('div', { class: 'v13-aktionen' }, [ziehWort, ziehGanz, vonVorn]),
+      satzEl, balkenKopf, balken, zaehler,
+      el('p', { class: 'v13-titel', text: 'Gezogene Sätze' }), gezogen, hinweis, status
     ]));
   }
 
   function init() {
-    var map = { daten: initDaten, zaehlliste: initZaehlliste, listefunktion: initListefunktion };
+    var map = { nachbar: initNachbar, merker: initMerker, wort: initWort };
     Object.keys(map).forEach(function (k) {
       Array.prototype.forEach.call(document.querySelectorAll('[data-explorable="' + k + '"]'), function (host) {
         if (host._v13) return;

@@ -1,6 +1,6 @@
-wuerfe = [2, 5, 2, 6, 1, 2, 5]
-haeufigkeit = [0, 0, 0, 0, 0, 0]
-for w in wuerfe:
-    haeufigkeit[w - 1] = haeufigkeit[w - 1] + 1
-for i in range(len(haeufigkeit)):
-    print(f"{i + 1}: {haeufigkeit[i]} mal")
+noten = [2, 1, 3, 2, 4]
+summe = 0
+for n in noten:
+    summe = summe + n
+schnitt = summe / len(noten)
+print(f"Durchschnitt: {schnitt:.2f}")

@@ -1,472 +1,470 @@
-# Zuschnitt Termin 13 (Entwurf zur Bestätigung)
+# Zuschnitt Termin 12 (Entwurf zur Bestätigung)
 
-Aufbau und Ton wie `briefing/termin-10-zuschnitt.md`. Grundlage ist `briefing/termin-11-13-konzept.md` mit den Entscheidungen des Dozenten vom 2026-11-28 (Entscheidung 4 bis 6 und die verbindliche Aufteilung der Listen auf die drei Termine). Termin 13 schließt die Listen ab (Teil 4 bis 6) und die KI (Teil 3). Alle Zahlen, Programme, Ausgaben, Fehlermeldungen und Testdaten sind mit Python 3.13.1 nachgerechnet (Pyodide 0.26.4 ist Python 3.12; die genannten Meldungen sind in beiden gleich). Termin 12 steht in `briefing/termin-12-zuschnitt.md`; beide Papiere sind aufeinander abgestimmt (Datensätze, Namen, Muster).
+> Stand vor dem Umbau auf 22 Termine (`umbau-22-termine.md`): Termin 11 bis 13 (V11 bis V13) in diesem Text sind heute Termin 12 bis 14 (V12 bis V14). Die Videonamen `v11-*` bis `v13-*` gelten weiter.
+
+Aufbau und Ton wie `briefing/termin-10-zuschnitt.md`. Grundlage ist `briefing/termin-12-14-konzept.md` mit den Entscheidungen des Dozenten vom 2026-11-28 (Entscheidung 4 bis 6 und die verbindliche Aufteilung der Listen auf die drei Termine). Termin 12 ist der **zweite Termin des 2. Semesters**; davor liegen Praxisphase und Termin 11 (Auffrischer T7 und P6, Listen Teil 1). Alle Zahlen, Programme, Ausgaben, Fehlermeldungen und Testdaten sind mit Python 3.13.1 nachgerechnet (Pyodide 0.26.4 ist Python 3.12; die genannten Meldungen sind in beiden gleich). Die Daten der beiden KI-Bausteine sind ausgedacht und mit Python gerechnet (Abschnitt D). Termin 13 steht in `briefing/termin-14-zuschnitt.md`; beide Papiere sind aufeinander abgestimmt.
 
 ## Aufteilung
 
-| Einheit | Termin 13 |
+| Einheit | Termin 12 |
 |---|---|
-| T8 Wie funktioniert KI?, Teil 3 von 3 | Block 1: KI verantwortlich nutzen: die Daten bestimmen das Ergebnis, Ergebnis prüfen (das Verfahren antwortet immer), der Tutor der App |
-| P7 Listen, Teil 4 von 6 | Block 2: `for i in range(len(liste))`, Elemente ändern, Würfelstatistik mit einer Zählliste |
-| P7 Listen, Teil 5 von 6 | Block 3: Liste als Parameter, dieselbe Liste in der Funktion, danach `sum`, `min`, `max` als Abkürzung (Liste als Rückgabewert nur in der Knobelaufgabe, Offene Frage 5) |
-| P7 Listen, Teil 6 von 6 | Block 4: 3D: gestufte Welle aus einer Liste von Durchmessern |
+| T8 Wie funktioniert KI?, Teil 1 von 3 | Block 1: Aus Beispielen lernen statt Regeln schreiben, Baustein „nächster Nachbar“ |
+| P7 Listen, Teil 2 von 6 | Block 2: `for p in punkte`, selbst aufsummieren, Mittelwert |
+| P7 Listen, Teil 3 von 6 | Block 3: leere Liste und `append`, Eingaben und Würfe sammeln, Minimum und Maximum selbst suchen |
+| T8 Wie funktioniert KI?, Teil 2 von 3 | Block 4: Sprachmodelle sagen das nächste Wort voraus, Baustein „nächstes Wort“, Halluzination |
 
-Beispielwelt: Theorie dieselbe Playlist wie in Termin 12 (Testlieder) und der Tutor der App; Programmieren Würfelstatistik, Noten, Temperaturen und die gestufte Welle. Maschinenbau nur im letzten Block, wo es natürlich passt.
+Beispielwelt: Theorie Playlists (Tempo und Lautstärke eines Lieds) und ein Mini-Text über Städte; Programmieren Punktestände, Noten, Würfe, Tagestemperaturen. Maschinenbau nur, wo es natürlich passt: nirgends erzwungen.
 
-Reihenfolge: Die Theorie steht am Anfang (10 bis 40), die Listen füllen die drei folgenden Blöcke. So endet der Termin mit einem sichtbaren Ergebnis (der Welle) und nicht mit Theorie (wie Termin 10). Die Pause liegt zwischen Block 2 und Block 3 (nur hier im Zuschnitt). Der letzte Block hat 24 Minuten.
+Reihenfolge: Die zwei Theorie-Blöcke stehen am Anfang und am Ende, die Programmierblöcke in der Mitte (wie in Termin 07 und 09). Die Pause liegt zwischen Block 2 und Block 3 (nur hier im Zuschnitt). Der letzte Block hat 24 Minuten; ein Baustein und eine Halluzination genügen dort. Der zweite KI-Block baut auf dem ersten auf („Beispiele sind die Regel“) und beginnt mit einem Rückgriff.
 
 Abweichungen vom Konzept vorweg:
 
-- **3D-Welle ohne Tupel** (Konzept, Teil 6): Nicht `welle()` (braucht Paare), sondern eine Schleife über die Liste der Durchmesser. Die Körper werden in einer **zweiten Liste `teile`** gesammelt (`append`, wie in Termin 12) und am Ende mit `vereinige(teile)` verbunden. Das ist eine Entscheidung dieses Zuschnitts (Offene Frage 2): Es reicht ohne Sonderfall für das erste Element, und die Stufen liegen mit `verschiebe(…, 0, 0, i * laenge)` übereinander. Mit Python 3.13 nachgerechnet: `vereinige(teile)` ergibt dieselben Maße und dasselbe Volumen wie `welle([(30, 20), (24, 20), (18, 20), (12, 20)])` (30 mal 30 mal 80 mm, 30 449,2 mm³).
-- **Eine Falle gehört dazu:** Eine Funktion, die Elemente ändert, ändert die Liste des Aufrufers. Das steht in Block 3 als Baustein (Offene Frage 1).
-- **Prüfen mit Testdaten steht im Baustein, nicht als eigener Abschnitt:** Der Baustein „Daten und Ergebnis“ prüft ein Verfahren mit Liedern, die es nicht gelernt hat.
-- **Datenschutz-Hinweis zum Tutor** nennt die Datenweitergabe, die die Kontoseite der App beschreibt (Offene Frage 3).
+- **Leere Liste `[]`** ist in der Aufteilung nicht genannt (Teil 1 zeigt `punkte = [7, 3, 9]`). Teil 3 braucht sie für `append`. Sie wird dort in einem Satz eingeführt; Zuschnitt 11 verschiebt `append` und `[]` ausdrücklich nach Termin 12 (abgeglichen, keine Frage mehr).
+- **Tests mit ersetzter Listenzeile:** Aufgaben von Teil 2 und 3 haben die Liste fest in Zeile 1 („Zeile 1 nicht ändern, die Tests setzen eigene Listen ein“). Ohne das bestünde jede Aufgabe mit `print("Durchschnitt: 2.40")`. Das braucht einen kleinen Zusatz (Technische Voraussetzung 2).
+- **Kein `sum`, `min`, `max` in diesem Termin:** Die Abkürzungen kommen in Termin 13 (Teil 5), nachdem Summe, Minimum und Maximum selbst gebaut sind (Entscheidung 4).
+- **Die KI-Bausteine sind Modelle, keine Produkte:** Keine Namen von Diensten, keine Versprechen. Jeder Baustein sagt in einem Satz, was echte Systeme anders machen (viel mehr Daten, viele Merkmale, viel mehr Kontext).
 
-## Festlegungen für Termin 13
+## Festlegungen für Termin 12
 
-Es gelten alle Festlegungen aus Termin 02 bis 12 (Stationsreihenfolge, drei gestufte Tipps, Grenzfall in jeder Aufgabe, höchstens 28 Minuten je Block verplant und im letzten Block höchstens 24, Videos laufen nicht im Termin, Pausen stehen nicht in der App, Meldungstexte ohne Gedankenstrich, Testdaten mit letztem Eingabewert, der das Ergebnis ändert, Zufall in den Tests über `mit_zufall`, Listenzeile durch den Test ersetzbar über `mit_liste`, Termin 12 Technische Voraussetzung 2). Dazu neu:
+Es gelten alle Festlegungen aus Termin 02 bis 10 und aus `briefing/termin-12-14-konzept.md` (Stationsreihenfolge, drei gestufte Tipps, Grenzfall in jeder Aufgabe, höchstens 28 Minuten je Block verplant und im letzten Block höchstens 24, Videos laufen nicht im Termin, Pausen stehen nicht in der App, Meldungstexte ohne Gedankenstrich, Testdaten mit letztem Eingabewert, der das Ergebnis ändert, Zufall in den Tests über `mit_zufall`). Dazu neu:
 
-1. **Kennung V13**, Ordner `app/inhalte/v13/`, Adressen `v13-ki-pruefen-und-listen.html` und `v13-labor.html`, Bausteine in `explorables-v13.js` mit `v13.css`. Die Dateinamen sind alt belegt (Technische Voraussetzung 1). In `kurs.yaml` bekommt `termine` bei `nr: 13` den Zusatz `lektion: V13`, der Eintrag unter `lektionen` zunächst `aktiv: false`.
-2. **KI Teil 3, Tiefe „verstehen“, nur Aussagen, die tragen:** Bei einem Verfahren, das aus Beispielen lernt, bestimmen die Beispiele das Ergebnis mit (auch das Verfahren zählt, drei Nachbarn gleichen einen Fehler teilweise aus: Termin 12). **Das Verfahren im Baustein** liefert eine Antwort, auch wenn kein Beispiel in der Nähe liegt, und zeigt nicht an, wie sicher es ist (keine Aussage über „die KI“ allgemein: Es gibt Systeme, die Sicherheit ausgeben oder ablehnen). Sprachmodelle **können** flüssige, aber falsche Texte erzeugen (Termin 12). Darum wird jedes Ergebnis geprüft, mit den Mitteln, die du schon hast: ausführen, Grenzfall, nachrechnen, eine zweite Quelle. Keine Zahlen zu Fehlerraten echter Systeme, keine Namen von Diensten, keine Werbung, keine Warnung vor „der KI“ als Ganzem. Die Antwort „einer KI“ in der Vorhersage ist **ausgedacht** und steht so im Text.
-3. **Der Tutor der App** wird nur so beschrieben, wie die App ihn beschreibt (`app/src/pages/konto.astro`): Er gibt Hinweise statt fertiger Lösungen. Er ist ein Sprachmodell eines Anbieters; Fragen gehen samt bisherigem Gespräch und, wenn du es zulässt, deinem Code, der letzten Ausgabe und der Aufgabe an diesen Anbieter in den USA. Der Wortlaut wird vor dem Bau gegen die Kontoseite geprüft. Folgerungen, die der Termin zieht: erst selbst versuchen, die Antwort am eigenen Beispiel prüfen, keine Passwörter und keine persönlichen Daten schreiben, Code nicht nur kopieren (dann fehlt er in der Klausur im Kopf).
-4. **Die Testlieder** (Baustein 1): ausgedachte Daten, dieselben Merkmale und Klassen wie in Termin 12 (Tempo und Lautstärke von 0 bis 10; „Lernen“, „Sport“), ein Nachbar. Drei Datensätze, acht Testlieder, die in keinem Datensatz vorkommen. Die Tabellen stehen in Abschnitt D, nachgerechnet.
-5. **Listen, feste Namen und Muster** (gelten für Station 2 bis 7 und das Training): Die Schleife über die Indizes heißt `for i in range(len(liste)):` und liest `liste[i]`. Elemente ändert man nur über den Index (`punkte[i] = punkte[i] + 1`); `for p in punkte: p = p + 1` ändert die Liste nicht (Vorhersage). Die **Zählliste** für einen Würfel mit sechs Seiten ist immer eine Liste mit sechs Nullen, geschrieben als `[0, 0, 0, 0, 0, 0]` (kein `[0] * 6`, kein `append` zum Auffüllen); Karte 2, Selbstcheck 5 und Training 3 haben bewusst drei Plätze (`zaehler = [0, 0, 0]`, kleiner zum Rechnen von Hand, anderer Name); gezählt wird mit `haeufigkeit[w - 1] = haeufigkeit[w - 1] + 1`, weil Würfel bei 1 beginnen und die Liste bei 0 (der Fehler `IndexError` für `haeufigkeit[6]` ist die Falle, Training 4). Ausgabe der Statistik: sechs Zeilen `1: 2 mal` (`f"{i + 1}: {haeufigkeit[i]} mal"`).
-6. **Funktionen mit Listen:** Der Parameter heißt `werte`, die Funktion gibt zurück (`return`), nicht `print` (Rückgriff Termin 07 und 09); sie hat höchstens zwei Parameter (Termin 09). Eine Liste als Rückgabewert (`return liste`) kommt nur in der Knobelaufgabe kn-2 vor (Offene Frage 5). **Die Funktion bekommt dieselbe Liste, nicht eine Kopie:** Ändert sie Elemente, hat der Aufrufer die geänderte Liste (Baustein 3). Eine Zahl dagegen bleibt draußen unverändert (Termin 08, lokale Namen).
-7. **Abkürzungen:** `sum(liste)`, `min(liste)`, `max(liste)` (Eingabe: eine Liste mit mindestens einem Element) kommen erst, nachdem Summe, Minimum und Maximum selbst gebaut sind (Termin 12). `sum(punkte) / len(punkte)` ist der Mittelwert. Die Meldung bei einer leeren Liste wird **nicht zitiert** (ihr Wortlaut ist nur für Python 3.13 geprüft, nicht für Pyodide); in der Lerneinheit steht nur das Wort „Fehler“.
-8. **3D-Welle:** Ergebnis heißt `meine_welle` (nicht `welle`, das ist eine Funktion aus `bauteil3d`), die Länge jeder Stufe ist `laenge = 20` mm. `from bauteil3d import *` steht in der Vorlage, nicht erklärt (Termin 06). Die Liste `durchmesser` steht in der Vorlage; die Tests ersetzen sie.
-9. **Warm-up aus Training 12, Aufgabe 1** („Liste durchgehen von Hand“, in Termin 12 Abschnitt G, Aufgabe 1). Training 13, Aufgabe 1 ist das Warm-up von Termin 14 und wird mit dem Autor von Termin 14 abgeglichen (Vorschlag in Abschnitt G).
-10. **Training 13 ist Pflicht** (rund 47 Minuten zu Hause).
-11. **Nicht eingeführt und nicht erlaubt:** Slices, `sort`, `sorted`, `in` (als Test auf Enthaltensein), `remove`, `pop`, List Comprehension, negative Indizes, Listen in Listen (Termin 15, P9), Tupel, Dictionaries, `+=`, `//`, `break`, `[0] * 6`.
+1. **Kennung V12**, Ordner `app/inhalte/v12/`, Adressen `v12-ki-und-listen.html` und `v12-labor.html`, Bausteine in `explorables-v12.js` mit `v12.css`. Die Dateinamen sind alt belegt (Technische Voraussetzung 1). In `kurs.yaml` bekommt `termine` bei `nr: 12` den Zusatz `lektion: V12`, der Eintrag unter `lektionen` zunächst `aktiv: false`.
+2. **Wörter (KI):** künstliche Intelligenz (KI), Beispiel, Trainingsdaten, Merkmal, Klasse, nächster Nachbar, Abstand, Sprachmodell, Wahrscheinlichkeit, Halluzination. Tiefe „verstehen“: keine Formeln, außer „Anzahl durch Summe“ als Bruch oder Prozent und der Abstand als Luftlinie (3-4-5-Dreieck).
+3. **Ehrlichkeit über die Modelle:** Beide Bausteine zeigen das Prinzip an winzigen, ausgedachten Daten. Das steht im Text („ausgedachte Beispiele“) und in einem Satz zu echten Systemen: sehr viele Beispiele, viele Merkmale statt zwei, viel mehr Text davor. Das Wort „KI“ wird nicht mit „denkt“ oder „versteht“ erklärt; für die Verfahren dieses Termins heißt es „findet Muster in Beispielen“ (nicht jede KI arbeitet so; „maschinelles Lernen“ kommt als Wort nicht vor).
+4. **Playlist-Daten für „nächster Nachbar“** (Baustein 1, ausgedachte Lieder, beide Merkmale von 0 bis 10: Tempo und Lautstärke; zwei Klassen „Lernen“ und „Sport“). Zehn Beispiele, davon ein falsch einsortiertes (Zeile 10):
+
+   | Nr | Tempo | Lautstärke | Klasse (so eingeordnet) |
+   |---|---|---|---|
+   | 1 | 3,2 | 3,6 | Lernen |
+   | 2 | 4,7 | 1,9 | Lernen |
+   | 3 | 2,0 | 1,8 | Lernen |
+   | 4 | 1,4 | 3,7 | Lernen |
+   | 5 | 1,1 | 1,3 | Lernen |
+   | 6 | 8,5 | 6,4 | Sport |
+   | 7 | 7,0 | 8,4 | Sport |
+   | 8 | 5,9 | 9,4 | Sport |
+   | 9 | 6,9 | 6,9 | Sport |
+   | 10 | 2,6 | 5,9 | Sport (falsch einsortiert: ein langsames Lied, das versehentlich bei Sport gelandet ist, ein Tippfehler in der Liste; Lautstärke 5,9 ist mittel, nicht leise: im Text nur „langsam“ sagen) |
+
+   Der Baustein stellt Tempo und Lautstärke des neuen Lieds in ganzen Schritten von 0 bis 10 ein. Die Entscheidung folgt dem Abstand (Luftlinie, `math.hypot`). **Nachgerechnet** (Python 3.13): Für alle 121 ganzzahligen Einstellungen gibt es **keinen Gleichstand** der Abstände an der Stelle, die zählt (Rang 1 gegen 2 bei einem Nachbarn, Rang 3 gegen 4 bei drei Nachbarn; kleinster Unterschied größer als 0,03). Der Baustein braucht deshalb keine Gleichstandsregel. Die Ergebnisse der Beispiele:
+
+   | Neues Lied (Tempo, Lautstärke) | 1 Nachbar | 3 Nachbarn | nächstes Beispiel, Abstand |
+   |---|---|---|---|
+   | 3, 6 (Vermutung im Baustein) | Sport | Lernen | Nr 10, 0,41 |
+   | 7, 6 (Beamer-Beispiel) | Sport | Sport | Nr 9, 0,91 |
+   | 2, 2 | Lernen | Lernen | Nr 3, 0,20 |
+   | 8, 8 | Sport | Sport | Nr 7, 1,08 |
+   | 10, 0 (weit weg von allen) | Lernen | Sport | Nr 2, 5,63 |
+
+   Bei drei Nachbarn gilt die Mehrheit (drei Stimmen, also nie ein Gleichstand). Die Zeile (3, 6): die drei nächsten sind Nr 10 (0,41, Sport), Nr 1 (2,41, Lernen) und Nr 4 (2,80, Lernen). Mit der Klasse „Lernen“ für Nr 10 (der Fehler behoben) wäre auch bei einem Nachbarn „Lernen“ die Antwort (nachgerechnet; das ist Datensatz 1 in Termin 13).
+5. **Mini-Sprachmodell für „nächstes Wort“** (Baustein 2). Der Trainingstext hat sechs Sätze, ein Wort je Schritt, der Punkt ist ein Wort:
+
+   1. Paris ist die Hauptstadt von Frankreich .
+   2. Berlin ist die Hauptstadt von Deutschland .
+   3. Rom ist die Hauptstadt von Italien .
+   4. Paris ist eine große Stadt .
+   5. Berlin ist eine große Stadt .
+   6. Rom ist eine große Stadt .
+
+   Das Modell schaut **nur auf das letzte Wort** und zählt, welche Wörter im Text darauf folgten. Gezählt (nachgerechnet): nach `Paris`, `Berlin` und `Rom` je 2-mal `ist`; nach `ist` 3-mal `die` und 3-mal `eine` (je 3 von 6, also 50 %); nach `die` 3-mal `Hauptstadt`; nach `Hauptstadt` 3-mal `von`; nach `von` je 1-mal `Frankreich`, `Deutschland`, `Italien` (je 1 von 3); nach `eine` 3-mal `große`; nach `große` 3-mal `Stadt`; nach `Stadt` und nach jedem Land 1- bis 3-mal den Punkt. Die Wahrscheinlichkeit ist **Anzahl durch Summe**. Ab dem Startwort `Rom` gibt es **4 mögliche Sätze** (nachgerechnet, Summe 1): drei „Hauptstadt“-Sätze (Italien, Frankreich, Deutschland) mit je 1 von 6 (1 von 2 für `die` mal 1 von 3 für das Land) und der eine Satz `Rom ist eine große Stadt .` mit 1 von 2. **Zwei der drei Hauptstadt-Sätze sind falsch** (`Rom ist die Hauptstadt von Deutschland .`), das ist 2 von 6, auf Dauer also ein Drittel aller gezogenen Sätze. Alle Sätze mit `eine große Stadt` sind wahr. Der Baustein markiert gezogene Sätze erst nach dem Ziehen als „stimmt“ oder „stimmt nicht“ (er kennt die drei Paare, das Modell nicht).
+6. **Listen, feste Namen und Muster** (gelten für Station 2 bis 7 und das Training): Listen heißen `punkte`, `noten`, `werte`, `temperaturen`, `wuerfe`, `zahlen`, die Schleifenvariable ist ein Buchstabe passend zum Inhalt (`p`, `n`, `w`, `t`); gelesen heißt `for p in punkte:` „für jedes p in punkte“. Aufsummieren wie in Termin 05 (`summe = 0`, `summe = summe + p`), Mittelwert immer `schnitt = summe / len(punkte)` und Ausgabe immer mit dem Wort `Durchschnitt:` und `:.2f` (Beispielausgabe `Durchschnitt: 5.75`); der Name `mittel` und das Ausgabewort `Mittelwert:` kommen nirgends vor. Das **Merker-Muster** für Minimum und Maximum: Der Merker startet mit dem **ersten Element der Liste** (`kleinste = werte[0]`), nie mit einer festen Zahl, und wird nur ersetzt, wenn ein Wert kleiner ist (`<`, nicht `<=`).
+7. **Mittelwert nur für Listen mit mindestens einem Element.** `summe / len(werte)` meldet bei einer leeren Liste `ZeroDivisionError` (Termin 05 kennt die Meldung); Aufgaben haben immer mindestens ein Element, der Grenzfall ist die Liste mit einem Element.
+8. **Eingaben in Listen:** `append(int(input(…)))` wird erst in zwei Zeilen gezeigt (`zahl = int(input(…))`, `zahlen.append(zahl)`) und nicht geschachtelt.
+9. **Warm-up aus Training 11:** Training 11, Aufgabe 3 „Liste verfolgen“ (`briefing/termin-12-zuschnitt.md`, Abschnitt G, Aufgabe 3, dort „wird Warm-up von Termin 12“). Dort steht in Festlegung 9 auch, dass `append` und die leere Liste erst in Termin 12 kommen.
+10. **Training 12 ist Pflicht** (rund 45 Minuten zu Hause, Warm-up von Termin 13 ist Aufgabe 1). Abweichungen vom Muster gibt es nicht.
+11. **Nicht eingeführt und nicht erlaubt:** Slices, `sort`, `sorted`, `in` (als Test auf Enthaltensein), `remove`, `pop`, List Comprehension, negative Indizes, Listen in Listen, `sum`, `min`, `max` (Termin 13), `for i in range(len(liste))` (Termin 13), Liste als Parameter (Termin 13), Tupel, Dictionaries, `+=`, `//`, `break`.
 
 ---
 
-# Termin 13
+# Termin 12
 
 ## A. Kopf
 
-- Titel: **Wem glaubst du? KI prüfen, Listen zählen, eine Welle bauen**
-- Vorspann: Ein lernendes Verfahren liefert eine Antwort, auch wenn kein Beispiel in der Nähe liegt, und ein Sprachmodell kann flüssig antworten und trotzdem falsch liegen. Du siehst, warum die Daten das Ergebnis mitbestimmen und wie du ein Ergebnis prüfst. Danach lernst du die Liste von innen kennen: Elemente ändern, Würfe zählen, Listen an Funktionen geben. Zum Schluss baust du aus einer Liste von Durchmessern eine gestufte Welle in 3D.
+- Titel: **Wie lernt ein Rechner? Beispiele, Wörter und Listen durchgehen**
+- Vorspann: Ein Rechner kann aus Beispielen lernen, statt dass jemand die Regeln schreibt. Du probierst zwei einfache Verfahren aus: Er ordnet ein Lied der Playlist zu, und er rät das nächste Wort. Dazwischen lernst du, alle Werte einer Liste durchzugehen, Werte in eine Liste zu sammeln und den kleinsten und größten Wert zu finden.
 - Lernziele:
-  - erklären, warum die Beispiele das Ergebnis eines lernenden Verfahrens mitbestimmen und warum das Verfahren im Baustein auch dort antwortet, wo es kein Beispiel hat
-  - ein Ergebnis einer KI prüfen und sagen, was nicht in eine Anfrage an einen KI-Dienst gehört
-  - eine Liste mit `for i in range(len(liste))` durchgehen, Elemente ändern und Würfe in einer Zählliste zählen
-  - eine Funktion schreiben, die eine Liste bekommt, und vorhersagen, was mit der Liste draußen passiert, wenn die Funktion sie ändert
-  - `sum`, `min` und `max` anwenden und eine gestufte Welle aus einer Liste bauen
-- kurz: „KI prüfen, Listen, Welle“
-- hook: „Eine Welle aus einer Liste“
-- neu in Python (Feld `python` in `kurs.yaml`): `python: ["for i in range(len(liste)):", "Zählliste", "Liste als Parameter einer Funktion", "sum, min, max"]`. Dazu `IndexError: list index out of range` (Training 4, nur gelesen).
+  - erklären, was „aus Beispielen lernen“ heißt, und das Verfahren „nächster Nachbar“ an einem Beispiel anwenden
+  - erklären, warum ein falsch eingeordnetes Beispiel neue Lieder in seiner Nähe falsch einordnet und wie mehrere Nachbarn das ausgleichen können (einseitige Beispiele: Termin 13)
+  - erklären, wie ein Sprachmodell das nächste Wort bestimmt und warum es sich irren kann (Halluzination)
+  - alle Elemente einer Liste mit `for p in punkte:` durchgehen, aufsummieren und den Mittelwert ausgeben
+  - eine Liste mit `append` füllen und den kleinsten und größten Wert mit einem Merker suchen
+- kurz: „KI, Listen durchgehen“
+- hook: „Der Rechner rät das nächste Wort“
+- neu in Python (Feld `python` in `kurs.yaml`): `python: ["for p in liste:", "leere Liste [] und liste.append(x)", "Minimum und Maximum mit einem Merker"]`. Dazu `SyntaxError: expected ':'` (nur gelesen, Station 7).
 
 ## B. Warm-up (0–10)
 
-Training 12, Aufgabe 1 „Liste durchgehen von Hand“ (`tr-1`, wie dort gestellt): sechs Fragen auf Papier (5 Minuten), Auflösung an der Tafel (2 Minuten). Programm: `werte = [5, 8, 2, 6]`, `summe = 0`, `for w in werte: summe = summe + w`. Auflösung (mit Python 3.13 nachgerechnet):
+**Training 11, Aufgabe 3 „Code lesen: Liste verfolgen“** (`tr-3` laut `briefing/termin-12-zuschnitt.md`, Abschnitt G, wird Warm-up von Termin 12, wie dort gestellt): sechs Fragen auf Papier (5 Minuten), Auflösung an der Tafel (2 Minuten). Programm: `punkte = [4, 9, 2, 6]`, `punkte[0] = punkte[1] + 1`, `punkte[3] = punkte[2] * 4`, danach `print(punkte)`, `print(len(punkte))`, `print(punkte[len(punkte) - 1])`. Auflösung laut Zuschnitt 11 (hier nachgerechnet, Python 3.13): `punkte[0]` ist 10, `punkte[3]` ist 8, `punkte[1]` ist 9, `len(punkte)` ist 4, die letzte Zeile gibt 8 aus, die Summe der vier Elemente am Ende ist 29 (10 + 9 + 2 + 8); `print(punkte)` zeigt `[10, 9, 2, 8]`. Bleibt die Aufgabe im Zuschnitt 11 anders, genügt jede, die Index, `len` und Ändern eines Elements abfragt.
 
-| Zeile | Frage | Ergebnis |
-|---|---|---|
-| 1 | Welchen Wert hat `w` im 3. Durchlauf? | 2 |
-| 2 | Wie groß ist `summe` nach dem 2. Durchlauf? | 13 |
-| 3 | Wie groß ist `summe` am Ende? | 21 |
-| 4 | Wie oft läuft der Rumpf der Schleife? | 4 |
-| 5 | Wie groß ist der Mittelwert, mit zwei Nachkommastellen? | 5.25 |
-| 6 | Was ist `werte[3]`? | 6 |
-
-Brücke in die Theorie (3 Minuten, Frage in die Runde): Letztes Mal hat der Mini-Rechner den Satz „Rom ist die Hauptstadt von Deutschland“ gebildet. Woran hättest du gemerkt, dass er falsch ist? Und wenn du die Antwort nicht gewusst hättest? Auflösung in Abschnitt 1: Man prüft, und man kennt die Grenzen.
+Brücke in die Theorie (3 Minuten, Frage in die Runde): Du hast eine Liste mit 1000 Liedern, jedes mit vielen Merkmalen. Der Rechner soll jedes einer Playlist zuordnen. Wer schreibt die Regeln dafür, und was machst du bei Fotos? Auflösung in Abschnitt 1: Der Rechner lernt aus Liedern, die schon eingeordnet sind.
 
 ## C. Lerneinheit
 
-### Abschnitt 1 · Wie funktioniert KI? Teil 3: Verantwortlich nutzen (T8, Teil 3 · 10–40)
+### Abschnitt 1 · Wie funktioniert KI? Teil 1: Aus Beispielen lernen (T8, Teil 1 · 10–40)
 
-Kernaussage: Das Verfahren im Baustein antwortet immer und zeigt nicht, wie sicher es ist. Ein Sprachmodell kann flüssig antworten und trotzdem falsch liegen. Wie sicher eine Antwort klingt, sagt nichts darüber, ob sie stimmt. Darum prüfst du jedes Ergebnis, mit dem, was du schon kannst. Block 1 hat drei Kerne: (1) die Daten bestimmen das Ergebnis mit, (2) Ergebnis prüfen, mit „das Verfahren antwortet immer, ohne Sicherheit“ als Begründung darin, (3) der Tutor der App und was nicht in eine Anfrage gehört. Neue Fachwörter: nur „Testdaten“; „Trefferquote“ kommt nicht vor, es heißt „n von 8 richtig“.
+Kernaussage: Viele KI-Verfahren bekommen keine Regel, sondern Beispiele. Beim Verfahren „nächster Nachbar“ übernimmt ein neues Ding die Klasse des ähnlichsten Beispiels. Das Ergebnis ist nur so gut wie die Beispiele. Block 1 hat drei Kerne: Beispiele statt Regeln, nächster Nachbar, die Daten bestimmen das Ergebnis.
 
-- **Rückgriff Termin 12 (2 Minuten).** Playlist, nächster Nachbar, ein falsch einsortiertes Beispiel zieht seine Nachbarschaft mit. Heute die Frage: Wie gut ist ein solches Verfahren überhaupt, und woher weißt du das?
-- **Die Daten bestimmen das Ergebnis (Baustein 1, 10 Minuten).** Man prüft ein Verfahren mit Beispielen, die es **nicht** gelernt hat (Testdaten): Wie viele richtig? Der Baustein vergleicht drei Datensätze mit denselben acht Testliedern; das Ergebnis heißt „n von 8 richtig“. Nach dem Baustein (Beobachtung): Mehr Beispiele helfen nur, wenn sie das ganze Feld abdecken und richtig eingeordnet sind. Ein Datensatz, der eine Klasse kaum und nur an einer Stelle zeigt, schlägt fast immer die andere Klasse vor; wo kein Beispiel der seltenen Klasse liegt, ist das nächste immer eines der häufigen (nachgerechnet: die Testlieder a, e, f liegen in einem Bereich ohne Sport-Beispiel). Ein falsch eingeordnetes Beispiel kostet Treffer in seiner Nachbarschaft. Die Daten sind ausgedacht; bei echten Systemen heißt das: Wer die Beispiele auswählt und einordnet, bestimmt mit.
-- **Das Verfahren antwortet immer (3 Minuten, Beamer).** Mit Datensatz 1: Ein Lied mit Tempo 10 und Lautstärke 0 liegt in keiner Nähe eines Beispiels (der nächste Nachbar ist 5,63 entfernt, bei den Testliedern höchstens 3,42; mit Datensatz 2 wären es 5,69 und 3,58, nachgerechnet). Das Verfahren antwortet trotzdem: „Lernen“. Kein Warnhinweis. Ob „Lernen“ hier stimmt, kann niemand sagen: Das Verfahren hat in dieser Ecke kein Beispiel, es antwortet trotzdem genauso bestimmt. (Nach der verborgenen Regel stimmt es übrigens: 10 plus 0 ist unter 11. Es geht um die fehlende Sicherheit, nicht um einen Fehler.) Ebenso kann das Sprachmodell aus Termin 12 flüssig formulieren, auch wenn die Antwort nicht stimmt. Wie sicher ein Ergebnis klingt, sagt nichts darüber, ob es stimmt. Das ist keine Eigenschaft „böser“ Systeme, sondern dieses Verfahrens.
-- **Ergebnis prüfen (6 Minuten, Vorhersage und Beamer; Kern 2, mit dem Absatz davor als Begründung).** Drei Wege, die du schon kennst: (1) selbst ausführen, mit einem eigenen Beispiel; (2) den Grenzfall probieren (wie in jeder Aufgabe hier); (3) von Hand nachrechnen oder eine zweite Quelle fragen. Vorhersage unten.
-- **Der Tutor der App (5 Minuten).** Der Tutor in dieser App ist ein Sprachmodell: Er erklärt und gibt Hinweise, aber keine fertigen Lösungen. Er kann sich irren wie jedes Sprachmodell. Wie du ihn gut nutzt: erst selbst versuchen, dann eine Frage stellen („warum?“, nicht „gib mir den Code“), die Antwort mit einem eigenen Beispiel ausführen, in eigenen Worten wiedergeben. Was nicht in eine Anfrage gehört: Passwörter und persönliche Daten, fremde Daten, alles, was nicht an einen Dienst im Ausland gehen soll. Die Kontoseite sagt, wohin die Fragen gehen (Festlegung 3); den Tutor nutzt du mit einem Konto (Kontoseite). Code, den du nur kopierst, fehlt dir in der Klausur im Kopf.
-- Begriffs-Hinweise: Trainingsdaten (wie Termin 12) · Testdaten „Beispiele, mit denen man prüft, wie gut ein Verfahren ist. Es hat sie nicht gelernt.“
+- **Regeln von Hand (5 Minuten, Beamer).** Eine Playlist-App soll Lieder sortieren. Von Hand: `if tempo > 6 and laut > 6: print("Sport")` (bekannter Code aus Termin 03). Schon hier passt Lied Nr 8 (Tempo 5,9, Lautstärke 9,4, Sport) nicht zur Regel, und das Beamer-Lied (7, 6) auch nicht (6 ist nicht größer als 6). Bei zwei Zahlen kann man nachbessern, bei vielen Merkmalen oder bei einem Foto nicht mehr: Wer schreibt die Regel „das ist eine Katze“? (Die verborgene Regel von Termin 13, Summe mindestens 11, wird dabei nicht verraten.) Zweiter Weg: Man zeigt dem Rechner viele Lieder, die ein Mensch schon eingeordnet hat, und er entscheidet neue Lieder nach diesen Beispielen. Das ist die Grundidee der KI, die wir hier ansehen: **aus Beispielen lernen.**
+- **Wörter:** Beispiele sind die **Trainingsdaten**. Jedes Beispiel hat **Merkmale** (hier Tempo und Lautstärke) und eine **Klasse** (hier Lernen oder Sport). Der Rechner soll für ein neues Lied die Klasse vorhersagen. Das Wort „maschinelles Lernen“ steht nicht im Text (Festlegung 2 hat es nicht).
+- **Nächster Nachbar (4 Minuten, Beamer).** Jedes Lied ist ein Punkt im Feld (Tempo nach rechts, Lautstärke nach oben, beide von 0 bis 10). Ein neues Lied bekommt die Klasse des Beispiels, das ihm am nächsten liegt. „Am nächsten“ heißt kleinster **Abstand**: die Luftlinie. Ein Beispiel für den Abstand: Zwei Punkte, 3 nach rechts und 4 nach oben auseinander, haben den Abstand 5 (Pythagoras aus der Schule; im Termin nur dieses eine Dreieck, der Baustein rechnet sonst). Beamer-Beispiel: ein neues Lied mit Tempo 7 und Lautstärke 6: Das nächste Beispiel ist Nr 9 (Abstand 0,91), also schlägt das Verfahren „Sport“ vor (Festlegung 4, mit Python 3.13 nachgerechnet).
+- **Daten bestimmen das Ergebnis (Beobachtung nach dem Baustein).** Ist ein Beispiel falsch eingeordnet, werden neue Lieder in seiner Nähe falsch eingeordnet. Dagegen hilft: nicht nur das nächste Beispiel fragen, sondern die **drei** nächsten und die Mehrheit zählen. Richtig eingeordnete Beispiele sind die Grundlage; auch ein besseres Verfahren (drei Nachbarn) gleicht falsche Beispiele nur teilweise aus. Wie viele Beispiele es sein müssen, bleibt Termin 13. In einem Satz zu echten Systemen: Sie nutzen viel mehr Beispiele und viele Merkmale statt zwei; das Prinzip ist dasselbe.
+- Begriffs-Hinweise (`<Begriff e="…">`): Trainingsdaten „Die Beispiele, aus denen ein Rechner lernt.“ · Merkmal „Eine Eigenschaft eines Beispiels, zum Beispiel Tempo oder Lautstärke.“ · Klasse „Die Gruppe, in die ein Beispiel gehört, zum Beispiel Sport.“ · Abstand „Wie weit zwei Punkte auseinanderliegen, die Luftlinie.“
 
-Vorhersage „Stimmt die Antwort?“ (nach dem Baustein, vor dem Ausführen am Beamer; die Antwort einer KI ist **ausgedacht**): Mit `punkte = [7, 3, 9, 4]` fragt jemand eine KI: „Welcher Wert steht in `punkte[3]`?“ Die Antwort lautet: „`punkte[3]` ist das dritte Element, also 9.“ Stimmt das?
+Keine Vorhersage im Text: Die Vermutung steht im Baustein (Abschnitt D).
 
-- Ja, `punkte[3]` ist 9
-- [x] Nein, `punkte[3]` ist 4, das vierte Element
-- Nein, es gibt einen `IndexError`
-- Das hängt von der Python-Version ab
+### Abschnitt 2 · Listen, Teil 2: Alle Elemente durchgehen (P7, Teil 2 · 40–70)
 
-Auflösung: Der Index beginnt bei 0, `punkte[3]` ist das vierte Element, also 4 (mit Python 3.13 nachgerechnet). Die Antwort klang sicher und war falsch. Du hättest es gemerkt, wenn du `print(punkte[3])` ausgeführt hättest: Das ist Weg 1.
+Kernaussage: Mit `for p in punkte:` nimmt `p` nacheinander jedes Element der Liste an. Das Aufsummieren aus Termin 05 funktioniert genauso. Block 2 hat drei Kerne: `for p in liste`, aufsummieren, Mittelwert mit `len`.
 
-### Abschnitt 2 · Listen, Teil 4: Index-Schleife und Zählliste (P7, Teil 4 · 40–70)
-
-Kernaussage: Mit `for i in range(len(liste))` gehst du die Indizes durch und kannst Elemente lesen und ändern. Eine Zählliste zählt mit einem Platz je Möglichkeit. Block 2 hat drei Kerne: Index-Schleife, Elemente ändern, Zählliste für die Würfelstatistik.
-
-- **Index-Schleife (4 Minuten, Beamer).** Rückgriff Termin 12: `for p in punkte` gibt dir die Werte. Manchmal brauchst du den Index. Dann läuft `i` durch die Indizes: `range(len(noten))` liefert 0 bis zur Länge minus 1 (Termin 05: der Stoppwert gehört nicht dazu). Mit Python 3.13 nachgerechnet, Ausgabe `0 2`, `1 4`, `2 1`, `3 3` (hier wird nur gelesen; das Ändern steht erst in der Auflösung der Vorhersage):
-
-```python
-noten = [2, 4, 1, 3]
-for i in range(len(noten)):
-    print(i, noten[i])
-```
-
-  Im Plan ist die Raute `i von 0 bis len(punkte) − 1?` (so zeigt sie der Plan-Editor, nachgerechnet).
-
-Vorhersage „Ändern ohne Index“ (2 Minuten, vor dem Baustein; vorher steht im Beamer-Teil nichts zum Ändern):
+- Rückgriff Termin 11: `punkte = [7, 3, 9, 4]`, `punkte[0]` ist 7, `len(punkte)` ist 4. Frage: Wie addierst du alle vier, ohne vier Zeilen zu schreiben? Du kennst die Schleife mit `range`. Neu: Die Schleife läuft **über die Liste selbst**. Gelesen: „für jedes p in punkte“.
+- Das Muster am Beamer (mit Python 3.13 nachgerechnet, Ausgabe `Summe: 23` und `Durchschnitt: 5.75`):
 
 ```python
 punkte = [7, 3, 9, 4]
+summe = 0
 for p in punkte:
-    p = p + 1
-print(punkte)
-```
-
-- `[8, 4, 10, 5]`
-- [x] `[7, 3, 9, 4]`
-- `[8, 3, 9, 4]`
-- eine Fehlermeldung
-
-Auflösung: `p` ist ein eigener Name für den Wert, `p = p + 1` ändert nur `p`, nicht die Liste (mit Python 3.13 nachgerechnet: `[7, 3, 9, 4]`). Ändern geht über den Index: `punkte[i] = punkte[i] + 1` (Ausgabe `[8, 4, 10, 5]` für `[7, 3, 9, 4]`, nachgerechnet); erst hier steht die Lösung da.
-
-- **Zählliste (Baustein 2, 6 Minuten).** Frage: Wie oft fällt jede Augenzahl bei vielen Würfen? Man braucht sechs Zähler, einen je Augenzahl. Statt `zaehler1` bis `zaehler6`: eine Liste mit sechs Nullen, `haeufigkeit = [0, 0, 0, 0, 0, 0]`, ein Platz je Augenzahl. **Vor dem Baustein steht nur das**; der Satz „Platz 0 zählt die Einsen, Platz 5 die Sechsen, ein Wurf `w` erhöht den Platz `w - 1`“ steht erst nach dem Baustein. Dann steht das Muster da (mit Python 3.13 nachgerechnet; die Ausgabe ist `1: 1 mal`, `2: 0 mal`, `3: 3 mal`, `4: 0 mal`, `5: 0 mal`, `6: 2 mal`):
-
-```python
-wuerfe = [3, 6, 3, 1, 3, 6]
-haeufigkeit = [0, 0, 0, 0, 0, 0]
-for w in wuerfe:
-    haeufigkeit[w - 1] = haeufigkeit[w - 1] + 1
-for i in range(len(haeufigkeit)):
-    print(f"{i + 1}: {haeufigkeit[i]} mal")
-```
-
-  Die Falle: Mit `haeufigkeit[w]` gäbe eine 6 den Platz 6, den es nicht gibt: `IndexError` (Training 4). Zwei Schleifen: erst zählen, dann ausgeben. Der Plan der Station 2 zeichnet dasselbe.
-- Begriffs-Hinweise: Index „Die Nummer eines Elements. Sie beginnt bei 0.“ · Zählliste „Eine Liste, in der jeder Platz zählt, wie oft etwas vorgekommen ist.“
-
-### Abschnitt 3 · Listen, Teil 5: Listen in Funktionen (P7, Teil 5 · 80–110)
-
-Kernaussage: Eine Funktion kann eine Liste bekommen. Sie arbeitet mit **derselben** Liste: Ändert sie Elemente, ändert sich die Liste draußen. Für Summe, Minimum und Maximum gibt es fertige Befehle. Block 3 hat drei Kerne: Liste als Parameter, die Liste in der Funktion ist dieselbe, `sum`, `min`, `max`. (Liste als Rückgabewert: gestrichen, Weniger ist mehr; nur kn-2, Offene Frage 5.)
-
-- **Liste als Parameter (4 Minuten, Beamer).** Das Aufsummieren aus Termin 12 wird eine Funktion (mit Python 3.13 nachgerechnet, Ausgabe `Durchschnitt: 2.40`):
-
-```python
-def mittelwert(werte):
-    summe = 0
-    for w in werte:
-        summe = summe + w
-    return summe / len(werte)
-
-noten = [2, 1, 3, 2, 4]
-schnitt = mittelwert(noten)
+    summe = summe + p
+schnitt = summe / len(punkte)
+print(f"Summe: {summe}")
 print(f"Durchschnitt: {schnitt:.2f}")
 ```
 
-  Plan: ein kleiner Plan für die Funktion, im Hauptplan das Unterprogramm `schnitt = mittelwert(noten)` (Termin 09). `return`, nicht `print` (Termin 07).
-- **Dieselbe Liste (Baustein 3, 7 Minuten).** Was passiert mit einer Liste, die eine Funktion ändert? Erst nach dem Baustein steht der Satz da: Die Funktion bekommt **dieselbe Liste**, keine Kopie. Mit Python 3.13 nachgerechnet: `verdopple(punkte)` mit `punkte = [5, 1, 4]` ergibt `[10, 2, 8]`; `erhoehe(zahl)` mit `x = x + 1` lässt `zahl = 5` unverändert. Das gilt für Listen, nicht für Zahlen.
-- **Abkürzung (3 Minuten, Beamer).** Summe, Minimum und Maximum hast du selbst gebaut. Es gibt sie fertig (mit Python 3.13 nachgerechnet, `punkte = [7, 3, 9, 4]` ergibt 23, 3, 9 und 5.75):
+  Der Plan: Operation `summe = 0`, Raute `p in punkte?` (Ja: Rumpf `summe = summe + p`, zurück; Nein: weiter), Operation `schnitt = summe / len(punkte)`, Ausgabe. „Schritt für Schritt“ an diesem Programm (Durchlauf 1 bis 4: `p` ist 7, 3, 9, 4; `summe` ist 7, 10, 19, 23). Der Satz „`p` ist der Wert, nicht der Index“ steht hier **nicht**: Er kommt erst in der Auflösung der Vorhersage (und danach auf Karte 1).
+- Grenzfall in Worten: Die Liste mit einem Element läuft einmal. Eine leere Liste lässt den Rumpf nie laufen und `len` ist 0: `ZeroDivisionError` (Termin 05, nur gelesen, Festlegung 7).
+
+Vorhersage „Wert oder Platz?“ (vor Station 3):
 
 ```python
-punkte = [7, 3, 9, 4]
-print(sum(punkte))
-print(min(punkte))
-print(max(punkte))
-print(sum(punkte) / len(punkte))
+tore = [2, 0, 3, 1]
+for t in tore:
+    print(t * 2)
 ```
 
-  Wenn du weißt, wie es geht, ist die Abkürzung kein Zauber. Bei einer leeren Liste melden `min` und `max` einen Fehler; `sum([])` ist 0, und der Mittelwert teilt dann durch 0 (nachgerechnet, Festlegung 7).
+- `0`, `2`, `4`, `6` untereinander
+- [x] `4`, `0`, `6`, `2` untereinander
+- `2`, `0`, `3`, `1` untereinander
+- `8`
+
+Auflösung (hier steht der Satz zum Unterschied zu `range` zum ersten Mal): `t` ist der Wert, nicht der Index: nacheinander 2, 0, 3, 1, jeweils mal 2 (mit Python 3.13 nachgerechnet: 4, 0, 6, 2). Die Indizes wären 0, 1, 2, 3.
+
+### Abschnitt 3 · Listen, Teil 3: Sammeln, kleinster und größter Wert (P7, Teil 3 · 80–110)
+
+Kernaussage: Eine Liste füllt man mit `append`, ein Wert pro Aufruf, am Ende der Liste. Den kleinsten und größten Wert findet man mit einem Merker, der mit dem ersten Element beginnt. Block 3 hat drei Kerne: leere Liste und `append`, Eingaben und Würfe sammeln, Merker für Minimum und Maximum.
+
+- **Leere Liste und `append` (4 Minuten, Beamer).** `zahlen = []` ist eine leere Liste, `zahlen.append(5)` hängt eine 5 hinten an (der Punkt wie bei `random.randint`). Drei Eingaben sammeln (mit Python 3.13 nachgerechnet, Eingaben 4, 8, 1 ergeben `[4, 8, 1]`):
+
+```python
+zahlen = []
+for i in range(3):
+    zahl = int(input("Zahl: "))
+    zahlen.append(zahl)
+print(zahlen)
+```
+
+  Würfe sammeln geht genauso: statt `input` kommt `random.randint(1, 6)`; die Station 5 macht das.
+- **Der Merker (Baustein 3).** Wer den kleinsten Wert sucht, merkt sich den bisher kleinsten und ersetzt ihn, wenn ein kleinerer kommt. Der Merker beginnt mit dem **ersten Element**, nicht mit 0 (dazu Station 7). Das Muster steht erst **nach** dem Baustein und der Vermutung im Text (mit Python 3.13 nachgerechnet, Ausgabe `1`):
+
+```python
+werte = [5, 3, 8, 1, 9, 2]
+kleinste = werte[0]
+for w in werte:
+    if w < kleinste:
+        kleinste = w
+print(kleinste)
+```
+
+  Das Maximum geht gespiegelt (`>`). Ein Wort zum Warum: Mit `kleinste = 0` bliebe der Merker bei lauter positiven Werten bei 0 stehen; mit `groesste = 0` fände man bei lauter negativen Werten kein Maximum (Station 7).
+- Hinweis zum Ausblick: Dass es dafür auch fertige Befehle gibt, zeigt Termin 13.
 
 Vorhersage entfällt: Der Baustein hat die Vermutung.
 
-### Abschnitt 4 · Listen, Teil 6: Eine Welle aus einer Liste (P7, Teil 6 · 110–135)
+### Abschnitt 4 · Wie funktioniert KI? Teil 2: Das nächste Wort (T8, Teil 2 · 110–135)
 
-Kernaussage: Aus einer Liste von Durchmessern wird mit einer Schleife eine Welle: je Stufe ein Zylinder, nach oben geschoben, alle in einer zweiten Liste gesammelt und am Ende verbunden. Der Block hat 24 Minuten und keinen Baustein.
+Kernaussage: Ein Sprachmodell sagt das nächste Wort voraus, Wort für Wort, nach Wahrscheinlichkeiten, die es aus Texten gelernt hat. Wahrscheinlich heißt nicht wahr: Das Modell kann flüssige Sätze erzeugen, die nicht stimmen. Block 4 hat drei Kerne: nächstes Wort aus Wahrscheinlichkeiten, wie sie entstehen, Halluzination. Der Block hat 24 Minuten und keine Station.
 
-- **Rückgriff (4 Minuten, Beamer).** Die Säulenreihe aus Termin 06 war eine Schleife mit `verschiebe`; jetzt kommen die Maße aus einer Liste. Zwei Listen: `durchmesser = [30, 24, 18, 12]` (der Wert je Stufe) und `teile = []` (die fertigen Stufen). Jede Stufe ist 20 mm lang (`laenge = 20`). Stufe `i` ist ein `zylinder(durchmesser[i], laenge)`, um `i * laenge` nach oben geschoben (`verschiebe(stufe, 0, 0, i * laenge)`) und an `teile` angehängt. Zum Schluss verbindet `vereinige(teile)` alle (Festlegung 8). Die Welle ist 30 mal 30 mal 80 mm groß (mit `bauteil3d` nachgerechnet, 30 449,2 mm³).
-- **Das Gerüst lesen (3 Minuten).** Die Vorlage der Station 7 ist ein Gerüst aus Kommentaren; zuerst wird gelesen, was jede Zeile tut, dann geschrieben.
-- **Ausprobieren (2 Minuten).** Die Liste ändern ([20] eine Stufe; [40, 10, 40] breit, schmal, breit), die Welle drehen. Die Länge 20 und der Abstand sind fest.
-- Ausblick (1 Minute): Listen sind das Werkzeug für alles, was kommt. In Termin 14 stehen Messwerte in einer Datei; du liest sie in eine Liste und wertest sie mit dem aus, was du heute gelernt hast.
+- **Die Aufgabe (3 Minuten).** Die Tastatur am Handy schlägt das nächste Wort vor. Ein Sprachmodell macht im Kern dasselbe, nur viel besser: Es bekommt Text und sagt voraus, welches Wort als Nächstes kommt. Mit dem gewählten Wort wiederholt es das, so entsteht ein Satz. **Unser Mini-Modell schaut nur auf das letzte Wort, echte Sprachmodelle auf sehr viel Text davor.** (Das verrät die Antwort der Vermutung nicht: Man muss weiter selbst zählen, was nach `von` kommt.) Rückgriff Block 1: Auch hier sind die Beispiele die Regel: Texte statt Lieder.
+- **Wie die Wahrscheinlichkeiten entstehen (4 Minuten, Beamer).** Man zählt. In den sechs Sätzen des Mini-Texts (Festlegung 5, die Sätze stehen im Baustein und in der Lerneinheit) folgt auf `ist` dreimal `die` und dreimal `eine`. Das sind 3 von 6, also 50 % für `die` und 50 % für `eine`. Wahrscheinlichkeit ist **Anzahl durch Summe**. Das Wort wird dann gezogen wie beim Würfeln, aber mit diesen Anteilen. (Die Zählung für `von` steht **nicht** im Text, sie ist die Beobachtung des Bausteins.)
+- **Die Halluzination (3 Minuten, nach dem Baustein).** Der Mini-Text enthält nur wahre Sätze. Das Modell kennt nur, welches Wort auf `von` folgte, nicht, welche Stadt davor stand. So kann es `Rom ist die Hauptstadt von Deutschland .` bilden: flüssig, aber falsch. Das nennt man **Halluzination**. Der Grund ist nicht Bosheit und kein Rechenfehler: Das Modell wählt das wahrscheinliche nächste Wort und **prüft nicht, ob der Satz stimmt**. Echte Sprachmodelle schauen auf viel mehr Text zurück und lernen aus riesigen Textmengen. Sie irren sich deshalb seltener, aber nicht nie: Wahrscheinlich ist nicht wahr (ein Satz zu echten Systemen, ohne Namen und ohne Zahlen).
+- **Was das für dich heißt (1 Minute).** Sprachmodelle sind gut im Formulieren und können sich irren. Was sie sagen, prüfst du; Termin 13 zeigt, wie.
+- Begriffs-Hinweise: Sprachmodell „Ein Programm, das aus Texten gelernt hat, welches Wort als Nächstes wahrscheinlich ist.“ · Wahrscheinlichkeit „Wie oft etwas vorkommt, im Verhältnis zu allen Möglichkeiten.“ · Halluzination „Ein flüssiger Text, der nicht stimmt.“
 
-Vorhersage entfällt in diesem Abschnitt: Der letzte Block hat 24 Minuten.
+Keine Vorhersage: Der Baustein hat die Vermutung.
 
 ## D. Interaktive Bausteine (3)
 
-1. **`daten` – „Daten und Ergebnis“** (Abschnitt 1). Einstellen: Auswahl eines von drei Datensätzen (Beschriftung nur „Datensatz 1: 10 Lieder“, „Datensatz 2: 18 Lieder“, „Datensatz 3: 10 Lieder“), Knopf „Testlieder prüfen“. Sehen: das Feld von 0 bis 10 mal 0 bis 10 mit den Beispielen des Datensatzes (Kreis „Lernen“, Quadrat „Sport“), daneben die Tabelle der acht Testlieder (Tempo, Lautstärke, „richtig“ = so hat ein Mensch sie eingeordnet); nach dem Prüfen je Testlied der Vorschlag mit Haken oder Kreuz (ein Nachbar, Abstand wie in Termin 12) und „Treffer: n von 8“. Im Ausgangszustand ist **kein Datensatz gewählt**, es steht nur die Tabelle der acht Testlieder mit der richtigen Playlist; keine Vorschläge, keine Zahl. Rechenkern `treffer(beispiele, tests)` mit `Math.hypot` (Daten unten, Test: 8, 5, 7). Vermutung vorher, vor dem ersten Klick (Auswahl): Datensatz 2 hat fast doppelt so viele Beispiele wie Datensatz 1. Wie viele der 8 Testlieder ordnet er im Vergleich richtig ein? (Mehr / Gleich viele / Weniger, alle drei ohne Begründung; richtig **Weniger**.) Beobachtung danach: Datensatz 1 trifft 8 von 8. Datensatz 2 trifft 5 von 8: 16 seiner 18 Beispiele sind „Lernen“, die zwei „Sport“-Beispiele liegen ganz oben rechts, alle drei Fehler sind Sport-Lieder, die als „Lernen“ eingeordnet wurden. Es sind zwei Ursachen: Sport ist selten, und die zwei Sport-Beispiele liegen nur in einer Ecke; wo kein Sport-Beispiel liegt, ist das nächste immer ein Lernen-Beispiel. Datensatz 3 trifft 7 von 8: Es ist der Datensatz aus Termin 12 mit dem falsch eingeordneten Lied (Nr 10), und der eine Fehler liegt in dessen Nähe. Mehr Beispiele sind nicht besser, wenn sie einseitig sind. Hinweis im Baustein: ausgedachte Daten, ein Nachbar, nur zwei Merkmale.
-
-   Die Daten (alle mit Python 3.13 gerechnet; Abstand `math.hypot`):
-
-   | Datensatz | Beispiele (Tempo, Lautstärke, Klasse) | Treffer |
-   |---|---|---|
-   | 1 (10 Lieder, 6 Lernen, 4 Sport) | wie Termin 12 Festlegung 4, aber Nr 10 (2,6; 5,9) als **Lernen** | 8 von 8 |
-   | 2 (18 Lieder, 16 Lernen, 2 Sport) | Lernen: (3,8; 4,3) (2,3; 2,8) (1,1; 5,4) (4,8; 2,3) (1,6; 5,2) (1,5; 1,9) (0,8; 0,9) (2,0; 0,8) (3,7; 1,0) (1,4; 3,5) (2,6; 1,7) (0,8; 4,8) (2,8; 4,5) (4,4; 1,3) (0,7; 1,2) (6,1; 4,5); Sport: (8,2; 9,2) (8,4; 9,0) | 5 von 8 |
-   | 3 (10 Lieder, 5 Lernen, 5 Sport) | wie Termin 12 Festlegung 4, Nr 10 als **Sport** | 7 von 8 |
-
-   | Testlied | Tempo | Lautstärke | richtig | Datensatz 1 | Datensatz 2 | Datensatz 3 |
-   |---|---|---|---|---|---|---|
-   | a | 8,9 | 5,1 | Sport | Sport | Lernen | Sport |
-   | b | 3,2 | 3,0 | Lernen | Lernen | Lernen | Lernen |
-   | c | 3,9 | 2,2 | Lernen | Lernen | Lernen | Lernen |
-   | d | 7,1 | 8,3 | Sport | Sport | Sport | Sport |
-   | e | 8,1 | 4,4 | Sport | Sport | Lernen | Sport |
-   | f | 9,4 | 3,1 | Sport | Sport | Lernen | Sport |
-   | g | 4,9 | 0,8 | Lernen | Lernen | Lernen | Lernen |
-   | h | 1,0 | 6,3 | Lernen | Lernen | Lernen | Sport |
-
-   Bei keinem Testlied und keinem Datensatz liegen die zwei nächsten Beispiele weniger als 0,05 auseinander (nachgerechnet): Es gibt keinen Gleichstand. Die „richtig“-Spalte folgt einer Regel (Sport, wenn Tempo plus Lautstärke mindestens 11 ist), die der Baustein **nicht** zeigt.
-2. **`zaehlliste` – „Die Zählliste“** (Abschnitt 2). Einstellen: sechs Knöpfe 1 bis 6 („Wurf eingeben“) und „Von vorn“. Sehen: die Wurfliste (die bisher eingegebenen Würfe), darunter die Zählliste mit den Plätzen 0 bis 5 (Index über jedem Kästchen, Inhalt darin) und die Zeile `haeufigkeit[w - 1] = haeufigkeit[w - 1] + 1` mit dem eingesetzten Wert, der Platz wird hervorgehoben. Im Ausgangszustand stehen nur sechs Nullen mit den Plätzen 0 bis 5, keine Wurfliste, keine hervorgehobene Zeile. Vermutung vorher (Auswahl, bevor ein Knopf gedrückt wird; im Text davor steht nur „ein Platz je Augenzahl“): Du gibst die Würfe 4, 4 und 1 ein. Was steht danach an Platz 3? (0 / 1 / 2 / 3; richtig **2**; die 0 steht für den Denkfehler „Platz 3 zählt die Dreien“.) Beobachtung danach: Die Augenzahl 4 zählt an Platz 3, weil die Liste bei 0 beginnt; Platz 0 zählt die Einsen. Nach 4, 4, 1 ist die Liste `[1, 0, 0, 2, 0, 0]` (nachgerechnet). Der Baustein rechnet nichts anderes.
-3. **`listefunktion` – „Dieselbe Liste“** (Abschnitt 3). Einstellen: Auswahl „Funktion mit einer Zahl“ oder „Funktion mit einer Liste“, Knöpfe „Aufrufen“ und „Von vorn“. Sehen: links das Hauptprogramm (`zahl = 5` mit `erhoehe(zahl)` bzw. `punkte = [5, 1, 4]` mit `verdopple(punkte)`), rechts die Funktion mit ihrem Parameter, in der Mitte ein Strich vom Namen draußen zum Namen drinnen. Nach „Aufrufen“ läuft die Funktion Zeile für Zeile, danach zeigt `print` im Hauptprogramm den Wert. Im Ausgangszustand ist die Zahl-Variante gewählt und **nicht aufgerufen**; kein Ergebnis ist sichtbar. Vermutung vorher (Auswahl, vor dem ersten „Aufrufen“): Nach `verdopple(punkte)` mit `punkte = [5, 1, 4]`: Was zeigt `print(punkte)`? (`[5, 1, 4]` / `[10, 2, 8]` / `[10, 1, 4]` / eine Fehlermeldung; richtig **`[10, 2, 8]`**.) Beobachtung danach: Bei der Zahl bleibt `zahl` 5, bei der Liste ist die Liste draußen geändert: Die Funktion arbeitet mit **derselben** Liste. Der Baustein rechnet nichts anderes als die zwei Programme in Abschnitt 3.
+1. **`nachbar` – „Nächster Nachbar“** (Abschnitt 1). Einstellen: zwei Regler (Tempo 0 bis 10, Lautstärke 0 bis 10, ganze Schritte; ein Klick ins Feld setzt beide), Umschalter „1 Nachbar / 3 Nachbarn“. Sehen: Feld von 0 bis 10 mal 0 bis 10 mit den zehn Beispielen (Kreis für „Lernen“, Quadrat für „Sport“, mit Beschriftung), der neue Punkt als Raute, Linien zu den gewählten Nachbarn mit Abstand, darunter „Vorschlag: Lernen“ oder „Vorschlag: Sport“. Im Ausgangszustand ist **kein neuer Punkt gesetzt**, das Feld zeigt nur die Beispiele, es gibt keine Flächenfärbung und keinen Vorschlag; „1 Nachbar“ ist eingestellt. Der Rechenkern ist `vorschlag(beispiele, punkt, k)` mit Abstand `Math.hypot` (siehe Festlegung 4, Test über alle 121 Einstellungen). Vermutung vorher, vor dem ersten Regler (Auswahl): Ein neues Lied hat Tempo 3 und Lautstärke 6. Mit **einem** Nachbarn: Welche Playlist schlägt der Rechner vor? (Lernen / Sport / Beides gleich / Er kann es nicht sagen; richtig **Sport**.) Beobachtung danach: Das nächste Beispiel (Nr 10, 0,41 entfernt) ist das falsch einsortierte Lied, es zieht das neue Lied zu „Sport“. Bei **3 Nachbarn** kippt es auf „Lernen“. Ein falsches Beispiel macht neue Lieder in seiner Nähe falsch; mehrere Nachbarn gleichen einzelne Fehler aus. Hinweis im Baustein: ausgedachte Daten. Der Baustein zeigt dem Rechner keine Absicht („der Rechner schlägt vor“).
+2. **`merker` – „Der Merker“** (Abschnitt 3). Einstellen: Auswahl der Liste (gemischt `[5, 3, 8, 1, 9, 2]`, aufsteigend `[1, 2, 3, 5, 8, 9]`, absteigend `[9, 8, 5, 3, 2, 1]`, mit Doppeltem `[5, 3, 8, 3, 9, 1]`), Knöpfe „Nächstes Element“ und „Von vorn“. Sehen: die Liste als Kästchen, das aktuelle Element hervorgehoben, der Merker `kleinste` als eigenes Kästchen, darunter eine Zeile „Der Merker wurde n-mal neu gesetzt“. Im Ausgangszustand ist der Merker leer („noch nicht gestartet“), der Zähler zeigt 0, das Ergebnis fehlt. Der Merker startet mit dem ersten Element (das zählt nicht als Neusetzen). Vermutung vorher (Auswahl, für die gemischte Liste): Wie oft wird der Merker beim Durchgehen neu gesetzt? (1 / 2 / 3 / 6; richtig **2**, bei 3 und bei 1.) Beobachtung danach: Neu gesetzt wird nur, wenn ein Wert kleiner ist als der Merker. Aufsteigend: 0-mal. Absteigend: 5-mal. Mit Doppeltem: 2-mal (bei der ersten 3 und bei 1; die zweite 3 ist nicht kleiner als der Merker 3, also ändert sich nichts: `<`, nicht `<=`). Alle Zahlen nachgerechnet; so kann man die Beobachtung zu gleich großen Werten im Baustein selbst machen (Selbstcheck 6 prüft sie). Der Merker beginnt mit dem ersten Element, nicht mit 0.
+3. **`wort` – „Das nächste Wort“** (Abschnitt 4). Einstellen: Startwort (`Paris`, `Berlin`, `Rom`), Knöpfe „Nächstes Wort ziehen“, „Ganzen Satz ziehen“, „Von vorn“. Sehen: der Trainingstext (sechs Sätze, immer sichtbar), der entstehende Satz, darunter Balken „Wie geht es nach `<letztes Wort>` weiter?“ mit Anzahl und Prozent, nach dem Ziehen eines ganzen Satzes die Markierung „stimmt“ oder „stimmt nicht“ (nur bei den Hauptstadt-Sätzen) und ein Zähler „Sätze: n, davon falsch: m“. Im Ausgangszustand ist **kein Startwort gewählt**: kein Satz, keine Balken, kein Zähler; die Balken zu `von` erscheinen erst, wenn der Satz dort angekommen ist. Der Rechenkern kennt die Zählung (Festlegung 5) und zieht mit einer übergebenen Zufallsfunktion (testbar mit festen Werten). Vermutung vorher, vor dem Startwort (Auswahl): Der Rechner hat nur wahre Sätze gelesen. Startet man bei `Rom`: Kann am Ende `Rom ist die Hauptstadt von Deutschland .` herauskommen? (Nein, den Satz hat er nie gelesen / Ja, aber viel seltener als der richtige Satz / Ja, genauso oft wie der richtige Satz / Nein, er prüft ja, ob der Satz stimmt; richtig **Ja, genauso oft wie der richtige Satz**: je 1 von 3 nach `von`, nachgerechnet.) Der Trainingstext steht im Ausgangszustand sichtbar da (er ist die Grundlage); die Antwort steht nirgends, man muss zählen. Beobachtung danach: Nach `von` sind Frankreich, Deutschland und Italien gleich wahrscheinlich, weil das Modell nur das letzte Wort kennt. Dass es falsche Sätze gibt, liegt am Verfahren, nicht an einem Fehler im Text.
 
 ## E. Selbstcheck (6 Fragen, 20 Punkte)
 
 Titel ohne Nummern, Antworten ohne Bezug auf die Reihenfolge, damit sich Fragen und Antworten mischen lassen.
 
-1. **Einseitige Beispiele**, Auswahl, 3 Punkte. Ein lernendes Verfahren hat fast nur Beispiele einer Klasse gesehen, und die andere Klasse nur an einer Stelle. Was ist zu erwarten? [x] Es schlägt bei neuen Beispielen oft diese Klasse vor, auch wenn sie falsch ist · Es schlägt immer die seltene Klasse vor · Es sagt, dass es sich nicht auskennt · Es wird mit mehr Beispielen automatisch richtig. Erklärung: Das Verfahren kennt nur seine Beispiele. Es liefert trotzdem eine Antwort.
-2. **Ein Ergebnis prüfen**, Auswahl, 3 Punkte. Der Tutor erklärt dir, was ein Stück deines Programms tut. Wie gehst du vor? [x] Ich führe das Programm mit einem eigenen Beispiel aus und vergleiche · Ich glaube es, weil die Erklärung flüssig klingt · Ich frage denselben Tutor noch einmal und glaube die zweite Antwort · Ich kopiere seinen Code in mein Programm. Erklärung: Ein Sprachmodell kann sich irren. Das Ausführen zeigt, was wirklich passiert.
-3. **Was nicht in eine Anfrage gehört**, Auswahl, 3 Punkte. Was schreibst du nicht in eine Anfrage an einen KI-Dienst im Internet? [x] Passwörter und persönliche Daten · eine Fehlermeldung deines Programms · eine Frage zu einem Begriff aus der Vorlesung · ein Beispiel aus dem Lernstoff. Erklärung: Was du schreibst, geht an einen Anbieter. Passwörter und persönliche Daten bleiben bei dir.
-4. **Elemente ändern**, Zahl, 4 Punkte, Antwort `14`. Was gibt das Programm aus?
+1. **Beispiele statt Regel**, Auswahl, 3 Punkte. Ein Verfahren ordnet ein neues Lied der Playlist zu, indem es das ähnlichste Lied sucht, das schon eingeordnet ist. Woher kommt die Entscheidung? [x] Aus den Beispielen, die schon eingeordnet sind · Aus einer Regel, die für jedes Lied einzeln geschrieben wird · Aus dem Zufall · Aus dem Namen des Lieds. Erklärung: Das Verfahren hat keine eigene Regel, die Beispiele sind die Regel.
+2. **Ein falsches Beispiel**, Auswahl, 3 Punkte. In den Beispielen ist ein einziges Lied falsch eingeordnet. Was kann beim Verfahren „ein Nachbar“ passieren? [x] Neue Lieder in der Nähe dieses Lieds werden falsch eingeordnet · Das Verfahren bricht ab · Alle neuen Lieder werden falsch eingeordnet · Nichts, ein Fehler gleicht sich immer aus. Erklärung: Das falsche Beispiel zieht seine Nachbarschaft mit. Drei Nachbarn können es ausgleichen, aber nicht immer.
+3. **Wahrscheinlichkeit des nächsten Worts**, Auswahl, 3 Punkte. Wie kommt ein einfaches Sprachmodell zu den Wahrscheinlichkeiten für das nächste Wort? [x] Es zählt in seinen Texten, welche Wörter auf ein Wort folgten · Es schlägt im Wörterbuch nach · Es fragt einen Menschen · Es würfelt gleichmäßig über alle Wörter. Erklärung: Anzahl durch Summe, gezählt in den Trainingstexten.
+4. **Flüssig, aber falsch**, Auswahl, 3 Punkte. Warum kann ein Sprachmodell einen flüssigen, aber falschen Satz erzeugen? [x] Es wählt ein wahrscheinliches nächstes Wort und prüft nicht, ob der Satz stimmt · Es hat zu wenig Speicher · Es verändert die Wahrheit mit Absicht · Es rechnet in der Schleife falsch. Erklärung: Wahrscheinlich ist nicht wahr.
+5. **Mittelwert aus einer Liste**, Zahl, 4 Punkte, Antwort `5.5`. Was gibt das Programm aus?
    ```python
-   werte = [3, 1, 4]
-   for i in range(len(werte)):
-       werte[i] = werte[i] * 2
-   print(werte[0] + werte[2])
+   werte = [4, 9, 3, 6]
+   summe = 0
+   for w in werte:
+       summe = summe + w
+   print(summe / len(werte))
    ```
-   Erklärung: Danach ist die Liste `[6, 2, 8]`, und 6 plus 8 ergibt 14 (mit Python 3.13 ausgegeben).
-5. **Zählliste**, Zahl, 4 Punkte, Antwort `3`. Was gibt das Programm aus?
+   Erklärung: Die Summe ist 22, geteilt durch 4 Elemente ergibt 5.5 (mit Python 3.13 ausgegeben).
+6. **Der Merker**, Zahl, 4 Punkte, Antwort `1`. Wie oft wird die Zeile `kleinste = w` ausgeführt?
    ```python
-   wuerfe = [2, 3, 3, 1, 3]
-   zaehler = [0, 0, 0]
-   for w in wuerfe:
-       zaehler[w - 1] = zaehler[w - 1] + 1
-   print(zaehler[2])
+   werte = [6, 2, 8, 2, 5]
+   kleinste = werte[0]
+   for w in werte:
+       if w < kleinste:
+           kleinste = w
    ```
-   Erklärung: Platz 2 zählt die Dreien, und es sind drei (mit Python 3.13 ausgegeben).
-6. **Liste in einer Funktion**, Auswahl, 3 Punkte. Was zeigt das Programm?
-   ```python
-   def erhoehe_alle(werte):
-       for i in range(len(werte)):
-           werte[i] = werte[i] + 10
+   Erklärung: Nur beim ersten 2 (2 ist kleiner als 6). Das zweite 2 ist nicht kleiner als der Merker 2 (mit Python 3.13 nachgerechnet).
 
-   punkte = [1, 2, 3]
-   erhoehe_alle(punkte)
-   print(punkte)
-   ```
-   [x] `[11, 12, 13]` · `[1, 2, 3]` · `[10, 10, 10]` · eine Fehlermeldung. Erklärung: Die Funktion arbeitet mit derselben Liste, also ist `punkte` danach geändert (mit Python 3.13 ausgegeben).
+## F. Labor Teil A (7 Stationen, auf der Seite 43 Minuten: 5 + 4 + 7 + 8 + 5 + 9 + 5; im Termin laufen Station 3 bis 6, zu Hause Station 2 und 7)
 
-## F. Labor Teil A (7 Stationen, auf der Seite 51 Minuten: 5 + 7 + 8 + 9 + 5 + 5 + 12; im Termin laufen Station 2, 3, 4 und 7, zu Hause Station 5 und 6)
+Pflicht zu Hause sind Station 2 und 7 (9 Minuten) mit Selbstcheck und Training (Abschnitt G).
 
-Pflicht zu Hause sind Station 5 und 6 (10 Minuten) mit Selbstcheck und Training (Abschnitt G).
-
-**1 · Werkzeugkasten (5 Min; Karte 1 und 2 am Beamer in Block 2, Karte 3 und 4 in Block 3, der Rest zum Nachlesen; zählt nicht zur Hausaufgabe).** Vier Karten, Video „Python-Werkzeugkasten“. Alles aus Termin 02 bis 12 gilt weiter.
-- Karte 1 „Index-Schleife“
+**1 · Werkzeugkasten (5 Min; Karte 1 am Beamer in Block 2, Karte 3 und 4 in Block 3, der Rest zum Nachlesen; zählt nicht zur Hausaufgabe).** Vier Karten, Video „Python-Werkzeugkasten“. Alles aus Termin 02 bis 11 gilt weiter.
+- Karte 1 „Schleife über eine Liste“
   ```python
-  temperaturen = [12, 15, 9]
-  for i in range(len(temperaturen)):
-      print(i, temperaturen[i])
+  punkte = [7, 3, 9]
+  for p in punkte:
+      print(p + 1)
   ```
-  Ausgabe `0 12`, `1 15`, `2 9`. `i` ist der Index, `temperaturen[i]` der Wert.
-- Karte 2 „Zählliste“ (steht erst **nach** dem Baustein „Die Zählliste“ auf der Seite)
+  Ausgabe `8`, `4`, `10` (mit Python 3.13 nachgerechnet). `p` ist der Wert, nicht der Index. Diese Karte steht erst **nach** der Vorhersage „Wert oder Platz?“ auf der Seite (wie Karte 4 nach dem Baustein).
+- Karte 2 „Mittelwert“
   ```python
-  zaehler = [0, 0, 0]
-  zaehler[1] = zaehler[1] + 1
-  print(zaehler)
+  noten = [2, 1, 3, 2, 4]
+  summe = 0
+  for n in noten:
+      summe = summe + n
+  schnitt = summe / len(noten)
+  print(f"Durchschnitt: {schnitt:.2f}")
   ```
-  Ausgabe `[0, 1, 0]`. Ein Platz zählt, die anderen bleiben.
-- Karte 3 „Funktion mit einer Liste“
+  Ausgabe `Durchschnitt: 2.40`. `len(noten)` ist die Zahl der Elemente.
+- Karte 3 „Liste füllen“
   ```python
-  def summe_liste(werte):
-      summe = 0
-      for w in werte:
-          summe = summe + w
-      return summe
-
-  print(summe_liste([4, 6, 2]))
+  zahlen = []
+  zahlen.append(5)
+  zahlen.append(2)
+  print(zahlen)
   ```
-  Ausgabe `12`. Die Funktion bekommt die Liste und gibt eine Zahl zurück.
-- Karte 4 „sum, min, max“ (steht erst **nach** der Abkürzung im Termin auf der Seite)
+  Ausgabe `[5, 2]`. `append` hängt hinten an; die Liste beginnt leer.
+- Karte 4 „Merker“
   ```python
-  print(sum([4, 6, 2]), min([4, 6, 2]), max([4, 6, 2]))
+  werte = [5, 3, 8, 1, 9, 2]
+  kleinste = werte[0]
+  for w in werte:
+      if w < kleinste:
+          kleinste = w
+  print(kleinste)
   ```
-  Ausgabe `12 2 6`. Die Liste muss mindestens ein Element haben.
+  Ausgabe `1`. Diese Karte steht erst **nach** dem Baustein „Der Merker“ auf der Seite.
 
-**2 · Plan zeichnen: Würfelstatistik (★★, 7 Min; Block 2).** Art `pap-zeichnen`, `data-erlaubt="op,out,for"`. Die erste Operation `wuerfe = [2, 5, 2, 6, 1, 2, 5]` steht vorgegeben im Editor. Der Bereich „Erzeugten Python-Code ansehen und ausführen“ ist abgeschaltet (`data-ohne-code`). Text: Das Programm zählt, wie oft jede Augenzahl in der Liste vorkommt, und zeigt sechs Zeilen, zum Beispiel `2: 3 mal`. Zeichne den Plan.
-Lösung: vorgegeben `wuerfe = [2, 5, 2, 6, 1, 2, 5]` · Operation `haeufigkeit = [0, 0, 0, 0, 0, 0]` · Schleife `w in wuerfe` mit Operation `haeufigkeit[w - 1] = haeufigkeit[w - 1] + 1` im Rumpf · Schleife `i in range(len(haeufigkeit))` (der Editor zeigt `i von 0 bis len(haeufigkeit) − 1`) mit Ausgabe `f"{i + 1}: {haeufigkeit[i]} mal"` im Rumpf.
-Tests (Listenzeile ersetzt, die sechs Ausgabezeilen, nachgerechnet): `[2, 5, 2, 6, 1, 2, 5]` ergibt `1: 1 mal`, `2: 3 mal`, `3: 0 mal`, `4: 0 mal`, `5: 2 mal`, `6: 1 mal` · `[4]` ergibt sechs Zeilen mit `4: 1 mal` (Grenzfall, ein Wurf) · `[6, 6, 6]` ergibt `6: 3 mal` (Grenzfall, der letzte Platz) · `[1, 1, 1, 1]` ergibt `1: 4 mal` (Grenzfall, der erste Platz) · `[3, 3, 3, 5]` ergibt `3: 3 mal` und `5: 1 mal` (der letzte Wert ändert das Ergebnis).
-Tipps: (1) Zwei Schleifen: erst zählen, dann ausgeben. (2) Die Zählliste hat sechs Plätze, der Wurf `w` zählt an Platz `w - 1`. (3) Die zweite Schleife läuft über die Indizes, `i + 1` ist die Augenzahl.
+**2 · Ablauf verfolgen: Summe über eine Liste (★, 4 Min, zu Hause).** Art `trace` als Tabelle, `sprache: "tabelle"`, 4 Zeilen `Durchlauf 1` bis `Durchlauf 4`, zwei Spalten `w` und `summe`, `ausgabe: false`. Programm im Aufgabentext: `werte = [6, 2, 9, 5]`, `summe = 0`, `for w in werte: summe = summe + w`. Nachgerechnet (nach jedem Durchlauf):
 
-**3 · Code zum Plan: Würfelstatistik (★★, 8 Min; Block 2).** Art `code`, `data-mode="programm"`, Klausurform „Plan in Code übertragen“ mit Ausführen. Text: Übertrag deinen Plan in Code. Zeile 1 bleibt, wie sie ist: Die Tests setzen eigene Listen ein. Vorlage: Zeile 1 und ein Kommentar, kein Gerüst.
+| Durchlauf | w | summe |
+|---|---|---|
+| 1 | 6 | 6 |
+| 2 | 2 | 8 |
+| 3 | 9 | 17 |
+| 4 | 5 | 22 |
+
+Hinweise: bei Durchlauf 1 „`w` ist das erste Element, 6. Die Summe war 0 und wächst auf 6.“; bei Durchlauf 4 „Das ist das letzte Element. Danach ist die Liste durch und die Schleife zu Ende.“
+
+**3 · Plan zeichnen: Durchschnitt der Noten (★★, 7 Min; Block 2).** Art `pap-zeichnen`, `data-erlaubt="op,out,for"`. Die erste Operation `noten = [2, 1, 3, 2, 4]` steht vorgegeben im Editor (Startdaten). Der Bereich „Erzeugten Python-Code ansehen und ausführen“ ist abgeschaltet (`data-ohne-code`, Termin 10 Technische Voraussetzung 4). Text: Die Noten einer Klausur stehen in der Liste. Zeichne den Plan, der den Durchschnitt ausgibt, zum Beispiel `Durchschnitt: 2.40`. Die Liste in der ersten Operation ändert sich nicht.
+Lösung: vorgegeben `noten = [2, 1, 3, 2, 4]` · Operation `summe = 0` · Schleife `n in noten` mit Operation `summe = summe + n` im Rumpf · Operation `schnitt = summe / len(noten)` · Ausgabe `f"Durchschnitt: {schnitt:.2f}"`. Die Raute zeigt der Editor als `n in noten?` (mit `forText` ausgegeben, Technische Voraussetzung 3).
+Tests (Listenzeile ersetzt, die Zeilen der Ausgabe, nachgerechnet): `[2, 1, 3, 2, 4]` ergibt `Durchschnitt: 2.40` · `[5]` ergibt `Durchschnitt: 5.00` (Grenzfall, ein Element) · `[1, 5]` ergibt `Durchschnitt: 3.00` · `[3, 1, 4, 1, 5, 2]` ergibt `Durchschnitt: 2.67` (der letzte Wert ändert das Ergebnis).
+Tipps: (1) Was passiert vor der Schleife, was für jedes Element, was danach? (2) Die Raute heißt „n in noten“. In den Rumpf kommt nur das Aufsummieren. (3) Der Mittelwert steht nach der Schleife und teilt durch `len(noten)`.
+
+**4 · Code zum Plan: Durchschnitt (★★, 8 Min; Block 2).** Art `code`, `data-mode="programm"`, Klausurform „Plan in Code übertragen“ mit Ausführen. Text: Übertrag deinen Plan in Code. Zeile 1 steht schon da und bleibt, wie sie ist: Die Tests setzen eigene Listen ein. Das Gerüst sagt dir, was jede Zeile tun soll (wie in Termin 10, Stufe 2).
+Vorlage:
+```python
+noten = [2, 1, 3, 2, 4]
+# Setze summe auf 0.
+# Für jedes n in noten:
+#     addiere n zu summe
+# Teile summe durch die Zahl der Noten, das ist schnitt.
+# Zeig: Durchschnitt: 2.40
+```
+Lösung zum Vergleich (aufklappbar, erst nach allen Tipps und einem Versuch, `data-loesung-nach-tipps="ja"` wie in Termin 10 und 11):
+```python
+noten = [2, 1, 3, 2, 4]
+summe = 0
+for n in noten:
+    summe = summe + n
+schnitt = summe / len(noten)
+print(f"Durchschnitt: {schnitt:.2f}")
+```
+Tests wie Station 3 (Listenzeile ersetzt): `[2, 1, 3, 2, 4]` · `[5]` · `[1, 5]` · `[3, 1, 4, 1, 5, 2]`, dazu `[4, 4, 4]` ergibt `Durchschnitt: 4.00`. Alle nachgerechnet. Fehlt die Ausgabe oder ist `summe` falsch gestartet, nennt die Meldung die Zeile der Ausgabe (die Tests prüfen nur die Ausgabe).
+Tipps: (1) Der Plan von Station 3, Zeile für Zeile. (2) Die Schleifenzeile heißt `for n in noten:` und endet mit einem Doppelpunkt. (3) Das Beispiel „Summe und Mittelwert“ in Abschnitt 2 und Karte 2.
+
+**5 · Würfe sammeln (★, 5 Min; Block 3).** Art `gap` (Lückencode, `data-mode="programm"`, Lückenwerte werden gespeichert), vier Lücken. Text: Der Rechner würfelt fünfmal und sammelt die Würfe in einer Liste. Setz die vier Lücken ein.
+```python
+import random
+
+wuerfe = ___
+for i in range(___):
+    wurf = random.randint(1, 6)
+    wuerfe.___(wurf)
+print(___)
+```
+Lösung: `[]`, `5`, `append`, `wuerfe`. Tests (Zufall fest über `mit_zufall`, Zeile der Ausgabe; `randint` genau fünfmal mit `(1, 6)`): Werte 4, 2, 6, 1, 3 ergeben `[4, 2, 6, 1, 3]` · Werte 6, 6, 1, 1, 6 ergeben `[6, 6, 1, 1, 6]` (der letzte Wert ändert die Liste). Beide nachgerechnet; die Aufrufe `[(1, 6)] * 5` stimmen.
+Tipps: (1) Eine leere Liste hat nichts zwischen den Klammern. (2) Wie oft läuft die Schleife? (3) Karte 3 und der Beamer-Code in Abschnitt 3.
+
+**6 · Kleinste und größte Temperatur (★★, 9 Min; Block 3).** Art `code`, `data-mode="programm"`. Text: Das Programm liest erst die Zahl der Tage, dann die Tageshöchsttemperatur jedes Tages (ganze Grad, auch unter 0). Es sammelt die Werte in einer Liste und zeigt zwei Zeilen: `Kleinste: -3` und `Größte: 8`. Der Merker beginnt mit dem ersten Element der Liste. Nimm weder `min` noch `max`: Das baust du jetzt selbst. Vorlage: ein Kommentargerüst in vier Zeilen (`# Lies die Zahl der Tage.`, `# Sammle so viele Temperaturen in der Liste temperaturen.`, `# Suche die kleinste und die größte Temperatur mit zwei Merkern.`, `# Zeig: Kleinste: -3 und Größte: 8`), kein fremder Code. Ohne Gerüst wären das rund 14 Zeilen frei in 9 Minuten, nur 15 Minuten nach dem ersten `append`; das Gerüst hält die Führung wie in Station 4.
 Lösung zum Vergleich (aufklappbar, erst nach allen Tipps und einem Versuch, `data-loesung-nach-tipps="ja"`):
 ```python
-wuerfe = [2, 5, 2, 6, 1, 2, 5]
-haeufigkeit = [0, 0, 0, 0, 0, 0]
-for w in wuerfe:
-    haeufigkeit[w - 1] = haeufigkeit[w - 1] + 1
-for i in range(len(haeufigkeit)):
-    print(f"{i + 1}: {haeufigkeit[i]} mal")
+n = int(input("Wie viele Tage? "))
+temperaturen = []
+for i in range(n):
+    t = int(input("Temperatur: "))
+    temperaturen.append(t)
+kleinste = temperaturen[0]
+groesste = temperaturen[0]
+for t in temperaturen:
+    if t < kleinste:
+        kleinste = t
+    if t > groesste:
+        groesste = t
+print(f"Kleinste: {kleinste}")
+print(f"Größte: {groesste}")
 ```
-Tests wie Station 2 (Listenzeile ersetzt). Typische Fehler (nachgerechnet): `haeufigkeit[w]` statt `haeufigkeit[w - 1]` meldet bei einer 6 `IndexError: list index out of range` (Meldung der Aufgabe: „Eine 6 braucht den Platz 5: Die Liste beginnt bei 0.“); `{i}` statt `{i + 1}` gibt `0: 1 mal` bis `5: 1 mal` (Meldung: „Die Zeilen sollen mit 1 beginnen.“).
-Tipps: (1) Der Plan von Station 2, Zeile für Zeile. (2) Die Zählliste ist `[0, 0, 0, 0, 0, 0]`; der Zähler für `w` ist `haeufigkeit[w - 1]`. (3) Das Muster im Beispiel „Würfelstatistik“ in Abschnitt 2.
+Tests (Eingaben `n` und die Werte, die zwei letzten Zeilen, alle nachgerechnet): 5 Tage mit 4, -3, 8, 0, 2 ergibt `Kleinste: -3`, `Größte: 8` · 1 Tag mit 6 ergibt `Kleinste: 6`, `Größte: 6` (Grenzfall, ein Wert) · 3 Tage mit -5, -2, -8 ergibt `Kleinste: -8`, `Größte: -2` (wer das Maximum mit 0 startet, bekommt `Größte: 0`; wer das Minimum mit 0 startet, bekommt `Kleinste: 0` bei 1 Tag mit 6 und bei 3, 5, 5, 9, das ist der häufigere Fehler, nachgerechnet. In beiden Fällen, wenn die Ausgabe `0` zeigt, obwohl keine 0 eingegeben wurde, kommt die Meldung „Der Merker beginnt mit dem ersten Element, nicht mit 0.“) · 4 Tage mit 3, 5, 5, 9 ergibt `Kleinste: 3`, `Größte: 9` (der letzte Wert ist das Maximum).
+Tipps: (1) Zwei Schritte: erst sammeln, dann suchen. (2) Karte 3 zum Sammeln, Karte 4 zum Suchen. (3) Für das Maximum drehst du das Vergleichszeichen um.
 
-**4 · Funktion mit einer Liste: Mittelwert (★★, 9 Min; Block 3).** Art `code`, **`data-mode="code"`** (die Tests rufen die Funktion auf; ohne das Attribut gilt der Programm-Modus: `mode = root.getAttribute('data-mode') || 'programm'` in `initCode`, wie in Termin 10 Knobel). Text: Schreib die Funktion `mittelwert(werte)`. Sie bekommt eine Liste von Zahlen mit mindestens einem Element und gibt den Mittelwert zurück (nicht `print`). Die Liste darf sich dabei nicht ändern. Vorlage: **nur Kommentare**, kein `def` ohne Rumpf (ein `def` mit nur einem Kommentar ist `IndentationError: expected an indented block after function definition on line 1`, mit Python 3.13 nachgerechnet; der Code-Modus führt die Vorlage sofort aus und würde einen Fehler zeigen, den man nicht verursacht hat). Wie v10 `k-1.vorlage.py`: `# Schreib die Funktion mittelwert(werte). Sie gibt den Mittelwert zurück.`, dazu die auskommentierte Probezeile `# print(mittelwert([2, 1, 3, 2, 4]))` mit dem Satz „Nimm das # weg, um sie auszuprobieren. Die Tests rufen deine Funktion selbst auf.“ (sonst zeigt „Ausführen“ nichts, und das wirkt wie kaputt). Kein Hauptprogramm mit `input`.
-Lösung (aufklappbar erst nach allen Tipps und einem Versuch, `data-loesung-nach-tipps="ja"` wie in Termin 10 und 11):
+**7 · Fehler finden: Das größte Element (★★, 5 Min, zu Hause).** Art `code`, `data-mode="programm"`. Zwei Fehler: einer, den Python meldet, einer, den du nur an der Ausgabe findest.
+Vorlage (Zeile 1 bleibt, die Tests setzen eigene Listen ein):
 ```python
-def mittelwert(werte):
-    summe = 0
-    for w in werte:
-        summe = summe + w
-    return summe / len(werte)
+werte = [-4, -9, -2, -7]
+groesste = 0
+for w in werte:
+    if w > groesste
+        groesste = w
+print(f"Größte: {groesste}")
 ```
-Tests (Funktion wird direkt aufgerufen, nachgerechnet): `mittelwert([2, 1, 3, 2, 4])` ergibt 2.4 · `mittelwert([5])` ergibt 5 (Grenzfall, ein Element) · `mittelwert([-2, 2])` ergibt 0 · `mittelwert([7, 3, 9, 4])` ergibt 5.75 · `mittelwert([3, 1, 4, 1, 5, 2])` ergibt auf zwei Stellen gerundet 2.67 (der letzte Wert ändert das Ergebnis); danach ist jede Testliste **unverändert** (Prüfung laut Technische Voraussetzung 3); gibt die Funktion `None` zurück: Meldung „Deine Funktion gibt nichts zurück. `print` zeigt nur an, `return` gibt zurück.“ Alle nachgerechnet.
-Tipps: (1) Die Schleife kennst du aus Termin 12, nur steht sie jetzt in einer Funktion. (2) Die Liste kommt als Parameter `werte`; am Ende steht `return`. (3) Karte 3 und das Beispiel in Abschnitt 3.
+Lösung: Python meldet `SyntaxError: expected ':'` in Zeile 4 (nachgerechnet): Nach der Bedingung fehlt der Doppelpunkt. Danach läuft das Programm und gibt `Größte: 0` aus, obwohl die Liste kein `0` enthält: Der Merker beginnt mit 0 und bleibt dort. Behoben mit `groesste = werte[0]`. Ergebnis nach beiden Korrekturen: `Größte: -2`.
+Tests (Listenzeile ersetzt, nachgerechnet): `[-4, -9, -2, -7]` ergibt `Größte: -2` · `[3, 8, 5]` ergibt `Größte: 8` (hier fällt der zweite Fehler nicht auf) · `[-1]` ergibt `Größte: -1` (Grenzfall) · `[5, 2, 9]` ergibt `Größte: 9`.
+Tipps: (1) Führ das Programm aus und lies die Meldung von unten: In welcher Zeile fehlt etwas? (2) Läuft es, probier die Liste mit den Minuszahlen: Steht die Antwort in der Liste? (3) Mit welchem Wert muss der Merker beginnen? Abschnitt 3.
 
-**5 · Ablauf verfolgen: Liste in der Funktion (★★, 5 Min, zu Hause).** Art `trace` als Tabelle, `sprache: "tabelle"`, 3 Zeilen `Durchlauf 1` bis `Durchlauf 3`, drei Spalten `punkte[0]`, `punkte[1]`, `punkte[2]` (der Stand der Liste nach dem Durchlauf), `ausgabe: false`. Programm im Aufgabentext:
-```python
-def verdopple(werte):
-    for i in range(len(werte)):
-        werte[i] = werte[i] * 2
+## G. Labor Teil B (Training, 4 Aufgaben, 28 Minuten) und Knobelaufgaben
 
-punkte = [2, 5, 3]
-verdopple(punkte)
-print(punkte)
-```
-Nachgerechnet (nach jedem Durchlauf):
+Zu Hause zusammen **44 Minuten**: Ablauf verfolgen (4), Fehler finden (5), Selbstcheck (7), Training (28 = 6 + 8 + 6 + 8, nachgerechnet; vorher standen 30 und 46). Der Werkzeugkasten zählt wie bisher nicht mit. Aufgabe 1 des Trainings ist das **Warm-up von Termin 13**.
 
-| Durchlauf | punkte[0] | punkte[1] | punkte[2] |
-|---|---|---|---|
-| 1 | 4 | 5 | 3 |
-| 2 | 4 | 10 | 3 |
-| 3 | 4 | 10 | 6 |
-
-Die letzte Zeile des Programms zeigt `[4, 10, 6]` (steht im Hinweis, nicht in der Tabelle). Hinweise: bei Durchlauf 1 „`i` ist 0: Nur der Platz 0 ändert sich, 2 mal 2 ergibt 4.“; bei Durchlauf 3 „Die Funktion hat die Liste `punkte` geändert, nicht eine Kopie. `print(punkte)` zeigt sie so.“
-
-**6 · Abkürzung: Schwankung (★, 5 Min, zu Hause).** Art `code`, `data-mode="code"`. Text: Schreib die Funktion `schwankung(werte)`: Sie gibt den Unterschied zwischen dem größten und dem kleinsten Wert zurück. Nimm `max` und `min`. Die Liste hat mindestens ein Element. Vorlage: nur Kommentare (`# Schreib die Funktion schwankung(werte).`, `# print(schwankung([4, -3, 8, 0, 2]))` zum Ausprobieren), kein `def` ohne Rumpf (Station 4).
-Lösung: `return max(werte) - min(werte)`. Tests (nachgerechnet): `[4, -3, 8, 0, 2]` ergibt 11 · `[5]` ergibt 0 (Grenzfall) · `[-5, -2, -8]` ergibt 6 · `[3, 9, 1]` ergibt 8 (das Maximum steht in der Mitte). Tipps: (1) Zwei Werte aus der Liste, ein Unterschied. (2) `max(werte)` und `min(werte)`. (3) Abschnitt 3, Abkürzung.
-
-**7 · 3D: Eine gestufte Welle aus einer Liste (★★, 12 Min; Block 4).** Art `code` mit 3D-Vorschau (`data-files="../assets/py/bauteil3d.py"`), `data-mode="code"`. Text: Die Welle hat vier Stufen mit den Durchmessern 30, 24, 18 und 12 mm, jede 20 mm lang, von unten nach oben. Die Durchmesser stehen in der Liste `durchmesser`. Baue mit einer Schleife aus jeder Stufe einen Zylinder, schiebe ihn nach oben (Stufe `i` um `i * laenge`), sammle alle in `teile` und verbinde sie mit `vereinige(teile)` zu `meine_welle`. Mit „Ausführen“ erscheint die Welle in der 3D-Vorschau (drehbar). Zeile `durchmesser = …` bleibt in Form einer Liste, die Tests setzen eigene ein.
-Vorlage (Gerüst):
-```python
-from bauteil3d import *
-
-durchmesser = [30, 24, 18, 12]
-laenge = 20
-teile = []
-# Für jede Stufe i:
-#     baue einen Zylinder mit durchmesser[i] und der Länge laenge
-#     schiebe ihn um i * laenge nach oben
-#     hänge ihn an teile an
-# Verbinde alle Teile mit vereinige und nenne das Ergebnis meine_welle.
-# Zeig meine_welle.
-```
-Lösung zum Vergleich (aufklappbar erst nach allen Tipps und einem Versuch, `data-loesung-nach-tipps="ja"`; mit `bauteil3d` ausgeführt):
-```python
-from bauteil3d import *
-
-durchmesser = [30, 24, 18, 12]
-laenge = 20
-teile = []
-for i in range(len(durchmesser)):
-    stufe = zylinder(durchmesser[i], laenge)
-    stufe = verschiebe(stufe, 0, 0, i * laenge)
-    teile.append(stufe)
-meine_welle = vereinige(teile)
-zeige(meine_welle)
-```
-Tests (Namensraum nach dem Ersetzen der Liste, `meine_welle` mit `abmessungen` und `volumen` aus `bauteil3d` gegen die facettierten Sollwerte, nachgerechnet; Volumen ist die Summe der Zylinder `volumen(zylinder(d, 20))`, Toleranz 1 %, Maße ±0,5 mm): `[30, 24, 18, 12]` misst 30 mal 30 mal 80 mm, 30 449 mm³ · `[20]` misst 20 mal 20 mal 20 mm, 6 265 mm³ (Grenzfall, eine Stufe) · `[40, 10, 40]` misst 40 mal 40 mal 60 mm, 51 688 mm³ (Durchmesser nicht der Größe nach) · `[36, 28, 20, 16, 10]` misst 36 mal 36 mal 100 mm, 44 421 mm³ (fünf Stufen: die Höhe hängt von der Länge der Liste ab). Meldungen: Höhe 20 bei vier Stufen „Die Stufen stehen alle auf gleicher Höhe. Stufe i muss um i * laenge nach oben.“ (nachgerechnet: ohne `verschiebe` misst die Welle 30 mal 30 mal 20 mm) · nur der Durchmesser der letzten Stufe, 2 256 mm³, „Es fehlen Stufen. Hast du alle an `teile` angehängt?“ · fehlt `meine_welle`: „Das Ergebnis heißt `meine_welle`.“
-Tipps: (1) Eine Stufe: Zylinder, schieben, anhängen. Die Schleife macht das für jede Zahl der Liste. (2) Die Schleife läuft über die Indizes: `for i in range(len(durchmesser)):`. (3) Drei Zeilen: `stufe = zylinder(durchmesser[i], laenge)`, `stufe = verschiebe(stufe, 0, 0, i * laenge)`, `teile.append(stufe)` (nicht geschachtelt, Termin 12 Festlegung 8).
-
-## G. Labor Teil B (Training, 4 Aufgaben, 30 Minuten) und Knobelaufgaben
-
-Zu Hause zusammen **47 Minuten**: Ablauf verfolgen (5), Abkürzung (5), Selbstcheck (7), Training (30). Der Werkzeugkasten zählt wie bisher nicht mit. **Aufgabe 1 ist das Warm-up von Termin 14** (Platzhalter: wird mit dem Autor von Termin 14 abgeglichen).
-
-1. **Funktion mit einer Liste von Hand** (★, 6 Min, `trace` als Tabelle, `sprache: "tabelle"`, 6 Zeilen, eine Spalte „Antwort“, `ausgabe: false`, `typhinweis: false`). **Wird Warm-up von Termin 14 (Vorschlag).** Erst auf Papier, dann hier prüfen. Programm im Text:
-   ```python
-   def groesste(werte):
-       g = werte[0]
-       for w in werte:
-           if w > g:
-               g = w
-       return g
-
-   zahlen = [4, 9, 2, 7, 5]
-   ```
-   Nachgerechnet:
+1. **Liste durchgehen von Hand** (★, 6 Min, `trace` als Tabelle, `sprache: "tabelle"`, 6 Zeilen, eine Spalte „Antwort“, `ausgabe: false`, `typhinweis: false`). **Wird Warm-up von Termin 13** (Termin 13 Abschnitt B übernimmt sie unverändert). Erst auf Papier, dann hier prüfen. Programm im Text: `werte = [5, 8, 2, 6]`, `summe = 0`, `for w in werte: summe = summe + w`. Nachgerechnet:
 
    | Zeile | Frage | Lösung |
    |---|---|---|
-   | 1 | Was gibt `groesste(zahlen)` zurück? | 9 |
-   | 2 | Was gibt `groesste([3])` zurück? | 3 |
-   | 3 | Was gibt `groesste([-4, -1, -9])` zurück? | -1 |
-   | 4 | Was gibt `groesste(zahlen)` zurück, nachdem `zahlen[1] = 1` gesetzt wurde? | 7 |
-   | 5 | Was ist `len(zahlen)`? | 5 |
-   | 6 | Wie oft wird `g` in der Funktion neu gesetzt bei `groesste([2, 7, 7, 9])`? | 2 |
+   | 1 | Welchen Wert hat `w` im 3. Durchlauf? | 2 |
+   | 2 | Wie groß ist `summe` nach dem 2. Durchlauf? | 13 |
+   | 3 | Wie groß ist `summe` am Ende? | 21 |
+   | 4 | Wie oft läuft der Rumpf der Schleife? | 4 |
+   | 5 | Wie groß ist der Mittelwert, mit zwei Nachkommastellen? | 5.25 |
+   | 6 | Was ist `werte[3]`? | 6 |
 
-   Hinweis bei Zeile 6: „`g` beginnt bei 2. Die erste 7 ist größer (neu gesetzt), die zweite 7 nicht, die 9 ist größer (neu gesetzt).“
-2. **Plan in Code: Werte über der Grenze** (★★, 8 Min, `klausur`, `data-mode="code"`). Text: Schreib die Funktion `anzahl_ueber(werte, grenze)`: Sie gibt zurück, wie viele Werte der Liste **größer** als `grenze` sind. Plan:
+   Fragetext mit Eingabeformat, weil `normVal` wörtlich vergleicht (nur Leerraum und Anführungszeichen werden angeglichen; `5,25` wäre falsch): Zeile 5 „Wie groß ist der Mittelwert, mit zwei Nachkommastellen? Schreib die Zahl mit Punkt wie in Python, zum Beispiel 3.50.“ Hinweis bei Zeile 1: „Der 3. Durchlauf nimmt das 3. Element, das hat den Index 2.“
+2. **Plan in Code: Sechsen zählen** (★★, 8 Min, `klausur`). Text: Der Rechner würfelt sechsmal und sammelt die Würfe in einer Liste. Danach zählt das Programm, wie oft eine 6 dabei war, und zeigt die letzte Zeile `Sechsen: 3`. Plan:
    ```text
-   Funktion: anzahl_ueber(werte, grenze)
+   wuerfe = []
+   Schleife: i von 0 bis 5?
+     wurf = random.randint(1, 6)
+     wuerfe.append(wurf)
    anzahl = 0
-   Schleife: w in werte?
-     Entscheidung: w > grenze?
+   Schleife: w in wuerfe?
+     Entscheidung: w == 6?
        ja: anzahl = anzahl + 1
-   Rückgabe: anzahl
+   Ausgabe: "Sechsen:", anzahl
    ```
    Lösung (mit Python 3.13 nachgerechnet):
    ```python
-   def anzahl_ueber(werte, grenze):
-       anzahl = 0
-       for w in werte:
-           if w > grenze:
-               anzahl = anzahl + 1
-       return anzahl
-   ```
-   Tests (Funktion direkt aufgerufen, nachgerechnet): `([3, 8, 5, 9], 5)` ergibt 2 · `([1, 2], 5)` ergibt 0 · `([6], 5)` ergibt 1 · `([5, 5], 5)` ergibt 0 (Grenzfall: gleich zählt nicht) · `([2, 9, 1, 7], 5)` ergibt 2 (der letzte Wert ändert das Ergebnis). Schema (je 1 Punkt): Zähler vor der Schleife auf 0 · Schleife über `werte` · Vergleich mit `>` · `return` am Ende, nicht `print`. Tipps: (1) Lies im Plan, wann der Zähler wächst. (2) Der Vergleich heißt „größer“, nicht „größer oder gleich“. (3) Training 2 „Sechsen zählen“ aus Termin 12: Dort wächst der Zähler, wenn eine Bedingung stimmt.
-3. **Zählliste verfolgen** (★★, 6 Min, `trace` als Tabelle, `sprache: "tabelle"`, 4 Zeilen `Wurf 1` bis `Wurf 4`, drei Spalten `zaehler[0]`, `zaehler[1]`, `zaehler[2]`, `ausgabe: false`). Programm im Text: `wuerfe = [3, 1, 3, 3]`, `zaehler = [0, 0, 0]`, `for w in wuerfe: zaehler[w - 1] = zaehler[w - 1] + 1`. Nachgerechnet (nach jedem Wurf):
+   import random
 
-   | Wurf | zaehler[0] | zaehler[1] | zaehler[2] |
-   |---|---|---|---|
-   | 1 | 0 | 0 | 1 |
-   | 2 | 1 | 0 | 1 |
-   | 3 | 1 | 0 | 2 |
-   | 4 | 1 | 0 | 3 |
-
-   Hinweise: bei Wurf 1 „Die 3 zählt an Platz 2: Platz = Wurf minus 1.“; bei Wurf 2 „Die 1 zählt an Platz 0.“
-4. **Fehler finden: Würfelstatistik** (★★, 10 Min, `code`, `data-mode="programm"`). Zwei Fehler: einer, den Python meldet, einer, den du nur an der Ausgabe findest. Vorlage (Zeile 1 bleibt):
-   ```python
-   wuerfe = [4, 6, 2, 6, 1]
-   haeufigkeit = [0, 0, 0, 0, 0, 0]
+   wuerfe = []
+   for i in range(6):
+       wurf = random.randint(1, 6)
+       wuerfe.append(wurf)
+   anzahl = 0
    for w in wuerfe:
-       haeufigkeit[w] = haeufigkeit[w] + 1
-   for i in range(len(haeufigkeit)):
-       print(f"{i}: {haeufigkeit[i]} mal")
+       if w == 6:
+           anzahl = anzahl + 1
+   print(f"Sechsen: {anzahl}")
    ```
-   Lösung: Python meldet `IndexError: list index out of range` in Zeile 4 (nachgerechnet): Die 6 will den Platz 6, die Liste hat Plätze 0 bis 5. Behoben mit `haeufigkeit[w - 1]` an beiden Stellen der Zeile. Danach läuft das Programm und zeigt `0: 1 mal` bis `5: 2 mal`: Die Zeilen beginnen bei 0, es soll `1: 1 mal` bis `6: 2 mal` stehen. Behoben mit `{i + 1}`. Tests (Listenzeile ersetzt, die sechs Zeilen, nachgerechnet): `[4, 6, 2, 6, 1]` ergibt `1: 1 mal`, `2: 1 mal`, `3: 0 mal`, `4: 1 mal`, `5: 0 mal`, `6: 2 mal` · `[1]` ergibt `1: 1 mal` und fünfmal `0 mal` (Grenzfall) · `[6]` ergibt `6: 1 mal` (Grenzfall) · `[3, 3, 3, 3]` ergibt `3: 4 mal`. Tipps: (1) Führ das Programm aus und lies die Meldung von unten: Welcher Platz fehlt? (2) Läuft es: Beginnen die Zeilen mit der Augenzahl 1? (3) Abschnitt 2: Platz = Wurf minus 1.
+   Tests (Zufall fest, letzte Zeile, `randint` genau sechsmal mit `(1, 6)`): Werte 3, 6, 6, 1, 4, 6 ergibt `Sechsen: 3` · Werte 1 bis 6 in dieser Reihenfolge ergibt `Sechsen: 1` · Werte 2, 2, 2, 2, 2, 2 ergibt `Sechsen: 0` (Grenzfall) · Werte 6, 6, 6, 6, 6, 6 ergibt `Sechsen: 6` (Grenzfall) · Werte 6, 1, 1, 1, 1, 1 ergibt `Sechsen: 1` (die 6 steht vorn). Alle nachgerechnet. Der Plan zeigt wie Station 5 zwei Zeilen statt `append(random.randint(…))` (Festlegung 8). Der Test läuft über `mit_zufall`, nicht über `mit_liste`. Schema (je 1 Punkt): `import random` als erste Zeile · Liste vor der Schleife angelegt · `append` in der ersten Schleife · die Zählung steht in einer zweiten Schleife über die Liste. Tipps: (1) Zwei Schleifen: erst sammeln, dann zählen. (2) Karte 3 und Abschnitt 3. (3) Beim Zählen wächst `anzahl` nur, wenn `w` eine 6 ist.
+3. **Nächstes Wort von Hand** (★, 6 Min, `trace` als Tabelle, `sprache: "tabelle"`, 6 Zeilen, eine Spalte „Antwort“, `ausgabe: false`, `typhinweis: false`, `gross: false`). KI Teil 2, ohne Rechner. Text: „Der Trainingstext hat vier Sätze: `der Hund läuft im Park .`, `der Hund schläft im Haus .`, `die Katze schläft im Haus .`, `der Hund schläft im Park .` Zähl, welche Wörter auf welche folgen. Trag die Zahl oder das Wort ein.“ Nachgerechnet:
 
-**Knobelaufgaben (freiwillig, zählen nicht im Fortschritt; je `<Knobel>` mit `<Aufgabe>` ohne `data-count`).** Nur Stoff bis Termin 13, beide `data-mode="code"`. Ausgearbeitet und nachgerechnet.
+   | Zeile | Frage | Lösung |
+   |---|---|---|
+   | 1 | Wie oft folgt auf `Hund` das Wort `schläft`? | 2 |
+   | 2 | Wie oft steht `Hund` im Text (und es folgt immer ein Wort)? | 3 |
+   | 3 | Wie viel Prozent der Fälle folgt auf `im` das Wort `Park`? | 50 |
+   | 4 | Wie oft folgt auf `schläft` das Wort `im`? | 3 |
+   | 5 | Welches Wort folgt auf `Katze` immer? | schläft |
+   | 6 | Wie viele Sätze, die nicht im Text stehen, kann das Modell ab `der` bilden? | 1 |
 
-- **`kn-1` · „Die Liste umdrehen“** (`k-1`). Text: Schreib die Funktion `umkehren(werte)`: Sie dreht die Liste **an Ort und Stelle** um (das erste Element wird das letzte und so weiter) und gibt nichts zurück. Eine neue Liste bauen gilt nicht: Die Liste draußen soll sich ändern.
+   Fragetext Zeile 3: „Wie viel Prozent der Fälle folgt auf `im` das Wort `Park`? Trag nur die Zahl ein, ohne %.“ Hinweis bei Zeile 6: „Ab `der` kommt immer `Hund`, dann `läuft` oder `schläft`, dann `im`, dann `Park` oder `Haus`: 4 Sätze, einer steht nicht im Text, nämlich `der Hund läuft im Haus .`.“ Der Satz ist nicht falsch, er ist neu.
+4. **Fehler finden: Durchschnitt** (★★, 8 Min, `code`, `data-mode="programm"`). Zwei Fehler, einer von Python gemeldet, einer an der Ausgabe. Vorlage (Zeile 1 bleibt):
+   ```python
+   punkte = [8, 5, 9, 6]
+   summe = 0
+   for p in punkte
+       summe = 0
+       summe = summe + p
+   schnitt = summe / len(punkte)
+   print(f"Durchschnitt: {schnitt:.2f}")
+   ```
+   Lösung: `SyntaxError: expected ':'` in Zeile 3 (nachgerechnet). Danach läuft das Programm und zeigt `Durchschnitt: 1.50` statt `7.00`: Die Zeile `summe = 0` steht im Rumpf und löscht die Summe in jeder Runde (nur der letzte Wert zählt). Behoben, indem die Zeile im Rumpf gelöscht wird. Tests (Listenzeile ersetzt, nachgerechnet): `[8, 5, 9, 6]` ergibt `Durchschnitt: 7.00` · `[7]` ergibt `Durchschnitt: 7.00` (Grenzfall; der Fehler fällt hier nicht auf) · `[2, 4]` ergibt `Durchschnitt: 3.00` (mit dem Fehler 2.00) · `[1, 2, 2]` ergibt `Durchschnitt: 1.67` (mit dem Fehler 0.67). Tipps: (1) Führ es aus, lies die Meldung von unten. (2) Läuft es: Passt die Summe zu den Zahlen? (3) Wo steht `summe = 0`, vor oder in der Schleife?
+
+**Knobelaufgaben (freiwillig, zählen nicht im Fortschritt; je `<Knobel>` mit `<Aufgabe>` ohne `data-count`).** Nur Stoff bis Termin 12, Zeile 1 mit der Liste bleibt, die Tests setzen eigene Listen ein, beide `data-mode="programm"`. Ausgearbeitet und nachgerechnet.
+
+- **`kn-1` · „Die längste Serie“** (`k-1`). Text: Beim Würfeln fällt oft dieselbe Zahl mehrmals hintereinander. Die Liste `folge` enthält Würfe. Zeig, wie lang die längste Serie gleicher Zahlen ist, als einzige Ausgabe, zum Beispiel `3` für `[3, 3, 5, 5, 5, 2, 2]`. Die Liste hat mindestens ein Element. Du darfst dir den vorherigen Wert merken.
   Musterlösung (nachgerechnet):
   ```python
-  def umkehren(werte):
-      n = len(werte)
-      for i in range(int(n / 2)):
-          merk = werte[i]
-          werte[i] = werte[n - 1 - i]
-          werte[n - 1 - i] = merk
+  folge = [3, 3, 5, 5, 5, 2, 2]
+  vorher = folge[0]
+  serie = 0
+  beste = 0
+  for w in folge:
+      if w == vorher:
+          serie = serie + 1
+      else:
+          serie = 1
+      if serie > beste:
+          beste = serie
+      vorher = w
+  print(beste)
   ```
-  Tests (vor dem Aufruf wird `soll = list(liste)` gesichert, die Funktion bekommt die Liste selbst, danach muss `liste` gleich der umgekehrten Kopie von `soll` sein; die Rückgabe muss `None` sein, kn-1 ist von der allgemeinen Prüfung „nicht `None`“ ausgenommen): `[1, 2, 3, 4, 5]` ergibt `[5, 4, 3, 2, 1]` · `[1, 2, 3, 4]` ergibt `[4, 3, 2, 1]` · `[7]` bleibt `[7]` (Grenzfall) · `[4, 4, 9]` ergibt `[9, 4, 4]` · `[]` bleibt `[]` (Grenzfall, kein Fehler). Tipps: (1) Das erste und das letzte Element tauschen Plätze, dann das zweite und das vorletzte. (2) Das Gegenstück zu Platz `i` ist `n - 1 - i`. (3) Zum Tauschen brauchst du eine Hilfsvariable; und die Schleife läuft nur bis zur Hälfte (die Hälfte von `n` als ganze Zahl ist `int(n / 2)`, Termin 08).
-- **`kn-2` · „Glätten“** (`k-2`). Text: Messwerte schwanken. Schreib die Funktion `glatt(werte)`: Sie gibt eine **neue** Liste zurück, in der jeder Wert der Mittelwert von drei Nachbarn ist (Platz `i`, `i + 1` und `i + 2` der alten Liste), auf zwei Stellen gerundet. Die neue Liste ist zwei Elemente kürzer. Bei weniger als drei Werten ist sie leer.
+  Tests (Listenzeile ersetzt): `[3, 3, 5, 5, 5, 2, 2]` ergibt `3` · `[4]` ergibt `1` (Grenzfall) · `[1, 2, 3]` ergibt `1` · `[7, 7, 7, 7]` ergibt `4` · `[2, 2, 9, 9, 9, 9, 1, 1, 1]` ergibt `4` · `[5, 1, 1, 1, 5, 5]` ergibt `3`. Tipps: (1) Wann wird die Serie länger, wann beginnt eine neue? (2) Du brauchst drei Merker: den vorherigen Wert, die aktuelle Serie, die beste Serie. (3) Die beste Serie wird nach jedem Wert verglichen, nicht nur am Ende.
+- **`kn-2` · „Der zweitgrößte Wert“** (`k-2`). Text: Die Liste `werte` hat mindestens zwei Werte, alle verschieden. Zeig den zweitgrößten Wert als einzige Ausgabe, ohne die Liste zu sortieren (`sort` gibt es noch nicht), zum Beispiel `7` für `[4, 9, 2, 7]`. Du darfst mit zwei Merkern arbeiten.
   Musterlösung (nachgerechnet):
   ```python
-  def glatt(werte):
-      ergebnis = []
-      for i in range(len(werte) - 2):
-          mittel = (werte[i] + werte[i + 1] + werte[i + 2]) / 3
-          ergebnis.append(round(mittel, 2))
-      return ergebnis
+  werte = [4, 9, 2, 7]
+  groesste = werte[0]
+  zweite = werte[1]
+  if zweite > groesste:
+      groesste = werte[1]
+      zweite = werte[0]
+  for w in werte:
+      if w > groesste:
+          zweite = groesste
+          groesste = w
+      elif w > zweite and w != groesste:
+          zweite = w
+  print(zweite)
   ```
-  Tests: `[3, 6, 9, 12]` ergibt `[6.0, 9.0]` · `[4, 4, 4]` ergibt `[4.0]` · `[1, 2]` ergibt `[]` (Grenzfall, `range(0)` läuft nicht) · `[2, 8, 5, 1, 9, 3]` ergibt `[5.0, 4.67, 5.0, 4.33]` · `[10, 0, 10, 0, 10]` ergibt `[6.67, 3.33, 6.67]`; die Eingabeliste bleibt unverändert. Tipps: (1) Wie viele Plätze hat die neue Liste? (2) Der Stoppwert von `range` ist `len(werte) - 2`. (3) `round(mittel, 2)` kennst du aus Termin 07.
+  Tests (Listenzeile ersetzt, jeweils gegen den zweitgrößten Wert der sortierten Liste geprüft): `[4, 9, 2, 7]` ergibt `7` · `[1, 2]` ergibt `1` (Grenzfall) · `[2, 1]` ergibt `1` · `[9, 8, 7]` ergibt `8` · `[7, 8, 9]` ergibt `8` · `[5, 9, 1, 8, 3]` ergibt `8` · `[-4, -9, -2, -7]` ergibt `-4`. Tipps: (1) Wenn ein neuer größter Wert kommt, was wird aus dem alten größten? (2) Zwei Merker, am Anfang aus den ersten zwei Elementen, in der richtigen Reihenfolge. (3) Ein Wert, der kleiner als der größte, aber größer als der zweite ist, ersetzt den zweiten.
 
 ## H. Videos (je etwa 2 bis 2,5 Minuten; hier nur der Inhalt, kein Sprechertext)
 
-**Theorie (Lerneinheit, Abschnitt 1): „Wem glaubst du?“.** Drei Datensätze, dieselben Testlieder, 8, 5 und 7 Treffer; das Lied weit weg von allen Beispielen und die Antwort ohne Warnung; die ausgedachte falsche Antwort zu `punkte[3]` und das Ausführen als Prüfung; der Tutor der App: erst selbst versuchen, dann prüfen, keine Passwörter. Keine Produktnamen.
+**Theorie (Lerneinheit, Abschnitt 1 und 4): „Beispiele sind die Regel“.** Playlist als Punkte im Feld, ein neues Lied und der nächste Nachbar mit Abstand; das falsch eingeordnete Beispiel und die drei Nachbarn; danach der Mini-Text, die Zählung nach `ist` und `von`, ein gezogener Satz und das Wort „Halluzination“. Keine Produktnamen.
 
-**Python-Werkzeugkasten (Labor, Station 1): „Listen im Griff“.** Karte 1 zeigt die Index-Schleife, Karte 2 die Zählliste, Karte 3 die Funktion mit einer Liste, Karte 4 `sum`, `min` und `max`.
+**Python-Werkzeugkasten (Labor, Station 1): „Durch die Liste“.** Karte 1 zeigt die Schleife über die Liste, Karte 2 den Durchschnitt, Karte 3 die leere Liste mit `append`, Karte 4 den Merker.
 
-**Beispiel (Labor, Station 2 und 3): „Würfelstatistik Schritt für Schritt“.** Aus der Liste der Würfe wird der Plan, dann die Zählliste, dann der Code; die Falle `haeufigkeit[w]` mit der Meldung `IndexError`; die Ausgabe mit `i + 1`.
+**Beispiel (Labor, Station 3 und 4): „Durchschnitt Schritt für Schritt“.** Aus der Liste von Noten wird der Plan, dann die Schleife, dann der Code; ein Lauf mit einem Element.
 
-Abschnitt 3 und 4 haben sonst kein eigenes Video. Die Videos werden erst geplant, dann erzeugt (Sprechertext zuerst, Vertonung später).
+Abschnitt 2 und 3 haben sonst kein eigenes Video. Die Videos werden erst geplant, dann erzeugt (Sprechertext zuerst, Vertonung später).
 
 ## I. Ablaufplan für den Dozenten
 
@@ -474,37 +472,37 @@ Jeder 30-Minuten-Block verplant höchstens 28 Minuten, der letzte höchstens 24.
 
 | Minuten | Wo | Was |
 |---|---|---|
-| 0–10 | Papier, Beamer | **Warm-up.** Training 12, Aufgabe 1 „Liste durchgehen von Hand“ auf Papier (5), Auflösung (2). Brücke: Woran hättest du gemerkt, dass der Satz falsch ist? (3) |
-| 10–40 | Lerneinheit 1 | **Theorie: verantwortlich nutzen.** Rückgriff Termin 12 (2). Baustein „Daten und Ergebnis“ mit Vermutung und Beobachtung (10). Das Verfahren antwortet immer, Beamer (3). Vorhersage „Stimmt die Antwort?“ und Ausführen am Beamer (6). Der Tutor der App und was nicht in eine Anfrage gehört (5). Verplant: 26 (der frühere „Auftrag in einem Satz (2)“ ist gestrichen, er war nirgends erklärt; die Luft bleibt für den Baustein). |
-| 40–70 | Lerneinheit 2, Labor 1 (Karte 1 und 2), 2, 3 | **Programmieren 1: Index-Schleife und Zählliste.** Index-Schleife am Beamer, nur lesen (3). Vorhersage „Ändern ohne Index“ mit Auflösung, dort steht das Ändern (3). Baustein „Die Zählliste“ mit Vermutung (6). Plan zeichnen, Station 2 (7). Code zum Plan, Station 3 (8). Verplant: 27. |
+| 0–10 | Papier, Beamer | **Warm-up.** Training 11, Aufgabe 3 „Liste verfolgen“ auf Papier (5), Auflösung (2). Brücke: 1000 Lieder, wer schreibt die Regel? (3) |
+| 10–40 | Lerneinheit 1 | **Theorie: aus Beispielen lernen.** Regeln von Hand gegen Beispiele (5). Wörter (3). Nächster Nachbar und Abstand am Beamer (4). Baustein „Nächster Nachbar“ mit Vermutung (9). Falsches Beispiel, drei Nachbarn (3). Echte Systeme in einem Satz (1). Verplant: 25. |
+| 40–70 | Lerneinheit 2, Labor 1 (Karte 1 und 2), 3, 4 | **Programmieren 1: for über die Liste.** Rückgriff Termin 11 und Frage (3). Muster und „Schritt für Schritt“ am Beamer (6). Vorhersage „Wert oder Platz?“ (2). Plan zeichnen, Station 3 (7). Code zum Plan mit Gerüst, Station 4 (8). Läufe und Grenzfall am Beamer (1). Verplant: 27. |
 | 70–80 | – | **Pause** (nur im Zuschnitt). |
-| 80–110 | Lerneinheit 3, Labor 1 (Karte 3 und 4), 4 | **Programmieren 2: Listen in Funktionen.** Liste als Parameter, `mittelwert` am Beamer (4). Baustein „Dieselbe Liste“ mit Vermutung (7). Abkürzung `sum`, `min`, `max` (3). Station 4 selbst (9). Läufe und Grenzfälle am Beamer (4). Verplant: 27. |
-| 110–135 | Lerneinheit 4, Labor 7 | **Programmieren 3: eine Welle aus einer Liste.** Rückgriff und Aufbau am Beamer (4). Gerüst lesen (3). Station 7 selbst (12). Liste ändern, Grenzfall am Beamer (2). Rückblick Listen, Ausblick Termin 14, Auftrag für zu Hause, Pflicht, zusammen 47 Minuten (3). Termin 14 beginnt mit Training 1 „Funktion mit einer Liste von Hand“ auf Papier. Verplant: 24. |
+| 80–110 | Lerneinheit 3, Labor 1 (Karte 3 und 4), 5, 6 | **Programmieren 2: sammeln, Merker.** Leere Liste und `append`, Beamer (4). Lückencode „Würfe sammeln“ (5). Baustein „Der Merker“ mit Vermutung (7). Muster `kleinste` am Beamer (2). Station 6 selbst (9). Läufe und Grenzfälle am Beamer (1). Verplant: 28. |
+| 110–135 | Lerneinheit 4 | **Theorie: das nächste Wort.** Aufgabe des Modells, Handy-Vorschlag (3). Wahrscheinlichkeit durch Zählen am Beamer (4). Baustein „Das nächste Wort“ mit Vermutung (8). Halluzination und was es für dich heißt (4). Auftrag für zu Hause, Pflicht, zusammen 44 Minuten (2). Termin 13 beginnt mit Training 1 „Liste durchgehen von Hand“ auf Papier (1). Verplant: 22. |
 
-Wenn die Zeit knapp wird: Im Block 10–40 entfällt zuerst „Das Verfahren antwortet immer“ am Beamer (es steht in der Lerneinheit), dann die Vorhersage am Beamer (sie läuft in der Lerneinheit); der Baustein und der Tutor-Abschnitt bleiben. Im Block 40–70 hat der Code zum Plan Vorrang vor dem Plan: Der Plan wird dann nur gelesen. Im Block 80–110 entfällt zuerst die Abkürzung (sie kommt in Station 6 zu Hause); Station 4 hat Vorrang. Im letzten Block gilt: Wer Station 7 nicht schafft, baut sie zu Hause nach (Musterlösung erst nach allen Tipps und einem Versuch, wie in Termin 10 und 11). Die Pflicht wächst dann von 47 auf 59 Minuten; deshalb entfällt in diesem Fall Station 6 (Schwankung, 5 Minuten) als Pflicht, es bleiben rund 54 Minuten. Das wird ausdrücklich gesagt. Der Ausblick bleibt immer im Termin.
+Wenn die Zeit knapp wird: Im Block 10–40 entfällt zuerst das Beamer-Beispiel für den Abstand (der Baustein zeigt ihn), dann die Regel von Hand. Im Block 40–70 hat der Code zum Plan (Station 4) Vorrang vor dem Plan: Der Plan wird dann nur gelesen. Im Block 80–110 entfällt zuerst „Muster am Beamer“, dann der Lückencode (Station 5, wird zu Hause gemacht, Pflicht 49 Minuten, das wird gesagt); Station 6 hat Vorrang. Im letzten Block bleibt der Baustein mit der Vermutung, die Halluzination wird dann in einem Satz gesagt. Die Pause fällt nie weg.
 
-Die drei Klausurformen im Termin: Plan zeichnen (Station 2), Plan in Code übertragen (Station 3; Station 4 schreibt die Funktion aus dem Text, ohne Plan), Code lesen (Vorhersagen in Block 1 und 2, Vermutung in Baustein 3, Station 5 zu Hause, Selbstcheck 4 bis 6). Zu Hause dazu: Plan in Code im Klausurmodus (Training 2), Ablauf verfolgen (Training 3), Fehler finden (Training 4).
+Die drei Klausurformen im Termin: Plan zeichnen (Station 3), Plan in Code übertragen (Station 4; Station 5 ist ein Lückencode und zählt nicht zu den drei Formen), Code lesen (Vorhersage in Block 2, Station 2 zu Hause, Selbstcheck 5 und 6). Zu Hause dazu: Plan in Code im Klausurmodus (Training 2), Fehler finden (Station 7, Training 4).
 
 ---
 
 # Bewusst weggelassen
 
 **KI**
-- Trainings- und Testdaten im Detail, Genauigkeit, Verwechslungsmatrix, Verzerrung (Bias) als eigener Begriff, Urheberrecht, Recht, Arbeitsmarkt, Energieverbrauch: nicht in diesem Termin. Der Baustein zeigt nur: Daten bestimmen das Ergebnis.
-- Warnungen vor oder Werbung für einzelne Systeme: nein. Zahlen zu Fehlerraten echter Systeme: nein (nicht belegt).
-- Bild- und Spracherkennung als eigene Themen: nur Beispiele in einem Satz.
-- Klausur: nur Verständnisfragen (Selbstcheck 1 bis 3 üben sie).
+- Formeln zu Wahrscheinlichkeiten, Normieren der Merkmale (Tempo und Lautstärke haben dieselbe Skala), Wahl von `k` über 3, Trainings- und Testdaten getrennt (kommt in Termin 13 im Baustein): nicht jetzt.
+- Neuronale Netze, Tokens, Aufmerksamkeit, Training mit Gradienten, Größe echter Modelle: nur der Satz, dass echte Systeme viel mehr Daten und Kontext nutzen.
+- Nächster Nachbar und Sprachmodell als **Code**: bleibt draußen (Listen in Listen und Zählen von Wörtern brauchen Dictionaries oder Tupel; beides ist nicht Kursstoff).
+- Bilderkennung, Sprachsteuerung, Empfehlungssysteme als eigene Themen: nur als Beispiel in einem Satz.
+- Klausur: nur Verständnisfragen (Selbstcheck 1 bis 4 üben das).
 
 **Listen**
-- `sort`, `sorted`, `in`, `remove`, `pop`, Slices, negative Indizes, `[0] * 6`, `+=`, Listen in Listen (Termin 15), `min` und `max` mit leerer Liste, Mittelwert einer leeren Liste (nur gelesen, `ZeroDivisionError`).
-- Kopieren einer Liste (`liste[:]`, `list(liste)`), Vergleich zweier Listen mit `is`: nicht jetzt. Der Baustein zeigt nur, dass die Funktion dieselbe Liste bekommt.
-- Mehrere Rückgabewerte, Standardwerte, Listen als Standardwert: nicht.
-- `welle()` mit Paaren aus `bauteil3d`: braucht Tupel, bleibt außerhalb des Kurses.
-- Die 3D-Funktionen von `bauteil3d` sind in der Klausur nicht vorausgesetzt (`KONZEPT.md`).
+- `sum`, `min`, `max` (Termin 13), `for i in range(len(liste))` (Termin 13), Liste als Parameter (Termin 13), Zählliste (Termin 13), 3D-Welle (Termin 13).
+- `sort`, `sorted`, `in`, `remove`, `pop`, Slices, negative Indizes, Listen mit Text oder gemischten Typen, Listen in Listen (Termin 15, P9).
+- Eine leere Liste bei `summe / len(liste)`: nicht als Aufgabe (nur gelesen, `ZeroDivisionError`).
+- Eingaben bis zu einem Stoppwert (Schleife mit `while`) in eine Liste sammeln: nur über feste Zahl n (`for i in range(n)`).
 
 **Aufbau**
-- Ein Selbstcheck über das ganze Semester: nein. Keine Pausen in der App.
-- Videos zu Abschnitt 3 und 4: nein; Bausteine und „Schritt für Schritt“ genügen.
+- Selbstcheck über das ganze Semester: nein. Keine Pausen in der App.
+- Videos zu Abschnitt 2 und 3: nein; die Bausteine und „Schritt für Schritt“ genügen.
 
 ---
 
@@ -512,26 +510,22 @@ Die drei Klausurformen im Termin: Plan zeichnen (Station 2), Plan in Code übert
 
 Belegt heißt: im Code gelesen oder gerechnet. Nicht ausprobiert ist ausdrücklich gesagt.
 
-1. **Dateinamen alt belegt (Pflicht, ca. 1 Stunde).** `site/assets/js/explorables-v13.js` (334 Zeilen, „Laufzeit-Intuition“) und `site/assets/css/v13.css` (81 Zeilen); ebenso `video-src/v13-beispiel`, `v13-common` (`h13.py`, `tts_run.py`), `v13-python`, `v13-theorie`, `site/assets/img/v13-hook.png` und `.webp`, `briefing/v13-beispiel.py`, `briefing/berichte/v13.md`. Treffer nur in `app/dist` und `app/dist-frei` (Build-Ausgabe) und in `app/skripte/pruefe-abgleich.mjs` (der Pfad `inf-mb/v13/…` ist dort ein Schlüssel für Testdaten, vor dem Bau gegen die neue Lektion V13 prüfen). Videos unter `site/assets/video/` gibt es für V13 nicht. Vorschlag wie bei V05 und V10: die Dateien durch die neuen ersetzen. `video-src/v13-*` wird erst beim Bau von V13 angefasst (der Vertonungsagent arbeitet an `video-src/v08` bis `v10`).
-2. **`mit_liste` mit Namensraum (Pflicht, ca. 0,5 Tag zusammen mit Termin 12, Technische Voraussetzung 2 und Offene Frage 3 dort).** Station 2 und 3, Training 4 und die Knobel prüfen die Ausgabe nach dem Ersetzen der Listenzeile; Station 7 braucht den **Namensraum** nach dem Lauf (`meine_welle`). Gemeinsame Signatur für beide Termine: `mit_liste(name, werte, eingaben=())` gibt `(ausgabe, ns)` zurück (`ns` des ersetzten Laufs, wie `_run_user(src, [], True, False)` im Zweig `if mode == "programm"` von `aufgaben.js`, gelesen). Der Name ist nötig, weil Station 7 zwei Listenzeilen hat (`durchmesser = [30, 24, 18, 12]` und `teile = []`): `mit_liste("durchmesser", [20])` ersetzt genau die Zeile `durchmesser = [`; ebenso Station 3 und Training 4 (`haeufigkeit = [0, …]`). Fehlt die Zeile, steht eine eigene Meldung da („Die Zeile durchmesser = [...] fehlt“). Nicht ausprobiert.
-3. **Funktionstests mit Listen (Station 4, 6, Training 2, Knobel; ca. 0,5 Tag).** `data-mode="code"` (sonst scheitert alles: `mode = root.getAttribute('data-mode') || 'programm'` in `initCode`; Vorbild Termin 10, Knobel). **Prüfung der Liste (korrigiert):** Der Test sichert vorher eine Kopie als Sollwert (`soll = list(liste)`), ruft die Funktion mit der **Liste selbst** auf und prüft danach `liste == soll` (bei `mittelwert`, `schwankung`, `anzahl_ueber`, `glatt`). Bei `umkehren` prüft er, dass `liste` gleich der umgedrehten Kopie ist. (Wer eine Kopie übergibt und das Original prüft, findet nie eine Änderung.) **Rückgabe:** Der Rückgabewert darf nicht `None` sein, außer bei `umkehren` (kn-1): Dort muss er `None` sein. Nachzubilden und mit den Musterlösungen und den falschen Lösungen auszuführen (`print` statt `return` fällt bei „gibt nichts zurück“ durch); nicht ausprobiert.
-4. **3D-Aufgabe (wie Termin 06, Technische Voraussetzung 8, ca. 1 Stunde mehr).** `data-files="../assets/py/bauteil3d.py"`; die Tests importieren `bauteil3d` und vergleichen mit `abmessungen` und `volumen`. `vereinige(teile)` mit einer Liste ist im Quelltext vorgesehen (`bauteil3d.py:252–253`, gelesen) und mit Python 3.13 ausgeführt (Maße und Volumen gleich wie `welle([(30, 20), (24, 20), (18, 20), (12, 20)])`, nachgerechnet); die Doku (`docs/3D-VORSCHAU.md`, der Docstring von `vereinige`) nennt nur „mehrere Meshes“: ergänzen. Der Aufruf mit mehreren Argumenten (`vereinige(a, b)`) bleibt unverändert. Die 3D-Vorschau im Browser ist wie in Termin 06 nicht ausprobiert. Meldungen mit den Werten: Höhe 20 bei vier Stufen (ohne `verschiebe`: 30 mal 30 mal 20 mm), Volumen der letzten Stufe 2 255,5 mm³ (nachgerechnet).
-5. **Plan-Editor (kein Umbau).** `forText` zeigt `i in range(len(haeufigkeit))` als `i von 0 bis len(haeufigkeit) − 1` und `w in wuerfe` als `w in wuerfe` (nachgerechnet mit `PapEngine.forText`). Eine Raute `w in wuerfe?` ist in beiden Papieren so festgelegt (Termin 12, Offene Frage 1). `data-ohne-code` für Station 2 (Termin 10 Technische Voraussetzung 4). Nicht im Browser ausprobiert.
-6. **Bausteine `daten`, `zaehlliste`, `listefunktion` (zusammen ca. 1,5 Tage).** `daten` etwa 0,5 Tag: SVG-Feld, drei Datensätze und acht Testlieder als Daten (Abschnitt D), Rechenkern `treffer(beispiele, tests)` ohne DOM; Test: 8, 5, 7 und die Fehllieder (a, e, f bei Datensatz 2; h bei Datensatz 3), dazu „kein Gleichstand“ für jedes Testlied. `zaehlliste` etwa 0,5 Tag: Rechenkern `zaehle(wuerfe)` und `schritt(liste, wurf)` mit dem Platz `wurf - 1`; Test: 4, 4, 1 ergibt `[1, 0, 0, 2, 0, 0]`. `listefunktion` etwa 0,5 Tag: zwei feste Programme (Zahl und Liste) als Daten, zeilenweises Abspielen ohne Interpreter (die Zustände sind vorgerechnet: Zahl 5 bleibt 5, Liste `[5, 1, 4]` wird `[10, 2, 8]`). Test `app/skripte/tests/explorables-v13.test.mjs` nach dem Muster von `explorables-v10.test.mjs`. Nicht im Browser ausprobiert.
-7. **Meldungen und Testdaten.** Mit Python 3.13 ausgegeben: `IndexError: list index out of range` (Station 3 als Fehlerfall, Training 4 Zeile 4); die Meldung von `min([])` ist in Python 3.13 `ValueError: min() iterable argument is empty` und wird **nicht** zitiert (Festlegung 7; sie ist versionsabhängig, in Pyodide 0.26.4 nicht geprüft). Alle Zufallswerte stammen aus `mit_zufall`; kein Test hängt von einem echten Zufall ab. Antworten mit Zahlen (Training 1 und 3) werden wörtlich verglichen (Funktion `normVal` in `aufgaben.js`); Training 1 Zeile 3 hat die Antwort `-1`.
-8. **`kurs.yaml` (nach dem Bau, ca. 0,5 Stunden).** `lektion: V13` bei Termin 13, Eintrag V13 mit `titel` „Wem glaubst du? KI prüfen, Listen zählen, eine Welle bauen“, `kurz` „KI prüfen, Listen, Welle“, `hook` „Eine Welle aus einer Liste“, `python` laut Abschnitt A, `lerneinheit: v13-ki-pruefen-und-listen.html`, `labor: v13-labor.html`, `aktiv: false`. Termin 12 (V12) muss vorher gebaut sein.
-9. **Gebaut werden danach:** `kurs.yaml` (Punkt 8), `app/inhalte/v13/lerneinheit.mdx`, `app/inhalte/v13/labor.mdx` (`zuhause="47"`) mit den Aufgaben `w-plan`, `w-code`, `w-mittelwert`, `w-trace`, `w-schwankung`, `w-welle`, `tr-1` bis `tr-4`, Knobel `k-1`, `k-2` (je `.vorlage.py`, `.tests.py`, `.solution.py`, Pläne und Daten als `.json`, `tr-2.scheme.json`), `explorables-v13.js`, `v13.css`. Der Aufwand der Werkzeug-Punkte 2, 3, 4 und 6 liegt bei rund 3 Tagen.
+1. **Dateinamen alt belegt (Pflicht, ca. 1 Stunde).** `site/assets/js/explorables-v12.js` (660 Zeilen, „Testen & Debuggen“) und `site/assets/css/v12.css` (127 Zeilen); ebenso `video-src/v12-beispiel`, `v12-common` (`h12.py`, `tts_run.py`), `v12-python`, `v12-theorie` (je `render.py`, `texte.py`), `site/assets/img/v12-hook.png` und `.webp`, `briefing/v12-beispiel.py`, `briefing/berichte/v12.md`. Treffer für die beiden Bausteindateien: nur in `app/dist`, `app/dist-frei` (Build-Ausgabe, wird neu erzeugt) und kein Treffer in `app/inhalte`, `app/src`, `docs`, `site`; `app/skripte/pruefe-abgleich.mjs` benutzt `inf-mb/v12/done` und `inf-mb/v13/…` nur als Schlüssel für Testdaten, nicht als Dateien (vor dem Bau gegen die neue Lektion V12 prüfen, ob der Speicherpfad kollidiert). Videos unter `site/assets/video/` gibt es für V12 und V13 nicht. Vorschlag wie bei V05 und V10: die Dateien durch die neuen ersetzen; der Verlauf steht in Git. **Der Vertonungsagent arbeitet an `video-src/v08` bis `v10`: `video-src/v12-*` ist also frei, aber erst beim Bau von V12 anzufassen.**
+2. **Tests mit ersetzter Listenzeile (Pflicht, ca. 0,5 Tag).** `run_program` führt den Quelltext des Studierenden aus; `src` ist in den Tests nicht erreichbar (`aufgaben.js`, Funktion `run_program` im Python-Zweig `if mode == "programm"` mit `_run_user(src, [], True, False)`, gelesen; Zeilennummern ändern sich, vor dem Bau die Stelle suchen), und `ns` hat keinen Namen für den Quelltext. Für Aufgaben mit fester Liste in Zeile 1 braucht es eine Hilfsfunktion **`mit_liste(name, werte, eingaben=())`**: Sie ersetzt die Zeile, die mit `<name> = [` beginnt (der Name wird mitgegeben, damit bei zwei Listenzeilen, etwa `durchmesser` und `teile` in Termin 13, die richtige getauscht wird), durch `werte` und führt den Quelltext aus. **Sie gibt `(ausgabe, ns)` zurück** (Ausgabe wie `run_program` und der Namensraum nach dem Lauf; Termin 13 Station 7 braucht `meine_welle`); die Tests von Termin 12 benutzen nur die Ausgabe. Fehlt die Zeile `<name> = [`, zeigt sie die Meldung „Die Zeile `<name> = [...]` fehlt, sie darf nicht gelöscht werden.“ Gilt für Station 3, 4, 7, Training 4 und die Knobelaufgaben (Training 2 nicht: Die Liste dort entsteht erst im Programm, geprüft über `mit_zufall`). Test in `aufgaben-liste.test.mjs`: Ein Programm mit `print("Durchschnitt: 2.40")` fällt bei `[1, 5]` durch. Ohne den Zusatz bliebe nur die feste Liste: Dann besteht jede Aufgabe mit einer fest eingetragenen Ausgabe alle Tests (Aufgabe wird kopierbar), das ist die Alternative ohne Werkzeugbau. Die Station 5 (Lückencode, `mit_zufall`), Station 6 (Eingaben) und Training 2 (`mit_zufall`) brauchen den Zusatz nicht. Ob er gebaut wird, ist Offene Frage 3. Nicht ausprobiert.
+3. **Plan-Editor, Schleife über eine Liste (kein Umbau nötig, Beschriftung offen).** `forText` (`pap-engine.js`, Funktion `forText`) gibt `p in punkte` unverändert aus (nachgerechnet mit `PapEngine.forText`: `n in noten` ergibt `n in noten`, `i in range(len(h))` ergibt `i von 0 bis len(h) − 1`); `toText` und die Prüfung (`:613`) verlangen `variable in …`, was erfüllt ist. Die Form `p in punkte?` gilt in beiden Papieren (Offene Frage 1). Der Plan-Editor kennt die Operation `noten = [2, 1, 3, 2, 4]` als freien Text (nicht im Browser ausprobiert). Station 3 braucht `data-ohne-code` (in Termin 10 beschlossen, Technische Voraussetzung 4): Fehlt der Zusatz beim Bau, lässt sich der Code aus dem Plan kopieren, und Station 4 verliert ihren Sinn.
+4. **Bausteine `nachbar`, `merker`, `wort` (zusammen ca. 1,5 Tage).** `nachbar` etwa 0,5 Tag: SVG-Feld, zehn Beispiele als Daten (Festlegung 4), Rechenkern `vorschlag(beispiele, punkt, k)` ohne DOM; Test über alle 121 Einstellungen (kein Gleichstand an der zählenden Stelle, kleinster Unterschied größer als 0,03) und die fünf Zeilen der Tabelle in Festlegung 4. `merker` etwa 0,5 Tag: Rechenkern `schritte(liste)` liefert Merker und Zahl der Neusetzungen je Schritt; Test: `[5, 3, 8, 1, 9, 2]` ergibt 2, aufsteigend 0, absteigend 5. `wort` etwa 0,5 Tag: Zählung als Daten (Festlegung 5), Ziehen mit übergebener Zufallsfunktion; Test: vier mögliche Sätze ab `Rom` mit den Wahrscheinlichkeiten 1/6, 1/6, 1/6 und 1/2 (Summe 1), zwei der drei Hauptstadt-Sätze falsch, falscher Anteil 1/3. Test `app/skripte/tests/explorables-v12.test.mjs` nach dem Muster von `explorables-v10.test.mjs`. Alle Rechenkerne nicht im Browser ausprobiert.
+5. **Meldungen und Testdaten.** Mit Python 3.13 ausgegeben: `SyntaxError: expected ':'` (Station 7 Zeile 4, Training 4 Zeile 3), `ZeroDivisionError` nur als Wort im Text. Das Warm-up (Training 11, Aufgabe 3) meldet keinen `IndexError` (nachgerechnet: `[10, 9, 2, 8]`, `4`, `8`); die Meldung kommt in Termin 12 nicht vor. Alle Zufallswerte stammen aus `mit_zufall`; kein Test hängt von einem echten Zufall ab. Antworten mit Zahlen und Wörtern (Training 1 und 3) werden wörtlich verglichen (Funktion `normVal` in `aufgaben.js`; Dezimalkomma und `%` zählen als falsch, deshalb steht das Eingabeformat im Fragetext, Abschnitt G); Zeile 5 von Training 3 hat die Antwort `schläft` (`gross: false` für die ganze Aufgabe).
+6. **`kurs.yaml` (nach dem Bau, ca. 0,5 Stunden).** `lektion: V12` bei Termin 12, Eintrag V12 mit `titel` „Wie lernt ein Rechner? Beispiele, Wörter und Listen durchgehen“, `kurz` „KI, Listen durchgehen“, `hook` „Der Rechner rät das nächste Wort“, `python` laut Abschnitt A, `lerneinheit: v12-ki-und-listen.html`, `labor: v12-labor.html`, `aktiv: false`. Termin 11 muss vorher gebaut sein.
+7. **Gebaut werden danach:** `kurs.yaml` (Punkt 6), `app/inhalte/v12/lerneinheit.mdx`, `app/inhalte/v12/labor.mdx` (`zuhause="44"`) mit den Aufgaben `w-trace`, `w-plan`, `w-code`, `w-wuerfe`, `w-temperatur`, `w-fehler`, `tr-1` bis `tr-4`, Knobel `k-1`, `k-2` (je `.vorlage.py`, `.tests.py`, `.solution.py`, Pläne und Daten als `.json`, `tr-2.scheme.json`), `explorables-v12.js`, `v12.css`. Der Aufwand der Werkzeug-Punkte 2 und 4 liegt bei rund 2 Tagen.
 
 ---
 
 # Entscheidungen des Dozenten (2026-11-28)
 
-Alle fünf Fragen unten sind mit der Empfehlung beantwortet: (1) die Falle „die Funktion ändert die Liste des Aufrufers“ kommt als Baustein und Selbstcheck-Frage; (2) die Welle wird mit `teile = []`, `teile.append(…)` und `meine_welle = vereinige(teile)` verbunden; (3) der Text sagt „ein Anbieter in den USA“ und verweist auf die Kontoseite, dazu der Satz „Den Tutor nutzt du mit einem Konto“; (4) `mittelwert` bei leerer Liste bleibt unbehandelt, Aufgaben haben mindestens ein Element; (5) eine Liste als Rückgabewert nur in der freiwilligen Knobelaufgabe kn-2.
+Alle drei Fragen unten sind mit der Empfehlung beantwortet: (1) die Raute über eine Liste heißt `p in punkte?` (wie im Code, auch in Termin 13 und in der Klausur); (2) Beispielwelt für „nächster Nachbar“ ist die Playlist (Tempo und Lautstärke, Klassen „Lernen“ und „Sport“); (3) die Testhilfe `mit_liste` wird gebaut (gilt für Termin 12 und 13), mit der Regel „Die Zeile mit der Liste nicht ändern“.
 
 # Offene Fragen an den Dozenten (beantwortet, siehe oben)
 
-1. **Soll die Falle „die Funktion ändert die Liste des Aufrufers“ in den Termin?** Sie steht als Baustein 3 und in Selbstcheck 6 (Festlegung 6). Empfehlung: ja, weil sie jede und jeden trifft, der in einer Funktion Elemente ändert, und das Thema „Liste als Parameter“ sonst ohne diese Erklärung bleibt. Alternative: Funktionen lesen Listen nur (kein Ändern in Funktionen); der Baustein wird dann ein anderer (zum Beispiel „Die Welle ändert sich mit der Liste“ als Drehvorschau), Selbstcheck 6 und Station 5 entfallen oder ändern sich, die Falle bleibt im Raum.
-2. **Wie wird die Welle verbunden?** Empfehlung: `teile = []`, `teile.append(…)`, `meine_welle = vereinige(teile)` (Festlegung 8: ein Muster für alle Stufen, nutzt `append` aus Termin 12). Alternative wie in der Säulenreihe von Termin 06: Die erste Stufe als Startkörper, dann `for i in range(1, len(durchmesser)):` mit `welle = vereinige(welle, verschiebe(…))` (kein neues Wort, aber ein Sonderfall für das erste Element und `range(1, …)` in einem 24-Minuten-Block).
-3. **Soll die Lerneinheit die Datenweitergabe an den Anbieter des Tutors nennen, und wie?** Die Kontoseite (`app/src/pages/konto.astro`) beschreibt sie und nennt den Anbieter mit Namen („an Anthropic in den USA“). Festlegung 2 verbietet Namen von Diensten. (a) Empfehlung: Der Text sagt „ein Anbieter in den USA“ und verweist auf die Kontoseite; dort steht der Name. Alternative: den Namen wie die Kontoseite nennen. (b) Der Tutor braucht ein Konto über GitHub (Kontoseite: „Ein Konto brauchst du nur für drei Dinge“, darunter Tutor). Haben alle Studierenden im 2. Semester ein Konto, oder wird der Tutor für alle freigeschaltet? Empfehlung: den Satz „Den Tutor nutzt du mit einem Konto“ in den Text aufnehmen. Wer die Kontoseite ändert, ändert auch diesen Satz.
-4. **Soll `mittelwert` bei einer leeren Liste etwas tun?** Heute nicht: Aufgaben haben mindestens ein Element, der Grenzfall ist die Liste mit einem Element (`ZeroDivisionError` nur gelesen, Termin 05). Empfehlung: so lassen. Alternative: in Station 4 ein `if len(werte) == 0:` mit `return 0`; das bringt eine Entscheidung („kein Wert, kein Mittelwert“), für die es keine klare Antwort gibt, und kostet Minuten im Block 80–110.
-5. **Ist mit „Rückgabe“ im Konzept („Liste als Parameter und Rückgabe (`def mittelwert(werte)`)“) eine Liste als Rückgabewert gemeint, oder ein Rückgabewert aus einer Liste?** Das Beispiel `mittelwert` gibt eine Zahl zurück. Dieser Zuschnitt hat eine zurückgegebene Liste aus Block 3 gestrichen (vier Kerne waren zu viel); sie steht nur in der freiwilligen Knobelaufgabe kn-2. Empfehlung: so lassen. Alternative: `wuerfe_sammeln(n)` mit `return liste` als Beispiel in Block 3 (2 Minuten) und eine Pflichtaufgabe dazu, auf Kosten von Training oder Abkürzung.
+1. **Wie wird die Schleife über eine Liste im Plan beschriftet?** Der Plan-Editor zeigt die Raute heute als `p in punkte?` (unverändert, Technische Voraussetzung 3); die Zählschleife heißt `i von 1 bis 5?`. Empfehlung: `p in punkte?` (deckt sich mit dem Code, kein Umbau, gilt auch in Termin 13). Alternative: „für jedes p aus punkte?“ (nur Sprache, Editor-Zusatz ca. 1 Stunde, aber die Klausur müsste dieselbe Form verlangen).
+2. **Ist die Playlist die richtige Beispielwelt für „nächster Nachbar“?** Tempo und Lautstärke (beide von 0 bis 10, Klassen „Lernen“ und „Sport“, ausgedachte Daten) sind aus dem Alltag und brauchen keine Skalen-Umrechnung. Alternative: Spielfiguren („Tank“ oder „Magier“ nach Lebenspunkten und Tempo); gleiche Technik, der Baustein ändert nur Texte und Daten (nach der Wahl muss die Datentabelle in Festlegung 4 neu gerechnet werden).
+3. **Bauen wir `mit_liste` (ca. 0,5 Tag, gilt für Termin 12 und 13)?** Es ersetzt die feste Listenzeile in den Tests, damit keine Aufgabe mit einer fest eingetragenen Ausgabe besteht (Technische Voraussetzung 2), und bringt die neue Regel „Die Zeile mit der Liste nicht ändern“ für Studierende. Termin 13 setzt es voraus. Empfehlung: ja. Alternative: feste Liste ohne Ersatz; dann sind Station 3, 4, 7, Training 4 und die Knobelaufgaben mit fest eingetragener Ausgabe lösbar, und Termin 13 Station 2, 3, 7 ebenso.

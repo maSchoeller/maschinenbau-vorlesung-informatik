@@ -1,6 +1,13 @@
-def glatt(werte):
-    ergebnis = []
-    for i in range(len(werte) - 2):
-        mittel = (werte[i] + werte[i + 1] + werte[i + 2]) / 3
-        ergebnis.append(round(mittel, 2))
-    return ergebnis
+werte = [4, 9, 2, 7]
+groesste = werte[0]
+zweite = werte[1]
+if zweite > groesste:
+    groesste = werte[1]
+    zweite = werte[0]
+for w in werte:
+    if w > groesste:
+        zweite = groesste
+        groesste = w
+    elif w > zweite and w != groesste:
+        zweite = w
+print(zweite)

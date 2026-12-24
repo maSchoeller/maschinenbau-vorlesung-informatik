@@ -1,6 +1,3 @@
-punkte = [8, 5, 9, 6]
-summe = 0
-for p in punkte:
-    summe = summe + p
-schnitt = summe / len(punkte)
-print(f"Durchschnitt: {schnitt:.2f}")
+noten = [2, 1, 3, 4]
+print("Erste Note:", noten[0])
+print("Letzte Note:", noten[len(noten) - 1])
