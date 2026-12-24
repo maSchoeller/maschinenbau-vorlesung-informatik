@@ -15,11 +15,12 @@ body[data-page="labor"] .app-inhalt { height: 100%; overflow: clip; }
   padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
 }
 /* position: relative an jedem Rollbereich: Sonst zählen versteckte Vorlesetexte (.k-sr) zur Seitenhöhe und die ganze Arbeitsfläche lässt sich wegrollen. */
+.lab__main:has(> .l-task--flaeche:not([hidden])) { background: var(--surface); }   /* Arbeitsfläche: weiß, die Einspalter liegen auf dem grauen Grund */
 .lab__main { position: relative; height: 100%; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--sp-4); outline: none; container: labmain / inline-size; }
 
 /* ── Eine Spalte (Lernen, Video, Karten, Fehler finden) ─────── */
-.l-task:not(.l-task--flaeche) { max-width: 52rem; margin: 0 auto; padding: var(--sp-5) 0 var(--sp-6); }
-.lab__main > .l-fuss { max-width: 52rem; margin: 0 auto; padding-bottom: var(--sp-6); }
+.l-task:not(.l-task--flaeche) { max-width: var(--k-measure); margin: 0 auto; padding: var(--sp-5) 0 var(--sp-6); }
+.lab__main > .l-fuss { max-width: var(--k-measure); margin: 0 auto; padding-bottom: var(--sp-6); }
 
 .l-task > * + * { margin-top: var(--k-block-gap); }
 .l-task :where(p, ul, ol, dl, h3, h4, blockquote, .hinweis) { max-width: var(--k-measure); }
@@ -119,7 +120,8 @@ html.teiler-zu .l-lese { visibility: hidden; }
 .k-lauf__ausinnen .v3d__btn:hover { background: var(--code-bg-2); }
 .l-werk--frei > .l-unten { flex: 1 1 0; }
 .l-melde { position: relative; flex: none; display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; gap: 0 var(--sp-3); height: 48px; overflow-y: auto; }
-.a-task[data-a="parsons"] .l-melde, .a-task[data-a="trace"] .l-melde { display: block; height: 68px; }
+.a-task[data-a="parsons"] .l-melde { display: block; height: 68px; }
+.a-task[data-a="trace"] .l-melde { display: block; height: auto; }   /* .a-trace__msg hält seinen Platz selbst frei */
 .lab .l-melde > .a-status { flex: 1 1 8rem; min-width: 0; margin: 0; text-align: left; min-height: 0; line-height: 1.4; }
 .l-melde > .k-term__abbruch[hidden] { display: none; }
 .l-neben { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sp-3); margin-left: auto; }
@@ -157,8 +159,6 @@ html.teiler-zu .l-lese { visibility: hidden; }
 }
 /* Ablauf verfolgen: Code und Tabelle nebeneinander erst, wenn beide Platz haben */
 @container (max-width: 760px) { .l-werk .a-trace { grid-template-columns: minmax(0, 1fr); } }
-/* In schmalen Spalten brauchen Hinweise vier Zeilen */
-@container (max-width: 620px) { .a-task[data-a="trace"] .l-melde { height: 104px; } }
 
 /* Plan zeichnen: die Zeichenfläche füllt die Spalte, das Eingabefeld steht links */
 .l-werk > .ped-task { flex: 1 1 0; min-height: 200px; display: flex; flex-direction: column; margin: 0; }

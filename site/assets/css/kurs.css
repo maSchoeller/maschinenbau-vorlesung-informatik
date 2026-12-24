@@ -9,7 +9,7 @@
 
 :root {
   /* Farben: dhbw-base.css (Farbrollen, helle und dunkle Werte) */
-  --k-measure:    93ch;              /* Lesespalte (ein Drittel breiter als zuvor 70ch) */
+  --k-measure:    48rem;             /* eine Spalte für alles: Text, Karten, Tabellen, Videos (DESIGN.md Regel 6) */
   /* Icon-Masken für CSS-Zustände (gleiche Pfade wie in img/icons.svg) */
   --ic-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.4 4.4L19 7.4'/%3E%3C/svg%3E");
   --ic-x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 6.5l11 11M17.5 6.5l-11 11'/%3E%3C/svg%3E");
@@ -37,7 +37,7 @@ a:hover { color: var(--akzent-text); text-decoration-thickness: 2px; }
 .k-small { font-size: var(--fs-sm); }
 [hidden] { display: none !important; }
 
-/* Lesespalte: Text höchstens 93 Zeichen breit, Medien dürfen breiter sein */
+/* Lesespalte */
 :where(.l-content, .k-wrap) :where(p, ul, ol, dl, h3, h4, blockquote, .hinweis) { max-width: var(--k-measure); }
 
 /* ── Kopfzeile / Navigation ─────────────────────────────────── */
@@ -155,6 +155,44 @@ a:hover { color: var(--akzent-text); text-decoration-thickness: 2px; }
 .k-figure img { width: 100%; border-radius: var(--r-card); }
 .k-figure figcaption { font-size: var(--fs-sm); color: var(--k-muted); margin-top: var(--sp-2); }
 
+/* ── Karten (DESIGN.md Regeln 2 und 20) ─────────────────────────
+   Alles zum Bedienen (Vorhersage, Ausprobieren, Übung, Frage: rotes Symbol) und Nachschlagen (Merken, Video: graues Symbol).
+   Kopf und Fuß laufen bis an die Kante, auch wenn der Fuß tief im Baustein steht. Eine Karte steckt nie in einer Karte. */
+.k-karte { --kr: 20px; margin: var(--k-block-gap) 0 28px; padding: 0 var(--kr) var(--kr); background: var(--karte); border: 1px solid var(--border); border-radius: 12px; min-width: 0; max-width: 100%; box-sizing: border-box; overflow: clip; }
+.k-karte > * + * { margin-top: var(--sp-4); }
+.k-karte > .k-karte__kopf + * { margin-top: 18px; }
+.k-karte__kopf { display: flex; align-items: center; gap: 10px; min-height: 52px; margin: 0 calc(-1 * var(--kr)); padding: 6px var(--kr); border-bottom: 1px solid var(--k-line); box-sizing: border-box; }
+.k-karte__kopf > .k-ic { width: 20px; height: 20px; color: var(--k-muted); vertical-align: 0; }
+.k-karte--tun > .k-karte__kopf > .k-ic { color: var(--akzent-text); }
+.k-karte__art { flex: none; font-size: var(--fs-sm); color: var(--k-muted); }
+.k-karte .k-karte__kopf > :is(h3, h4, .k-q__title) { flex: 1 1 auto; min-width: 0; margin: 0; font-size: var(--fs-base); font-weight: 600; line-height: 1.3; }
+.k-karte__kopf > .k-karte__neben { margin-top: 0; }
+.k-karte__neben { flex: none; display: flex; align-items: center; gap: 10px; margin-left: auto; font-size: var(--fs-sm); color: var(--k-muted); }
+.k-karte .k-karte__fuss { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; min-height: 68px; margin: var(--kr) calc(-1 * var(--kr)) calc(-1 * var(--kr)); padding: 12px var(--kr); background: var(--karte-fuss); border-top: 1px solid var(--k-line); font-size: var(--fs-sm); line-height: 1.45; box-sizing: border-box; }
+.k-karte__sag { flex: 1 1 14rem; min-width: 0; }
+.k-karte__knoepfe { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+/* Karte mit einem Programm: Code und Ausgabe oben, Knopfleiste und Status als Fuß der Karte. Der Runner löst sich dafür auf
+   (display: contents), sein Aufbau bleibt. --zwei: Code und Ausgabe links, Frage oder Text rechts. */
+.k-karte--lauf { display: grid; grid-template-columns: minmax(0, 1fr); }
+.k-karte--lauf > .k-runner { display: contents; }
+.k-karte--lauf .k-lauf { margin-top: var(--sp-4); }
+.k-karte--lauf .k-lauf :is(.k-lauf__code .ke, .k-lauf__code > textarea) { border-radius: var(--r-base) var(--r-base) 0 0; }
+.k-karte--lauf .k-lauf .k-lauf__aus { border-top: 1px solid var(--code-linie); }
+.k-karte--lauf .k-runner__bar { order: 9; min-height: 68px; margin: var(--kr) calc(-1 * var(--kr)) calc(-1 * var(--kr)); padding: 12px var(--kr); background: var(--karte-fuss); border-top: 1px solid var(--k-line); border-radius: 0; box-sizing: border-box; }
+.k-karte--lauf .k-runner__bar .k-runner__status { order: -1; flex: 1 1 10rem; text-align: left; white-space: normal; }
+@media (min-width: 700px) {
+  .k-karte--zwei { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: var(--kr); align-items: start; }
+  .k-karte--zwei > *, .k-karte--zwei .k-runner__bar { grid-column: 1 / -1; }
+  .k-karte--zwei > pre, .k-karte--zwei .k-lauf { grid-column: 1; grid-row: 2; }
+  .k-karte--zwei > :is(.k-predict, .a-syntax__text) { grid-column: 2; grid-row: 2; }
+  .k-karte--zwei > .k-karte__kopf ~ :is(pre, .k-predict, .a-syntax__text), .k-karte--zwei .k-lauf { margin-top: 18px; }
+}
+/* Bearbeitungsstand im Kopf: Kreis und Wort */
+.k-status { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--k-muted); }
+.k-status::before { content: ""; width: 10px; height: 10px; border: 2px solid var(--linie-feld); border-radius: 50%; box-sizing: border-box; }
+.k-status.is-ok { color: var(--k-ok); }
+.k-status.is-ok::before { background: var(--k-ok); border-color: var(--k-ok); }
+
 /* ── Hinweise: genau drei Typen, linke Linie + heller Hintergrund ── */
 .hinweis { padding: var(--sp-4) var(--sp-5); margin: var(--k-block-gap) 0; border-left: 3px solid var(--k-info); background: var(--k-info-bg); }
 .hinweis__title { display: block; margin-bottom: 2px; font-weight: 700; }
@@ -176,13 +214,14 @@ a:hover { color: var(--akzent-text); text-decoration-thickness: 2px; }
 
 
 /* ── Video, Explorables ─────────────────────────────────────── */
-.k-video { margin: var(--k-block-gap) 0; max-width: 100%; }
-.k-video video { display: block; width: 100%; aspect-ratio: 16 / 9; background: var(--video-bg); border-radius: var(--r-card); }
-.k-video__missing { padding: var(--sp-5); color: var(--auf-farbe); background: var(--code-bg); text-align: center; border-radius: var(--r-card); }
-.k-video figcaption { margin-top: var(--sp-2); color: var(--k-muted); font-size: var(--fs-sm); }
+.k-video { max-width: 100%; }
+.k-video > :is(video, .k-video__missing) { margin: 0 calc(-1 * var(--kr, 0px)); }
+.k-video video { display: block; width: calc(100% + 2 * var(--kr, 0px)); max-width: none; aspect-ratio: 16 / 9; background: var(--video-bg); }
+.k-video__missing { padding: var(--sp-5); color: var(--auf-farbe); background: var(--code-bg); text-align: center; }
+.k-video > .k-karte__kopf + :is(video, .k-video__missing) { margin-top: 0; }
+.k-video figcaption { margin-top: 14px; color: var(--k-muted); font-size: var(--fs-sm); max-width: none; }
 
-.k-explorable { margin: var(--sp-6) 0 0; }
-.k-explorable__lead { color: var(--k-muted); margin: var(--sp-2) 0 var(--sp-4); }
+.k-explorable__lead { max-width: none; }
 .k-controls { display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-4); align-items: end; margin-bottom: var(--sp-4); }
 .k-field { display: grid; gap: 4px; font-size: var(--fs-sm); font-weight: 600; }
 .k-field input[type="text"], .k-field input[type="number"], .k-field select {
@@ -225,15 +264,18 @@ a:hover { color: var(--akzent-text); text-decoration-thickness: 2px; }
 .k-legend i { display: inline-block; width: 18px; height: 4px; vertical-align: middle; margin-right: 6px; }
 
 /* ── Ausprobieren: Vorhersage + Code-Runner ─────────────────── */
-.k-try { margin: var(--sp-6) 0 0; }
-.k-try > h3:first-child, .k-explorable > h3:first-child { margin-top: 0; }
-.k-predict { margin: var(--sp-3) 0; }
+.k-predict { margin: 0; }
 .k-predict__q { font-weight: 600; margin-bottom: var(--sp-2); }
 .k-predict__opts { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
-.k-predict__opts button { font: inherit; font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); min-height: 44px; padding: 4px 16px; border: 2px solid var(--linie-feld); background: var(--surface); border-radius: var(--r-base); cursor: pointer; color: var(--text); }
-.k-predict__opts button[aria-pressed="true"] { background: var(--red-dark); border-color: var(--red-dark); color: var(--auf-farbe); }
-.k-predict__result:not(:empty) { margin-top: var(--sp-3); padding: var(--sp-3) var(--sp-4); border-left: 3px solid var(--k-info); background: var(--k-info-bg); font-size: var(--fs-sm); max-width: var(--k-measure); }
+.k-predict__opts button { font: inherit; font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); min-height: 44px; padding: 4px 16px; border: 1px solid var(--linie-feld); background: var(--surface); border-radius: var(--r-base); cursor: pointer; color: var(--text); }
+.k-predict__opts button[aria-pressed="true"] { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); font-weight: 600; }
+.k-predict__result:not(:empty) { margin-top: var(--sp-3); padding: var(--sp-3) var(--sp-4); border-left: 3px solid var(--k-info); background: var(--k-info-bg); font-size: var(--fs-sm); }
 .k-predict__result.is-vorab { visibility: hidden; }
+/* ohne Programm: die Auflösung steht im Fuß der Karte, bis dahin die Aufforderung */
+.k-predict__fuss { display: grid !important; }
+.k-predict__fuss > * { grid-area: 1 / 1; min-width: 0; margin: 0 !important; }
+.k-predict__fuss > .k-predict__result { padding: 0; border: 0; background: none; }
+.k-predict__fuss > .k-predict__result:not(.is-vorab) ~ .k-predict__bitte { visibility: hidden; }
 .k-runner { margin-top: var(--sp-3); }
 .k-runner__code {
   display: block; width: 100%; min-height: 6em; resize: vertical; font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); line-height: var(--lh-code);
@@ -274,11 +316,10 @@ a:hover { color: var(--akzent-text); text-decoration-thickness: 2px; }
 
 /* ── Quiz: Fragen stehen frei, Rückmeldung mit Symbol ───────── */
 .k-quiz { margin: var(--k-block-gap) 0; }
-.k-q { padding: var(--sp-5) 0; max-width: var(--k-measure); }
-.k-q__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); margin-bottom: var(--sp-2); }
-.k-q__title { font-weight: 700; }
-.k-q__pts { font-size: var(--fs-sm); white-space: nowrap; color: var(--k-muted); }
-.k-q__text { margin-bottom: var(--sp-3); }
+.k-quiz > .k-q { margin: 0 0 var(--sp-4); }
+.k-q__pts { white-space: nowrap; }
+.k-q__text { font-weight: 600; }
+.k-q__text .k-code { font-weight: 400; }
 .k-q fieldset { border: 0; min-width: 0; }
 .k-q__opt { display: flex; gap: var(--sp-3); align-items: flex-start; padding: 8px 12px; border-radius: var(--r-base); margin-bottom: 2px; cursor: pointer; min-height: 44px; }
 .k-q__opt:hover { background: var(--canvas); }
@@ -290,24 +331,28 @@ a:hover { color: var(--akzent-text); text-decoration-thickness: 2px; }
 .k-q__opt.is-right::after { visibility: visible; color: var(--k-ok); }
 .k-q__opt.is-wrong { background: var(--k-bad-bg); }
 .k-q__opt.is-wrong::after { content: "falsch"; visibility: visible; color: var(--k-bad); }
-.k-q__input { font: inherit; font-family: var(--dhbw-font-mono); min-height: 44px; padding: 6px 10px; border: 2px solid var(--linie-feld); border-radius: var(--r-base); width: min(100%, 22em); background: var(--surface); }
-.k-q__actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-3); min-height: 40px; }   /* bleibt stehen, wenn alle Knöpfe weg sind */
+.k-q__input { font: inherit; font-family: var(--dhbw-font-mono); min-height: 44px; padding: 6px 10px; border: 1px solid var(--linie-feld); border-radius: var(--r-card); width: min(100%, 22em); background: var(--surface); }
+.k-q__actions { flex: none; display: flex; flex-direction: row-reverse; flex-wrap: wrap; gap: var(--sp-2); min-height: 40px; }   /* bleibt stehen, wenn alle Knöpfe weg sind */
 @media (max-width: 1099px), (pointer: coarse) { .k-q__actions { min-height: 44px; } }
 .k-q__platz { display: grid; }
 .k-q__platz > * { grid-area: 1 / 1; min-width: 0; }
 .k-q__mass { visibility: hidden; }
-.k-q__fb, .k-q__mass { margin-top: var(--sp-3); padding: var(--sp-3) var(--sp-4); border-left: 3px solid; }
+/* Rückmeldung im Fuß der Karte: links der Text, rechts oben die Knöpfe */
+.k-q > .k-karte__fuss { flex-wrap: nowrap; align-items: flex-start; }
+.k-q__platz { flex: 1 1 auto; min-width: 0; }
+.k-q__nr { align-self: start; padding-top: 11px; color: var(--k-muted); }
+.k-q__fb:not([hidden]) ~ .k-q__nr { visibility: hidden; }
+.k-q__fb, .k-q__mass { padding-top: 11px; }
 /* Platz für die Rückmeldung bleibt reserviert, damit beim Prüfen nichts nach unten rutscht */
-.k-q__fb { min-height: 110px; box-sizing: border-box; }
+.k-q__fb { min-height: 64px; box-sizing: border-box; }
 .k-q__fb[hidden] { display: block !important; visibility: hidden; }
-.k-q__fb.is-right { background: var(--k-ok-bg); border-color: var(--k-ok); }
-.k-q__fb.is-wrong { background: var(--k-bad-bg); border-color: var(--k-bad); }
+.k-q__fb.is-right > strong:first-child { color: var(--k-ok); }
+.k-q__fb.is-wrong > strong:first-child { color: var(--k-bad); }
 .k-q__fb strong:first-child, .k-q__mass strong:first-child { display: block; }
-.k-score { margin-top: var(--sp-4); display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-5); align-items: baseline; }
+.k-score { margin-top: var(--sp-5); display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-5); align-items: baseline; }
 .k-score__val { font-size: var(--fs-xl); font-weight: 700; color: var(--akzent-text); line-height: 1; }
 
 /* ── Code-Review (früher „KI-Spiegel“) ──────────────────────── */
-.k-mirror > * + * { margin-top: var(--sp-3); }
 .k-prompt__who { font-size: var(--fs-xs); font-weight: 700; color: var(--k-muted); margin-top: var(--k-block-gap); }
 .k-prompt { background: var(--canvas); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-base); font-style: italic; }
 .k-codelines { list-style: none; padding: 0; background: var(--code-bg); border-radius: var(--r-base); overflow-x: auto; counter-reset: ln; margin: var(--sp-2) 0; max-width: 100%; }
@@ -328,7 +373,6 @@ a:hover { color: var(--akzent-text); text-decoration-thickness: 2px; }
 .k-line.is-false::after { content: "   ← kein Fehler"; color: var(--code-sub); font-family: var(--dhbw-font); font-size: var(--fs-xs); text-decoration: none; display: inline-block; }
 .k-verdict { font-weight: 600; margin: var(--sp-3) 0; }
 @media (max-width: 1099px), (pointer: coarse) { .k-line { min-height: 44px; align-items: center; display: flex; } .k-codelines li::before { align-self: center; padding-top: 0; } }
-.k-mirror h3 { margin-top: var(--sp-6); }
 .k-mirror__task > * + * { margin-top: var(--sp-3); }
 
 /* ── Aufklappbares: Deep Dive, Dozierende ───────────────────── */
@@ -340,19 +384,25 @@ details[open].k-deep > summary::before, details[open].k-dozent > summary::before
 details.k-dozent > summary { color: var(--k-muted); }
 .k-deep__body, .k-dozent__body { padding: var(--sp-4) 0 var(--sp-3); }
 .k-deep__body > * + *, .k-dozent__body > * + * { margin-top: var(--sp-3); }
-.k-plan { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
-.k-plan th, .k-plan td { text-align: left; vertical-align: top; padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--border); }
-.k-plan th { border-bottom-width: 2px; }
 .k-plan td:first-child { white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; }
-.k-tablewrap { overflow-x: auto; max-width: 100%; }
+/* Tabellen: so breit wie ihr Inhalt, dünne Kontur, helle Kopfzeile (DESIGN.md Regel 21) */
+.k-tablewrap { width: fit-content; max-width: 100%; overflow-x: auto; background: var(--karte); border: 1px solid var(--border); border-radius: var(--r-card); }
+.k-types, .k-plan { width: auto; border-collapse: collapse; font-size: var(--fs-sm); line-height: 1.35; }
+:is(.k-types, .k-plan) :is(th, td) { padding: 7px 14px; border-top: 1px solid var(--k-line); text-align: left; vertical-align: top; }
+:is(.k-types, .k-plan) > :is(thead, tbody):first-of-type > tr:first-child > * { border-top: 0; }
+:is(.k-types, .k-plan) thead th { background: var(--karte-fuss); color: var(--k-muted); font-weight: 600; }
+
+/* Zahlentabellen (tabellen.mjs): gleich breite Spalten, jede 1 getönt, Linie nach vier Bits oder vor dem Ergebnis */
+.k-ziffern td, .k-ziffern thead th { min-width: 46px; box-sizing: border-box; text-align: center; }
+.k-ziffern td { font-family: var(--dhbw-font-mono); font-variant-ligatures: none; }
+.k-ziffern:has(tbody th) tr > th:first-child { text-align: left; }
+.k-ziffern td.is-an { background: var(--red-tint); color: var(--akzent-text); font-weight: 500; }
+.k-ziffern .is-gr { border-left: 1px solid var(--border); }
 
 /* Hilfsklassen für Lesetext */
 .k-term { background: var(--red-tint); padding: 0 .25em; border-radius: 3px; }
 code.k-i { font-family: var(--dhbw-font-mono); font-size: .9em; background: var(--code-bg-in); color: var(--akzent-text); padding: .1em .35em; border-radius: 3px; }
 .k-formula { font-family: var(--dhbw-font-mono); background: var(--canvas); padding: var(--sp-3) var(--sp-4); overflow-x: auto; margin: var(--sp-3) 0; border-radius: var(--r-base); }
-.k-types { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
-.k-types th, .k-types td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
-.k-types th { border-bottom: 2px solid var(--text); }
 
 /* Nummerierte Schritte (Startklar, Notebook) */
 .k-steps { counter-reset: s; list-style: none; padding: 0; display: grid; gap: var(--sp-3); }

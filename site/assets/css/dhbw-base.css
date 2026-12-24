@@ -77,6 +77,9 @@
   --papier:       #FFFFFF;   /* Grund für Grafiken, in beiden Darstellungen weiß */
   --flaeche-hoch: #FFFFFF;   /* schwebende Ebene: Menüs, Dialoge, Popover */
   --canvas:       #F5F5F5;
+  --grund:        #F3F4F6;   /* Terminseiten: Grund hinter Text und Karten */
+  --karte:        #FFFFFF;   /* Karte darauf, immer heller als der Grund */
+  --karte-fuss:   #F7F8FA;   /* Fuß der Karte, Tabellenköpfe */
   --flaeche-leise:#F7F8FA;   /* Hover, ruhige Flächen */
   --flaeche-grau: #F3F4F6;   /* Felder, Werte, Tabellenköpfe */
   --k-line:       #E5E7EB;   /* Trennlinien */
@@ -193,6 +196,9 @@
     --surface:      #16181C;
     --flaeche-hoch: #22262C;
     --canvas:       #1C1F24;
+    --grund:        #101215;
+    --karte:        #1C1F24;
+    --karte-fuss:   #23272D;
     --flaeche-leise:#1F2228;
     --flaeche-grau: #262A30;
     --k-line:       #2E333A;
@@ -252,6 +258,9 @@
     --surface:      #16181C;
     --flaeche-hoch: #22262C;
     --canvas:       #1C1F24;
+    --grund:        #101215;
+    --karte:        #1C1F24;
+    --karte-fuss:   #23272D;
     --flaeche-leise:#1F2228;
     --flaeche-grau: #262A30;
     --k-line:       #2E333A;

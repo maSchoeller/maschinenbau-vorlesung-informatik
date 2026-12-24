@@ -312,8 +312,10 @@
       mass.innerHTML = '<strong>Richtig.</strong><div>' + explHTML + '</div>';
       $$('[id]', mass).forEach(function (n) { n.removeAttribute('id'); });
       platz.appendChild(fb); platz.appendChild(mass);
+      platz.appendChild(el('span', { class: 'k-q__nr', text: 'Frage ' + (idx + 1) + ' von ' + qs.length }));
+      var fuss = el('footer', { class: 'k-karte__fuss' });
       var actions = el('div', { class: 'k-q__actions' });
-      var checkBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--ghost', text: 'Prüfen' });
+      var checkBtn = el('button', { type: 'button', class: 'k-btn k-btn--small', text: 'Prüfen', 'aria-disabled': 'true' });
       var retryBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--link', text: 'Nochmal versuchen', hidden: '' });
       var loesungBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--link', text: 'Lösung zeigen', hidden: '' });
       actions.appendChild(checkBtn); actions.appendChild(retryBtn); actions.appendChild(loesungBtn);
@@ -356,12 +358,12 @@
           return true;
         };
         q.appendChild(fs); // ensure position
-        q.appendChild(actions); q.appendChild(platz);
+        fuss.appendChild(platz); fuss.appendChild(actions); q.appendChild(fuss);
       } else {
         var input = el('input', { type: 'text', class: 'k-q__input', id: quizId + '-' + id + '-in', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
         var label = el('label', { 'for': input.id, class: 'k-sr', text: 'Deine Antwort' });
         var row = el('div'); row.appendChild(label); row.appendChild(input);
-        q.appendChild(row); q.appendChild(actions); q.appendChild(platz);
+        fuss.appendChild(platz); fuss.appendChild(actions); q.appendChild(row); q.appendChild(fuss);
         var ans = q.getAttribute('data-answer') || '';
         if (type === 'num') {
           input.setAttribute('inputmode', 'decimal');
@@ -389,6 +391,9 @@
         setAnswer = function (a) { if (typeof a !== 'string') return false; input.value = a; return true; };
         optTexte = ans;
       }
+      /* „Prüfen“ wird erst kräftig, wenn etwas gewählt oder getippt ist */
+      function pruefbar() { checkBtn.setAttribute('aria-disabled', getAnswer() ? 'false' : 'true'); }
+      q.addEventListener('input', pruefbar); q.addEventListener('change', pruefbar);
       var frageF = kurzHash([type, q.getAttribute('data-answer') || '', q.getAttribute('data-points') || '', q.getAttribute('data-tol') || '', q.getAttribute('data-tol-rel') || '', optTexte].join('|'));
       /* Zwei Stufen: Beim ersten falschen Prüfen sieht man nur, was man selbst falsch gewählt hat (Lösung und Erklärung bleiben
          verborgen, damit man sich erst erinnern muss). Erst das zweite Prüfen oder „Lösung zeigen“ löst auf.
@@ -447,7 +452,7 @@
       }
       /* Eingabe wieder frei und leer: zweiter Versuch */
       function neuerVersuch() {
-        lockInputs(false); leereAntwort();
+        lockInputs(false); leereAntwort(); pruefbar();
         fb.hidden = true; fb.innerHTML = ''; retryBtn.hidden = true; checkBtn.hidden = false; loesungBtn.hidden = false;
         offen = true; wartet = null;
         /* gesperrt: Der Satz mit dem Tag steht schon da, „Lösung zeigen“ verschiebt dann nichts */
@@ -1487,7 +1492,8 @@ _result
     var uploader = (box.hasAttribute('data-upload') || ta.hasAttribute('data-upload')) ? Py.uploadUI(ta.id) : null;
     if (uploader) lauf.el.insertAdjacentElement('afterend', uploader.el);
 
-    var tryBox = box.closest('.k-try');
+    var warte = box.hasAttribute('data-warte');   // gesperrt, bis die Vorhersage daneben beantwortet ist (initVorhersageOhneRunner)
+    var tryBox = warte ? null : box.closest('.k-try');
     /* Vorhersage: der erste Runner eines .k-try gehört zur Vorhersage darin, auch wenn er aus einem
        Codeblock entstanden ist (MDX-Lektionen schreiben den Code als ```python). */
     predict = tryBox && $('.k-predict', tryBox);
@@ -1497,13 +1503,14 @@ _result
     if (predict) {
       predict._kRunner = box;
       runBtn.disabled = true;
-      status.textContent = 'Erst tippen, dann ausführen.';
+      status.textContent = 'Tipp erst deine Vermutung an, dann ausführen.';
       var expl = $('.k-predict__expl', predict);
       if (expl) expl.hidden = true;
       var result = $('.k-predict__result', predict) || el('div', { class: 'k-predict__result' });
       if (!result.parentNode) predict.appendChild(result);
       var optsOrig = $$('.k-predict__opts button', predict);
       var opts = mische(optsOrig.slice());
+      platzVorab(result, opts, expl, ' Die Ausgabe sieht anders aus. ');
       /* Bearbeitungsstand: tipp:<Kennung des Inhalts> = {v, t (gewählte Antwort), g (Programm lief danach)} */
       var frage = $('.k-predict__q', predict);
       stVorhersage = stand('tipp:' + kurzHash((frage ? frage.textContent : '') + '\n' + optsOrig.map(function (b) { return b.textContent + (b.hasAttribute('data-correct') ? '+' : ''); }).join('\n') + '\n' + original));
@@ -1522,7 +1529,7 @@ _result
       var zeigeTipp = function () {
         var good = predicted.hasAttribute('data-correct');
         var res = $('.k-predict__result', predict);
-        res.innerHTML = '';
+        platzFrei(res);
         res.appendChild(el('strong', { text: good ? 'Dein Tipp „' + predicted.textContent + '“ stimmt. ' : 'Dein Tipp war „' + predicted.textContent + '“. Die Ausgabe sieht anders aus. ' }));
         var ex = $('.k-predict__expl', predict);
         if (ex) { var c = el('span'); c.innerHTML = ex.innerHTML; res.appendChild(c); }
@@ -1532,7 +1539,7 @@ _result
         neu: function () {
           predicted = null; vorhersageLief = false;
           opts.forEach(function (o) { o.setAttribute('aria-pressed', 'false'); });
-          var r = $('.k-predict__result', predict); if (r) r.innerHTML = '';
+          platzVorab(result, opts, expl, ' Die Ausgabe sieht anders aus. ');
           runBtn.disabled = true;
         }
       };
@@ -1551,6 +1558,15 @@ _result
     function append(text, cls) {
       var s = el('span', cls ? { class: cls } : null); s.textContent = text; out.appendChild(s); ansEnde(out);
     }
+
+    /* Ausgabe von vornherein (Merken-Karten; bei Vorhersagen nach der Antwort): im Build berechnet, ohne Python zu laden */
+    var vorab = box.getAttribute('data-ausgabe');
+    function zeigeVorab() { if (vorab != null && curCode() === original) { out.textContent = ''; append(vorab); out.scrollTop = 0; } }
+    var zeilen = parseInt(box.getAttribute('data-zeilen') || '0', 10);
+    if (zeilen) box.style.setProperty('--k-aus-hoehe', 'calc(' + Math.min(14, Math.max(2, zeilen)) + ' * 1lh + 2 * var(--sp-3))');
+    if (warte || predict) out.setAttribute('data-leer', 'Ausgabe nach deiner Antwort');
+    if (warte) { runBtn.disabled = true; stepBtn.disabled = true; status.textContent = 'Tipp deine Vermutung an.'; }
+    else if (!predict) zeigeVorab();
 
     var running = false;
     function busyStatus(text) {
@@ -1661,13 +1677,20 @@ _result
       if (window.KursEditor && window.KursEditor.setValue) { try { window.KursEditor.setValue(ta, original); } catch (e) { /* Textfeld genügt */ } }
       out.textContent = ''; status.textContent = 'zurückgesetzt';
       if (out._kRich) out._kRich.textContent = '';
-      if (predict) { box._kVorhersage.neu(); stVorhersage.loeschen(); status.textContent = 'zurückgesetzt. Erst tippen, dann ausführen.'; }
+      if (!predict) zeigeVorab();
+      if (predict) { box._kVorhersage.neu(); stVorhersage.loeschen(); status.textContent = 'Tipp erst deine Vermutung an, dann ausführen.'; }
       syncReset();
       /* Mit Vorhersage ist „Ausführen“ jetzt gesperrt: Fokus auf die erste Antwort, sonst auf „Ausführen“ */
       var fokus = runBtn.disabled ? $('.k-predict__opts button:not([disabled]), .k-predict input:not([disabled])', box) : runBtn;
       if (fokus) fokus.focus();
     });
-    box._kRunner = { run: run, ta: ta, stdinTa: stdinTa, out: out, terminal: function () { return term; } };
+    function frei() {
+      if (!warte) return;
+      warte = false; box.removeAttribute('data-warte');
+      runBtn.disabled = false; stepBtn.disabled = false; status.textContent = ''; out.setAttribute('data-leer', 'Ausgabe erscheint hier.');
+      zeigeVorab(); syncReset();
+    }
+    box._kRunner = { run: run, frei: frei, ta: ta, stdinTa: stdinTa, out: out, terminal: function () { return term; } };
   }
 
   /* ── Jeder Python-Codeblock (pre > code) wird ein Runner ──── */
@@ -1690,6 +1713,9 @@ _result
     if (o.timeout) box.setAttribute('data-timeout', o.timeout);
     if (o.files) box.setAttribute('data-files', o.files);
     if (o.upload) box.setAttribute('data-upload', '');
+    if (o.ausgabe != null) box.setAttribute('data-ausgabe', o.ausgabe);
+    if (o.zeilen) box.setAttribute('data-zeilen', o.zeilen);
+    if (o.warte) box.setAttribute('data-warte', '');
     return box;
   }
   var NORUN_LATE = NORUN.replace('.k-q, .k-quiz, ', '');
@@ -1735,6 +1761,7 @@ _result
     })();
   }
   function releasePres(q, anker) {
+    $$('.k-runner[data-warte]', q).forEach(function (box) { if (box._kRunner) box._kRunner.frei(); });
     var pres = $$('pre[data-run="nach-antwort"]', q);
     if (anker && pres.length) halteStelle(anker);
     pres.forEach(function (pre) {
@@ -1746,8 +1773,10 @@ _result
   function convertPre(pre) {
     if (pre._kDone || !pre.parentNode) return;
     var late = pre.getAttribute('data-run') === 'nach-antwort';
-    if (late && !pre._kRelease) { if (runnableText(pre, true) != null) holdPre(pre); return; }
     var text = runnableText(pre, late);
+    /* Neben einer Vorhersage steht der Runner gleich da, aber gesperrt: Nach der Antwort kommt nur die Ausgabe dazu, nichts rutscht */
+    var karte = pre.closest('.k-try'), warte = late && text != null && !!(karte && $('.k-predict', karte));
+    if (late && !warte && !pre._kRelease) { if (text != null) holdPre(pre); return; }
     if (text == null) return;
     pre._kDone = true;
     var target = pre.parentNode.classList && pre.parentNode.classList.contains('k-copy') ? pre.parentNode : pre;
@@ -1757,6 +1786,7 @@ _result
       timeout: pre.getAttribute('data-timeout'),
       files: pre.getAttribute('data-files') || code.getAttribute('data-files'),
       upload: pre.hasAttribute('data-upload') || code.hasAttribute('data-upload'),
+      ausgabe: pre.getAttribute('data-ausgabe'), zeilen: pre.getAttribute('data-zeilen'), warte: warte,
       label: pre.getAttribute('aria-label')
     });
     target.parentNode.replaceChild(box, target);
@@ -2017,13 +2047,28 @@ _result
     }).observe(document.body, { childList: true, subtree: true });
   }
 
+  /* Platz für die Auflösung vorab: längste falsche Antwort samt Erklärung, unsichtbar (kein Sprung beim Antippen) */
+  function platzVorab(res, opts, expl, zusatz) {
+    var lang = opts.map(function (o) { return o.textContent; }).sort(function (a, b) { return b.length - a.length; })[0] || '';
+    res.innerHTML = ''; res.style.minHeight = '';
+    res.classList.add('is-vorab'); res.setAttribute('aria-hidden', 'true');
+    res.appendChild(el('strong', { text: 'Dein Tipp war „' + lang + '“.' + zusatz }));
+    if (expl) { var vor = el('span'); vor.innerHTML = expl.innerHTML; $$('[id]', vor).forEach(function (n) { n.removeAttribute('id'); }); res.appendChild(vor); }
+  }
+  /* Auflösung kann kürzer sein als ihr Platz: Höhe halten, nichts rutscht hoch */
+  function platzFrei(res) {
+    if (res.offsetHeight) { res.style.boxSizing = 'border-box'; res.style.minHeight = res.offsetHeight + 'px'; }
+    res.classList.remove('is-vorab'); res.removeAttribute('aria-hidden');
+    res.innerHTML = '';
+  }
+
   /* ── Vorhersage ohne Code ────────────────────────────────────
      Steht in einem .k-try kein Runner (z. B. nur ein Plan zum Lesen), gibt es nichts auszuführen:
      Der Klick auf eine Antwort löst sofort auf und speichert den Stand (tipp:<Kennung>, g = 1). */
   function initVorhersageOhneRunner(predict) {
     if (predict._kRunner || predict._kOhne) return;
     var tryBox = predict.closest('.k-try');
-    if (tryBox && $('.k-runner', tryBox)) return;
+    if (tryBox && $('.k-runner:not([data-warte])', tryBox)) return;
     predict._kOhne = true;
     var expl = $('.k-predict__expl', predict);
     if (expl) expl.hidden = true;
@@ -2034,17 +2079,17 @@ _result
     var opts = mische(optsOrig.slice());
     var frage = $('.k-predict__q', predict);
     var st = stand('tipp:' + kurzHash((frage ? frage.textContent : '') + '\n' + optsOrig.map(function (b) { return b.textContent + (b.hasAttribute('data-correct') ? '+' : ''); }).join('\n') + '\n'));
-    /* Platz für die Auflösung vorab: längste falsche Antwort samt Erklärung, unsichtbar (kein Sprung beim Antippen) */
-    var lang = opts.map(function (o) { return o.textContent; }).sort(function (a, b) { return b.length - a.length; })[0] || '';
-    res.classList.add('is-vorab'); res.setAttribute('aria-hidden', 'true');
-    res.appendChild(el('strong', { text: 'Dein Tipp war „' + lang + '“, das stimmt nicht. ' }));
-    if (expl) { var vor = el('span'); vor.innerHTML = expl.innerHTML; res.appendChild(vor); }
+    /* Kein Programm in der Karte: Die Auflösung steht im Fuß, vorher die Aufforderung */
+    if (tryBox && tryBox.classList.contains('k-karte') && $$('.k-predict', tryBox).length === 1 && !$('.k-runner, .a-task, pre[data-run="nach-antwort"]', tryBox)) {
+      var fuss = el('footer', { class: 'k-karte__fuss k-predict__fuss' });
+      fuss.appendChild(res); fuss.appendChild(el('p', { class: 'k-predict__bitte k-muted', text: 'Tipp deine Vermutung an.' }));
+      tryBox.appendChild(fuss);
+    }
+    platzVorab(res, opts, expl, ' Das stimmt nicht. ');
     function zeige(b, geklickt) {
       opts.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
       var gut = b.hasAttribute('data-correct');
-      if (res.offsetHeight) { res.style.boxSizing = 'border-box'; res.style.minHeight = res.offsetHeight + 'px'; }   // richtige Antwort ist kürzer: nichts rutscht hoch
-      res.classList.remove('is-vorab'); res.removeAttribute('aria-hidden');
-      res.innerHTML = '';
+      platzFrei(res);
       res.appendChild(el('strong', { text: gut ? 'Dein Tipp „' + b.textContent + '“ stimmt. ' : 'Dein Tipp war „' + b.textContent + '“, das stimmt nicht. ' }));
       if (expl) { var c = el('span'); c.innerHTML = expl.innerHTML; res.appendChild(c); }
       if (tryBox) setTimeout(function () { releasePres(tryBox, geklickt ? b : null); }, 0);

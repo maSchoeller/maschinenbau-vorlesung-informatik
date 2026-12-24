@@ -32,6 +32,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { SITE } from '../pfade.mjs';
 import { h, roh, zuHtml, istElement, hatKlasse, ohneLeerraum, textVon } from './knoten.mjs';
+import { ausgabeVon } from './ausgaben.mjs';
 
 /* Dieselbe Zeichenroutine wie im Browser (reines JS ohne DOM), damit Pläne im Text und in Aufgaben gleich aussehen */
 let pap = null;
@@ -177,6 +178,72 @@ const stationsKopf = (id, titel) => h('header', { class: 'l-task__head' },
   h('h2', { class: 'l-task__title', id: 'h-' + id, tabindex: '-1' }, titel),
   h('p', { class: 'l-task__meta' }));
 
+/* ── Karten (DESIGN.md Regeln 2 und 20) ───────────────────────
+   Alles zum Bedienen und Nachschlagen liegt in einer Karte: Kopf mit Symbol, Art und Titel, rechts Nebeninfo. Den Fuß
+   (Rückmeldung und Knöpfe) baut das jeweilige Skript zur Laufzeit. Erklärtext, Hinweise und Tabellen stehen frei. */
+const symbol = (n, klasse = 'k-ic') => h('svg', { class: klasse, viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' }, h('use', { href: `../assets/img/icons.svg#i-${n}` }));
+export const KARTEN = {
+  vorhersage: ['Vorhersage', true], ausprobieren: ['Ausprobieren', true], uebung: ['Übung', true], frage: ['Frage', true],
+  merken: ['Merken', false], video: ['Video', false],
+};
+const karte = (art, klasse = '') => `${klasse} k-karte${KARTEN[art][1] ? ' k-karte--tun' : ''}`.trim();
+const kartenKopf = (art, titel, neben, klasse = '') => h('header', { class: ('k-karte__kopf ' + klasse).trim() },
+  symbol(art), h('span', { class: 'k-karte__art' }, KARTEN[art][0]), ' ', titel, neben ? h('span', { class: 'k-karte__neben' }, neben) : null);
+const sterneBild = (n) => (Number(n) ? [
+  h('span', { class: 'k-stars', 'aria-hidden': 'true' }, [1, 2, 3, 4].map((i) => symbol('star', i <= Number(n) ? 'k-ic k-ic--fill' : 'k-ic k-ic--empty'))),
+  h('span', { class: 'k-sr' }, `Schwierigkeit ${n} von 4`)] : null);
+/* „offen“ steht schon beim Laden da, aufgaben.js macht daraus „gelöst“: Der Kopf ändert seine Breite kaum */
+const offen = () => h('span', { class: 'k-status', 'data-status': true }, 'offen');
+const zaehlt = (a) => a && a.attrs['data-count'] !== '0';
+/* Code und Fragen stehen nebeneinander, solange der Code in die halbe Karte passt */
+const HALBE_ZEILE = 40;
+const schmalerCode = (pre) => istElement(pre, 'pre') && textVon(pre).split('\n').every((z) => z.length <= HALBE_ZEILE);
+
+/* Ausgabe des Beispiels vorab: „zeigen“ (Merken) oder nur die Zeilenzahl, damit der Platz stimmt (Vorhersage) */
+function mitAusgabe(pre, zeigen) {
+  if (!istElement(pre, 'pre') || pre.attrs['data-run'] === 'no' || !istElement(pre.kinder[0], 'code')) return;
+  const text = ausgabeVon(textVon(pre).replace(/\s+$/, ''), pre.attrs['data-stdin'] || '');
+  if (text === null) return;
+  if (zeigen) pre.attrs['data-ausgabe'] = text;
+  pre.attrs['data-zeilen'] = String(text.split('\n').length);
+}
+
+/* <div class="k-try">: Die Überschrift trägt die Art („Vorhersage: Titel“, „Übung: Titel“) */
+const laufen = (pres) => pres.filter((p) => istElement(p, 'pre') && p.attrs['data-run'] !== 'no' && istElement(p.kinder[0], 'code') && /python/.test(p.kinder[0].attrs.class || ''));
+const VORSATZ = /^\s*(Vorhersage|Übung|Jetzt du):\s*/;
+function versuchKarte(x) {
+  const k = ohneLeerraum(x.kinder);
+  const h3 = k.find((n) => istElement(n, 'h3'));
+  if (!h3) return x;
+  const text = typeof h3.kinder[0] === 'string' ? h3.kinder[0] : '';
+  const vorsatz = VORSATZ.exec(text);
+  const hatVorhersage = k.some((n) => hatKlasse(n, 'k-predict'));
+  const aufgabe = aufgabenIn(k)[0];
+  const art = vorsatz ? (vorsatz[1] === 'Vorhersage' ? 'vorhersage' : 'uebung') : hatVorhersage ? 'vorhersage' : aufgabe ? 'uebung' : 'ausprobieren';
+  let titel = vorsatz ? text.slice(vorsatz[0].length) : text;
+  titel = titel.charAt(0).toUpperCase() + titel.slice(1);
+  h3.kinder = [titel, ...h3.kinder.slice(1)];
+  const rest = k.filter((n) => n !== h3);
+  const codes = rest.filter((n) => istElement(n, 'pre'));
+  const fragen = rest.filter((n) => hatKlasse(n, 'k-predict'));
+  if (fragen.length) codes.forEach((c) => mitAusgabe(c, c.attrs['data-run'] === 'nach-antwort'));
+  const lauf = laufen(codes).length === 1 && codes.length === 1;
+  const zwei = codes.length === 1 && fragen.length === 1 && !aufgabe && schmalerCode(codes[0]);
+  x.attrs.class = karte(art, x.attrs.class) + (lauf ? ' k-karte--lauf' : '') + (zwei ? ' k-karte--zwei' : '');
+  x.kinder = [kartenKopf(art, h3, aufgabe && zaehlt(aufgabe) ? offen() : null), ...rest];
+  return x;
+}
+const AUFGABE_TITEL = { trace: 'Ablauf verfolgen', gap: 'Lücken füllen', parsons: 'Zeilen ordnen', code: 'Programm schreiben', run: 'Programm ausführen', klausur: 'Auf Papier und prüfen', 'pap-zeichnen': 'Plan zeichnen' };
+/* Aufgabe, die frei im Abschnitt steht */
+function aufgabeKarte(x) {
+  const kopf = x.kinder.find((n) => hatKlasse(n, 'a-task__head'));
+  const titel = kopf ? kopf.kinder[0] : h('h3', { class: 'a-task__title' }, AUFGABE_TITEL[x.attrs['data-a']] || 'Übung');
+  x.attrs.class = karte('uebung', x.attrs.class);
+  x.kinder = [kartenKopf('uebung', titel, zaehlt(x) ? offen() : null), ...x.kinder.filter((n) => n !== kopf)];
+  return x;
+}
+const alsKarten = (kinder, aufgaben) => ohneLeerraum(kinder).map((x) => (hatKlasse(x, 'k-try') ? versuchKarte(x) : aufgaben && hatKlasse(x, 'a-task') ? aufgabeKarte(x) : x));
+
 /* dozent: Sammelliste für die <Dozent>-Blöcke der Datei (sie stehen nicht auf der Seite) */
 export function bausteine({ ordner = null, datei = 'MDX', dozent = null } = {}) {
   function lies(name) {
@@ -219,7 +286,7 @@ export function bausteine({ ordner = null, datei = 'MDX', dozent = null } = {}) 
       return h('section', { class: 'k-section', id, 'data-section': id, 'aria-labelledby': hid },
         h('h2', { class: 'k-section__title', id: hid }, h('span', { class: 'k-section__num', 'aria-hidden': 'true' }, String(nr)), ' ' + titel,
           zusatz ? [' ', h('span', { class: 'k-muted' }, zusatz)] : null),
-        ohneLeerraum(kinder));
+        alsKarten(kinder, true));
     },
 
     /* Programmablaufplan als Bild, beim Build gezeichnet (site/assets/js/pap-engine.js). Der Ablauf steht
@@ -273,21 +340,25 @@ export function bausteine({ ordner = null, datei = 'MDX', dozent = null } = {}) 
       return null;
     },
     /* Erklärvideo mit Untertiteln und dem Ersatztext „Video folgt“ */
-    Video({ name, id, titel, fehlt = 'Video folgt.', kinder }) {
+    Video({ name, id, titel: angabe, fehlt = 'Video folgt.', kinder }) {
+      /* „Video“ steht schon als Art im Kopf; die Bildunterschrift erscheint nur, wenn sie mehr sagt als der Titel */
+      const titel = String(angabe).replace(/^Erklärvideo:\s*/, '');
+      const satz = textVon(kinder).replace(/Untertitel sind eingeschaltet \(Deutsch\)\.?/, '').trim().replace(/\.$/, '');
+      const unterschrift = satz && ![angabe, titel].includes(satz) ? h('figcaption', null, ausgepackt(kinder)) : null;
       /* Gibt es die Datei beim Bauen noch nicht, steht nur der sichtbare Platzhalter da: ohne <video>, <source> und
          <track> fragt der Browser nichts an, es gibt keine 404 und keine Konsolenfehler. */
       if (!fs.existsSync(path.join(SITE, 'assets', 'video', `${name}.mp4`))) {
-        return h('figure', { class: 'k-video', id, 'data-video': name },
+        return h('figure', { class: karte('video', 'k-video'), id, 'data-video': name }, kartenKopf('video', h('h3', null, titel)),
           h('div', { class: 'k-video__missing', role: 'img', 'aria-label': `${titel}: ${fehlt}` }, fehlt),
-          h('figcaption', null, kinder.length ? ausgepackt(kinder) : titel));
+          unterschrift);
       }
-      return h('figure', { class: 'k-video', id, 'data-video': name },
+      return h('figure', { class: karte('video', 'k-video'), id, 'data-video': name }, kartenKopf('video', h('h3', null, titel), 'mit Untertiteln'),
         h('video', { controls: true, preload: 'metadata', poster: `../assets/video/${name}-poster.png`, 'aria-label': titel },
           h('source', { src: `../assets/video/${name}.mp4`, type: 'video/mp4' }),
           h('track', { kind: 'subtitles', srclang: 'de', label: 'Deutsch', src: `../assets/video/${name}.vtt`, default: true }),
           'Dein Browser kann dieses Video nicht abspielen.'),
         h('div', { class: 'k-video__missing', hidden: true }, fehlt),
-        h('figcaption', null, kinder.length ? ausgepackt(kinder) : titel));
+        unterschrift);
     },
 
     /* Seite „Programmieren“: Aufgabenliste (Überlagerung, ihr Knopf steht in der Kopfzeile), Stationen, Blättern */
@@ -305,7 +376,6 @@ export function bausteine({ ordner = null, datei = 'MDX', dozent = null } = {}) 
       if (doppelt.length) throw new Error(`<Labor>: die Station id="${doppelt[0]}" kommt doppelt vor`);
       /* training="freiwillig": die Aufgaben in Teil B zählen nirgends mit (data-freiwillig an der Aufgabe) */
       if (training === 'freiwillig') stationen.filter((x) => x.attrs['data-part'] === 'B').forEach((x) => aufgabenIn(x.kinder).forEach((a) => { a.attrs['data-freiwillig'] = true; }));
-      const symbol = (n) => h('svg', { class: 'k-ic', 'aria-hidden': 'true', focusable: 'false' }, h('use', { href: `../assets/img/icons.svg#i-${n}` }));
       const zeichen = (n, text) => h('span', null, symbol(n), ' ' + text);
       return h('div', { class: 'lab', 'data-lab': true, 'data-zuhause': zuhause, 'data-training': training },
         h('nav', { class: 'lab__list', id: 'lab-liste', 'aria-label': 'Aufgabenliste' },
@@ -324,8 +394,16 @@ export function bausteine({ ordner = null, datei = 'MDX', dozent = null } = {}) 
             h('a', { class: 'k-btn k-btn--ghost', id: 'lab-next', href: '#' + stationen[1].attrs.id }, 'Weiter →'))));
     },
     Werkzeugkasten: ({ kinder }) => h('div', { class: 'lab__toolbox', id: 'lab-toolbox' }, h('div', { class: 'a-syntax-list' }, ohneLeerraum(kinder))),
-    Syntaxkarte: ({ id, nr, titel, kinder }) => h('article', { class: 'a-syntax', 'aria-labelledby': id },
-      h('span', { class: 'a-syntax__label' }, 'Syntax-Karte ' + nr), h('h4', { id }, titel), ohneLeerraum(kinder)),
+    Syntaxkarte({ id, nr, titel, kinder }) {
+      const k = ohneLeerraum(kinder);
+      k.forEach((x) => mitAusgabe(x, true));
+      const pres = k.filter((x) => istElement(x, 'pre'));
+      const lauf = pres.length === 1 && laufen(pres).length === 1;
+      const zwei = k.length > 1 && pres.length === 1 && schmalerCode(k[0]);
+      return h('article', { class: karte('merken', 'a-syntax') + (lauf ? ' k-karte--lauf' : '') + (zwei ? ' k-karte--zwei' : ''), 'aria-labelledby': id },
+        kartenKopf('merken', h('h4', { id }, titel), 'Syntax-Karte ' + nr),
+        zwei ? [k[0], h('div', { class: 'a-syntax__text' }, k.slice(1))] : k);
+    },
 
     /* Aufgabe im Labor: art = trace | parsons | gap | code | run | klausur | pap-zeichnen; weitere Attribute wie geschrieben */
     Aufgabe({ art, id, titel, kinder, ...rest }) {
@@ -344,8 +422,8 @@ export function bausteine({ ordner = null, datei = 'MDX', dozent = null } = {}) 
       if (i < 0 || !falsch.length) throw new Error('<Fehlersuche>: erwartet das Programm als ```text und fehler="Zeilennummern"');
       const zeilen = textVon(k[i]).split('\n');
       if (falsch.some((n) => !(n >= 1 && n <= zeilen.length))) throw new Error('<Fehlersuche>: fehler nennt eine Zeile, die es nicht gibt');
-      return h('div', { class: 'k-mirror' },
-        h('h3', null, titel), k.slice(0, i),
+      return h('div', { class: karte('uebung', 'k-mirror') },
+        kartenKopf('uebung', h('h3', null, titel)), k.slice(0, i),
         h('ol', { class: 'k-codelines', 'aria-label': 'Programm, Zeilen anklickbar' },
           zeilen.map((z, n) => h('li', null, h('button', { type: 'button', class: 'k-line', 'data-bug': falsch.includes(n + 1) ? 'z' + (n + 1) : null }, z === '' ? ' ' : z)))),
         h('div', { class: 'k-mirror__task' },
@@ -362,7 +440,7 @@ export function bausteine({ ordner = null, datei = 'MDX', dozent = null } = {}) 
       if (falsch) throw new Error(`<Station id="${id}">: die Aufgabenkennung "${falsch.attrs['data-id']}" ist für Knobelaufgaben reserviert (<Knobel>)`);
       /* „Vertiefung“ erscheint in der Oberfläche nicht mehr (ältere Seiten behalten die Angabe in der Quelle) */
       return h('section', { class: 'l-task', id, 'data-title': titel, 'data-part': teil, 'data-art': art, 'data-stars': sterne, 'data-min': min, 'data-extra': extra === 'Vertiefung' ? '' : extra, 'aria-labelledby': 'h-' + id, hidden: true, ...rest },
-        stationsKopf(id, titel), ohneLeerraum(kinder));
+        stationsKopf(id, titel), alsKarten(kinder, art === 'lernen'));
     },
 
     /* Übung auf der Theorieseite: zählt zum Fortschritt, enthält genau eine <Aufgabe> */
@@ -372,8 +450,8 @@ export function bausteine({ ordner = null, datei = 'MDX', dozent = null } = {}) 
       if (!['A', 'B'].includes(teil)) throw new Error(`<Uebung id="${id}">: teil ist A oder B, nicht "${teil}"`);
       const aufgaben = aufgabenIn(kinder);
       if (aufgaben.length !== 1) throw new Error(`<Uebung id="${id}">: erwartet genau eine <Aufgabe>, gefunden ${aufgaben.length}`);
-      return h('section', { class: 'k-uebung', id, 'data-title': titel, 'data-part': teil, 'data-stars': sterne, 'aria-labelledby': 'h-' + id },
-        h('h3', { class: 'k-uebung__title', id: 'h-' + id }, titel), ohneLeerraum(kinder));
+      return h('section', { class: karte('uebung', 'k-uebung'), id, 'data-title': titel, 'data-part': teil, 'data-stars': sterne, 'aria-labelledby': 'h-' + id },
+        kartenKopf('uebung', h('h3', { class: 'k-uebung__title', id: 'h-' + id }, titel), [sterneBild(sterne), offen()]), ohneLeerraum(kinder));
     },
 
     /* Freiwillige Station am Ende der Liste; technisch wie <Knobel> (data-knobel: zählt nirgends), Kennung der Aufgabe frei */
@@ -425,8 +503,8 @@ export function bausteine({ ordner = null, datei = 'MDX', dozent = null } = {}) 
       const optionen = k.find((x) => istElement(x, 'ul'));
       const text = k.filter((x) => x !== erkl && x !== optionen);
       const p = Number(punkte);
-      return h('div', { class: 'k-q', 'data-type': typ, 'data-points': String(punkte), 'data-id': id, 'data-answer': antwort, 'data-tol': tol, ...rest },
-        h('div', { class: 'k-q__head' }, h('span', { class: 'k-q__title' }, titel), h('span', { class: 'k-q__pts' }, p === 1 ? '1 Punkt' : `${punkte} Punkte`)),
+      return h('div', { class: karte('frage', 'k-q'), 'data-type': typ, 'data-points': String(punkte), 'data-id': id, 'data-answer': antwort, 'data-tol': tol, ...rest },
+        kartenKopf('frage', h('span', { class: 'k-q__title' }, titel), h('span', { class: 'k-q__pts' }, p === 1 ? '1 Punkt' : `${punkte} Punkte`), 'k-q__head'),
         h('div', { class: 'k-q__text' }, ohneAbsaetze(text)),
         optionen ? h('ul', { class: 'k-q__options' }, ohneLeerraum(optionen.kinder).map((li) => { const a = auswahl(li); return h('li', { 'data-correct': a.richtig }, a.kinder); })) : null,
         erkl ? h('div', { class: 'k-q__expl' }, ausgepackt(erkl.kinder)) : null);
@@ -438,8 +516,8 @@ export function bausteine({ ordner = null, datei = 'MDX', dozent = null } = {}) 
       const ohne = k.find((x) => istTeil(x, 'ohne'));
       const einleitung = k.filter((x) => x !== ohne);
       if (einleitung.length > 1 || (einleitung[0] && !istElement(einleitung[0], 'p'))) throw new Error('<Explorable>: erwartet höchstens einen Absatz als Einleitung und <Ohne>');
-      return h('div', { class: 'k-explorable' },
-        h('h3', null, titel),
+      return h('div', { class: karte('ausprobieren', 'k-explorable') },
+        kartenKopf('ausprobieren', h('h3', null, titel)),
         einleitung[0] ? h('p', { class: 'k-explorable__lead' }, einleitung[0].kinder) : null,
         h('div', { 'data-explorable': name, ...rest }),
         ohne ? h('noscript', null, ohneLeerraum(ohne.kinder)) : null);

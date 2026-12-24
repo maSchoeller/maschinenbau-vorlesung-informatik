@@ -19,6 +19,7 @@ import YAML from 'yaml';
 import { evaluateSync } from '@mdx-js/mdx';
 import { jsx, jsxs, Fragment, zuHtml } from './knoten.mjs';
 import { bausteine } from './bausteine.mjs';
+import { zifferntabellen } from './tabellen.mjs';
 
 /* Angaben hinter der Sprache eines Codeblocks (```python data-timeout="5000") an das code-Element hängen */
 function codeAngaben() {
@@ -54,7 +55,7 @@ export function mdxZuHtml(rumpf, { ordner = null, datei = 'MDX', dozent = null }
     throw new Error(`${datei}${wo}: ${e && e.reason ? e.reason : e && e.message ? e.message : e}`);
   }
   try {
-    return zuHtml(modul.default({ components: bausteine({ ordner, datei, dozent }) }));
+    return zuHtml(zifferntabellen(modul.default({ components: bausteine({ ordner, datei, dozent }) })));
   } catch (e) {
     throw new Error(`${datei}: ${e && e.message ? e.message : e}`);
   }

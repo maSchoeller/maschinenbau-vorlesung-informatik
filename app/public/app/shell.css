@@ -328,10 +328,10 @@ html.kb-open body.app.app--termin { margin-right: 0; }
 /* Theorie: eine Spalte, die Abschnittsliste hinter „2/6“. Text bleibt in Lesebreite, Bausteine, Tabellen und Übungen
    nutzen die ganze Spalte. */
 body.app.app--termin .l-page { display: block; }
-body.app.app--termin .l-content { --k-measure: 44rem; max-width: 66rem; margin: 0 auto; padding-top: var(--sp-5); }
-body.app.app--termin .l-content :is(.k-section, .k-title, .k-next, .k-try, .k-uebung, .k-explorable) > :is(p, h2, h3, h4, ul:not([class]), ol:not([class]), blockquote, pre, details, .hinweis, .k-title__list, .k-title__lead, .k-copy, .k-formula, .k-quiz, .k-done, .k-predict, .k-try:not(:has(.a-task)), h1, .k-explorable__lead) { max-width: var(--k-measure); margin-left: auto; margin-right: auto; }
+body.app.app--termin { background: var(--grund); }
+body.app.app--termin .l-content { max-width: var(--k-measure); margin: 0 auto; padding-top: var(--sp-5); }
 body.app.app--termin .l-content .k-section { scroll-margin-top: calc(var(--app-bar-h) + var(--sp-3)); }
-body.app.app--termin .app-weiter { max-width: 44rem; margin-left: auto; margin-right: auto; }
+body.app.app--termin .app-weiter { max-width: var(--k-measure); margin-left: auto; margin-right: auto; }
 body.app.app--termin .k-toc {
   position: fixed; top: calc(var(--app-bar-h) + 4px); right: 8px; z-index: 136; width: min(360px, calc(100vw - 16px));
   max-height: calc(100vh - var(--app-bar-h) - 16px); overflow-y: auto; box-sizing: border-box; padding: var(--sp-4);
