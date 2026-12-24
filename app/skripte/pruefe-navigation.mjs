@@ -44,6 +44,15 @@ const server = http.createServer((req, res) => {
 const fehler = [];
 function pruefe(ok, text) { if (!ok) fehler.push(text); console.log((ok ? '  ok  ' : '  FEHLER  ') + text); }
 
+/* Heute baut sich nach dem Laden in Schritten auf. Wartet auf den erwarteten Zustand, höchstens 15 s; bleibt er aus, ist es ein Fehler. */
+async function bis(fn) {
+  const ende = Date.now() + 15000;
+  for (;;) {
+    let r = false; try { r = await fn(); } catch { /* Seite lädt noch */ }
+    if (r || Date.now() > ende) return !!r;
+    await new Promise((f) => setTimeout(f, 100));
+  }
+}
 async function stand(page, fn, arg) { return page.evaluate(fn, arg); }
 
 async function main() {
@@ -114,6 +123,7 @@ async function main() {
       for (const x of t.slice(1, 3)) await seed(x.nr, { done: [x.abschnitte[0].id] });
       await page.evaluate(() => window.KursSpeicher.sofort.schreiben('inf-mb/app/zuletzt', { url: 'glossar.html', titel: 'Glossar', art: 'glossar', lektion: null, zeit: new Date().toISOString() }));
       await page.reload(); await ruhig(page);
+      await bis(async () => await page.locator('.np-zuhause li').count() > 0);
       let haupt = await page.locator('main').innerText();
       pruefe(!/Zuletzt geöffnet/.test(haupt), 'Zuletzt = Glossar: keine „Zuletzt geöffnet“-Zeile auf Heute');
       pruefe(await page.locator('main a.k-btn:not(.k-btn--ghost)').count() === 1, 'Heute: genau ein primärer Knopf (Stand begonnen)');
@@ -127,8 +137,8 @@ async function main() {
       /* Zuletzt = Lektion eines anderen Termins: kleine Zeile „Zuletzt geöffnet“ mit Link, weiterhin ein Hauptknopf */
       await page.evaluate((u) => window.KursSpeicher.sofort.schreiben('inf-mb/app/zuletzt', { url: 'lektionen/' + u, titel: 'Test', art: 'lerneinheit', lektion: 'V01', zeit: new Date().toISOString() }), t[t.length - 1].lerneinheit);
       await page.reload(); await ruhig(page);
+      pruefe(await bis(async () => /Zuletzt geöffnet: /.test(await page.locator('main').innerText()) && await page.locator('main .np-meta a').count() === 1), 'Zuletzt = anderer Termin: „Zuletzt geöffnet“ mit Link erscheint');
       pruefe(await page.locator('main a.k-btn:not(.k-btn--ghost)').count() === 1, 'Heute mit Zuletzt-Zeile: genau ein primärer Knopf');
-      pruefe(/Zuletzt geöffnet: /.test(await page.locator('main').innerText()) && await page.locator('main .np-meta a').count() === 1, 'Zuletzt = anderer Termin: „Zuletzt geöffnet“ mit Link erscheint');
 
       /* Hinweis wegklicken: Fokus bleibt auf der Seite */
       const zu = page.locator('.np-hinweis__zu');
@@ -149,14 +159,14 @@ async function main() {
       }, t);
       await page.reload(); await ruhig(page);
       const prim = page.locator('main a.k-btn:not(.k-btn--ghost)');
-      pruefe(await prim.count() === 1 && /Lernpfad/.test(await prim.innerText()), 'Alles fertig: genau ein primärer Knopf (Lernpfad)');
+      pruefe(await bis(async () => await prim.count() === 1 && /Lernpfad/.test(await prim.innerText())), 'Alles fertig: genau ein primärer Knopf (Lernpfad)');
 
       /* Lernpfad */
       await page.goto(basis + 'lernpfad.html'); await ruhig(page);
       pruefe(await page.locator('.lp-station').count() === kurs.termine.length && kurs.termine.length === 22, 'Lernpfad zeigt die 22 Termine');
       pruefe(await page.locator('.lp-material [data-nr], .lp-seite[data-nr]').count() >= t.length, 'Lernpfad nennt zu den Terminen alle aktiven Lektionen (' + t.length + ')');
       pruefe(await page.locator('.lp-station .lp-titel__link').count() === t.length && await page.locator('.lp-station .k-btn').count() === 0, 'Lernpfad: je Termin ein Titel-Link, keine Knöpfe');
-      pruefe(await page.locator('details.lp-phase[open]').count() === 2, 'Lernpfad: alles fertig, beide Semester offen');
+      pruefe(await bis(async () => await page.locator('details.lp-phase[open]').count() === 2), 'Lernpfad: alles fertig, beide Semester offen');
       /* Ohne Stand ist das 2. Semester zu; ein Anker auf einen Termin darin öffnet es (frisch geladen, nicht nur Hash-Wechsel) */
       await page.evaluate(() => localStorage.clear());
       await page.goto('about:blank');

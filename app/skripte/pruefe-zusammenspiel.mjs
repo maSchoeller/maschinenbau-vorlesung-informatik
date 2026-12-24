@@ -96,10 +96,20 @@ function sauber(k, wo) {
   pruefe(p.length === 0, `${k.name}: keine Konsolenfehler und keine fehlgeschlagenen Anfragen (${wo})`, p.slice(0, 4).join(' | '));
 }
 
+/* Der Startdialog („Wie heißt du im Kurs?“) fragt jedes neue Konto und läge hier über der Seite.
+   Er hat eigene Prüfungen in pruefe-dozent.mjs (t3); hier lehnt das Testkonto ihn gleich ab. */
+async function startdialogAblehnen(page) {
+  const r = await page.context().request.get(BASIS + '/.auth/me');
+  if (!(r.ok() && (await r.json()).clientPrincipal)) throw new Error('Anmeldung fehlgeschlagen');
+  await page.waitForFunction(() => window.KursApp && window.KursApp.api, null, { timeout: 15000 });
+  await page.evaluate(() => window.KursApp.api('ich/zustimmung', { method: 'PUT', body: { ablehnen: true } }));
+  await page.reload();   /* er kann auf dieser Seite schon offen sein; danach fragt der Server nicht mehr */
+}
 async function anmelden(page, userId = NUTZER) {
   await page.waitForURL(/\.auth\/login\/github/, { timeout: 15000 }).catch(() => page.goto(BASIS + '/.auth/login/github'));
   for (const [sel, w] of [['#userId', userId], ['#userDetails', 'Test ' + userId]]) { const f = page.locator(sel); await f.fill(w); await f.dispatchEvent('keyup'); }
   await Promise.all([page.waitForURL((u) => !u.pathname.startsWith('/.auth/'), { timeout: 20000 }), page.locator('#submit').click()]);
+  await startdialogAblehnen(page);
 }
 async function dialogJa(page) {
   const da = await page.waitForSelector('dialog.ka-dialog[open]', { timeout: 8000 }).then(() => true, () => false);
