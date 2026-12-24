@@ -306,14 +306,16 @@
       var explSrc = $('.k-q__expl', q);
       var explHTML = explSrc ? explSrc.innerHTML : '';
       if (explSrc) explSrc.hidden = true;
-      var fb = el('div', { class: 'k-q__fb', role: 'status', 'aria-live': 'polite', hidden: '' });
+      var fb = el('div', { class: 'k-q__fb', role: 'status', 'aria-live': 'polite', tabindex: '-1', hidden: '' });
       /* Unsichtbar dahinter liegt die Erklärung und hält ihren Platz frei: nichts rutscht, wenn sie erscheint */
       var platz = el('div', { class: 'k-q__platz' }), mass = el('div', { class: 'k-q__mass', 'aria-hidden': 'true' });
-      mass.innerHTML = '<strong>Richtig.</strong><div>' + explHTML + '</div>';
+      mass.innerHTML = '<strong>Richtig.</strong>' + (type !== 'mc' ? '<div>Lösung</div>' : '') + '<div>' + explHTML + '</div>';
       $$('[id]', mass).forEach(function (n) { n.removeAttribute('id'); });
       platz.appendChild(fb); platz.appendChild(mass);
+      platz.appendChild(el('span', { class: 'k-q__nr', text: 'Frage ' + (idx + 1) + ' von ' + qs.length }));
+      var fuss = el('footer', { class: 'k-karte__fuss' });
       var actions = el('div', { class: 'k-q__actions' });
-      var checkBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--ghost', text: 'Prüfen' });
+      var checkBtn = el('button', { type: 'button', class: 'k-btn k-btn--small', text: 'Prüfen', 'aria-disabled': 'true' });
       var retryBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--link', text: 'Nochmal versuchen', hidden: '' });
       var loesungBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--link', text: 'Lösung zeigen', hidden: '' });
       actions.appendChild(checkBtn); actions.appendChild(retryBtn); actions.appendChild(loesungBtn);
@@ -356,12 +358,12 @@
           return true;
         };
         q.appendChild(fs); // ensure position
-        q.appendChild(actions); q.appendChild(platz);
+        fuss.appendChild(platz); fuss.appendChild(actions); q.appendChild(fuss);
       } else {
         var input = el('input', { type: 'text', class: 'k-q__input', id: quizId + '-' + id + '-in', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
         var label = el('label', { 'for': input.id, class: 'k-sr', text: 'Deine Antwort' });
         var row = el('div'); row.appendChild(label); row.appendChild(input);
-        q.appendChild(row); q.appendChild(actions); q.appendChild(platz);
+        fuss.appendChild(platz); fuss.appendChild(actions); q.appendChild(row); q.appendChild(fuss);
         var ans = q.getAttribute('data-answer') || '';
         if (type === 'num') {
           input.setAttribute('inputmode', 'decimal');
@@ -389,6 +391,9 @@
         setAnswer = function (a) { if (typeof a !== 'string') return false; input.value = a; return true; };
         optTexte = ans;
       }
+      /* „Prüfen“ wird erst kräftig, wenn etwas gewählt oder getippt ist */
+      function pruefbar() { checkBtn.setAttribute('aria-disabled', getAnswer() ? 'false' : 'true'); }
+      q.addEventListener('input', pruefbar); q.addEventListener('change', pruefbar);
       var frageF = kurzHash([type, q.getAttribute('data-answer') || '', q.getAttribute('data-points') || '', q.getAttribute('data-tol') || '', q.getAttribute('data-tol-rel') || '', optTexte].join('|'));
       /* Zwei Stufen: Beim ersten falschen Prüfen sieht man nur, was man selbst falsch gewählt hat (Lösung und Erklärung bleiben
          verborgen, damit man sich erst erinnern muss). Erst das zweite Prüfen oder „Lösung zeigen“ löst auf.
@@ -447,14 +452,17 @@
       }
       /* Eingabe wieder frei und leer: zweiter Versuch */
       function neuerVersuch() {
-        lockInputs(false); leereAntwort();
+        lockInputs(false); leereAntwort(); pruefbar();
         fb.hidden = true; fb.innerHTML = ''; retryBtn.hidden = true; checkBtn.hidden = false; loesungBtn.hidden = false;
         offen = true; wartet = null;
         /* gesperrt: Der Satz mit dem Tag steht schon da, „Lösung zeigen“ verschiebt dann nichts */
         if (!loesungFrei(q)) { fb.hidden = false; fb.className = 'k-q__fb'; sperrZeile(); }
       }
 
+      /* Der gedrückte Knopf verschwindet: Fokus auf den nächsten Knopf, sonst auf die Rückmeldung */
+      function fokusWeiter() { (retryBtn.hidden ? fb : retryBtn).focus({ preventScroll: true }); }
       checkBtn.addEventListener('click', function () {
+        var perKnopf = document.activeElement === checkBtn;
         var res = getAnswer();
         if (!res) { fb.hidden = false; fb.className = 'k-q__fb is-wrong'; fb.textContent = 'Wähle oder tippe erst eine Antwort.'; return; }
         if (res.invalid) { fb.hidden = false; fb.className = 'k-q__fb is-wrong'; fb.textContent = 'Das ist keine Zahl. Beispiel: 3,5 oder 1e-3.'; return; }
@@ -469,6 +477,7 @@
         } else if (res.ok || loesungFrei(q)) {
           aufloesen(res, 'zweit');
         } else ersterFehler('');   // gesperrt: weiter probieren, nichts auflösen
+        if (perKnopf) fokusWeiter();
         renderScore();
         sichere();
       });
@@ -483,7 +492,7 @@
         protokoll('loesungGesehen', akteId);
         if (letzter && letzter.a != null) setAnswer(letzter.a);   // die eigene (falsche) Antwort neben der Lösung zeigen
         letzter = { ok: false, a: letzter ? letzter.a : null };
-        aufloesen({ ok: false }, 'loesung');
+        aufloesen({ ok: false }, 'loesung'); fokusWeiter();
         sichere();
       });
       sperrKnopf(loesungBtn, q);
@@ -1141,6 +1150,9 @@ _result
     }
     function warte(prompt) {
       t.waiting = true;
+      /* Während des Ladens oder Rechnens wurde der Code geändert: Der Dialog gehörte zum alten Programm */
+      var alt = cfg.veraltet && cfg.veraltet();
+      if (alt) { ctl.abort(alt); return; }
       put(prompt); t.shown += prompt;
       var name = prompt.replace(/\s+$/, '').replace(/[:\s]+$/, '') || 'Eingabe für input()';
       var inp = el('input', { type: 'text', class: 'k-term__in', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'send', 'aria-label': name + ' (Eingabe: Enter sendet, Escape bricht ab)' });
@@ -1158,8 +1170,13 @@ _result
       zeile.appendChild(inp);
       out.appendChild(zeile);
       ansEnde(out);
-      try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); }
-      try { inp.scrollIntoView({ block: 'nearest' }); } catch (e) { /* egal */ }
+      /* Wer inzwischen in einem anderen Feld tippt, behält den Fokus; das eigene Programm gibt ihn an die Eingabe weiter */
+      var a = document.activeElement, eigen = out.closest('.k-runner, .a-task');
+      var woanders = a && a !== document.body && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) && !(eigen && eigen.contains(a));
+      if (!woanders) {
+        try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); }
+        try { inp.scrollIntoView({ block: 'nearest' }); } catch (e) { /* egal */ }
+      }
       if (cfg.onWait) cfg.onWait(prompt);
     }
     function senden(v) {
@@ -1440,7 +1457,8 @@ _result
 
     /* Knopfleiste über dem Editor. Links Ausführen und Schritt für Schritt (immer), dahinter erst bei Bedarf Abbrechen
        (beim Warten) und Zurücksetzen (nach einer Änderung); rechts der Eingabe-Umschalter (nur bei input()) und
-       „Werkbank“ (werkbank-knopf.js). Der Status füllt den Platz dazwischen, damit rechts nichts springt. */
+       „Werkbank“ (werkbank-knopf.js). Der Status füllt den Platz dazwischen, damit rechts nichts springt.
+       Im Fuß einer Karte ist es umgekehrt, siehe imFuss. */
     var runBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--ghost' });
     runBtn.appendChild(window.KIcon('play')); runBtn.appendChild(document.createTextNode('Ausführen'));
     var stepBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--ghost' });
@@ -1448,7 +1466,9 @@ _result
     var resetBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--link', text: 'Zurücksetzen', hidden: '' });
     var abortBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--ghost k-term__abbruch', text: 'Abbrechen', hidden: '' });
     var status = el('span', { class: 'k-runner__status', role: 'status', 'aria-live': 'polite' });
-    var bar = el('div', { class: 'k-runner__bar' }, [runBtn, stepBtn, abortBtn, resetBtn, status]);
+    /* Fuß einer Karte: Was zeitweise erscheint, steht links der festen Knöpfe. „Ausführen“ und „Schritt für Schritt“ bleiben am rechten Rand stehen. */
+    var imFuss = !!box.closest('.k-karte--lauf');
+    var bar = el('div', { class: 'k-runner__bar' }, imFuss ? [status, resetBtn, abortBtn, runBtn, stepBtn] : [runBtn, stepBtn, abortBtn, resetBtn, status]);
     var out = el('pre', { class: 'k-runner__out', 'aria-live': 'polite', 'aria-label': 'Ausgabe' });
 
     // Eingaben für input(): im Terminal (Dialog in der Ausgabe) oder vorab im Feld „Eingaben“ über der Ausgabe
@@ -1461,13 +1481,14 @@ _result
     function fitStdin() { stdinTa.rows = Math.min(6, Math.max(2, stdinTa.value.split('\n').length)); }
     function curCode() { return window.KursEditor && window.KursEditor.getValue ? window.KursEditor.getValue(ta) : ta.value; }
     var schalter = Py.modusSchalter(function () { syncStdinBox(); });
-    bar.appendChild(schalter.el);
+    bar.insertBefore(schalter.el, imFuss ? bar.firstChild : null);
     function syncStdinBox() {
       if (!schalter) return;
       var hat = INPUT_RE.test(ta.value);
       schalter.el.hidden = !hat;
       stdinBox.hidden = !hat || Py.modus() !== 'vorab';
-      Py.leerText(out, hat && Py.modus() === 'terminal');
+      if (warte || (predict && !predicted)) out.setAttribute('data-leer', 'Ausgabe nach deiner Antwort');
+      else Py.leerText(out, hat && Py.modus() === 'terminal');
     }
     /* „Zurücksetzen“ nur, wenn es etwas zurückzusetzen gibt: Code oder Eingaben geändert, Tipp gewählt oder Ausgabe da */
     var predict = null, predicted = null;
@@ -1487,7 +1508,8 @@ _result
     var uploader = (box.hasAttribute('data-upload') || ta.hasAttribute('data-upload')) ? Py.uploadUI(ta.id) : null;
     if (uploader) lauf.el.insertAdjacentElement('afterend', uploader.el);
 
-    var tryBox = box.closest('.k-try');
+    var warte = box.hasAttribute('data-warte');   // gesperrt, bis die Vorhersage daneben beantwortet ist (initVorhersageOhneRunner)
+    var tryBox = warte ? null : box.closest('.k-try');
     /* Vorhersage: der erste Runner eines .k-try gehört zur Vorhersage darin, auch wenn er aus einem
        Codeblock entstanden ist (MDX-Lektionen schreiben den Code als ```python). */
     predict = tryBox && $('.k-predict', tryBox);
@@ -1496,14 +1518,16 @@ _result
     var stVorhersage = KEIN_STAND, vorhersageLief = false;
     if (predict) {
       predict._kRunner = box;
-      runBtn.disabled = true;
-      status.textContent = 'Erst tippen, dann ausführen.';
+      status.textContent = 'Tipp deine Vermutung an.';
       var expl = $('.k-predict__expl', predict);
       if (expl) expl.hidden = true;
       var result = $('.k-predict__result', predict) || el('div', { class: 'k-predict__result' });
       if (!result.parentNode) predict.appendChild(result);
       var optsOrig = $$('.k-predict__opts button', predict);
       var opts = mische(optsOrig.slice());
+      /* Mit eigenen Eingaben kann die Ausgabe von der Frage abweichen: dann nicht auf die Ausgabe zeigen; ebenso bei geändertem Code */
+      var neutral = ' Das stimmt nicht. ', falschText = INPUT_RE.test(original) ? neutral : ' Die Ausgabe sieht anders aus. ';
+      platzVorab(result, opts, expl, falschText);
       /* Bearbeitungsstand: tipp:<Kennung des Inhalts> = {v, t (gewählte Antwort), g (Programm lief danach)} */
       var frage = $('.k-predict__q', predict);
       stVorhersage = stand('tipp:' + kurzHash((frage ? frage.textContent : '') + '\n' + optsOrig.map(function (b) { return b.textContent + (b.hasAttribute('data-correct') ? '+' : ''); }).join('\n') + '\n' + original));
@@ -1513,17 +1537,18 @@ _result
         b.addEventListener('click', function () {
           opts.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
           predicted = b;
-          runBtn.disabled = false;
-          status.textContent = 'Tipp gespeichert. Jetzt ausführen.';
-          syncReset();
+          if (vorhersageLief) zeigeTipp();   // das Programm lief schon: neue Antwort gleich auswerten
+          if (!running && !(term && term.waiting())) status.textContent = vorhersageLief ? '' : 'Tipp gespeichert. Jetzt ausführen.';
+          knoepfe();
+          syncStdinBox(); syncReset();
           stVorhersage.aendern(tippStand);
         });
       });
       var zeigeTipp = function () {
         var good = predicted.hasAttribute('data-correct');
         var res = $('.k-predict__result', predict);
-        res.innerHTML = '';
-        res.appendChild(el('strong', { text: good ? 'Dein Tipp „' + predicted.textContent + '“ stimmt. ' : 'Dein Tipp war „' + predicted.textContent + '“. Die Ausgabe sieht anders aus. ' }));
+        platzFrei(res);
+        res.appendChild(el('strong', { text: good ? 'Dein Tipp „' + predicted.textContent + '“ stimmt. ' : 'Dein Tipp war „' + predicted.textContent + '“.' + (curCode() === original ? falschText : neutral) }));
         var ex = $('.k-predict__expl', predict);
         if (ex) { var c = el('span'); c.innerHTML = ex.innerHTML; res.appendChild(c); }
       };
@@ -1532,8 +1557,7 @@ _result
         neu: function () {
           predicted = null; vorhersageLief = false;
           opts.forEach(function (o) { o.setAttribute('aria-pressed', 'false'); });
-          var r = $('.k-predict__result', predict); if (r) r.innerHTML = '';
-          runBtn.disabled = true;
+          platzVorab(result, opts, expl, falschText);
         }
       };
       stVorhersage.wiederherstellen(function (w) {
@@ -1541,10 +1565,11 @@ _result
         var b = opts.filter(function (o) { return o.textContent === w.t; })[0];
         if (!b) return false;
         opts.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
-        predicted = b; runBtn.disabled = false;
-        status.textContent = 'Tipp gespeichert. Jetzt ausführen.';
+        predicted = b;
+        status.textContent = w.g ? '' : 'Tipp gespeichert. Jetzt ausführen.';
         if (w.g) { vorhersageLief = true; zeigeTipp(); }
-        syncReset();
+        knoepfe();
+        syncStdinBox(); syncReset();
       });
     }
 
@@ -1552,7 +1577,36 @@ _result
       var s = el('span', cls ? { class: cls } : null); s.textContent = text; out.appendChild(s); ansEnde(out);
     }
 
-    var running = false;
+    /* Ausgabe von vornherein (Merken-Karten; bei Vorhersagen nach der Antwort): im Build berechnet, ohne Python zu laden */
+    var vorab = box.getAttribute('data-ausgabe');
+    function zeigeVorab() { if (vorab != null && curCode() === original) { out.textContent = ''; append(vorab); out.scrollTop = 0; } }
+    var zeilen = parseInt(box.getAttribute('data-zeilen') || '0', 10);
+    if (/^\s*(from|import) roboter\b/m.test(original)) box.style.setProperty('--k-aus-hoehe', '25rem');   // Halle samt Bedienleiste
+    else if (zeilen) box.style.setProperty('--k-aus-hoehe', 'calc(' + Math.min(14, Math.max(2, zeilen)) + ' * 1lh + 2 * var(--sp-3))');
+    syncStdinBox();
+    if (warte) status.textContent = 'Tipp deine Vermutung an.';
+    else if (!predict) zeigeVorab();
+
+    var running = false, hatteFokus = null;
+    /* Vor der Antwort sind beide Knöpfe gesperrt, denn auch „Schritt für Schritt“ zeigt die Ausgabe. „Zurücksetzen“ wartet das Ende
+       eines Laufs ab, sonst erschiene dessen Ausgabe danach. In einer Vorhersage ist „Ausführen“ nach der Antwort der Hauptknopf. */
+    function knoepfe() {
+      var zu = !!warte || !!(predict && !predicted);
+      runBtn.disabled = !!running || zu;
+      stepBtn.disabled = !!running || zu;
+      resetBtn.disabled = !!running;
+      runBtn.classList.toggle('k-btn--ghost', !(predict && predicted && !vorhersageLief));
+    }
+    knoepfe();
+    /* Ein gesperrter Knopf verliert den Tastaturfokus: nach dem Lauf zurückgeben, wenn er nirgends sonst steht */
+    function laeuft(an) {
+      if (an && !running) hatteFokus = [runBtn, stepBtn].indexOf(document.activeElement) >= 0 ? document.activeElement : null;
+      running = an; knoepfe();
+      if (!an && hatteFokus) {
+        if (!document.activeElement || document.activeElement === document.body) hatteFokus.focus({ preventScroll: true });
+        hatteFokus = null;
+      }
+    }
     function busyStatus(text) {
       status.innerHTML = '';
       status.appendChild(el('span', { class: 'k-spinner', 'aria-hidden': 'true' }));
@@ -1585,22 +1639,23 @@ _result
             onErr: function (t) { cap(t, 'err'); }
           }, rich)).then(function (r) { rich.finish(); return r; }, function (e) { rich.finish(); throw e; });
         },
+        veraltet: function () { return curCode() !== termCode ? 'Code geändert. Starte das Programm neu mit „Ausführen“.' : null; },
         onWait: function () {
-          running = false; runBtn.disabled = false; abortBtn.hidden = false;
-          status.textContent = vizNachLauf ? 'Tippe die Eingaben, danach startet Schritt für Schritt.' : 'wartet auf Eingabe';
+          laeuft(false); abortBtn.hidden = false;
+          status.textContent = vizNachLauf ? 'Tippe erst die Eingaben.' : 'wartet auf Eingabe';
         },
-        onResume: function () { running = true; runBtn.disabled = true; abortBtn.hidden = true; busyStatus('läuft …'); },
+        onResume: function () { laeuft(true); abortBtn.hidden = true; busyStatus('läuft …'); },
         onEnd: function (r) {
           abortBtn.hidden = true;
           if (r.fail) loadFail(r.fail); else finish(r, term.hasOutput());
-          running = false; runBtn.disabled = false;
+          laeuft(false);
           var viz = vizNachLauf; vizNachLauf = false;
           if (viz && !r.fail && !r.timedOut) openViz(termCode, { inputs: term.inputs() });
         },
         onAbort: function (text) {
           abortBtn.hidden = true; vizNachLauf = false;
-          if (text) { append('(' + text + ')\n', 'sys'); status.textContent = text; }
-          running = false; runBtn.disabled = !!(predict && !predicted);
+          if (text) { append('(' + text + ')\n', 'sys'); status.textContent = text.split('.')[0]; }   // der ganze Satz steht in der Ausgabe
+          laeuft(false);
         }
       });
       return term;
@@ -1614,8 +1669,8 @@ _result
       if (term) term.stop();
       vizNachLauf = !!(opt && opt.viz);
       abortBtn.hidden = true;
-      running = true; runBtn.disabled = true; out.textContent = '';
-      busyStatus(!Py.worker ? 'Python wird geladen (einmalig, ca. 10 MB) …' : 'läuft …');
+      laeuft(true); out.textContent = '';
+      busyStatus(!Py.worker ? 'Python lädt (einmalig 10 MB) …' : 'läuft …');
       var code = curCode();
       if (termMode(code)) { termCode = code; getTerm().start(); return; }
       var gotOutput = false, cap = Py.kappe(append);
@@ -1630,7 +1685,7 @@ _result
       }).catch(function (err) {
         rich.finish();
         loadFail(err);
-      }).then(function () { running = false; runBtn.disabled = false; });
+      }).then(function () { laeuft(false); });
     }
     function openViz(code, o) {
       status.textContent = '';
@@ -1647,7 +1702,7 @@ _result
       if (term && term.complete() && termCode === code) { openViz(code, { inputs: term.inputs() }); return; }
       if (term && term.waiting() && termCode === code) {
         vizNachLauf = true;
-        status.textContent = 'Tippe die Eingaben, danach startet Schritt für Schritt.';
+        status.textContent = 'Tippe erst die Eingaben.';
         return;
       }
       if (running || runBtn.disabled) return;
@@ -1661,13 +1716,21 @@ _result
       if (window.KursEditor && window.KursEditor.setValue) { try { window.KursEditor.setValue(ta, original); } catch (e) { /* Textfeld genügt */ } }
       out.textContent = ''; status.textContent = 'zurückgesetzt';
       if (out._kRich) out._kRich.textContent = '';
-      if (predict) { box._kVorhersage.neu(); stVorhersage.loeschen(); status.textContent = 'zurückgesetzt. Erst tippen, dann ausführen.'; }
-      syncReset();
+      if (predict) { box._kVorhersage.neu(); stVorhersage.loeschen(); status.textContent = 'Tipp deine Vermutung an.'; }
+      else if (warte) status.textContent = 'Tipp deine Vermutung an.';   // die Ausgabe bliebe sonst nicht verborgen
+      else zeigeVorab();
+      knoepfe(); syncStdinBox(); syncReset();
       /* Mit Vorhersage ist „Ausführen“ jetzt gesperrt: Fokus auf die erste Antwort, sonst auf „Ausführen“ */
-      var fokus = runBtn.disabled ? $('.k-predict__opts button:not([disabled]), .k-predict input:not([disabled])', box) : runBtn;
+      var fokus = runBtn.disabled ? $('.k-predict__opts button:not([disabled]), .k-predict input:not([disabled])', box.closest('.k-try') || box) : runBtn;
       if (fokus) fokus.focus();
     });
-    box._kRunner = { run: run, ta: ta, stdinTa: stdinTa, out: out, terminal: function () { return term; } };
+    function frei() {
+      if (!warte) return;
+      warte = false; box.removeAttribute('data-warte');
+      status.textContent = '';
+      knoepfe(); syncStdinBox(); zeigeVorab(); syncReset();
+    }
+    box._kRunner = { run: run, frei: frei, ta: ta, stdinTa: stdinTa, out: out, terminal: function () { return term; } };
   }
 
   /* ── Jeder Python-Codeblock (pre > code) wird ein Runner ──── */
@@ -1690,6 +1753,9 @@ _result
     if (o.timeout) box.setAttribute('data-timeout', o.timeout);
     if (o.files) box.setAttribute('data-files', o.files);
     if (o.upload) box.setAttribute('data-upload', '');
+    if (o.ausgabe != null) box.setAttribute('data-ausgabe', o.ausgabe);
+    if (o.zeilen) box.setAttribute('data-zeilen', o.zeilen);
+    if (o.warte) box.setAttribute('data-warte', '');
     return box;
   }
   var NORUN_LATE = NORUN.replace('.k-q, .k-quiz, ', '');
@@ -1735,6 +1801,7 @@ _result
     })();
   }
   function releasePres(q, anker) {
+    $$('.k-runner[data-warte]', q).forEach(function (box) { if (box._kRunner) box._kRunner.frei(); });
     var pres = $$('pre[data-run="nach-antwort"]', q);
     if (anker && pres.length) halteStelle(anker);
     pres.forEach(function (pre) {
@@ -1746,8 +1813,10 @@ _result
   function convertPre(pre) {
     if (pre._kDone || !pre.parentNode) return;
     var late = pre.getAttribute('data-run') === 'nach-antwort';
-    if (late && !pre._kRelease) { if (runnableText(pre, true) != null) holdPre(pre); return; }
     var text = runnableText(pre, late);
+    /* Neben einer Vorhersage steht der Runner gleich da, aber gesperrt: Nach der Antwort kommt nur die Ausgabe dazu, nichts rutscht */
+    var karte = pre.closest('.k-try'), warte = late && text != null && !!(karte && $('.k-predict', karte));
+    if (late && !warte && !pre._kRelease) { if (text != null) holdPre(pre); return; }
     if (text == null) return;
     pre._kDone = true;
     var target = pre.parentNode.classList && pre.parentNode.classList.contains('k-copy') ? pre.parentNode : pre;
@@ -1757,6 +1826,7 @@ _result
       timeout: pre.getAttribute('data-timeout'),
       files: pre.getAttribute('data-files') || code.getAttribute('data-files'),
       upload: pre.hasAttribute('data-upload') || code.hasAttribute('data-upload'),
+      ausgabe: pre.getAttribute('data-ausgabe'), zeilen: pre.getAttribute('data-zeilen'), warte: warte,
       label: pre.getAttribute('aria-label')
     });
     target.parentNode.replaceChild(box, target);
@@ -2017,13 +2087,28 @@ _result
     }).observe(document.body, { childList: true, subtree: true });
   }
 
+  /* Platz für die Auflösung vorab: längste falsche Antwort samt Erklärung, unsichtbar (kein Sprung beim Antippen) */
+  function platzVorab(res, opts, expl, zusatz) {
+    var lang = opts.map(function (o) { return o.textContent; }).sort(function (a, b) { return b.length - a.length; })[0] || '';
+    res.innerHTML = ''; res.style.minHeight = '';
+    res.classList.add('is-vorab'); res.setAttribute('aria-hidden', 'true');
+    res.appendChild(el('strong', { text: 'Dein Tipp war „' + lang + '“.' + zusatz }));
+    if (expl) { var vor = el('span'); vor.innerHTML = expl.innerHTML; $$('[id]', vor).forEach(function (n) { n.removeAttribute('id'); }); res.appendChild(vor); }
+  }
+  /* Auflösung kann kürzer sein als ihr Platz: Höhe halten, nichts rutscht hoch */
+  function platzFrei(res) {
+    if (res.offsetHeight) { res.style.boxSizing = 'border-box'; res.style.minHeight = res.offsetHeight + 'px'; }
+    res.classList.remove('is-vorab'); res.removeAttribute('aria-hidden');
+    res.innerHTML = '';
+  }
+
   /* ── Vorhersage ohne Code ────────────────────────────────────
      Steht in einem .k-try kein Runner (z. B. nur ein Plan zum Lesen), gibt es nichts auszuführen:
      Der Klick auf eine Antwort löst sofort auf und speichert den Stand (tipp:<Kennung>, g = 1). */
   function initVorhersageOhneRunner(predict) {
     if (predict._kRunner || predict._kOhne) return;
     var tryBox = predict.closest('.k-try');
-    if (tryBox && $('.k-runner', tryBox)) return;
+    if (tryBox && $('.k-runner:not([data-warte])', tryBox)) return;
     predict._kOhne = true;
     var expl = $('.k-predict__expl', predict);
     if (expl) expl.hidden = true;
@@ -2034,17 +2119,17 @@ _result
     var opts = mische(optsOrig.slice());
     var frage = $('.k-predict__q', predict);
     var st = stand('tipp:' + kurzHash((frage ? frage.textContent : '') + '\n' + optsOrig.map(function (b) { return b.textContent + (b.hasAttribute('data-correct') ? '+' : ''); }).join('\n') + '\n'));
-    /* Platz für die Auflösung vorab: längste falsche Antwort samt Erklärung, unsichtbar (kein Sprung beim Antippen) */
-    var lang = opts.map(function (o) { return o.textContent; }).sort(function (a, b) { return b.length - a.length; })[0] || '';
-    res.classList.add('is-vorab'); res.setAttribute('aria-hidden', 'true');
-    res.appendChild(el('strong', { text: 'Dein Tipp war „' + lang + '“, das stimmt nicht. ' }));
-    if (expl) { var vor = el('span'); vor.innerHTML = expl.innerHTML; res.appendChild(vor); }
+    /* Kein Programm in der Karte: Die Auflösung steht im Fuß, vorher die Aufforderung */
+    if (tryBox && tryBox.classList.contains('k-karte') && $$('.k-predict', tryBox).length === 1 && !$('.k-runner, .a-task, pre[data-run="nach-antwort"]', tryBox)) {
+      var fuss = el('footer', { class: 'k-karte__fuss k-predict__fuss' });
+      fuss.appendChild(res); fuss.appendChild(el('p', { class: 'k-predict__bitte k-muted', text: 'Tipp deine Vermutung an.' }));
+      tryBox.appendChild(fuss);
+    }
+    platzVorab(res, opts, expl, ' Das stimmt nicht. ');
     function zeige(b, geklickt) {
       opts.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
       var gut = b.hasAttribute('data-correct');
-      if (res.offsetHeight) { res.style.boxSizing = 'border-box'; res.style.minHeight = res.offsetHeight + 'px'; }   // richtige Antwort ist kürzer: nichts rutscht hoch
-      res.classList.remove('is-vorab'); res.removeAttribute('aria-hidden');
-      res.innerHTML = '';
+      platzFrei(res);
       res.appendChild(el('strong', { text: gut ? 'Dein Tipp „' + b.textContent + '“ stimmt. ' : 'Dein Tipp war „' + b.textContent + '“, das stimmt nicht. ' }));
       if (expl) { var c = el('span'); c.innerHTML = expl.innerHTML; res.appendChild(c); }
       if (tryBox) setTimeout(function () { releasePres(tryBox, geklickt ? b : null); }, 0);

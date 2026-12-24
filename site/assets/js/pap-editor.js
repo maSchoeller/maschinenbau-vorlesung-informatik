@@ -780,7 +780,7 @@
       if (!a || !a.runPython) { banner(false, 'Die Prüfung braucht aufgaben.js und kurs.js auf dieser Seite.'); return; }
       if (!tests) { banner(false, 'Für diese Aufgabe sind keine Tests hinterlegt.'); return; }
       running = true; bCheck.disabled = true; status.textContent = '';
-      status.appendChild(el('span', { class: 'k-spinner', 'aria-hidden': 'true' })); status.appendChild(doc.createTextNode(root.KursPy && !root.KursPy.worker ? 'Python wird geladen (einmalig, ca. 10 MB) …' : 'läuft …'));
+      status.appendChild(el('span', { class: 'k-spinner', 'aria-hidden': 'true' })); status.appendChild(doc.createTextNode(root.KursPy && !root.KursPy.worker ? 'Python lädt (einmalig 10 MB) …' : 'läuft …'));
       var geprueft = ctl.codeText();
       a.runPython('test', geprueft, [], tests, 'programm', timeout).then(function (r) {
         running = false; bCheck.disabled = false; status.textContent = '';

@@ -9,7 +9,7 @@
 
 :root {
   /* Farben: dhbw-base.css (Farbrollen, helle und dunkle Werte) */
-  --k-measure:    93ch;              /* Lesespalte (ein Drittel breiter als zuvor 70ch) */
+  --k-measure:    48rem;             /* eine Spalte für alles: Text, Karten, Tabellen, Videos (DESIGN.md Regel 6) */
   /* Icon-Masken für CSS-Zustände (gleiche Pfade wie in img/icons.svg) */
   --ic-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.4 4.4L19 7.4'/%3E%3C/svg%3E");
   --ic-x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 6.5l11 11M17.5 6.5l-11 11'/%3E%3C/svg%3E");
@@ -37,7 +37,7 @@ a:hover { color: var(--akzent-text); text-decoration-thickness: 2px; }
 .k-small { font-size: var(--fs-sm); }
 [hidden] { display: none !important; }
 
-/* Lesespalte: Text höchstens 93 Zeichen breit, Medien dürfen breiter sein */
+/* Lesespalte */
 :where(.l-content, .k-wrap) :where(p, ul, ol, dl, h3, h4, blockquote, .hinweis) { max-width: var(--k-measure); }
 
 /* ── Kopfzeile / Navigation ─────────────────────────────────── */
@@ -112,7 +112,7 @@ a:hover { color: var(--akzent-text); text-decoration-thickness: 2px; }
 .k-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
   min-height: 44px; padding: 8px 18px; font: inherit; font-weight: 600; font-size: var(--fs-base);
-  background: var(--red-dark); color: var(--auf-farbe); border: 2px solid var(--red-dark); border-radius: var(--r-base);
+  background: var(--red-dark); color: var(--auf-farbe); border: 1px solid var(--red-dark); border-radius: var(--r-base);
   cursor: pointer; text-decoration: none; line-height: 1.2;
 }
 .k-btn:hover { background: var(--red-druck); border-color: var(--red-druck); color: var(--auf-farbe); text-decoration: none; }
@@ -155,6 +155,58 @@ a:hover { color: var(--akzent-text); text-decoration-thickness: 2px; }
 .k-figure img { width: 100%; border-radius: var(--r-card); }
 .k-figure figcaption { font-size: var(--fs-sm); color: var(--k-muted); margin-top: var(--sp-2); }
 
+/* ── Karten (DESIGN.md Regeln 2 und 20) ─────────────────────────
+   Alles zum Bedienen (Vorhersage, Ausprobieren, Übung, Frage: rotes Symbol) und Nachschlagen (Merken, Video: graues Symbol).
+   Kopf und Fuß laufen bis an die Kante, auch wenn der Fuß tief im Baustein steht. Eine Karte steckt nie in einer Karte. */
+.k-karte { --kr: 20px; margin: var(--k-block-gap) 0 28px; padding: 0 var(--kr) var(--kr); background: var(--karte); border: 1px solid var(--border); border-radius: 12px; min-width: 0; max-width: 100%; box-sizing: border-box; overflow: clip; }
+.k-karte > * + * { margin-top: var(--sp-4); }
+.k-karte > .k-karte__kopf + * { margin-top: 18px; }
+.k-karte__kopf { display: flex; align-items: center; gap: 10px; min-height: 52px; margin: 0 calc(-1 * var(--kr)); padding: 6px var(--kr); border-bottom: 1px solid var(--k-line); box-sizing: border-box; }
+.k-karte__kopf > .k-ic { width: 20px; height: 20px; color: var(--k-muted); vertical-align: 0; }
+.k-karte--tun > .k-karte__kopf > .k-ic { color: var(--akzent-text); }
+.k-karte__art { flex: none; font-size: var(--fs-sm); color: var(--k-muted); }
+.k-karte .k-karte__kopf > :is(h3, h4, .k-q__title) { flex: 1 1 auto; min-width: 0; margin: 0; font-size: var(--fs-base); font-weight: 600; line-height: 1.3; }
+.k-karte__kopf > .k-karte__neben { margin-top: 0; }
+.k-karte__neben { flex: none; display: flex; align-items: center; gap: 10px; margin-left: auto; font-size: var(--fs-sm); color: var(--k-muted); }
+.k-karte .k-karte__fuss { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; min-height: 68px; margin: var(--kr) calc(-1 * var(--kr)) calc(-1 * var(--kr)); padding: 12px var(--kr); background: var(--karte-fuss); border-top: 1px solid var(--k-line); font-size: var(--fs-sm); line-height: 1.45; box-sizing: border-box; }
+.k-karte__sag { flex: 1 1 14rem; min-width: 0; }
+.k-karte__knoepfe { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+/* Karte mit einem Programm: Code und Ausgabe oben, Knopfleiste und Status als Fuß der Karte. Der Runner löst sich dafür auf
+   (display: contents), sein Aufbau bleibt. --zwei: Code und Ausgabe links, Frage oder Text rechts. */
+.k-karte--lauf { display: grid; grid-template-columns: minmax(0, 1fr); }
+/* In einer Karte steht die Ausgabe immer unter dem Code: nebeneinander bliebe je Seite zu wenig Platz für eine Codezeile */
+.k-karte .k-lauf { container: none; }
+.k-karte .k-lauf .ke .cm-editor { font-size: 16px; }
+.k-karte--lauf > .k-runner { display: contents; }
+.k-karte--lauf .k-lauf { margin-top: var(--sp-4); }
+.k-karte--lauf .k-lauf :is(.k-lauf__code .ke, .k-lauf__code > textarea) { border-radius: var(--r-base) var(--r-base) 0 0; }
+.k-karte--lauf .k-lauf .k-lauf__aus { border-top: 1px solid var(--code-linie); }
+.k-karte--lauf .k-runner__bar { order: 9; min-height: 68px; margin: var(--kr) calc(-1 * var(--kr)) calc(-1 * var(--kr)); padding: 12px var(--kr); background: var(--karte-fuss); border-top: 1px solid var(--k-line); border-radius: 0; box-sizing: border-box; }
+.k-karte--lauf .k-runner__bar .k-runner__status { order: -1; flex: 1 1 8rem; text-align: left; white-space: normal; line-height: 1.3; }
+/* Mit dem Umschalter für Eingaben hat der Fuß zwei feste Zeilen: oben Umschalter und Werkbank, unten Status und Knöpfe.
+   So ist für „Abbrechen“ und „Zurücksetzen“ Platz, ohne dass der Fuß beim Erscheinen wächst. */
+.k-karte--lauf .k-runner__bar:has(> .k-imodus:not([hidden]))::before { content: ""; order: -2; flex: 0 0 100%; height: 0; }
+.k-karte--lauf .k-runner__bar > .k-imodus { order: -4; }
+.k-karte--lauf .k-runner__bar > .k-imodus:not([hidden]) ~ .wb-knopf { order: -3; margin-left: auto; }
+.k-karte--lauf > .k-runner ~ * { margin-top: var(--sp-4); }
+@media (min-width: 700px) {
+  .k-karte--zwei { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); column-gap: var(--kr); align-items: start; }
+  .k-karte--zwei > *, .k-karte--zwei .k-runner__bar { grid-column: 1 / -1; }
+  .k-karte--zwei > :is(pre, .k-copy), .k-karte--zwei .k-lauf { grid-column: 1; grid-row: 2; }
+  .k-karte--zwei > :is(.k-predict, .a-syntax__text) { grid-column: 2; grid-row: 2; }
+  .k-karte--zwei > .k-karte__kopf ~ :is(pre, .k-copy, .k-predict, .a-syntax__text), .k-karte--zwei .k-lauf { margin-top: 18px; }
+  /* Ist die rechte Spalte höher, füllt die Ausgabe den Rest */
+  .k-karte--zwei .k-lauf { align-self: stretch; display: grid; }
+  .k-karte--zwei .k-lauf__raster { grid-template-rows: auto 1fr; }
+  .k-karte--zwei .k-lauf__aus { display: flex; flex-direction: column; }
+  .k-karte--zwei .k-lauf__ausinnen { flex: 1 0 var(--k-aus-hoehe, 10rem); min-height: 0; height: 0; }
+}
+/* Bearbeitungsstand im Kopf: Kreis und Wort */
+.k-status { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--k-muted); }
+.k-status::before { content: ""; width: 10px; height: 10px; border: 2px solid var(--linie-feld); border-radius: 50%; box-sizing: border-box; }
+.k-status.is-ok { color: var(--k-ok); }
+.k-status.is-ok::before { background: var(--k-ok); border-color: var(--k-ok); }
+
 /* ── Hinweise: genau drei Typen, linke Linie + heller Hintergrund ── */
 .hinweis { padding: var(--sp-4) var(--sp-5); margin: var(--k-block-gap) 0; border-left: 3px solid var(--k-info); background: var(--k-info-bg); }
 .hinweis__title { display: block; margin-bottom: 2px; font-weight: 700; }
@@ -176,24 +228,147 @@ a:hover { color: var(--akzent-text); text-decoration-thickness: 2px; }
 
 
 /* ── Video, Explorables ─────────────────────────────────────── */
-.k-video { margin: var(--k-block-gap) 0; max-width: 100%; }
-.k-video video { display: block; width: 100%; aspect-ratio: 16 / 9; background: var(--video-bg); border-radius: var(--r-card); }
-.k-video__missing { padding: var(--sp-5); color: var(--auf-farbe); background: var(--code-bg); text-align: center; border-radius: var(--r-card); }
-.k-video figcaption { margin-top: var(--sp-2); color: var(--k-muted); font-size: var(--fs-sm); }
+.k-video { max-width: 100%; }
+.k-video > :is(video, .k-video__missing) { margin: 0 calc(-1 * var(--kr, 0px)); }
+.k-video video { display: block; width: calc(100% + 2 * var(--kr, 0px)); max-width: none; aspect-ratio: 16 / 9; background: var(--video-bg); }
+.k-video__missing { padding: var(--sp-5); color: var(--auf-farbe); background: var(--code-bg); text-align: center; }
+.k-video > .k-karte__kopf + :is(video, .k-video__missing) { margin-top: 0; }
+.k-video figcaption { margin-top: 14px; color: var(--k-muted); font-size: var(--fs-sm); max-width: none; }
 
-.k-explorable { margin: var(--sp-6) 0 0; }
-.k-explorable__lead { color: var(--k-muted); margin: var(--sp-2) 0 var(--sp-4); }
+.k-explorable__lead { max-width: none; }
+
+/* ── Bausteine: gemeinsame Bedienteile (DESIGN.md Regel 23) ──────
+   Jeder Baustein („Ausprobieren“) setzt sich aus diesen Teilen zusammen. In vNN.css steht nur, was es nur dort gibt.
+   Aufbau im Halter: Einstellungen (.b-reihe), Schaubild oder Programm, zuletzt der Kartenfuß (.k-karte__fuss) mit
+   Rückmeldung (.k-karte__sag) links und Knöpfen (.k-karte__knoepfe) rechts. Umbruch nach Kartenbreite, nicht nach Fenster. */
+.k-explorable > [data-explorable] { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); container: baustein / inline-size; }
+.k-explorable > [data-explorable] > * { margin-top: 0; margin-bottom: 0; min-width: 0; }
+.k-explorable > [data-explorable] > .k-karte__fuss { margin: 4px calc(-1 * var(--kr)) calc(-1 * var(--kr)); }
+.k-explorable > [data-explorable] > .k-sr { position: absolute; }
+.k-explorable .k-karte__sag { margin: 0; }
+.k-explorable .k-karte__fuss--hoch { min-height: 88px; }
+:is(.b-reihe, .b-zwei, .b-spalte, .b-knopf, .b-feld, .b-bits, .b-tafel, .b-code, .b-aus, .b-titel, .b-schalter, .b-stufe, .b-seg, .b-wahl)[hidden] { display: none; }
+.b-reihe { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.b-spalte { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
+.b-spalte > *, .b-reihe > * { margin: 0; }
+.b-zwei { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.b-zwei--code { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; }
+@container baustein (max-width: 600px) { .b-zwei, .b-zwei--code { grid-template-columns: minmax(0, 1fr); } }
+:is(.b-mono, .b-code, .b-kasten, .b-bit, .b-seg.is-code, .b-wahl.is-code, .b-tafel td, input.b-feld) { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.b-titel { margin: 0; font-size: var(--fs-sm); font-weight: 600; line-height: 1.4; color: var(--k-muted); }
+.b-klein { margin: 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--k-muted); }
+.b-name { font-size: var(--fs-sm); font-weight: 600; }
+.b-mono { font-family: var(--dhbw-font-mono); font-variant-numeric: tabular-nums; }
+
+/* Knöpfe. --haupt: der eine nächste Schritt je Baustein. Gesperrt heißt blass, nie durchgestrichen. */
+.b-knopf { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 4px 16px; font: inherit; font-size: var(--fs-sm); font-weight: 600; line-height: 1.3; color: var(--text); background: var(--karte); border: 1px solid var(--linie-feld); border-radius: var(--r-base); cursor: pointer; box-sizing: border-box; }
+.b-knopf:hover { background: var(--flaeche-leise); }
+.b-knopf--haupt { background: var(--text); border-color: var(--text); color: var(--karte); }
+.b-knopf--haupt:hover { background: var(--text); }
+.b-knopf:is(:disabled, [aria-disabled="true"]), .b-knopf--haupt:is(:disabled, [aria-disabled="true"]) { background: transparent; border-color: var(--k-line); color: var(--text-sec); cursor: default; }
+
+/* Eins von mehreren: .b-seg als zusammenhängender Umschalter (2 bis 4 kurze Wörter), .b-wahl als einzelne Felder (mehr oder längere) */
+.b-seg { display: inline-flex; justify-self: start; max-width: 100%; padding: 2px; gap: 2px; background: var(--flaeche-leise); border: 1px solid var(--border); border-radius: var(--r-base); box-sizing: border-box; }
+.b-seg > button { min-width: 44px; min-height: 44px; padding: 0 14px; font: inherit; font-size: var(--fs-sm); font-weight: 600; color: var(--k-muted); background: none; border: 0; border-radius: 6px; cursor: pointer; }
+.b-seg > button:hover { color: var(--text); }
+.b-seg > button[aria-pressed="true"] { background: var(--karte); color: var(--text); box-shadow: 0 0 0 1px var(--linie-feld); }
+.b-seg > button:disabled { opacity: .55; cursor: default; }
+.b-wahl { display: flex; flex-wrap: wrap; gap: 8px; }
+.b-wahl > button { min-width: 44px; min-height: 44px; padding: 4px 14px; font: inherit; font-size: var(--fs-sm); font-weight: 600; color: var(--text); background: var(--karte); border: 1px solid var(--linie-feld); border-radius: var(--r-base); cursor: pointer; }
+.b-wahl > button:hover { background: var(--flaeche-leise); }
+.b-wahl > button[aria-pressed="true"] { background: var(--red-tint); border-color: var(--red-dark); color: var(--akzent-text); box-shadow: inset 0 0 0 1px var(--red-dark); }
+.b-seg.is-code > button, .b-wahl.is-code > button { font-family: var(--dhbw-font-mono); }
+
+/* Zahl schrittweise: Name, dann −, Wert, + in einem Rahmen */
+.b-stufe { display: inline-flex; align-items: center; gap: 10px; font-size: var(--fs-sm); font-weight: 600; }
+.b-stufe__rahmen { display: inline-flex; border: 1px solid var(--linie-feld); border-radius: var(--r-base); overflow: hidden; }
+.b-stufe__rahmen > button { width: 44px; height: 44px; padding: 0; font: inherit; font-size: 1.25rem; line-height: 1; color: var(--text); background: var(--flaeche-leise); border: 0; cursor: pointer; }
+.b-stufe__rahmen > button:hover { background: var(--flaeche-grau); }
+.b-stufe__rahmen > button:focus-visible { outline-offset: -3px; }
+.b-stufe__rahmen > button:is(:disabled, [aria-disabled="true"]) { color: var(--linie-feld); cursor: default; }
+.b-stufe__rahmen > output { display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0 6px; box-sizing: border-box; font-family: var(--dhbw-font-mono); font-size: var(--fs-base); font-variant-numeric: tabular-nums; border-inline: 1px solid var(--linie-feld); }
+
+/* An oder aus: Hebel links, Name rechts. Die Stellung steht im Hebel (rechts und rot = an) und im aria-checked. */
+.b-schalter { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0; font: inherit; font-size: var(--fs-sm); font-weight: 600; text-align: left; color: var(--text); background: none; border: 0; cursor: pointer; }
+.b-schalter__hebel { flex: none; position: relative; width: 44px; height: 26px; border-radius: 13px; background: var(--linie-feld); }
+.b-schalter__hebel::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--auf-farbe); }
+.b-schalter[aria-checked="true"] .b-schalter__hebel { background: var(--red-dark); }
+.b-schalter[aria-checked="true"] .b-schalter__hebel::after { transform: translateX(18px); }
+
+/* Eingaben: Name davor (.b-angabe) oder darüber (.b-angabe--oben) */
+.b-angabe { display: inline-flex; align-items: center; gap: 10px; min-width: 0; font-size: var(--fs-sm); font-weight: 600; }
+.b-angabe--oben { display: grid; gap: 6px; }
+.b-feld { min-height: 44px; max-width: 100%; padding: 0 10px; font: inherit; font-size: var(--fs-base); font-weight: 400; font-variant-numeric: tabular-nums; color: var(--text); background: var(--surface); border: 1px solid var(--linie-feld); border-radius: var(--r-base); box-sizing: border-box; }
+input.b-feld { font-family: var(--dhbw-font-mono); }
+.b-feld--zahl { width: 64px; text-align: center; padding: 0 4px; appearance: textfield; }
+.b-feld--zahl::-webkit-inner-spin-button { appearance: none; margin: 0; }
+.b-feld[aria-invalid="true"] { border-color: var(--k-bad); background: var(--k-bad-bg); color: var(--k-bad); }
+.b-regler { width: 100%; min-height: 44px; margin: 0; accent-color: var(--red-dark); }
+
+/* Bits: Stellenwert klein oben, 0 oder 1 groß darunter, Lücke nach vier. <span class="b-bit"> zeigt nur, <button> kippt. */
+.b-bits { display: flex; gap: 5px; }
+.b-bit { flex: 1 1 0; min-width: 0; max-width: 62px; height: 64px; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-family: var(--dhbw-font-mono); font-size: 1.375rem; font-weight: 500; line-height: 1.1; color: var(--text); background: var(--flaeche-leise); border: 1px solid var(--linie-feld); border-radius: var(--r-base); box-sizing: border-box; }
+button.b-bit { cursor: pointer; }
+button.b-bit[aria-disabled="true"] { cursor: default; }
+span.b-bit { border-color: var(--border); }
+.b-bits--acht > .b-bit:nth-child(5) { margin-left: 14px; }
+.b-bit > small { font-size: .8125rem; font-weight: 400; color: var(--k-muted); }
+.b-bit:is([aria-checked="true"], [aria-pressed="true"], .is-an) { background: var(--red-tint); border-color: var(--red-dark); color: var(--akzent-text); }
+.b-bit:is([aria-checked="true"], [aria-pressed="true"], .is-an) > small { color: var(--akzent-text); }
+.b-bit.is-jetzt { outline: 3px solid var(--k-focus); outline-offset: 1px; }
+/* Ergebnis rechts neben den Bits: Name klein, Zahl groß */
+.b-mitwert { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 24px; align-items: center; }
+.b-wert { min-width: 120px; padding-left: 24px; text-align: center; border-left: 1px solid var(--k-line); box-sizing: border-box; }
+.b-wert > small { display: block; font-size: .8125rem; color: var(--k-muted); }
+.b-wert > strong { display: block; font-family: var(--dhbw-font-mono); font-size: 2.25rem; font-weight: 500; line-height: 1.15; font-variant-numeric: tabular-nums; }
+@container baustein (max-width: 560px) { .b-mitwert { grid-template-columns: minmax(0, 1fr); } .b-wert { padding: 0; border: 0; text-align: left; } }
+
+/* Kästchen in einer Reihe (Zahlen, Listenplätze, Zeichen). is-an = dabei, is-jetzt = gerade dran, is-stopp = Grenze, gehört nicht dazu */
+.b-streifen { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.b-streifen > .b-kasten { margin: 0; }
+.b-kasten { flex: 1 1 0; min-width: 0; min-height: 52px; padding: 4px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: var(--dhbw-font-mono); line-height: 1.15; color: var(--k-muted); background: var(--karte); border: 1px solid var(--k-line); border-radius: 6px; box-sizing: border-box; }
+.b-kasten > small { min-height: 1.2em; font-family: var(--dhbw-font); font-size: .8125rem; }
+.b-kasten.is-an { color: var(--akzent-text); background: var(--red-tint); border-color: var(--red-dark); font-weight: 500; }
+.b-kasten.is-jetzt { color: var(--auf-farbe); background: var(--red-dark); border-color: var(--red-dark); font-weight: 600; }
+.b-kasten.is-stopp { color: var(--text); border: 1px dashed var(--text); }
+
+/* Programm, Zeile für Zeile, mit Ausgabe direkt darunter: der einzige dunkle Block */
+.b-code { background: var(--code-bg); color: var(--code-text); border-radius: var(--r-base); overflow: hidden; font-family: var(--dhbw-font-mono); font-size: .875rem; line-height: 1.65; }
+.b-code__zeilen { padding: 10px 0; overflow-x: auto; }
+.b-zeile { display: flex; gap: 10px; width: max-content; min-width: 100%; padding: 0 14px 0 10px; white-space: pre; box-sizing: border-box; border-left: 4px solid transparent; }
+.b-zeile__nr { flex: none; width: 1.4em; text-align: right; color: var(--code-dim); user-select: none; }
+.b-zeile.is-jetzt { background: var(--code-jetzt-bg); border-left-color: var(--code-mark); }
+.b-zeile.is-fehler { background: var(--code-fehler-bg); border-left-color: var(--code-err); }
+.b-aus { margin: 0; min-height: 40px; padding: 8px 14px; font: inherit; white-space: pre-wrap; overflow-y: auto; color: var(--code-text); background: var(--code-out-bg); box-sizing: border-box; }
+.b-aus.is-leer { color: var(--code-dim); }
+/* Mitschrift: Tabelle, die mit jedem Schritt wächst. Feste Höhe, damit nichts springt. */
+.b-tafel { overflow: auto; border: 1px solid var(--border); border-radius: var(--r-base); background: var(--karte); box-sizing: border-box; }
+.b-tafel table { width: 100%; margin: 0; border: 0; border-collapse: collapse; font-size: var(--fs-sm); line-height: 1.3; font-variant-numeric: tabular-nums; }
+.b-tafel :is(th, td) { padding: 6px 8px; text-align: center; font-weight: 400; border: 0; border-top: 1px solid var(--k-line); }
+.b-tafel td { font-family: var(--dhbw-font-mono); }
+.b-tafel thead th { position: sticky; top: 0; z-index: 1; font-weight: 600; color: var(--k-muted); background: var(--flaeche-leise); border-top: 0; }
+.b-tafel tbody tr.is-jetzt > * { background: var(--red-tint); color: var(--akzent-text); }
+.b-tafel--fest { height: 100%; min-height: 216px; }
+/* Ergebnisfeld für Text, der nicht in den Fuß passt */
+.b-feldtext { margin: 0; padding: 12px 14px; background: var(--flaeche-leise); border: 1px solid var(--k-line); border-radius: var(--r-base); }
+.b-leer { color: var(--k-muted); }
+@media (prefers-reduced-motion: no-preference) { .b-schalter__hebel, .b-schalter__hebel::after { transition: background-color .15s, transform .15s; } .b-knopf:active { transform: scale(.98); } }
+/* Aufklapper im Baustein */
+.b-auf { border-top: 1px solid var(--k-line); }
+.b-auf > summary { display: flex; align-items: center; min-height: 44px; font-size: var(--fs-sm); font-weight: 600; cursor: pointer; }
+.b-auf > summary::before { content: "+"; width: 1.4em; font-size: 1.2em; color: var(--akzent-text); }
+.b-auf[open] > summary::before { content: "−"; }
 .k-controls { display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-4); align-items: end; margin-bottom: var(--sp-4); }
 .k-field { display: grid; gap: 4px; font-size: var(--fs-sm); font-weight: 600; }
 .k-field input[type="text"], .k-field input[type="number"], .k-field select {
   font: inherit; font-family: var(--dhbw-font-mono); font-weight: 400; min-height: 44px; padding: 6px 10px;
-  border: 2px solid var(--linie-feld); border-radius: var(--r-base); background: var(--surface); color: var(--text); min-width: 0; max-width: 100%;
+  border: 1px solid var(--linie-feld); border-radius: var(--r-base); background: var(--surface); color: var(--text); min-width: 0; max-width: 100%;
 }
 .k-field input[type="range"] { width: min(100%, 360px); min-height: 44px; accent-color: var(--red-dark); }
-.k-seg { display: inline-flex; border: 2px solid var(--red-dark); border-radius: var(--r-base); overflow: hidden; }
+.k-seg { display: inline-flex; border: 1px solid var(--red-dark); border-radius: var(--r-base); overflow: hidden; }
 .k-seg button { font: inherit; font-weight: 600; font-size: var(--fs-sm); padding: 8px 14px; min-height: 44px; border: 0; background: var(--surface); color: var(--akzent-text); cursor: pointer; }
 .k-seg button[aria-pressed="true"] { background: var(--red-dark); color: var(--auf-farbe); }
-.k-seg button + button { border-left: 2px solid var(--red-dark); }
+.k-seg button + button { border-left: 1px solid var(--red-dark); }
 .k-presets { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .k-chip { font: inherit; font-size: var(--fs-sm); font-family: var(--dhbw-font-mono); padding: 6px 12px; min-height: 44px; border: 1.5px solid var(--border); background: var(--surface); border-radius: 999px; cursor: pointer; color: var(--text); }
 .k-chip:hover { border-color: var(--red); background: var(--red-tint); }
@@ -225,15 +400,20 @@ a:hover { color: var(--akzent-text); text-decoration-thickness: 2px; }
 .k-legend i { display: inline-block; width: 18px; height: 4px; vertical-align: middle; margin-right: 6px; }
 
 /* ── Ausprobieren: Vorhersage + Code-Runner ─────────────────── */
-.k-try { margin: var(--sp-6) 0 0; }
-.k-try > h3:first-child, .k-explorable > h3:first-child { margin-top: 0; }
-.k-predict { margin: var(--sp-3) 0; }
+.k-predict { margin: 0; }
+.k-karte > pre + .k-predict { margin-top: var(--sp-4); }
+.k-runhint { margin: var(--sp-2) 0 var(--sp-4); }
 .k-predict__q { font-weight: 600; margin-bottom: var(--sp-2); }
 .k-predict__opts { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
-.k-predict__opts button { font: inherit; font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); min-height: 44px; padding: 4px 16px; border: 2px solid var(--linie-feld); background: var(--surface); border-radius: var(--r-base); cursor: pointer; color: var(--text); }
-.k-predict__opts button[aria-pressed="true"] { background: var(--red-dark); border-color: var(--red-dark); color: var(--auf-farbe); }
-.k-predict__result:not(:empty) { margin-top: var(--sp-3); padding: var(--sp-3) var(--sp-4); border-left: 3px solid var(--k-info); background: var(--k-info-bg); font-size: var(--fs-sm); max-width: var(--k-measure); }
+.k-predict__opts button { font: inherit; font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); min-height: 44px; padding: 4px 16px; border: 1px solid var(--linie-feld); background: var(--surface); border-radius: var(--r-base); cursor: pointer; color: var(--text); }
+.k-predict__opts button[aria-pressed="true"] { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); font-weight: 600; }
+.k-predict__result:not(:empty) { margin-top: var(--sp-3); padding: var(--sp-3) var(--sp-4); border-left: 3px solid var(--k-info); background: var(--k-info-bg); font-size: var(--fs-sm); }
 .k-predict__result.is-vorab { visibility: hidden; }
+/* ohne Programm: die Auflösung steht im Fuß der Karte, bis dahin die Aufforderung */
+.k-predict__fuss { display: grid !important; }
+.k-predict__fuss > * { grid-area: 1 / 1; min-width: 0; margin: 0 !important; }
+.k-predict__fuss > .k-predict__result { padding: 0; border: 0; background: none; }
+.k-predict__fuss > .k-predict__result:not(.is-vorab) ~ .k-predict__bitte { visibility: hidden; }
 .k-runner { margin-top: var(--sp-3); }
 .k-runner__code {
   display: block; width: 100%; min-height: 6em; resize: vertical; font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); line-height: var(--lh-code);
@@ -274,11 +454,10 @@ a:hover { color: var(--akzent-text); text-decoration-thickness: 2px; }
 
 /* ── Quiz: Fragen stehen frei, Rückmeldung mit Symbol ───────── */
 .k-quiz { margin: var(--k-block-gap) 0; }
-.k-q { padding: var(--sp-5) 0; max-width: var(--k-measure); }
-.k-q__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); margin-bottom: var(--sp-2); }
-.k-q__title { font-weight: 700; }
-.k-q__pts { font-size: var(--fs-sm); white-space: nowrap; color: var(--k-muted); }
-.k-q__text { margin-bottom: var(--sp-3); }
+.k-quiz > .k-q { margin: 0 0 var(--sp-4); }
+.k-q__pts { white-space: nowrap; }
+.k-q__text { font-weight: 600; }
+.k-q__text .k-code { font-weight: 400; }
 .k-q fieldset { border: 0; min-width: 0; }
 .k-q__opt { display: flex; gap: var(--sp-3); align-items: flex-start; padding: 8px 12px; border-radius: var(--r-base); margin-bottom: 2px; cursor: pointer; min-height: 44px; }
 .k-q__opt:hover { background: var(--canvas); }
@@ -290,24 +469,33 @@ a:hover { color: var(--akzent-text); text-decoration-thickness: 2px; }
 .k-q__opt.is-right::after { visibility: visible; color: var(--k-ok); }
 .k-q__opt.is-wrong { background: var(--k-bad-bg); }
 .k-q__opt.is-wrong::after { content: "falsch"; visibility: visible; color: var(--k-bad); }
-.k-q__input { font: inherit; font-family: var(--dhbw-font-mono); min-height: 44px; padding: 6px 10px; border: 2px solid var(--linie-feld); border-radius: var(--r-base); width: min(100%, 22em); background: var(--surface); }
-.k-q__actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-3); min-height: 40px; }   /* bleibt stehen, wenn alle Knöpfe weg sind */
+.k-q__input { font: inherit; font-family: var(--dhbw-font-mono); min-height: 44px; padding: 6px 10px; border: 1px solid var(--linie-feld); border-radius: var(--r-card); width: min(100%, 22em); background: var(--surface); }
+.k-q__actions { flex: none; display: flex; flex-direction: row-reverse; flex-wrap: wrap; gap: var(--sp-2); min-height: 40px; }   /* bleibt stehen, wenn alle Knöpfe weg sind */
 @media (max-width: 1099px), (pointer: coarse) { .k-q__actions { min-height: 44px; } }
 .k-q__platz { display: grid; }
 .k-q__platz > * { grid-area: 1 / 1; min-width: 0; }
-.k-q__mass { visibility: hidden; }
-.k-q__fb, .k-q__mass { margin-top: var(--sp-3); padding: var(--sp-3) var(--sp-4); border-left: 3px solid; }
+/* Die Erklärung wird immer in derselben Breite gemessen (neben „Prüfen“), sonst wächst die Karte, sobald dort zwei Knöpfe stehen */
+.k-q > .k-karte__fuss { container-type: inline-size; }
+.k-q__mass { visibility: hidden; width: calc(100cqw - 112px); }
+.k-q__fb:focus { outline: none; }
+/* Nach der Auflösung wird der Code der Frage ausführbar: kleine Ausgabe, damit die Karte wenig wächst */
+.k-q .k-runner { --k-aus-hoehe: 5rem; }
+/* Rückmeldung im Fuß der Karte: links der Text, rechts oben die Knöpfe */
+.k-q > .k-karte__fuss { flex-wrap: nowrap; align-items: flex-start; }
+.k-q__platz { flex: 1 1 auto; min-width: 0; }
+.k-q__nr { align-self: start; padding-top: 11px; color: var(--k-muted); }
+.k-q__fb:not([hidden]) ~ .k-q__nr { visibility: hidden; }
+.k-q__fb, .k-q__mass { padding-top: 11px; }
 /* Platz für die Rückmeldung bleibt reserviert, damit beim Prüfen nichts nach unten rutscht */
-.k-q__fb { min-height: 110px; box-sizing: border-box; }
+.k-q__fb { min-height: 64px; box-sizing: border-box; }
 .k-q__fb[hidden] { display: block !important; visibility: hidden; }
-.k-q__fb.is-right { background: var(--k-ok-bg); border-color: var(--k-ok); }
-.k-q__fb.is-wrong { background: var(--k-bad-bg); border-color: var(--k-bad); }
+.k-q__fb.is-right > strong:first-child { color: var(--k-ok); }
+.k-q__fb.is-wrong > strong:first-child { color: var(--k-bad); }
 .k-q__fb strong:first-child, .k-q__mass strong:first-child { display: block; }
-.k-score { margin-top: var(--sp-4); display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-5); align-items: baseline; }
+.k-score { margin-top: var(--sp-5); display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-5); align-items: baseline; }
 .k-score__val { font-size: var(--fs-xl); font-weight: 700; color: var(--akzent-text); line-height: 1; }
 
 /* ── Code-Review (früher „KI-Spiegel“) ──────────────────────── */
-.k-mirror > * + * { margin-top: var(--sp-3); }
 .k-prompt__who { font-size: var(--fs-xs); font-weight: 700; color: var(--k-muted); margin-top: var(--k-block-gap); }
 .k-prompt { background: var(--canvas); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-base); font-style: italic; }
 .k-codelines { list-style: none; padding: 0; background: var(--code-bg); border-radius: var(--r-base); overflow-x: auto; counter-reset: ln; margin: var(--sp-2) 0; max-width: 100%; }
@@ -328,7 +516,6 @@ a:hover { color: var(--akzent-text); text-decoration-thickness: 2px; }
 .k-line.is-false::after { content: "   ← kein Fehler"; color: var(--code-sub); font-family: var(--dhbw-font); font-size: var(--fs-xs); text-decoration: none; display: inline-block; }
 .k-verdict { font-weight: 600; margin: var(--sp-3) 0; }
 @media (max-width: 1099px), (pointer: coarse) { .k-line { min-height: 44px; align-items: center; display: flex; } .k-codelines li::before { align-self: center; padding-top: 0; } }
-.k-mirror h3 { margin-top: var(--sp-6); }
 .k-mirror__task > * + * { margin-top: var(--sp-3); }
 
 /* ── Aufklappbares: Deep Dive, Dozierende ───────────────────── */
@@ -340,19 +527,25 @@ details[open].k-deep > summary::before, details[open].k-dozent > summary::before
 details.k-dozent > summary { color: var(--k-muted); }
 .k-deep__body, .k-dozent__body { padding: var(--sp-4) 0 var(--sp-3); }
 .k-deep__body > * + *, .k-dozent__body > * + * { margin-top: var(--sp-3); }
-.k-plan { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
-.k-plan th, .k-plan td { text-align: left; vertical-align: top; padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--border); }
-.k-plan th { border-bottom-width: 2px; }
 .k-plan td:first-child { white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; }
-.k-tablewrap { overflow-x: auto; max-width: 100%; }
+/* Tabellen: so breit wie ihr Inhalt, dünne Kontur, helle Kopfzeile (DESIGN.md Regel 21) */
+.k-tablewrap { width: fit-content; max-width: 100%; overflow-x: auto; background: var(--karte); border: 1px solid var(--border); border-radius: var(--r-card); }
+.k-types, .k-plan { width: auto; border-collapse: collapse; font-size: var(--fs-sm); line-height: 1.35; }
+:is(.k-types, .k-plan) :is(th, td) { padding: 7px 14px; border-top: 1px solid var(--k-line); text-align: left; vertical-align: top; }
+:is(.k-types, .k-plan) > :is(thead, tbody):first-of-type > tr:first-child > * { border-top: 0; }
+:is(.k-types, .k-plan) thead th { background: var(--karte-fuss); color: var(--k-muted); font-weight: 600; }
+
+/* Zahlentabellen (tabellen.mjs): gleich breite Spalten, jede 1 getönt, Linie nach vier Bits oder vor dem Ergebnis */
+.k-ziffern td, .k-ziffern thead th { min-width: 46px; box-sizing: border-box; text-align: center; }
+.k-ziffern td { font-family: var(--dhbw-font-mono); font-variant-ligatures: none; }
+.k-ziffern:has(tbody th) tr > th:first-child { text-align: left; }
+.k-ziffern td.is-an { background: var(--red-tint); color: var(--akzent-text); font-weight: 500; }
+.k-ziffern .is-gr { border-left: 1px solid var(--border); }
 
 /* Hilfsklassen für Lesetext */
 .k-term { background: var(--red-tint); padding: 0 .25em; border-radius: 3px; }
 code.k-i { font-family: var(--dhbw-font-mono); font-size: .9em; background: var(--code-bg-in); color: var(--akzent-text); padding: .1em .35em; border-radius: 3px; }
 .k-formula { font-family: var(--dhbw-font-mono); background: var(--canvas); padding: var(--sp-3) var(--sp-4); overflow-x: auto; margin: var(--sp-3) 0; border-radius: var(--r-base); }
-.k-types { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
-.k-types th, .k-types td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
-.k-types th { border-bottom: 2px solid var(--text); }
 
 /* Nummerierte Schritte (Startklar, Notebook) */
 .k-steps { counter-reset: s; list-style: none; padding: 0; display: grid; gap: var(--sp-3); }
@@ -426,6 +619,9 @@ body[data-page="lerneinheit"] .dhbw-header__inner { max-width: 1540px; }
 
 /* Nicht ausführbare Codeblöcke (Ausgaben, Tracebacks) dürfen nie die Seite verbreitern */
 pre[data-run="no"] { overflow-x: auto; max-width: 100%; }
+/* … und sehen aus wie die anderen Codeblöcke, nur ohne Knöpfe */
+pre[data-run="no"]:not(.a-spec *, .a-banner *) { padding: var(--sp-3) var(--sp-4); background: var(--code-bg); color: var(--code-text); border-radius: var(--r-base); font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); line-height: var(--lh-code); }
+pre[data-run="no"]:not(.a-spec *, .a-banner *) code { padding: 0; background: none; color: inherit; font: inherit; }
 
 /* ── Schaubilder (statisch): Ablaufketten, technische Skizzen, kleine Bildtafeln ──
    Regel: Grafik statt Absatz, wo ein Ablauf oder eine Größe sichtbar werden soll (DESIGN.md Regel 14).

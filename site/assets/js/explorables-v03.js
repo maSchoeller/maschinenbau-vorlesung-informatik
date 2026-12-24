@@ -70,61 +70,75 @@
     return n;
   }
 
+  /* ── Schalter, Lampe, Fuß ─────────────────────────────────── */
+  function schalterKnopf(name, fn) {
+    var z = el('span', { class: 'v03-schalter__zustand' });
+    var b = el('button', { type: 'button', class: 'b-schalter v03-schalter', role: 'switch', 'aria-checked': 'false' }, [
+      el('span', { class: 'b-schalter__hebel', 'aria-hidden': 'true' }), el('span', { class: 'v03-schalter__name', text: name }), z]);
+    b.addEventListener('click', fn);
+    return { knopf: b, zustand: z };
+  }
+  function setzeSchalter(s, an) {
+    s.knopf.setAttribute('aria-checked', an ? 'true' : 'false');
+    s.knopf.classList.toggle('is-an', !!an);
+    s.zustand.textContent = (an ? 'an' : 'aus') + ' · ' + an;
+  }
+  function lampe(titel) {
+    var z = el('span', { class: 'v03-lampe__zustand' });
+    var n = el('div', { class: 'v03-lampe' }, [el('span', { class: 'v03-lampe__licht', 'aria-hidden': 'true' }), el('span', { class: 'v03-lampe__name', text: titel }), z]);
+    return { knoten: n, zustand: z };
+  }
+  function setzeLampe(l, y) {
+    l.knoten.classList.toggle('is-an', !!y);
+    l.zustand.textContent = (y ? 'leuchtet' : 'aus') + ' · ' + y;
+  }
+  function markiere(zeilen, i) {
+    zeilen.forEach(function (tr, k) {
+      tr.classList.toggle('is-jetzt', k === i);
+      if (k === i) tr.setAttribute('aria-current', 'true'); else tr.removeAttribute('aria-current');
+    });
+  }
+  /* Kartenfuß mit der Rückmeldung, zugleich die Ansage für Vorleseprogramme */
+  function fuss(sag) { return el('div', { class: 'k-karte__fuss k-karte__fuss--hoch' }, [sag]); }
+  function sagEl() { return el('p', { class: 'k-karte__sag', role: 'status', 'aria-live': 'polite' }); }
+  /* Links Schalter und Lampen, rechts die Wahrheitstabelle */
+  function aufbau(links, rechts) {
+    return el('div', { class: 'b-zwei v03-bau' }, [el('div', { class: 'b-spalte' }, links), el('div', { class: 'b-tafel v03-tafel' }, rechts)]);
+  }
+
   /* ── Zwei Schalter, zwei Lampen ───────────────────────────── */
   function initSchalter(host) {
     var wert = { A: 0, B: 0 };
     host.textContent = '';
-    var knoepfe = {}, zustand = {};
+    var schalter = {};
     ['A', 'B'].forEach(function (n) {
-      var b = el('button', { type: 'button', class: 'v03-schalter', role: 'switch', 'aria-checked': 'false' });
-      var z = el('span', { class: 'v03-schalter__zustand' });
-      b.appendChild(el('span', { class: 'v03-schalter__name', text: 'Schalter ' + n }));
-      b.appendChild(el('span', { class: 'v03-schalter__hebel', 'aria-hidden': 'true' }));
-      b.appendChild(z);
-      b.addEventListener('click', function () { wert[n] = wert[n] ? 0 : 1; zeige(true); });
-      knoepfe[n] = b; zustand[n] = z;
+      schalter[n] = schalterKnopf('Schalter ' + n, function () { wert[n] = wert[n] ? 0 : 1; zeige(); });
     });
-    function lampe(titel) {
-      var z = el('span', { class: 'v03-lampe__zustand' });
-      var n = el('div', { class: 'v03-lampe' }, [el('span', { class: 'v03-lampe__licht', 'aria-hidden': 'true' }), el('span', { class: 'v03-lampe__name', text: titel }), z]);
-      return { knoten: n, zustand: z };
-    }
     var lUnd = lampe('Lampe A UND B'), lOder = lampe('Lampe A ODER B');
     var zeilen = TABELLE.map(function (z) {
       return el('tr', {}, [z.a, z.b, z.und, z.oder].map(function (v, i) { return el(i < 2 ? 'th' : 'td', i < 2 ? { scope: 'row' } : {}, [String(v)]); }));
     });
-    var tabelle = el('table', { class: 'k-types v03-tabelle' }, [
+    var tabelle = el('table', { class: 'v03-tabelle' }, [
       el('caption', { class: 'k-sr', text: 'Wahrheitstabelle für A UND B und A ODER B; die Zeile der aktuellen Schalterstellung ist markiert' }),
       el('thead', {}, [el('tr', {}, ['A', 'B', 'A UND B', 'A ODER B'].map(function (t) { return el('th', { scope: 'col', text: t }); }))]),
       el('tbody', {}, zeilen)
     ]);
-    var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
-    function zeige(ansagen) {
-      ['A', 'B'].forEach(function (n) {
-        knoepfe[n].setAttribute('aria-checked', wert[n] ? 'true' : 'false');
-        knoepfe[n].classList.toggle('is-an', !!wert[n]);
-        zustand[n].textContent = (wert[n] ? 'an' : 'aus') + ' · ' + wert[n];
-      });
+    var sag = sagEl();
+    function zeige() {
+      ['A', 'B'].forEach(function (n) { setzeSchalter(schalter[n], wert[n]); });
       var i = zeileVon(wert.A, wert.B), z = TABELLE[i];
-      [[lUnd, z.und], [lOder, z.oder]].forEach(function (p) {
-        p[0].knoten.classList.toggle('is-an', !!p[1]);
-        p[0].zustand.textContent = (p[1] ? 'leuchtet' : 'aus') + ' · ' + p[1];
-      });
-      zeilen.forEach(function (tr, k) {
-        tr.classList.toggle('is-jetzt', k === i);
-        if (k === i) tr.setAttribute('aria-current', 'true'); else tr.removeAttribute('aria-current');
-      });
-      if (ansagen) status.textContent = satz(wert.A, wert.B);
+      setzeLampe(lUnd, z.und); setzeLampe(lOder, z.oder);
+      markiere(zeilen, i);
+      sag.textContent = satz(wert.A, wert.B);
     }
-    zeige(false);
-    host.appendChild(el('div', { class: 'v03-schalter-bau' }, [
-      el('div', { class: 'v03-schalter-bau__links' }, [
-        el('div', { class: 'v03-schalterreihe', role: 'group', 'aria-label': 'Schalter' }, [knoepfe.A, knoepfe.B]),
+    zeige();
+    [
+      aufbau([
+        el('div', { class: 'v03-schalterreihe', role: 'group', 'aria-label': 'Schalter' }, [schalter.A.knopf, schalter.B.knopf]),
         el('div', { class: 'v03-lampen' }, [lUnd.knoten, lOder.knoten])
-      ]),
-      el('div', { class: 'v03-schalter-bau__rechts' }, [tabelle]),
-      status
-    ]));
+      ], [tabelle]),
+      fuss(sag)
+    ].forEach(function (x) { host.appendChild(x); });
   }
 
   /* ── Drei Schalter ────────────────────────────────────────── */
@@ -132,67 +146,50 @@
     var wert = { A: 0, B: 0, C: 0 }, aktuell = AUSDRUECKE[0];
     var NAMEN = ['A', 'B', 'C'];
     host.textContent = '';
-    var knoepfe = {}, zustand = {};
+    var schalter = {};
     NAMEN.forEach(function (n) {
-      var b = el('button', { type: 'button', class: 'v03-schalter', role: 'switch', 'aria-checked': 'false' });
-      var z = el('span', { class: 'v03-schalter__zustand' });
-      b.appendChild(el('span', { class: 'v03-schalter__name', text: 'Schalter ' + n }));
-      b.appendChild(el('span', { class: 'v03-schalter__hebel', 'aria-hidden': 'true' }));
-      b.appendChild(z);
-      b.addEventListener('click', function () { wert[n] = wert[n] ? 0 : 1; zeige(true); });
-      knoepfe[n] = b; zustand[n] = z;
+      schalter[n] = schalterKnopf('Schalter ' + n, function () { wert[n] = wert[n] ? 0 : 1; zeige(); });
     });
-    var auswahl = el('select', { id: 'v03-drei-ausdruck', class: 'v03-auswahl' }, AUSDRUECKE.map(function (a) { return el('option', { value: a.id, text: a.text }); }));
-    var auswahlZeile = el('div', { class: 'v03-auswahlzeile' }, [el('label', { for: 'v03-drei-ausdruck', text: 'Ausdruck' }), auswahl]);
-    var lz = el('span', { class: 'v03-lampe__zustand' });
-    var lampeY = el('div', { class: 'v03-lampe' }, [el('span', { class: 'v03-lampe__licht', 'aria-hidden': 'true' }), el('span', { class: 'v03-lampe__name', text: 'Lampe Y' }), lz]);
-    var tabelleHost = el('div', { class: 'v03-drei-tabelle' });
-    var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
+    var auswahl = el('select', { id: 'v03-drei-ausdruck', class: 'b-feld v03-auswahl' }, AUSDRUECKE.map(function (a) { return el('option', { value: a.id, text: a.text }); }));
+    var auswahlZeile = el('div', { class: 'b-angabe b-angabe--oben v03-auswahlzeile' }, [el('label', { for: 'v03-drei-ausdruck', text: 'Ausdruck' }), auswahl]);
+    var lY = lampe('Lampe Y');
+    var tabelleHost = el('div');
+    var sag = sagEl();
     var zeilen = [];
     function baueTabelle() {
-      var daten = zeilenDrei(aktuell);
-      zeilen = daten.map(function (z) {
+      zeilen = zeilenDrei(aktuell).map(function (z) {
         var zellen = [z.a, z.b, z.c].map(function (v) { return el('th', { scope: 'row' }, [String(v)]); })
           .concat(z.hilf.map(function (v) { return el('td', {}, [String(v)]); }), [el('td', { class: 'v03-ergebnis' }, [String(z.y)])]);
         return el('tr', {}, zellen);
       });
       var kopf = ['A', 'B', 'C'].concat(aktuell.hilf, ['Y']);
       tabelleHost.textContent = '';
-      tabelleHost.appendChild(el('table', { class: 'k-types v03-tabelle' }, [
+      tabelleHost.appendChild(el('table', { class: 'v03-tabelle' }, [
         el('caption', { class: 'k-sr', text: 'Wahrheitstabelle für ' + aktuell.text + ' mit Hilfsspalten; die Zeile der aktuellen Schalterstellung ist markiert' }),
-        el('thead', {}, [el('tr', {}, kopf.map(function (t) { return el('th', { scope: 'col', text: t }); }))]),
+        el('thead', {}, [el('tr', {}, kopf.map(function (t, i) { return el('th', { scope: 'col', class: i === kopf.length - 1 ? 'v03-ergebnis' : '', text: t }); }))]),
         el('tbody', {}, zeilen)
       ]));
     }
-    function zeige(ansagen) {
-      NAMEN.forEach(function (n) {
-        knoepfe[n].setAttribute('aria-checked', wert[n] ? 'true' : 'false');
-        knoepfe[n].classList.toggle('is-an', !!wert[n]);
-        zustand[n].textContent = (wert[n] ? 'an' : 'aus') + ' · ' + wert[n];
-      });
-      var i = zeileVonDrei(wert.A, wert.B, wert.C), y = zeilenDrei(aktuell)[i].y;
-      lampeY.classList.toggle('is-an', !!y);
-      lz.textContent = (y ? 'leuchtet' : 'aus') + ' · ' + y;
-      zeilen.forEach(function (tr, k) {
-        tr.classList.toggle('is-jetzt', k === i);
-        if (k === i) tr.setAttribute('aria-current', 'true'); else tr.removeAttribute('aria-current');
-      });
-      if (ansagen) status.textContent = satzDrei(aktuell, wert.A, wert.B, wert.C);
+    function zeige() {
+      NAMEN.forEach(function (n) { setzeSchalter(schalter[n], wert[n]); });
+      var i = zeileVonDrei(wert.A, wert.B, wert.C);
+      setzeLampe(lY, zeilenDrei(aktuell)[i].y);
+      markiere(zeilen, i);
+      sag.textContent = satzDrei(aktuell, wert.A, wert.B, wert.C);
     }
     auswahl.addEventListener('change', function () {
       aktuell = AUSDRUECKE.filter(function (a) { return a.id === auswahl.value; })[0] || AUSDRUECKE[0];
-      baueTabelle(); zeige(true);
+      baueTabelle(); zeige();
     });
-    baueTabelle(); zeige(false);
-    host.appendChild(el('div', { class: 'v03-schalter-bau v03-drei-bau' }, [
-      el('div', { class: 'v03-schalter-bau__links' }, [
+    baueTabelle(); zeige();
+    [
+      aufbau([
         auswahlZeile,
-        el('div', { class: 'v03-schalterreihe', role: 'group', 'aria-label': 'Schalter' }, NAMEN.map(function (n) { return knoepfe[n]; })),
-        el('div', { class: 'v03-lampen' }, [lampeY])
-      ]),
-      el('div', { class: 'v03-schalter-bau__rechts' }, [tabelleHost]),
-      status
-    ]));
+        el('div', { class: 'v03-schalterreihe', role: 'group', 'aria-label': 'Schalter' }, NAMEN.map(function (n) { return schalter[n].knopf; })),
+        el('div', { class: 'v03-lampen' }, [lY.knoten])
+      ], [tabelleHost]),
+      fuss(sag)
+    ].forEach(function (x) { host.appendChild(x); });
   }
 
   function init() {

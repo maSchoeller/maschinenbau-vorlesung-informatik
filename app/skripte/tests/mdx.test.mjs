@@ -41,15 +41,15 @@ test('Vorhersage: Frage, Antworten mit [x], Auflösung', () => {
 });
 
 test('Quiz und Frage: Text mit Codeblock, Auswahl, Erklärung, Punktzahl', () => {
-  gleich('<div class="k-quiz" data-quiz="v07"><div class="k-q" data-type="mc" data-points="1" data-id="t1"><div class="k-q__head"><span class="k-q__title">T1 · Titel</span><span class="k-q__pts">1 Punkt</span></div>'
+  gleich('<div class="k-quiz" data-quiz="v07"><div class="k-q k-karte k-karte--tun" data-type="mc" data-points="1" data-id="t1"><header class="k-karte__kopf k-q__head"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="../assets/img/icons.svg#i-frage"></use></svg><span class="k-karte__art">Frage</span> <span class="k-q__title">T1 · Titel</span><span class="k-karte__neben"><span class="k-q__pts">1 Punkt</span></span></header>'
     + '<div class="k-q__text">Was gibt es aus?<pre class="k-code"><code>print(1)</code></pre>Freigeben?</div><ul class="k-q__options"><li>Ja</li><li data-correct>Nein, <code>x</code> fehlt</li></ul><div class="k-q__expl">Weil <code>x</code> fehlt.</div></div>'
-    + '<div class="k-q" data-type="num" data-points="3" data-id="t2" data-answer="63.7" data-tol="0.1"><div class="k-q__head"><span class="k-q__title">T2</span><span class="k-q__pts">3 Punkte</span></div><div class="k-q__text">Wie viel?</div></div>'
+    + '<div class="k-q k-karte k-karte--tun" data-type="num" data-points="3" data-id="t2" data-answer="63.7" data-tol="0.1"><header class="k-karte__kopf k-q__head"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="../assets/img/icons.svg#i-frage"></use></svg><span class="k-karte__art">Frage</span> <span class="k-q__title">T2</span><span class="k-karte__neben"><span class="k-q__pts">3 Punkte</span></span></header><div class="k-q__text">Wie viel?</div></div>'
     + '<div class="k-score" data-score aria-live="polite"></div></div>',
   '<Quiz id="v07">\n\n<Frage id="t1" typ="mc" punkte="1" titel="T1 · Titel">\n\nWas gibt es aus?\n\n```python class="k-code"\nprint(1)\n```\n\nFreigeben?\n\n- Ja\n- [x] Nein, <code>x</code> fehlt\n\n<Erklaerung>\n\nWeil <code>x</code> fehlt.\n\n</Erklaerung>\n\n</Frage>\n\n<Frage id="t2" typ="num" punkte="3" antwort="63.7" tol="0.1" titel="T2">\n\nWie viel?\n\n</Frage>\n\n</Quiz>\n');
 });
 
 test('Explorable mit Einleitung und Text ohne JavaScript', () => {
-  gleich('<div class="k-explorable"><h3>Titel</h3><p class="k-explorable__lead">Einleitung.</p><div data-explorable="pap" data-pap="haupt"></div><noscript><p>Ohne JavaScript.</p></noscript></div>',
+  gleich('<div class="k-explorable k-karte k-karte--tun"><header class="k-karte__kopf"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="../assets/img/icons.svg#i-ausprobieren"></use></svg><span class="k-karte__art">Ausprobieren</span> <h3>Titel</h3></header><p class="k-explorable__lead">Einleitung.</p><div data-explorable="pap" data-pap="haupt"></div><noscript><p>Ohne JavaScript.</p></noscript></div>',
     '<Explorable name="pap" titel="Titel" data-pap="haupt">\n\nEinleitung.\n\n<Ohne>\n\nOhne JavaScript.\n\n</Ohne>\n\n</Explorable>\n');
 });
 

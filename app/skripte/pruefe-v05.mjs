@@ -70,7 +70,7 @@ try {
 
   console.log('\n== range');
   await p.goto(BASIS + '/lektionen/v05-labor.html#a-for');
-  await p.locator('#a-for [data-explorable="range"] .v05-knopf').first().waitFor({ timeout: 30000 });
+  await p.locator('#a-for [data-explorable="range"] .b-stufe button').first().waitFor({ timeout: 30000 });
   const range = p.locator('[data-explorable="range"]');
   const druecke = async (name, mal) => { const b = range.getByRole('button', { name }); for (let i = 0; i < mal; i++) await b.click({ force: true }); return b; };
   const startMinus = await druecke('Start verkleinern', 6);

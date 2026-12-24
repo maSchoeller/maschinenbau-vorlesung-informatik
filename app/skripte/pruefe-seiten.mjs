@@ -154,7 +154,8 @@ async function vorhersageOhneRunner(page) {
       x.scrollIntoView();
       const falsch = [...x.querySelectorAll('.k-predict__opts button')].find((b) => !b.hasAttribute('data-correct'));
       falsch.click();
-      const res = x.querySelector('.k-predict__result').textContent;
+      const ziel = (x.closest('.k-karte') || x).querySelector('.k-predict__result');   // Auflösung im Fuß der Karte
+      const res = ziel.classList.contains('is-vorab') ? '' : ziel.textContent;
       return { t: falsch.textContent, pressed: falsch.getAttribute('aria-pressed'), res: res.slice(0, 40) + '…', erkl: res.length > 80, stimmtNicht: /stimmt nicht/.test(res) };
     }, i);
     if (gewaehlt.pressed !== 'true') fehler.push(`Vorhersage ${i + 1} ohne Code: Klick markiert die Antwort nicht`);
@@ -164,8 +165,8 @@ async function vorhersageOhneRunner(page) {
     await page.waitForTimeout(600);
     const danach = await page.evaluate((i) => {
       const x = [...document.querySelectorAll('.k-predict')].filter((y) => !y.closest('.k-try') || !y.closest('.k-try').querySelector('.k-runner'))[i];
-      const b = x.querySelector('button[aria-pressed="true"]');
-      return { t: b && b.textContent, res: x.querySelector('.k-predict__result').textContent.length };
+      const b = x.querySelector('button[aria-pressed="true"]'), ziel = (x.closest('.k-karte') || x).querySelector('.k-predict__result');
+      return { t: b && b.textContent, res: ziel.classList.contains('is-vorab') ? 0 : ziel.textContent.length };
     }, i);
     if (danach.t !== gewaehlt.t || !danach.res) fehler.push(`Vorhersage ${i + 1} ohne Code: der Stand kommt nach dem Neuladen nicht zurück`);
   }
@@ -508,8 +509,13 @@ async function main() {
           }
           /* Der feste Satz „Typen beachten: Text steht in Anführungszeichen.“ passt nur, wo Text vorkommt (ein Wert mit Anführungszeichen) */
           for (const t of document.querySelectorAll('.a-task[data-a="trace"]')) {
-            const sc = t.querySelector('script[type="application/json"]'), msg = t.querySelector('.a-trace__msg');
-            if (!sc || !msg || !/Typen beachten/.test(msg.textContent) || document.body.getAttribute('data-lesson') === 'V01') continue;   // Termin 01 behält den festen Satz (pruefe-stand.mjs prüft ihn)
+            const sc = t.querySelector('script[type="application/json"]'), msg = (t.closest('.k-karte') || t).querySelector('.a-trace__msg');
+            if (!sc || !msg) continue;
+            /* Die Frage steht erst im Fuß, wenn ein Feld den Fokus hat: jedes Feld einmal ansprechen, danach wie vorher */
+            const vorher = msg.textContent;
+            const fragen = [...t.querySelectorAll('.a-trace__in')].map((f) => { f.dispatchEvent(new FocusEvent('focus')); return msg.textContent; });
+            if (fragen.length && fragen.every((f) => f === vorher)) r.push('Ablauf „' + t.getAttribute('data-id') + '“: im Fuß erscheint beim Antippen eines Feldes keine Frage');
+            if (!fragen.some((f) => /Typen beachten/.test(f)) || document.body.getAttribute('data-lesson') === 'V01') continue;   // Termin 01 behält den festen Satz (pruefe-stand.mjs prüft ihn)
             const d = JSON.parse(sc.textContent);
             const text = (d.steps || []).some((st) => Object.values(st.set || {}).concat([st.out]).some((v) => /["']/.test(String(v || ''))));
             if (!text || d.sprache) r.push('Ablauf „' + t.getAttribute('data-id') + '“: der Satz „Typen beachten: Text steht in Anführungszeichen“ passt nicht (kein Text in den Werten)');

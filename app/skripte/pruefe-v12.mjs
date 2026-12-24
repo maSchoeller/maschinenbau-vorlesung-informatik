@@ -101,8 +101,8 @@ try {
   const ausgabe = w.locator('.v12-ausgabe');
   const bw = async () => (await liste(w.locator('.v12-tabelle tbody tr td:nth-child(3)'))).map((x) => x.replace(' (neu)', '')).join(',');
   pruefe(await startK(1000).getAttribute('aria-pressed') === 'true' && /bestwert = 1000/.test(await text(code.first())), 'im Ausgangszustand steht der Startwert auf 1000');
-  pruefe((await liste(code.locator('code'))).join('|') === 'bestwert = 1000|weiter = "ja"|while weiter == "ja":|anzahl = spiel()|if anzahl < bestwert:|bestwert = anzahl|print("Bestwert:", bestwert)', 'das Hauptprogramm steht da');
-  pruefe(await tab.count() === 0 && await ausgabe.isHidden(), 'im Ausgangszustand ist die Tabelle leer und nichts ausgegeben');
+  pruefe((await liste(code.locator('.v12-code__text'))).join('|') === 'bestwert = 1000|weiter = "ja"|while weiter == "ja":|anzahl = spiel()|if anzahl < bestwert:|bestwert = anzahl|print("Bestwert:", bestwert)', 'das Hauptprogramm steht da');
+  pruefe(await tab.count() === 0 && await ausgabe.evaluate((e) => e.classList.contains('is-leer')), 'im Ausgangszustand ist die Tabelle leer und nichts ausgegeben');
   pruefe((await liste(zahlWert)).join(',') === '6,4,7', 'Vorbelegung der Versuche: 6, 4, 7');
   pruefe(!/lief|übersprungen/.test(await text(w.locator('.v12-code'))), 'im Ausgangszustand ist keine Zeile als gelaufen markiert');
   await eine.click(); await eine.click(); await eine.click();
@@ -147,8 +147,8 @@ try {
   const aus = f.locator('.v12-ausgabe');
   pruefe(await faecher.count() === 4 && (await liste(f.locator('.v12-fach__wert'))).join(',') === '7,3,9,4', 'vier Fächer mit 7, 3, 9, 4');
   pruefe(await nummern() === '', 'im Ausgangszustand tragen die Fächer keine Nummern');
-  pruefe(/len\(punkte\) ergibt: \?/.test(await text(f)), 'im Ausgangszustand zeigt len ein „?“');
-  pruefe(await aus.isHidden() && await meld.isHidden(), 'im Ausgangszustand steht keine Ausgabe und keine Meldung da');
+  pruefe(!/len\(punkte\)/.test(await text(f)), 'im Ausgangszustand steht keine Länge da');
+  pruefe(await aus.evaluate((e) => e.classList.contains('is-leer')) && await meld.isHidden(), 'im Ausgangszustand steht keine Ausgabe und keine Meldung da');
   await nrFeld.fill('1');
   await lesenK.click();
   pruefe(/>>> punkte\[1\]\n3/.test(await text(aus)), 'punkte[1] liefert 3', await text(aus));
@@ -158,7 +158,7 @@ try {
   await p.keyboard.press('Enter');
   pruefe(/punkte\[0\]\n7/.test(await text(aus)), 'mit Enter im Nummernfeld liest der Baustein: punkte[0] ist 7');
   await lenK.click();
-  pruefe(/len\(punkte\) ergibt: 4/.test(await text(f)), 'len zeigt 4');
+  pruefe(/>>> len\(punkte\)\n4/.test(await text(aus)), 'len zeigt 4');
   await nrFeld.fill('4');
   await lesenK.click();
   pruefe(/IndexError: list index out of range/.test(await text(aus)), 'Nummer 4 gibt IndexError: list index out of range', await text(aus));
@@ -182,7 +182,7 @@ try {
   pruefe(await meld.isHidden(), 'beim Tippen verschwindet die Meldung');
   pruefe((await f.locator('[role="status"]').innerText()).length > 0, 'die Live-Ansage hat einen Text');
   await f.getByRole('button', { name: 'Von vorn' }).click();
-  pruefe(await nummern() === '' && (await liste(f.locator('.v12-fach__wert'))).join(',') === '7,3,9,4' && /ergibt: \?/.test(await text(f)) && await aus.isHidden(), '„Von vorn“ stellt den Ausgangszustand wieder her');
+  pruefe(await nummern() === '' && (await liste(f.locator('.v12-fach__wert'))).join(',') === '7,3,9,4' && !/len\(punkte\)/.test(await text(f)) && await aus.evaluate((e) => e.classList.contains('is-leer')), '„Von vorn“ stellt den Ausgangszustand wieder her');
   pruefe(!/[–—]/.test(await text(f)), 'kein Gedankenstrich im Baustein');
 
   pruefe(probleme.length === 0, 'keine Skriptfehler', probleme.slice(0, 3));

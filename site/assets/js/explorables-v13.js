@@ -229,17 +229,22 @@
     if (text !== undefined) n.textContent = text;
     return n;
   }
-  function aktion(text, leise) { return el('button', { type: 'button', class: 'v13-aktion' + (leise ? ' v13-aktion--leise' : ''), text: text }); }
-  function sperre(b, aus) { b.setAttribute('aria-disabled', aus ? 'true' : 'false'); b.classList.toggle('is-aus', !!aus); }
+  function aktion(text, haupt) { return el('button', { type: 'button', class: 'b-knopf' + (haupt ? ' b-knopf--haupt' : ''), text: text }); }
+  function sperre(b, aus) { b.setAttribute('aria-disabled', aus ? 'true' : 'false'); }
+  /* Kartenfuß: links die Rückmeldung (zugleich die Ansage für Vorleseprogramme), rechts die Knöpfe */
+  function fuss(sag, knoepfe) { return el('div', { class: 'k-karte__fuss k-karte__fuss--hoch' }, [sag, knoepfe.length ? el('div', { class: 'k-karte__knoepfe' }, knoepfe) : null]); }
+  function sagEl(klasse) { return el('p', { class: 'k-karte__sag' + (klasse ? ' ' + klasse : ''), role: 'status', 'aria-live': 'polite' }); }
+  function fuelle(n, kinder) { n.textContent = ''; kinder.forEach(function (c) { n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); }); }
+  function haenge(host, kinder) { kinder.forEach(function (c) { host.appendChild(c); }); }
   function prozent(x) { return (Math.round(x * 1000) / 10) + '%'; }
 
   /* ── nachbar ──────────────────────────────────────────────── */
-  var FELD = 440, RAND = 36;
+  var FELD = 380, RAND = 36;
   function px(x) { return RAND + (x / MAX_WERT) * (FELD - 2 * RAND); }
   function py(y) { return FELD - RAND - (y / MAX_WERT) * (FELD - 2 * RAND); }
-  function marke(b, klein) {
+  function marke(b) {
     /* Kreis für Lernen, Quadrat für Sport */
-    var r = klein ? 7 : 9, x = px(b.tempo), y = py(b.laut);
+    var r = 7, x = px(b.tempo), y = py(b.laut);
     return b.klasse === 'Lernen'
       ? sv('circle', { cx: x, cy: y, r: r, class: 'v13-m v13-m--lernen' })
       : sv('rect', { x: x - r, y: y - r, width: 2 * r, height: 2 * r, class: 'v13-m v13-m--sport' });
@@ -248,10 +253,12 @@
     var id = 'v13-nachbar-' + (++nr);
     var punkt = null, k = 1;
     host.textContent = '';
-    var tempo = el('input', { type: 'range', id: id + '-tempo', class: 'v13-regler', min: '0', max: String(MAX_WERT), step: '1', value: '5' });
-    var laut = el('input', { type: 'range', id: id + '-laut', class: 'v13-regler', min: '0', max: String(MAX_WERT), step: '1', value: '5' });
-    var tempoWert = el('output', { class: 'v13-wert', 'for': id + '-tempo', text: '–' });
-    var lautWert = el('output', { class: 'v13-wert', 'for': id + '-laut', text: '–' });
+    function regler(was, name) {
+      var feld = el('input', { type: 'range', id: id + '-' + was, class: 'b-regler v13-regler', min: '0', max: String(MAX_WERT), step: '1', value: '5' });
+      var wert = el('output', { class: 'b-mono v13-wert', 'for': id + '-' + was, 'aria-live': 'off', text: '–' });
+      return { feld: feld, wert: wert, zeile: el('div', { class: 'v13-reglerzeile' }, [el('label', { 'class': 'b-name', 'for': id + '-' + was, text: name + ' (0 bis ' + MAX_WERT + ')' }), wert, feld]) };
+    }
+    var tempo = regler('tempo', 'Tempo'), laut = regler('laut', 'Lautstärke');
     var knopf1 = el('button', { type: 'button', class: 'v13-wahl', 'aria-pressed': 'true', text: '1 Nachbar' });
     var knopf3 = el('button', { type: 'button', class: 'v13-wahl', 'aria-pressed': 'false', text: '3 Nachbarn' });
     var svg = sv('svg', { viewBox: '0 0 ' + FELD + ' ' + FELD, class: 'v13-feld', role: 'img', 'aria-label': 'Feld mit zehn Beispielliedern. Klick setzt ein neues Lied.' });
@@ -260,78 +267,76 @@
     for (i = 0; i <= MAX_WERT; i += 2) {
       svg.appendChild(sv('line', { x1: px(i), y1: py(0), x2: px(i), y2: py(MAX_WERT), class: 'v13-gitter' }));
       svg.appendChild(sv('line', { x1: px(0), y1: py(i), x2: px(MAX_WERT), y2: py(i), class: 'v13-gitter' }));
-      svg.appendChild(sv('text', { x: px(i), y: FELD - RAND + 18, class: 'v13-achse', 'text-anchor': 'middle' }, String(i)));
-      svg.appendChild(sv('text', { x: RAND - 8, y: py(i) + 4, class: 'v13-achse', 'text-anchor': 'end' }, String(i)));
+      svg.appendChild(sv('text', { x: px(i), y: FELD - RAND + 17, class: 'v13-achse', 'text-anchor': 'middle' }, String(i)));
+      svg.appendChild(sv('text', { x: RAND - 6, y: py(i) + 4, class: 'v13-achse', 'text-anchor': 'end' }, String(i)));
     }
     svg.appendChild(sv('rect', { x: px(0), y: py(MAX_WERT), width: px(MAX_WERT) - px(0), height: py(0) - py(MAX_WERT), class: 'v13-rahmen' }));
-    svg.appendChild(sv('text', { x: FELD / 2, y: FELD - 4, class: 'v13-achse v13-achse--name', 'text-anchor': 'middle' }, 'Tempo'));
-    svg.appendChild(sv('text', { x: 10, y: FELD / 2, class: 'v13-achse v13-achse--name', 'text-anchor': 'middle', transform: 'rotate(-90 10 ' + (FELD / 2) + ')' }, 'Lautstärke'));
+    svg.appendChild(sv('text', { x: FELD / 2, y: FELD - 3, class: 'v13-achse v13-achse--name', 'text-anchor': 'middle' }, 'Tempo'));
+    svg.appendChild(sv('text', { x: 11, y: FELD / 2, class: 'v13-achse v13-achse--name', 'text-anchor': 'middle', transform: 'rotate(-90 11 ' + (FELD / 2) + ')' }, 'Lautstärke'));
     svg.appendChild(ebeneLinien); svg.appendChild(ebeneBeispiele); svg.appendChild(ebeneNeu);
     BEISPIELE.forEach(function (b) {
       var g = sv('g', {});
-      g.appendChild(marke(b, false));
-      g.appendChild(sv('text', { x: px(b.tempo) + 12, y: py(b.laut) - 10, class: 'v13-beschr' }, b.nr + ' ' + b.klasse));
+      g.appendChild(marke(b));
+      /* Beispiel 5 liegt dicht unter 3: seine Schrift steht darunter */
+      g.appendChild(sv('text', { x: px(b.tempo) + (b.nr === 5 ? -8 : 10), y: py(b.laut) + (b.nr === 5 ? 21 : -8), class: 'v13-beschr' }, b.nr + ' ' + b.klasse));
       ebeneBeispiele.appendChild(g);
     });
-    var legende = el('p', { class: 'v13-legende k-small' }, [
-      'Kreis: Lernen. Quadrat: Sport. Raute: das neue Lied.'
+    var koerper = el('tbody');
+    var tafel = el('div', { class: 'b-tafel v13-nachbarn', role: 'region', 'aria-label': 'Die gewählten Nachbarn' }, [
+      el('table', {}, [el('thead', {}, [el('tr', {}, ['Nachbar', 'Klasse', 'Abstand'].map(function (t) { return el('th', { scope: 'col', text: t }); }))]), koerper])
     ]);
-    var hinweis = el('p', { class: 'k-small k-muted v13-hinweis-klein', text: HINWEIS_NACHBAR });
-    var ergebnis = el('p', { class: 'v13-ergebnis', text: '' });
-    var liste = el('ul', { class: 'v13-nachbarn', 'aria-label': 'Die gewählten Nachbarn' });
-    var jetzt = el('p', { class: 'v13-jetzt', text: NACHBAR_START });
-    var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
-    function zeige(ansagen) {
-      ebeneLinien.textContent = ''; ebeneNeu.textContent = ''; liste.textContent = '';
+    var ergebnis = el('strong', { class: 'v13-ergebnis', hidden: '' });
+    var sag = sagEl();
+    function zeige() {
+      ebeneLinien.textContent = ''; ebeneNeu.textContent = ''; koerper.textContent = '';
       knopf1.setAttribute('aria-pressed', k === 1 ? 'true' : 'false'); knopf3.setAttribute('aria-pressed', k === 3 ? 'true' : 'false');
-      if (!punkt) {
-        ergebnis.textContent = ''; ergebnis.hidden = true; jetzt.textContent = NACHBAR_START;
-        tempoWert.textContent = '–'; lautWert.textContent = '–';
-        if (ansagen) status.textContent = NACHBAR_START;
-        return;
-      }
-      var v = vorschlag(BEISPIELE, punkt, k);
-      v.nachbarn.forEach(function (n) {
-        var x1 = px(punkt.tempo), y1 = py(punkt.laut), x2 = px(n.tempo), y2 = py(n.laut);
-        ebeneLinien.appendChild(sv('line', { x1: x1, y1: y1, x2: x2, y2: y2, class: 'v13-linie' }));
-        var t = sv('text', { x: (x1 + x2) / 2 + 6, y: (y1 + y2) / 2 - 6, class: 'v13-abst' }, abstandText(n.abstand));
-        ebeneLinien.appendChild(t);
-        liste.appendChild(el('li', { class: 'v13-nachbarn__zeile' }, [
-          el('span', { class: 'v13-nachbarn__nr', text: 'Beispiel ' + n.nr }), el('span', { text: n.klasse }), el('span', { class: 'v13-nachbarn__abst', text: 'Abstand ' + abstandText(n.abstand) })
+      var v = punkt ? vorschlag(BEISPIELE, punkt, k) : null, nachbarn = v ? v.nachbarn : [];
+      /* immer drei Zeilen, damit die Tabelle ihre Höhe behält */
+      [0, 1, 2].forEach(function (j) {
+        var n = nachbarn[j];
+        koerper.appendChild(el('tr', {}, [
+          el('th', { scope: 'row', text: n ? 'Beispiel ' + n.nr : '\u00a0' }), el('td', { text: n ? n.klasse : '' }), el('td', { text: n ? abstandText(n.abstand) : '' })
         ]));
       });
-      var cx = px(punkt.tempo), cy = py(punkt.laut), r = 11;
+      ergebnis.hidden = !v; ergebnis.textContent = v ? satzVorschlag(v) : '';
+      tempo.wert.textContent = punkt ? String(punkt.tempo) : '–'; laut.wert.textContent = punkt ? String(punkt.laut) : '–';
+      if (!v) { fuelle(sag, [NACHBAR_START, ergebnis]); return; }
+      nachbarn.forEach(function (n) {
+        var x1 = px(punkt.tempo), y1 = py(punkt.laut), x2 = px(n.tempo), y2 = py(n.laut);
+        ebeneLinien.appendChild(sv('line', { x1: x1, y1: y1, x2: x2, y2: y2, class: 'v13-linie' }));
+        ebeneLinien.appendChild(sv('text', { x: (x1 + x2) / 2 + 6, y: (y1 + y2) / 2 - 6, class: 'v13-abst' }, abstandText(n.abstand)));
+      });
+      var cx = px(punkt.tempo), cy = py(punkt.laut), r = 10;
       ebeneNeu.appendChild(sv('polygon', { points: [cx + ',' + (cy - r), (cx + r) + ',' + cy, cx + ',' + (cy + r), (cx - r) + ',' + cy].join(' '), class: 'v13-m v13-m--neu' }));
-      tempoWert.textContent = String(punkt.tempo); lautWert.textContent = String(punkt.laut);
-      ergebnis.hidden = false; ergebnis.textContent = satzVorschlag(v);
-      jetzt.textContent = 'Neues Lied: Tempo ' + punkt.tempo + ', Lautstärke ' + punkt.laut + '. ' + (k === 1 ? '1 Nachbar.' : '3 Nachbarn.');
-      if (ansagen) status.textContent = jetzt.textContent + ' ' + satzNachbarn(v, k) + ' ' + satzVorschlag(v) + '.';
+      fuelle(sag, ['Neues Lied: Tempo ' + punkt.tempo + ', Lautstärke ' + punkt.laut + '. ', ergebnis]);
     }
     function setze(t, l) {
       punkt = { tempo: ganzGrenze(t), laut: ganzGrenze(l) };
-      tempo.value = String(punkt.tempo); laut.value = String(punkt.laut);
-      zeige(true);
+      tempo.feld.value = String(punkt.tempo); laut.feld.value = String(punkt.laut);
+      zeige();
     }
-    tempo.addEventListener('input', function () { setze(tempo.value, laut.value); });
-    laut.addEventListener('input', function () { setze(tempo.value, laut.value); });
+    tempo.feld.addEventListener('input', function () { setze(tempo.feld.value, laut.feld.value); });
+    laut.feld.addEventListener('input', function () { setze(tempo.feld.value, laut.feld.value); });
     svg.addEventListener('click', function (e) {
       var r = svg.getBoundingClientRect();
       if (!r.width) return;
       var fx = (e.clientX - r.left) / r.width * FELD, fy = (e.clientY - r.top) / r.height * FELD;
       setze((fx - RAND) / (FELD - 2 * RAND) * MAX_WERT, (FELD - RAND - fy) / (FELD - 2 * RAND) * MAX_WERT);
     });
-    knopf1.addEventListener('click', function () { k = 1; zeige(true); });
-    knopf3.addEventListener('click', function () { k = 3; zeige(true); });
-    zeige(false);
-    host.appendChild(el('div', { class: 'v13-nachbar' }, [
-      el('div', { class: 'v13-nachbar__links' }, [
-        el('div', { class: 'v13-reglerzeile' }, [el('label', { for: id + '-tempo', text: 'Tempo (0 bis ' + MAX_WERT + ')' }), tempo, tempoWert]),
-        el('div', { class: 'v13-reglerzeile' }, [el('label', { for: id + '-laut', text: 'Lautstärke (0 bis ' + MAX_WERT + ')' }), laut, lautWert]),
-        el('div', { class: 'v13-wahlgruppe', role: 'group', 'aria-label': 'Wie viele Nachbarn zählen' }, [knopf1, knopf3]),
-        jetzt, ergebnis, liste, hinweis, status
+    knopf1.addEventListener('click', function () { k = 1; zeige(); });
+    knopf3.addEventListener('click', function () { k = 3; zeige(); });
+    zeige();
+    haenge(host, [
+      el('div', { class: 'b-zwei v13-nachbar' }, [
+        el('div', { class: 'b-spalte' }, [svg, el('p', { class: 'b-klein', text: 'Kreis: Lernen. Quadrat: Sport. Raute: das neue Lied.' })]),
+        el('div', { class: 'b-spalte' }, [
+          el('div', { class: 'b-seg', role: 'group', 'aria-label': 'Wie viele Nachbarn zählen' }, [knopf1, knopf3]),
+          tempo.zeile, laut.zeile, tafel,
+          el('p', { class: 'b-klein', text: HINWEIS_NACHBAR })
+        ])
       ]),
-      el('div', { class: 'v13-nachbar__rechts' }, [svg, legende])
-    ]));
+      fuss(sag, [])
+    ]);
   }
 
   /* ── merker ───────────────────────────────────────────────── */
@@ -339,79 +344,75 @@
     var id = 'v13-merker-' + (++nr);
     var gewaehlt = LISTEN[0], s = merkerNeu(gewaehlt.werte);
     host.textContent = '';
-    var auswahl = el('select', { id: id + '-liste', class: 'v13-auswahl' });
+    var auswahl = el('select', { id: id + '-liste', class: 'b-feld' });
     LISTEN.forEach(function (l) { auswahl.appendChild(el('option', { value: l.schluessel, text: l.name })); });
-    var weiter = aktion('Nächstes Element'), vonVorn = aktion('Von vorn', true);
-    var kaesten = el('ol', { class: 'v13-kaesten', 'aria-label': 'Die Liste' });
-    var merkerWert = el('span', { class: 'v13-merker__wert' });
-    var merkerKasten = el('div', { class: 'v13-merker' }, [el('span', { class: 'v13-merker__name', text: 'kleinste' }), merkerWert]);
-    var zaehler = el('p', { class: 'v13-zaehler' });
-    var satz = el('p', { class: 'v13-jetzt' });
-    var ergebnis = el('p', { class: 'v13-ergebnis', hidden: '' });
-    var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
-    function zeige(ansagen, vorsatz) {
+    var weiter = aktion('Nächstes Element', true), vonVorn = aktion('Von vorn');
+    var kaesten = el('ol', { class: 'b-streifen v13-kaesten', 'aria-label': 'Die Liste' });
+    var merkerName = el('small'), merkerWert = el('strong', { class: 'v13-merker__wert' });
+    var merkerKasten = el('div', { class: 'b-wert v13-merker' }, [merkerName, merkerWert]);
+    var zaehler = el('p', { class: 'b-klein v13-zaehler' });
+    var ergebnis = el('strong', { class: 'v13-ergebnis', hidden: '' });
+    var sag = sagEl('v13-jetzt');
+    function zeige() {
       kaesten.textContent = '';
       s.werte.forEach(function (w, i) {
-        var klassen = 'v13-kasten' + (i === s.index ? ' is-jetzt' : '') + (i < s.index ? ' is-gesehen' : '');
-        var li = el('li', { class: klassen }, [el('span', { class: 'v13-kasten__wert', text: String(w) }), el('span', { class: 'v13-kasten__nr', text: 'Index ' + i })]);
+        var klassen = 'b-kasten v13-kasten' + (i === s.index ? ' is-jetzt' : '') + (i < s.index ? ' is-gesehen' : '');
+        var li = el('li', { class: klassen }, [el('span', { class: 'v13-kasten__wert', text: String(w) }), el('small', { class: 'v13-kasten__nr', text: 'Index ' + i })]);
         if (i === s.index) li.setAttribute('aria-current', 'step');
         kaesten.appendChild(li);
       });
+      merkerName.textContent = s.neu ? 'kleinste (neu)' : 'kleinste';
       merkerWert.textContent = s.merker === null ? 'leer' : String(s.merker);
       merkerKasten.classList.toggle('is-leer', s.merker === null);
       merkerKasten.classList.toggle('is-neu', !!s.neu);
       zaehler.textContent = satzZaehler(s.zaehler);
-      satz.textContent = satzMerker(s);
       ergebnis.hidden = !s.fertig;
-      if (s.fertig) ergebnis.textContent = 'Die kleinste Zahl ist ' + s.merker + '.';
-      sperre(weiter, s.fertig);
-      if (ansagen) status.textContent = (vorsatz || '') + satzMerker(s);
+      ergebnis.textContent = s.fertig ? 'Die kleinste Zahl ist ' + s.merker + '.' : '';
+      /* am Ende: der letzte Schritt und das Ergebnis; der Zählerstand steht schon darüber */
+      var schritt = satzMerker({ werte: s.werte, index: s.index, merker: s.merker, neu: s.neu, zaehler: s.zaehler, fertig: false });
+      fuelle(sag, s.fertig ? [schritt + ' ', ergebnis] : [schritt, ergebnis]);
+      sperre(weiter, s.fertig); sperre(vonVorn, s.index < 0);
     }
-    weiter.addEventListener('click', function () { if (weiter.getAttribute('aria-disabled') === 'true') return; s = merkerSchritt(s); zeige(true); });
-    vonVorn.addEventListener('click', function () { s = merkerNeu(gewaehlt.werte); zeige(true, 'Von vorn. '); });
-    auswahl.addEventListener('change', function () { gewaehlt = listeVon(auswahl.value); s = merkerNeu(gewaehlt.werte); zeige(true, 'Neue Liste. '); });
-    zeige(false);
-    host.appendChild(el('div', { class: 'v13-merkerbox' }, [
-      el('div', { class: 'v13-feldzeile' }, [el('label', { for: id + '-liste', text: 'Liste' }), auswahl]),
-      kaesten, merkerKasten, zaehler,
-      el('div', { class: 'v13-aktionen' }, [weiter, vonVorn]),
-      satz, ergebnis, status
-    ]));
+    weiter.addEventListener('click', function () { if (weiter.getAttribute('aria-disabled') === 'true') return; s = merkerSchritt(s); zeige(); });
+    vonVorn.addEventListener('click', function () { if (vonVorn.getAttribute('aria-disabled') === 'true') return; s = merkerNeu(gewaehlt.werte); zeige(); });
+    auswahl.addEventListener('change', function () { gewaehlt = listeVon(auswahl.value); s = merkerNeu(gewaehlt.werte); zeige(); });
+    zeige();
+    haenge(host, [
+      el('div', { class: 'b-reihe' }, [el('div', { class: 'b-angabe' }, [el('label', { 'for': id + '-liste', text: 'Liste' }), auswahl]), zaehler]),
+      el('div', { class: 'b-mitwert' }, [kaesten, merkerKasten]),
+      fuss(sag, [weiter, vonVorn])
+    ]);
   }
 
   /* ── wort ─────────────────────────────────────────────────── */
   function initWort(host) {
     var modell = zaehleModell(TEXT), s = wortNeu();
     host.textContent = '';
-    var textListe = el('ol', { class: 'v13-trainingstext', 'aria-label': 'Der Trainingstext' });
+    var textListe = el('ul', { class: 'b-feldtext v13-trainingstext', 'aria-label': 'Der Trainingstext' });
     TEXT.forEach(function (t) { textListe.appendChild(el('li', { text: t })); });
     var startKnoepfe = STARTWORTE.map(function (w) {
       var b = el('button', { type: 'button', class: 'v13-wahl', 'aria-pressed': 'false', text: w });
-      b.addEventListener('click', function () { s = wortWaehle(s, w); zeige(true); });
+      b.addEventListener('click', function () { s = wortWaehle(s, w); zeige(); });
       return b;
     });
-    var ziehWort = aktion('Nächstes Wort ziehen'), ziehGanz = aktion('Ganzen Satz ziehen'), vonVorn = aktion('Von vorn', true);
-    var satzEl = el('p', { class: 'v13-satz' });
-    var balkenKopf = el('p', { class: 'v13-titel' });
+    var ziehWort = aktion('Nächstes Wort ziehen', true), ziehGanz = aktion('Ganzen Satz ziehen'), vonVorn = aktion('Von vorn');
+    var satzEl = el('strong', { class: 'v13-satz' });
+    var balkenKopf = el('p', { class: 'b-titel' });
     var balken = el('ul', { class: 'v13-balken', 'aria-label': 'Wie es weitergeht' });
-    var zaehler = el('p', { class: 'v13-zaehler', hidden: '' });
-    var gezogen = el('ol', { class: 'v13-gezogen', 'aria-label': 'Die letzten gezogenen Sätze' });
-    var hinweis = el('p', { class: 'k-small k-muted v13-hinweis-klein', text: HINWEIS_WORT });
-    var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
-    function zeige(ansagen, vorsatz) {
-      var f, letzte;
+    var zaehler = el('p', { class: 'b-name v13-zaehler', hidden: '' });
+    var gezogen = el('ol', { class: 'v13-gezogen', 'aria-label': 'Die letzten gezogenen Sätze', tabindex: '0' });
+    var sag = sagEl();
+    function zeige() {
+      var letzte;
       STARTWORTE.forEach(function (w, i) { startKnoepfe[i].setAttribute('aria-pressed', s.start === w ? 'true' : 'false'); });
       satzEl.textContent = s.start === null ? WORT_START : satzText(s.satz);
       satzEl.classList.toggle('is-leer', s.start === null);
       balken.textContent = ''; gezogen.textContent = '';
-      if (s.start === null || s.fertig) {
-        balkenKopf.textContent = s.fertig ? 'Der Satz ist zu Ende.' : '';
-        balkenKopf.hidden = s.start === null;
-      } else {
+      if (s.start === null || s.fertig) balkenKopf.textContent = 'Wie es weitergeht';
+      else {
         letzte = s.satz[s.satz.length - 1];
-        f = folgen(modell, letzte);
-        balkenKopf.hidden = false; balkenKopf.textContent = balkenFrage(letzte);
-        f.forEach(function (x) {
+        balkenKopf.textContent = balkenFrage(letzte);
+        folgen(modell, letzte).forEach(function (x) {
           balken.appendChild(el('li', { class: 'v13-balken__zeile' }, [
             el('span', { class: 'v13-balken__wort', text: x.wort }),
             el('span', { class: 'v13-balken__spur', 'aria-hidden': 'true' }, [el('span', { class: 'v13-balken__fuell', style: 'width:' + prozent(x.anteil) })]),
@@ -427,21 +428,34 @@
           el('span', { text: g.text }), u ? el('span', { class: 'v13-gezogen__urteil', text: u }) : null
         ]));
       });
-      sperre(ziehWort, s.start === null); sperre(ziehGanz, s.start === null);
-      if (ansagen) status.textContent = (vorsatz || '') + satzWort(s);
+      gezogen.scrollTop = 0;
+      sperre(ziehWort, s.start === null); sperre(ziehGanz, s.start === null); sperre(vonVorn, s.start === null);
+      if (s.start === null) fuelle(sag, [satzEl]);
+      else if (!s.fertig) fuelle(sag, ['Der Satz lautet: ', satzEl, '.']);
+      else {
+        var u = bewerte(s.satz);
+        fuelle(sag, ['Der Satz ist zu Ende: ', satzEl, u === null ? '' : ' (' + urteilWort(u) + ').']);
+      }
     }
-    ziehWort.addEventListener('click', function () { if (ziehWort.getAttribute('aria-disabled') === 'true') return; s = wortSchritt(modell, s, Math.random); zeige(true); });
-    ziehGanz.addEventListener('click', function () { if (ziehGanz.getAttribute('aria-disabled') === 'true') return; s = wortSatz(modell, s, Math.random); zeige(true); });
-    vonVorn.addEventListener('click', function () { s = wortNeu(); zeige(true, 'Von vorn. '); });
-    zeige(false);
-    host.appendChild(el('div', { class: 'v13-wortbox' }, [
-      el('p', { class: 'v13-titel', text: 'Der Trainingstext (das hat der Rechner gelesen)' }), textListe,
-      el('p', { class: 'v13-titel', text: 'Startwort' }),
-      el('div', { class: 'v13-wahlgruppe', role: 'group', 'aria-label': 'Startwort' }, startKnoepfe),
-      el('div', { class: 'v13-aktionen' }, [ziehWort, ziehGanz, vonVorn]),
-      satzEl, balkenKopf, balken, zaehler,
-      el('p', { class: 'v13-titel', text: 'Gezogene Sätze' }), gezogen, hinweis, status
-    ]));
+    ziehWort.addEventListener('click', function () { if (ziehWort.getAttribute('aria-disabled') === 'true') return; s = wortSchritt(modell, s, Math.random); zeige(); });
+    ziehGanz.addEventListener('click', function () { if (ziehGanz.getAttribute('aria-disabled') === 'true') return; s = wortSatz(modell, s, Math.random); zeige(); });
+    vonVorn.addEventListener('click', function () { if (vonVorn.getAttribute('aria-disabled') === 'true') return; s = wortNeu(); zeige(); });
+    zeige();
+    var f = fuss(sag, [ziehWort, ziehGanz, vonVorn]);
+    f.className += ' v13-wortfuss';
+    haenge(host, [
+      el('div', { class: 'b-reihe v13-start' }, [
+        el('span', { class: 'b-name', text: 'Startwort' }),
+        el('div', { class: 'b-seg', role: 'group', 'aria-label': 'Startwort' }, startKnoepfe),
+        zaehler
+      ]),
+      el('div', { class: 'b-zwei v13-wort' }, [
+        el('div', { class: 'b-spalte' }, [el('p', { class: 'b-titel', text: 'Der Trainingstext (das hat der Rechner gelesen)' }), textListe]),
+        el('div', { class: 'b-spalte' }, [balkenKopf, balken, el('p', { class: 'b-titel', text: 'Gezogene Sätze' }), gezogen])
+      ]),
+      el('p', { class: 'b-klein', text: HINWEIS_WORT }),
+      f
+    ]);
   }
 
   function init() {

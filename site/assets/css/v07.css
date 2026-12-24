@@ -1,114 +1,65 @@
 /* =============================================================
    v07.css – Stile der Bausteine von Termin 07 (kreis, maschine, lupe in explorables-v07.js, Präfix v07-)
-   Baut auf kurs.css auf. Rot nur für den aktiven Zustand.
-   Zustand steht immer auch als Wort, Zeichen oder Linienstärke da, nie nur als Farbe. Nur Desktop und Tablet (ab 768 px).
+   Bedienteile kommen aus kurs.css (.b-…). Hier steht nur, was es nur in diesem Termin gibt.
+   Rot nur für den aktiven Zustand. Zustand steht immer auch als Wort, Zeichen oder Linienart da, nie nur als Farbe.
    ============================================================= */
-[class^="v07-"][hidden], [class*=" v07-"][hidden] { display: none; }
-.v07-titel { margin: 0 0 var(--sp-1); font-size: var(--fs-sm); font-weight: 600; color: var(--k-muted); }
-.v07-knopf, .v07-aktion {
-  min-height: 44px; min-width: 44px; padding: var(--sp-2) var(--sp-4); font: inherit; font-weight: 600; color: var(--text); background: var(--surface); cursor: pointer;
-  border: 2px solid var(--text); border-radius: var(--r-base);
-}
-.v07-aktion { background: var(--text); color: var(--surface); font-size: 1.1em; }
-.v07-aktion--leise { background: var(--surface); color: var(--text); font-size: 1em; }
-.v07-aktion.is-aus, .v07-knopf.is-aus { opacity: .5; cursor: default; text-decoration: line-through; }
-.v07-aktionen { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin: var(--sp-3) 0; }
-.v07-jetzt { margin: 0 0 var(--sp-3); font-weight: 600; }
-.v07-rechnung { margin: 0 0 var(--sp-2); font-weight: 700; font-size: 1.15em; font-variant-numeric: tabular-nums; }
-.v07-hinweis { margin: 0 0 var(--sp-3); font-weight: 600; }
-.v07-meldung { margin: 0 0 var(--sp-3); padding: var(--sp-3) var(--sp-4); font-weight: 700; color: var(--k-bad); border-left: 6px solid var(--k-bad); background: var(--red-tint); }
-.v07-prog, .v07-bits, .v07-ausgabe, .v07-erg, .v07-tabelle__x { font-family: var(--font-mono, ui-monospace, Consolas, monospace); }
-.v07-feldzeile { display: grid; gap: var(--sp-1); margin-bottom: var(--sp-3); max-width: 280px; }
-.v07-feldzeile label, .v07-wahlzeile label { font-size: var(--fs-sm); font-weight: 600; }
-.v07-feld { font: inherit; min-height: 44px; padding: var(--sp-2) var(--sp-3); color: var(--text); background: var(--surface); border: 2px solid var(--text); border-radius: var(--r-base); max-width: 100%; font-variant-numeric: tabular-nums; }
-.v07-feld[aria-invalid="true"] { border-color: var(--k-bad); box-shadow: inset 0 -4px 0 var(--k-bad); }
-.v07-feld--eng { width: 7em; }
-.v07-feld--mittel { width: 12em; }
-.v07-feld:focus-visible, .v07-knopf:focus-visible, .v07-aktion:focus-visible, .v07-schalter:focus-visible { outline: 3px solid var(--k-focus); outline-offset: 2px; }
+.v07-meldung { color: var(--k-bad); font-weight: 600; }
+.v07-ueber { font-weight: 600; }
 
-/* Auswahl (Radio-Knöpfe) und Schalter (an oder aus, mit Wort) */
-.v07-wahl { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0 0 var(--sp-3); }
-.v07-wahl__knopf.is-an { border-color: var(--red-dark); background: var(--red-tint); box-shadow: inset 0 -4px 0 var(--red-dark); font-weight: 700; }
-.v07-schalterreihe { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin: var(--sp-3) 0; }
-.v07-schalter {
-  display: grid; justify-items: center; gap: var(--sp-2); min-height: 44px; min-width: 104px; padding: var(--sp-3) var(--sp-4);
-  font: inherit; font-weight: 600; color: var(--text); background: var(--surface); cursor: pointer; border: 2px solid var(--text); border-radius: var(--r-base);
-}
-.v07-schalter__hebel { position: relative; width: 56px; height: 28px; border-radius: 14px; background: var(--k-line); border: 2px solid var(--text); }
-.v07-schalter__hebel::after { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: var(--text); }
-.v07-schalter.is-an { border-color: var(--red-dark); background: var(--red-tint); }
-.v07-schalter.is-an .v07-schalter__hebel { background: var(--red-dark); border-color: var(--red-dark); }
-.v07-schalter.is-an .v07-schalter__hebel::after { left: 30px; background: var(--surface); }
-.v07-schalter.is-aus { opacity: .5; cursor: default; }
-.v07-schalter__name { font-size: var(--fs-sm); }
-
-/* kreis */
-.v07-kreis, .v07-maschine { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: var(--sp-4) var(--sp-5); align-items: start; }
-.v07-lupe { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-4) var(--sp-5); align-items: start; }
-.v07-kreis__rechts { display: grid; grid-template-columns: minmax(200px, 280px) minmax(0, 1fr); gap: var(--sp-4); align-items: start; }
-.v07-kreis__svg { width: 100%; height: auto; display: block; }
-.v07-ring { stroke: var(--k-muted); stroke-width: 8; }
-.v07-ring--pos { stroke: var(--text); }
-.v07-ring--neg { stroke: var(--red-dark); stroke-dasharray: 6 4; }
-.v07-strich { stroke: var(--k-muted); stroke-width: 1.5; }
-.v07-stelle { fill: var(--surface); stroke: var(--text); stroke-width: 2; }
-.v07-marke { font-size: 14px; font-weight: 700; fill: var(--text); font-variant-numeric: tabular-nums; }
-.v07-kreis__wort { font-size: 13px; font-weight: 700; fill: var(--text); }
-.v07-zeiger { stroke: var(--text); stroke-width: 4; stroke-linecap: round; }
+/* kreis: Schaubild links, Zahl, Bits und Startwert rechts */
+.v07-kreis { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 20px 32px; align-items: center; }
+.v07-kreis__svg { width: 100%; max-width: 270px; height: auto; display: block; }
+.k-explorable .v07-kreis p { margin: 0; }
+.v07-ring { stroke: var(--k-muted); stroke-width: 6; }
+.v07-ring--neg { stroke-dasharray: 6 4; }
+.v07-strich { stroke: var(--k-muted); stroke-width: 1.2; }
+.v07-stelle { fill: var(--surface); stroke: var(--text); stroke-width: 1.5; }
+.v07-marke { font-size: 14px; font-weight: 600; fill: var(--text); font-variant-numeric: tabular-nums; }
+.v07-kreis__wort { font-size: 13px; fill: var(--k-muted); }
+.v07-zeiger { stroke: var(--text); stroke-width: 3; stroke-linecap: round; }
 .v07-nabe { fill: var(--text); }
-.v07-spitze { fill: var(--red-dark); stroke: var(--surface); stroke-width: 3; }
+.v07-spitze { fill: var(--red-dark); stroke: var(--surface); stroke-width: 2; }
 .v07-spitze.is-neg { fill: var(--surface); stroke: var(--red-dark); stroke-width: 4; }
-.v07-zahl { margin: 0; font-size: 3em; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.v07-zahl.is-neg { color: var(--akzent-text); }
-.v07-lesart { margin: 0 0 var(--sp-3); font-weight: 600; color: var(--k-muted); }
-.v07-bits { margin: 0 0 var(--sp-3); font-size: 1.6em; font-weight: 700; letter-spacing: .12em; }
-.v07-ueber { margin: 0 0 var(--sp-3); padding: var(--sp-3) var(--sp-4); border: 3px solid var(--text); border-left-width: 10px; border-radius: var(--r-base); background: var(--red-tint); }
-.v07-ueber__zeile { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
-.v07-ueber__zeile--py { font-weight: 600; }
+.v07-zahl { font-family: var(--dhbw-font-mono); font-size: 2.75rem; font-weight: 500; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.v07-bits { font-size: 1.5rem; font-weight: 500; letter-spacing: .08em; }
+.v07-startzeile { display: flex; flex-wrap: wrap; gap: 8px; }
+.v07-start { width: 88px; }
+@container baustein (max-width: 560px) { .v07-kreis { grid-template-columns: minmax(0, 1fr); justify-items: center; } .v07-kreis > .b-spalte { justify-self: stretch; } }
 
-/* maschine */
-.v07-prog { margin: var(--sp-3) 0; padding: var(--sp-2) 0; background: var(--code-bg); color: var(--code-text); border-radius: var(--r-base); overflow-x: auto; font-size: var(--fs-sm); }
-.v07-zeile { display: flex; gap: var(--sp-2); padding: 2px var(--sp-1); border-left: 4px solid transparent; white-space: pre; min-height: 1.5em; }
-.v07-zeile__nr { flex: none; width: 1.2em; text-align: right; color: var(--code-dim); font-variant-numeric: tabular-nums; }
-.v07-zeile.is-jetzt { background: var(--code-jetzt-bg); border-left-color: var(--code-mark); font-weight: 700; }
-.v07-zeile.is-jetzt .v07-zeile__nr { color: var(--auf-farbe); }
-.v07-kiste { display: flex; align-items: center; gap: var(--sp-2); margin: 0 0 var(--sp-3); }
-.v07-kiste__seite { display: grid; gap: var(--sp-1); flex: 0 0 5.4em; min-width: 0; text-align: center; }
-.v07-kiste__titel { font-size: var(--fs-sm); font-weight: 600; color: var(--k-muted); }
-.v07-kiste__wert { min-height: 2.4em; padding: var(--sp-2) var(--sp-1); overflow-wrap: anywhere; font-weight: 700; font-variant-numeric: tabular-nums; border: 2px solid var(--text); border-radius: var(--r-base); background: var(--surface); }
+/* maschine: Programm mit Ausgabe links, Kiste und Werte rechts */
+.v07-wert { width: 108px; }
+.v07-wert[inputmode="numeric"] { width: 72px; }
+.v07-masch-reihe { column-gap: 14px; }
+.v07-maschine > * { min-width: 0; margin: 0; }
+.v07-maschine .b-code { font-size: .8125rem; }
+.v07-ausgabe { height: 60px; }
+.b-schalter[aria-disabled="true"] { opacity: .55; cursor: default; }
+.v07-kiste { display: flex; align-items: flex-end; gap: 3px; }
+.k-explorable .v07-kiste p { margin: 0; }
+.v07-kiste__seite { display: grid; gap: 4px; flex: 0 0 80px; min-width: 0; text-align: center; }
+.v07-kiste__wert { display: flex; align-items: center; justify-content: center; height: 56px; padding: 2px; overflow: hidden; overflow-wrap: anywhere; font-size: .8125rem; line-height: 1.3; background: var(--karte); border: 1px solid var(--linie-feld); border-radius: var(--r-base); box-sizing: border-box; }
 .v07-kiste__wert.is-leer { border-style: dashed; border-color: var(--k-line); }
-.v07-kiste__mitte { flex: 1; min-width: 0; padding: var(--sp-4) var(--sp-1); text-align: center; border: 4px solid var(--text); border-radius: var(--r-base); background: var(--canvas); }
-.v07-kiste__name { font-family: var(--font-mono, ui-monospace, Consolas, monospace); font-weight: 700; }
-.v07-kiste__pfeil { font-size: 1.6em; font-weight: 700; }
-.v07-tabelle-host { overflow: auto; margin-bottom: var(--sp-3); max-height: 18em; }
-.v07-tabelle { margin: 0; width: 100%; }
-.v07-tabelle th, .v07-tabelle td { text-align: center; font-variant-numeric: tabular-nums; }
-.v07-tabelle td.is-leer { color: var(--k-muted); font-style: italic; }
-.v07-tabelle tbody th { border-bottom: 1px solid var(--border); font-weight: 600; }
-.v07-tabelle tbody tr.is-jetzt th, .v07-tabelle tbody tr.is-jetzt td { background: var(--red-tint); font-weight: 700; box-shadow: inset 0 -2px 0 var(--red); }
-.v07-ausgabe { margin: 0 0 var(--sp-3); padding: var(--sp-3); min-height: 3em; background: var(--surface); border: 2px solid var(--k-line); border-radius: var(--r-base); overflow: auto; }
-.v07-ausgabe.is-leer { color: var(--k-muted); font-style: italic; }
+.v07-kiste__name { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; height: 56px; font-size: .8125rem; font-weight: 600; background: var(--flaeche-leise); border: 1px solid var(--text); border-radius: var(--r-base); box-sizing: border-box; }
+.v07-kiste__pfeil { flex: none; line-height: 56px; color: var(--k-muted); }
+.v07-werte th { text-align: left; }
+.v07-werte tr:first-child > * { border-top: 0; }
+.v07-werte td.is-leer { font-family: var(--dhbw-font); color: var(--k-muted); }
 
-/* Platz für den längsten Satz, zwei Zeilen im Ausgang und zwei Ausgabezeilen steht von Anfang an da, nichts springt beim Schritt */
-.v07-maschine .v07-jetzt { min-height: 3.2em; }
-.v07-maschine .v07-kiste { min-height: 6.4em; }
-.v07-maschine .v07-ausgabe { min-height: 5.4em; }
-
-/* lupe */
-.v07-wahlzeile { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-2); }
-.v07-plus { font-size: 1.6em; font-weight: 700; }
-.v07-erg { padding: var(--sp-3) var(--sp-4); border: 2px solid var(--k-line); border-left: 6px solid var(--text); border-radius: var(--r-base); background: var(--surface); }
-.v07-erg__zeile { margin: 0 0 var(--sp-2); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.v07-ampel { display: inline-flex; align-items: center; gap: var(--sp-3); margin: var(--sp-1) 0 var(--sp-3); padding: var(--sp-2) var(--sp-4); font-family: inherit; font-weight: 700; border: 3px solid var(--text); border-radius: 999px; background: var(--surface); }
-.v07-ampel__punkt { display: inline-block; width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--text); background: var(--surface); }
+/* lupe: beide Versuche liegen übereinander, so bleibt die Höhe beim Umschalten gleich */
+.v07-lupe { display: grid; grid-template-columns: minmax(0, 1fr); }
+.v07-lupe > .v07-sicht { grid-area: 1 / 1; min-width: 0; margin: 0; }
+.v07-lupe > .v07-sicht.is-weg { visibility: hidden; }
+.v07-plus { font-size: 1.25rem; font-weight: 600; }
+.v07-erg { display: grid; gap: 4px; justify-items: start; }
+.v07-erg > p { min-height: 1.5em; }
+.k-explorable .v07-erg > p { margin: 0; font-size: var(--fs-sm); overflow-wrap: anywhere; }
+.v07-ampel { display: inline-flex; align-items: center; gap: 8px; padding: 2px 0; font-weight: 600; }
+.v07-ampel__punkt { width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--text); box-sizing: border-box; }
 .v07-ampel.is-genau .v07-ampel__punkt { background: var(--text); }
-.v07-ampel.is-nicht { border-color: var(--red-dark); background: var(--red-tint); }
-.v07-ampel.is-nicht .v07-ampel__punkt { border-color: var(--red-dark); background: repeating-linear-gradient(45deg, var(--red-dark) 0 4px, var(--surface) 4px 8px); }
-.v07-tabelle__x { text-align: left; }
-
-@media (max-width: 1099px) { .v07-kreis, .v07-maschine, .v07-lupe, .v07-kreis__rechts { grid-template-columns: minmax(0, 1fr); } .v07-kreis__bild { max-width: 280px; } }
-/* Schmaler Inhalt (breites Tutor-Panel): einspaltig wie unter 1100 px */
-html.app-eng .v07-kreis, html.app-eng .v07-maschine, html.app-eng .v07-lupe, html.app-eng .v07-kreis__rechts { grid-template-columns: minmax(0, 1fr); }
-@media (prefers-reduced-motion: no-preference) {
-  .v07-schalter__hebel, .v07-schalter__hebel::after { transition: background-color .15s, left .15s, border-color .15s; }
-}
+.v07-ampel.is-nicht { color: var(--akzent-text); }
+.v07-ampel.is-nicht .v07-ampel__punkt { border-color: var(--red-dark); background: repeating-linear-gradient(45deg, var(--red-dark) 0 3px, var(--surface) 3px 6px); }
+.v07-lupe .b-code { align-self: start; }
+.v07-folge { height: 0; min-height: 100%; }
+.v07-lupe .v07-sicht.b-zwei { align-items: stretch; }
+@container baustein (max-width: 600px) { .v07-folge { height: 200px; min-height: 0; } }
+.v07-folge .v07-tabelle__x { text-align: left; }

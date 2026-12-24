@@ -177,11 +177,11 @@
     tr.classList.toggle('is-jetzt', an);
     if (an) tr.setAttribute('aria-current', 'true'); else tr.removeAttribute('aria-current');
   }
-  /* Knopfgruppe mit „gedrückt“-Zustand */
+  /* Umschalter: eins von mehreren, das gewählte ist „gedrückt“ */
   function knopfgruppe(label, eintraege, aktiv, fn) {
-    var gruppe = el('div', { class: 'v04-knoepfe', role: 'group', 'aria-label': label }), knoepfe = [];
+    var gruppe = el('div', { class: 'b-seg v04-knoepfe' + (eintraege[0].code ? ' is-code' : ''), role: 'group', 'aria-label': label }), knoepfe = [];
     eintraege.forEach(function (e) {
-      var b = el('button', { type: 'button', class: 'v04-knopf' + (e.code ? ' is-code' : ''), 'aria-pressed': 'false', text: e.text });
+      var b = el('button', { type: 'button', class: 'v04-knopf', 'aria-pressed': 'false', text: e.text });
       if (e.aria) b.setAttribute('aria-label', e.aria);
       b.addEventListener('click', function () { setze(e.wert); fn(e.wert); });
       knoepfe.push({ b: b, wert: e.wert });
@@ -192,11 +192,9 @@
     return gruppe;
   }
   function schalterKnopf(text, fn) {
-    var b = el('button', { type: 'button', class: 'v04-schalter', role: 'switch', 'aria-checked': 'false' });
     var z = el('span', { class: 'v04-schalter__zustand' });
-    b.appendChild(el('span', { class: 'v04-schalter__name', text: text }));
-    b.appendChild(el('span', { class: 'v04-schalter__hebel', 'aria-hidden': 'true' }));
-    b.appendChild(z);
+    var b = el('button', { type: 'button', class: 'b-schalter v04-schalter', role: 'switch', 'aria-checked': 'false' }, [
+      el('span', { class: 'b-schalter__hebel', 'aria-hidden': 'true' }), el('span', { class: 'v04-schalter__name', text: text }), z]);
     b.addEventListener('click', fn);
     return { knopf: b, zustand: z };
   }
@@ -204,6 +202,13 @@
     s.knopf.setAttribute('aria-checked', an ? 'true' : 'false');
     s.knopf.classList.toggle('is-an', !!an);
     s.zustand.textContent = (an ? 'an' : 'aus') + ' · ' + (an ? 1 : 0);
+  }
+  /* Kartenfuß: links die Rückmeldung (zugleich die Ansage für Vorleseprogramme), rechts die Knöpfe */
+  function fuss(sag, knoepfe) { return el('div', { class: 'k-karte__fuss k-karte__fuss--hoch' }, [sag, knoepfe ? el('div', { class: 'k-karte__knoepfe' }, knoepfe) : null]); }
+  function sagEl() { return el('p', { class: 'k-karte__sag', role: 'status', 'aria-live': 'polite' }); }
+  function auswahlFeld(id, text, optionen, oben) {
+    var auswahl = el('select', { id: id, class: 'b-feld v04-auswahl' }, optionen.map(function (o) { return el('option', { value: o.wert, text: o.text }); }));
+    return { auswahl: auswahl, zeile: el('div', { class: 'b-angabe v04-auswahlzeile' + (oben ? ' b-angabe--oben' : '') }, [el('label', { for: id, text: text }), auswahl]) };
   }
 
   /* ── Vier Schalter ────────────────────────────────────────── */
@@ -214,15 +219,14 @@
     host.textContent = '';
     var schalter = {};
     VARIABLEN.forEach(function (v) {
-      schalter[v.name] = schalterKnopf(v.name + ' ' + v.text, function () { wert[v.name] = wert[v.name] ? 0 : 1; zeige(true); });
+      schalter[v.name] = schalterKnopf(v.name + ' ' + v.text, function () { wert[v.name] = wert[v.name] ? 0 : 1; zeige(); });
       schalter[v.name].knopf.setAttribute('aria-label', 'Schalter ' + v.name + ', ' + v.text);
     });
-    var auswahl = el('select', { id: id, class: 'v04-auswahl' }, AUSDRUECKE.map(function (a) { return el('option', { value: a.id, text: a.text }); }));
-    var auswahlZeile = el('div', { class: 'v04-auswahlzeile' }, [el('label', { for: id, text: 'Ausdruck' }), auswahl]);
+    var wahl = auswahlFeld(id, 'Ausdruck', AUSDRUECKE.map(function (a) { return { wert: a.id, text: a.text }; }), true);
     var lz = el('span', { class: 'v04-lampe__zustand' }), ln = el('span', { class: 'v04-lampe__name' });
     var lampe = el('div', { class: 'v04-lampe' }, [el('span', { class: 'v04-lampe__licht', 'aria-hidden': 'true' }), ln, lz]);
-    var tabelleHost = el('div', { class: 'v04-tabelle-host' });
-    var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
+    var tabelleHost = el('div', { class: 'b-tafel v04-tabelle-host' });
+    var sag = sagEl();
     var zeilen = [];
     function baueTabelle() {
       zeilen = zeilenVier(aktuell).map(function (z) {
@@ -232,32 +236,34 @@
       });
       var kopf = ['A', 'B', 'C', 'D'].concat(aktuell.hilf, [aktuell.spalte]);
       tabelleHost.textContent = '';
-      tabelleHost.appendChild(el('table', { class: 'k-types v04-tabelle' }, [
+      tabelleHost.appendChild(el('table', { class: 'v04-tabelle v04-tabelle--vier' }, [
         el('caption', { class: 'k-sr', text: 'Wahrheitstabelle mit 16 Zeilen für ' + aktuell.text + ' mit Hilfsspalten; die Zeile der aktuellen Schalterstellung ist markiert' }),
-        el('thead', {}, [el('tr', {}, kopf.map(function (t) { return el('th', { scope: 'col', text: t }); }))]),
+        el('thead', {}, [el('tr', {}, kopf.map(function (t, i) { return el('th', { scope: 'col', class: i === kopf.length - 1 ? 'v04-ergebnis' : '', text: t }); }))]),
         el('tbody', {}, zeilen)
       ]));
     }
-    function zeige(ansagen) {
+    function zeige() {
       NAMEN.forEach(function (n) { setzeSchalter(schalter[n], wert[n]); });
       var i = zeileVonVier(wert.A, wert.B, wert.C, wert.D), y = zeilenVier(aktuell)[i].y;
       lampe.classList.toggle('is-an', !!y);
       ln.textContent = aktuell.lampe;
       lz.textContent = (y ? 'leuchtet' : 'aus') + ' · ' + y;
       zeilen.forEach(function (tr, k) { markiere(tr, k === i); });
-      if (ansagen) status.textContent = satzVier(aktuell, wert.A, wert.B, wert.C, wert.D);
+      sag.textContent = satzVier(aktuell, wert.A, wert.B, wert.C, wert.D);
     }
-    auswahl.addEventListener('change', function () { aktuell = ausdruckMit(auswahl.value); baueTabelle(); zeige(true); });
-    baueTabelle(); zeige(false);
-    host.appendChild(el('div', { class: 'v04-bau v04-vier-bau' }, [
-      el('div', { class: 'v04-bau__links' }, [
-        auswahlZeile,
-        el('div', { class: 'v04-schalterreihe', role: 'group', 'aria-label': 'Schalter' }, NAMEN.map(function (n) { return schalter[n].knopf; })),
-        el('div', { class: 'v04-lampen' }, [lampe])
+    wahl.auswahl.addEventListener('change', function () { aktuell = ausdruckMit(wahl.auswahl.value); baueTabelle(); zeige(); });
+    baueTabelle(); zeige();
+    [
+      el('div', { class: 'b-zwei v04-vier-bau' }, [
+        el('div', { class: 'b-spalte' }, [
+          wahl.zeile,
+          el('div', { class: 'v04-schalterreihe', role: 'group', 'aria-label': 'Schalter' }, NAMEN.map(function (n) { return schalter[n].knopf; })),
+          el('div', { class: 'v04-lampen' }, [lampe])
+        ]),
+        tabelleHost
       ]),
-      el('div', { class: 'v04-bau__rechts' }, [tabelleHost]),
-      status
-    ]));
+      fuss(sag)
+    ].forEach(function (x) { host.appendChild(x); });
   }
 
   /* ── Gleichwertig ─────────────────────────────────────────── */
@@ -265,12 +271,11 @@
     var id = 'v04-gleich-' + (++nr);
     var aktuell = PAARE[0];
     host.textContent = '';
-    var auswahl = el('select', { id: id, class: 'v04-auswahl' }, PAARE.map(function (p) { return el('option', { value: p.id, text: p.titel + ': ' + p.links + ' und ' + p.rechts }); }));
-    var auswahlZeile = el('div', { class: 'v04-auswahlzeile' }, [el('label', { for: id, text: 'Paar' }), auswahl]);
-    var tabelleHost = el('div', { class: 'v04-tabelle-host' });
-    var urteilEl = el('p', { class: 'v04-urteil' });
-    var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
-    function zeige(ansagen) {
+    var wahl = auswahlFeld(id, 'Paar', PAARE.map(function (p) { return { wert: p.id, text: p.titel + ': ' + p.links + ' und ' + p.rechts }; }));
+    var tabelleHost = el('div', { class: 'b-tafel v04-tabelle-host' });
+    var sag = sagEl();
+    sag.classList.add('v04-urteil');
+    function zeige() {
       var daten = zeilenPaar(aktuell), u = unterschiede(aktuell);
       var zeilen = daten.map(function (z) {
         return el('tr', { class: z.anders ? 'is-anders' : '' }, z.werte.map(function (v) { return el('th', { scope: 'row' }, [String(v)]); })
@@ -278,19 +283,23 @@
             el('td', { class: 'v04-vergleich' }, [z.anders ? '≠ anders' : '= gleich'])]));
       });
       tabelleHost.textContent = '';
-      tabelleHost.appendChild(el('table', { class: 'k-types v04-tabelle' }, [
+      /* --zeilen: 4 oder 8 Zeilen füllen dieselbe Höhe */
+      tabelleHost.appendChild(el('table', { class: 'v04-tabelle v04-tabelle--paar', style: '--zeilen:' + daten.length }, [
         el('caption', { class: 'k-sr', text: 'Wahrheitstabelle für ' + aktuell.links + ' und ' + aktuell.rechts + '; Zeilen mit unterschiedlichem Ergebnis stehen mit „anders“ in der letzten Spalte' }),
         el('thead', {}, [el('tr', {}, aktuell.vars.concat([aktuell.links, aktuell.rechts, 'Vergleich']).map(function (t) { return el('th', { scope: 'col', text: t }); }))]),
         el('tbody', {}, zeilen)
       ]));
-      urteilEl.textContent = 'Urteil: ' + urteil(aktuell);
-      urteilEl.classList.toggle('is-gleich', !u.length);
-      urteilEl.classList.toggle('is-ungleich', u.length > 0);
-      if (ansagen) status.textContent = satzPaar(aktuell);
+      /* Sichtbar steht das Urteil, davor nur für Vorleseprogramme die beiden Spalten (zusammen satzPaar) */
+      var satz = satzPaar(aktuell);
+      sag.textContent = '';
+      sag.appendChild(el('span', { class: 'k-sr', text: satz.slice(0, satz.indexOf('Urteil: ')) }));
+      sag.appendChild(document.createTextNode('Urteil: ' + urteil(aktuell)));
+      sag.classList.toggle('is-gleich', !u.length);
+      sag.classList.toggle('is-ungleich', u.length > 0);
     }
-    auswahl.addEventListener('change', function () { aktuell = paarMit(auswahl.value); zeige(true); });
-    zeige(false);
-    host.appendChild(el('div', { class: 'v04-gleich' }, [auswahlZeile, tabelleHost, urteilEl, status]));
+    wahl.auswahl.addEventListener('change', function () { aktuell = paarMit(wahl.auswahl.value); zeige(); });
+    zeige();
+    [el('div', { class: 'b-reihe' }, [wahl.zeile]), tabelleHost, fuss(sag)].forEach(function (x) { host.appendChild(x); });
   }
 
   /* ── Schleife ─────────────────────────────────────────────── */
@@ -304,58 +313,58 @@
     var startKnoepfe = knopfgruppe('Startwert des Zählers', STARTWERTE.map(function (w) { return { wert: w, text: String(w), aria: 'Startwert ' + w }; }), cfg.start, function (w) { cfg.start = w; reset(true); });
     var vergleichKnoepfe = knopfgruppe('Vergleich in der Schleifenbedingung', VERGLEICHE.map(function (o) { return { wert: o, text: o, code: true, aria: o === '>' ? 'größer als (>)' : 'größer oder gleich (>=)' }; }), cfg.op, function (o) { cfg.op = o; reset(true); });
     var verrSchalter = schalterKnopf('Zähler im Rumpf verringern', function () { cfg.verr = !cfg.verr; reset(true); });
-    var einer = el('button', { type: 'button', class: 'v04-aktion', text: 'Ein Schritt' });
-    var ende = el('button', { type: 'button', class: 'v04-aktion', text: 'Bis zum Ende' });
-    var zurueck = el('button', { type: 'button', class: 'v04-aktion v04-aktion--leise', text: 'Von vorn' });
-    var jetzt = el('p', { class: 'v04-jetzt' });
+    function aktion(text, klasse) { return el('button', { type: 'button', class: 'b-knopf v04-aktion' + (klasse || ''), text: text }); }
+    var einer = aktion('Ein Schritt', ' b-knopf--haupt'), ende = aktion('Bis zum Ende'), zurueck = aktion('Von vorn', ' v04-aktion--leise');
     var zaehlerEl = el('strong', { class: 'v04-wert' }), rumpfEl = el('p', { class: 'v04-rumpf' });
-    var ausgabeEl = el('pre', { class: 'v04-ausgabe', 'aria-label': 'Bisherige Ausgabe' });
-    var meldung = el('p', { class: 'v04-meldung', hidden: '' });
-    var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
+    var ausgabeEl = el('pre', { class: 'b-aus v04-ausgabe', 'aria-label': 'Bisherige Ausgabe', tabindex: '0' });
+    var sag = sagEl();
     function baue() {
       var spec = planSpec(P, cfg);
       bild.innerHTML = K.svg(spec, { label: 'Plan der Schleife: ' + K.describe(spec), cls: 'pap--run v04-pap', minw: 0.6 });
     }
     function aus() { return z.fertig || z.endlos; }
-    function zeige(ansagen) {
+    function zeige() {
       Array.prototype.forEach.call(bild.querySelectorAll('.pap-n'), function (k) {
         var an = k.getAttribute('data-id') === z.pos && !z.endlos;
         k.classList.toggle('is-aktiv', an);
         k.classList.toggle('is-ruhe', !an);
       });
       setzeSchalter(verrSchalter, cfg.verr);
-      jetzt.textContent = z.endlos ? 'Der Plan steht still.' : (z.fertig ? 'Fertig: Das Ende ist erreicht.' : 'Als Nächstes: ' + ALS_NAECHSTES[z.pos] + '.');
       zaehlerEl.textContent = z.zaehler === null ? 'noch nicht gesetzt' : String(z.zaehler);
       rumpfEl.textContent = rumpfText(z);
-      ausgabeEl.textContent = z.ausgabe.length ? z.ausgabe.join('\n') : '(noch nichts)';
-      meldung.hidden = !z.endlos;
-      meldung.textContent = z.endlos ? 'Das wäre eine Endlosschleife. Nach ' + GRENZE + ' Schritten hört der Baustein auf. Der Zähler ändert sich nie, die Bedingung bleibt wahr.' : '';
+      ausgabeEl.textContent = z.ausgabe.length ? z.ausgabe.join('\n') : 'Hier erscheint die Ausgabe.';
+      ausgabeEl.classList.toggle('is-leer', !z.ausgabe.length);
+      ausgabeEl.scrollTop = ausgabeEl.scrollHeight;
+      sag.textContent = z.endlos ? 'Das wäre eine Endlosschleife. Nach ' + GRENZE + ' Schritten hört der Baustein auf. Der Zähler ändert sich nie, die Bedingung bleibt wahr.' : z.letzte;
+      sag.classList.toggle('v04-meldung', z.endlos);
       [einer, ende].forEach(function (b) { b.setAttribute('aria-disabled', aus() ? 'true' : 'false'); b.classList.toggle('is-aus', aus()); });
-      if (ansagen) status.textContent = satzSchleife(z);
+      zurueck.setAttribute('aria-disabled', z.schritte === 0 ? 'true' : 'false');
     }
     function reset(ansagen) {
-      z = neu(); baue(); zeige(false);
-      if (ansagen) status.textContent = 'Neu eingestellt: Startwert ' + cfg.start + ', Bedingung ' + bedingung(cfg) + ', Zähler ' + (cfg.verr ? 'wird' : 'wird nicht') + ' verringert. Der Plan steht am Start.';
+      z = neu(); baue(); zeige();
+      if (ansagen) sag.textContent = 'Neu eingestellt: Startwert ' + cfg.start + ', Bedingung ' + bedingung(cfg) + ', Zähler ' + (cfg.verr ? 'wird' : 'wird nicht') + ' verringert. Der Plan steht am Start.';
     }
-    einer.addEventListener('click', function () { if (aus()) return; z = schritt(z, cfg); zeige(true); });
-    ende.addEventListener('click', function () { if (aus()) return; z = bisEnde(z, cfg); zeige(true); });
-    zurueck.addEventListener('click', function () { reset(true); });
+    einer.addEventListener('click', function () { if (aus()) return; z = schritt(z, cfg); zeige(); });
+    ende.addEventListener('click', function () { if (aus()) return; z = bisEnde(z, cfg); zeige(); });
+    zurueck.addEventListener('click', function () { if (z.schritte === 0) return; reset(true); });
     reset(false);
-    host.appendChild(el('div', { class: 'v04-schleife' }, [
-      el('div', { class: 'v04-schleife__links' }, [
-        el('p', { class: 'v04-titel', text: 'Startwert' }), startKnoepfe,
-        el('p', { class: 'v04-titel', text: 'Vergleich' }), vergleichKnoepfe,
-        el('div', { class: 'v04-schalterreihe' }, [verrSchalter.knopf]),
-        bild
+    [
+      el('div', { class: 'b-zwei v04-schleife' }, [
+        bild,
+        el('div', { class: 'b-spalte v04-schleife__rechts' }, [
+          el('div', { class: 'b-reihe' }, [
+            el('div', { class: 'b-angabe' }, [el('span', { text: 'Startwert' }), startKnoepfe]),
+            el('div', { class: 'b-angabe' }, [el('span', { text: 'Vergleich' }), vergleichKnoepfe])
+          ]),
+          verrSchalter.knopf,
+          el('p', { class: 'v04-zaehler' }, [el('span', { class: 'b-titel', text: 'Zähler' }), el('span', {}, [el('code', { class: 'k-i', text: 'zaehler' }), ' = ', zaehlerEl])]),
+          el('p', { class: 'b-titel', text: 'Bisherige Ausgabe' }),
+          el('div', { class: 'b-code' }, [ausgabeEl]),
+          rumpfEl
+        ])
       ]),
-      el('div', { class: 'v04-schleife__rechts' }, [
-        el('div', { class: 'v04-aktionen' }, [einer, ende, zurueck]),
-        jetzt,
-        el('p', { class: 'v04-titel', text: 'Zähler' }), el('p', { class: 'v04-zaehler' }, [el('code', { class: 'k-i', text: 'zaehler' }), ' = ', zaehlerEl]),
-        el('p', { class: 'v04-titel', text: 'Bisherige Ausgabe' }), ausgabeEl,
-        rumpfEl, meldung, status
-      ])
-    ]));
+      fuss(sag, [einer, ende, zurueck])
+    ].forEach(function (x) { host.appendChild(x); });
   }
 
   function init() {

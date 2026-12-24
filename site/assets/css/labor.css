@@ -15,11 +15,12 @@ body[data-page="labor"] .app-inhalt { height: 100%; overflow: clip; }
   padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
 }
 /* position: relative an jedem Rollbereich: Sonst zählen versteckte Vorlesetexte (.k-sr) zur Seitenhöhe und die ganze Arbeitsfläche lässt sich wegrollen. */
+.lab__main:has(> .l-task--flaeche:not([hidden])) { background: var(--surface); }   /* Arbeitsfläche: weiß, die Einspalter liegen auf dem grauen Grund */
 .lab__main { position: relative; height: 100%; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--sp-4); outline: none; container: labmain / inline-size; }
 
 /* ── Eine Spalte (Lernen, Video, Karten, Fehler finden) ─────── */
-.l-task:not(.l-task--flaeche) { max-width: 52rem; margin: 0 auto; padding: var(--sp-5) 0 var(--sp-6); }
-.lab__main > .l-fuss { max-width: 52rem; margin: 0 auto; padding-bottom: var(--sp-6); }
+.l-task:not(.l-task--flaeche) { max-width: var(--k-measure); margin: 0 auto; padding: var(--sp-5) 0 var(--sp-6); }
+.lab__main > .l-fuss { max-width: var(--k-measure); margin: 0 auto; padding-bottom: var(--sp-6); }
 
 .l-task > * + * { margin-top: var(--k-block-gap); }
 .l-task :where(p, ul, ol, dl, h3, h4, blockquote, .hinweis) { max-width: var(--k-measure); }
@@ -67,6 +68,7 @@ html.teiler-zu .l-lese { visibility: hidden; }
 .l-lese > * + * { margin-top: var(--k-block-gap); }
 .l-lese > .l-task__head { margin-bottom: var(--sp-3); }
 .l-lese .l-task__title { font-size: var(--fs-md); }
+.l-lese pre:not(:has(code)) { white-space: pre-wrap; }   /* Beispielausgaben und Plan in Worten brechen um, Code nicht */
 /* „gelöst“ steht schon im Kopf der Station; ein zweites Mal bricht der Titel um und schiebt den Text nach unten */
 .l-lese:has(> .l-task__head) .a-task__head > .a-badge { display: none; }
 /* .kr-bild füllt seine Bühne; height: auto ließe das Lager über die Tasten laufen */
@@ -119,7 +121,8 @@ html.teiler-zu .l-lese { visibility: hidden; }
 .k-lauf__ausinnen .v3d__btn:hover { background: var(--code-bg-2); }
 .l-werk--frei > .l-unten { flex: 1 1 0; }
 .l-melde { position: relative; flex: none; display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; gap: 0 var(--sp-3); height: 48px; overflow-y: auto; }
-.a-task[data-a="parsons"] .l-melde, .a-task[data-a="trace"] .l-melde { display: block; height: 68px; }
+.a-task[data-a="parsons"] .l-melde { display: block; height: 68px; }
+.a-task[data-a="trace"] .l-melde { display: block; height: auto; }   /* .a-trace__msg hält seinen Platz selbst frei */
 .lab .l-melde > .a-status { flex: 1 1 8rem; min-width: 0; margin: 0; text-align: left; min-height: 0; line-height: 1.4; }
 .l-melde > .k-term__abbruch[hidden] { display: none; }
 .l-neben { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sp-3); margin-left: auto; }
@@ -128,6 +131,7 @@ html.teiler-zu .l-lese { visibility: hidden; }
 .l-neben > .k-btn:last-child:not(.kp-haengt) { min-width: 11.5em; justify-content: center; }
 .l-neben > button[hidden] { display: inline-flex !important; visibility: hidden; }   /* Platz bleibt, auch gegen [hidden] aus kurs.css */
 .l-melde > .a-p-fb, .l-melde > .a-trace__msg { margin: 0; font-size: var(--fs-sm); }
+.a-task[data-a="trace"] .l-melde { margin-bottom: 11px; }
 .l-melde > .a-p-fb.is-ok, .l-melde > .a-p-fb.is-bad { padding: var(--sp-2) var(--sp-3); }
 .l-rollt { flex: 1 1 0; min-height: 0; overflow: auto; overscroll-behavior: contain; position: relative; outline: none; }
 .l-rollt > * + * { margin-top: var(--sp-3); }
@@ -157,8 +161,6 @@ html.teiler-zu .l-lese { visibility: hidden; }
 }
 /* Ablauf verfolgen: Code und Tabelle nebeneinander erst, wenn beide Platz haben */
 @container (max-width: 760px) { .l-werk .a-trace { grid-template-columns: minmax(0, 1fr); } }
-/* In schmalen Spalten brauchen Hinweise vier Zeilen */
-@container (max-width: 620px) { .a-task[data-a="trace"] .l-melde { height: 104px; } }
 
 /* Plan zeichnen: die Zeichenfläche füllt die Spalte, das Eingabefeld steht links */
 .l-werk > .ped-task { flex: 1 1 0; min-height: 200px; display: flex; flex-direction: column; margin: 0; }
@@ -179,6 +181,24 @@ html.teiler-zu .l-lese { visibility: hidden; }
   .l-griff { display: none; }
   .l-werk { flex: 1 1 0; padding-left: 0; }
   html.teiler-zu .l-lese { visibility: visible; }
+}
+
+/* Ablauftabelle, Lückentext und Zeilenordnen brauchen Breite, aber keinen Editor: Auf dem Tablet hochkant steht der
+   Auftrag über der Übung, und die Station rollt als Ganzes. Die Knopfleiste bleibt dabei oben stehen. */
+@container labmain (max-width: 999px) {
+  .l-task--flaeche:has(.l-werk--frei) { height: auto; }
+  .a-task.l-split:has(> .l-werk--frei) { display: flex; flex-direction: column; flex: none; }
+  .a-task.l-split:has(> .l-werk--frei) > .l-griff { display: none; }
+  .a-task.l-split:has(> .l-werk--frei) > .l-lese { display: contents; visibility: visible; }
+  .a-task.l-split:has(> .l-werk--frei) > .l-lese > * { visibility: visible; }
+  .a-task.l-split:has(> .l-werk--frei) > .l-lese > .l-fuss { order: 2; }
+  .a-task.l-split > .l-werk--frei { order: 1; flex: none; padding-left: 0; margin-top: var(--sp-4); }
+  .l-werk--frei > .a-bar { position: sticky; top: 0; z-index: 4; padding: var(--sp-2) 0; background: var(--surface); }
+  /* Ablauf: Die Rückmeldung haftet unter der Knopfleiste, sonst steht sie bei langen Tabellen außerhalb des Bilds */
+  .a-task[data-a="trace"] > .l-werk--frei .l-melde { position: sticky; top: 60px; z-index: 3; margin-bottom: 0; padding-bottom: 11px; background: var(--surface); }
+  .a-task[data-a="trace"] > .l-werk--frei .a-trace__in { scroll-margin-top: 150px; }
+  .l-werk--frei > .l-unten, .l-werk--frei .l-rollt { flex: none; overflow: visible; }
+  .l-werk--frei .a-trace { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ── Schrift 16 px (kein Zoomen beim Antippen), Ziele 44 px ─── */
@@ -252,4 +272,6 @@ html.kbd-offen .l-feld, html.kbd-offen .l-werk > .ped-task { min-height: 0; }
 }
 /* Lange Codezeilen im Auftrag rollen für sich, die Spalte bleibt ohne Querrollen */
 .l-lese pre { max-width: 100%; overflow-x: auto; }
+/* In der schmalen Spalte braucht der Titel des Videos die ganze Breite */
+.l-lese .k-video > .k-karte__kopf > :is(.k-karte__art, .k-karte__neben) { display: none; }
 @container (max-width: 599px) { .l-werk > .a-bar > .k-btn:not(.k-btn--link) { padding-left: 8px; padding-right: 8px; font-size: var(--fs-sm); } }

@@ -142,7 +142,7 @@
   function laenge(liste) { return liste.length; }
   function satzLesen(r) { return r.code + (r.ok ? ' ergibt ' + r.ausgabe + '.' : ' ergibt die Meldung ' + r.meldung + '.'); }
   function satzAendern(r) { return r.ok ? r.code + '. Jetzt gilt ' + listeText(r.liste) + '.' : r.code + ' ergibt die Meldung ' + r.meldung + '.'; }
-  var FACH_START = 'Noch nichts gelesen. Die Länge zeigt „?“.';
+  var FACH_START = 'Noch nichts gelesen.';
 
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
@@ -171,29 +171,33 @@
     (kinder || []).forEach(function (c) { if (c) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
     return n;
   }
-  function aktion(text, leise) { return el('button', { type: 'button', class: 'v12-aktion' + (leise ? ' v12-aktion--leise' : ''), text: text }); }
-  function sperre(b, aus) { b.setAttribute('aria-disabled', aus ? 'true' : 'false'); b.classList.toggle('is-aus', !!aus); }
+  function aktion(text, haupt, klasse) { return el('button', { type: 'button', class: 'b-knopf' + (haupt ? ' b-knopf--haupt' : '') + (klasse ? ' ' + klasse : ''), text: text }); }
+  function sperre(b, aus) { b.setAttribute('aria-disabled', aus ? 'true' : 'false'); }
   function gesperrt(b) { return b.getAttribute('aria-disabled') === 'true'; }
+  /* Kartenfuß: links die Rückmeldung (zugleich die Ansage für Vorleseprogramme), rechts die Knöpfe */
+  function fuss(sag, knoepfe) { return el('div', { class: 'k-karte__fuss k-karte__fuss--hoch' }, [sag, el('div', { class: 'k-karte__knoepfe' }, knoepfe)]); }
+  function sagEl() { return el('p', { class: 'k-karte__sag', role: 'status', 'aria-live': 'polite' }); }
+  function haenge(host, teile) { teile.forEach(function (x) { host.appendChild(x); }); }
 
   /* ── bytewerk ─────────────────────────────────────────────── */
   function initBytewerk(host) {
-    var id = 'v12-bytewerk-' + (++nr);
     var wert = { A: START_A, B: START_B }, art = null;
     host.textContent = '';
-    var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
+    var sag = sagEl();
     var zeilen = {};
     function reihe(name) {
       var knoepfe = STELLEN.map(function (s) {
-        var k = el('button', { type: 'button', class: 'v12-bit', 'aria-pressed': 'false', 'aria-label': name + ', Stellenwert ' + s + ', Bit ist 0' });
-        k.appendChild(el('span', { class: 'v12-bit__wert', text: String(s), 'aria-hidden': 'true' }));
-        k.appendChild(el('span', { class: 'v12-bit__zahl', text: '0', 'aria-hidden': 'true' }));
-        k.addEventListener('click', function () { wert[name] = kippe(wert[name], s); zeige(true, satzByte(name, wert[name])); });
+        var k = el('button', { type: 'button', class: 'b-bit v12-bit', 'aria-pressed': 'false', 'aria-label': name + ', Stellenwert ' + s + ', Bit ist 0' }, [
+          el('small', { class: 'v12-bit__wert', text: String(s), 'aria-hidden': 'true' }),
+          el('span', { class: 'v12-bit__zahl', text: '0', 'aria-hidden': 'true' })
+        ]);
+        k.addEventListener('click', function () { wert[name] = kippe(wert[name], s); zeige(satzByte(name, wert[name])); });
         return k;
       });
       var dez = el('span', { class: 'v12-zahlen' });
       var zeile = el('div', { class: 'v12-reihe', role: 'group', 'aria-label': 'Byte ' + name }, [
         el('span', { class: 'v12-reihe__name', text: name }),
-        el('div', { class: 'v12-bits' }, knoepfe), dez
+        el('div', { class: 'b-bits b-bits--acht' }, knoepfe), dez
       ]);
       zeilen[name] = { knoepfe: knoepfe, dez: dez };
       return zeile;
@@ -201,111 +205,101 @@
     var rA = reihe('A'), rB = reihe('B');
     var opKnoepfe = VERKNUEPFUNGEN.map(function (v) {
       var k = el('button', { type: 'button', class: 'v12-aktion', 'aria-pressed': 'false', text: v });
-      k.addEventListener('click', function () { art = v; zeige(true, ergebnis(art, wert.A, wert.B).satz); });
+      k.addEventListener('click', function () { art = v; zeige(); });
       return k;
     });
-    var gleich = aktion('B wie A', true);
-    gleich.addEventListener('click', function () { wert.B = wert.A; zeige(true, 'B ist jetzt gleich A. ' + satzByte('B', wert.B)); });
-    var ergZellen = STELLEN.map(function () { return el('span', { class: 'v12-erg__bit', text: '?' }); });
+    var gleich = aktion('B wie A');
+    gleich.addEventListener('click', function () { wert.B = wert.A; zeige('B ist jetzt gleich A. ' + satzByte('B', wert.B)); });
+    var ergZellen = STELLEN.map(function () { return el('span', { class: 'b-bit v12-erg__bit', text: '?' }); });
     var ergZahlen = el('span', { class: 'v12-zahlen' });
     var ergReihe = el('div', { class: 'v12-reihe v12-reihe--erg', role: 'group', 'aria-label': 'Ergebnis' }, [
       el('span', { class: 'v12-reihe__name', text: 'Ergebnis' }),
-      el('div', { class: 'v12-bits' }, ergZellen), ergZahlen
+      el('div', { class: 'b-bits b-bits--acht' }, ergZellen), ergZahlen
     ]);
-    var satz = el('p', { class: 'v12-jetzt' });
-    function zeige(ansagen, text) {
+    function zeige(text) {
       ['A', 'B'].forEach(function (n) {
         var b = bits(wert[n]);
         zeilen[n].knoepfe.forEach(function (k, i) {
           k.setAttribute('aria-pressed', b[i] ? 'true' : 'false');
-          k.classList.toggle('is-an', !!b[i]);
           k.querySelector('.v12-bit__zahl').textContent = String(b[i]);
           k.setAttribute('aria-label', n + ', Stellenwert ' + STELLEN[i] + ', Bit ist ' + b[i]);
         });
         zeilen[n].dez.textContent = 'dezimal ' + wert[n] + ', hex ' + hex(wert[n]);
       });
-      opKnoepfe.forEach(function (k) { k.setAttribute('aria-pressed', k.textContent === art ? 'true' : 'false'); k.classList.toggle('is-gewaehlt', k.textContent === art); });
+      opKnoepfe.forEach(function (k) { k.setAttribute('aria-pressed', k.textContent === art ? 'true' : 'false'); });
       var e = ergebnis(art, wert.A, wert.B);
-      ergZellen.forEach(function (z, i) { z.textContent = e.gewaehlt ? String(e.bits[i]) : '?'; z.classList.toggle('is-leer', !e.gewaehlt); });
+      ergZellen.forEach(function (z, i) {
+        z.textContent = e.gewaehlt ? String(e.bits[i]) : '?';
+        z.classList.toggle('is-leer', !e.gewaehlt);
+        z.classList.toggle('is-an', e.gewaehlt && !!e.bits[i]);
+      });
       ergZahlen.textContent = e.gewaehlt ? 'dezimal ' + e.dez + ', hex ' + e.hex : 'dezimal ?, hex ?';
-      satz.textContent = e.satz;
-      if (ansagen) status.textContent = text || e.satz;
+      sag.textContent = text || e.satz;
     }
-    zeige(false);
-    host.appendChild(el('div', { class: 'v12-werk', id: id }, [
-      el('p', { class: 'v12-titel', text: 'Zwei Bytes. Ein Klick auf ein Bit kippt es.' }),
-      rA, rB,
-      el('div', { class: 'v12-aktionen', role: 'group', 'aria-label': 'Verknüpfung' }, opKnoepfe.concat([gleich])),
-      ergReihe, satz, status
-    ]));
+    zeige();
+    haenge(host, [
+      el('div', { class: 'b-reihe' }, [el('span', { class: 'b-name', text: 'Verknüpfung' }), el('div', { class: 'b-seg', role: 'group', 'aria-label': 'Verknüpfung' }, opKnoepfe)]),
+      el('div', { class: 'b-spalte' }, [rA, rB, ergReihe]),
+      fuss(sag, [gleich])
+    ]);
   }
 
   /* ── bestwert ─────────────────────────────────────────────── */
   function initBestwert(host) {
     var start = START_WERTE[0], versuche = START_VERSUCHE.slice(), lauf = neuerLauf(start);
     host.textContent = '';
-    var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
+    var sag = sagEl();
     /* Startwert */
     var startKnoepfe = START_WERTE.map(function (w) {
-      var k = el('button', { type: 'button', class: 'v12-aktion v12-aktion--leise', 'aria-pressed': 'false', text: 'bestwert = ' + w });
+      var k = el('button', { type: 'button', 'aria-pressed': 'false', text: 'bestwert = ' + w });
       k.addEventListener('click', function () {
         if (w === start) return;
-        start = w; lauf = neuerLauf(start); zeige(true, 'Startwert ' + w + ' gewählt. ' + BESTWERT_START);
+        start = w; lauf = neuerLauf(start); zeige('Startwert ' + w + ' gewählt. ' + BESTWERT_START);
       });
       return k;
     });
     /* Versuche je Runde */
     var stufen = [];
-    var versuchBox = el('div', { class: 'v12-versuche', role: 'group', 'aria-label': 'Versuche je Runde' });
     function aender(i, d, knopf) {
       if (gesperrt(knopf)) return;
       versuche[i] = aendereVersuche(versuche[i], d);
-      zeige(true, 'Runde ' + (i + 1) + ': ' + versuche[i] + ' Versuche.');
+      zeige('Runde ' + (i + 1) + ': ' + versuche[i] + ' Versuche.');
     }
     function baueStufe(i) {
       var minus = el('button', { type: 'button', class: 'v12-schritt', text: '−', 'aria-label': 'Runde ' + (i + 1) + ': ein Versuch weniger' });
       var plus = el('button', { type: 'button', class: 'v12-schritt', text: '+', 'aria-label': 'Runde ' + (i + 1) + ': ein Versuch mehr' });
-      var zahl = el('output', { class: 'v12-versuche__zahl', 'aria-label': 'Versuche in Runde ' + (i + 1) });
+      var zahl = el('output', { class: 'v12-versuche__zahl', 'aria-label': 'Versuche in Runde ' + (i + 1), 'aria-live': 'off' });
       minus.addEventListener('click', function () { aender(i, -1, minus); });
       plus.addEventListener('click', function () { aender(i, 1, plus); });
       stufen.push({ minus: minus, plus: plus, zahl: zahl });
-      versuchBox.appendChild(el('div', { class: 'v12-versuche__zeile' }, [el('span', { class: 'v12-versuche__name', text: 'Runde ' + (i + 1) }), minus, zahl, plus, el('span', { class: 'k-small k-muted', text: 'Versuche' })]));
+      return el('div', { class: 'b-stufe' }, [el('span', { text: 'Runde ' + (i + 1) }), el('span', { class: 'b-stufe__rahmen' }, [minus, zahl, plus])]);
     }
-    for (var i = 0; i < RUNDEN; i++) baueStufe(i);
-    var eine = aktion('Eine Runde'), vonVorn = aktion('Von vorn', true);
+    var versuchBox = el('div', { class: 'b-reihe v12-versuche', role: 'group', 'aria-label': 'Versuche je Runde' }, [el('span', { class: 'b-name', text: 'Versuche' })]);
+    for (var i = 0; i < RUNDEN; i++) versuchBox.appendChild(baueStufe(i));
+    var eine = aktion('Eine Runde', true), vonVorn = aktion('Von vorn');
     eine.addEventListener('click', function () {
       if (gesperrt(eine)) return;
       var r = spieleRunde(lauf, versuche); lauf = r.lauf;
-      zeige(true, satzRundeVoll(lauf, lauf.runden.length - 1));
+      zeige(satzRundeVoll(lauf, lauf.runden.length - 1) + (fertigLauf(lauf) ? ' Das waren drei Runden.' : ''));
     });
-    vonVorn.addEventListener('click', function () { lauf = neuerLauf(start); zeige(true, 'Von vorn. ' + BESTWERT_START); });
+    vonVorn.addEventListener('click', function () { if (gesperrt(vonVorn)) return; lauf = neuerLauf(start); zeige('Von vorn. ' + BESTWERT_START); });
     /* Programm */
-    var codeEl = el('ol', { class: 'v12-code', 'aria-label': 'Das Hauptprogramm' });
-    var zeilenEl = [];
-    function baueCode() {
-      codeEl.textContent = '';
-      zeilenEl = programm(start).map(function (z) {
-        var tag = el('span', { class: 'v12-code__tag' });
-        var li = el('li', { class: 'v12-code__zeile', style: 'padding-left:' + (z.ein * 1.6 + 0.6) + 'em' }, [el('code', { text: z.text }), tag]);
-        codeEl.appendChild(li);
-        return { li: li, tag: tag };
-      });
-    }
-    var tabKopf = el('tr', null, [el('th', { scope: 'col', text: 'Runde' }), el('th', { scope: 'col', text: 'anzahl' }), el('th', { scope: 'col', text: 'bestwert danach' })]);
+    var codeEl = el('div', { class: 'b-code__zeilen v12-code', role: 'list', 'aria-label': 'Das Hauptprogramm' });
     var tabKoerper = el('tbody');
-    var tabelle = el('table', { class: 'v12-tabelle' }, [el('caption', { class: 'k-sr', text: 'Werte je Runde' }), el('thead', null, [tabKopf]), tabKoerper]);
-    var leer = el('p', { class: 'v12-leer k-muted', text: BESTWERT_START });
-    var ausgabe = el('pre', { class: 'v12-ausgabe', 'aria-label': 'Ausgabe des Programms' });
-    var satz = el('p', { class: 'v12-jetzt', hidden: '' });
-    function zeige(ansagen, text) {
+    var tabKopf = el('tr', null, [el('th', { scope: 'col', text: 'Runde' }), el('th', { scope: 'col', text: 'anzahl' }), el('th', { scope: 'col', text: 'bestwert danach' })]);
+    var tabelle = el('div', { class: 'b-tafel v12-tafel' }, [el('table', { class: 'v12-tabelle' }, [el('caption', { class: 'k-sr', text: 'Werte je Runde' }), el('thead', null, [tabKopf]), tabKoerper])]);
+    var ausgabe = el('pre', { class: 'b-aus v12-ausgabe', 'aria-label': 'Ausgabe des Programms' });
+    function zeige(text) {
       var letzte = lauf.runden.length ? lauf.runden[lauf.runden.length - 1] : null;
-      baueCode();
-      startKnoepfe.forEach(function (k, j) { k.setAttribute('aria-pressed', START_WERTE[j] === start ? 'true' : 'false'); k.classList.toggle('is-gewaehlt', START_WERTE[j] === start); });
       var lief = letzte ? zeilenLauf(letzte) : [];
-      zeilenEl.forEach(function (z, j) {
+      startKnoepfe.forEach(function (k, j) { k.setAttribute('aria-pressed', START_WERTE[j] === start ? 'true' : 'false'); });
+      codeEl.textContent = '';
+      programm(start).forEach(function (z, j) {
         var an = lief.indexOf(j) >= 0;
-        z.li.classList.toggle('is-lauf', an);
-        z.tag.textContent = an ? 'lief' : (letzte && j === Z_ERSETZEN ? 'übersprungen' : '');
+        codeEl.appendChild(el('div', { class: 'b-zeile v12-code__zeile' + (an ? ' is-jetzt is-lauf' : ''), role: 'listitem' }, [
+          el('span', { class: 'v12-code__text', text: new Array(z.ein + 1).join('    ') + z.text }),
+          el('span', { class: 'v12-code__tag', text: an ? 'lief' : (letzte && j === Z_ERSETZEN ? 'übersprungen' : '') })
+        ]));
       });
       stufen.forEach(function (s, j) {
         s.zahl.textContent = String(versuche[j]);
@@ -314,68 +308,64 @@
         sperre(s.plus, gespielt || versuche[j] >= VERS_MAX);
       });
       tabKoerper.textContent = '';
-      lauf.runden.forEach(function (r) {
-        tabKoerper.appendChild(el('tr', { class: r.ersetzt ? 'is-neu' : '' }, [el('td', { text: String(r.nr) }), el('td', { text: String(r.anzahl) }), el('td', { text: String(r.bestwert) + (r.ersetzt ? ' (neu)' : '') })]));
+      lauf.runden.forEach(function (r, j) {
+        tabKoerper.appendChild(el('tr', { class: j === lauf.runden.length - 1 ? 'is-jetzt' : '' }, [el('td', { text: String(r.nr) }), el('td', { text: String(r.anzahl) }), el('td', { text: String(r.bestwert) + (r.ersetzt ? ' (neu)' : '') })]));
       });
-      tabelle.hidden = !lauf.runden.length;
-      leer.hidden = !!lauf.runden.length;
-      ausgabe.textContent = lauf.runden.map(function (r) { return r.ausgabe; }).join('\n');
-      ausgabe.hidden = !lauf.runden.length;
-      satz.hidden = !letzte;
-      if (letzte) satz.textContent = satzRundeVoll(lauf, lauf.runden.length - 1) + (fertigLauf(lauf) ? ' Das waren drei Runden.' : '');
-      sperre(eine, fertigLauf(lauf));
-      if (ansagen) status.textContent = text || '';
+      ausgabe.textContent = lauf.runden.map(function (r) { return r.ausgabe; }).join('\n') || 'Hier erscheint die Ausgabe.';
+      ausgabe.classList.toggle('is-leer', !letzte);
+      sperre(eine, fertigLauf(lauf)); sperre(vonVorn, !letzte);
+      sag.textContent = text || BESTWERT_START;
     }
-    zeige(false);
-    host.appendChild(el('div', { class: 'v12-best' }, [
-      el('div', { class: 'v12-best__links' }, [
-        el('p', { class: 'v12-titel', text: 'Startwert' }),
-        el('div', { class: 'v12-aktionen', role: 'group', 'aria-label': 'Startwert' }, startKnoepfe),
-        el('p', { class: 'v12-titel', text: 'Das Hauptprogramm' }), codeEl
-      ]),
-      el('div', { class: 'v12-best__rechts' }, [
-        el('p', { class: 'v12-titel', text: 'Versuche in den drei Runden' }), versuchBox,
-        el('div', { class: 'v12-aktionen' }, [eine, vonVorn]),
-        satz, leer, tabelle, el('p', { class: 'v12-titel', text: 'Ausgabe' }), ausgabe, status
-      ])
-    ]));
+    zeige();
+    haenge(host, [
+      el('div', { class: 'b-reihe' }, [el('span', { class: 'b-name', text: 'Startwert' }), el('div', { class: 'b-seg is-code', role: 'group', 'aria-label': 'Startwert' }, startKnoepfe)]),
+      versuchBox,
+      el('div', { class: 'b-zwei v12-best' }, [el('div', { class: 'b-code' }, [codeEl, ausgabe]), tabelle]),
+      fuss(sag, [eine, vonVorn])
+    ]);
   }
 
   /* ── fach ─────────────────────────────────────────────────── */
   function initFach(host) {
     var id = 'v12-fach-' + (++nr);
-    var liste = LISTE_START.slice(), nummern = false, laengeZeigen = false, markiert = -1, markText = '', protokoll = [];
+    var liste = LISTE_START.slice(), nummern = false, markiert = -1, markText = '', protokoll = [], letzter = FACH_START;
     host.textContent = '';
-    var feldNr = el('input', { type: 'text', id: id + '-nr', class: 'v12-feld v12-feld--eng', inputmode: 'numeric', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': id + '-meld' });
-    var feldWert = el('input', { type: 'text', id: id + '-wert', class: 'v12-feld v12-feld--eng', inputmode: 'numeric', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': id + '-meld' });
-    var lesenK = aktion('Lesen'), aendernK = aktion('Ändern'), lenK = aktion('len', true), neu = aktion('Von vorn', true);
-    var meld = el('p', { id: id + '-meld', class: 'v12-meldung', role: 'alert', hidden: '' });
-    var fachListe = el('ul', { class: 'v12-faecher', 'aria-label': 'Die Fächer der Liste punkte' });
-    var listeEl = el('p', { class: 'v12-listentext' });
-    var lenEl = el('p', { class: 'v12-len' });
-    var ausgabe = el('pre', { class: 'v12-ausgabe', 'aria-label': 'Ausgabe', hidden: '' });
-    var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
-    function fehler(feld, text) {
-      feld.setAttribute('aria-invalid', 'true'); meld.textContent = text; meld.hidden = false; status.textContent = text;
+    var sag = sagEl();
+    sag.id = id + '-meld';
+    function eingabe(name) { return el('input', { type: 'text', id: id + '-' + name, class: 'b-feld b-feld--zahl', inputmode: 'numeric', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': id + '-meld' }); }
+    var feldNr = eingabe('nr'), feldWert = eingabe('wert');
+    var lesenK = aktion('Lesen', true), aendernK = aktion('Ändern'), lenK = aktion('len'), neu = aktion('Von vorn');
+    var fachListe = el('ul', { class: 'b-streifen v12-faecher', 'aria-label': 'Die Fächer der Liste punkte' });
+    var listeEl = el('p', { class: 'b-mono v12-listentext' });
+    var ausgabe = el('pre', { class: 'b-aus v12-ausgabe', 'aria-label': 'Ausgabe', tabindex: '0' });
+    /* Rückmeldung; eine Fehlermeldung steht an derselben Stelle, mit Zeichen und Fehlerfarbe */
+    function sage(text, falsch) {
+      sag.textContent = text;
+      sag.classList.toggle('v12-meldung', !!falsch);
+      if (!falsch) letzter = text;
     }
+    function fehler(feld, text) { feld.setAttribute('aria-invalid', 'true'); sage(text, true); }
     function frei() {
-      feldNr.removeAttribute('aria-invalid'); feldWert.removeAttribute('aria-invalid'); meld.hidden = true;
+      feldNr.removeAttribute('aria-invalid'); feldWert.removeAttribute('aria-invalid');
+      if (sag.classList.contains('v12-meldung')) sage(letzter);
     }
+    function vornSperre() { sperre(neu, !protokoll.length && !feldNr.value && !feldWert.value); }
     function zeige() {
       fachListe.textContent = '';
       liste.forEach(function (w, i) {
-        var li = el('li', { class: 'v12-fach' + (i === markiert ? ' is-an' : '') }, [
-          el('span', { class: 'v12-fach__nr', text: nummern ? String(i) : '', 'aria-hidden': 'true' }),
+        var li = el('li', { class: 'b-kasten v12-fach' + (i === markiert ? ' is-an' : '') }, [
+          el('small', { class: 'v12-fach__nr', text: nummern ? String(i) : '', 'aria-hidden': 'true' }),
           el('span', { class: 'v12-fach__wert', text: String(w) }),
-          el('span', { class: 'v12-fach__tag', text: i === markiert ? markText : '' })
+          el('small', { class: 'v12-fach__tag', text: i === markiert ? markText : '' })
         ]);
         li.setAttribute('aria-label', (nummern ? 'Fach ' + i + ', ' : 'Fach ') + 'enthält ' + w);
         fachListe.appendChild(li);
       });
       listeEl.textContent = listeText(liste);
-      lenEl.textContent = 'len(punkte) ergibt: ' + (laengeZeigen ? laenge(liste) : '?');
-      ausgabe.textContent = protokoll.slice(-6).join('\n');
-      ausgabe.hidden = !protokoll.length;
+      ausgabe.textContent = protokoll.slice(-6).join('\n') || 'Hier erscheint die Ausgabe.';
+      ausgabe.classList.toggle('is-leer', !protokoll.length);
+      ausgabe.scrollTop = ausgabe.scrollHeight;
+      vornSperre();
     }
     function lies() {
       frei();
@@ -385,7 +375,7 @@
       nummern = true;
       markiert = r.ok ? p.zahl : -1; markText = r.ok ? 'gelesen' : '';
       protokoll.push('>>> ' + r.code); protokoll.push(r.ok ? r.ausgabe : r.meldung);
-      zeige(); status.textContent = satzLesen(r);
+      zeige(); sage(satzLesen(r));
     }
     function aenderKlick() {
       frei();
@@ -397,32 +387,31 @@
       liste = r.liste;
       markiert = r.ok ? p.zahl : -1; markText = r.ok ? 'geändert' : '';
       protokoll.push('>>> ' + r.code); if (!r.ok) protokoll.push(r.meldung);
-      zeige(); status.textContent = satzAendern(r);
+      zeige(); sage(satzAendern(r));
     }
     lesenK.addEventListener('click', lies);
     aendernK.addEventListener('click', aenderKlick);
     lenK.addEventListener('click', function () {
-      frei(); laengeZeigen = true; protokoll.push('>>> len(punkte)'); protokoll.push(String(laenge(liste)));
-      zeige(); status.textContent = 'len(punkte) ergibt ' + laenge(liste) + '.';
+      frei(); protokoll.push('>>> len(punkte)'); protokoll.push(String(laenge(liste)));
+      zeige(); sage('len(punkte) ergibt ' + laenge(liste) + '.');
     });
     neu.addEventListener('click', function () {
-      liste = LISTE_START.slice(); nummern = false; laengeZeigen = false; markiert = -1; markText = ''; protokoll = [];
-      feldNr.value = ''; feldWert.value = ''; frei(); zeige(); status.textContent = 'Von vorn. ' + FACH_START;
+      if (gesperrt(neu)) return;
+      liste = LISTE_START.slice(); nummern = false; markiert = -1; markText = ''; protokoll = [];
+      feldNr.value = ''; feldWert.value = ''; frei(); zeige(); sage('Von vorn. ' + FACH_START);
     });
     feldNr.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); lies(); } });
     feldWert.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); aenderKlick(); } });
-    feldNr.addEventListener('input', frei); feldWert.addEventListener('input', frei);
-    zeige();
-    host.appendChild(el('div', { class: 'v12-fachbau' }, [
-      listeEl, fachListe,
-      el('div', { class: 'v12-felder' }, [
-        el('div', { class: 'v12-feldzeile' }, [el('label', { for: id + '-nr', text: 'Nummer' }), feldNr]),
-        el('div', { class: 'v12-feldzeile' }, [el('label', { for: id + '-wert', text: 'Neue Zahl (zum Ändern)' }), feldWert])
+    [feldNr, feldWert].forEach(function (f) { f.addEventListener('input', function () { frei(); vornSperre(); }); });
+    zeige(); sage(FACH_START);
+    haenge(host, [
+      el('div', { class: 'b-reihe' }, [
+        el('span', { class: 'b-angabe' }, [el('label', { for: id + '-nr', text: 'Nummer' }), feldNr]),
+        el('span', { class: 'b-angabe' }, [el('label', { for: id + '-wert', text: 'Neue Zahl (zum Ändern)' }), feldWert])
       ]),
-      meld,
-      el('div', { class: 'v12-aktionen' }, [lesenK, aendernK, lenK, neu]),
-      lenEl, ausgabe, status
-    ]));
+      el('div', { class: 'b-zwei' }, [el('div', { class: 'b-spalte' }, [listeEl, fachListe]), el('div', { class: 'b-code' }, [ausgabe])]),
+      fuss(sag, [lesenK, aendernK, lenK, neu])
+    ]);
   }
 
   function init() {

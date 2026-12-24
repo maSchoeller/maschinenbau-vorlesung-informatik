@@ -12,10 +12,12 @@
    Die Schrittlisten von raeume und kette sind fest; die Zeilenfolgen sind mit sys.settrace in Python 3.13 nachgeprüft.
    Im Ausgangszustand steht keine Lösung: Ergebnisse, Kästen und Meldungen erscheinen erst nach dem Ausprobieren.
    Meldungstexte ohne Gedankenstrich. Zustand steht immer auch als Wort, Zeichen oder Linienstärke da, nie nur als Farbe.
+   Aufbau aus den gemeinsamen Bedienteilen (.b-…, DESIGN.md Regel 23): Einstellungen, Schaubild oder Programm, Kartenfuß.
    ============================================================= */
 (function () {
   'use strict';
 
+  var MINUS = '−';
   var NICHTS = 'Noch nichts ausgeführt. Vermute, wähle und drück auf Ausführen.';
 
   /* ── Rechenkern: Lesarten eines Bytes ─────────────────────── */
@@ -188,6 +190,7 @@
   if (typeof document === 'undefined') return;
 
   /* ── DOM-Hilfen ───────────────────────────────────────────── */
+  var nr = 0;
   function el(tag, attrs, kinder) {
     var n = document.createElement(tag);
     Object.keys(attrs || {}).forEach(function (k) {
@@ -198,13 +201,13 @@
     (kinder || []).forEach(function (c) { if (c) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
     return n;
   }
-  function aktion(text, leise) { return el('button', { type: 'button', class: 'v08-aktion' + (leise ? ' v08-aktion--leise' : ''), text: text }); }
-  function sperre(b, aus) { b.setAttribute('aria-disabled', aus ? 'true' : 'false'); b.classList.toggle('is-aus', !!aus); }
-  /* Auswahl mit einem Wert (Radio-Knöpfe), Pfeiltasten wechseln. optionen: [{wert, text}], fn bekommt den Wert. */
-  function wahl(label, optionen, start, fn) {
-    var knoepfe = [], host = el('div', { class: 'v08-wahl', role: 'radiogroup', 'aria-label': label });
-    optionen.forEach(function (o, k) {
-      var b = el('button', { type: 'button', class: 'v08-knopf v08-wahl__knopf', role: 'radio', 'aria-checked': 'false', tabindex: '-1', text: o.text });
+  function aktion(text, haupt) { return el('button', { type: 'button', class: 'b-knopf' + (haupt ? ' b-knopf--haupt' : ''), text: text }); }
+  function sperre(b, aus) { b.setAttribute('aria-disabled', aus ? 'true' : 'false'); }
+  /* Umschalter: eins von mehreren, das gewählte ist „gedrückt“, Pfeiltasten wechseln. optionen: [{wert, text}], fn bekommt den Wert. */
+  function knopfgruppe(label, optionen, start, fn, code) {
+    var gruppe = el('div', { class: 'b-seg' + (code ? ' is-code' : ''), role: 'group', 'aria-label': label });
+    var knoepfe = optionen.map(function (o, k) {
+      var b = el('button', { type: 'button', 'aria-pressed': 'false', text: o.text });
       b.addEventListener('click', function () { setze(o.wert); fn(o.wert); });
       b.addEventListener('keydown', function (e) {
         var d = (e.key === 'ArrowRight' || e.key === 'ArrowDown') ? 1 : (e.key === 'ArrowLeft' || e.key === 'ArrowUp') ? -1 : 0;
@@ -213,46 +216,55 @@
         var i = (k + d + optionen.length) % optionen.length;
         setze(optionen[i].wert); fn(optionen[i].wert); knoepfe[i].focus();
       });
-      knoepfe.push(b); host.appendChild(b);
+      gruppe.appendChild(b);
+      return b;
     });
-    function setze(w) {
-      optionen.forEach(function (o, k) {
-        var an = o.wert === w;
-        knoepfe[k].setAttribute('aria-checked', an ? 'true' : 'false'); knoepfe[k].classList.toggle('is-an', an); knoepfe[k].tabIndex = an ? 0 : -1;
-      });
-    }
+    function setze(w) { optionen.forEach(function (o, k) { knoepfe[k].setAttribute('aria-pressed', o.wert === w ? 'true' : 'false'); }); }
     setze(start);
-    return { host: host, setze: setze };
+    return { gruppe: gruppe, setze: setze };
   }
+  /* Kartenfuß: links die Rückmeldung (zugleich die Ansage für Vorleseprogramme), rechts die Knöpfe */
+  function fuss(sag, knoepfe) { return el('div', { class: 'k-karte__fuss k-karte__fuss--hoch' }, [sag, knoepfe.length ? el('div', { class: 'k-karte__knoepfe' }, knoepfe) : null]); }
+  function sagEl() { return el('p', { class: 'k-karte__sag', role: 'status', 'aria-live': 'polite' }); }
+  /* Nur bei geändertem Text schreiben, damit nichts doppelt angesagt wird */
+  function sage(sag, text) { if (sag.textContent !== text) sag.textContent = text; }
+  /* Programmzeile im dunklen Block; marke: Wort am Zeilenende */
+  function codeZeile(k, ein, text, klasse, marke) {
+    return el('div', { class: 'b-zeile' + (klasse ? ' ' + klasse : '') }, [
+      el('span', { class: 'b-zeile__nr', 'aria-hidden': 'true', text: String(k + 1) }),
+      el('span', { text: new Array(ein + 1).join('    ') + text }),
+      marke ? el('span', { class: 'v08-zeile__marke', text: marke }) : null
+    ]);
+  }
+  function angabe(text, inhalt) { return el('span', { class: 'b-angabe' }, [el('span', { 'aria-hidden': 'true', text: text }), inhalt]); }
 
   /* ── lesarten ─────────────────────────────────────────────── */
   function initLesarten(host) {
     host.textContent = '';
     var n = LES_START;
-    var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
+    var sag = sagEl();
     var schalter = LES_STELLEN.map(function (w) {
-      var ziffer = el('span', { class: 'v08-bit__ziffer' });
-      var b = el('button', { type: 'button', class: 'v08-knopf v08-bit', role: 'switch', 'aria-checked': 'false', 'aria-label': 'Stellenwert ' + w }, [
-        el('span', { class: 'v08-bit__wert', 'aria-hidden': 'true', text: String(w) }), ziffer
+      var ziffer = el('span', { 'aria-hidden': 'true' });
+      var b = el('button', { type: 'button', class: 'b-bit v08-bit', role: 'switch', 'aria-checked': 'false', 'aria-label': 'Stellenwert ' + w }, [
+        el('small', { 'aria-hidden': 'true', text: String(w) }), ziffer
       ]);
-      ziffer.setAttribute('aria-hidden', 'true');
-      b.addEventListener('click', function () { n = n ^ w; zeige(true); });
+      b.addEventListener('click', function () { n = n ^ w; zeige(); });
       return { knopf: b, ziffer: ziffer, wert: w };
     });
-    function karte(titel, zusatz) {
-      var wert = el('p', { class: 'v08-art__wert' });
-      var box = el('div', { class: 'v08-art' }, [el('p', { class: 'v08-titel', text: titel }), wert, el('p', { class: 'v08-art__zusatz', text: zusatz })]);
+    function art(titel, zusatz) {
+      var wert = el('p', { class: 'v08-art__wert b-mono' });
+      var box = el('div', { class: 'v08-art' }, [el('p', { class: 'b-titel', text: titel }), wert, el('p', { class: 'b-klein', text: zusatz })]);
       return { box: box, wert: wert };
     }
-    var ohne = karte('Ohne Vorzeichen', '0 bis 255'), mit = karte('Mit Vorzeichen', '-128 bis 127'),
-      grau = karte('Grauwert', '0 schwarz, 255 weiß'), zeichen = karte('Zeichen', 'aus der Tabelle');
+    var ohne = art('Ohne Vorzeichen', '0 bis 255'), mit = art('Mit Vorzeichen', MINUS + '128 bis 127'),
+      grau = art('Grauwert', '0 schwarz, 255 weiß'), zeichen = art('Zeichen', 'aus der Tabelle');
     var feld = el('span', { class: 'v08-grau', 'aria-hidden': 'true' }), grauZahl = el('span', {});
     grau.wert.appendChild(feld); grau.wert.appendChild(grauZahl);
-    function zeige(ansagen) {
+    function zeige() {
       var r = lesarten(n);
       schalter.forEach(function (s) {
         var an = (n & s.wert) !== 0;
-        s.knopf.setAttribute('aria-checked', an ? 'true' : 'false'); s.knopf.classList.toggle('is-an', an); s.ziffer.textContent = an ? '1' : '0';
+        s.knopf.setAttribute('aria-checked', an ? 'true' : 'false'); s.ziffer.textContent = an ? '1' : '0';
       });
       ohne.wert.textContent = String(r.ohne);
       mit.wert.textContent = String(r.mit);
@@ -260,108 +272,89 @@
       grauZahl.textContent = String(r.grau);
       zeichen.wert.textContent = r.zeichen;
       zeichen.wert.classList.toggle('is-wort', r.zeichen.length > 1);
-      if (ansagen) status.textContent = satzLesarten(r);
+      sage(sag, satzLesarten(r));
     }
-    zeige(false);
-    host.appendChild(el('div', { class: 'v08-lesarten' }, [
-      el('div', { class: 'v08-bits', role: 'group', 'aria-label': 'Die acht Bits' }, schalter.map(function (s) { return s.knopf; })),
+    zeige();
+    [
+      el('div', { class: 'b-bits b-bits--acht', role: 'group', 'aria-label': 'Die acht Bits' }, schalter.map(function (s) { return s.knopf; })),
       el('div', { class: 'v08-arten' }, [ohne.box, mit.box, grau.box, zeichen.box]),
-      status
-    ]));
+      fuss(sag, [])
+    ].forEach(function (x) { host.appendChild(x); });
   }
 
   /* ── umwandler ────────────────────────────────────────────── */
   function initUmwandler(host) {
     host.textContent = '';
-    var w1 = '5', f1 = 'int', r1 = null, a2 = '5', b2 = '3', r2 = null;
+    var teil = 1, w1 = '5', f1 = 'int', r1 = null, a2 = '5', b2 = '3', r2 = null;
     var codeOpt = function (liste) { return liste.map(function (x) { return { wert: x, text: x }; }); };
-    var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
+    var sag = sagEl();
+    var teilWahl = knopfgruppe('Versuch', [{ wert: 1, text: 'Umwandeln' }, { wert: 2, text: 'Zusammenrechnen' }], teil, function (t) { teil = t; zeige(); });
+    var wahlW = knopfgruppe('Wert', codeOpt(UMW_WERTE), w1, function (w) { w1 = w; r1 = null; zeige(); }, true);
+    var wahlF = knopfgruppe('Funktion', codeOpt(UMW_FUNKTIONEN), f1, function (f) { f1 = f; r1 = null; zeige(); }, true);
+    var wahlA = knopfgruppe('Erste Zahl', codeOpt(SUM_ERSTE), a2, function (a) { a2 = a; r2 = null; zeige(); }, true);
+    var wahlB = knopfgruppe('Zweite Zahl', codeOpt(SUM_ZWEITE), b2, function (b) { b2 = b; r2 = null; zeige(); }, true);
+    var los = aktion('Ausführen', true);
+    los.addEventListener('click', function () { if (teil === 1) r1 = umwandle(w1, f1); else r2 = summe(a2, b2); zeige(); });
 
-    /* Teil 1 */
-    var wahlW = wahl('Wert', codeOpt(UMW_WERTE), w1, function (w) { w1 = w; r1 = null; zeige1(true, 'Wert ' + w + '. '); });
-    var wahlF = wahl('Funktion', codeOpt(UMW_FUNKTIONEN), f1, function (f) { f1 = f; r1 = null; zeige1(true, 'Funktion ' + f + '. '); });
-    var los1 = aktion('Ausführen');
-    los1.addEventListener('click', function () { r1 = umwandle(w1, f1); zeige1(true, ''); });
-    var leer1 = el('p', { class: 'v08-hinweis', text: NICHTS });
-    var erg1 = el('div', { class: 'v08-erg', hidden: '' });
-    var zeile1 = el('p', { class: 'v08-code v08-erg__zeile' }), aus1 = el('p', { class: 'v08-erg__zeile' }), typ1 = el('p', { class: 'v08-erg__zeile' }), wert1 = el('p', { class: 'v08-erg__zeile' });
-    [zeile1, aus1, typ1, wert1].forEach(function (x) { erg1.appendChild(x); });
-    function zeige1(ansagen, vorsatz) {
-      leer1.hidden = !!r1; erg1.hidden = !r1;
-      if (r1) {
-        zeile1.textContent = r1.zeile;
-        aus1.textContent = 'Ausgabe: ' + r1.ausgabe;
-        typ1.textContent = 'Typ des Ergebnisses: ' + r1.typ;
-        wert1.textContent = 'Als Wert geschrieben: ' + r1.wert;
-        erg1.classList.toggle('is-text', r1.typ === 'str');
-      }
-      if (ansagen) status.textContent = (vorsatz || '') + (r1 ? satzUmwandle(r1) : 'Noch nichts ausgeführt.');
+    function programm() {
+      var zeilen = el('div', { class: 'b-code__zeilen' }), aus = el('pre', { class: 'b-aus v08-ausgabe', 'aria-label': 'Ausgabe des Programms', tabindex: '0' });
+      return { kasten: el('div', { class: 'b-code' }, [zeilen, aus]), zeilen: zeilen, aus: aus };
     }
-
-    /* Teil 2 */
-    var wahlA = wahl('Erste Zahl', codeOpt(SUM_ERSTE), a2, function (a) { a2 = a; r2 = null; zeige2(true, 'Erster Wert ' + a + '. '); });
-    var wahlB = wahl('Zweite Zahl', codeOpt(SUM_ZWEITE), b2, function (b) { b2 = b; r2 = null; zeige2(true, 'Zweiter Wert ' + b + '. '); });
-    var los2 = aktion('Ausführen');
-    los2.addEventListener('click', function () { r2 = summe(a2, b2); zeige2(true, ''); });
-    var leer2 = el('p', { class: 'v08-hinweis', text: NICHTS });
-    var erg2 = el('div', { class: 'v08-erg', hidden: '' });
-    var zeile2 = el('p', { class: 'v08-code v08-erg__zeile' }), aus2 = el('p', { class: 'v08-erg__zeile' }), abbruch2 = el('p', { class: 'v08-erg__zeile' });
-    [zeile2, aus2, abbruch2].forEach(function (x) { erg2.appendChild(x); });
-    function zeige2(ansagen, vorsatz) {
-      leer2.hidden = !!r2; erg2.hidden = !r2;
-      if (r2) {
-        zeile2.textContent = r2.zeile;
-        aus2.textContent = r2.fehler ? r2.fehler : 'Ausgabe: ' + r2.ausgabe;
-        aus2.classList.toggle('is-fehler', !!r2.fehler);
-        abbruch2.textContent = r2.abbruch; abbruch2.hidden = !r2.abbruch;
-        erg2.classList.toggle('is-fehler', !!r2.fehler);
-      }
-      if (ansagen) status.textContent = (vorsatz || '') + (r2 ? satzSumme(r2) : 'Noch nichts ausgeführt.');
+    function fuelle(p, zeile, r) {
+      p.zeilen.textContent = '';
+      p.zeilen.appendChild(codeZeile(0, 0, zeile, r && r.fehler ? 'is-fehler' : ''));
+      p.aus.textContent = r ? (r.fehler || r.ausgabe) : 'Hier erscheint die Ausgabe.';
+      p.aus.classList.toggle('is-leer', !r);
+      p.aus.classList.toggle('is-fehler', !!(r && r.fehler));
     }
-
-    zeige1(false); zeige2(false);
-    host.appendChild(el('div', { class: 'v08-umwandler' }, [
-      el('div', { class: 'v08-umwandler__teil' }, [
-        el('p', { class: 'v08-titel', text: 'Umwandeln' }),
-        el('p', { class: 'v08-label', text: 'Wert' }), wahlW.host,
-        el('p', { class: 'v08-label', text: 'Funktion' }), wahlF.host,
-        el('div', { class: 'v08-aktionen' }, [los1]), leer1, erg1
-      ]),
-      el('div', { class: 'v08-umwandler__teil' }, [
-        el('p', { class: 'v08-titel', text: 'Zusammenrechnen' }),
-        el('p', { class: 'v08-label', text: 'Erster Wert' }), wahlA.host,
-        el('p', { class: 'v08-label', text: 'Zweiter Wert' }), wahlB.host,
-        el('div', { class: 'v08-aktionen' }, [los2]), leer2, erg2
-      ]),
-      status
-    ]));
+    var p1 = programm(), p2 = programm();
+    var typ = el('strong', {}), als = el('small', { class: 'v08-als' });
+    var sicht1 = el('div', { class: 'b-spalte v08-sicht' }, [
+      el('div', { class: 'b-reihe' }, [angabe('Wert', wahlW.gruppe), angabe('Funktion', wahlF.gruppe)]),
+      el('div', { class: 'b-mitwert v08-erg' }, [p1.kasten, el('div', { class: 'b-wert' }, [el('small', { text: 'Typ des Ergebnisses' }), typ, als])])
+    ]);
+    var sicht2 = el('div', { class: 'b-spalte v08-sicht' }, [
+      el('div', { class: 'b-reihe' }, [angabe('Erster Wert', wahlA.gruppe), angabe('Zweiter Wert', wahlB.gruppe)]),
+      el('div', { class: 'v08-erg' }, [p2.kasten])
+    ]);
+    function zeige() {
+      sicht1.classList.toggle('is-weg', teil !== 1); sicht2.classList.toggle('is-weg', teil !== 2);
+      fuelle(p1, 'print(' + f1 + '(' + w1 + '))', r1);
+      fuelle(p2, 'print(' + a2 + ' + ' + b2 + ')', r2);
+      typ.textContent = r1 ? r1.typ : '?';
+      als.textContent = 'Als Wert geschrieben: ' + (r1 ? r1.wert : '?');
+      var r = teil === 1 ? r1 : r2;
+      sage(sag, !r ? NICHTS : teil === 1 ? satzUmwandle(r) : satzSumme(r));
+    }
+    zeige();
+    [
+      el('div', { class: 'b-reihe' }, [teilWahl.gruppe]),
+      el('div', { class: 'v08-umwandler' }, [sicht1, sicht2]),
+      fuss(sag, [los])
+    ].forEach(function (x) { host.appendChild(x); });
   }
 
   /* ── Lauf mit Kästen (raeume und kette) ───────────────────── */
   function initLauf(host, cfg) {
     host.textContent = '';
     var wert = cfg.start, p = 0;
-    var auswahl = wahl(cfg.label, cfg.optionen, wert, function (w) { wert = w; p = 0; zeige(true, cfg.text(w) + '. Das Programm steht am Anfang. '); });
-    var einer = aktion('Ein Schritt'), zurueck = aktion('Von vorn', true);
-    einer.addEventListener('click', function () { if (cfg.stand(wert, p).fertig) return; p++; zeige(true, ''); });
-    zurueck.addEventListener('click', function () { if (p === 0) return; p = 0; zeige(true, 'Von vorn. '); });
-    var codeEl = el('div', { class: 'v08-prog', role: 'region', 'aria-label': 'Das Programm, die aktive Zeile ist markiert', tabindex: '0' });
-    var satzEl = el('p', { class: 'v08-jetzt' });
+    var auswahl = knopfgruppe(cfg.label, cfg.optionen, wert, function (w) { wert = w; p = 0; zeige(); }, cfg.code);
+    var einer = aktion('Ein Schritt', true), zurueck = aktion('Von vorn');
+    einer.addEventListener('click', function () { if (cfg.stand(wert, p).fertig) return; p++; zeige(); });
+    zurueck.addEventListener('click', function () { if (p === 0) return; p = 0; zeige(); });
+    var codeEl = el('div', { class: 'b-code__zeilen', role: 'region', 'aria-label': 'Das Programm, die aktive Zeile ist markiert', tabindex: '0' });
+    var ausEl = el('pre', { class: 'b-aus v08-ausgabe', tabindex: '0', 'aria-label': 'Ausgabe des Programms' });
     var stapelEl = el('div', { class: 'v08-stapel', role: 'group', 'aria-label': cfg.stapelLabel });
-    var pfeilEl = el('p', { class: 'v08-pfeil' });
-    var ausEl = el('pre', { class: 'v08-ausgabe', tabindex: '0', 'aria-label': 'Ausgabe des Programms' });
-    var meldEl = el('p', { class: 'v08-meldung', role: 'alert', hidden: '' });
-    var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
-    function zeige(ansagen, vorsatz) {
+    var pfeilEl = el('p', { class: 'v08-pfeil b-mono' });
+    var sag = sagEl();
+    var zeilenMax = Math.max.apply(null, cfg.optionen.map(function (o) { return cfg.programm(o.wert).length; }));
+    codeEl.style.minHeight = 'calc(' + zeilenMax + ' * 1.65em + 20px)';
+    function zeige() {
       var s = cfg.stand(wert, p), prog = cfg.programm(wert);
       codeEl.textContent = '';
       prog.forEach(function (z, k) {
         var on = s.aktiv === k + 1, grau = s.grau.indexOf(k + 1) >= 0;
-        var r = el('div', { class: 'v08-zeile' + (on ? ' is-jetzt' : '') + (grau ? ' is-grau' : '') }, [
-          el('span', { class: 'v08-zeile__nr', 'aria-hidden': 'true', text: String(k + 1) }),
-          el('span', { class: 'v08-zeile__text', text: new Array(z.ein + 1).join('    ') + z.text }),
-          grau ? el('span', { class: 'v08-zeile__marke', text: 'lief nicht' }) : null
-        ]);
+        var r = codeZeile(k, z.ein, z.text, on ? (s.meldung ? 'is-jetzt is-fehler' : 'is-jetzt') : grau ? 'is-grau' : '', grau ? 'lief nicht' : '');
         if (on) r.setAttribute('aria-current', 'true');
         codeEl.appendChild(r);
       });
@@ -369,48 +362,47 @@
       if (!s.stapel.length) stapelEl.appendChild(el('p', { class: 'v08-leer', text: cfg.leerText }));
       s.stapel.forEach(function (k, i) {
         var oben = i === s.stapel.length - 1 && s.stapel.length > 1;
-        var inhalt = [el('p', { class: 'v08-kasten__titel', text: k.titel + (oben ? ' (läuft gerade)' : '') })];
-        if (k.vars.length) {
-          k.vars.forEach(function (v) { inhalt.push(el('p', { class: 'v08-kasten__zeile' }, [el('span', { class: 'v08-kasten__name', text: v[0] }), ' = ', el('span', { class: 'v08-kasten__wert', text: v[1] })])); });
-        } else inhalt.push(el('p', { class: 'v08-kasten__zeile v08-kasten__zeile--leer', text: 'keine Namen' }));
-        if (k.rechnung) inhalt.push(el('p', { class: 'v08-kasten__rechnung', text: 'Rechnung: ' + k.rechnung }));
-        var box = el('div', { class: 'v08-kasten' + (oben ? ' is-oben' : ''), style: 'margin-left:' + (i * 20) + 'px' }, inhalt);
-        stapelEl.appendChild(box);
+        var namen = k.vars.length ? k.vars.map(function (v) { return el('span', { class: 'v08-kasten__zeile' }, [el('b', { text: v[0] }), ' = ' + v[1]]); })
+          : [el('span', { class: 'v08-kasten__zeile v08-kasten__zeile--leer', text: 'keine Namen' })];
+        stapelEl.appendChild(el('div', { class: 'v08-kasten' + (oben ? ' is-oben' : ''), style: 'margin-left:' + (i * 16) + 'px' }, [
+          el('p', { class: 'v08-kasten__titel', text: k.titel + (oben ? ' (läuft gerade)' : '') }),
+          el('p', { class: 'v08-kasten__namen b-mono' }, namen),
+          k.rechnung ? el('p', { class: 'v08-kasten__rechnung', text: 'Rechnung: ' + k.rechnung }) : null
+        ]));
       });
       pfeilEl.textContent = s.pfeil ? 'Rückgabewert unterwegs: ' + s.pfeil : '';
       pfeilEl.hidden = !s.pfeil;
-      satzEl.textContent = p === 0 ? 'Noch nichts ist gelaufen. Drück auf „Ein Schritt“.' : 'Schritt ' + p + ' von ' + s.gesamt + ': ' + s.satz;
-      ausEl.textContent = s.ausgabe.length ? s.ausgabe.join('\n') : 'noch nichts ausgegeben';
-      ausEl.classList.toggle('is-leer', !s.ausgabe.length);
-      meldEl.textContent = s.meldung; meldEl.hidden = !s.meldung;
+      ausEl.textContent = s.ausgabe.length || s.meldung ? s.ausgabe.join('\n') : 'Hier erscheint die Ausgabe.';
+      if (s.meldung) ausEl.appendChild(el('span', { class: 'v08-meldung', text: (s.ausgabe.length ? '\n' : '') + s.meldung }));
+      ausEl.classList.toggle('is-leer', !s.ausgabe.length && !s.meldung);
+      ausEl.scrollTop = ausEl.scrollHeight;
       sperre(einer, s.fertig); sperre(zurueck, p === 0);
-      if (ansagen) status.textContent = (vorsatz || '') + (p === 0 ? 'Das Programm steht am Anfang.' : s.satz + (s.meldung ? ' ' + s.meldung : ''));
+      sage(sag, p === 0 ? 'Noch nichts ist gelaufen. Drück auf „Ein Schritt“.' : 'Schritt ' + p + ' von ' + s.gesamt + ': ' + s.satz);
     }
-    zeige(false);
-    host.appendChild(el('div', { class: 'v08-lauf' }, [
-      el('div', { class: 'v08-lauf__links' }, [
-        el('p', { class: 'v08-titel', text: cfg.titelWahl }), auswahl.host, codeEl, el('div', { class: 'v08-aktionen' }, [einer, zurueck])
+    zeige();
+    [
+      el('div', { class: 'b-reihe' }, [angabe(cfg.titelWahl, auswahl.gruppe)]),
+      el('div', { class: 'b-zwei v08-lauf' }, [
+        el('div', { class: 'b-code' }, [codeEl, ausEl]),
+        el('div', { class: 'b-spalte' }, [el('p', { class: 'b-titel', text: cfg.titelStapel }), stapelEl, pfeilEl])
       ]),
-      el('div', { class: 'v08-lauf__rechts' }, [
-        satzEl, el('p', { class: 'v08-titel', text: 'Ausgabe' }), ausEl,
-        el('p', { class: 'v08-titel', text: cfg.titelStapel }), stapelEl, pfeilEl, meldEl, status
-      ])
-    ]));
+      fuss(sag, [einer, zurueck])
+    ].forEach(function (x) { host.appendChild(x); });
   }
   function initRaeume(host) {
     initLauf(host, {
       start: 'A', label: 'Programm', titelWahl: 'Programm wählen', titelStapel: 'Die Namen, getrennt nach Räumen', stapelLabel: 'Die Kästen mit den Namen',
       leerText: 'Noch läuft nichts. Hier erscheinen die Namen des Hauptprogramms und der Funktion.',
       optionen: RAEUME_NAMEN.map(function (n) { return { wert: n, text: n === 'A' ? 'Programm A' : 'Programm B' }; }),
-      text: function (w) { return 'Programm ' + w; }, programm: raeumeProgramm, stand: raeumeStand
+      programm: raeumeProgramm, stand: raeumeStand
     });
   }
   function initKette(host) {
     initLauf(host, {
       start: KETTE_START, label: 'Summe für sieger', titelWahl: 'Summe wählen', titelStapel: 'Der Stapel der laufenden Funktionen', stapelLabel: 'Die Kästen der laufenden Funktionen',
-      leerText: 'Noch läuft nichts. Hier erscheinen die Kästen der laufenden Funktionen.',
+      leerText: 'Noch läuft nichts. Hier erscheinen die Kästen der laufenden Funktionen.', code: true,
       optionen: KETTE_SUMMEN.map(function (n) { return { wert: n, text: String(n) }; }),
-      text: function (w) { return 'Summe ' + w; }, programm: ketteProgramm, stand: ketteStand
+      programm: ketteProgramm, stand: ketteStand
     });
   }
 

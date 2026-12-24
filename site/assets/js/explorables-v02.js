@@ -160,11 +160,14 @@
     (kinder || []).forEach(function (c) { if (c) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
     return n;
   }
-  /* Knopfgruppe mit „gedrückt“-Zustand; jeder Knopf mindestens 44 px hoch (kurs.css .k-chip) */
-  function knopfgruppe(label, eintraege, aktiv, fn) {
-    var gruppe = el('div', { class: 'v02-knoepfe', role: 'group', 'aria-label': label }), knoepfe = [];
+  /* Kartenfuß mit der Rückmeldung, zugleich die Ansage für Vorleseprogramme */
+  function fuss(sag) { return el('div', { class: 'k-karte__fuss k-karte__fuss--hoch' }, [sag]); }
+  function sagEl(klasse) { return el('p', { class: 'k-karte__sag ' + klasse, role: 'status', 'aria-live': 'polite' }); }
+  /* Knopfgruppe mit „gedrückt“-Zustand; art: b-seg (Umschalter) oder b-wahl (einzelne Felder) */
+  function knopfgruppe(art, label, eintraege, aktiv, fn) {
+    var gruppe = el('div', { class: art + (eintraege[0].code ? ' is-code' : ''), role: 'group', 'aria-label': label }), knoepfe = [];
     eintraege.forEach(function (e) {
-      var b = el('button', { type: 'button', class: 'v02-knopf' + (e.code ? ' is-code' : ''), 'aria-pressed': 'false', text: e.text });
+      var b = el('button', { type: 'button', 'aria-pressed': 'false', text: e.text });
       if (e.aria) b.setAttribute('aria-label', e.aria);
       b.addEventListener('click', function () { setze(e.wert); fn(e.wert); });
       knoepfe.push({ b: b, wert: e.wert });
@@ -181,51 +184,45 @@
     host.textContent = '';
     var id = 'v02-r' + (++nr);
     var ausGeld = el('output', { for: id, text: euro(geld) });
-    var regler = el('input', { type: 'range', id: id, min: '0', max: '3', step: '0.5', value: String(geld) });
-    var feld = el('div', { class: 'k-field v02-geld' }, [el('label', { for: id }, ['Dein Geld: ', ausGeld]), regler]);
+    var regler = el('input', { type: 'range', id: id, class: 'b-regler', min: '0', max: '3', step: '0.5', value: String(geld) });
+    var feld = el('div', { class: 'b-angabe b-angabe--oben v02-geld' }, [el('label', { for: id }, ['Dein Geld: ', ausGeld]), regler]);
     var preis = el('p', { class: 'v02-preis' }, ['Preis der Cola (fest): ', el('strong', { text: euro(PREIS) })]);
     var code = el('code', { class: 'v02-aussage__code' });
     var wortEl = el('strong', { class: 'v02-aussage__wort' });
     var pyEl = el('code', { class: 'v02-aussage__py' });
-    var ergebnis = el('div', { class: 'v02-aussage' }, [
-      el('p', { class: 'v02-aussage__zeile' }, ['Aussage: ', code]),
-      wortEl,
-      el('p', { class: 'v02-aussage__zeile' }, ['In Python: ', pyEl])
-    ]);
-    var liste = el('ul', { class: 'v02-punkte' });
-    var punkteKopf = el('p', { class: 'v02-punkte__kopf' });
-    var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
-    var zeichen = knopfgruppe('Vergleichszeichen', OPERATOREN.map(function (o) { return { wert: o, text: o, code: true, aria: OP_WORT[o] + ' (' + o + ')' }; }), op, function (w) { op = w; zeige(true); });
-    function zeige(ansagen) {
-      var a = aussage(geld, op);
+    /* Im Fuß steht sichtbar die Aussage, davor nur für Vorleseprogramme Geld, Preis und Zeichen (zusammen satzVergleich) */
+    var vorab = el('span', { class: 'k-sr' });
+    var ergebnis = sagEl('v02-aussage');
+    [vorab, 'Die Aussage ', code, ' ist ', wortEl, '. Python schreibt ', pyEl, '.'].forEach(function (x) { ergebnis.appendChild(typeof x === 'string' ? document.createTextNode(x) : x); });
+    var liste = el('ul', { class: 'b-streifen v02-punkte' });
+    var punkteKopf = el('p', { class: 'b-klein v02-punkte__kopf' });
+    var zeichen = knopfgruppe('b-seg', 'Vergleichszeichen', OPERATOREN.map(function (o) { return { wert: o, text: o, code: true, aria: OP_WORT[o] + ' (' + o + ')' }; }), op, function (w) { op = w; zeige(); });
+    function zeige() {
+      var a = aussage(geld, op), satz = satzVergleich(geld, op);
+      vorab.textContent = satz.slice(0, satz.indexOf('Die Aussage '));
       ausGeld.textContent = euro(geld);
       code.textContent = a.code;
       wortEl.textContent = a.wort;
-      wortEl.className = 'v02-aussage__wort ' + (a.wahr ? 'is-wahr' : 'is-falsch');
       pyEl.textContent = a.python;
       punkteKopf.textContent = 'Mit dem Zeichen ' + op + ' ist die Aussage bei diesen Beträgen wahr (gefüllt) oder falsch (leer):';
       liste.textContent = '';
       punkte(op).forEach(function (p) {
-        var li = el('li', { class: 'v02-punkt ' + (p.wahr ? 'is-wahr' : 'is-falsch') + (p.betrag === geld ? ' is-jetzt' : '') }, [
+        var li = el('li', { class: 'b-kasten v02-punkt ' + (p.wahr ? 'is-wahr' : 'is-falsch') + (p.betrag === geld ? ' is-jetzt' : '') }, [
           el('span', { class: 'v02-punkt__kreis', 'aria-hidden': 'true' }),
           el('span', { class: 'v02-punkt__betrag', text: euro(p.betrag) }),
           el('span', { class: 'k-sr', text: ': ' + wort(p.wahr) + (p.betrag === geld ? ' (dein Geld)' : '') })
         ]);
         liste.appendChild(li);
       });
-      if (ansagen) status.textContent = satzVergleich(geld, op);
     }
-    regler.addEventListener('input', function () { geld = Number(regler.value); zeige(true); });
-    zeige(false);
-    host.appendChild(el('div', { class: 'v02-vergleich' }, [
-      el('div', { class: 'v02-vergleich__links' }, [
-        feld, preis,
-        el('div', { class: 'v02-zeichen' }, [el('p', { class: 'v02-titel', text: 'Vergleichszeichen' }), zeichen])
-      ]),
-      el('div', { class: 'v02-vergleich__rechts' }, [ergebnis]),
-      el('div', { class: 'v02-vergleich__unten' }, [punkteKopf, liste]),
-      status
-    ]));
+    regler.addEventListener('input', function () { geld = Number(regler.value); zeige(); });
+    zeige();
+    [
+      el('div', { class: 'b-reihe v02-werte' }, [feld, preis]),
+      el('div', { class: 'b-angabe v02-zeichen' }, [el('span', { 'aria-hidden': 'true', text: 'Vergleichszeichen' }), zeichen]),
+      el('div', { class: 'b-spalte' }, [punkteKopf, liste]),
+      fuss(ergebnis)
+    ].forEach(function (x) { host.appendChild(x); });
   }
 
   /* ── 2. Die Weiche: der Plan, der gegangene Weg ───────────── */
@@ -238,10 +235,11 @@
     host.textContent = '';
     var bild = el('div', { class: 'pap-wrap v02-weiche__plan' });
     bild.innerHTML = K.svg(planSpec(P, plan), { label: plan.titel + ': ' + K.describe(planSpec(P, plan)), cls: 'pap--run v02-pap', minw: 0.6 });
-    var knoepfe = knopfgruppe(plan.eingabeName, plan.werte.map(function (w) { return { wert: w, text: plan.knopf(w), aria: plan.eingabeName + ' ' + plan.knopf(w) }; }), wert, function (w) { wert = w; zeige(true); });
-    var fragen = el('ul', { class: 'v02-fragen' }), ausgaben = el('ul', { class: 'v02-ausgaben' });
-    var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
-    function zeige(ansagen) {
+    var knoepfe = knopfgruppe('b-wahl', plan.eingabeName, plan.werte.map(function (w) { return { wert: w, text: plan.knopf(w), aria: plan.eingabeName + ' ' + plan.knopf(w) }; }), wert, function (w) { wert = w; zeige(); });
+    var fragen = el('ul', { class: 'v02-fragen' });
+    /* Im Fuß steht sichtbar die Ausgabe, davor nur für Vorleseprogramme der Weg dorthin (zusammen satzWeiche) */
+    var sag = sagEl('v02-ausgabe');
+    function zeige() {
       var g = gehe(plan, wert);
       Array.prototype.forEach.call(bild.querySelectorAll('.pap-n'), function (k) {
         var an = g.besucht.indexOf(k.getAttribute('data-id')) >= 0;
@@ -258,21 +256,25 @@
       g.fragen.forEach(function (f) {
         fragen.appendChild(el('li', { class: f.wahr ? 'is-wahr' : 'is-falsch' }, [el('code', { class: 'k-i', text: f.text }), ' ist ' + wort(f.wahr) + ': Weg ' + f.weg]));
       });
-      ausgaben.textContent = '';
-      g.ausgaben.forEach(function (a) { ausgaben.appendChild(el('li', {}, [el('code', { class: 'k-i', text: a })])); });
-      if (ansagen) status.textContent = satzWeiche(plan, wert);
+      var satz = satzWeiche(plan, wert);
+      sag.textContent = '';
+      sag.appendChild(el('span', { class: 'k-sr', text: satz.slice(0, satz.indexOf('Ausgabe: ')) }));
+      sag.appendChild(el('strong', { text: 'Ausgabe: ' }));
+      g.ausgaben.forEach(function (a, i) {
+        if (i) sag.appendChild(document.createTextNode(', dann '));
+        sag.appendChild(el('code', { class: 'k-i', text: a }));
+      });
     }
-    zeige(false);
+    zeige();
     host.appendChild(el('div', { class: 'v02-weiche' }, [
       bild,
-      el('div', { class: 'v02-weiche__seite' }, [
-        el('p', { class: 'v02-titel', text: plan.eingabeName }),
+      el('div', { class: 'b-spalte' }, [
+        el('p', { class: 'b-titel', text: plan.eingabeName }),
         knoepfe,
-        el('p', { class: 'v02-titel', text: 'Gestellte Fragen' }), fragen,
-        el('p', { class: 'v02-titel', text: 'Ausgabe' }), ausgaben,
-        status
+        el('p', { class: 'b-titel v02-fragen__titel', text: 'Gestellte Fragen' }), fragen
       ])
     ]));
+    host.appendChild(fuss(sag));
   }
 
   function init() {

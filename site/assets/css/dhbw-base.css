@@ -77,12 +77,17 @@
   --papier:       #FFFFFF;   /* Grund für Grafiken, in beiden Darstellungen weiß */
   --flaeche-hoch: #FFFFFF;   /* schwebende Ebene: Menüs, Dialoge, Popover */
   --canvas:       #F5F5F5;
+  --grund:        #F3F4F6;   /* Terminseiten: Grund hinter Text und Karten */
+  --karte:        #FFFFFF;   /* Karte darauf, immer heller als der Grund */
+  --karte-fuss:   #F7F8FA;   /* Fuß der Karte, Tabellenköpfe */
   --flaeche-leise:#F7F8FA;   /* Hover, ruhige Flächen */
   --flaeche-grau: #F3F4F6;   /* Felder, Werte, Tabellenköpfe */
   --k-line:       #E5E7EB;   /* Trennlinien */
   --border:       #D1D5DB;   /* Rahmen */
   --linie-stark:  #9CA3AF;   /* Rahmen beim Überfahren */
   --linie-feld:   #6B7280;   /* Rahmen von Eingabefeldern, Kontrast >= 3:1 */
+  --pixel-an:     #1A1A1A;   /* Pixelbild: Schwarz bleibt schwarz, auch dunkel */
+  --pixel-aus:    #FFFFFF;
   --k-focus:      #1A1A1A;
 
   /* Status: Text, heller Hintergrund, Linie; Fläche = gefüllt mit --auf-farbe */
@@ -158,7 +163,7 @@
 
   /* Radien & Schatten */
   --r-sm:   4px;
-  --r-base: 6px;
+  --r-base: 8px;
   --r-card: 8px;
   --shadow-card:   0 2px 8px rgba(0,0,0,0.08);
   --shadow-raised: 0 4px 16px rgba(0,0,0,0.12);
@@ -193,12 +198,17 @@
     --surface:      #16181C;
     --flaeche-hoch: #22262C;
     --canvas:       #1C1F24;
+    --grund:        #101215;
+    --karte:        #1C1F24;
+    --karte-fuss:   #23272D;
     --flaeche-leise:#1F2228;
     --flaeche-grau: #262A30;
     --k-line:       #2E333A;
     --border:       #3D434B;
     --linie-stark:  #6B737E;
     --linie-feld:   #8A929C;
+    --pixel-an:     #1A1A1A;   /* Pixelbild: Schwarz bleibt schwarz, auch dunkel */
+    --pixel-aus:    #FFFFFF;
     --k-focus:      #ECEEF1;
 
     --k-ok:         #5BD08F;
@@ -252,12 +262,17 @@
     --surface:      #16181C;
     --flaeche-hoch: #22262C;
     --canvas:       #1C1F24;
+    --grund:        #101215;
+    --karte:        #1C1F24;
+    --karte-fuss:   #23272D;
     --flaeche-leise:#1F2228;
     --flaeche-grau: #262A30;
     --k-line:       #2E333A;
     --border:       #3D434B;
     --linie-stark:  #6B737E;
     --linie-feld:   #8A929C;
+    --pixel-an:     #1A1A1A;   /* Pixelbild: Schwarz bleibt schwarz, auch dunkel */
+    --pixel-aus:    #FFFFFF;
     --k-focus:      #ECEEF1;
 
     --k-ok:         #5BD08F;
@@ -600,7 +615,9 @@ sup, sub { font-size: 0.75em; }
 /* Code ohne Schrift-Ligaturen: Fira Code zeigt sonst >= als ≥, <= als ≤ und == als Doppelstrich.
    Studierende sollen sehen, was sie tippen. pruefe-seiten.mjs prüft jedes Element mit Fira Code. */
 code, pre, kbd, samp, textarea, input, .pk-formel, .dhbw-code, .cm-editor, .cm-content, .cm-line, .k-line, .k-copy, .k-codelines,
-.a-p-item, .a-gap__code, .a-gap__in, .a-trace__code, .a-trace__in, .a-trace__line, .k-predict__opts button, .v01-eva__zeile, .v01-box__zeile {
+.a-p-item, .a-gap__code, .a-gap__in, .a-trace__code, .a-trace__in, .a-trace__line, .k-predict__opts button, .v01-eva__zeile, .v01-box__zeile,
+.k-ziffern :is(th, td), .b-wert > strong, .b-stufe__rahmen output, .l-zeichen__knopf, .v03-tabelle th, .v04-tabelle th, .v04-wert, .v06-farbe__tafel td,
+.v06-codegross, .v06-raster :is(th, td, caption), .v07-zahl, .v10-zaehler strong, .v11-ergebnis, .v11-tabelle th, .v13-trainingstext li, .v14-wurf {
   /* !important, weil die Kurzschrift „font: inherit“ vieler Bausteine beides sonst auf „normal“ zurücksetzt */
   font-variant-ligatures: none !important;
   font-feature-settings: "liga" 0, "calt" 0 !important;

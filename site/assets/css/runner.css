@@ -89,6 +89,9 @@
 .k-term__in:focus-visible { outline: none; border-bottom: 2px solid var(--code-text); }
 .k-runner__out .k-term__echo { color: var(--code-text); font-weight: 600; }
 .k-runner__out:focus { outline: none; }
+/* Roboterfeld in der dunklen Ausgabe: Zeile unter dem Lager in den Farben der Ausgabe */
+.k-lauf__ausinnen .kr-status { color: var(--code-dim); }
+.k-lauf__ausinnen .kr-status.is-fehler { color: var(--code-err); }
 
 /* Automatisch erzeugte Runner: Editorhöhe = Zeilenzahl, keine Mindesthöhe */
 .k-runner--auto { margin: var(--sp-4) 0; max-width: 100%; min-width: 0; }

@@ -50,7 +50,7 @@ test('Entwürfe: jedes Video hat entweder Datei und Spieler oder den Platzhalter
   for (const d of dateien) {
     const nr = entwuerfe.find((l) => l.lerneinheit === d || l.labor === d).nr;
     const html = lies('lektionen/' + d);
-    for (const m of html.matchAll(/<figure class="k-video"[\s\S]*?<\/figure>/g)) {
+    for (const m of html.matchAll(/<figure class="k-video[^"]*"[\s\S]*?<\/figure>/g)) {
       je[nr] = (je[nr] || 0) + 1;
       const name = /data-video="([\w-]+)"/.exec(m[0])[1];
       /* Maßgeblich ist die Quelle site/assets/video (danach entscheidet der Baustein <Video>). Im Ausgabeordner

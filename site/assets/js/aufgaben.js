@@ -95,8 +95,10 @@
     updateProgress();
   }
   function addBadge(root) {
+    var karte = root.closest ? root.closest('.k-karte') : null, stat = karte ? $('.k-karte__kopf .k-status', karte) : null;
+    if (stat) { stat.classList.add('is-ok'); stat.textContent = 'gelöst'; return; }   // Karte: der Stand steht im Kopf schon da
     var head = $('.a-task__head', root);
-    if (!head) { var stat = root.closest ? root.closest('.l-task') : null; head = stat ? $('.a-task__head', stat) : null; }   // im Labor steht der Kopf links neben dem Editor
+    if (!head) { var station = root.closest ? root.closest('.l-task') : null; head = station ? $('.a-task__head', station) : null; }   // im Labor steht der Kopf links neben dem Editor
     if (head && !$('.a-badge', head)) head.appendChild(el('span', { class: 'a-badge' }, [window.KIcon('check'), 'gelöst']));
   }
 
@@ -1093,7 +1095,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
         /* Terminal-Modus: Eingaben des letzten vollständigen Laufs desselben Codes; sonst erst der Dialog, dann der Visualisierer */
         if (termMode()) {
           if (term && term.complete() && termCode === ta.value) { openViz({ inputs: term.inputs() }); return; }
-          if (term && term.waiting() && termCode === ta.value) { vizNachLauf = true; ui.status.textContent = 'Tippe die Eingaben, danach startet Schritt für Schritt.'; return; }
+          if (term && term.waiting() && termCode === ta.value) { vizNachLauf = true; ui.status.textContent = 'Tippe erst die Eingaben.'; return; }
           if (running) return;
           doRun({ viz: true });
           return;
@@ -1162,13 +1164,18 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
     if (ui.hintBox) { cursor.insertAdjacentElement('afterend', ui.hintBox); cursor = ui.hintBox; }
     if (ui.solBox) { cursor.insertAdjacentElement('afterend', ui.solBox); cursor = ui.solBox; }
 
+    var hatteFokus = null;
     function busy(on, text) {
+      if (on && !running) hatteFokus = [runBtn, checkBtn, submitBtn].indexOf(document.activeElement) >= 0 ? document.activeElement : null;
       running = on;
-      [runBtn, checkBtn, submitBtn].forEach(function (b) { if (b) b.disabled = on; });
+      /* Auch „Zurücksetzen“ und „Meinen Code laden“: sonst stünde das Ergebnis des alten Laufs unter dem neuen Code */
+      [runBtn, checkBtn, submitBtn, resetBtn, ladeBtn].forEach(function (b) { if (b) b.disabled = on; });
+      /* Ein gesperrter Knopf verliert den Tastaturfokus: nach dem Lauf zurückgeben, wenn er nirgends sonst steht */
+      if (!on && hatteFokus) { if (document.activeElement === document.body) hatteFokus.focus({ preventScroll: true }); hatteFokus = null; }
       ui.status.innerHTML = '';
       if (on) { ui.status.appendChild(el('span', { class: 'k-spinner', 'aria-hidden': 'true' })); ui.status.appendChild(document.createTextNode(text)); }
     }
-    function loadingText() { return window.KursPy && !window.KursPy.worker ? 'Python wird geladen (einmalig, ca. 10 MB) …' : 'läuft …'; }
+    function loadingText() { return window.KursPy && !window.KursPy.worker ? 'Python lädt (einmalig 10 MB) …' : 'läuft …'; }
     function currentInputs() { return inputsTa ? inputsTa.value.replace(/\r/g, '').split('\n').filter(function (l, i, a) { return !(i === a.length - 1 && l === ''); }) : []; }
 
     /* Reiche Ausgabe (3D, Bild, Tabelle): liegt in out selbst oder im Bereich k-rich, den KursPy.ui direkt hinter out anlegt */
@@ -1192,9 +1199,10 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
           var cap = KP.kappe ? KP.kappe(sink) : sink;
           return runPython('run', termCode, inputs, '', mode, timeout, { py: rich, files: dataFiles, welten: welten(), term: seed, onLine: function (t) { cap(t); }, onErr: function (t) { cap(t, 'err'); } });
         },
+        veraltet: function () { return ta.value !== termCode ? 'Code geändert. Starte das Programm neu mit „Ausführen“.' : null; },
         onWait: function () {
           busy(false); abortBtn.hidden = false;
-          ui.status.textContent = vizNachLauf ? 'Tippe die Eingaben, danach startet Schritt für Schritt.' : 'wartet auf deine Eingabe';
+          ui.status.textContent = vizNachLauf ? 'Tippe erst die Eingaben.' : 'wartet auf deine Eingabe';
         },
         onResume: function () { abortBtn.hidden = true; busy(true, 'läuft …'); },
         onEnd: function (r) {
@@ -1486,6 +1494,8 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
     cursor.insertAdjacentElement('afterend', ui.results); cursor = ui.results;
     if (ui.hintBox) { cursor.insertAdjacentElement('afterend', ui.hintBox); cursor = ui.hintBox; }
     if (ui.solBox) { cursor.insertAdjacentElement('afterend', ui.solBox); }
+    var karte = root.closest('.k-karte');
+    if (karte) karte.appendChild(el('footer', { class: 'k-karte__fuss' }, [ui.bar]));   // Knöpfe und Kurzergebnis im Fuß der Karte
 
     function assemble() {
       var k = 0, out = '';
@@ -1497,13 +1507,15 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
     checkBtn.addEventListener('click', function () {
       if (running) return;
       if (gaps.some(function (g) { return !g.inp.value.trim(); })) { ui.status.textContent = 'Fülle erst alle Lücken.'; return; }
-      running = true; checkBtn.disabled = true; ui.status.innerHTML = '';
+      var hatteFokus = document.activeElement === checkBtn;
+      running = true; checkBtn.disabled = resetBtn.disabled = true; ui.status.innerHTML = '';
       ui.status.appendChild(el('span', { class: 'k-spinner', 'aria-hidden': 'true' }));
-      ui.status.appendChild(document.createTextNode(window.KursPy && !window.KursPy.worker ? 'Python wird geladen (einmalig, ca. 10 MB) …' : 'läuft …'));
+      ui.status.appendChild(document.createTextNode(window.KursPy && !window.KursPy.worker ? 'Python lädt (einmalig 10 MB) …' : 'läuft …'));
       gaps.forEach(function (g) { g.inp.classList.remove('is-ok', 'is-bad'); });
       var geprueft = assemble();
       runPython('test', geprueft, [], tests, mode, timeout, { files: window.KursPy && window.KursPy.parseFiles ? window.KursPy.parseFiles(root.getAttribute('data-files')) : [] }).then(function (r) {
-        running = false; checkBtn.disabled = false; ui.status.textContent = '';
+        running = false; checkBtn.disabled = resetBtn.disabled = false; ui.status.textContent = '';
+        if (hatteFokus && document.activeElement === document.body) checkBtn.focus({ preventScroll: true });   // gesperrte Knöpfe verlieren den Fokus
         var all = renderResults(ui, r, root, timeout);
         protokollLauf(root, r, all, geprueft);
         gaps.forEach(function (g) {
@@ -1545,231 +1557,335 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
     if (!cfgEl) return;
     var cfg = JSON.parse(cfgEl.textContent);
     var code = cfg.code, vars = cfg.vars, steps = cfg.steps;
-    /* Schalter der Aufgabe: ausgabe: false blendet die Ausgabe-Spalte aus; frage an einem Schritt ersetzt dessen Starttext. */
+    /* Schalter der Aufgabe: ausgabe: false blendet die Ausgabe-Spalte aus; frage an einem Schritt ersetzt dessen Fragetext. */
     var mitAusgabe = cfg.ausgabe !== false;
-    /* leerzeichen: false entfernt vor dem Vergleich allen Leerraum (0010 1101 und 00101101 sind gleich). Ohne den Schalter bleibt der Vergleich wie bisher. */
+    /* leerzeichen: false entfernt vor dem Vergleich allen Leerraum (0010 1101 und 00101101 sind gleich).
+       Der Schalter gilt für die ganze Aufgabe. Anführungszeichen und Zeilenenden werden weiter normalisiert (normVal, normOut). */
     var ohneLeer = cfg.leerzeichen === false;
-    /* Der Schalter gilt für die ganze Aufgabe. Anführungszeichen und Zeilenenden werden weiter normalisiert (normVal, normOut). */
     function gleichOhneLeer(a, b) { return String(a).replace(/\s+/g, '') === String(b).replace(/\s+/g, ''); }
     /* gross: false: Groß- und Kleinschreibung zählt beim Vergleich nicht (E2 und e2 sind gleich, z. B. bei Hexzahlen). Gilt für Werte und Ausgabe. */
     var ohneGross = cfg.gross === false;
     function fall(s) { return ohneGross ? String(s).toUpperCase() : String(s); }
     function gleichWert(a, b) { a = fall(normVal(a)); b = fall(normVal(b)); return ohneLeer ? gleichOhneLeer(a, b) : a === b; }
     function gleichAus(a, b) { a = fall(normOut(a)); b = fall(normOut(b)); return ohneLeer ? gleichOhneLeer(a, b) : a === b; }
-    /* sprache: "plan", "tabelle" oder "befehle": Die Zeilen sind ein Plan, eine Tabelle oder ein Programm des Spielzeug-Rechners, kein Python. Der Block heißt dann „Plan“, „Tabelle“ bzw. „Programm“
-       statt „Python“ und hat keinen Kopieren-Knopf. typhinweis: false lässt den festen Satz „Typen beachten: Text steht in Anführungszeichen.“
-       weg (bei Plan und Tabelle immer weggelassen). */
-    var istPlan = cfg.sprache === 'plan' || cfg.sprache === 'tabelle' || cfg.sprache === 'befehle';
+    /* sprache: "tabelle": Die Zeilen sind voneinander unabhängig und stehen links in der Tabelle selbst. "plan" und "befehle": ein Plan oder ein
+       Programm des Spielzeug-Rechners, kein Python; der Block heißt dann „Plan“ bzw. „Programm“ und hat keinen Kopieren-Knopf.
+       typhinweis: false lässt den Satz „Typen beachten: …“ weg (nur bei Python überhaupt da). */
+    var istTabelle = cfg.sprache === 'tabelle', istPlan = istTabelle || cfg.sprache === 'plan' || cfg.sprache === 'befehle';
     var mitTyphinweis = cfg.typhinweis !== false && !istPlan;
-    var cur = 0, revealedCount = 0;
-    var state = {};
-    var wrap = el('div', { class: 'a-trace' + (cfg.sprache === 'tabelle' ? ' a-trace--tabelle' : '') });
-    /* Tabelle: Statt „Schritt“ und „Zeile“ stehen die Eingaben der Zeile (A, B) als Spalten, wie in der Wahrheitstabelle der Klausur.
-       Haben die Zeilen keine gemeinsamen Eingaben, steht nur die Nummer der Zeile aus der Liste darüber („Nr.“). */
-    var tabellenSpalten = null;
-    if (cfg.sprache === 'tabelle') {
-      var gelesen = code.map(function (l) { var m = [], re = /(\w+)\s*=\s*([^,]+)/g, x; while ((x = re.exec(l))) m.push([x[1], x[2].trim()]); return m; });
-      if (gelesen.length && gelesen[0].length && gelesen.every(function (g) { return g.length === gelesen[0].length && g.every(function (c, i) { return c[0] === gelesen[0][i][0]; }); })) tabellenSpalten = { namen: gelesen[0].map(function (c) { return c[0]; }), werte: gelesen.map(function (g) { return g.map(function (c) { return c[1]; }); }) };
+    /* Zeilen, nach denen es an verschiedenen Stellen weitergehen kann. Wohin, ist selbst eine der Fragen:
+       Die Zeilennummern danach stehen erst da, wenn der Schritt richtig ist. */
+    var STEUERT = /^\s*(if|elif|while|for)\b|^\s*Raute\b|^\s*SPRING/;
+
+    var wrap = el('div', { class: 'a-trace' + (istTabelle ? ' a-trace--tabelle' : '') });
+    var codeOl = null;
+    if (!istTabelle) {
+      codeOl = el('ol', { class: 'a-trace__code', 'aria-label': cfg.sprache === 'befehle' ? 'Zeilen des Programms' : istPlan ? 'Zeilen des Plans' : 'Programmzeilen' });
+      if (istPlan) codeOl.setAttribute('data-sprache', cfg.sprache);
+      code.forEach(function (l, i) {
+        var li = el('li', { 'data-line': String(i + 1) }); li.appendChild(el('code', { text: l.length ? l : ' ' }));
+        codeOl.appendChild(li);
+      });
     }
-    var codeOl = el('ol', { class: 'a-trace__code', 'aria-label': istPlan ? (cfg.sprache === 'tabelle' ? 'Zeilen der Tabelle' : cfg.sprache === 'befehle' ? 'Zeilen des Programms' : 'Zeilen des Plans') : 'Programmzeilen' });
-    if (istPlan) codeOl.setAttribute('data-sprache', cfg.sprache);
-    code.forEach(function (l, i) {
-      var li = el('li', { 'data-line': String(i + 1) }); li.appendChild(el('code', { text: l.length ? l : ' ' }));
-      codeOl.appendChild(li);
-    });
-    var table = el('table', { class: 'a-trace__table' });
-    var thead = el('thead'), htr = el('tr');
-    if (tabellenSpalten) tabellenSpalten.namen.forEach(function (n) { htr.appendChild(el('th', { scope: 'col', text: n })); });
-    else if (cfg.sprache === 'tabelle') htr.appendChild(el('th', { scope: 'col', text: 'Nr.' }));
-    else {
-      htr.appendChild(el('th', { scope: 'col', text: 'Schritt' }));
-      htr.appendChild(el('th', { scope: 'col', text: 'Zeile' }));
+
+    /* Tabelle: „A = 0, B = 1“ wird zu den Spalten A und B. Haben die Zeilen keine gemeinsamen Angaben, steht die Zeile ganz unter „Gegeben“. */
+    var gegeben = null;
+    if (istTabelle) {
+      var gelesen = code.map(function (l) {
+        return l.split(/,\s*(?=[^\s=,]+\s*=\s)/).map(function (t) { var m = /^([^\s=,]+)\s*=\s*(.+)$/.exec(t); return m ? [m[1], m[2].trim()] : null; });
+      });
+      var gleichartig = gelesen.every(function (g) { return g.length === gelesen[0].length && g.every(function (c, i) { return c && gelesen[0][i] && c[0] === gelesen[0][i][0]; }); });
+      gegeben = gleichartig
+        ? { namen: gelesen[0].map(function (c) { return c[0]; }), werte: gelesen.map(function (g) { return g.map(function (c) { return c[1]; }); }) }
+        : { namen: ['Gegeben'], werte: code.map(function (l) { return [l]; }) };
     }
-    vars.forEach(function (v) { htr.appendChild(el('th', { scope: 'col' }, [el('code', { text: v })])); });
+
+    var table = el('table', { class: 'a-trace__table' }), htr = el('tr');
+    (gegeben ? gegeben.namen : ['Schritt', 'Zeile']).forEach(function (n) { htr.appendChild(el('th', { scope: 'col', text: n })); });
+    vars.forEach(function (v) { htr.appendChild(el('th', { scope: 'col', text: v })); });
     if (mitAusgabe) htr.appendChild(el('th', { scope: 'col', text: 'Ausgabe' }));
-    thead.appendChild(htr); table.appendChild(thead);
+    table.appendChild(el('thead', null, [htr]));
     var tbody = el('tbody'); table.appendChild(tbody);
     if (htr.childNodes.length > 7) wrap.classList.add('a-trace--breit');   // viele Spalten: schmale Felder, sonst seitliches Scrollen
-    var tw = el('div', { class: 'k-tablewrap a-trace__tw' }, [table]);
+
     var msg = el('div', { class: 'a-trace__msg', role: 'status', 'aria-live': 'polite' });
     var ctrl = el('div', { class: 'a-bar' });
-    var checkBtn = el('button', { type: 'button', class: 'k-btn k-btn--small', text: 'Zeile prüfen' });
-    var showBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--ghost', text: 'Lösung dieser Zeile zeigen', hidden: '' });
-    var resetBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--link', text: 'Von vorn' });
-    ctrl.appendChild(checkBtn); ctrl.appendChild(showBtn); ctrl.appendChild(resetBtn);
-    wrap.appendChild(el('div', { class: 'a-trace__left' }, [codeOl]));
-    wrap.appendChild(el('div', { class: 'a-trace__right' }, [tw, ctrl, msg]));
+    var tippBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--ghost a-trace__tipp', text: 'Tipp' });   // wird nach zwei Fehlversuchen zu „Lösung“, sobald die Lösungen freigegeben sind
+    var checkBtn = el('button', { type: 'button', class: 'k-btn k-btn--small', text: 'Prüfen' });
+    var resetBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--link a-trace__vorn', text: 'Von vorn' });
+    [resetBtn, tippBtn, checkBtn].forEach(function (b) { ctrl.appendChild(b); });
+    if (codeOl) wrap.appendChild(el('div', { class: 'a-trace__left' }, [codeOl]));
+    var rechts = el('div', { class: 'a-trace__right' }, [el('div', { class: 'k-tablewrap a-trace__tw' }, [table])]);
+    wrap.appendChild(rechts);
     root.appendChild(wrap);
+    /* In einer Karte ist der Fuß der Platz für Rückmeldung und Knöpfe. Auf der Arbeitsfläche ordnet labor.js beides ein. */
+    var karte = root.closest('.k-karte');
+    if (karte) karte.appendChild(el('footer', { class: 'k-karte__fuss a-trace__fuss' }, [msg, ctrl]));
+    else { rechts.appendChild(ctrl); rechts.appendChild(msg); }
 
-    var tries = 0, inputs = [], outInput = null, rowEl = null, revList = [];
-    /* Bearbeitungsstand: ablauf:<kennung> = {v, f, n (erreichter Schritt), r (aufgedeckte Schritte), e (Eintrag im offenen Schritt)} */
+    /* ── Felder: alle sofort da, in beliebiger Reihenfolge ──
+       f = {i (Schritt), v (Größe oder '#out'), soll, inp, ok (richtig oder gezeigt), gezeigt, verdeckt (gezeigt, zurzeit wieder gesperrt), fehl, zuletzt} */
+    var felder = [], reihen = [], akt = null;
+    var hat = function (o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); };
+    var breite = {};
+    steps.forEach(function (s) { vars.forEach(function (v) { if (hat(s.set, v)) breite[v] = Math.max(breite[v] || 0, String(s.set[v]).length); }); });
+    function neuesFeld(i, v, soll) {
+      var aus = v === '#out';
+      var inp = el('input', { type: 'text', class: 'a-trace__in' + (aus ? ' a-trace__in--out' : ''), autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
+      inp.setAttribute('data-schritt', String(i));
+      inp.setAttribute('data-var', v);
+      if (!aus) inp.style.setProperty('--a-zeichen', String(Math.max(3, breite[v])));
+      var f = { i: i, v: v, soll: String(soll), inp: inp, ok: false, gezeigt: false, verdeckt: false, fehl: 0, zuletzt: null };
+      inp.addEventListener('focus', function () { akt = f; zeigeZeile(f); if (!fertig()) frage(f); hilfe(); });
+      inp.addEventListener('input', function () { f.verdeckt = false; inp.classList.remove('is-bad'); inp.removeAttribute('aria-invalid'); hilfe(); speichern(); });
+      inp.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        if (!pruefen()) return;
+        var n = naechstes(f, true);
+        if (n) { n.inp.focus(); sag('', standText(), frageText(n)); }   // der Fokus zeigt die nächste Frage, das Ergebnis bleibt davor stehen
+      });
+      felder.push(f);
+      return f;
+    }
+    steps.forEach(function (s, i) {
+      var tr = el('tr'), r = { tr: tr, zeile: null, felder: [], laufend: [] };
+      if (gegeben) gegeben.werte[s.line - 1].forEach(function (w, k) {
+        var z = tr.appendChild(el(k ? 'td' : 'th', { class: 'a-trace__line' + (w.length > 24 ? ' a-trace__line--text' : ''), text: w }));
+        if (!k) z.setAttribute('scope', 'row');
+      });
+      else {
+        tr.appendChild(el('th', { scope: 'row', text: String(i + 1) }));
+        r.zeile = tr.appendChild(el('td', { class: 'a-trace__line' }));
+      }
+      vars.forEach(function (v) {
+        var td = tr.appendChild(el('td'));
+        if (hat(s.set, v)) { var f = neuesFeld(i, v, s.set[v]); r.felder.push(f); td.appendChild(f.inp); return; }
+        if (istTabelle) { td.appendChild(el('span', { class: 'a-trace__undef', text: '–' })); return; }
+        r.laufend.push({ v: v, span: td.appendChild(el('span')) });
+      });
+      if (mitAusgabe) {
+        var tdo = tr.appendChild(el('td'));
+        if (s.out !== undefined) { var fo = neuesFeld(i, '#out', s.out); r.felder.push(fo); tdo.appendChild(fo.inp); }
+      }
+      reihen.push(r); tbody.appendChild(tr);
+    });
+
+    function schrittFertig(i) { return reihen[i].felder.every(function (f) { return f.ok; }); }
+    function schritteFertig() { return steps.filter(function (s, i) { return schrittFertig(i); }).length; }
+    function richtige() { return felder.filter(function (f) { return f.ok; }).length; }
+    function fertig() { return felder.every(function (f) { return f.ok; }); }
+    /* Der frühere Schritt, der erst entscheidet, welche Zeile in Schritt i läuft; -1: steht fest */
+    function wartetAuf(i) {
+      if (istTabelle || (reihen[i].felder.length && schrittFertig(i))) return -1;
+      for (var k = 0; k < i; k++) if (STEUERT.test(code[steps[k].line - 1]) && !schrittFertig(k)) return k;
+      return -1;
+    }
+    function standText() { return richtige() + ' von ' + felder.length + ' richtig.'; }
+    /* Namen der Felder für Vorleseprogramme: Sie nennen die Zeile erst, wenn sie auch zu sehen ist, und ob das Feld gelöst ist */
+    function beschrifte(f) {
+      var s = steps[f.i], aus = f.v === '#out', nr = 'Schritt ' + (f.i + 1), t;
+      if (istTabelle) t = (aus ? 'Ausgabe' : 'Wert von ' + f.v) + ' in Zeile ' + s.line;
+      else if (wartetAuf(f.i) >= 0) t = (aus ? 'Ausgabe' : 'Wert von ' + f.v) + ' in ' + nr + ', Zeile noch offen';
+      else t = aus ? 'Ausgabe von print() in Zeile ' + s.line + ' (' + nr + ')' : 'Wert von ' + f.v + ' nach Zeile ' + s.line + ' (' + nr + ')';
+      f.inp.setAttribute('aria-label', t + (f.gezeigt ? ', Lösung gezeigt' : f.ok ? ', richtig' : ''));
+    }
+    /* Zeilennummern und mitlaufende Werte zeigen nur, was schon feststeht */
+    function zeigeStand() {
+      felder.forEach(beschrifte);
+      if (istTabelle) return;
+      steps.forEach(function (s, i) {
+        var offen = wartetAuf(i) >= 0, z = reihen[i].zeile;
+        z.textContent = offen ? '?' : String(s.line);
+        z.classList.toggle('is-offen', offen);
+        reihen[i].laufend.forEach(function (l) {
+          var q = null;
+          for (var k = i - 1; k >= 0 && !q; k--) q = reihen[k].felder.filter(function (f) { return f.v === l.v; })[0] || null;
+          l.span.className = q ? 'a-trace__val' : 'a-trace__undef';
+          l.span.textContent = !q ? '–' : q.ok ? q.soll : '';
+        });
+      });
+    }
+    function zeigeZeile(f) {
+      reihen.forEach(function (r, i) { r.tr.classList.toggle('is-active', !!f && i === f.i); });
+      if (!codeOl) return;
+      var n = f && wartetAuf(f.i) < 0 ? steps[f.i].line : 0;
+      $$('li', codeOl).forEach(function (li, i) {
+        li.classList.toggle('is-cur', i + 1 === n);
+        if (i + 1 === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+      });
+    }
+
+    /* ── Rückmeldung ── */
+    function sag(art, fett, text) {
+      msg.className = 'a-trace__msg' + (art ? ' is-' + art : '');
+      msg.textContent = '';
+      var p = el('span', { class: 'a-trace__sag' });
+      if (fett) { p.appendChild(el('strong', { text: fett })); if (text) p.appendChild(document.createTextNode(' ')); }
+      if (text) p.appendChild(document.createTextNode(text));
+      msg.appendChild(p);
+    }
+    function frageText(f) {
+      var s = steps[f.i], w = wartetAuf(f.i);
+      if (w >= 0) return 'Welche Zeile in Schritt ' + (f.i + 1) + ' läuft, entscheidet Schritt ' + (w + 1) + '.';
+      if (typeof s.frage === 'string' && s.frage) return s.frage;
+      return (f.v === '#out' ? 'Was gibt Zeile ' + s.line + ' aus?' : 'Zeile ' + s.line + ' wird ausgeführt. Was steht danach in ' + f.v + '?') + (mitTyphinweis ? ' Typen beachten: Text steht in Anführungszeichen.' : '');
+    }
+    function tippText(f) {
+      var s = steps[f.i], w = wartetAuf(f.i);
+      if (w >= 0) return 'Löse zuerst Schritt ' + (w + 1) + '. Dann steht hier die Zeile.';
+      return s.hint || (s.frage || !mitTyphinweis ? 'Geh die Zeile nochmal durch.' : 'Geh die Zeile nochmal durch: Welcher Typ kommt heraus (Text mit Anführungszeichen, int ohne Punkt, float mit Punkt)?');
+    }
+    function frage(f) {
+      if (f.inp.classList.contains('is-bad')) sag('bad', 'Noch nicht richtig.', frageText(f));
+      else sag('', '', frageText(f));
+    }
+    function start() { sag('', '', 'Tipp in ein Feld. Hier steht dann, was gefragt ist.'); }
+    function zeigeFertig() {
+      var g = felder.filter(function (f) { return f.gezeigt; }).length;
+      zeigeZeile(null);
+      sag('ok', g ? 'Fertig.' : 'Alle ' + felder.length + ' richtig.', g ? g + ' von ' + felder.length + ' Feldern hast du dir zeigen lassen. Versuch es von vorn ohne Hilfe.' : 'Die Übung ist gelöst.');
+    }
+    /* Die längste mögliche Meldung hält unsichtbar den Platz frei (aufgaben.css): Der Fuß ändert seine Höhe nie */
+    var laengste = '';
+    felder.forEach(function (f) {
+      ['99 von 99 richtig. ' + (steps[f.i].frage || 'Zeile 99 wird ausgeführt. Was steht danach in ' + f.v + '?' + (mitTyphinweis ? ' Typen beachten: Text steht in Anführungszeichen.' : '')) + ' Noch nicht richtig.', 'Lösung: ' + f.soll + '. ' + (steps[f.i].hint || '')].forEach(function (t) { if (t.length > laengste.length) laengste = t; });
+    });
+    msg.setAttribute('data-platz', laengste + ' mmmmmm');   // etwas mehr: der Umbruch hängt nicht nur an der Zeichenzahl
+
+    function naechstes(nach, leer) {
+      var offen = felder.filter(function (f) { return !f.ok && (!leer || !f.inp.value.trim()); });
+      return offen.filter(function (f) { return nach && felder.indexOf(f) > felder.indexOf(nach); })[0] || offen[0] || null;
+    }
+    function gefragt() { return akt && !akt.ok ? akt : naechstes(akt); }
+    /* „Tipp“ wird nach zwei Fehlversuchen im selben Feld zu „Lösung“. Sind die Lösungen gesperrt, bleibt es beim Tipp. */
+    function zeigeKnopf(b, an) { b.style.visibility = an ? '' : 'hidden'; }
+    function loesungDran(f) { return f.fehl >= 2 && loesungFrei(root); }
+    function hilfe() {
+      var f = gefragt(), alle = fertig();
+      /* Unsichtbare Knöpfe behalten ihren Platz: Der Text daneben bricht immer gleich um */
+      zeigeKnopf(tippBtn, !alle); zeigeKnopf(checkBtn, !alle);
+      zeigeKnopf(resetBtn, felder.some(function (x) { return x.ok || x.fehl || x.inp.value.trim(); }));
+      checkBtn.setAttribute('aria-disabled', felder.some(function (x) { return !x.ok && x.inp.value.trim(); }) ? 'false' : 'true');
+      tippBtn.textContent = f && loesungDran(f) ? 'Lösung' : 'Tipp';
+    }
+    function setze(f, gezeigt) {
+      f.ok = true; f.gezeigt = !!gezeigt; f.verdeckt = false;
+      if (gezeigt || !f.inp.value.trim()) f.inp.value = f.soll;
+      f.inp.readOnly = true;
+      f.inp.classList.remove('is-bad'); f.inp.classList.add(gezeigt ? 'is-revealed' : 'is-good');
+      f.inp.removeAttribute('aria-invalid');
+    }
+    function leere(f) {
+      f.ok = f.gezeigt = f.verdeckt = false; f.fehl = 0; f.zuletzt = null;
+      f.inp.value = ''; f.inp.readOnly = false;
+      f.inp.classList.remove('is-bad', 'is-good', 'is-revealed'); f.inp.removeAttribute('aria-invalid');
+    }
+    function nachher() {
+      zeigeStand(); hilfe(); speichern();
+      if (!fertig()) return;
+      zeigeFertig();
+      if (felder.some(function (f) { return f.gezeigt; })) return;
+      protokoll('versuch', root, { ok: true, bestanden: steps.length, gesamt: steps.length }); markSolved(root); addBadge(root);
+    }
+    /* true: alles, was eingetragen ist, stimmt */
+    function pruefen() {
+      if (fertig()) return true;
+      var dran = felder.filter(function (f) { return !f.ok && f.inp.value.trim(); }), falsch = null, neu = false;
+      if (!dran.length) {
+        var g = gefragt();
+        sag('', richtige() ? 'Trag erst etwas ein.' : 'Noch ist kein Feld ausgefüllt.', g ? frageText(g) : '');
+        return false;
+      }
+      dran.forEach(function (f) {
+        if (f.v === '#out' ? gleichAus(f.inp.value, f.soll) : gleichWert(f.inp.value, f.soll)) { setze(f, false); return; }
+        f.inp.classList.add('is-bad'); f.inp.setAttribute('aria-invalid', 'true');
+        if (f.zuletzt !== f.inp.value) { f.fehl++; neu = true; }
+        f.zuletzt = f.inp.value;
+        if (!falsch || f === akt) falsch = f;
+      });
+      if (falsch) {
+        akt = falsch;
+        if (neu) protokoll('versuch', root, { ok: false, bestanden: schritteFertig(), gesamt: steps.length, fehler: 'Ergebnis' });
+      }
+      nachher();
+      if (fertig()) return true;
+      zeigeZeile(falsch || akt);
+      if (falsch) sag('bad', standText(), frageText(falsch) + ' Noch nicht richtig.');
+      else sag('', standText(), 'Weiter mit dem nächsten Feld.');
+      return !falsch;
+    }
+    function fokusAmEnde() { if (fertig()) resetBtn.focus({ preventScroll: true }); }   // „Prüfen“ und „Lösung“ sind dann weg
+    checkBtn.addEventListener('click', function () { pruefen(); fokusAmEnde(); });
+    tippBtn.addEventListener('click', function () {
+      var f = gefragt();
+      if (!f) return;
+      if (!loesungDran(f)) { akt = f; zeigeZeile(f); sag('', 'Tipp:', tippText(f)); return; }
+      protokoll('loesungGesehen', root);
+      setze(f, true); nachher(); fokusAmEnde();
+      if (!fertig()) sag('', 'Lösung: ' + f.soll + '.', steps[f.i].hint || '');
+    });
+    resetBtn.addEventListener('click', function () {
+      felder.forEach(leere); akt = null;
+      zeigeStand(); st.loeschen(); hilfe(); start();
+      if (felder[0]) felder[0].inp.focus();
+    });
+
+    /* Bearbeitungsstand: ablauf:<kennung> = {v: 2, f, w (Eintrag je Feld „Schritt/Größe“), g (richtige Felder), z (gezeigte Felder)}.
+       n und r beschreiben denselben Stand in der alten, zeilenweisen Form {v: 1, f, n, r, e}: Ein Gerät, das noch die alte Seite
+       im Speicher hat, liest damit weiter. */
     var traceId = root.getAttribute('data-id');
-    var st = traceId ? stand('ablauf:' + traceId) : KEIN_STAND, traceF = kurzHash(JSON.stringify((mitAusgabe ? [code, vars, steps] : [code, vars, steps, 'ohne-ausgabe']).concat(ohneLeer ? ['ohne-leerzeichen'] : [], ohneGross ? ['ohne-gross'] : []))), stelleWieder = false;
+    var st = traceId ? stand('ablauf:' + traceId) : KEIN_STAND, stelleWieder = false;
+    var traceF = kurzHash(JSON.stringify((mitAusgabe ? [code, vars, steps] : [code, vars, steps, 'ohne-ausgabe']).concat(ohneLeer ? ['ohne-leerzeichen'] : [], ohneGross ? ['ohne-gross'] : [])));
+    function schluessel(f) { return f.i + '/' + f.v; }
     function traceStand() {
-      var e = {}, n = 0;
-      inputs.forEach(function (inp) { if (inp.value) { e[inp.getAttribute('data-var')] = inp.value; n++; } });
-      if (outInput && outInput.value) { e['#out'] = outInput.value; n++; }
-      if (cur === 0 && !n) return null;
-      var o = { v: 1, f: traceF, n: cur, r: revList.slice() };
-      if (n && cur < steps.length) o.e = e;
+      var o = { v: 2, f: traceF, n: 0, r: [], w: {}, g: [], z: [] }, etwas = false;
+      felder.forEach(function (f) {
+        var k = schluessel(f);
+        if (f.gezeigt || f.verdeckt) { o.z.push(k); etwas = true; return; }
+        if (f.ok) o.g.push(k);
+        if (f.inp.value) { o.w[k] = f.inp.value; etwas = true; }
+      });
+      if (!etwas) return null;
+      while (o.n < steps.length && reihen[o.n].felder.every(function (f) { return f.ok || f.verdeckt; })) {
+        if (reihen[o.n].felder.some(function (f) { return f.gezeigt || f.verdeckt; })) o.r.push(o.n);
+        o.n++;
+      }
       return o;
     }
-    /* Steht die Tabelle wegen der Sperre gekürzt da, bleibt der gemerkte Stand unangetastet, bis man selbst weiter ist */
-    var gemerkt = null, gekuerzt = false;
-    function speichern() { if (!stelleWieder && !(gekuerzt && cur < gemerkt.n)) st.aendern(traceStand); }
-
-    function highlight(line, done) {
-      $$('li', codeOl).forEach(function (li) {
-        var n = parseInt(li.getAttribute('data-line'), 10);
-        li.classList.toggle('is-cur', n === line);
-        if (n === line) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+    function speichern() { if (!stelleWieder) st.aendern(traceStand); }
+    /* Gezeigte Lösungen stehen nur da, solange sie freigegeben sind; der Eintrag bleibt liegen und erscheint wieder */
+    function zeigeGezeigtes() {
+      var frei = loesungFrei(root);
+      felder.forEach(function (f) {
+        if (frei && f.verdeckt && !f.inp.value.trim()) setze(f, true);
+        else if (!frei && f.gezeigt) { leere(f); f.verdeckt = true; }
       });
     }
-    function addRow(ruhig) {
-      var s = steps[cur];
-      var tr = el('tr', { class: 'is-active' });
-      if (tabellenSpalten) {
-        tabellenSpalten.werte[s.line - 1].forEach(function (w, i) { tr.appendChild(el(i === 0 ? 'th' : 'td', i === 0 ? { scope: 'row', class: 'a-trace__line', text: w } : { class: 'a-trace__line', text: w })); });
-      } else if (cfg.sprache === 'tabelle') {
-        tr.appendChild(el('th', { scope: 'row', class: 'a-trace__line', text: String(s.line) }));
-      } else {
-        tr.appendChild(el('th', { scope: 'row', text: String(cur + 1) }));
-        tr.appendChild(el('td', { class: 'a-trace__line', text: String(s.line) }));
-      }
-      inputs = [];
-      vars.forEach(function (v) {
-        var td = el('td');
-        if (s.set && Object.prototype.hasOwnProperty.call(s.set, v)) {
-          var inp = el('input', { type: 'text', class: 'a-trace__in', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': 'Wert von ' + v + ' nach Zeile ' + s.line });
-          inp.setAttribute('data-var', v);
-          inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); checkBtn.click(); } });
-          inputs.push(inp); td.appendChild(inp);
-        } else {
-          /* Tabelle: Die Zeilen sind unabhängig, nicht gefragte Zellen bleiben leer („–“) und tragen nie den Wert der Vorzeile. */
-          var zeigeWert = cfg.sprache !== 'tabelle' && state[v] !== undefined;
-          td.appendChild(el('span', { class: zeigeWert ? 'a-trace__val' : 'a-trace__undef', text: zeigeWert ? state[v] : '–' }));
-        }
-        tr.appendChild(td);
-      });
-      var tdo = el('td');
-      outInput = null;
-      if (!mitAusgabe) tdo = null;
-      else if (s.out !== undefined) {
-        outInput = el('input', { type: 'text', class: 'a-trace__in a-trace__in--out', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Ausgabe von print() in Zeile ' + s.line });
-        outInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); checkBtn.click(); } });
-        tdo.appendChild(outInput);
-      } else tdo.appendChild(el('span', { class: 'a-trace__undef', text: '' }));
-      if (tdo) tr.appendChild(tdo);
-      tbody.appendChild(tr); rowEl = tr;
-      highlight(s.line);
-      tries = 0; showBtn.hidden = true;
-      msg.className = 'a-trace__msg';
-      msg.textContent = typeof s.frage === 'string' && s.frage ? s.frage : 'Zeile ' + s.line + ' wird ausgeführt. Was steht danach in den markierten Feldern' + (mitAusgabe && s.out !== undefined ? ' und in der Ausgabe?' : '?') + (mitTyphinweis ? ' Typen beachten: Text steht in Anführungszeichen.' : '');
-      var first = (inputs[0] || outInput); if (first && cur > 0 && !ruhig) first.focus();
-    }
-    function lockRow(revealed) {
-      var s = steps[cur];
-      inputs.forEach(function (inp) {
-        var v = inp.getAttribute('data-var');
-        state[v] = s.set[v];
-        var td = inp.parentNode; td.innerHTML = '';
-        td.appendChild(el('span', { class: 'a-trace__val is-new' + (revealed ? ' is-revealed' : ''), text: s.set[v] }));
-      });
-      if (outInput) { var td2 = outInput.parentNode; td2.innerHTML = ''; td2.appendChild(el('span', { class: 'a-trace__val is-new' + (revealed ? ' is-revealed' : ''), text: s.out })); }
-      rowEl.classList.remove('is-active'); rowEl.classList.add('is-done');
-      if (revealed) { revealedCount++; revList.push(cur); }
-    }
-    function fertig() {
-      highlight(0);
-      checkBtn.hidden = true; showBtn.hidden = true;
-      msg.className = 'a-trace__msg is-ok';
-      msg.textContent = revealedCount === 0 ? 'Geschafft: alle ' + steps.length + ' Schritte richtig verfolgt.' : 'Fertig. ' + revealedCount + ' von ' + steps.length + ' Schritten hast du dir zeigen lassen. Versuch es von vorn ohne Hilfe.';
-    }
-    function advance(revealed) {
-      lockRow(revealed);
-      cur++;
-      if (cur >= steps.length) {
-        fertig();
-        if (revealedCount === 0) { protokoll('versuch', root, { ok: true, bestanden: steps.length, gesamt: steps.length }); markSolved(root); addBadge(root); }
-        speichern();
-        return;
-      }
-      addRow();
-      speichern();
-    }
-    checkBtn.addEventListener('click', function () {
-      if (cur >= steps.length) return;
-      var s = steps[cur], ok = true, empty = false;
-      inputs.forEach(function (inp) {
-        var v = inp.getAttribute('data-var');
-        if (!inp.value.trim()) { empty = true; inp.classList.add('is-bad'); return; }
-        var good = gleichWert(inp.value, s.set[v]);
-        inp.classList.toggle('is-bad', !good); inp.classList.toggle('is-good', good);
-        inp.setAttribute('aria-invalid', good ? 'false' : 'true');
-        if (!good) ok = false;
-      });
-      if (outInput) {
-        if (!outInput.value.trim()) { empty = true; outInput.classList.add('is-bad'); }
-        else {
-          var goodO = gleichAus(outInput.value, s.out);
-          outInput.classList.toggle('is-bad', !goodO); outInput.classList.toggle('is-good', goodO);
-          if (!goodO) ok = false;
-        }
-      }
-      if (empty) { msg.className = 'a-trace__msg is-bad'; msg.textContent = 'Fülle alle markierten Felder aus.'; return; }
-      if (ok) { advance(false); return; }
-      tries++;
-      protokoll('versuch', root, { ok: false, bestanden: cur, gesamt: steps.length, fehler: 'Ergebnis' });
-      msg.className = 'a-trace__msg is-bad';
-      msg.textContent = 'Noch nicht richtig. ' + (s.hint ? s.hint : (s.frage || !mitTyphinweis) ? 'Geh die Zeile nochmal durch.' : 'Geh die Zeile nochmal durch: Welcher Typ kommt heraus (Text mit Anführungszeichen, int ohne Punkt, float mit Punkt)?');
-      if (tries >= 2) showBtn.hidden = false;
-    });
-    showBtn.addEventListener('click', function () {
-      if (!loesungFrei(root)) { msg.className = 'a-trace__msg is-bad'; msg.textContent = abText(root); return; }
-      protokoll('loesungGesehen', root); advance(true);
-    });
-    sperrKnopf(showBtn, root);
-    resetBtn.addEventListener('click', function () {
-      tbody.innerHTML = ''; cur = 0; revealedCount = 0; revList = []; state = {};
-      checkBtn.hidden = false; addRow(); highlight(steps[0].line);
-      st.loeschen(); gemerkt = null; gekuerzt = false;
-      var f0 = inputs[0] || outInput; if (f0) f0.focus();
-    });
-    tbody.addEventListener('input', speichern);
-    addRow();
-    /* Ein gemerkter Stand mit aufgedeckten Zeilen: Solange gesperrt ist, steht die Tabelle nur bis vor die erste davon.
-       Der Eintrag bleibt liegen und erscheint ganz, sobald freigegeben ist. */
-    function stelle(w) {
-      var n = w.n, e = w.e;
-      gemerkt = w;
-      gekuerzt = w.r.length > 0 && !loesungFrei(root);
-      if (gekuerzt) { n = Math.min.apply(null, w.r); e = null; }
+    zeigeStand(); hilfe(); start();
+    st.wiederherstellen(function (w) {
+      if (!w || w.f !== traceF) return false;
+      var neu = w.v === 2, ganz = function (n) { return typeof n === 'number' && n >= 0 && n <= steps.length && n === Math.floor(n); };
+      if (neu ? !(w.w && typeof w.w === 'object' && Array.isArray(w.g) && Array.isArray(w.z)) : !(ganz(w.n) && Array.isArray(w.r) && w.r.every(function (i) { return ganz(i) && i < w.n; }))) return false;
       stelleWieder = true;
       try {
-        tbody.innerHTML = ''; cur = 0; revealedCount = 0; revList = []; state = {}; checkBtn.hidden = false;
-        for (var i = 0; i < n; i++) { addRow(true); lockRow(w.r.indexOf(i) >= 0); cur++; }
-        if (cur >= steps.length) fertig();
-        else {
-          addRow(true);
-          if (e && typeof e === 'object') {
-            inputs.forEach(function (inp) { var v = e[inp.getAttribute('data-var')]; if (typeof v === 'string') inp.value = v; });
-            if (outInput && typeof e['#out'] === 'string') outInput.value = e['#out'];
-          }
-        }
+        felder.forEach(function (f) {
+          var k = schluessel(f), e;
+          leere(f);
+          if (neu ? w.z.indexOf(k) >= 0 : w.r.indexOf(f.i) >= 0) { f.verdeckt = true; return; }
+          if (!neu && f.i < w.n) { setze(f, false); return; }
+          e = neu ? w.w[k] : f.i === w.n && w.e ? w.e[f.v] : '';
+          if (typeof e !== 'string' || !e) return;
+          f.inp.value = e;
+          if (neu && w.g.indexOf(k) >= 0 && (f.v === '#out' ? gleichAus(e, f.soll) : gleichWert(e, f.soll))) setze(f, false);
+        });
+        zeigeGezeigtes(); zeigeStand(); hilfe();
+        if (fertig()) zeigeFertig(); else start();
       } finally { stelleWieder = false; }
-    }
-    st.wiederherstellen(function (w) {
-      if (!w || w.f !== traceF || !(w.n >= 0 && w.n <= steps.length) || w.n !== Math.floor(w.n) || !Array.isArray(w.r) || !w.r.every(function (i) { return i >= 0 && i < w.n && i === Math.floor(i); })) return false;
-      stelle(w);
     });
     beiFreigabe(function () {
-      sperrKnopf(showBtn, root);
-      var jetzt = traceStand();
-      if (loesungFrei(root)) {
-        /* nur, wenn man seit dem Kürzen nicht selbst mindestens so weit gekommen ist */
-        if (gekuerzt && cur < gemerkt.n && !revList.length) stelle(gemerkt);
-        else gekuerzt = false;
-      } else if (revList.length) stelle(jetzt);
+      zeigeGezeigtes(); zeigeStand(); hilfe();
+      if (fertig()) zeigeFertig(); else if (msg.classList.contains('is-ok')) start();
     });
   }
 

@@ -113,8 +113,11 @@
     (kinder || []).forEach(function (c) { if (c) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
     return n;
   }
-  function aktion(text, leise) { return el('button', { type: 'button', class: 'v10-aktion' + (leise ? ' v10-aktion--leise' : ''), text: text }); }
-  function sperre(b, aus) { b.setAttribute('aria-disabled', aus ? 'true' : 'false'); b.classList.toggle('is-aus', !!aus); }
+  function aktion(text, haupt) { return el('button', { type: 'button', class: 'b-knopf' + (haupt ? ' b-knopf--haupt' : ''), text: text }); }
+  function sperre(b, aus) { b.setAttribute('aria-disabled', aus ? 'true' : 'false'); }
+  /* Kartenfuß: links die Rückmeldung (zugleich die Ansage für Vorleseprogramme), rechts die Knöpfe */
+  function fuss(sag, knoepfe) { return el('div', { class: 'k-karte__fuss k-karte__fuss--hoch' }, [sag, knoepfe.length ? el('div', { class: 'k-karte__knoepfe' }, knoepfe) : null]); }
+  function sagEl(attrs) { var a = { class: 'k-karte__sag', role: 'status', 'aria-live': 'polite' }; Object.keys(attrs || {}).forEach(function (k) { a[k] = attrs[k]; }); return el('p', a); }
   function reduziert() {
     try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
   }
@@ -122,18 +125,18 @@
 
   /* ── treppe ───────────────────────────────────────────────── */
   function initTreppe(host) {
-    var gewaehlt = -1, gesehen = [false, false, false, false], timer = null, reihen = [];
+    var gesehen = [false, false, false, false], timer = null, reihen = [];
     host.textContent = '';
     var skala = el('div', { class: 'v10-skala', 'aria-hidden': 'true' });
     TEILSTRICHE.forEach(function (t) {
       skala.appendChild(el('span', { class: 'v10-skala__strich', style: 'left:' + prozent(teilstrichAnteil(t)), text: t.text }));
     });
-    var hinweis = el('p', { class: 'v10-hinweis k-small k-muted', text: 'Die Länge zeigt die Größe, ungefähr. Jeder Teilstrich ist tausendmal so viel wie der davor.' });
+    var hinweis = el('p', { class: 'b-klein', text: 'Die Länge zeigt die Größe, ungefähr. Jeder Teilstrich ist tausendmal so viel wie der davor.' });
     var liste = el('div', { class: 'v10-treppe', role: 'group', 'aria-label': 'Die vier Speicherstufen' });
-    var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
-    var satz = el('p', { class: 'v10-jetzt', text: TREPPE_START });
+    var satz = sagEl();
+    satz.textContent = TREPPE_START;
     STUFEN.forEach(function (s, i) {
-      var knopf = el('button', { type: 'button', class: 'v10-stufe', 'aria-pressed': 'false' }, [el('span', { class: 'v10-stufe__name', text: s.name })]);
+      var knopf = el('button', { type: 'button', class: 'b-knopf v10-stufe', 'aria-pressed': 'false' }, [el('span', { class: 'v10-stufe__name', text: s.name })]);
       var gBalken = el('span', { class: 'v10-balken__fuell', style: 'width:' + prozent(balkenAnteil(i)) });
       var gTrack = el('span', { class: 'v10-balken', role: 'img', 'aria-label': 'Größe ungefähr ' + s.groesse }, [gBalken]);
       var gText = el('span', { class: 'v10-groesse', text: 'ungefähr ' + s.groesse });
@@ -167,7 +170,6 @@
           zeigeZeit(k);
         }
       }
-      gewaehlt = i;
       var r = reihen[i], ms = laufMs(i, reduziert());
       gesehen[i] = false; zeigeZeit(i);
       r.fuell.style.transition = 'none'; r.fuell.style.width = '0%';
@@ -175,20 +177,18 @@
       function fertig() {
         timer = null; gesehen[i] = true; zeigeZeit(i);
         r.fuell.style.transition = 'none'; r.fuell.style.width = '100%';
-        satz.textContent = satzStufe(i); status.textContent = satzStufe(i);
+        satz.textContent = satzStufe(i);
       }
       if (ms === 0) { fertig(); return; }
       r.zeit.textContent = 'läuft'; r.zeit.classList.add('is-leer'); r.zeit.classList.add('is-laeuft');
-      satz.textContent = s_laeuft(i); status.textContent = s_laeuft(i);
+      satz.textContent = s_laeuft(i);
       r.fuell.style.transition = 'width ' + ms + 'ms linear';
       r.fuell.style.width = '100%';
       timer = setTimeout(fertig, ms + 30);
     }
     function s_laeuft(i) { return STUFEN[i].name + ': Der Wartebalken läuft.' + (STUFEN[i].gerafft ? ' Er läuft schneller als die Zeitlupe.' : ''); }
     var skalaZeile = el('div', { class: 'v10-reihe v10-reihe--skala' }, [el('span', { 'aria-hidden': 'true' }), el('div', { class: 'v10-reihe__groesse' }, [skala]), el('span', { 'aria-hidden': 'true' })]);
-    host.appendChild(el('div', { class: 'v10-treppe-wrap' }, [hinweis, skalaZeile, liste, satz, status]));
-    /* Ausgangszustand: nichts gewählt, nichts läuft */
-    void gewaehlt;
+    [hinweis, el('div', {}, [skalaZeile, liste]), fuss(satz, [])].forEach(function (x) { host.appendChild(x); });
   }
 
   /* ── halbieren ────────────────────────────────────────────── */
@@ -196,66 +196,59 @@
     var id = 'v10-halbieren-' + (++nr);
     var s = neuesSpiel(zufallZahl());
     host.textContent = '';
-    var feld = el('input', { type: 'text', id: id + '-feld', class: 'v10-feld v10-feld--eng', inputmode: 'numeric', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Dein Tipp', 'aria-describedby': id + '-meld' });
-    var tipp = aktion('Tipp'), mitteKnopf = aktion('Die Mitte tippen', true), neu = aktion('Neue Zahl', true);
-    var meld = el('p', { id: id + '-meld', class: 'v10-meldung', role: 'alert', hidden: '' });
-    var zaehler = el('p', { class: 'v10-zaehler' });
+    var feld = el('input', { type: 'text', id: id + '-feld', class: 'b-feld b-feld--zahl', inputmode: 'numeric', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Dein Tipp', 'aria-describedby': id + '-meld' });
+    var tipp = aktion('Tipp', true), mitteKnopf = aktion('Die Mitte tippen'), neu = aktion('Neue Zahl');
+    var zaehler = el('strong', {});
     var bandFuell = el('span', { class: 'v10-band__fuell' });
     var band = el('div', { class: 'v10-band', role: 'img' }, [bandFuell]);
-    var enden = el('div', { class: 'v10-enden', 'aria-hidden': 'true' }, [el('span', { text: String(VON) }), el('span', { text: String(BIS) })]);
-    var bereichEl = el('p', { class: 'v10-jetzt' });
-    var liste = el('ol', { class: 'v10-tipps', 'aria-label': 'Deine letzten Tipps' });
-    var ergebnis = el('p', { class: 'v10-treffer', hidden: '' });
-    var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
-    function zeige(ansagen, vorsatz) {
+    var enden = el('div', { class: 'v10-enden b-klein', 'aria-hidden': 'true' }, [el('span', { text: String(VON) }), el('span', { text: String(BIS) })]);
+    var liste = el('ol', { class: 'b-streifen v10-tipps', 'aria-label': 'Deine letzten Tipps' });
+    var sag = sagEl({ id: id + '-meld' });
+    function zeige(vorsatz) {
       var st = streifen(s);
       bandFuell.style.left = prozent(st.links); bandFuell.style.width = prozent(st.breite);
       band.setAttribute('aria-label', s.fertig ? 'Die Zahl ist gefunden.' : 'Die Zahl liegt noch zwischen ' + s.unten + ' und ' + s.oben + '.');
-      zaehler.textContent = 'Versuche: ' + s.versuche;
-      bereichEl.textContent = s.fertig ? 'Gefunden.' : (s.tipps.length ? 'Die Zahl liegt zwischen ' + s.unten + ' und ' + s.oben + '.' : 'Die Zahl liegt zwischen ' + VON + ' und ' + BIS + '.');
+      zaehler.textContent = String(s.versuche);
       liste.textContent = '';
       s.tipps.slice(-6).reverse().forEach(function (t) {
-        liste.appendChild(el('li', { class: 'v10-tipps__zeile' + (t.hinweis === 'Richtig!' ? ' is-treffer' : '') }, [el('span', { class: 'v10-tipps__zahl', text: String(t.zahl) }), el('span', { class: 'v10-tipps__hinweis', text: t.hinweis })]));
+        liste.appendChild(el('li', { class: 'b-kasten v10-tipps__zeile' + (t.hinweis === 'Richtig!' ? ' is-an' : '') }, [el('span', { class: 'v10-tipps__zahl', text: String(t.zahl) }), el('small', { class: 'v10-tipps__hinweis', text: t.hinweis })]));
       });
-      ergebnis.hidden = !s.fertig;
-      if (s.fertig) ergebnis.textContent = 'Die Zahl war ' + s.geheim + '. Du hast ' + versuchWort(s.versuche) + ' gebraucht.';
+      /* Nach dem Treffer nennt der Fuß die Zahl und die Versuche */
+      if (s.fertig) {
+        sag.textContent = 'Richtig! ';
+        sag.appendChild(el('strong', { class: 'v10-treffer', text: 'Die Zahl war ' + s.geheim + '. Du hast ' + versuchWort(s.versuche) + ' gebraucht.' }));
+      } else sag.textContent = (vorsatz || '') + satzSpiel(s);
       sperre(tipp, s.fertig); sperre(mitteKnopf, s.fertig); feld.disabled = s.fertig;
-      if (ansagen) status.textContent = (vorsatz || '') + satzSpiel(s) + (s.fertig ? ' Die Zahl war ' + s.geheim + '.' : '');
+      tipp.classList.toggle('b-knopf--haupt', !s.fertig); neu.classList.toggle('b-knopf--haupt', s.fertig);
     }
     function gib(zahl) {
       if (s.fertig) return;
-      var r = tippe(s, zahl); s = r.zustand; feld.value = ''; zeige(true, '');
+      var fokus = document.activeElement === feld;
+      var r = tippe(s, zahl); s = r.zustand; feld.value = ''; zeige();
+      if (s.fertig && fokus) neu.focus();
     }
+    function gueltig() { feld.removeAttribute('aria-invalid'); sag.classList.remove('v10-meldung'); }
     function tippen() {
       if (s.fertig) return;
       var p = pruefeTipp(feld.value);
-      if (!p.ok) { feld.setAttribute('aria-invalid', 'true'); meld.textContent = p.meldung; meld.hidden = false; return; }
-      feld.removeAttribute('aria-invalid'); meld.hidden = true; gib(p.zahl);
+      if (!p.ok) { feld.setAttribute('aria-invalid', 'true'); sag.classList.add('v10-meldung'); sag.textContent = p.meldung; return; }
+      gueltig(); gib(p.zahl);
     }
-    tipp.addEventListener('click', function () { if (tipp.getAttribute('aria-disabled') === 'true') return; tippen(); });
-    mitteKnopf.addEventListener('click', function () {
-      if (s.fertig) return;
-      feld.removeAttribute('aria-invalid'); meld.hidden = true; gib(mitte(s));
-    });
-    neu.addEventListener('click', function () {
-      s = neuesSpiel(zufallZahl()); feld.value = ''; feld.removeAttribute('aria-invalid'); meld.hidden = true; zeige(true, 'Neue Zahl gewählt. ');
-      status.textContent = 'Neue Zahl gewählt. ' + SPIEL_START;
-    });
+    tipp.addEventListener('click', function () { if (s.fertig) return; tippen(); });
+    mitteKnopf.addEventListener('click', function () { if (s.fertig) return; gueltig(); gib(mitte(s)); });
+    neu.addEventListener('click', function () { s = neuesSpiel(zufallZahl()); feld.value = ''; gueltig(); zeige('Neue Zahl gewählt. '); });
     feld.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); tippen(); } });
-    feld.addEventListener('input', function () { feld.removeAttribute('aria-invalid'); meld.hidden = true; });
-    zeige(false);
-    host.appendChild(el('div', { class: 'v10-halbieren' }, [
-      el('div', { class: 'v10-halbieren__links' }, [
-        el('div', { class: 'v10-feldzeile' }, [el('label', { for: id + '-feld', text: 'Dein Tipp (' + VON + ' bis ' + BIS + ')' }), feld]),
-        el('div', { class: 'v10-aktionen' }, [tipp, mitteKnopf, neu]),
-        /* Meldung und Ergebnis stehen nie zugleich da: ein fester Platz, damit nichts springt */
-        zaehler, el('div', { class: 'v10-platz' }, [meld, ergebnis])
+    feld.addEventListener('input', function () { if (!feld.hasAttribute('aria-invalid')) return; gueltig(); zeige(); });
+    zeige();
+    [
+      el('div', { class: 'b-reihe' }, [
+        el('div', { class: 'b-angabe' }, [el('label', { for: id + '-feld', text: 'Dein Tipp (' + VON + ' bis ' + BIS + ')' }), feld]),
+        el('p', { class: 'v10-zaehler' }, ['Versuche: ', zaehler])
       ]),
-      el('div', { class: 'v10-halbieren__rechts' }, [
-        el('p', { class: 'v10-titel', text: 'Hier kann die Zahl noch liegen' }), band, enden, bereichEl,
-        el('p', { class: 'v10-titel', text: 'Deine letzten Tipps' }), liste, status
-      ])
-    ]));
+      el('div', { class: 'b-spalte v10-bereich' }, [el('p', { class: 'b-titel', text: 'Hier kann die Zahl noch liegen' }), band, enden]),
+      el('div', { class: 'b-spalte v10-bereich' }, [el('p', { class: 'b-titel', text: 'Deine letzten Tipps' }), liste]),
+      fuss(sag, [tipp, mitteKnopf, neu])
+    ].forEach(function (x) { host.appendChild(x); });
   }
 
   function init() {

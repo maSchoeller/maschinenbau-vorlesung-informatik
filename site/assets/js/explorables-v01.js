@@ -72,17 +72,21 @@
     (kinder || []).forEach(function (c) { if (c) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
     return n;
   }
-  function knopf(text, klasse, fn) {
-    var b = el('button', { type: 'button', class: 'k-btn k-btn--small ' + (klasse || 'k-btn--ghost'), text: text });
+  function aktion(text, haupt, fn) {
+    var b = el('button', { type: 'button', class: 'b-knopf' + (haupt ? ' b-knopf--haupt' : ''), text: text });
     b.addEventListener('click', fn);
     return b;
   }
+  function sperre(b, aus) { b.setAttribute('aria-disabled', aus ? 'true' : 'false'); }
+  /* Kartenfuß: links die Rückmeldung (zugleich die Ansage für Vorleseprogramme), rechts die Knöpfe */
+  function fuss(sag, knoepfe) { return el('div', { class: 'k-karte__fuss k-karte__fuss--hoch' }, [sag, el('div', { class: 'k-karte__knoepfe' }, knoepfe)]); }
+  function sagEl() { return el('p', { class: 'k-karte__sag', role: 'status', 'aria-live': 'polite' }); }
   function regler(text, einheit, min, max, schritt, wert, fn) {
     var id = 'v01-r' + (++nr);
     var aus = el('output', { for: id, text: zahl(wert) + ' ' + einheit });
-    var inp = el('input', { type: 'range', id: id, min: String(min), max: String(max), step: String(schritt), value: String(wert) });
+    var inp = el('input', { type: 'range', id: id, class: 'b-regler', min: String(min), max: String(max), step: String(schritt), value: String(wert) });
     inp.addEventListener('input', function () { aus.textContent = zahl(Number(inp.value)) + ' ' + einheit; fn(Number(inp.value)); });
-    return el('div', { class: 'k-field' }, [el('label', { for: id }, [text + ': ', aus]), inp]);
+    return el('div', { class: 'b-angabe b-angabe--oben' }, [el('label', { for: id }, [text + ': ', aus]), inp]);
   }
 
   /* ── 1. Eingabe, Verarbeitung, Ausgabe ────────────────────── */
@@ -99,7 +103,7 @@
       ausG.textContent = 'Zu zahlen: ' + euro(g) + ' €';
     }
     var spalte = function (titel, art, kinder, live) {
-      var s = el('div', { class: 'v01-eva__teil v01-eva__teil--' + art }, [el('h4', { text: titel })].concat(kinder));
+      var s = el('div', { class: 'v01-eva__teil v01-eva__teil--' + art }, [el('h4', { class: 'b-titel', text: titel }), el('div', { class: 'v01-eva__inhalt' + (art === 'tun' ? ' b-feldtext' : '') }, kinder)]);
       if (live) { s.setAttribute('role', 'status'); s.setAttribute('aria-live', 'polite'); }
       return s;
     };
@@ -130,23 +134,23 @@
     plan.innerHTML = K.svg(spec, { label: 'Programmablaufplan des Trinkgeld-Rechners', cls: 'pap--run', minw: 0.85 });
     var symbol = el('p', { class: 'v01-pap__symbol' }), text = el('p', { class: 'v01-pap__text' });
     var tabelle = el('tbody');
-    var zaehler = el('span', { class: 'k-small k-muted' });
-    var zurueck = knopf('Zurück', '', function () { geh(pos - 1); });
-    var weiter = knopf('Nächster Schritt', 'k-btn--primaer', function () { geh(pos + 1); });
-    weiter.className = 'k-btn k-btn--small';
-    var neu = knopf('Von vorn', 'k-btn--link', function () { geh(0); });
+    var sag = sagEl(), zaehler = el('span'), ansage = el('span', { class: 'k-sr' });
+    sag.appendChild(zaehler); sag.appendChild(ansage);
+    var weiter = aktion('Nächster Schritt', true, function () { if (pos < planSchritte(betrag, prozent).length - 1) geh(pos + 1); });
+    var zurueck = aktion('Zurück', false, function () { if (pos > 0) geh(pos - 1); });
+    var neu = aktion('Von vorn', false, function () { if (pos > 0) geh(0); });
     host.appendChild(el('div', { class: 'v01-pap' }, [
       plan,
-      el('div', { class: 'v01-pap__seite' }, [
-        el('div', { class: 'v01-pap__erkl', role: 'status', 'aria-live': 'polite' }, [symbol, text]),
-        el('table', { class: 'k-types v01-pap__werte' }, [
+      el('div', { class: 'b-spalte' }, [
+        el('div', { class: 'v01-pap__erkl b-feldtext' }, [symbol, text]),
+        el('div', { class: 'b-tafel v01-pap__werte' }, [el('table', {}, [
           el('caption', { class: 'k-sr', text: 'Werte der Variablen nach diesem Schritt' }),
           el('thead', {}, [el('tr', {}, [el('th', { scope: 'col', text: 'Name' }), el('th', { scope: 'col', text: 'Wert' })])]),
           tabelle
-        ]),
-        el('div', { class: 'k-controls' }, [zurueck, weiter, neu, zaehler])
+        ])])
       ])
     ]));
+    host.appendChild(fuss(sag, [weiter, zurueck, neu]));
     function geh(n) {
       var schritte = planSchritte(betrag, prozent);
       pos = Math.max(0, Math.min(schritte.length - 1, n));
@@ -166,13 +170,14 @@
       tabelle.textContent = '';
       var werte = [];
       schritte.slice(0, pos + 1).forEach(function (x) { if (x.setze) werte.push(x.setze); });
-      if (!werte.length) tabelle.appendChild(el('tr', {}, [el('td', { colspan: '2', class: 'k-muted', text: 'Noch ist nichts gemerkt.' })]));
+      if (!werte.length) tabelle.appendChild(el('tr', {}, [el('td', { colspan: '2', class: 'b-leer', text: 'Noch ist nichts gemerkt.' })]));
       werte.forEach(function (w, i) {
-        tabelle.appendChild(el('tr', { class: i === werte.length - 1 && s.setze ? 'is-neu' : '' }, [el('th', { scope: 'row' }, [el('code', { class: 'k-i', text: w[0] })]), el('td', { text: zahl(w[1]) })]));
+        tabelle.appendChild(el('tr', { class: i === werte.length - 1 && s.setze ? 'is-neu is-jetzt' : '' }, [el('th', { scope: 'row' }, [el('code', { class: 'k-i', text: w[0] })]), el('td', { text: zahl(w[1]) })]));
       });
       zaehler.textContent = 'Schritt ' + (pos + 1) + ' von ' + schritte.length;
-      zurueck.disabled = pos === 0;
-      weiter.disabled = pos === schritte.length - 1;
+      ansage.textContent = ': ' + SYMBOL[s.art] + '. ' + s.text;
+      sperre(zurueck, pos === 0); sperre(neu, pos === 0);
+      sperre(weiter, pos === schritte.length - 1);
     }
     /* Ein Klick auf ein Symbol springt zu diesem Schritt */
     plan.addEventListener('click', function (e) {
@@ -194,23 +199,28 @@
       boxen[n] = wert;
       return el('div', { class: 'v01-box' }, [el('span', { class: 'v01-box__name' }, [el('code', { class: 'k-i', text: n })]), wert]);
     }));
-    var meldung = el('p', { class: 'v01-box__meldung', role: 'status', 'aria-live': 'polite' });
+    var meldung = sagEl();
+    meldung.classList.add('v01-box__meldung');
     var programm = el('ol', { class: 'v01-box__programm' });
-    var leer = el('p', { class: 'k-small k-muted', text: 'Dein Programm ist noch leer. Klick auf eine Zeile.' });
+    var leer = el('p', { class: 'b-klein', text: 'Dein Programm ist noch leer. Klick auf eine Zeile.' });
+    var verlaufFeld = el('div', { class: 'v01-box__verlauf', tabindex: '0', role: 'region', 'aria-label': 'Dein Programm bisher' }, [leer, programm]);
     function zeige(geaendert) {
       ['a', 'b'].forEach(function (n) {
         boxen[n].textContent = werte[n] === undefined ? 'leer' : String(werte[n]);
+        boxen[n].classList.toggle('is-lang', boxen[n].textContent.length > 5);
         boxen[n].parentNode.classList.toggle('is-leer', werte[n] === undefined);
         boxen[n].parentNode.classList.toggle('is-neu', n === geaendert);
       });
       programm.textContent = '';
       verlauf.forEach(function (c) { programm.appendChild(el('li', {}, [el('code', { class: 'k-i', text: c })])); });
       leer.hidden = verlauf.length > 0;
+      sperre(neu, !verlauf.length);
+      verlaufFeld.scrollTop = verlaufFeld.scrollHeight;
     }
-    var knoepfe = el('div', { class: 'k-controls v01-box__zeilen', role: 'group', 'aria-label': 'Zeile ausführen' }, ZUWEISUNGEN.map(function (z) {
-      var b = knopf(z.code, '', function () {
+    var knoepfe = el('div', { class: 'b-reihe v01-box__zeilen', role: 'group', 'aria-label': 'Zeile ausführen' }, [el('span', { class: 'b-titel', 'aria-hidden': 'true', text: 'Zeile ausführen' })].concat(ZUWEISUNGEN.map(function (z) {
+      var b = aktion(z.code, false, function () {
         var r = zuweisen(werte, z);
-        if (r.fehler) { meldung.textContent = r.fehler; meldung.classList.add('is-fehler'); return; }
+        if (r.fehler) { meldung.textContent = r.fehler; meldung.classList.add('is-fehler'); sperre(neu, false); return; }
         werte = r.werte; verlauf.push(z.code);
         meldung.classList.remove('is-fehler');
         meldung.textContent = z.code + '  →  ' + r.text;
@@ -218,17 +228,20 @@
       });
       b.classList.add('v01-box__zeile');
       return b;
-    }));
-    var neu = knopf('Von vorn', 'k-btn--link', function () {
+    })));
+    var neu = aktion('Von vorn', false, function () {
+      if (neu.getAttribute('aria-disabled') === 'true') return;
       werte = { a: undefined, b: undefined }; verlauf = [];
       meldung.classList.remove('is-fehler');
       meldung.textContent = 'Beide Schachteln sind wieder leer.';
       zeige(null);
     });
-    host.appendChild(el('div', { class: 'v01-boxen' }, [
-      el('div', {}, [reihe, meldung]),
-      el('div', {}, [el('p', { class: 'v01-box__titel', text: 'Zeile ausführen' }), knoepfe, el('p', { class: 'v01-box__titel', text: 'Dein Programm bisher' }), leer, programm, neu])
+    host.appendChild(knoepfe);
+    host.appendChild(el('div', { class: 'b-zwei' }, [
+      reihe,
+      el('div', { class: 'b-spalte' }, [el('p', { class: 'b-titel', text: 'Dein Programm bisher' }), verlaufFeld])
     ]));
+    host.appendChild(fuss(meldung, [neu]));
     zeige(null);
     meldung.textContent = 'Beide Schachteln sind leer. Welche Zeile geht als erste?';
   }
