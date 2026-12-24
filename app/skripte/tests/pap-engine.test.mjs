@@ -188,14 +188,15 @@ test('Funktion: Einfügestellen im Funktionsplan liegen im Rumpf (slot body), Ha
   assert.equal(leer.length, 1); assert.equal(leer[0].targets[0].label, 'hinein');
 });
 
-test('Funktion: Lösung der Station „Funktionsplan zeichnen“ ergibt den Code des Zuschnitts', async () => {
-  const fs = await import('node:fs');
-  const dir = path.join(SITE, '..', 'app', 'inhalte', 'v07', 'labor');
-  const loesung = JSON.parse(fs.readFileSync(path.join(dir, 'w-funktionsplan.solution.json'), 'utf8'));
+test('Funktion: gezeichneter Plan mit Funktionsblock ergibt den Code, die Startdaten nur das Hauptprogramm', () => {
+  const haupt = [
+    { k: 'in', v: 'kmh', prompt: 'kmh: ' },
+    { k: 'call', v: 'ms = kmh_in_ms(kmh)' },
+    { k: 'out', v: 'f"{ms:.1f} m/s"' },
+  ];
+  const loesung = [{ k: 'def', v: 'kmh_in_ms(v)', ret: 'wert', body: [{ k: 'op', v: 'wert = v / 3.6' }] }, ...haupt];
   assert.equal(P.toText(P.fromJson(loesung)), stationCode);
-  const start = JSON.parse(fs.readFileSync(path.join(dir, 'w-funktionsplan.start.json'), 'utf8'));
-  const gerade = P.toText(P.fromJson(start));
-  assert.match(gerade, /^kmh = float\(input\("kmh: "\)\)\nms = kmh_in_ms\(kmh\)\nprint\(f"\{ms:\.1f\} m\/s"\)$/);
+  assert.match(P.toText(P.fromJson(haupt)), /^kmh = float\(input\("kmh: "\)\)\nms = kmh_in_ms\(kmh\)\nprint\(f"\{ms:\.1f\} m\/s"\)$/);
 });
 
 test('Funktion: Anfängereingaben im Kopf und in der Rückgabe führen nicht zu Syntaxfehlern', () => {

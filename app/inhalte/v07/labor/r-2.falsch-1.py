@@ -1,0 +1,20 @@
+from roboter import *
+
+# abgezählt, ohne eigenen Befehl
+vor()
+vor()
+nimm()
+vor()
+ablegen()
+vor()
+vor()
+vor()
+vor()
+nimm()
+vor()
+ablegen()
+vor()
+vor()
+nimm()
+vor()
+ablegen()

@@ -1,12 +1,10 @@
 /* =============================================================
-   pruefe-v07.mjs – Bedienung der Bausteine kreis, maschine und lupe im Browser (Termin 07)
-   Aufruf:  node skripte/pruefe-v07.mjs [Ausgabeordner, Standard: dist]   (erst bauen)
+   pruefe-v07.mjs – Termin 07 im Browser: Bausteine kreis, maschine und lupe, Roboteraufgaben und Aufgaben
+   Aufruf:  node skripte/pruefe-v07.mjs [Ausgabeordner, Standard: dist] [--port 4507]   (erst bauen)
    Startet einen kleinen statischen Server, kein Emulator nötig. Chromium, 1440×900.
-   Die Lerneinheit wird im Ordner lektionen/ gesucht (Datei beginnt mit v07-, ist nicht das Labor).
-   Geprüft: Zahlenkreis (Ausgangszustand ohne Lösung, 255 + 1 ergibt 0 ohne die Zahl 256, mit Vorzeichen 127 + 1 ergibt −128,
-   dieselben Bits, 4 Bit ohne Vorzeichen, ungültiger Start, Tastatur an Auswahl und Schalter), Funktionsmaschine (kein Wert vor dem
-   ersten Schritt, return gegen print, ergebnis bleibt None, Tabelle getrennt, ungültige Eingabe), Kommazahl-Lupe (Ausgangszustand
-   ohne Ergebnis, 0.1 + 0.2, 0.5 + 0.25, zehnmal 0.1), keine Skriptfehler.
+   Geprüft: Zahlenkreis und Kommazahl-Lupe (Theorie), Funktionsmaschine in beiden Zuschnitten (Programmieren),
+   Vorhersage mit Roboter im Codeblock, je Aufgabe Vorlage (scheitert) und Lösung (besteht), Fehlerbilder der
+   neuen Aufgaben, der Lückentext mit print statt return, die Verfolge-Übung u-komma und keine Skriptfehler.
    ============================================================= */
 import http from 'node:http';
 import fs from 'node:fs';
@@ -15,12 +13,15 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const HIER = path.dirname(fileURLToPath(import.meta.url));
-const WURZEL = path.resolve(HIER, '..', process.argv[2] || 'dist');
+const args = process.argv.slice(2);
+const PORT = args.includes('--port') ? Number(args.splice(args.indexOf('--port'), 2)[1]) : 0;
+const WURZEL = path.resolve(HIER, '..', args[0] || 'dist');
+const QUELLE = path.join(HIER, '..', 'inhalte', 'v07', 'labor');
 if (!fs.existsSync(WURZEL)) { console.error('Ausgabeordner fehlt: ' + WURZEL); process.exit(2); }
 const SEITEN = path.join(WURZEL, 'lektionen');
 const seite = fs.existsSync(SEITEN) ? fs.readdirSync(SEITEN).find((n) => /^v07-.*\.html$/.test(n) && !/labor/.test(n)) : null;
-if (!seite) { console.error('Lerneinheit von Termin 07 nicht gefunden in ' + SEITEN); process.exit(2); }
-const TYPEN = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' };
+if (!seite) { console.error('Theorieseite von Termin 07 nicht gefunden in ' + SEITEN); process.exit(2); }
+const TYPEN = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.zip': 'application/zip', '.whl': 'application/zip', '.py': 'text/plain; charset=utf-8' };
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]);
   if (p.endsWith('/')) p += 'index.html';
@@ -29,7 +30,7 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { 'content-type': TYPEN[path.extname(f)] || 'application/octet-stream' });
   fs.createReadStream(f).pipe(res);
 });
-await new Promise((r) => server.listen(0, '127.0.0.1', r));
+await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
 const BASIS = 'http://127.0.0.1:' + server.address().port;
 
 const ok = [], fehler = [];
@@ -115,52 +116,6 @@ try {
   pruefe(await k.locator('.v07-ueber').isHidden(), 'der Überlauf-Kasten verschwindet beim Wechsel');
   pruefe((await k.locator('[role="status"]').innerText()).length > 0, 'die Live-Ansage hat einen Text');
 
-  console.log('\n== maschine');
-  const m = p.locator('[data-explorable="maschine"]');
-  const mAus = m.locator('.v07-ausgabe');
-  pruefe(/def begruessen\(name\):/.test(await m.innerText()) && /begruessen\("Lea"\)/.test(await m.innerText()) && /begruessen\("Tom"\)/.test(await m.innerText()), 'vorbelegt: begruessen mit zwei Aufrufen');
-  pruefe(/noch nichts ausgegeben/.test(await mAus.innerText()) && !/Hallo/.test(await mAus.innerText()), 'vor dem ersten Schritt ist die Ausgabe leer');
-  pruefe((await m.locator('td').allInnerTexts()).every((t) => t.trim() === 'noch leer'), 'vor dem ersten Schritt steht in der Tabelle nichts');
-  const einer = m.getByRole('button', { name: 'Ein Schritt' });
-  for (let i = 0; i < 5; i++) await einer.click();
-  pruefe((await m.locator('td').first().innerText()).trim() === '"Tom"', 'beim zweiten Aufruf bekommt name den Wert "Tom"', await m.locator('td').first().innerText());
-  await einer.click();
-  pruefe(/Hallo Lea, viel Spaß!\s+Hallo Tom, viel Spaß!/.test(await mAus.innerText()), 'nach sechs Schritten stehen beide Grüße in der Ausgabe');
-  pruefe(await einer.getAttribute('aria-disabled') === 'true', 'am Ende ist „Ein Schritt“ gesperrt');
-  const sw = m.getByRole('switch');
-  pruefe(await sw.getAttribute('aria-disabled') === 'true', 'bei begruessen ist der Schalter „print statt return“ gesperrt');
-  await m.getByRole('radio', { name: 'quadrat(x)' }).click();
-  pruefe(/ergebnis = quadrat\(4\)/.test(await m.innerText()) && /return x \* x/.test(await m.innerText()), 'quadrat: Programm mit return und Aufruf mit 4');
-  pruefe(!/16/.test(await m.innerText()), 'vor dem ersten Schritt steht die 16 nirgends');
-  pruefe(await sw.getAttribute('aria-disabled') === 'false' && await sw.getAttribute('aria-checked') === 'false', 'der Schalter ist frei und aus');
-  await sw.focus();
-  await p.keyboard.press('Enter');
-  pruefe(await sw.getAttribute('aria-checked') === 'true' && /print\(x \* x\)/.test(await m.innerText()), 'Eingabetaste schaltet auf print, im Programm steht print(x * x)');
-  pruefe(!/None/.test(await m.innerText()), 'vor dem Ausprobieren steht „None“ nirgends');
-  for (let i = 0; i < 4; i++) await einer.click();
-  pruefe(/^16$/.test((await mAus.innerText()).trim()), 'nach vier Schritten zeigt print die 16 in der Ausgabe', await mAus.innerText());
-  pruefe((await m.locator('td').allInnerTexts()).map((t) => t.trim()).join('|') === '4|noch leer', 'x ist 4, ergebnis ist noch leer', await m.locator('td').allInnerTexts());
-  await einer.click();
-  pruefe((await m.locator('td').allInnerTexts()).map((t) => t.trim()).join('|') === '4|None', 'danach steht in ergebnis None', await m.locator('td').allInnerTexts());
-  await einer.click();
-  pruefe(/16\s+None/.test(await mAus.innerText()), 'die Ausgabe zeigt 16 und None');
-  await sw.click();
-  pruefe(/return x \* x/.test(await m.innerText()) && /noch nichts ausgegeben/.test(await mAus.innerText()), 'Umschalten auf return setzt den Ablauf zurück');
-  for (let i = 0; i < 5; i++) await einer.click();
-  pruefe((await m.locator('td').allInnerTexts()).map((t) => t.trim()).join('|') === '4|16', 'mit return steht in ergebnis die 16', await m.locator('td').allInnerTexts());
-  await einer.click();
-  pruefe(/^16$/.test((await mAus.innerText()).trim()), 'mit return zeigt print(ergebnis) die 16');
-  const eingabe = m.locator('input[type="text"]');
-  await eingabe.fill('abc');
-  pruefe(await eingabe.getAttribute('aria-invalid') === 'true' && /ganze Zahl von −99 bis 99/.test(await m.innerText()), 'abc wird abgelehnt, mit Satz');
-  await eingabe.fill('-5');
-  pruefe(/ergebnis = quadrat\(-5\)/.test(await m.innerText()), 'die Zahl -5 steht im Aufruf mit ASCII-Bindestrich');
-  for (let i = 0; i < 6; i++) await einer.click();
-  pruefe((await m.locator('td').allInnerTexts()).map((t) => t.trim()).join('|') === M + '5|25', 'quadrat(−5) ergibt 25', await m.locator('td').allInnerTexts());
-  await m.getByRole('radio', { name: 'doppelt(x)' }).click();
-  pruefe((await m.locator('th').allInnerTexts()).some((t) => /zahl \(Hauptprogramm\)/.test(t)), 'bei doppelt gibt es die Spalte zahl im Hauptprogramm');
-  pruefe(!/[–—]/.test(await m.innerText()), 'kein Gedankenstrich im Baustein');
-
   console.log('\n== lupe');
   const l = p.locator('[data-explorable="lupe"]');
   pruefe(!/0\.30000000000000004|nicht genau/.test(await l.innerText()), 'im Ausgangszustand steht kein Ergebnis und keine Lösung');
@@ -193,6 +148,77 @@ try {
   const jas = await l.locator('.v07-tabelle tbody tr td:last-child').allInnerTexts();
   pruefe(jas.length === 11 && jas.every((t) => t.trim() === 'ja'), 'bei jedem Schritt ist x != 1.0 mit „ja“ beantwortet', jas.length);
   pruefe(!/[–—]/.test(await l.innerText()), 'kein Gedankenstrich im Baustein');
+
+  console.log('\n== maschine');
+  await p.goto(BASIS + '/lektionen/v07-labor.html#a-param');
+  const g = p.locator('#a-param [data-explorable="maschine"]');
+  const einerG = g.getByRole('button', { name: 'Ein Schritt' });
+  await einerG.waitFor({ timeout: 30000 });
+  pruefe(await g.getByRole('radio').count() === 0 && await g.getByRole('switch').count() === 0, 'Parameter: nur begruessen, ohne Auswahl und Schalter');
+  for (let i = 0; i < 6; i++) await einerG.click();
+  pruefe(/Hallo Lea, viel Spaß!\s+Hallo Tom, viel Spaß!/.test(await g.locator('.v07-ausgabe').innerText()), 'nach sechs Schritten stehen beide Grüße da');
+  await p.goto(BASIS + '/lektionen/v07-labor.html#a-return');
+  const m = p.locator('#a-return [data-explorable="maschine"]');
+  const einer = m.getByRole('button', { name: 'Ein Schritt' });
+  await einer.waitFor({ timeout: 30000 });
+  pruefe(await m.getByRole('radio').count() === 2 && /def quadrat\(x\):/.test(await m.innerText()), 'return: quadrat und doppelt zur Wahl');
+  const sw = m.getByRole('switch');
+  await sw.focus();
+  await p.keyboard.press('Enter');
+  for (let i = 0; i < 6; i++) await einer.click();
+  pruefe((await m.locator('td').allInnerTexts()).map((t) => t.trim()).join('|') === '4|None' && /16\s+None/.test(await m.locator('.v07-ausgabe').innerText()), 'print statt return: ergebnis ist None');
+  await sw.click();
+  for (let i = 0; i < 6; i++) await einer.click();
+  pruefe((await m.locator('td').allInnerTexts()).map((t) => t.trim()).join('|') === '4|16', 'mit return steht 16 in ergebnis');
+
+  console.log('\n== Aufgaben');
+  const aufgabe = (id) => p.locator(`.a-task[data-id="${id}"]`);
+  const setze = (id, code) => p.evaluate(([i, c]) => window.KursEditor.setValue(document.querySelector(`.a-task[data-id="${i}"] textarea`), c), [id, code]);
+  const fertig = (id) => p.waitForFunction((i) => { const b = [...document.querySelectorAll(`.a-task[data-id="${i}"] button`)].find((x) => x.textContent === 'Prüfen'); return b && !b.disabled; }, id, { timeout: 120000 });
+  const ergebnis = async (id) => aufgabe(id).locator('.a-results, .a-banner').first().innerText().catch(() => '');
+  const pruefen = async (id) => { await aufgabe(id).getByRole('button', { name: 'Prüfen', exact: true }).click(); await p.waitForTimeout(200); await fertig(id); await p.waitForTimeout(300); return ergebnis(id); };
+  const besteht = (t) => /Alle \d+ Tests bestanden/.test(t);
+  const loesung = (name) => fs.readFileSync(path.join(QUELLE, name), 'utf8');
+  for (const [id, station, lager, falsch] of [['r-1', 'a-dreh', true, [1, 2, 3]], ['r-2', 'a-gehe', true, [1, 2, 3]], ['n-1', 'a-eigene', false, [1, 2, 3]], ['zeit', 'h-zeit', false, [1]], ['tr-3', 't-3', false, [2]]]) {
+    await p.goto(BASIS + '/lektionen/v07-labor.html#' + station);
+    await aufgabe(id).locator('.cm-editor').waitFor({ timeout: 30000 });
+    if (lager) pruefe(await aufgabe(id).locator('svg.kr-bild .kr-figur').count() === 1, id + ': Lager ist vor dem ersten Lauf gezeichnet');
+    const v = await pruefen(id);
+    pruefe(!besteht(v), id + ': Vorlage besteht nicht');
+    await setze(id, loesung(id + '.solution.py'));
+    const l = await pruefen(id);
+    pruefe(besteht(l), id + ': Lösung besteht', l.slice(0, 300));
+    for (const nr of falsch) {
+      await setze(id, loesung(`${id}.falsch-${nr}.py`));
+      const f = await pruefen(id);
+      pruefe(!besteht(f) && f.length > 0, `${id}: falsch-${nr} fällt durch`, f.replace(/\s+/g, ' ').slice(0, 160));
+    }
+  }
+
+  console.log('\n== Lückentext');
+  for (const [zweite, soll] of [['return', true], ['print', false]]) {
+    await p.goto(BASIS + '/lektionen/v07-labor.html#a-luecken');
+    await aufgabe('w-luecken').locator('input').first().waitFor({ timeout: 30000 });
+    const felder = aufgabe('w-luecken').locator('input.a-gap__in, .a-gap input');
+    const werte = ['def', zweite, 'addiere', 'stand'];
+    pruefe(await felder.count() === 4, 'vier Lücken', await felder.count());
+    for (let i = 0; i < 4; i++) await felder.nth(i).fill(werte[i]);
+    const t = await pruefen('w-luecken');
+    pruefe(besteht(t) === soll, `Lückentext mit „${zweite}“ ${soll ? 'besteht' : 'fällt durch'}`, t.replace(/\s+/g, ' ').slice(0, 200));
+  }
+
+  console.log('\n== Vorhersage mit Roboter');
+  await p.goto(BASIS + '/lektionen/v07-labor.html#a-def');
+  const kasten = p.locator('#a-def .k-try');
+  const lauf = kasten.getByRole('button', { name: 'Ausführen' });
+  await lauf.waitFor({ timeout: 30000 });
+  pruefe(await lauf.isDisabled(), 'vor dem Tipp ist „Ausführen“ gesperrt');
+  await kasten.getByRole('button', { name: 'Ein Feld weiter und eins tiefer, Blick nach Westen' }).click();
+  await lauf.click();
+  await kasten.locator('.k-rich__roboter svg').first().waitFor({ timeout: 60000 }).catch(() => {});
+  await p.waitForTimeout(1500);
+  pruefe(await kasten.locator('.k-rich__roboter svg').count() > 0, 'der Codeblock zeichnet den Roboter');
+  pruefe(/stimmt/.test(await kasten.locator('.k-predict__result').innerText()), 'nach dem Lauf steht die Auflösung da');
 
   pruefe(probleme.length === 0, 'keine Skriptfehler', probleme.slice(0, 3));
 } finally { await browser.close(); server.close(); }
