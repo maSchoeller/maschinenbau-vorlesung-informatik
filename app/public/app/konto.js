@@ -48,12 +48,22 @@
     if (feld && document.activeElement !== feld) feld.value = drin ? (s.kursname || '') : '';
     var seit = dabei && s.zustimmung.am ? new Date(s.zustimmung.am).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
     var rest = drin && !dabei && !!s.loeschenOffen;   /* Widerruf nicht zu Ende gelaufen */
+    if (drin && !dabei && !s.kursname) vorschlagen(feld);
     setze('[data-mit-stand]', dabei ? 'Du machst mit als „' + s.kursname + '“' + (seit ? ' (seit ' + seit + ')' : '') + '.'
       : (rest ? 'Noch ist nicht alles gelöscht. Drücke bitte noch einmal „Aufhören“.' : (drin ? 'Du machst zurzeit nicht mit.' : '')));
     setze('[data-mit-senden]', dabei ? 'Name ändern' : 'Mitmachen');
     var auf = $('[data-konto-aktion="aufhoeren"]'); if (auf) auf.hidden = !dabei && !rest;
     /* Sprung zum Abschnitt erst, wenn die Blöcke darüber stehen */
     if (!ankerGezeigt && location.hash === '#mitmachen') { ankerGezeigt = true; var a = $('#mitmachen'); if (a) a.scrollIntoView(); }
+  }
+  /* Vorschlag für den Kursnamen (GitHub-Name): frisch vom Server, nicht im Browser gemerkt */
+  var vorgeschlagen = false;
+  function vorschlagen(feld) {
+    if (vorgeschlagen) return;
+    vorgeschlagen = true;
+    KA.api('ich').then(function (d) {
+      if (d && d.nameVorschlag && !feld.value && document.activeElement !== feld) feld.value = d.nameVorschlag;
+    }, function () { vorgeschlagen = false; });
   }
   function mitStatus(t, fehler) { var n = $('[data-mit-status]'); n.textContent = t; n.className = 'konto-status' + (fehler ? ' konto-status--fehler' : ''); }
   var mitForm = $('[data-mit-form]');

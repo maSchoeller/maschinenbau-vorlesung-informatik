@@ -1,0 +1,26 @@
+/* app/lager.css – „Unser Lager“ (app/lager.js): Regal auf „Heute“ und groß am Beamer. Klassen: lg-. */
+.lg { max-width: 640px; }
+.lg-titel { margin: 0; font-size: var(--fs-md); }
+.lg-zahl { margin: var(--sp-1) 0 0; min-height: 1.15em; font-size: var(--fs-xl); font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.lg-ziel { margin: 0; min-height: 1.5em; font-size: var(--fs-sm); color: var(--k-muted); }
+.lg-satz { margin: var(--sp-2) 0 0; min-height: 3em; font-size: var(--fs-sm); color: var(--k-muted); }
+.lg-regal { display: block; width: 100%; height: auto; aspect-ratio: 3 / 1; margin-top: var(--sp-2); }
+.lg-brett { fill: var(--k-muted); }
+.lg-fach rect { fill: none; stroke: var(--k-line); stroke-width: 1; }
+.lg-paket rect { fill: var(--k-info); }
+.lg.is-marke .lg-paket rect { fill: var(--k-ok); }
+.lg-paket .lg-band, .lg.is-marke .lg-paket .lg-band { fill: var(--surface); opacity: .55; }
+.lg-marke { fill: var(--red); }
+.lg-paket.is-neu { animation: lg-herein .5s ease-out both; }
+@keyframes lg-herein { from { transform: translateY(-10px); opacity: 0; } }
+
+.lg-beamer { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 4vh 6vw; box-sizing: border-box; border: 0; background: var(--surface); color: var(--text); }
+.lg-beamer__zu { position: absolute; top: var(--sp-4); right: var(--sp-4); }
+.lg-beamer__inhalt { height: 100%; display: flex; align-items: center; justify-content: center; }
+.lg-beamer .lg { width: min(100%, 150vh); max-width: none; text-align: center; }
+.lg-beamer .lg-titel { font-size: clamp(24px, 3vw, 44px); }
+.lg-beamer .lg-zahl { font-size: clamp(48px, 8vw, 128px); }
+.lg-beamer .lg-ziel, .lg-beamer .lg-satz { font-size: clamp(18px, 2.2vw, 32px); }
+
+@media (prefers-reduced-motion: reduce) { .lg-paket.is-neu { animation: none; } }
+@media (forced-colors: active) { .lg-brett, .lg-paket rect, .lg.is-marke .lg-paket rect, .lg-marke { fill: CanvasText; } .lg-fach rect { stroke: GrayText; } .lg-paket .lg-band, .lg.is-marke .lg-paket .lg-band { fill: Canvas; } }

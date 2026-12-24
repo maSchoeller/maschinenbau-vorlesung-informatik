@@ -13,6 +13,7 @@ const { basis, bereich } = Astro.props;
     ))}
   </ul>
   <ul class="app-rail__liste app-rail__liste--unten">
+    <li data-app-dozent hidden><a class="app-rail__ziel" data-app-ziel="dozent" href={basis + 'dozent.html'}><Icon id="user" basis={basis} /><span class="app-rail__text">Dozent</span></a></li>
     {UNTEN.map((u) => (
       <li>{u.aktion
         ? <button type="button" class="app-rail__ziel" data-app-aktion={u.aktion} aria-expanded="false"><Icon id={u.icon} basis={basis} /><span class="app-rail__text">{u.name}</span></button>

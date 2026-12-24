@@ -248,21 +248,14 @@
     var ziel = doc.querySelector('[data-app-slot="meldungen"]');
     var seite = doc.body && doc.body.getAttribute('data-page');
     if (!ziel || !s || ['konto', 'dozent', 'offline', '404'].indexOf(seite) >= 0) return;
-    var gast = !s.angemeldet;
-    if (!gast && (s.zustimmung !== null || s.dozent)) return;
+    if (s.angemeldet) return;   /* Angemeldete fragt der Startdialog (app/startdialog.js) */
     try { if (window.localStorage.getItem(WEG_SCHLUESSEL) === heute()) return; } catch (e) { /* ohne Speicher: zeigen */ }
     leiste = neu('div', 'kp-hinweis');
     leiste.setAttribute('role', 'status');
-    leiste.appendChild(neu('span', 'kp-hinweis__text', gast ? 'Melde dich an, damit dein Dozent dir helfen kann.' : 'Dein Dozent kann dir noch nicht helfen.'));
-    var tun;
-    if (gast) {
-      tun = neu('button', 'kp-hinweis__aktion', 'Anmelden');
-      tun.type = 'button';
-      tun.addEventListener('click', function () { KA.konto.anmelden(); });
-    } else {
-      tun = neu('a', 'kp-hinweis__aktion', 'Mitmachen');
-      tun.setAttribute('href', KA.url('konto.html#mitmachen'));
-    }
+    leiste.appendChild(neu('span', 'kp-hinweis__text', 'Melde dich an, damit dein Dozent dir helfen kann.'));
+    var tun = neu('button', 'kp-hinweis__aktion', 'Anmelden');
+    tun.type = 'button';
+    tun.addEventListener('click', function () { KA.konto.anmelden(); });
     leiste.appendChild(tun);
     var zu = neu('button', 'kp-hinweis__zu');
     zu.type = 'button';
