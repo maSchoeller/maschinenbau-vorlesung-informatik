@@ -1,12 +1,9 @@
 /* =============================================================
-   pruefe-v08.mjs – Bedienung der Bausteine umwandler, raeume und kette im Browser (Termin 08)
-   Aufruf:  node skripte/pruefe-v08.mjs [Ausgabeordner, Standard: dist]   (erst bauen)
+   pruefe-v08.mjs – Termin 08 im Browser: Bausteine lesarten, umwandler, raeume, kette, Roboteraufgabe, Schraube in 3D
+   Aufruf:  node skripte/pruefe-v08.mjs [Ausgabeordner, Standard: dist] [--port 4508]   (erst bauen)
    Startet einen kleinen statischen Server, kein Emulator nötig. Chromium, 1440×900.
-   Die Lerneinheit wird im Ordner lektionen/ gesucht (Datei beginnt mit v08-, ist nicht das Labor).
-   Geprüft: Umwandler (Ausgangszustand ohne Ergebnis, int(3.7) ergibt 3, str(5) mit Anführungszeichen, "5" + "3" ergibt 53,
-   beide Meldungen wörtlich, Ergebnis verschwindet bei neuer Wahl, Tastatur), Zwei Räume (Ausgangszustand ohne Namen und ohne Meldung,
-   Programm A bis zum NameError, Kasten der Funktion weg nach return, Programm B mit zwei x, Wechsel setzt zurück),
-   Aufrufkette (leerer Stapel, drei Kästen auf dem Höhepunkt, Rechnung 7 % 2, graue Zeilen erst am Ende, Summe 10), keine Skriptfehler.
+   Geprüft: Bit-Schalter mit Tastatur, vier Lesarten; Umwandler; Zwei Räume; Aufrufkette; für jede Code-Aufgabe
+   besteht die Vorlage nicht und die Lösung besteht; keine Skriptfehler.
    ============================================================= */
 import http from 'node:http';
 import fs from 'node:fs';
@@ -15,12 +12,12 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const HIER = path.dirname(fileURLToPath(import.meta.url));
-const WURZEL = path.resolve(HIER, '..', process.argv[2] || 'dist');
+const args = process.argv.slice(2);
+const PORT = args.includes('--port') ? Number(args.splice(args.indexOf('--port'), 2)[1]) : 0;
+const WURZEL = path.resolve(HIER, '..', args[0] || 'dist');
+const QUELLE = path.join(HIER, '..', 'inhalte', 'v08', 'labor');
 if (!fs.existsSync(WURZEL)) { console.error('Ausgabeordner fehlt: ' + WURZEL); process.exit(2); }
-const SEITEN = path.join(WURZEL, 'lektionen');
-const seite = fs.existsSync(SEITEN) ? fs.readdirSync(SEITEN).find((n) => /^v08-.*\.html$/.test(n) && !/labor/.test(n)) : null;
-if (!seite) { console.error('Lerneinheit von Termin 08 nicht gefunden in ' + SEITEN); process.exit(2); }
-const TYPEN = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' };
+const TYPEN = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.zip': 'application/zip', '.whl': 'application/zip', '.py': 'text/plain; charset=utf-8' };
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]);
   if (p.endsWith('/')) p += 'index.html';
@@ -29,7 +26,7 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { 'content-type': TYPEN[path.extname(f)] || 'application/octet-stream' });
   fs.createReadStream(f).pipe(res);
 });
-await new Promise((r) => server.listen(0, '127.0.0.1', r));
+await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
 const BASIS = 'http://127.0.0.1:' + server.address().port;
 
 const ok = [], fehler = [];
@@ -44,12 +41,32 @@ try {
   const p = await ctx.newPage();
   const probleme = [];
   p.on('pageerror', (e) => probleme.push(String(e.message || e)));
-  await p.goto(BASIS + '/lektionen/' + seite);
-  await p.locator('[data-explorable="umwandler"] .v08-wahl').first().waitFor({ timeout: 30000 });
+  const LABOR = BASIS + '/lektionen/v08-labor.html';
+  const oeffne = async (station) => { await p.goto(LABOR + '#' + station); await p.reload(); };
+
+  console.log('\n== lesarten');
+  await p.goto(BASIS + '/lektionen/v08-text-namen-und-funktionen.html');
+  const les = p.locator('[data-explorable="lesarten"]');
+  await les.locator('.v08-bit').first().waitFor({ timeout: 30000 });
+  const bits = les.locator('.v08-bit');
+  const werte = async () => (await les.locator('.v08-art__wert').allInnerTexts()).map((x) => x.trim());
+  pruefe(await bits.count() === 8, 'acht Schalter');
+  pruefe((await bits.evaluateAll((l) => l.every((b) => b.getBoundingClientRect().width >= 44 && b.getBoundingClientRect().height >= 44))), 'jeder Schalter mindestens 44 px');
+  pruefe(JSON.stringify(await werte()) === JSON.stringify(['65', '65', '65', 'A']), 'Start 0100 0001: 65, 65, 65, A', await werte());
+  const hoehe = (await les.boundingBox()).height;
+  await bits.first().focus(); await p.keyboard.press('Space');
+  pruefe(await bits.first().getAttribute('aria-checked') === 'true', 'Leertaste schaltet den linken Schalter');
+  pruefe(JSON.stringify(await werte()) === JSON.stringify(['193', '-63', '193', 'keins']), '1100 0001: 193, -63, 193, keins', await werte());
+  pruefe((await les.boundingBox()).height === hoehe, 'beim Schalten springt nichts');
+  await p.keyboard.press('Tab'); await p.keyboard.press('Enter');
+  pruefe(await bits.nth(1).getAttribute('aria-checked') === 'false', 'Tab und Eingabetaste schalten den zweiten Schalter');
+
   const text = async (l) => (await l.innerText()).trim();
   const kasten = async (b) => (await b.locator('.v08-kasten').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim());
 
   console.log('\n== umwandler');
+  await oeffne('a-zahltext');
+  await p.locator('[data-explorable="umwandler"] .v08-wahl').first().waitFor({ timeout: 30000 });
   const u = p.locator('[data-explorable="umwandler"]');
   pruefe((await u.locator('.v08-hinweis').allInnerTexts()).every((t) => t.trim() === 'Noch nichts ausgeführt. Vermute, wähle und drück auf Ausführen.') && await u.locator('.v08-hinweis').count() === 2,
     'im Ausgangszustand zeigen beide Teile nur den Satz „Noch nichts ausgeführt“');
@@ -93,6 +110,8 @@ try {
   pruefe(!/[–—]/.test(await u.innerText()), 'kein Gedankenstrich im Baustein');
 
   console.log('\n== raeume');
+  await oeffne('a-namen');
+  await p.locator('[data-explorable="raeume"] .v08-wahl').first().waitFor({ timeout: 30000 });
   const r = p.locator('[data-explorable="raeume"]');
   const rEin = r.getByRole('button', { name: 'Ein Schritt' }), rVorn = r.getByRole('button', { name: 'Von vorn' });
   const rAus = r.locator('.v08-ausgabe');
@@ -130,6 +149,8 @@ try {
   pruefe(!/[–—]/.test(await r.innerText()), 'kein Gedankenstrich im Baustein');
 
   console.log('\n== kette');
+  await oeffne('a-rest');
+  await p.locator('[data-explorable="kette"] .v08-wahl').first().waitFor({ timeout: 30000 });
   const k = p.locator('[data-explorable="kette"]');
   const kEin = k.getByRole('button', { name: 'Ein Schritt' });
   pruefe(/print\(sieger\(7\)\)/.test(await k.innerText()), 'vorbelegt ist die Summe 7');
@@ -155,6 +176,32 @@ try {
   for (let i = 0; i < 3; i++) await kEin.click();
   pruefe(/^Anna$/.test(await text(k.locator('.v08-ausgabe'))), 'bei 10 zeigt print Anna');
   pruefe(!/[–—]/.test(await k.innerText()), 'kein Gedankenstrich im Baustein');
+
+  console.log('\n== Code-Aufgaben');
+  const aufgabe = (id) => p.locator(`.a-task[data-id="${id}"]`);
+  /* Die Ersatzaufgabe ohne 3D liegt zur Laufzeit in der linken Spalte der Schraube: immer die eigene Aufgabe nehmen. */
+  const eigen = (id, wahl) => p.evaluate(([i, w]) => [...document.querySelectorAll(w)].findIndex((e) => e.closest('.a-task') && e.closest('.a-task').dataset.id === i), [id, wahl]);
+  const setze = (id, code) => p.evaluate(([i, c]) => window.KursEditor.setValue([...document.querySelectorAll('textarea')].find((t) => t.closest('.a-task') && t.closest('.a-task').dataset.id === i), c), [id, code]);
+  const ergebnis = async (id) => p.locator('.a-results, .a-banner').nth(await eigen(id, '.a-results, .a-banner')).innerText();
+  const knopf = async (id) => p.locator('.a-task button', { hasText: /^Prüfen$/ }).nth(await p.evaluate((i) => [...document.querySelectorAll('.a-task button')].filter((b) => /^Prüfen$/.test(b.textContent.trim())).findIndex((b) => b.closest('.a-task').dataset.id === i), id));
+  async function pruefen(id) {
+    const k = await knopf(id);
+    await k.click();
+    await p.waitForFunction((i) => { const b = [...document.querySelectorAll('.a-task button')].find((x) => x.textContent.trim() === 'Prüfen' && x.closest('.a-task').dataset.id === i); return b && !b.disabled; }, id, { timeout: 120000 });
+    await p.waitForTimeout(400);
+    return ergebnis(id);
+  }
+  for (const [id, station] of [['tr-3', 't-3'], ['r-1', 'a-schilder'], ['w-3d', 'a-schraube'], ['tr-5', 't-5'], ['tr-4', 't-4'],
+    ['w-ist-gueltig', 'a-pruefziffer'], ['tr-6', 't-6'], ['tr-7', 't-7'], ['k-1', 'kn-1'], ['k-2', 'kn-2']]) {
+    await oeffne(station);
+    await p.locator(`.a-task[data-id="${id}"] > * .cm-editor, .a-task[data-id="${id}"] .cm-editor`).last().waitFor({ timeout: 30000 });
+    if (id === 'r-1') pruefe(await aufgabe(id).locator('svg.kr-bild .kr-figur').count() === 1, 'r-1: Lager ist vor dem ersten Lauf gezeichnet');
+    const vorher = await pruefen(id);
+    pruefe(!/Alle \d+ Tests bestanden/.test(vorher), id + ': Vorlage besteht nicht');
+    await setze(id, fs.readFileSync(path.join(QUELLE, id + '.solution.py'), 'utf8'));
+    const nachher = await pruefen(id);
+    pruefe(/Alle \d+ Tests bestanden/.test(nachher), id + ': Lösung besteht', nachher.slice(0, 250));
+  }
 
   pruefe(probleme.length === 0, 'keine Skriptfehler', probleme.slice(0, 3));
 } finally { await browser.close(); server.close(); }

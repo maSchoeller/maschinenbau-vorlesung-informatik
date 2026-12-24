@@ -1,5 +1,6 @@
 {
  "typhinweis": false,
+ "gross": false,
  "code": [
   "def aufschlag(preis):",
   "    preis = preis + 5",
@@ -19,7 +20,7 @@
  "steps": [
   {
    "line": 1,
-   "frage": "Zeile 1 legt die Funktion nur an. Es läuft noch nichts darin, also ändert sich keine Zelle. Klick auf Zeile prüfen, um zur nächsten Zeile zu gehen.",
+   "frage": "Zeile 1 legt die Funktion nur an, es ändert sich nichts. Weiter mit „Zeile prüfen“.",
    "hint": "def legt die Funktion nur an."
   },
   {
@@ -34,7 +35,7 @@
    "set": {
     "preis innen": "20"
    },
-   "frage": "Zeile 6 ruft die Funktion auf. Die Funktion läuft jetzt los. Trag ein, welchen Wert ihr preis dabei bekommt.",
+   "frage": "Zeile 6 ruft die Funktion auf. Welchen Wert bekommt ihr eigener preis?",
    "hint": "Die Funktion bekommt den Wert von preis. Ihr preis ist ein eigener Platz."
   },
   {
@@ -50,7 +51,7 @@
    "set": {
     "Rückgabe": "25"
    },
-   "frage": "Zeile 3 gibt den Wert zurück. Trag in die Spalte Rückgabe ein, was die Funktion zurückgibt.",
+   "frage": "Welchen Wert gibt Zeile 3 zurück?",
    "hint": "return gibt den preis der Funktion zurück."
   },
   {
@@ -59,8 +60,8 @@
     "neu": "25",
     "preis innen": "weg"
    },
-   "frage": "Zeile 6 ist noch einmal dran, weil die Zuweisung erst jetzt fertig wird. Die Funktion ist zu Ende. Was steht danach in neu? Und was ist mit preis innen? Einen Namen, den es nicht mehr gibt, trägst du als weg ein.",
-   "hint": "Der Wert, den die Funktion zurückgibt, steht jetzt in neu. Die Funktion ist fertig, ihr preis gibt es nicht mehr."
+   "frage": "Zurück in Zeile 6, die Funktion ist zu Ende. Was steht in neu? Und was ist mit preis innen?",
+   "hint": "Der Wert, den die Funktion zurückgibt, steht jetzt in neu. Die Funktion ist fertig, ihren preis gibt es nicht mehr: weg."
   },
   {
    "line": 7,

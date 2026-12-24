@@ -1,8 +1,10 @@
 # Geprüft wird die Gesamtpunktzahl in einer Zeile mit dem Wort Gesamt.
 
 def _pruefe(punkte, soll):
-    pruefe_ausgabe([punkte], zahlen=[soll], woerter=["gesamt"],
-                   tipps={punkte: "Der Bonus fehlt. Zähl 10 zu den Punkten dazu.", punkte * 10: "Du multiplizierst mit dem Bonus. Zusammenzählen geht mit +."},
+    tipps = {punkte: "Der Bonus fehlt. Zähl 10 zu den Punkten dazu.", punkte * 10: "Du multiplizierst mit dem Bonus. Zusammenzählen geht mit +."}
+    if punkte:
+        tipps[punkte * 100 + 10] = "Hier hängt + zwei Texte aneinander. Wandle die Eingabe gleich beim Einlesen in eine Zahl um."
+    pruefe_ausgabe([punkte], zahlen=[soll], woerter=["gesamt"], tipps=tipps,
                    bei="Bei %s Punkten" % punkte, beispiel="Gesamt: %d" % soll)
 
 def test_fuenfundzwanzig():
