@@ -1,0 +1,101 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:05.770
+Ein kleines Rätsel: Was zeigt dieses Programm? Überleg kurz.
+
+2
+00:00:05.620 --> 00:00:14.731
+for zeichen in text holt nacheinander jedes Zeichen aus dem Text. Erst das A, dann das B, dann das C.
+
+3
+00:00:14.581 --> 00:00:24.041
+Die Variable neu ist am Anfang ein leerer Text. Das Plus hängt etwas hinten an, hier jedes Zeichen zweimal.
+
+4
+00:00:23.891 --> 00:00:31.436
+Nach der ersten Runde steht in neu zweimal A. Nach der zweiten kommt zweimal B dazu.
+
+5
+00:00:31.286 --> 00:00:35.090
+Die Antwort ist also AABBCC.
+
+6
+00:00:35.990 --> 00:00:40.819
+Zum Verschieben brauchen wir die Zahlen hinter den Zeichen. Dafür gibt es zwei Befehle.
+
+7
+00:00:41.225 --> 00:00:47.816
+ord liefert zu einem Zeichen seine Zahl. Beim A ist das die 65, beim Z die 90.
+
+8
+00:00:48.379 --> 00:00:57.011
+Der zweite Befehl, chr, geht den Rückweg. Er macht aus einer Zahl wieder ein Zeichen. Aus 66 wird das B.
+
+9
+00:00:57.639 --> 00:01:05.560
+Beides zusammen: Nimm die Zahl vom A, zähle 1 dazu und mach wieder ein Zeichen daraus. Du bekommst das B.
+
+10
+00:01:06.460 --> 00:01:14.158
+Jetzt bauen wir die Funktion verschiebe. Sie bekommt ein Zeichen und den Schlüssel. Wir testen mit Z und 3.
+
+11
+00:01:14.721 --> 00:01:22.984
+Die erste Zeile im Inneren zieht 65 ab. Dann zählt das Alphabet von 0 bis 25. Das Z ist die 25.
+
+12
+00:01:23.464 --> 00:01:34.337
+Nun kommt der Schlüssel dazu: 28. So viele Buchstaben gibt es nicht. % 26 nimmt den Rest beim Teilen durch 26. Es bleibt 2.
+
+13
+00:01:34.975 --> 00:01:40.442
+Zum Schluss zählen wir die 65 wieder dazu. 67 ist das C.
+
+14
+00:01:40.913 --> 00:01:46.030
+Aus Z mit Schlüssel 3 wird also C. Das Alphabet läuft im Kreis.
+
+15
+00:01:46.930 --> 00:01:53.045
+Nun der ganze Text. Wieder starten wir leer und gehen Zeichen für Zeichen durch.
+
+16
+00:01:52.895 --> 00:02:01.024
+Ist das Zeichen ein Leerzeichen, hängen wir es unverändert an. Sonst hängen wir das verschobene Zeichen an.
+
+17
+00:02:00.874 --> 00:02:06.020
+Das if prüft das zuerst, denn die Funktion versteht nur Buchstaben.
+
+18
+00:02:05.870 --> 00:02:10.718
+Die Funktion wird dabei für jeden Buchstaben einmal aufgerufen.
+
+19
+00:02:10.568 --> 00:02:17.728
+Aus GUT GEMACHT wird mit Schlüssel 7: NBA NLTHJOA.
+
+20
+00:02:17.578 --> 00:02:22.500
+Diese Geheimnachricht kennst du vielleicht aus dem ersten Video.
+
+21
+00:02:23.400 --> 00:02:31.655
+Und zurück? Dafür brauchst du keine neue Funktion. Du verschiebst um minus 7: verschiebe(zeichen, -7).
+
+22
+00:02:31.505 --> 00:02:40.706
+Beim A entsteht dabei minus 7. Das ist kein Problem: In Python macht % 26 daraus 19, und das ist das T.
+
+23
+00:02:40.556 --> 00:02:46.717
+Die Schleife bleibt dieselbe. Nur der Text und das Vorzeichen beim Schlüssel ändern sich.
+
+24
+00:02:46.567 --> 00:02:49.824
+So wird aus dem Geheimtext wieder GUT GEMACHT.
+
+25
+00:02:49.674 --> 00:02:54.890
+Jetzt bist du dran. Nimm nur große Buchstaben von A bis Z, ohne Umlaute.
