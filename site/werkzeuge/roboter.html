@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Roboter im Lager · Informatik Maschinenbau · DHBW Stuttgart Campus Horb</title>
+  <meta name="description" content="Demo: ein Lagerfahrzeug mit Python steuern, die Fahrt ansehen und eine Beispielaufgabe prüfen lassen.">
+  <link rel="stylesheet" href="../assets/css/dhbw-base.css">
+  <link rel="stylesheet" href="../assets/css/kurs.css">
+  <link rel="stylesheet" href="../assets/css/aufgaben.css">
+  <link rel="stylesheet" href="../assets/css/editor.css">
+  <link rel="stylesheet" href="../assets/css/roboter.css">
+  <style>
+    .demo-wrap { max-width: 1100px; margin: 0 auto; padding: var(--sp-6) var(--gutter) var(--k-section-gap); }
+    .demo-wrap h1 { font-size: var(--fs-xl); margin: 0 0 var(--sp-3); }
+    .demo-wrap h2 { font-size: var(--fs-lg); margin: var(--k-section-gap) 0 var(--sp-3); }
+    .demo-wrap p { margin: 0 0 var(--sp-4); }
+  </style>
+</head>
+<body data-lesson="demo" data-page="werkzeug-roboter">
+  <a class="k-skip" href="#inhalt">Zum Inhalt springen</a>
+
+  <header class="dhbw-header k-header">
+    <div class="dhbw-header__inner">
+      <a class="k-logo" href="../index.html" aria-label="Startseite Informatik Maschinenbau">
+        <span class="k-logo__mark" aria-hidden="true">DHBW</span>
+        <span class="k-logo__text">Informatik Maschinenbau<small>Campus Horb · 2026/27</small></span>
+      </a>
+    </div>
+  </header>
+
+  <main id="inhalt">
+    <div class="demo-wrap">
+      <h1>Roboter im Lager</h1>
+      <p>Ein Python-Programm steuert das Lagerfahrzeug. Danach siehst du die Fahrt.</p>
+
+      <h2>Paket im Gang</h2>
+      <div class="a-task" data-a="code" data-id="demo-roboter" data-count="0">
+        <div class="a-task__text"><p>Bring das Paket auf das Ziel. Wie weit es ist, steht nicht fest: Lass den Roboter nachsehen.</p></div>
+        <div class="k-roboter" data-roboter style="--kr-sp:9;--kr-ze:3.75">
+<script type="text/plain" data-role="welt">
+#########
+>..P...Z.
+#########
+</script>
+<script type="text/plain" data-role="welt">
+#########
+>P...Z###
+#########
+</script>
+        </div>
+        <div class="a-editor"><textarea class="py-editor" aria-label="Python-Code: Paket im Gang">from roboter import *
+
+# Fahr zum Paket, nimm es und stell es auf dem Ziel ab.
+vor()</textarea></div>
+<script type="text/x-python" data-role="tests">
+def test_paket():
+    """Das Paket steht auf dem Ziel"""
+    pruefe_pakete()
+
+def test_stand():
+    """Der Roboter steht am Ende auf dem Ziel"""
+    pruefe_position(am_ziel=True)
+
+def test_kurz():
+    """Höchstens 8 Befehlszeilen"""
+    pruefe_zeilen(8)
+</script>
+      </div>
+
+      <h2>Frei spielen</h2>
+      <p>Bau dir mit <code>halle(spalten, zeilen)</code> eine leere Halle.</p>
+      <div class="k-runner" data-timeout="10000"><textarea class="k-runner__code py-editor" aria-label="Python-Code: freies Spielen" rows="9">from roboter import *
+
+halle(8, 6)
+farben = ["rot", "gelb", "blau"]
+for i in range(12):
+    male(farben[i % 3])
+    if not frei():
+        rechts()
+    vor()
+sage("fertig")</textarea></div>
+    </div>
+  </main>
+
+  <footer class="dhbw-footer k-footer">
+    <div class="dhbw-footer__inner">
+      <span><span class="dhbw-footer__brand">DHBW Stuttgart</span> · Campus Horb</span>
+      <span><a href="../index.html">Zurück zum Lernpfad</a> · Roboter im Lager</span>
+    </div>
+  </footer>
+
+  <script src="../assets/js/speicher.js"></script>
+  <script src="../assets/js/icons.js"></script>
+  <script src="../assets/js/editor.js" defer></script>
+  <script src="../assets/js/roboter.js"></script>
+  <script src="../assets/js/kurs.js"></script>
+  <script src="../assets/js/aufgaben.js"></script>
+</body>
+</html>
