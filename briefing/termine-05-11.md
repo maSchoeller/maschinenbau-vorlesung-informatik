@@ -124,7 +124,7 @@ Gezählt: 9.
 **Programmieren**
 1. Auftakt: `%` und gerade; lokaler Name; Funktion mit Rückgabe; `int` und Text.
 2. Lernen: Zufall mit `random`.
-3. **neu `r-1` Saugroboter.** Ist der Weg frei, fährt er weiter, sonst dreht er sich zufällig nach links oder rechts. Jedes Feld wird gefärbt. 200 Schritte mit `for`. Geprüft mit festen Startwerten: stößt nie an, färbt genug Felder, dreht in beide Richtungen.
+3. **neu `r-1` Saugroboter.** In jedem Schritt würfelt er: 1 dreht nach links, 2 nach rechts, sonst fährt er vor, wenn frei ist (`elif frei()`). Jedes Feld wird gefärbt. 200 Schritte mit `for`, Halle 6 mal 4. (Dreht er nur an der Wand, fährt er immer nur am Rand entlang. Das ist eine gute Vorhersagefrage.) Geprüft mit festen Startwerten: stößt nie an, färbt genug Felder, dreht in beide Richtungen.
 4. Lernen: Ein Programm in Funktionen zerlegen. Baustein `zerlegen`, Video Getränkeautomat.
 5. `tr-4` Einkauf zerlegen.
 6. Lernen: Zahlenraten, Teil 1. `w-luecken` Ein Tipp in eigener Station danach.
