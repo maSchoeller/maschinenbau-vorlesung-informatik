@@ -1,5 +1,5 @@
 ---
-titel: "Termin 02 · Wahr oder falsch: Programme, die entscheiden · Lerneinheit · Informatik Maschinenbau"
+titel: "Termin 02 · Wahr oder falsch: Programme, die entscheiden · Theorie · Informatik Maschinenbau"
 beschreibung: "Aussagen sind wahr oder falsch: Vergleiche mit Grenzfall, die Raute im Programmablaufplan, if und else, Geldbeträge mit dem f-String. Mit Getränkeautomat zum Ausprobieren."
 body:
   data-lesson: V02
@@ -25,7 +25,7 @@ skripte:
 
 <Lerneinheit nr="V02" name="Termin 02" labor="v02-labor.html">
 
-<Kopf marke="Termin 02 · 1. Semester · Lerneinheit" titel="Wahr oder falsch: Programme, die entscheiden">
+<Kopf marke="Termin 02 · 1. Semester · Theorie" titel="Wahr oder falsch: Programme, die entscheiden">
 
 Bisher laufen deine Programme stur von oben nach unten. Heute stellen sie eine Frage und nehmen je nach Antwort einen von zwei Wegen.
 
@@ -34,7 +34,7 @@ Bisher laufen deine Programme stur von oben nach unten. Heute stellen sie eine F
 - einen Plan mit Raute in `if` und `else` übertragen und die Ausgabe bestimmen
 - Zahlen mit einem f-String auf zwei Nachkommastellen ausgeben
 
-Geübt wird im [Programmierlabor](v02-labor.html).
+Geübt wird unter [Programmieren](v02-labor.html).
 
 </Kopf>
 
@@ -343,7 +343,7 @@ Die Zeilennummer sagt dir, wo du suchen musst.
 
 <Abschnitt id="f-string" nr="4" titel="Ausgabe formatieren: der f-String">
 
-Das Programm „Verdienst im Nebenjob“ aus dem Training von Termin 01 gibt `Verdienst: 162.0` aus. Ein Automat, der 50 Cent zurückgibt, schriebe `Rückgeld: 0.5 Euro`. Geld schreibt man aber mit zwei Stellen hinter dem Komma.
+Das Programm „Verdienst im Nebenjob“ aus Termin 01 gibt `Verdienst: 162.0` aus. Ein Automat, der 50 Cent zurückgibt, schriebe `Rückgeld: 0.5 Euro`. Geld schreibt man aber mit zwei Stellen hinter dem Komma.
 
 Dafür gibt es den <Begriff e="Ein f-String ist ein Text mit einem f vor dem Anführungszeichen. In geschweiften Klammern stehen Namen, Python setzt dort ihre Werte ein. Mit :.2f erscheint eine Zahl mit zwei Nachkommastellen.">f-String</Begriff>:
 
@@ -434,7 +434,7 @@ print(f"Preis: {preis:.2f} Euro")
 
 <Abschnitt id="selbstcheck" nr="5" titel="Selbstcheck">
 
-Sechs Fragen in den Formen der Klausur: Vergleiche prüfen, Plan lesen, Ausgabe bestimmen, Fehler finden. Der Selbstcheck gehört zum Training für zu Hause. Die Reihenfolge der Fragen und Antworten ist bei jedem Aufruf anders. Rechne im Kopf oder auf Papier, nicht im Editor.
+Sechs Fragen in den Formen der Klausur: Vergleiche prüfen, Plan lesen, Ausgabe bestimmen, Fehler finden. Der Selbstcheck gehört zu den Aufgaben für zu Hause. Die Reihenfolge der Fragen und Antworten ist bei jedem Aufruf anders. Rechne im Kopf oder auf Papier, nicht im Editor.
 
 <Quiz id="v02">
 
@@ -574,7 +574,7 @@ Hinter der Bedingung fehlt der Doppelpunkt. Python meldet <code>SyntaxError: exp
 
 <Weiter ziel="v02-labor.html">
 
-Jetzt bist du dran. Im Labor verfolgst du einen Plan mit Raute, zeichnest selbst einen und schreibst dein erstes Programm mit zwei Wegen. Zwei weitere Videos findest du dort an der passenden Station: der Python-Werkzeugkasten und das vorgerechnete Beispiel.
+Jetzt bist du dran. Beim Programmieren verfolgst du einen Plan mit Raute, zeichnest selbst einen und schreibst dein erstes Programm mit zwei Wegen. Zwei weitere Videos findest du dort an der passenden Station: der Python-Werkzeugkasten und das vorgerechnete Beispiel.
 
 </Weiter>
 
@@ -587,11 +587,11 @@ Jetzt bist du dran. Im Labor verfolgst du einen Plan mit Raute, zeichnest selbst
 <thead><tr><th scope="col">Minuten</th><th scope="col">Wo</th><th scope="col">Was zu tun ist</th></tr></thead>
 <tbody>
 <tr><td>0–10</td><td>Papier, Beamer</td><td><strong>Warm-up.</strong> Training Termin 01, „Verdienst im Nebenjob“: auf Papier in Code übertragen, 5 Minuten allein. Auflösung am Beamer, Probe mit 12 und 13.5: <code>Verdienst: 162.0</code>. Zwei Fragen bleiben offen stehen: „Ab 40 Stunden gibt es einen Zuschlag. Wo im Plan würdet ihr das einbauen?“ (dafür fehlt ein Symbol, es kommt nach dem Theorie-Block) und „162.0 Euro: Schreibt so jemand einen Geldbetrag?“ (Antwort am Ende des Termins).</td></tr>
-<tr><td>10–40</td><td>Lerneinheit 1</td><td><strong>Theorie: wahr oder falsch.</strong> Aussagen aus dem Raum per Handzeichen als wahr oder falsch einordnen, Begriff Aussage, <code>True</code> und <code>False</code> (6). Fünf Zeichen, „vom Satz zum Zeichen“ (7). Baustein „Reicht das Geld?“ mit Vermutung (6). Vorhersage zum Grenzfall, drei Probewerte (4). Zum Schluss NICHT: Tabelle mit zwei Zeilen an die Tafel, zwei Aussagen vom Anfang umdrehen, keine Vergleiche umformen (4). Verplant: 27.</td></tr>
-<tr><td>40–70</td><td>Lerneinheit 2, Labor 2 (Schritte 1 und 2), 3, 4</td><td><strong>Programmieren 1: der Plan zuerst.</strong> Rückgriff auf den Zuschlag: Das fehlende Symbol ist die Raute. Automat, Baustein „Der Plan des Getränkeautomaten“, Vorhersage Versandkosten (10). Bei „Einlass ab 16“ die Frage finden und den Plan an der Tafel entwickeln (3). Alle verfolgen den Quiz-Plan (5) und zeichnen den Freibad-Plan (10). Kein Code vor der Pause. Verplant: 28.</td></tr>
+<tr><td>10–40</td><td>Theorie 1</td><td><strong>Theorie: wahr oder falsch.</strong> Aussagen aus dem Raum per Handzeichen als wahr oder falsch einordnen, Begriff Aussage, <code>True</code> und <code>False</code> (6). Fünf Zeichen, „vom Satz zum Zeichen“ (7). Baustein „Reicht das Geld?“ mit Vermutung (6). Vorhersage zum Grenzfall, drei Probewerte (4). Zum Schluss NICHT: Tabelle mit zwei Zeilen an die Tafel, zwei Aussagen vom Anfang umdrehen, keine Vergleiche umformen (4). Verplant: 27.</td></tr>
+<tr><td>40–70</td><td>Theorie 2, Programmieren 2 (Schritte 1 und 2), 3, 4</td><td><strong>Programmieren 1: der Plan zuerst.</strong> Rückgriff auf den Zuschlag: Das fehlende Symbol ist die Raute. Automat, Baustein „Der Plan des Getränkeautomaten“, Vorhersage Versandkosten (10). Bei „Einlass ab 16“ die Frage finden und den Plan an der Tafel entwickeln (3). Alle verfolgen den Quiz-Plan (5) und zeichnen den Freibad-Plan (10). Kein Code vor der Pause. Verplant: 28.</td></tr>
 <tr><td>70–80</td><td>–</td><td><strong>Pause.</strong></td></tr>
-<tr><td>80–110</td><td>Lerneinheit 3, Labor 1 (Karte 1 und 2), 2 (Schritte 3 bis 8), 5, 7</td><td><strong>Programmieren 2: der Code.</strong> Plan und Code des Automaten nebeneinander, „Schritt für Schritt“ mit 2 und 1, <code>=</code> gegen <code>==</code>, Karte 1 und 2 zeigen, Vorhersage (9). Code zu „Einlass ab 16“ mit dem Grenzfall 16 (5). Zeilen ordnen (4), eigene Aufgabe (10). Station 6 ist Hausaufgabe. Rundgang: Doppelpunkt, Einrückung, <code>=</code> statt <code>==</code>. Verplant: 28.</td></tr>
-<tr><td>110–135</td><td>Lerneinheit 4, Labor 1 (Karte 3), 8</td><td><strong>Programmieren 3: Ausgabe formatieren.</strong> f-String am Rückgeld mit Karte 3; alle bauen die letzte Zeile des Warm-up-Programms um, bis <code>162.00 Euro</code> dasteht (10). „Eis kaufen“ gemeinsam am Beamer (7). Auftrag für zu Hause, Pflicht, zusammen 48 Minuten: Station 6, Selbstcheck, Training (3). Termin 03 beginnt mit „Gutschein“. Puffer: 5 Minuten.</td></tr>
+<tr><td>80–110</td><td>Theorie 3, Programmieren 1 (Karte 1 und 2), 2 (Schritte 3 bis 8), 5, 7</td><td><strong>Programmieren 2: der Code.</strong> Plan und Code des Automaten nebeneinander, „Schritt für Schritt“ mit 2 und 1, <code>=</code> gegen <code>==</code>, Karte 1 und 2 zeigen, Vorhersage (9). Code zu „Einlass ab 16“ mit dem Grenzfall 16 (5). Zeilen ordnen (4), eigene Aufgabe (10). Station 6 ist Hausaufgabe. Rundgang: Doppelpunkt, Einrückung, <code>=</code> statt <code>==</code>. Verplant: 28.</td></tr>
+<tr><td>110–135</td><td>Theorie 4, Programmieren 1 (Karte 3), 8</td><td><strong>Programmieren 3: Ausgabe formatieren.</strong> f-String am Rückgeld mit Karte 3; alle bauen die letzte Zeile des Warm-up-Programms um, bis <code>162.00 Euro</code> dasteht (10). „Eis kaufen“ gemeinsam am Beamer (7). Auftrag für zu Hause, Pflicht, zusammen 48 Minuten: Station 6, Selbstcheck, Training (3). Termin 03 beginnt mit „Gutschein“. Puffer: 5 Minuten.</td></tr>
 </tbody>
 </table>
 </div>

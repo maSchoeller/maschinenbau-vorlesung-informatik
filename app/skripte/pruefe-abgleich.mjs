@@ -346,6 +346,8 @@ async function t8() {
   const A = await geraet(id);
   await A.page.evaluate(() => { window.__abg = []; window.KursApp.an('abgleich', (e) => window.__abg.push(e)); });
   await A.page.keyboard.press('Shift');   /* mitten in der Arbeit: keine stille Erneuerung auf dieser Seite (t14) */
+  /* erst muss „zuletzt besucht“ vom Seitenaufruf übertragen sein, sonst zählt es unten als zweite offene Änderung */
+  await bis(async () => (await status(A)).offen === 0, 12000);
   await A.ctx.clearCookies();   /* Sitzung abgelaufen */
   await schreibe(A, 'inf-mb/v08/done', { s: 1 });
   const text = await bis(async () => { const t = await A.page.locator('[data-abgleich-status]').innerText(); return /Sitzung abgelaufen/.test(t) ? t : false; }, 12000);
