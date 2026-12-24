@@ -172,6 +172,10 @@ class _KcEingabe(BaseException):
 
 _NEED = [None]
 
+# Roboter im Lager (assets/py/roboter.py): Lagerkarten der Aufgabe und welche davon der nächste Lauf benutzt.
+_WELTEN = []
+_WELT = [0]
+
 # Endlosschleifenschutz im Testlauf: Schrittzähler über sys.settrace. Gezählt werden nur Zeilen des Studierendencodes
 # (_FILE); Bibliotheks- und Testcode bekommt keinen Zeilen-Tracer. Nach _MAX_ZEILEN Zeilen bricht der einzelne Lauf ab.
 _MAX_ZEILEN = 200000
@@ -245,6 +249,8 @@ def _run_user(src, inputs, capture, echo, term=None):
     err = None
     vorher, schritte = sys.gettrace(), _STEP[0]
     builtins.input = fake_input
+    if _WELTEN:
+        roboter._neu(_WELTEN[_WELT[0]])
     if term:
         import random
         random.seed(int(term))
@@ -633,6 +639,14 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
     ns.setdefault("mit_liste", mit_liste)
     ns.setdefault("ausgabe_text", ausgabe_text)
     ns.setdefault("math", math)
+    if _WELTEN:
+        def fahre(nr):
+            _WELT[0] = nr
+            try:
+                return _run_user(src, [], True, False)[2]
+            finally:
+                _WELT[0] = 0
+        ns.update(roboter._pruefhilfen(src, _WELTEN, fahre, fehler))
     before = set(ns)
     exec(compile(tests_src, "<tests>", "exec"), ns)
     n = 0
@@ -669,19 +683,24 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
                 h = _hint(e)
                 zeilen_ = [["Fehler", "%s: %s" % (type(e).__name__, e)]] + ([["Tipp", h]] if h else [])
                 _emit({"t": doc, "ok": False, "m": "%s: %s" % (type(e).__name__, e) + (("\nHinweis: " + h) if h else ""), "d": zeilen_})
+    if _WELTEN:
+        _emit({"roboter": roboter._testspuren()})
     _emit({"done": n})
 `;
   /*PY-END*/
 
   function jq(v) { return JSON.stringify(v).split(String.fromCharCode(8232)).join('\u2028').split(String.fromCharCode(8233)).join('\u2029'); }
   /* term: Startwert (Zahl) für den Terminal-Dialog beim Ausführen; sonst weglassen (Prüfen läuft immer mit festen Eingaben) */
-  function pyProgram(kind, src, inputs, tests, mode, term) {
+  function pyProgram(kind, src, inputs, tests, mode, term, welten) {
     var args = [kind, src, inputs, tests, mode].map(jq);
     if (term != null) args.push(String(Math.floor(Number(term)) || 0));
-    return PY_PRELUDE + '\n_main(' + args.join(', ') + ')\n';
+    /* „import roboter“ uneingerückt: Daran erkennt KursPy, dass es assets/py/roboter.py bereitlegen muss */
+    var lager = welten && welten.length ? '\nimport roboter\n_WELTEN = ' + jq(welten) : '';
+    return PY_PRELUDE + lager + '\n_main(' + args.join(', ') + ')\n';
   }
 
-  /* Führt kind=run|test über KursPy aus. Ergebnis: Promise {results, fatal, hint, done, timedOut, loadError, jsError, need}
+  /* Führt kind=run|test über KursPy aus. Ergebnis: Promise {results, fatal, hint, done, timedOut, loadError, jsError, need, roboter}
+     hooks.welten: Lagerkarten einer Roboteraufgabe (run fährt in der ersten, test in allen; res.roboter = {fahrten, gescheitert})
      hooks.term: Startwert für den Terminal-Dialog (nur kind=run); res.need ist dann die Aufforderung, falls eine Eingabe fehlt */
   function runPython(kind, src, inputs, tests, mode, timeout, hooks) {
     hooks = hooks || {};
@@ -702,6 +721,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
           if (o.fatal) { res.fatal = o.fatal; res.hint = o.hint || ''; }
           else if (o.need !== undefined) res.need = String(o.need);
           else if (o.done !== undefined) res.done = true;
+          else if (o.roboter) res.roboter = o.roboter;
           else res.results.push(o);
         } catch (e) { /* ignorieren */ }
       } else if (hooks.onLine) hooks.onLine(l + '\n');
@@ -712,7 +732,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       onErr: function (t) { if (hooks.onErr) hooks.onErr(t); }
     };
     if (hooks.py && window.KursPy.mix) window.KursPy.mix(ro, hooks.py);
-    return window.KursPy.run(pyProgram(kind, src, inputs, tests, mode, kind === 'run' ? hooks.term : null), ro).then(function (r) {
+    return window.KursPy.run(pyProgram(kind, src, inputs, tests, mode, kind === 'run' ? hooks.term : null, hooks.welten), ro).then(function (r) {
       if (hooks.py && hooks.py.finish) hooks.py.finish();
       if (buf) { line(buf); buf = ''; }
       if (r.timedOut) res.timedOut = true;
@@ -1005,6 +1025,10 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
     var ui = buildCommon(root, { solution: solution });
     var inputsAttr = root.getAttribute('data-inputs');
     var running = false;
+    /* Roboteraufgabe: Das Lager steht in der Aufgabe (labor.js kann es in die linke Spalte schieben, darum auch dort suchen) */
+    var lagerEl = $('.k-roboter', root) || (root.closest('.l-task') && $('.k-roboter', root.closest('.l-task')));
+    var lager = lagerEl && window.KursRoboter ? window.KursRoboter.ansicht(lagerEl, ta) : null;
+    function welten() { return lager ? [lager.welten[lager.welt()]] : null; }
 
     // Eingaben für Ausführen: im Terminal (Dialog in der Ausgabe, Standard) oder vorab im Feld (data-inputs, Zeilen mit |)
     var KP = window.KursPy || null;
@@ -1034,7 +1058,8 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
     var runBtn = null, checkBtn = null, resetBtn, submitBtn = null, abortBtn = null, ladeBtn = null;
     if (kind !== 'klausur') runBtn = el('button', { type: 'button', class: 'k-btn k-btn--small' + (kind === 'code' ? ' k-btn--ghost' : ''), text: 'Ausführen' });
     var stepBtn = null;
-    if (kind !== 'klausur') {
+    /* Bei Roboteraufgaben geht man die Fahrt Schritt für Schritt in der Lageransicht durch */
+    if (kind !== 'klausur' && !lager) {
       stepBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--ghost', text: 'Schritt für Schritt' });
       stepBtn.addEventListener('click', function () {
         if (!window.KursViz) return;
@@ -1048,6 +1073,8 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
         }
         openViz({ stdin: currentInputs().join(String.fromCharCode(10)) });
       });
+    }
+    if (kind !== 'klausur') {
       abortBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--ghost k-term__abbruch', text: 'Abbrechen', hidden: '' });
       abortBtn.addEventListener('click', function () { if (term) term.abort('abgebrochen'); if (runBtn) runBtn.focus(); });
     }
@@ -1134,9 +1161,9 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       if (term) return term;
       term = KP.terminal(ui.out, {
         exec: function (inputs, seed, sink) {
-          var rich = KP.ui ? KP.ui(ui.out, { files: dataFiles, upload: uploader ? uploader.get : null, scan: termCode }) : null;
+          var rich = KP.ui ? KP.ui(ui.out, { files: dataFiles, upload: uploader ? uploader.get : null, scan: termCode, roboter: lager }) : null;
           var cap = KP.kappe ? KP.kappe(sink) : sink;
-          return runPython('run', termCode, inputs, '', mode, timeout, { py: rich, files: dataFiles, term: seed, onLine: function (t) { cap(t); }, onErr: function (t) { cap(t, 'err'); } });
+          return runPython('run', termCode, inputs, '', mode, timeout, { py: rich, files: dataFiles, welten: welten(), term: seed, onLine: function (t) { cap(t); }, onErr: function (t) { cap(t, 'err'); } });
         },
         onWait: function () {
           busy(false); abortBtn.hidden = false;
@@ -1149,7 +1176,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
           if (r.loadError) app('Python konnte nicht gestartet werden. Bist du online? (' + r.loadError + ')\n', 'err');
           else if (r.timedOut) app('\nAbgebrochen nach ' + (timeout / 1000) + ' s. Läuft da eine Endlosschleife?\n', 'err');
           else if (r.jsError) app(r.jsError + '\n', 'err');
-          else if (!term.hasOutput() && !reicheAusgabe(ui.out)) app('(keine Ausgabe. Hast du print() benutzt?)', 'sys');
+          else if (!term.hasOutput() && !lager && !reicheAusgabe(ui.out)) app('(keine Ausgabe. Hast du print() benutzt?)', 'sys');
           busy(false);
           ui.status.textContent = r.timedOut ? 'abgebrochen' : (r.loadError ? 'Ladefehler, bitte erneut versuchen' : 'fertig');
           var viz = vizNachLauf; vizNachLauf = false;
@@ -1170,6 +1197,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       if (running) return;
       if (term) term.stop();
       vizNachLauf = !!(opt && opt.viz);
+      if (lager) lager.zurueck();   // bricht der Lauf ohne Fahrt ab, steht keine alte mehr da
       if (abortBtn) abortBtn.hidden = true;
       if (termMode()) {
         busy(true, loadingText());
@@ -1182,12 +1210,12 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       ui.out.textContent = '';
       var got = false;
       var cap = window.KursPy && window.KursPy.kappe ? window.KursPy.kappe(app) : app;
-      var rich = window.KursPy && window.KursPy.ui ? window.KursPy.ui(ui.out, { files: dataFiles, upload: uploader ? uploader.get : null, scan: ta.value }) : null;
-      runPython('run', ta.value, currentInputs(), '', mode, timeout, { py: rich, files: dataFiles, onLine: function (t) { got = true; cap(t); }, onErr: function (t) { got = true; cap(t, 'err'); } }).then(function (r) {
+      var rich = window.KursPy && window.KursPy.ui ? window.KursPy.ui(ui.out, { files: dataFiles, upload: uploader ? uploader.get : null, scan: ta.value, roboter: lager }) : null;
+      runPython('run', ta.value, currentInputs(), '', mode, timeout, { py: rich, files: dataFiles, welten: welten(), onLine: function (t) { got = true; cap(t); }, onErr: function (t) { got = true; cap(t, 'err'); } }).then(function (r) {
         if (r.loadError) app('Python konnte nicht gestartet werden. Bist du online? (' + r.loadError + ')\n', 'err');
         else if (r.timedOut) app('\nAbgebrochen nach ' + (timeout / 1000) + ' s. Läuft da eine Endlosschleife?\n', 'err');
         else if (r.jsError) app(r.jsError + '\n', 'err');
-        else if (!got && !reicheAusgabe(ui.out)) app('(keine Ausgabe. Hast du print() benutzt?)', 'sys');
+        else if (!got && !lager && !reicheAusgabe(ui.out)) app('(keine Ausgabe. Hast du print() benutzt?)', 'sys');
         busy(false);
         ui.status.textContent = r.timedOut ? 'abgebrochen' : (r.loadError ? 'Ladefehler, bitte erneut versuchen' : 'fertig');
       });
@@ -1198,10 +1226,12 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       if (!tests) return;
       if (term && term.waiting()) term.abort(null);
       busy(true, loadingText());
+      if (lager) lager.zurueck();
       var geprueft = codeText();
-      runPython('test', ta.value, [], tests, mode, timeout, { files: dataFiles }).then(function (r) {
+      runPython('test', ta.value, [], tests, mode, timeout, { files: dataFiles, welten: lager ? lager.welten : null }).then(function (r) {
         busy(false);
         var all = renderResults(ui, r, root, timeout);
+        if (lager && r.roboter) lager.zeigeTest(r.roboter, all);
         protokollLauf(root, r, all, geprueft);
         ui.status.textContent = '';   // das Ergebnis steht im Kurzergebnis der Knopfleiste
         zeigeSumme(ui, r, all);
@@ -1252,6 +1282,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       setValue(ta, original);
       if (abhaken) abhaken.leeren();
       if (inputsTa) inputsTa.value = startInputs;
+      if (lager) lager.zurueck();
       if (ui.out) ui.out.textContent = '';
       ui.results.innerHTML = ''; ui.sum.textContent = '';
       ui.status.textContent = 'zurückgesetzt';

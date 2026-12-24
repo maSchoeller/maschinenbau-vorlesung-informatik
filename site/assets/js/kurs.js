@@ -660,6 +660,7 @@
         return fetchFile(u).then(function (data) { return { name: decodeURIComponent(u.split('?')[0].split('/').pop()), data: data }; });
       })).then(function (list) {
         list.forEach(function (f) { FS.writeFile(f.name, f.data); });
+        pyodide.runPython('import sys\nsys.modules.pop("roboter", None)');   // jeder Lauf beginnt am Start
         (m.upload || []).forEach(function (f) { FS.writeFile(f.name, f.data); });
         // ZIP-Dateien entpacken (Ordnerstruktur bleibt erhalten), das ZIP selbst verschwindet
         list.concat(m.upload || []).forEach(function (f) {
@@ -719,6 +720,16 @@
       });
       if (list.length) self.postMessage({ type: 'files', id: m.id, files: list }, tr);
     }
+    /* Roboter im Lager: Hat der Lauf das Modul benutzt, schickt es die Fahrt an die Seite (auch nach einem Fehler) */
+    var ROBOTER_PY = 'import sys\nif "roboter" in sys.modules:\n    sys.modules["roboter"]._abschluss(_kc_quelle)';
+    function roboterFahrt(m) {
+      try {
+        var g = pyodide.globals.get('dict')();
+        g.set('_kc_quelle', m.scan || '');
+        pyodide.runPython(ROBOTER_PY, { globals: g });
+        g.destroy();
+      } catch (e) { /* ohne Zeichnung weiter */ }
+    }
     function runJob(m) {
       curId = m.id;
       pyodide.setStdout({ batched: function (s) { self.postMessage({ type: 'out', id: m.id, text: s + '\n' }); } });
@@ -741,9 +752,11 @@
         }
         return pyodide.runPythonAsync(m.code, { globals: g }).then(function () { try { g.destroy(); } catch (x) {} return undefined; });
       }).then(function (result) {
+        roboterFahrt(m);
         try { sendNewFiles(m, before); } catch (e) { /* ignorieren */ }
         self.postMessage({ type: 'done', id: m.id, result: result });
       }).catch(function (err) {
+        roboterFahrt(m);
         try { sendNewFiles(m, before); } catch (e) { /* ignorieren */ }
         self.postMessage({ type: 'done', id: m.id, error: clean(String(err && err.message ? err.message : err)) });
       });
@@ -883,6 +896,12 @@ finally:
 _result
 `;
 
+  /* „from roboter import *“ genügt: Die Moduldatei kommt ohne data-files ins Arbeitsverzeichnis */
+  function mitModulen(code, files) {
+    if (/^(?:from|import)[ \t]+roboter\b/m.test(code)) files.push(rel('../py/roboter.py'));
+    return files;
+  }
+
   var Py = {
     worker: null, ready: null, chain: Promise.resolve(), seq: 0, handler: null, statusCb: [],
     // Editor-Integration (editor.js): Jedi-Vervollständigung über denselben Worker
@@ -981,7 +1000,7 @@ _result
             startTimer(loadLimit);
             Py.worker.postMessage({
               type: 'run', id: id, code: code, harness: opts.harness || null, vars: opts.vars || null,
-              files: (opts.files || []).map(function (u) { return new URL(u, opts.baseUrl || location.href).href; }),
+              files: mitModulen(code + '\n' + (opts.scan || ''), (opts.files || []).map(function (u) { return new URL(u, opts.baseUrl || location.href).href; })),
               upload: opts.upload || null, scan: opts.scan || null, page: location.href.split('#')[0]
             });
           });
@@ -1245,7 +1264,7 @@ _result
   /* Gibt es schon eine 3D-Vorschau, ein Bild oder eine Tabelle als Ausgabe? Dann ist „keine Ausgabe“ falsch. */
   function hatReicheAusgabe(out) {
     if (!out) return false;
-    var sel = 'canvas, img, svg, table, .k-rich__3d, .k-rich__fig';
+    var sel = 'canvas, img, svg, table, .k-rich__3d, .k-rich__fig, .k-rich__roboter';
     if (out.querySelector && out.querySelector(sel)) return true;
     var h = out._kRich;
     return !!(h && h.querySelector && h.querySelector(sel));
@@ -1256,6 +1275,19 @@ _result
     if (art === 'bild') {
       var fig = el('figure', { class: 'k-rich__fig' }, [el('img', { class: 'k-rich__img', src: 'data:image/png;base64,' + d.png, alt: d.alt || 'Abbildung aus dem Programm' })]);
       holder.insertBefore(fig, holder._kFiles || null);
+    } else if (art === 'roboter') {
+      /* Roboteraufgaben haben ihre Ansicht schon (holder._kRoboter); sonst entsteht sie hier in der Ausgabe */
+      var ansicht = holder._kRoboter, platz = null;
+      if (!ansicht) { platz = el('div', { class: 'k-rich__roboter' }); holder.insertBefore(platz, holder._kFiles || null); }
+      var fahre = function () {
+        if (!ansicht) ansicht = window.KursRoboter.ansicht(platz, holder.parentNode && $('textarea', holder.closest('.k-runner') || holder.parentNode));
+        ansicht.fahre(d);
+      };
+      if (window.KursRoboter) fahre();
+      else {
+        ensureCss('../css/roboter.css');
+        loadScript('roboter.js').then(fahre, function () { if (platz) platz.appendChild(el('p', { class: 'k-small', text: 'Das Lager konnte nicht gezeichnet werden.' })); });
+      }
     } else if (art === '3d') {
       var c = el('div', { class: 'k-rich__3d' });
       holder.insertBefore(c, holder._kFiles || null);
@@ -1279,6 +1311,7 @@ _result
     var holder = out._kRich;
     if (!holder) { holder = el('div', { class: 'k-rich' }); out.insertAdjacentElement('afterend', holder); out._kRich = holder; }
     holder.textContent = ''; holder._kFiles = null;
+    holder._kRoboter = o.roboter || null;
     out.classList.remove('k-runner__out--rich');
     var load = null;
     function status(t) {

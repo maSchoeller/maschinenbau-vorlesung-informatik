@@ -50,6 +50,7 @@ export const SEITEN = {
   'geteilt.html': { bereich: 'werkbank', reiter: null, titel: 'Geteiltes Programm' },
   'pap-editor.html': { bereich: 'werkbank', reiter: 'pap-editor', titel: 'PAP-Editor' },
   'werkzeuge/3d-vorschau.html': { bereich: 'werkbank', reiter: '3d-vorschau', titel: '3D-Vorschau' },
+  'werkzeuge/roboter.html': { bereich: 'werkbank', reiter: null, titel: 'Roboter im Lager' },
   'bibliothek.html': { bereich: 'nachschlagen', reiter: 'befehle', titel: 'Befehle' },
   'konto.html': { bereich: 'konto', reiter: null, titel: 'Konto' },
   'dozent.html': { bereich: 'dozent', reiter: null, titel: 'Kursübersicht' },
