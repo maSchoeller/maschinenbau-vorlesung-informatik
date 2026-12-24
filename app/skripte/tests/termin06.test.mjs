@@ -25,7 +25,7 @@ test('Termin 06: Stationen in der Reihenfolge des Feinentwurfs, neun gezählte A
   assert.deepEqual(stationen.map((m) => m[2]), ['a-auftakt', 'a-schritt', 't-3', 'a-doppel', 'a-fegen', 'a-saeulen', 'a-flagge', 'a-check', 'a-plan', 't-5', 'a-aufwand', 't-7', 'x-schach', 'kn-1', 'kn-2']);
   assert.deepEqual(stationen.filter((m) => m[1] === 'Extra').map((m) => m[2]), ['a-aufwand', 't-7', 'x-schach', 'kn-1', 'kn-2']);
   assert.deepEqual(ids(lerneinheit), ['hexzahlen', 'w-bits', 'feld-fehler']);
-  assert.deepEqual(ids(labor), ['tr-3', 'w-sitze', 'r-1', 'w-3d', 'r-2', 'w-plan', 'tr-5', 'w-aufwand', 'tr-7', 'r-3', 'k-1', 'k-2']);
+  assert.deepEqual(ids(labor).filter((x) => !/^rw-/.test(x)), ['tr-3', 'w-sitze', 'r-1', 'w-3d', 'r-2', 'w-plan', 'tr-5', 'w-aufwand', 'tr-7', 'r-3', 'k-1', 'k-2']);
   assert.match(labor, /<Aufgabe art="trace" id="w-sitze" data-count="0">/, 'Verfolgen in der Lernstation zählt nicht');
   assert.match(lerneinheit, /<Uebung id="u-hex"[^>]*teil="A"/);
   assert.match(lerneinheit, /<Uebung id="u-bits"[^>]*teil="A"/);

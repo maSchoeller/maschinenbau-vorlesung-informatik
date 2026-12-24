@@ -178,7 +178,7 @@ try {
   const fertig = (id) => p.waitForFunction((i) => { const b = [...document.querySelectorAll(`.a-task[data-id="${i}"] button`)].find((x) => x.textContent === 'Prüfen'); return b && !b.disabled; }, id, { timeout: 120000 });
   const ergebnis = async (id) => aufgabe(id).locator('.a-results, .a-banner').first().innerText().catch(() => '');
   const pruefen = async (id) => { await aufgabe(id).getByRole('button', { name: 'Prüfen', exact: true }).click(); await p.waitForTimeout(200); await fertig(id); await p.waitForTimeout(300); return ergebnis(id); };
-  const besteht = (t) => /Alle \d+ Tests bestanden/.test(t);
+  const besteht = (t) => /(?:Alle \d+ Tests|Test) bestanden/.test(t);
   const loesung = (name) => fs.readFileSync(path.join(QUELLE, name), 'utf8');
   for (const [id, station, lager, falsch] of [['r-1', 'a-dreh', true, [1, 2, 3]], ['r-2', 'a-gehe', true, [1, 2, 3]], ['n-1', 'a-eigene', false, [1, 2, 3]], ['zeit', 'h-zeit', false, [1]], ['tr-3', 't-3', false, [2]]]) {
     await p.goto(BASIS + '/lektionen/v07-labor.html#' + station);

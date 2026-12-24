@@ -6070,23 +6070,44 @@
   },
   {
    "id": "bauteil3d",
-   "name": "bauteil3d (Dreiecksnetz, STL)",
-   "kategorie": "Ausblick (spätere Termine)",
-   "eingefuehrt": "einem späteren Termin",
-   "ampel": "delegieren",
-   "kurz": "Mitgeliefertes Hilfsmodul: erzeugt aus Maßen ein Dreiecksnetz und zeigt es in 3D (flansch, welle, ring, zeige). Dein Anteil: die Klasse mit den Maßen.",
-   "syntax": "import bauteil3d\nm = bauteil3d.flansch(120, 40, 15, 90, 6, 11)\nbauteil3d.zeige(m, \"Flansch\")",
-   "stichwort": true,
+   "name": "from bauteil3d import *",
+   "kategorie": "Kursbefehle: 3D-Bauteile",
+   "eingefuehrt": "V05",
+   "ampel": "lesen",
+   "kurz": "Holt die Befehle für 3D-Bauteile in dein Programm.",
+   "syntax": "from bauteil3d import *",
+   "erklaerung": "Diese Zeile steht ganz oben im Programm. Danach kennt Python zylinder(), verschiebe(), vereinige() und zeige(). Ein Bauteil entsteht erst im Speicher. Zu sehen ist es, sobald zeige() es ausgibt. In „Schritt für Schritt“ siehst du es schon vorher. Das Modul bauteil3d gehört zu dieser Lernplattform. Auf deinem eigenen Rechner kennt Python es nicht.",
+   "beispiel": "from bauteil3d import *\nfuss = zylinder(40, 10)\nschaft = verschiebe(zylinder(20, 50), 0, 0, 10)\nbolzen = vereinige(fuss, schaft)\nzeige(bolzen)",
+   "wann_nutzen": "In jedem Programm, das ein Bauteil aus Maßen baut.",
+   "transfer": [
+    {
+     "situation": "Maße des fertigen Teils abfragen",
+     "code": "from bauteil3d import *\nteil = zylinder(20, 50)\nprint(abmessungen(teil))"
+    }
+   ],
    "verwandt": [
-    "klasse",
-    "methode"
+    "kurs-zylinder",
+    "kurs-verschiebe",
+    "kurs-vereinige",
+    "kurs-zeige"
    ],
    "bezeichner": [
-    "bauteil3d",
-    "STL",
-    "mesh"
+    "bauteil3d"
    ],
-   "eingefuehrt_alt": "V20"
+   "lauffaehig": false,
+   "suchbegriffe": [
+    "stl",
+    "dreiecksnetz",
+    "cad",
+    "3d"
+   ],
+   "typische_fehler": [
+    {
+     "beschreibung": "Zeile mit import vergessen",
+     "code": "zeige(zylinder(20, 50))",
+     "meldung": "NameError: name 'zylinder' is not defined"
+    }
+   ]
   },
   {
    "id": "import-random",
@@ -6276,12 +6297,12 @@
   {
    "id": "roboter-import",
    "name": "from roboter import *",
-   "kategorie": "Roboter im Lager",
-   "eingefuehrt": "V05",
+   "kategorie": "Kursbefehle: Roboter",
+   "eingefuehrt": "V01",
    "ampel": "lesen",
    "kurz": "Holt die Befehle des Lagerroboters in dein Programm.",
    "syntax": "from roboter import *",
-   "erklaerung": "Diese Zeile steht ganz oben im Programm. Danach kennt Python vor(), links(), rechts(), nimm(), ablegen(), frei() und paket_da(). In den Aufgaben steht die Zeile schon da, lass sie stehen. Mit halle(6, 4) baust du dir eine leere Halle zum Ausprobieren.",
+   "erklaerung": "Diese Zeile steht ganz oben im Programm. Danach kennt Python die Befehle des Roboters, zum Beispiel vor(), links() und nimm(). In den Aufgaben steht die Zeile schon da, lass sie stehen. Mit halle(6, 4) baust du dir ein leeres Lager zum Ausprobieren. Das Modul roboter gehört zu dieser Lernplattform. Auf deinem eigenen Rechner kennt Python es nicht.",
    "beispiel": "from roboter import *\nhalle(6, 4)\nfor i in range(3):\n    vor()\nprint(frei())",
    "wann_nutzen": "In jedem Programm, das den Lagerroboter steuert.",
    "transfer": [
@@ -6295,14 +6316,19 @@
     }
    ],
    "verwandt": [
-    "for",
-    "while"
+    "kurs-vor",
+    "kurs-frei",
+    "kurs-nimm"
    ],
    "bezeichner": [
-    "from"
+    "roboter"
    ],
    "lauffaehig": false,
-   "suchbegriffe": [],
+   "suchbegriffe": [
+    "roboter",
+    "lager",
+    "kara"
+   ],
    "beispiel_ausgabe": "True",
    "typische_fehler": [
     {

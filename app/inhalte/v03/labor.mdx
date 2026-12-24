@@ -652,6 +652,78 @@ Eine Bergbahn entscheidet morgens, ob sie fährt. Eingelesen werden zuerst die W
 
 </Station>
 
+<Roboterauftrag id="roboter-1" titel="Die richtige Abzweigung" sterne="3">
+
+<p class="l-task__intro">An der Kreuzung ist nur ein Weg offen, und wie weit er führt, steht nirgends.</p>
+
+<Aufgabe art="code" id="rw-1" data-mode="programm">
+
+<div class="a-task__text">
+
+Direkt vor dem Roboter liegt ein Paket, ein Feld dahinter ist eine Kreuzung. Von den drei Wegen links, geradeaus und rechts ist genau einer offen. Er ist 1, 2 oder 3 Felder lang und endet am Ziel, dahinter geht es nicht weiter.
+
+`frei()` ist `True`, wenn das Feld vor dem Roboter frei ist. Neu sind `frei_links()` und `frei_rechts()`: Sie fragen genauso nach dem Feld links und rechts neben ihm.
+
+**Auftrag:** Der Roboter nimmt das Paket und stellt es auf dem Ziel ab. Dasselbe Programm muss in allen Lagern funktionieren.
+
+</div>
+
+<Roboter welt="labor/rw-1.a.welt.txt labor/rw-1.b.welt.txt labor/rw-1.c.welt.txt labor/rw-1.d.welt.txt" />
+
+<Editor datei="labor/rw-1.vorlage.py" aria-label="Python-Code: Die richtige Abzweigung" />
+
+<Python rolle="tests" datei="labor/rw-1.tests.py" />
+
+<Python rolle="solution" datei="labor/rw-1.solution.py" />
+
+<Tipps>
+
+1. Auf der Kreuzung muss er sich höchstens drehen. In welchem Fall gar nicht?
+2. Das erste Feld des Wegs ist immer da, das zweite und dritte nicht. Was fragt er vor jedem weiteren Feld?
+3. Gerüst: Paket holen, zur Kreuzung fahren, je nach offener Seite drehen. Danach für alle Lager gleich: ein Feld fahren, dann zweimal nur fahren, wenn vorne frei ist, und abstellen.
+
+</Tipps>
+
+</Aufgabe>
+
+</Roboterauftrag>
+
+<Roboterauftrag id="roboter-2" titel="Die enge Stelle" sterne="4">
+
+<p class="l-task__intro">Das Paket gehört dorthin, wo der Gang am engsten ist, falls es so eine Stelle gibt.</p>
+
+<Aufgabe art="code" id="rw-2" data-mode="programm">
+
+<div class="a-task__text">
+
+Der Roboter schaut nach rechts, direkt vor ihm liegt ein Paket. Dahinter kommt ein Gang aus 4 Feldern. Ein Feld ist eng, wenn links und rechts davon ein Regal steht. In jedem Lager gibt es höchstens ein enges Feld, jedes Mal ein anderes, manchmal gar keines.
+
+`frei_links()` ist `True`, wenn das Feld links neben dem Roboter frei ist, `frei_rechts()` fragt genauso nach rechts. `frei_links() == False` ist also `True`, wenn links ein Regal steht.
+
+**Auftrag:** Der Roboter nimmt das Paket und stellt es auf dem engen Feld ab. Gibt es keines, stellt er es auf dem letzten Feld des Gangs ab. In jedem Lager steht er am Ende auf dem letzten Feld.
+
+</div>
+
+<Roboter welt="labor/rw-2.a.welt.txt labor/rw-2.b.welt.txt labor/rw-2.c.welt.txt labor/rw-2.d.welt.txt" />
+
+<Editor datei="labor/rw-2.vorlage.py" aria-label="Python-Code: Die enge Stelle" />
+
+<Python rolle="tests" datei="labor/rw-2.tests.py" />
+
+<Python rolle="solution" datei="labor/rw-2.solution.py" />
+
+<Tipps>
+
+1. Für ein enges Feld müssen zwei Dinge gelten. Verbindest du sie mit `and` oder mit `or`?
+2. Auf dem letzten Feld muss er wissen, ob er das Paket schon abgestellt hat. Womit merkt sich ein Programm so etwas?
+3. Gerüst: Vor dem Gang eine Variable auf `False` setzen. Auf den ersten drei Feldern prüfen, wenn nötig abstellen und die Variable ändern. Auf dem vierten entscheidet nur noch die Variable.
+
+</Tipps>
+
+</Aufgabe>
+
+</Roboterauftrag>
+
 <Knobel id="kn-1" titel="Drei Stäbe, ein Dreieck?">
 
 <Aufgabe art="code" id="k-1" data-mode="programm" data-inputs="3|4|5">

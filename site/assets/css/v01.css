@@ -47,10 +47,13 @@
 .v01-box__programm li { margin: 0; }
 .v01-box__meldung.is-fehler { color: var(--k-bad); font-weight: 600; }
 
-/* Plan und Programm nebeneinander */
-.v01-paar { display: grid; grid-template-columns: minmax(240px, .8fr) minmax(0, 1.2fr); gap: var(--sp-5); align-items: start; }
-
-@media (max-width: 1099px) { .v01-paar { grid-template-columns: minmax(0, 1fr); } }
+/* Plan und Programm nebeneinander, solange beides lesbar Platz hat. Der Plan wird nie so klein, dass seine Schrift unter
+   12 px fällt, und nie seitlich gerollt: Ist er dafür zu breit, rückt das Programm darunter. */
+.v01-paar { display: flex; flex-wrap: wrap; gap: var(--sp-5); align-items: flex-start; }
+.v01-paar > :first-child { flex: .8 1 240px; min-width: min-content; }
+.v01-paar > :last-child { flex: 1.2 1 360px; min-width: 0; }
+.v01-paar .pap { min-width: calc(var(--pap-max) * .96); }
+@media (max-width: 1099px) { .v01-paar > * { flex-basis: 100%; } }
 /* Schmaler Inhalt (breites Tutor-Panel): einspaltig wie unter 1100 px */
-html.app-eng .v01-paar { grid-template-columns: minmax(0, 1fr); }
+html.app-eng .v01-paar > * { flex-basis: 100%; }
 @media (prefers-reduced-motion: no-preference) { .v01-box__wert { transition: background-color .2s, border-color .2s; } }

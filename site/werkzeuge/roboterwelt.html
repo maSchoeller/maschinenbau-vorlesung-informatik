@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Roboterwelt · Informatik Maschinenbau · DHBW Stuttgart Campus Horb</title>
+  <meta name="description" content="Eigene Lager bauen, den Roboter von Hand fahren und mit Python steuern.">
+  <link rel="stylesheet" href="../assets/css/dhbw-base.css">
+  <link rel="stylesheet" href="../assets/css/kurs.css">
+  <link rel="stylesheet" href="../assets/css/aufgaben.css">
+  <link rel="stylesheet" href="../assets/css/editor.css">
+  <link rel="stylesheet" href="../assets/css/roboter.css">
+  <link rel="stylesheet" href="../assets/css/roboterwelt.css">
+</head>
+<body data-lesson="demo" data-page="werkzeug-roboterwelt">
+  <a class="k-skip" href="#inhalt">Zum Inhalt springen</a>
+
+  <header class="dhbw-header k-header">
+    <div class="dhbw-header__inner">
+      <a class="k-logo" href="../index.html" aria-label="Startseite Informatik Maschinenbau">
+        <span class="k-logo__mark" aria-hidden="true">DHBW</span>
+        <span class="k-logo__text">Informatik Maschinenbau<small>Campus Horb · 2026/27</small></span>
+      </a>
+    </div>
+  </header>
+
+  <main id="inhalt">
+    <div class="rw">
+      <div class="rw-kopf">
+        <h1>Roboterwelt</h1>
+        <p>Bau dir ein Lager, fahr es von Hand ab und lass dann dein Programm fahren.</p>
+      </div>
+      <div class="a-task rw-task" data-a="run" data-count="0">
+        <section class="rw-lager" aria-label="Lager">
+          <div class="rw-leiste">
+            <label class="rw-wahl"><span>Lager</span><select id="rw-lager"></select></label>
+            <div class="rw-modus" role="group" aria-label="Was möchtest du tun?">
+              <button type="button" data-modus="fahren" aria-pressed="true">Fahren</button>
+              <button type="button" data-modus="umbauen" aria-pressed="false">Umbauen</button>
+            </div>
+          </div>
+          <div class="k-roboter" data-roboter data-roboterwelt>
+<script type="text/plain" data-role="welt">
+>....P..
+........
+...##...
+...##...
+......Z.
+</script>
+          </div>
+          <div class="rw-felder">
+          <div class="rw-feld" id="rw-fahren">
+            <div class="rw-befehle" role="group" aria-label="Fernsteuerung"></div>
+            <dl class="rw-antworten" aria-label="Das antworten die Fragen gerade"></dl>
+            <div class="rw-gefahren">
+              <code id="rw-code" tabindex="0" aria-label="Gefahrene Befehle"></code>
+              <button type="button" class="kr-knopf" id="rw-start">Zum Start</button>
+              <button type="button" class="kr-knopf" id="rw-nimm">Ins Programm</button>
+              <button type="button" class="kr-knopf is-weg" id="rw-alt">Code zurück</button>
+            </div>
+          </div>
+          <div class="rw-feld" id="rw-umbauen" hidden>
+            <div class="rw-bausteine" role="group" aria-label="Baustein wählen"></div>
+            <div class="rw-masse">
+              <span class="rw-zahl"><span id="rw-sp-t">Spalten</span><button type="button" class="kr-knopf" data-mass="spalten" data-d="-1" aria-label="Eine Spalte weniger">−</button><output id="rw-sp" aria-labelledby="rw-sp-t"></output><button type="button" class="kr-knopf" data-mass="spalten" data-d="1" aria-label="Eine Spalte mehr">+</button></span>
+              <span class="rw-zahl"><span id="rw-ze-t">Reihen</span><button type="button" class="kr-knopf" data-mass="zeilen" data-d="-1" aria-label="Eine Reihe weniger">−</button><output id="rw-ze" aria-labelledby="rw-ze-t"></output><button type="button" class="kr-knopf" data-mass="zeilen" data-d="1" aria-label="Eine Reihe mehr">+</button></span>
+            </div>
+            <div class="rw-gefahren">
+              <p id="rw-hilfe" role="status"></p>
+              <button type="button" class="kr-knopf" id="rw-zurueck">Rückgängig</button>
+              <button type="button" class="kr-knopf" id="rw-link">Link kopieren</button>
+            </div>
+          </div>
+          </div>
+        </section>
+        <div class="a-editor"><div class="k-kurs" id="rw-kurs" role="group" aria-label="Kursbefehle: Antippen setzt den Befehl in den Code"></div><textarea class="py-editor" aria-label="Python-Code: Roboterwelt">from roboter import *
+
+# Dein Programm für dieses Lager
+while frei():
+    vor()</textarea></div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="dhbw-footer k-footer">
+    <div class="dhbw-footer__inner">
+      <span><span class="dhbw-footer__brand">DHBW Stuttgart</span> · Campus Horb</span>
+      <span><a href="../index.html">Zurück zum Lernpfad</a> · Roboterwelt</span>
+    </div>
+  </footer>
+
+  <script src="../assets/js/speicher.js"></script>
+  <script src="../assets/js/icons.js"></script>
+  <script src="../assets/js/editor.js" defer></script>
+  <script src="../assets/js/roboter.js"></script>
+  <script src="../assets/js/kurs.js"></script>
+  <script src="../assets/js/aufgaben.js"></script>
+  <script src="../assets/js/roboterwelt.js" defer></script>
+</body>
+</html>

@@ -256,7 +256,7 @@ Die Welle hat vier Stufen mit den Durchmessern 30, 24, 18 und 12 mm, jede 20 mm 
 Die Werkzeuge:
 
 - `zylinder(durchmesser, laenge)` ist ein Zylinder mit diesem Durchmesser und dieser Länge.
-- `verschiebe(körper, dx, dy, dz)` setzt einen Körper um `dx` nach rechts, `dy` nach hinten und `dz` nach oben, immer mit allen drei Zahlen.
+- `verschiebe(körper, dx, dy, dz)` setzt einen Körper um `dx` nach rechts, `dy` nach hinten und `dz` nach oben.
 - `vereinige(teile)` verbindet alle Körper der Liste `teile` zu einem.
 - `zeige(körper)` zeigt einen Körper in der Vorschau.
 
@@ -401,6 +401,74 @@ Das Programm zählt, wie oft jede Augenzahl gewürfelt wurde, und zeigt sechs Ze
 </Aufgabe>
 
 </Station>
+
+<Roboterauftrag id="roboter-1" titel="Balkendiagramm" sterne="3">
+
+<p class="l-task__intro">Der Roboter liest Messwerte vom Boden ab und malt daraus ein Diagramm.</p>
+
+<Aufgabe art="code" id="rw-1" data-mode="programm">
+
+<div class="a-task__text">
+
+In der untersten Reihe steht auf jedem freien Feld ein Schild mit einer Zahl. Der Roboter steht links unten und schaut nach rechts. Wie viele Schilder es sind und welche Zahlen darauf stehen, ist in jedem Lager anders.
+
+**Auftrag:** Über jedem Schild entsteht ein Balken, der so viele Felder hoch ist wie die Zahl darauf. Er beginnt direkt über dem Schild. Der höchste Balken ist rot, die anderen sind blau. Sind mehrere am höchsten, sind sie alle rot. Bei der Zahl 0 bleibt die Spalte leer, und die unterste Reihe wird nicht gefärbt.
+
+</div>
+
+<Roboter welt="labor/rw-1.a.welt.txt labor/rw-1.b.welt.txt labor/rw-1.c.welt.txt" />
+
+<Editor datei="labor/rw-1.vorlage.py" aria-label="Python-Code: Balkendiagramm" />
+
+<Python rolle="tests" datei="labor/rw-1.tests.py" />
+
+<Python rolle="solution" datei="labor/rw-1.solution.py" />
+
+<Tipps>
+
+1. Kannst du schon beim ersten Schild wissen, ob sein Balken rot wird?
+2. Lies erst alle Zahlen mit `int(lies())` in eine Liste und bestimme den größten Wert. Eine Funktion mit Höhe und Farbe als Parametern malt einen Balken und kommt wieder zurück.
+3. Gerüst: Reihe abfahren und Liste füllen, zurück an den Anfang fahren, dann für jeden Platz der Liste die Farbe wählen, den Balken malen und ein Feld weiterfahren.
+
+</Tipps>
+
+</Aufgabe>
+
+</Roboterauftrag>
+
+<Roboterauftrag id="roboter-2" titel="Stapel sortieren" sterne="4">
+
+<p class="l-task__intro">Der Roboter zeigt die Höhen der Paketstapel als Diagramm, der Größe nach geordnet.</p>
+
+<Aufgabe art="code" id="rw-2" data-mode="programm">
+
+<div class="a-task__text">
+
+Die unterste Reihe ist der Fahrweg. Der Roboter steht dort ganz links und schaut nach rechts. Über dem Fahrweg stehen links die Paketstapel, in jeder Spalte einer. Dann kommt eine Spalte mit Regalen, danach freier Platz mit genauso vielen Spalten, wie es Stapel gibt. Zahl und Höhe der Stapel sind in jedem Lager anders. Ein Stapel hat höchstens 5 Pakete und kann auch leer sein.
+
+**Auftrag:** Rechts von den Regalen entsteht je Stapel ein blauer Balken, so viele Felder hoch wie der Stapel. Die Balken beginnen direkt über dem Fahrweg und sind nach Höhe geordnet: der kleinste steht direkt neben den Regalen, der größte ganz rechts. Ein leerer Stapel bekommt eine leere Spalte, gleich hohe Stapel bekommen jeder einen eigenen Balken. Der Fahrweg bleibt ohne Farbe.
+
+</div>
+
+<Roboter welt="labor/rw-2.a.welt.txt labor/rw-2.b.welt.txt labor/rw-2.c.welt.txt labor/rw-2.d.welt.txt" />
+
+<Editor datei="labor/rw-2.vorlage.py" aria-label="Python-Code: Stapel sortieren" />
+
+<Python rolle="tests" datei="labor/rw-2.tests.py" />
+
+<Python rolle="solution" datei="labor/rw-2.solution.py" />
+
+<Tipps>
+
+1. Wann weißt du, welcher Balken als erster gemalt werden muss? Und woran erkennt der Roboter unten, dass nach den Stapeln die Regale kommen?
+2. Zähl zuerst alle Stapel in eine Liste. `frei_links()` ist auf dem Fahrweg nur unter den Regalen `False`. Eine Zählliste hält fest, wie oft jede Höhe von 0 bis 5 vorkommt.
+3. Gerüst: Stapel für Stapel zählen, an den Regalen vorbeifahren, Zählliste füllen. Dann jede Höhe von klein nach groß durchgehen und so viele Balken malen, wie die Zählliste dort sagt.
+
+</Tipps>
+
+</Aufgabe>
+
+</Roboterauftrag>
 
 <Knobel id="kn-1" titel="Die Liste umdrehen">
 

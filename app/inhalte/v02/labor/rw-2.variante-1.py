@@ -1,0 +1,38 @@
+from roboter import *
+
+vor()
+nimm()
+if frei():
+    vor()
+    vor()
+else:
+    links()
+    vor()
+    rechts()
+    vor()
+    vor()
+    rechts()
+    vor()
+    links()
+vor()
+vor()
+links()
+vor()
+if frei():
+    vor()
+    vor()
+    vor()
+    rechts()
+    vor()
+    vor()
+    ablegen()
+else:
+    rechts()
+    vor()
+    links()
+    vor()
+    vor()
+    vor()
+    rechts()
+    vor()
+    ablegen()

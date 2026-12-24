@@ -1,7 +1,8 @@
 /* =============================================================
    viz.css – Schritt-für-Schritt-Visualisierer (wird mit viz.js nachgeladen)
    Ruhig und DHBW-nah: Code dunkel (einziger dunkler Block), Speicher hell, Rot nur für „als Nächstes“.
-   Vollbild: links Code + Ausgabe, rechts Erklärung, Speicher, Ablauftabelle. Ziel: Desktop und Tablet.
+   Vollbild: links Code + Ausgabe, rechts Erklärung, Bühne (Lager oder Bauteil), Speicher, Ablauftabelle.
+   Erklärung und Bühne haben eine feste Höhe: Beim Weiterklicken springt darunter nichts. Ziel: Desktop und Tablet.
    ============================================================= */
 html.kv-open { overflow: hidden; }
 .kv { position: fixed; inset: 0; z-index: 400; display: flex; align-items: stretch; justify-content: center; padding: 12px; background: rgba(26, 26, 26, .55); }
@@ -55,7 +56,7 @@ html.kv-open { overflow: hidden; }
 .kv__scrub { display: flex; align-items: center; gap: var(--sp-3); flex: 1 1 260px; min-width: 0; }
 .kv__slider { flex: 1; min-width: 0; height: 44px; accent-color: var(--red-dark); }
 .kv__counter { font-size: var(--fs-sm); color: var(--k-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.kv__hint { margin: 0; font-size: var(--fs-sm); color: var(--k-info); }
+.kv__hint { position: absolute; left: 0; right: 0; bottom: 100%; margin: 0; padding: 8px 14px; background: var(--code-bg-2); font-size: var(--fs-sm); color: var(--code-text); }
 .kv__hint:empty { display: none; }
 
 /* Hauptbereich: zwei Spalten, jede scrollt für sich */
@@ -64,9 +65,10 @@ html.kv-open { overflow: hidden; }
 .kv__right { min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 16px; padding: 0 4px 12px 0; }
 
 /* Code */
-.kv__pane--code { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; background: var(--code-bg); border-radius: var(--r-base); overflow: hidden; }
+.kv__pane--code { flex: 1 1 auto; min-height: 250px; display: flex; flex-direction: column; background: var(--code-bg); border-radius: var(--r-base); overflow: hidden; }
+.kv__codefuss { position: relative; }
 .kv__code { flex: 1; min-height: 0; list-style: none; margin: 0; padding: 8px 0; overflow: auto; font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); line-height: 1.75; color: var(--code-text); }
-.kv-line { display: grid; grid-template-columns: 4.2ch 16px 1fr auto; align-items: center; column-gap: 6px; padding-right: 12px; border-left: 3px solid transparent; }
+.kv-line { display: grid; grid-template-columns: 4.2ch 16px max-content minmax(0, 1fr); align-items: center; column-gap: 6px; padding-right: 12px; border-left: 3px solid transparent; }
 .kv-ln {
   all: unset; box-sizing: border-box; position: relative; text-align: right; padding: 0 6px 0 10px; cursor: pointer; color: var(--code-dim);
   font: inherit; font-variant-numeric: tabular-nums; user-select: none; border-radius: 3px;
@@ -76,7 +78,15 @@ html.kv-open { overflow: hidden; }
 .kv-ln[aria-pressed="true"] { color: var(--auf-farbe); }
 .kv-ln[aria-pressed="true"]::before { content: ""; position: absolute; left: 1px; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: var(--code-bp); box-shadow: 0 0 0 2px var(--code-bg); }
 .kv-mark { width: 0; height: 0; justify-self: center; }
-.kv-line__t { white-space: pre; min-width: 0; }
+.kv-line__t { white-space: pre; min-width: 0; cursor: pointer; }
+.kv-line__t:hover { background: rgba(255,255,255,.06); }
+/* Werte am Code: nur im freien Platz rechts neben der Zeile, sie decken nie Code zu */
+.kv-line__r { min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding-left: 10px; }
+.kv-line.is-eng .kv-wert { display: none; }
+.kv-wert { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-xs); color: var(--code-sub); }
+.kv-wert.is-neu { color: var(--code-neu); }
+.kv-line__r { container-type: inline-size; }
+@container (max-width: 200px) { .kv-wert__lauf { display: none; } }   /* „2×“ daneben bleibt */
 .kv-cnt { font-family: var(--dhbw-font); font-size: var(--fs-xs); color: var(--code-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .kv-line.is-run .kv-line__t { color: var(--code-text); }
 .kv-line.is-prev { background: rgba(120, 190, 255, .12); border-left-color: var(--code-prev); }
@@ -87,14 +97,14 @@ html.kv-open { overflow: hidden; }
 .kv-line.is-next .kv-ln { color: var(--auf-farbe); }
 .kv-line.is-err { background: rgba(255, 90, 90, .42); }
 .kv-t-kw { color: var(--code-kw); } .kv-t-str { color: var(--code-str); } .kv-t-num { color: var(--code-num); }
-.kv-t-com { color: var(--code-comment); } .kv-t-fn { color: var(--code-fn); }
+.kv-t-com { color: var(--code-comment); } .kv-t-fn { color: var(--code-fn); } .kv-t-kurs { color: var(--code-kurs); text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .kv-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 8px 14px; border-top: 1px solid rgba(255,255,255,.08); font-size: var(--fs-xs); color: var(--code-sub); }
 .kv-legend__i { display: inline-flex; align-items: center; gap: 6px; }
 .kv-legend__i::before { content: ""; display: inline-block; width: 14px; height: 10px; border-radius: 2px; }
 .kv-legend__i--next::before { background: rgba(226, 0, 26, .55); border-left: 3px solid var(--code-mark); }
 .kv-legend__i--prev::before { background: rgba(120, 190, 255, .25); border-left: 3px solid var(--code-prev); }
 .kv-legend__i--wait::before { background: repeating-linear-gradient(135deg, rgba(255,255,255,.35) 0 3px, transparent 3px 6px); border-left: 3px solid var(--code-dim); }
-.kv-legend__i--cnt::before { display: none; }
+.kv-legend__i--cnt::before, .kv-legend__i--zeile::before { display: none; }
 .kv-legend__i--bp::before { width: 9px; height: 9px; border-radius: 50%; background: var(--code-bp); }
 
 /* Ausgabe */
@@ -115,6 +125,62 @@ html.kv-open { overflow: hidden; }
 .kv-ex__list { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 5px; font-size: var(--fs-sm); line-height: 1.5; }
 .kv-ex__list li::marker { color: var(--k-muted); }
 .kv-c { font-family: var(--dhbw-font-mono); font-size: .875em; padding: 0 4px; background: var(--flaeche-leise); border: 1px solid var(--k-line); border-radius: 3px; overflow-wrap: anywhere; }
+
+/* Die Höhe setzt viz.js einmal nach dem längsten Schritt */
+.kv-ex { flex: none; overflow: auto; }
+.kv-ex .kv__err, .kv-ex .kv__note { margin-top: 10px; }
+
+/* Mitraten */
+.kv-raten { flex: none; display: flex; flex-direction: column; justify-content: center; gap: 4px; height: calc(1.6em + 66px); padding: 7px 14px; border: 1px solid var(--k-line); border-radius: var(--r-base); font-size: var(--fs-sm); }
+.kv-raten[hidden] { display: none; }
+.kv-raten__oben, .kv-raten__unten { display: flex; align-items: center; gap: 0 12px; }
+.kv-raten__oben { height: 1.6em; }
+.kv-raten__oben > span:not(.kv-raten__stand) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kv-raten__unten { height: 46px; }
+.kv-raten__unten > span { min-width: 0; max-height: 3em; overflow: hidden; line-height: 1.5; }
+.kv-raten .k-btn { flex: none; min-width: 76px; min-height: 44px; }
+.kv-raten.is-ok .k-ic { color: var(--k-ok); }
+.kv-raten.is-bad .k-ic { color: var(--k-bad); }
+.kv-raten__leer { color: var(--k-muted); }
+.kv-raten.is-leer .kv-raten__oben { display: none; }
+.kv-raten__stand { flex: none; margin-left: auto; color: var(--k-muted); font-variant-numeric: tabular-nums; }
+.kv__raten[aria-pressed="true"] { background: var(--k-info-hell); color: var(--k-info); }
+
+/* Bühne unter dem Code: Bild, darunter was es zeigt */
+.kv__buehne { flex: none; display: flex; flex-direction: column; gap: 8px; }
+.kv__bild { min-width: 0; height: clamp(170px, 30vh, 320px); }
+.kv__bild:has(.kr-buehne) { height: auto; }
+.kv .kv__bild .kr-buehne { max-height: 32vh; min-height: 0; }
+.kv__bild.v3d__stage { aspect-ratio: auto; min-height: 0; max-height: none; }
+.kv__binfo { height: 4.6em; overflow: auto; font-size: var(--fs-sm); line-height: 1.5; }
+.kv__binfo .kv__h { display: inline-block; margin: 0 10px 2px 0; }
+.kv__bstat { font-size: var(--fs-sm); font-weight: 600; }
+.kv__bstat.is-speicher, .kv__bstat.is-aus { padding: 1px 10px; border-radius: var(--r-sm); }
+.kv__bstat.is-speicher { background: var(--k-warn-bg); color: var(--k-warn); }
+.kv__bstat.is-aus { background: var(--k-ok-bg); color: var(--k-ok); }
+.kv__btext { white-space: pre-line; margin: 0; font-size: var(--fs-sm); line-height: 1.5; }
+.kv-kette { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 8px; }
+.kv-kette__teil { display: grid; grid-template-columns: auto auto; align-items: center; gap: 0 8px; font-size: var(--fs-xs); color: var(--k-muted); }
+.kv-kette__teil .kv-teilbild { grid-row: 1 / 3; }
+.kv-kette__teil code { align-self: end; font-family: var(--dhbw-font-mono); color: var(--text); }
+.kv-kette__teil span { align-self: start; }
+.kv-kette__pfeil { color: var(--k-muted); }
+
+.kv-teilbild--ohne { display: grid; place-items: center; font-size: var(--fs-xs); color: var(--k-muted); }
+
+/* Bauteil im Speicher: ein Kasten mit Bild statt Hunderter Zahlen */
+.kv-teilbild { flex: none; display: block; width: 88px; height: 66px; object-fit: contain; }
+.kv-kette .kv-teilbild, .kv-teil__aus .kv-teilbild { width: 56px; height: 42px; }
+.kv-teil { display: flex; align-items: flex-start; gap: 12px; }
+.kv-teil__bild { flex: none; padding: 0; border: 1px solid var(--k-line); border-radius: var(--r-sm); background: var(--surface); cursor: pointer; }
+.kv-teil__bild:hover { border-color: var(--linie-feld); }
+.kv-teil__bild:active { background: var(--flaeche-grau); }
+.kv-teil__bild:focus-visible { outline: 3px solid var(--k-focus); outline-offset: 2px; }
+.kv-teil__t { min-width: 0; font-size: var(--fs-sm); line-height: 1.45; }
+.kv-teil__t p { margin: 0; }
+.kv-teil__m { color: var(--k-muted); font-size: var(--fs-xs); }
+.kv-teil__aus { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.kv-frame__kurs { margin: 0 0 4px; font-size: var(--fs-xs); color: var(--k-muted); }
 
 /* Speicher */
 .kv__pane--mem { border-top: 1px solid var(--k-line); padding-top: 12px; }
@@ -144,7 +210,8 @@ html.kv-open { overflow: hidden; }
 .kv-frame__meta { font-size: var(--fs-xs); color: var(--k-muted); }
 .kv-frame__empty { margin: 0; font-size: var(--fs-sm); color: var(--k-muted); }
 .kv-row { display: flex; align-items: center; gap: 10px; min-height: 32px; padding: 2px 6px; border-radius: var(--r-sm); font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); }
-.kv-row.is-code { opacity: .75; }
+.kv-row.is-code { opacity: .75; flex-wrap: wrap; }
+.kv-row.is-code .kv-name { max-width: 100%; }
 .kv-name { flex: none; display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; min-width: 4ch; max-width: 50%; overflow-wrap: anywhere; color: var(--text); font-weight: 600; }
 .kv-name::after { content: "\2192"; color: var(--k-muted); font-weight: 400; }
 .kv-name--key::after { content: ":"; }
@@ -227,9 +294,19 @@ html.kv-open { overflow: hidden; }
   .kv__head, .kv__body { padding-left: 16px; padding-right: 16px; }
   .kv__body { overflow: auto; }
   .kv__main { display: flex; flex-direction: column; flex: none; }
-  .kv__left { flex: none; }
+  /* hochkant: Code, Erklärung, Bühne, Rest */
+  .kv__left, .kv__right { display: contents; }
+  .kv__left > * { order: 3; } .kv__right > * { order: 4; }
+  .kv__left > .kv__pane--code { order: 1; } .kv__right > :is(.kv-ex, .kv-raten) { order: 2; }
   .kv__pane--code { flex: none; }
   .kv__code { max-height: 45vh; }
+  /* mit Bühne: Lager oder Bauteil links, Erklärung rechts daneben. So ist beides zugleich im Bild */
+  .kv__main:has(.kv__buehne) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 14px 20px; }
+  .kv__main:has(.kv__buehne) > * > * { grid-column: 1 / -1; }
+  .kv__main:has(.kv__buehne) .kv__buehne { grid-column: 1; grid-row: 2 / 4; }
+  .kv__main:has(.kv__buehne) > * > :is(.kv-ex, .kv-raten) { grid-column: 2; }
+  .kv__main:has(.kv__buehne) .kv__code { max-height: 28vh; }
+  .kv .kv__bild .kr-buehne { max-height: 30vh; }
   .kv__right { overflow: visible; }
   .kv__btns + .kv__btns { padding-left: 0; border-left: 0; }
 }

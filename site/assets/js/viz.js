@@ -1,7 +1,7 @@
 /* =============================================================
    viz.js – Schritt-für-Schritt-Visualisierer (DESIGN.md Regel 14)
    Wird von kurs.js beim ersten Öffnen nachgeladen.
-   API:  window.KursViz.open(code, { stdin: 'a\nb', opener: element, timeout: ms })  -> Promise
+   API:  window.KursViz.open(code, { stdin: 'a\nb', opener: element, timeout: ms, files: [urls], upload, welt: 'Lagerkarte' })  -> Promise
    Ablauf: Der Code läuft im Pyodide-Worker (KursPy) unter sys.settrace und wird Schritt für Schritt
    aufgezeichnet (max. 1000 Schritte, 5 s). Die Wiedergabe ist reines JavaScript und braucht Python nicht mehr.
    Pro Schritt: aktuelle Zeile, Aufrufstapel, Variablen je Frame (mit Parametern), Objekte mit Identität
@@ -10,6 +10,9 @@
    Ansicht (Vollbild): links Code mit Markierungen, Haltepunkten und Ausführungszähler, darunter die
    Erklärung in Klartext („Was ist passiert?“ / „Als Nächstes“) und die Ausgabe; rechts der Speicher
    (Namen je Frame | Objekte) und die Ablauftabelle, die sich Schritt für Schritt füllt.
+   Bühne: Programme mit Roboter oder 3D-Bauteilen zeigen über dem Speicher das Lager in genau diesem Schritt
+   bzw. das zuletzt entstandene Bauteil, auch wenn es noch nicht mit zeige() ausgegeben ist. Kursbefehle laufen
+   in einem Zug; Aufruf, Antwort und Zwischenergebnisse stehen in steps[i].k, Dreiecksnetze einmal in teile.
    ============================================================= */
 (function () {
   'use strict';
@@ -19,16 +22,41 @@
   var NS = 'http://www.w3.org/2000/svg';
   var PREF_KEY = 'inf-mb/viz/objektmodus';
   var MODE_KEY = 'inf-mb/viz/modus';
+  var RATEN_KEY = 'inf-mb/viz/mitraten';
   /* Ansichten: Einfach (Standard) – Speicher – Experte. Was wo zu sehen ist, steuert viz.css über data-mode. */
   var MODES = [
     { id: 'einfach', label: 'Einfach', text: 'Nur das Wichtigste: welche Zeile läuft und was sie bewirkt.' },
     { id: 'speicher', label: 'Speicher', text: 'Was im Speicher passiert: Namen, Objekte und Pfeile. Kopie oder dasselbe Objekt?' },
-    { id: 'experte', label: 'Experte', text: 'Alles wie im Debugger: Haltepunkte, Schritt über, Ablauftabelle, Details zu jedem Schritt.' }
+    { id: 'experte', label: 'Experte', text: 'Wie im Debugger: Haltepunkte, Schritt über, Ablauftabelle, Details zu jedem Schritt.' }
   ];
+
+  /* Skripte für die Bühne nachladen (Lager, 3D); liegen sie schon auf der Seite, geht es ohne Umweg weiter */
+  var HIER = (document.currentScript && document.currentScript.src) || '';
+  function hole(js, css, da) {
+    if (da()) return Promise.resolve();
+    if (css && !document.querySelector('link[href$="' + css + '"]')) {
+      document.head.appendChild(el('link', { rel: 'stylesheet', href: new URL('../css/' + css, HIER).href }));
+    }
+    return new Promise(function (ja, nein) {
+      var s = el('script', { src: new URL(js, HIER).href });
+      s.onload = ja; s.onerror = function () { nein(new Error(js + ' nicht ladbar')); };
+      document.head.appendChild(s);
+    });
+  }
+  /* Beschreibung der Kursbefehle: dieselbe Datei wie in Editor, Aufgabenkarte und Bibliothek */
+  var befehleP = null;
+  function kursbefehle() {
+    if (!befehleP) {
+      befehleP = fetch(new URL('../data/kursbefehle.json', HIER).href).then(function (a) { return a.json(); })
+        .then(function (d) { var m = {}; d.befehle.forEach(function (b) { m[b.name] = b; }); return m; })
+        .catch(function () { befehleP = null; return {}; });
+    }
+    return befehleP;
+  }
 
   /* ── Python-Seite: zeichnet den Ablauf auf (läuft im Worker, Code kommt als _kc_src) ── */
   var TRACE_PY = String.raw`
-import sys, builtins, json, time, types, tokenize, io, keyword
+import sys, builtins, json, time, types, tokenize, io, keyword, ast
 _MAXS = int(_kc_max)
 if _kc_inputs:
     # Eingaben aus dem Terminal-Dialog (Liste, auch leere Eingaben bleiben erhalten)
@@ -84,6 +112,99 @@ def _safe_repr(v, n=70):
         return _short(repr(v), n)
     except Exception:
         return "<" + type(v).__name__ + ">"
+# ── Kursbefehle (roboter, bauteil3d): Ihr Inneres bleibt verborgen, festgehalten wird Aufruf und Antwort ──
+_KURS = ("roboter", "bauteil3d")
+_SENS = {"frei", "frei_links", "frei_rechts", "paket_da", "am_ziel", "container_da", "bodenfarbe", "lies"}
+_MAXECKEN = 60000
+_teile = {}
+_teilobj = {}
+_calls = []
+_lager = []
+_namen = {}
+def _istteil(v):
+    t = type(v)
+    return t.__name__ == "Bauteil" and t.__module__ == "bauteil3d"
+def _iskurs(v):
+    return isinstance(v, types.FunctionType) and v.__module__ in _KURS
+def _teil(v):
+    n = _idof(v)
+    if n not in _teile:
+        e, f = v.get("vertices", []), v.get("faces", [])
+        d = {"p": v.plan or str(v.get("name", "")), "e": len(e), "f": len(f)}
+        try:
+            d["d"] = [round(x, 2) for x in sys.modules["bauteil3d"].abmessungen(v)]
+        except Exception:
+            d["d"] = None
+        _teile[n] = d
+        _teilobj[n] = v
+    return n
+def _netze():
+    # Bilder zuerst für das, was ausgegeben wurde, dann für das, was zuletzt noch einen Namen hatte, Zwischenergebnisse am Ende
+    folge = [k["a"][0][1][1] for s in _steps for k in s.get("k", []) if k["n"] == "zeige" and k["a"] and k["a"][0][1] and k["a"][0][1][0] == "t"]
+    for s in reversed(_steps):
+        folge += [h["i"] for h in s["h"].values() if h and h.get("k") == "teil"]
+    summe = 0
+    for n in dict.fromkeys(folge + sorted(_teile, reverse=True)):
+        d, v = _teile[n], _teilobj[n]
+        if summe + d["e"] <= _MAXECKEN:
+            summe += d["e"]
+            d["v"], d["g"] = [[round(c, 2) for c in p] for p in v.get("vertices", [])], [list(x) for x in v.get("faces", [])]
+def _kurz(v):
+    if v is None:
+        return None
+    if _istteil(v):
+        return ["t", _teil(v)]
+    if isinstance(v, (list, tuple)) and any(_istteil(x) for x in v):
+        return ["l", [_teil(x) for x in v if _istteil(x)]]
+    return ["v", _safe_repr(v, 40)]
+def _aufruf(frame):
+    c = frame.f_code
+    k = c.co_argcount
+    namen = c.co_varnames[:k + c.co_kwonlyargcount]
+    fn = getattr(sys.modules.get(frame.f_globals.get("__name__")), c.co_name, None)
+    vor = getattr(fn, "__defaults__", None) or ()
+    std = dict(zip(namen[k - len(vor):k], vor))
+    std.update(getattr(fn, "__kwdefaults__", None) or {})
+    args, luecke = [], False
+    if c.co_flags & 4:
+        for v in frame.f_locals.get(c.co_varnames[len(namen)], ()):
+            args.append(["", _kurz(v)])
+    for n in namen:
+        v = frame.f_locals.get(n)
+        if n in std and type(v) in _SCAL and v == std[n]:
+            luecke = True
+            continue
+        args.append([n if luecke else "", _kurz(v)])
+    e = {"n": c.co_name, "m": frame.f_globals.get("__name__"), "a": args}
+    def ende(f, event, arg):
+        if event == "exception":
+            e["x"] = 1
+        elif event == "return":
+            if arg is not None:
+                e["r"] = _kurz(arg)
+                e.pop("x", None)
+                if e["r"][0] == "t":
+                    _teile[e["r"][1]].setdefault("aus", [e["n"], args])
+            _calls.append(e)
+        return ende
+    frame.f_trace_lines = False
+    return ende
+def _lagejetzt():
+    return getattr(sys.modules.get("roboter"), "_lage", None)
+def _sensor(frame, n):
+    ok, v = _get(frame, n)
+    return v if ok and n in _SENS and _iskurs(v) else None
+def _still(f):
+    # Den Roboter fragen, ohne dass es als Frage des Programms zählt
+    l = _lagejetzt()
+    if l is None:
+        return f()
+    a = (l.fragen, l.benutzt)
+    try:
+        return f()
+    finally:
+        l.fragen, l.benutzt = a
+
 def _enc(v, heap):
     t = type(v)
     if t in _SC:
@@ -100,7 +221,9 @@ def _enc(v, heap):
     if n not in heap:
         heap[n] = None
         try:
-            if t is list or t is tuple or t is set or t is frozenset:
+            if _istteil(v):
+                heap[n] = {"t": "Bauteil", "k": "teil", "i": _teil(v)}
+            elif t is list or t is tuple or t is set or t is frozenset:
                 items = list(v)[:24]
                 heap[n] = {"t": t.__name__, "k": "seq", "v": [_enc(x, heap) for x in items], "more": len(v) - len(items)}
             elif t is dict:
@@ -166,6 +289,11 @@ def _subst(frame, s, tk, i0, i1):
         if i > 0 and tk[i - 1].string == ".":
             continue
         nx = tk[i + 1].string if i + 1 < len(tk) else ""
+        if nx == "(" and i + 2 < len(tk) and tk[i + 2].string == ")":
+            q = _sensor(frame, t.string)
+            if q is not None:
+                reps.append((t.start[1] - a, tk[i + 2].end[1] - a, repr(_still(q))))
+                continue
         if nx == "(" or nx == "=":
             continue
         ok, v = _get(frame, t.string)
@@ -211,12 +339,14 @@ def _lineinfo(frame, st):
                 ok = False
                 break
             if t.type == tokenize.NAME and i + 1 < col and tk[i + 1].string == "(":
+                if tk[i - 1].string != "." and _sensor(frame, t.string) is not None:
+                    continue
                 if tk[i - 1].string == "." or t.string not in _SAFE or t.string in frame.f_locals or t.string in frame.f_globals:
                     ok = False
                     break
         if ok:
             try:
-                v = eval(expr, frame.f_globals, frame.f_locals)
+                v = _still(lambda: eval(expr, frame.f_globals, frame.f_locals))
                 st["c"] = [expr, _subst(frame, s, tk, 1, col), _safe_repr(v, 40), bool(v)]
             except Exception:
                 pass
@@ -275,6 +405,9 @@ def _snap(frame, event, arg):
         for k, v in list(d.items()):
             if k.startswith("__"):
                 continue
+            if _iskurs(v) and v.__name__ == k:
+                _namen.setdefault(v.__module__, set()).add(k)
+                continue
             vs.append([k, _enc(v, heap)])
         if isg:
             params = []
@@ -283,7 +416,24 @@ def _snap(frame, event, arg):
             params = list(c.co_varnames[:c.co_argcount + c.co_kwonlyargcount])
         fl.append(["Globale Variablen" if isg else f.f_code.co_name, f.f_lineno, vs, params])
     st = {"l": frame.f_lineno, "ev": event, "f": fl, "h": heap, "o": _olen[0]}
+    if _namen:
+        st["kn"] = {m: len(x) for m, x in _namen.items()}
+    if _calls:
+        st["k"] = _calls[:]
+        del _calls[:]
+    l = _lagejetzt()
+    if l is not None:
+        st["sp"] = len(l.spur)
+        if l not in _lager:
+            _lager.append(l)
+        if len(_lager) > 1:
+            st["w"] = len(_lager) - 1
     return st
+def _errtext(e):
+    # Fehler des Roboters sind schon ganze Sätze
+    if type(e).__name__ == "RoboterFehler":
+        return str(e)
+    return type(e).__name__ + ": " + str(e) if str(e) else type(e).__name__
 def _local(frame, event, arg):
     if event == "line" or event == "return" or event == "exception":
         if len(_steps) >= _MAXS or time.perf_counter() > _deadline[0]:
@@ -309,18 +459,34 @@ def _local(frame, event, arg):
                 st["end"] = True
                 del st["rv"]
         if event == "exception":
-            st["err"] = type(arg[1]).__name__ + ": " + str(arg[1])
+            st["err"] = _errtext(arg[1])
         _steps.append(st)
     return _local
 def _global(frame, event, arg):
-    if frame.f_code.co_filename != "<viz>" or _isclassbody(frame.f_code):
-        return None
-    return _local
+    c = frame.f_code
+    if c.co_filename == "<viz>":
+        return None if _isclassbody(c) else _local
+    b = frame.f_back
+    if b is not None and b.f_code.co_filename == "<viz>" and frame.f_globals.get("__name__") in _KURS and not c.co_name.startswith("_"):
+        return _aufruf(frame)
+    return None
 _res = {"err": None, "errline": None, "trunc": False}
 _orig_input = builtins.input
 _orig_out = sys.stdout
+_ka = sys.modules.get("kursausgabe")
+_orig_zeige = getattr(_ka, "zeige", None)
+_welt_da = False
+if _kc_welt:
+    try:
+        import roboter
+        roboter._neu(_kc_welt)
+        _welt_da = True
+    except ImportError:
+        pass
 try:
     co = compile(_kc_src, "<viz>", "exec")
+    # Schleifen: Kopfzeile -> erste und letzte Zeile des Rumpfs (daran erkennt die Ansicht, ob noch ein Element kam)
+    _res["schleifen"] = {n.lineno: [n.body[0].lineno, n.body[-1].end_lineno] for n in ast.walk(ast.parse(_kc_src)) if isinstance(n, (ast.For, ast.While))}
 except SyntaxError as e:
     co = None
     _res["err"] = type(e).__name__ + ": " + str(e.msg)
@@ -328,6 +494,8 @@ except SyntaxError as e:
 if co is not None:
     builtins.input = _kc_input
     sys.stdout = _W()
+    if _ka is not None:
+        _ka.zeige = lambda art, daten: None   # Bilder erscheinen beim Ausführen, hier nur im Dialog
     _deadline[0] = time.perf_counter() + 5.0
     _g = {"__name__": "__main__", "__builtins__": builtins}
     sys.settrace(_global)
@@ -338,7 +506,7 @@ if co is not None:
     except SystemExit:
         pass
     except BaseException as e:
-        _res["err"] = type(e).__name__ + ": " + str(e) if str(e) else type(e).__name__
+        _res["err"] = _errtext(e)
         if _exc[0] is not e and _steps:
             last = dict(_steps[-1])
             last["ev"] = "exception"
@@ -348,6 +516,26 @@ if co is not None:
         sys.settrace(None)
         sys.stdout = _orig_out
         builtins.input = _orig_input
+        if _ka is not None:
+            _ka.zeige = _orig_zeige
+_l = _lagejetzt()
+if _l is not None and (_welt_da or _l.benutzt):
+    # halle() kann mitten im Programm ein neues Lager aufstellen: Jeder Schritt gehört zu seinem
+    _rm = sys.modules["roboter"]
+    _alle = []
+    for _x in _lager or [_l]:
+        _rm._lage = _x
+        _alle.append(_rm._fahrt(""))
+    _rm._lage = _l
+    # vor dem ersten halle() steht nur das leere Vorgabelager da
+    if len(_alle) > 1 and not _lager[0].benutzt:
+        _alle[0] = dict(_alle[1], schritte=[])
+    _res["rob"] = _alle[-1]
+    if len(_alle) > 1:
+        _res["rob"] = dict(_alle[-1], lager=_alle)
+if _teile:
+    _netze()
+    _res["teile"] = _teile
 _res["steps"] = _steps
 _res["out"] = "".join(_out)
 json.dumps(_res)
@@ -373,6 +561,32 @@ json.dumps(_res)
     b.setAttribute('data-tip', tip || label);
     return b;
   }
+  /* Schleifen: Kam nach dem Kopf noch ein Element? Das zeigt die nächste Zeile, nicht der Wert (er kann gleich bleiben).
+     Ergebnis je Schritt: { zeile, nr } mit nr = Durchlauf, 0 = Schleife fertig */
+  function schleifenRunden(data) {
+    var s = data.schleifen || {}, aus = [], lauf = [], letzte = [];   // lauf und letzte je Tiefe der Aufrufe
+    data.steps.forEach(function (st, i) {
+      var tief = st.f.length, prev = data.steps[i - 1];
+      lauf.length = Math.min(lauf.length, tief + 1); letzte.length = Math.min(letzte.length, tief + 1);
+      if (prev && st.ev !== 'exception') {
+        /* Kopf eben fertig ausgewertet: direkt oder nach der Rückkehr aus einem Aufruf darin */
+        var zeile = prev.ev === 'line' && prev.f.length === tief ? prev.l : prev.ev === 'return' && prev.f.length === tief + 1 ? prev.f[tief - 1][1] : null;
+        var r = zeile && s[zeile];
+        if (r && r[0] > zeile && !(prev.ev === 'return' && st.ev === 'line' && st.l === zeile)) {
+          var z = lauf[tief] = lauf[tief] || {}, drin = st.ev === 'line' && st.l >= r[0] && st.l <= r[1];
+          z[zeile] = drin ? (z[zeile] || 0) + 1 : 0;
+          aus[i] = { zeile: zeile, nr: z[zeile] };
+        }
+      }
+      if (st.ev === 'line') {
+        /* von außen am Kopf angekommen (auch nach break oder return): Es geht wieder bei 1 los */
+        var k = s[st.l], vor = letzte[tief];
+        if (k && !(vor >= k[0] && vor <= k[1]) && lauf[tief]) lauf[tief][st.l] = 0;
+        letzte[tief] = st.l;
+      }
+    });
+    return aus;
+  }
   function cut(s, n) { s = String(s); return s.length <= n ? s : s.slice(0, n - 1) + '…'; }
 
   /* Text mit Code-Stellen: C(x) markiert x als Code, rich() baut daraus Knoten */
@@ -396,14 +610,14 @@ json.dumps(_res)
   /* kleiner Python-Färber für die Codeansicht */
   var KW = /^(and|as|assert|break|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|nonlocal|not|or|pass|raise|return|try|while|with|yield|None|True|False)$/;
   var BI = /^(print|input|int|float|str|len|range|list|dict|set|tuple|bool|abs|min|max|sum|round|type|sorted|enumerate|zip|isinstance)$/;
-  function highlight(line, parent) {
+  function highlight(line, parent, kurs) {
     var re = /(#.*$)|("(?:[^"\\]|\\.)*"?|'(?:[^'\\]|\\.)*'?)|(\b\d+(?:\.\d+)?(?:[eE][-+]?\d+)?\b)|([A-Za-z_]\w*)|(\s+|.)/g, m;
     function span(c, t) { var s = el('span', c ? { class: c } : null); s.textContent = t; parent.appendChild(s); }
     while ((m = re.exec(line))) {
       if (m[1]) span('kv-t-com', m[1]);
       else if (m[2]) span('kv-t-str', m[2]);
       else if (m[3]) span('kv-t-num', m[3]);
-      else if (m[4]) span(KW.test(m[4]) ? 'kv-t-kw' : (BI.test(m[4]) ? 'kv-t-fn' : ''), m[4]);
+      else if (m[4]) span(kurs && kurs.hasOwnProperty(m[4]) ? 'kv-t-kurs' : KW.test(m[4]) ? 'kv-t-kw' : (BI.test(m[4]) ? 'kv-t-fn' : ''), m[4]);
       else span('', m[5]);
     }
   }
@@ -411,6 +625,7 @@ json.dumps(_res)
   /* ── Wörter für Typen und Fehler ─────────────────────────── */
   var TYP = { list: 'Liste', tuple: 'Tupel', dict: 'Dictionary', set: 'Menge', frozenset: 'Menge', str: 'Text', int: 'Ganzzahl', float: 'Kommazahl', bool: 'Wahrheitswert', NoneType: 'None', complex: 'komplexe Zahl' };
   var NEU = { list: 'eine neue Liste', tuple: 'ein neues Tupel', dict: 'ein neues Dictionary', set: 'eine neue Menge', frozenset: 'eine neue Menge' };
+  var KIND = { roboter: 'für den Roboter', bauteil3d: 'für 3D-Bauteile' };
   var MUT = { list: 1, dict: 1, set: 1 };
   var IMMUT = { tuple: 1, frozenset: 1, str: 1, int: 1, float: 1, bool: 1, NoneType: 1, complex: 1 };
   function typDe(t) { return TYP[t] || ('Objekt vom Typ ' + t); }
@@ -457,6 +672,7 @@ json.dumps(_res)
     if (enc[0] === 'v') return enc[1];
     var h = heap && heap[enc[1]];
     if (!h) return '…';
+    if (h.k === 'teil') return 'Bauteil #' + enc[1];
     if (d > 2) return h.k === 'seq' ? (h.t === 'tuple' ? '(…)' : '[…]') : '{…}';
     var s;
     if (h.k === 'seq') {
@@ -494,7 +710,8 @@ json.dumps(_res)
     return window.KursPy.run(code, {
       timeout: o.timeout ? Math.max(o.timeout, 12000) : 15000,
       harness: TRACE_PY,
-      vars: { _kc_stdin: o.stdin || '', _kc_inputs: o.inputs ? JSON.stringify(o.inputs) : '', _kc_max: MAX_STEPS },
+      vars: { _kc_stdin: o.stdin || '', _kc_inputs: o.inputs ? JSON.stringify(o.inputs) : '', _kc_max: MAX_STEPS, _kc_welt: o.welt || '' },
+      files: o.files || [], upload: o.upload || null, baseUrl: o.baseUrl,
       onOut: function () {}, onErr: function () {}
     }).then(function (r) {
       if (r.timedOut) throw new Error('Das Programm braucht zu lange (Endlosschleife?). Die Aufzeichnung wurde abgebrochen.');
@@ -541,6 +758,9 @@ json.dumps(_res)
     var modeBtns = [], modeText;
     var bps = {};               // Haltepunkte: Zeilennummer -> true
     var arrivedBy = '';         // 'bp' wenn per „Bis Haltepunkt“ angekommen
+    var raten = !!loadPref(RATEN_KEY), tipp = null, treffer = 0, versuche = 0;   // Mitraten: letzter Tipp {i, ok}
+    var befehle = {}, notizen = [], teilBei = [], runden = [], lagerJetzt = null, lang = {};   // lang: Zeilen, die breiter sind als der Codekasten
+    var lager = null, bau = null, bilder = {}, fest = null;   // Bühnen; fest = von Hand gewähltes Bauteil
     var uid = 'kv' + Math.random().toString(36).slice(2, 7);
 
     var back = el('div', { class: 'kv' });
@@ -575,7 +795,7 @@ json.dumps(_res)
       setModeText();
       primMode = mode !== 'einfach' && primPref;
       bpEls.forEach(function (b) { b.tabIndex = mode === 'experte' ? 0 : -1; });
-      if (data && N) render();
+      if (data && N) { memWrap.style.minHeight = ''; messe(); render(); }
     }
     panel.appendChild(head); panel.appendChild(body);
     back.appendChild(panel);
@@ -591,8 +811,8 @@ json.dumps(_res)
     panel.focus();
 
     /* Bausteine der Ansicht (nach der Aufzeichnung) */
-    var codeBox, lineEls = [], cntEls = [], bpEls = [], memBox, framesBox, heapBox, heapCol, svg, outPre, errBox, note, hintEl, live,
-      exNow, exNext, slider, counter, playBtn, firstBtn, prevBtn, nextBtn, lastBtn, overBtn, outBtn, bpBtn, tempoSel, primBox,
+    var codeBox, lineEls = [], cntEls = [], wertEls = [], bpEls = [], memBox, framesBox, heapBox, heapCol, svg, outPre, errBox, note, hintEl, live,
+      exNow, exNext, exBox, ratenBox, ratenBtn, buehneBox, buehneStat, buehneText, memWrap, slider, counter, playBtn, firstBtn, prevBtn, nextBtn, lastBtn, overBtn, outBtn, bpBtn, tempoSel, primBox,
       tableBody, tableRows = [], tableWrap, hasCalls = false, hl = null;
 
     function hasCallsInit() { return data.steps.some(function (s) { return s.f.length > 1; }); }
@@ -618,15 +838,26 @@ json.dumps(_res)
       slider = el('input', { type: 'range', class: 'kv__slider', min: '0', max: String(N - 1), value: '0', step: '1', 'aria-label': 'Schritt wählen' });
       counter = el('span', { class: 'kv__counter' });
       hintEl = el('p', { class: 'kv__hint', 'aria-live': 'polite' });
+      ratenBtn = btn('Mitraten', raten ? 'check' : 'vorhersage', 'k-btn--ghost kv__raten', true, 'Vor jeder Bedingung sagst du, ob True oder False herauskommt');
+      ratenBtn.addEventListener('click', function () {
+        raten = !raten; savePref(RATEN_KEY, raten); tipp = null; treffer = versuche = 0;
+        stop(); setRaten(); messe(); render();
+      });
+      var hatBedingung = data.steps.some(function (s) { return s.c; });
       var groupStep = el('div', { class: 'kv__btns', role: 'group', 'aria-label': 'Schritte' }, [firstBtn, prevBtn, nextBtn, lastBtn]);
       var groupDbg = el('div', { class: 'kv__btns kv-x', role: 'group', 'aria-label': 'Wie ein Debugger' }, hasCalls ? [overBtn, outBtn, bpBtn] : [bpBtn]);
       var groupPlay = el('div', { class: 'kv__btns', role: 'group', 'aria-label': 'Abspielen' }, [playBtn, el('label', { class: 'kv__tempolabel kv-x' }, ['Tempo ', tempoSel])]);
       var ctr = el('div', { class: 'kv__ctrl' }, [
-        groupStep, groupDbg, groupPlay,
+        groupStep, groupDbg, groupPlay, hatBedingung ? ratenBtn : null,
         el('div', { class: 'kv__scrub' }, [slider, counter])
       ]);
 
       /* Code */
+      /* Kursbefehle in eigener Farbe, wie im Editor: nur eingebundene und nicht selbst geschriebene */
+      var ganz = srcLines.join('\n'), kursImCode = {}, eigen = window.KursEditor && window.KursEditor.eigeneNamen ? window.KursEditor.eigeneNamen(ganz) : null;
+      Object.keys(befehle).forEach(function (n) {
+        if (new RegExp('^[ \\t]*from[ \\t]+' + befehle[n].modul + '[ \\t]+import', 'm').test(ganz) && !(eigen ? eigen[n] : new RegExp('^[ \\t]*(?:def[ \\t]+' + n + '\\b|' + n + '[ \\t]*=(?!=))', 'm').test(ganz))) kursImCode[n] = 1;
+      });
       codeBox = el('ol', { class: 'kv__code', 'aria-label': 'Programmcode' });
       srcLines.forEach(function (l, i) {
         var n = i + 1;
@@ -635,26 +866,29 @@ json.dumps(_res)
         bp.addEventListener('click', function () { toggleBp(n); });
         var mark = el('span', { class: 'kv-mark', 'aria-hidden': 'true' });
         var t = el('span', { class: 'kv-line__t' });
-        if (l === '') t.appendChild(document.createTextNode('​')); else highlight(l, t);
-        var cnt = el('span', { class: 'kv-cnt' });
-        li.appendChild(bp); li.appendChild(mark); li.appendChild(t); li.appendChild(cnt);
-        codeBox.appendChild(li); lineEls.push(li); cntEls.push(cnt); bpEls.push(bp);
+        if (l === '') t.appendChild(document.createTextNode('​')); else highlight(l, t, kursImCode);
+        var cnt = el('span', { class: 'kv-cnt' }), wert = el('span', { class: 'kv-wert', 'aria-hidden': 'true' });
+        li.appendChild(bp); li.appendChild(mark); li.appendChild(t); li.appendChild(el('span', { class: 'kv-line__r' }, [wert, cnt]));
+        t.addEventListener('click', function () { zurZeile(n); });
+        codeBox.appendChild(li); lineEls.push(li); cntEls.push(cnt); bpEls.push(bp); wertEls.push(wert);
       });
       var legend = el('p', { class: 'kv-legend' }, [
         el('span', { class: 'kv-legend__i kv-legend__i--next' }, ['als Nächstes']),
         el('span', { class: 'kv-legend__i kv-legend__i--prev' }, ['gerade ausgeführt']),
         hasCallsInit() ? el('span', { class: 'kv-legend__i kv-legend__i--wait' }, ['Aufruf wartet auf Rückgabe']) : null,
         el('span', { class: 'kv-legend__i kv-legend__i--cnt kv-x' }, ['3× = so oft schon gelaufen']),
-        el('span', { class: 'kv-legend__i kv-legend__i--bp kv-x' }, ['Haltepunkt: Zeilennummer anklicken'])
+        el('span', { class: 'kv-legend__i kv-legend__i--bp kv-x' }, ['Haltepunkt: Zeilennummer anklicken']),
+        el('span', { class: 'kv-legend__i kv-legend__i--zeile' }, ['Zeile antippen: dorthin springen'])
       ]);
-      var codeWrap = el('div', { class: 'kv__pane kv__pane--code' }, [el('h3', { class: 'kv__h kv__h--dark', text: 'Code' }), codeBox, legend]);
+      var codeWrap = el('div', { class: 'kv__pane kv__pane--code' }, [el('h3', { class: 'kv__h kv__h--dark', text: 'Code' }), codeBox, el('div', { class: 'kv__codefuss' }, [hintEl, legend])]);
 
       /* Erklärung */
       exNow = el('div', { class: 'kv-ex__part' });
       exNext = el('div', { class: 'kv-ex__part kv-ex__part--next kv-x' });
-      var exBox = el('section', { class: 'kv-ex', 'aria-label': 'Erklärung zum Schritt' }, [exNow, exNext]);
+      exBox = el('section', { class: 'kv-ex', 'aria-label': 'Erklärung zum Schritt' }, [exNow, exNext]);
       errBox = el('div', { class: 'kv__err', hidden: '', role: 'alert' });
       note = el('p', { class: 'kv__note', hidden: '' });
+      ratenBox = el('div', { class: 'kv-raten', 'aria-live': 'polite' });
 
       /* Ausgabe */
       outPre = el('pre', { class: 'kv__out', 'aria-label': 'Ausgabe bis zu diesem Schritt' });
@@ -679,7 +913,7 @@ json.dumps(_res)
       ]);
       var memHelp = el('p', { class: 'kv__help kv-s' });
       rich(memHelp, 'Jeder Name zeigt mit einem Pfeil auf seinen Wert im Speicher. Zeigen zwei Namen auf denselben Kasten, ist es dasselbe Objekt, keine Kopie.');
-      var memWrap = el('section', { class: 'kv__pane kv__pane--mem', 'aria-label': 'Speicher' }, [memHead, memHelp, memBox]);
+      memWrap = el('section', { class: 'kv__pane kv__pane--mem', 'aria-label': 'Speicher' }, [memHead, memHelp, memBox]);
 
       /* Ablauftabelle */
       tableWrap = el('details', { class: 'kv-tab kv-x', open: '' });
@@ -687,17 +921,20 @@ json.dumps(_res)
       tableWrap.appendChild(el('p', { class: 'kv__help', text: 'So würdest du den Ablauf auf Papier verfolgen: eine Zeile je Schritt, eingetragen wird nur, was sich ändert. Klick auf eine Zeile springt zu diesem Schritt.' }));
       buildTable();
 
-      var left = el('div', { class: 'kv__left' }, [codeWrap, outWrap]);
-      var right = el('div', { class: 'kv__right' }, [exBox, errBox, note, memWrap, tableWrap]);
+      buildBuehne();
+      /* Mit Bühne wandert die Ausgabe nach rechts; druckt das Programm gar nichts, bleibt das leere Terminal weg */
+      var left = el('div', { class: 'kv__left' }, [codeWrap, buehneBox || outWrap]);
+      var right = el('div', { class: 'kv__right' }, [exBox, ratenBox, buehneBox && data.out ? outWrap : null, memWrap, tableWrap]);
       var main = el('div', { class: 'kv__main' }, [left, right]);
       live = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
       var keys = el('p', { class: 'kv__keys kv-x', text: 'Tastatur: Pfeil rechts/links = Schritt vor/zurück, Pos1/Ende = Anfang/Ende, Leertaste = Abspielen, Esc = Schließen.' });
-      body.appendChild(ctr); body.appendChild(hintEl); body.appendChild(main); body.appendChild(keys); body.appendChild(live);
+      body.appendChild(ctr); body.appendChild(main); body.appendChild(keys); body.appendChild(live);
 
       firstBtn.addEventListener('click', function () { stop(); go(0); });
       lastBtn.addEventListener('click', function () { stop(); go(N - 1); });
       prevBtn.addEventListener('click', function () { stop(); go(idx - 1); });
       nextBtn.addEventListener('click', function () { stop(); go(idx + 1); });
+      setRaten();
       overBtn.addEventListener('click', function () { stop(); stepOver(); });
       outBtn.addEventListener('click', function () { stop(); stepOut(); });
       bpBtn.addEventListener('click', function () { stop(); runToBp(); });
@@ -709,7 +946,233 @@ json.dumps(_res)
         setHl(t ? (t.getAttribute('data-oid') || t.getAttribute('data-to')) : null);
       });
       memBox.addEventListener('mouseleave', function () { setHl(null); });
-      window.addEventListener('resize', drawArrows);
+      window.addEventListener('resize', neuGroesse);
+    }
+    function neuGroesse() { memWrap.style.minHeight = ''; messe(); drawArrows(); }
+    /* Zeilen, neben denen kein Platz für einen Wert ist */
+    function engeZeilen() {
+      var platz = codeBox.clientWidth;
+      lang = {};
+      lineEls.forEach(function (li, i) { var t = li.children[2], frei = platz - t.offsetLeft - t.offsetWidth; li.classList.toggle('is-eng', frei < 76); if (frei < 0) lang[src(i + 1)] = 1; });
+    }
+
+    /* ── Bühne: das Lager im Zustand dieses Schritts oder das Bauteil, das gerade im Speicher entstanden ist ── */
+    function buildBuehne() {
+      var hatTeil = !!data.teile && Object.keys(data.teile).length > 0;
+      if (!data.rob && !hatTeil) return;
+      var bild = el('div', { class: 'kv__bild' });
+      buehneStat = el('span', { class: 'kv__bstat' });
+      buehneText = el('p', { class: 'kv__btext' });
+      buehneBox = el('section', { class: 'kv__buehne', 'aria-label': data.rob ? 'Lager' : 'Bauteil' }, [
+        bild, el('div', { class: 'kv__binfo' }, [el('h3', { class: 'kv__h', text: data.rob ? 'Lager' : 'Bauteil' }), buehneStat, buehneText])]);
+      if (data.rob) {
+        hole('roboter.js', 'roboter.css', function () { return window.KursRoboter && window.KursRoboter.buehne; }).then(function () {
+          if (!back.parentNode) return;
+          lager = window.KursRoboter.buehne(bild);
+          zeigeBuehne();
+        }).catch(function () { bild.textContent = 'Das Lager konnte nicht gezeichnet werden.'; });
+        return;
+      }
+      hole('vorschau3d.js', 'vorschau3d.css', function () { return window.Vorschau3D && window.Vorschau3D.buehne; }).then(function () {
+        if (!back.parentNode) return;
+        var alle = Object.keys(data.teile).map(netz).filter(Boolean);
+        if (alle.length) bau = window.Vorschau3D.buehne(bild, alle);
+        else bild.textContent = 'Das Bauteil hat zu viele Dreiecke für die Ansicht.';
+        zeigeBuehne();
+        Object.keys(bilder).forEach(ladeBild);
+      }).catch(function () { bild.textContent = '3D-Ansicht konnte nicht geladen werden.'; });
+    }
+    function netz(id) {
+      var d = data.teile[id];
+      if (!d || !d.v) return null;
+      return d.netz || (d.netz = { name: d.p, vertices: d.v, faces: d.g });
+    }
+    /* Kleines Bild eines Bauteils; jedes Teil wird nur einmal gezeichnet */
+    function teilBild(id) {
+      if (!netz(id)) return el('span', { class: 'kv-teilbild kv-teilbild--ohne', text: 'ohne Bild' });
+      var im = el('img', { class: 'kv-teilbild', alt: '', width: '88', height: '66' });
+      if (bilder[id] && bilder[id].url) im.src = bilder[id].url;
+      else { (bilder[id] = bilder[id] || { warten: [] }).warten.push(im); if (window.Vorschau3D && window.Vorschau3D.bild) ladeBild(id); }
+      return im;
+    }
+    function ladeBild(id) {
+      var b = bilder[id], m = netz(id);
+      if (b.laeuft || b.url || !m) return;
+      b.laeuft = true;
+      window.Vorschau3D.bild(m, 88, 66).then(function (url) {
+        b.url = url; b.warten.forEach(function (im) { im.src = url; }); b.warten = [];
+      }).catch(function () { b.warten.forEach(function (im) { im.hidden = true; }); });
+    }
+    function masse(d) { return d.d ? d.d.map(function (x) { return x.toLocaleString('de-DE', { maximumFractionDigits: 1 }); }).join(' × ') + ' mm' : ''; }
+    function argText(a) {
+      var w = a[1], s = !w ? 'None' : w[0] === 't' ? '#' + w[1] : w[0] === 'l' ? '[' + w[1].map(function (x) { return '#' + x; }).join(', ') + ']' : w[1];
+      return (a[0] ? a[0] + '=' : '') + s;
+    }
+    function aufrufText(k) { return k.n + '(' + k.a.map(argText).join(', ') + ')'; }
+    /* Welches Bauteil steht nach Schritt i auf der Bühne, was daran ist neu, ist es schon ausgegeben? */
+    function verfolgeTeile() {
+      var jetzt = { id: null, neu: 0, aus: false }, kette = [];
+      data.steps.forEach(function (st, i) {
+        (st.k || []).forEach(function (k) {
+          if (k.m !== 'bauteil3d') return;
+          if (k.r && k.r[0] === 't') {
+            var d = data.teile[k.r[1]], arg = k.a.length ? k.a[k.a.length - 1][1] : null;
+            var letztes = k.n !== 'vereinige' || !arg ? null : arg[0] === 't' ? arg[1] : arg[0] === 'l' ? arg[1][arg[1].length - 1] : null;
+            jetzt = { id: k.r[1], neu: letztes ? d.f - data.teile[letztes].f : 0, aus: false };
+          } else if (k.n === 'zeige' && k.a[0] && k.a[0][1] && k.a[0][1][0] === 't') jetzt = { id: k.a[0][1][1], neu: 0, aus: true };
+        });
+        kette = (st.k || []).filter(function (k) { return k.m === 'bauteil3d'; });
+        teilBei[i] = { id: jetzt.id, neu: jetzt.neu, aus: jetzt.aus, kette: kette };
+      });
+    }
+    function zeigeBuehne() {
+      if (!buehneBox) return;
+      var st = data.steps[idx];
+      if (data.rob) {
+        var frage = null;
+        (st.k || []).forEach(function (k) { if (k.m === 'roboter') frage = k.r && k.r[0] === 'v' ? k : null; });
+        buehneStat.textContent = frage ? aufrufText(frage) + ' → ' + frage.r[1] : '';
+        if (!lager) return;
+        var fahrt = data.rob.lager ? data.rob.lager[st.w || 0] : data.rob;
+        if (lagerJetzt !== fahrt) { lagerJetzt = fahrt; lager.setze(fahrt.welt, fahrt.schritte); }
+        lager.zeige(st.sp || 0, frage ? { n: frage.n, r: frage.r[1] === 'True' ? true : frage.r[1] === 'False' ? false : null } : null);
+        buehneText.textContent = lager.text(st.sp || 0);
+        return;
+      }
+      var b = teilBei[idx], id = fest || b.id, d = id ? data.teile[id] : null;
+      buehneBox.classList.toggle('is-leer', !d);
+      buehneStat.className = 'kv__bstat' + (d ? (!fest && b.aus ? ' is-aus' : ' is-speicher') : '');
+      buehneStat.textContent = !d ? '' : fest ? 'ausgewählt: #' + id : b.aus ? 'mit zeige() ausgegeben' : 'nur im Speicher';
+      buehneText.textContent = !d ? 'Noch gibt es kein Bauteil.' : 'Bauteil #' + id + ': ' + herkunft(d) + '\n' + masse(d) + (netz(id) ? '' : '\nOhne Bild: Das Programm baut zu viele Teile, um jedes Zwischenergebnis zu zeichnen.');
+      if (bau) bau.zeige(d ? netz(id) : null, fest ? 0 : b.neu);
+    }
+    /* Geschachtelte Aufrufe: was innen entstanden ist, von links nach rechts */
+    function kette(i) {
+      var glieder = ((teilBei[i] && teilBei[i].kette) || []).filter(function (k) { return k.r && k.r[0] === 't'; });
+      if (glieder.length < 2) return null;
+      var box = el('div', { class: 'kv-kette', 'aria-label': 'Zwischenergebnisse dieser Zeile' });
+      glieder.slice(-5).forEach(function (k, n) {
+        if (n) box.appendChild(el('span', { class: 'kv-kette__pfeil', 'aria-hidden': 'true', text: '→' }));
+        box.appendChild(el('div', { class: 'kv-kette__teil' }, [teilBild(k.r[1]), el('code', { text: k.n }), el('span', { text: '#' + k.r[1] })]));
+      });
+      return box;
+    }
+
+    /* ── Werte am Code: was die Zeile zuletzt ergeben hat ── */
+    function verfolgeWerte() {
+      for (var i = 1; i < N; i++) {
+        var prev = data.steps[i - 1], st = data.steps[i], zeile = null, txt = '', r = runden[i];
+        if (st.ev === 'exception') continue;
+        if (prev.ev === 'line') {
+          zeile = prev.l;
+          var kw = (/^(\w+)/.exec(src(zeile)) || [])[1];
+          var pf = prev.f[prev.f.length - 1], sf = st.f[prev.f.length - 1];
+          if (prev.c) {
+            txt = prev.c[3] ? 'True' : 'False';
+          } else if (kw === 'for') {
+            if (r) txt = r.nr ? laufWerte(r.zeile, st, sf) : 'fertig';
+          } else if (kw === 'return' && st.ev === 'return') txt = '→ ' + cut(shortRepr(st.rv, st.h), 24);
+          else if (kw !== 'def' && kw !== 'class' && kw !== 'from' && kw !== 'import' && st.f.length <= prev.f.length) txt = ohneName(zeile, geaendert(pf, sf, prev, st)) || antwort(st);
+        } else if (prev.ev === 'return' && prev.f.length > 1 && st.f.length < prev.f.length) {
+          zeile = prev.f[prev.f.length - 2][1];
+          txt = r ? (r.nr ? laufWerte(r.zeile, st, st.f[prev.f.length - 2]) : 'fertig') : ohneName(zeile, geaendert(prev.f[prev.f.length - 2], st.f[prev.f.length - 2], prev, st));
+        }
+        if (zeile && txt) notizen[i] = [zeile, txt, r && r.nr ? r.nr : 0];
+      }
+    }
+    function laufNamen(zeile) {
+      var m = /^for\s+(.+?)\s+in\s/.exec(src(zeile));
+      return m ? m[1].replace(/[()\[\]]/g, '').split(',').map(function (x) { return x.trim(); }).filter(Boolean) : [];
+    }
+    function laufWerte(zeile, st, f) {
+      return laufNamen(zeile).map(function (n) { var v = f && findVar(f, n); return v ? n + ' = ' + cut(shortRepr(v, st.h), 24) : ''; }).filter(Boolean).slice(0, 2).join(', ');
+    }
+    /* „laenge = 20“ steht schon im Code: Bei einer Zuweisung genügt der Wert */
+    function ohneName(zeile, txt) {
+      var m = /^(\w+)\s*[-+*\/]?=(?!=)/.exec(src(zeile));
+      return m && txt.indexOf(m[1] + ' = ') === 0 && txt.indexOf(', ') < 0 || m && /^\w+ = [\[('"]/.test(txt) && txt.indexOf(m[1] + ' = ') === 0 ? txt.slice(m[1].length + 3) : txt;
+    }
+    function antwort(st) {
+      var k = (st.k || []).filter(function (x) { return x.m === 'roboter' && x.r; }).pop();
+      return k ? k.r[1] : '';
+    }
+    function geaendert(a, b, prev, st) {
+      if (!a || !b) return '';
+      return b[2].filter(function (p) {
+        var alt = findVar(a, p[0]);
+        if (isCodeVal(p[1])) return false;
+        if (!alt || sig(alt) !== sig(p[1])) return true;
+        return p[1][0] === 'r' && prev.h[p[1][1]] && st.h[p[1][1]] && heapSig(prev.h[p[1][1]]) !== heapSig(st.h[p[1][1]]);
+      }).slice(0, 2).map(function (p) { return p[0] + ' = ' + cut(shortRepr(p[1], st.h), 24); }).join(', ');
+    }
+
+    /* Code antippen: zum nächsten Mal springen, wenn diese Zeile dran ist; danach wieder von vorn */
+    function zurZeile(n) {
+      if (window.getSelection && String(window.getSelection())) return;   // Text markieren bleibt möglich
+      stop();
+      var von = idx;
+      for (var k = 1; k <= N; k++) {
+        var j = (idx + k) % N, s = data.steps[j];
+        if (s.ev === 'line' && s.l === n) {
+          if (j === idx) hintEl.textContent = 'Zeile ' + n + ' kommt nur dieses eine Mal dran.';
+          else { go(j, true); hintEl.textContent = k >= N - von ? 'Von vorn: Zeile ' + n + ' ist zum ersten Mal dran.' : ''; }
+          return;
+        }
+      }
+      hintEl.textContent = src(n) && src(n).charAt(0) !== '#' ? 'Zeile ' + n + ' kommt in diesem Lauf nicht dran.' : 'In Zeile ' + n + ' steht nichts zum Ausführen.';
+    }
+
+    /* ── Mitraten: vor jeder Bedingung erst selbst entscheiden ── */
+    function setRaten() {
+      ratenBtn.setAttribute('aria-pressed', raten ? 'true' : 'false');
+      ratenBtn.replaceChild(icon(raten ? 'check' : 'vorhersage'), ratenBtn.firstChild);
+      ratenBox.hidden = !raten;
+    }
+    function zeigeRaten() {
+      if (!raten) return;
+      var st = data.steps[idx];
+      /* zwei feste Zeilen: oben das Ergebnis, unten die Frage. So springt darunter nichts */
+      ratenBox.textContent = '';
+      ratenBox.className = 'kv-raten';
+      var oben = ratenBox.appendChild(el('div', { class: 'kv-raten__oben' })), unten = ratenBox.appendChild(el('div', { class: 'kv-raten__unten' }));
+      if (tipp && tipp.i === idx - 1) {
+        var c = data.steps[idx - 1].c;
+        ratenBox.classList.add(tipp.ok ? 'is-ok' : 'is-bad');
+        oben.appendChild(icon(tipp.ok ? 'check' : 'x'));
+        oben.appendChild(rich(el('span'), (tipp.ok ? 'Richtig: ' : 'Nein: ') + C(c[0]) + ' ergibt ' + C(c[3] ? 'True' : 'False') + '.'));
+      }
+      if (st.ev === 'line' && st.c) {
+        unten.appendChild(rich(el('span'), 'Was meinst du? Zeile ' + st.l + ': ' + C(st.c[0])));
+        [['True', true], ['False', false]].forEach(function (w) {
+          var b = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--ghost', text: w[0] });
+          b.addEventListener('click', function () {
+            versuche++; tipp = { i: idx, ok: w[1] === !!st.c[3] }; if (tipp.ok) treffer++;
+            go(idx + 1);
+            nextBtn.focus();
+          });
+          unten.appendChild(b);
+        });
+      } else unten.appendChild(el('span', { class: 'kv-raten__leer', text: 'Bei der nächsten Bedingung bist du dran.' }));
+      if (versuche) oben.appendChild(el('span', { class: 'kv-raten__stand', text: treffer + ' von ' + versuche + ' richtig' }));
+      ratenBox.classList.toggle('is-leer', !oben.childNodes.length && !st.c);
+    }
+
+    /* Die Erklärung bekommt einmal die Höhe des längsten Schritts, damit darunter nichts springt */
+    function messe() {
+      if (!exBox) return;
+      engeZeilen();
+      var merke = idx, laengen = data.steps.map(function (s, i) { return [i, happened(i).items.map(function (x) { return typeof x === 'string' ? x : mode === 'einfach' ? '' : x.t; }).join('').length + (s.err ? 200 : 0)]; });
+      laengen.sort(function (a, b) { return b[1] - a[1]; });
+      var hoch = 0;
+      exBox.style.height = 'auto';
+      laengen.slice(0, 24).forEach(function (x) {
+        idx = x[0]; fuelleErklaerung();
+        hoch = Math.max(hoch, exBox.offsetHeight);
+      });
+      idx = merke;
+      exBox.style.height = Math.ceil(Math.min(hoch, window.innerHeight * (mode === 'einfach' ? 0.3 : 0.34))) + 'px';
+      fuelleErklaerung();
+      exBox.scrollTop = 0;
     }
 
     /* Haltepunkte und Debugger-Sprünge */
@@ -749,7 +1212,7 @@ json.dumps(_res)
       if (idx >= N - 1) go(0);
       playing = true; setPlayBtn();
       timer = setInterval(function () {
-        if (idx >= N - 1) { stop(); return; }
+        if (idx >= N - 1 || (raten && data.steps[idx].c)) { stop(); return; }
         go(idx + 1);
       }, parseInt(tempoSel.value, 10) || 1000);
     }
@@ -790,31 +1253,30 @@ json.dumps(_res)
       var prevTop = prev.f.length - 1;
       var sameFrames = st.f.length === prev.f.length;
 
-      // 1. eingesetzte Werte
-      if (prev.ev === 'line' && prev.s) items.push('Python setzt zuerst die aktuellen Werte ein: ' + C(prev.s));
+      // 0. Kursbefehle: was der Roboter getan oder geantwortet hat, welche Bauteile entstanden sind
+      var kurs = kursSaetze(st);
+      kurs.forEach(function (s) { items.push(s); });
+
+      // 1. eingesetzte Werte (bei Kursbefehlen stehen sie schon im Aufruf)
+      if (prev.ev === 'line' && prev.s && !kurs.length) items.push('Python setzt zuerst die aktuellen Werte ein: ' + C(prev.s));
 
       // 2. Bedingung
       if (prev.ev === 'line' && prev.c) {
         var kw = /^(\w+)/.exec(src(prev.l))[1], c = prev.c, truth = c[3];
-        var res = 'Die Bedingung ' + C(c[0]) + (c[1] ? ', also ' + C(c[1]) + ',' : '') + ' ergibt ' + C(c[2]) +
+        var res = 'Die Bedingung ' + C(c[0]) + (c[1] && c[1] !== c[2] ? ', also ' + C(c[1]) + ',' : '') + ' ergibt ' + C(c[2]) +
           (c[2] === 'True' || c[2] === 'False' ? '' : ' (das zählt als ' + (truth ? 'wahr' : 'falsch') + ')') + '.';
         if (kw === 'while') res += truth ? ' Deshalb läuft der eingerückte Schleifenrumpf (noch) einmal.' : ' Deshalb endet die Schleife: Es geht nach dem eingerückten Block weiter.';
-        else res += truth ? ' Deshalb wird der eingerückte Block darunter ausgeführt.' : ' Deshalb wird der eingerückte Block übersprungen' + (kw === 'if' || kw === 'elif' ? ' – gibt es ein elif oder else, ist das als Nächstes dran.' : '.');
+        else res += truth ? ' Deshalb wird der eingerückte Block darunter ausgeführt.' : ' Deshalb wird der eingerückte Block übersprungen' + (kw === 'if' || kw === 'elif' ? '. Gibt es ein elif oder else, ist das als Nächstes dran.' : '.');
         items.push(res);
       }
 
       // 3. for-Schleife
-      var fm = prev.ev === 'line' ? /^for\s+(.+?)\s+in\s/.exec(src(prev.l)) : null;
-      if (fm && sameFrames) {
-        var lv = fm[1].replace(/[()\[\]]/g, '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
-        var pf = prev.f[prevTop], sf = st.f[prevTop], got = [];
-        lv.forEach(function (n) {
-          var a = findVar(pf, n), b = findVar(sf, n);
-          if (b && (!a || sig(a, true) !== sig(b, true))) got.push(n + ' = ' + shortRepr(b, st.h));
-        });
-        if (got.length) {
-          items.push('Die for-Schleife holt das ' + (lv.some(function (n) { return findVar(pf, n); }) ? 'nächste' : 'erste') + ' Element: ' + got.map(C).join(', ') + '. Dann läuft der eingerückte Rumpf damit.');
-          lv.forEach(function (n) { handled[n] = 1; });
+      var runde = runden[i], fm = runde && /^for\b/.test(src(runde.zeile));
+      if (fm) {
+        var tief = st.f.length - 1, sf = st.f[tief], got = [];
+        if (runde.nr) {
+          laufNamen(runde.zeile).forEach(function (n) { var b = findVar(sf, n); if (b) got.push(n + ' = ' + shortRepr(b, st.h)); handled[n] = 1; });
+          items.push('Die for-Schleife holt das ' + (runde.nr > 1 ? 'nächste' : 'erste') + ' Element: ' + got.map(C).join(', ') + '. Damit läuft der eingerückte Rumpf zum ' + runde.nr + '. Mal.');
         } else items.push('Es sind keine Elemente mehr übrig: Die for-Schleife ist fertig. Es geht nach dem eingerückten Block weiter.');
       }
 
@@ -844,6 +1306,12 @@ json.dumps(_res)
         items.push({ t: 'Der Frame von ' + C(frameTitle(gone[0])) + ' wird vom Stapel genommen' + (locs.length ? ': Die lokalen Variablen ' + list(locs) + ' gibt es danach nicht mehr.' : '.'), lv: 2 });
       }
 
+      // Sternimport: ein Satz statt einer Liste von Namen
+      Object.keys(st.kn || {}).forEach(function (m) {
+        if (prev.kn && prev.kn[m]) return;
+        items.push('Du hast jetzt ' + st.kn[m] + ' Kursbefehle ' + KIND[m] + '. Es gibt sie nur auf dieser Lernplattform, nicht im normalen Python.');
+      });
+
       // 6. Namen: neu, geändert, gelöscht (nur Frames, die vorher schon da waren)
       var common = Math.min(prev.f.length, st.f.length), prevNames = namesTo(prev), curNames = namesTo(st);
       for (var k = 0; k < common; k++) {
@@ -852,7 +1320,7 @@ json.dumps(_res)
         var fnIn = common > 1 && k > 0 ? ' (in ' + frameTitle(b[0]) + ')' : '';
         b[2].forEach(function (p) {
           var name = p[0], enc = p[1], old = findVar(a, name);
-          if (handled[name] && k === prevTop) return;
+          if (handled[name] && k === st.f.length - 1) return;
           if (!old) {
             if (isCodeVal(enc)) {
               if (enc[2] === 'function') items.push('Die Funktion ' + C(name) + ' ist jetzt definiert. Ihr Rumpf läuft erst, wenn sie aufgerufen wird.');
@@ -865,6 +1333,8 @@ json.dumps(_res)
               var h = st.h[enc[1]], others = (prevNames[String(enc[1])] || []);
               if (prev.h[enc[1]] && others.length) {
                 items.push('Neuer Name ' + C(name) + fnIn + ': Er zeigt auf dasselbe Objekt wie ' + list(others) + ' (' + typDe(h ? h.t : '') + ' #' + enc[1] + '). Es wird nichts kopiert – zwei Namen, ein Objekt.');
+              } else if (h && h.k === 'teil') {
+                items.push('Der Name ' + C(name) + fnIn + ' steht jetzt für das Bauteil #' + enc[1] + '.');
               } else if (h) {
                 items.push('Python legt ' + neuDe(h) + ' im Speicher an: ' + C(shortRepr(enc, st.h)) + ' (Objekt #' + enc[1] + '). Der Name ' + C(name) + fnIn + ' zeigt darauf.');
               }
@@ -878,6 +1348,7 @@ json.dumps(_res)
               items.push(tt);
             } else if (enc[0] === 'r') {
               var nh = st.h[enc[1]];
+              if (nh && nh.k === 'teil') { items.push(C(name) + fnIn + ' steht jetzt für ein anderes Bauteil: #' + enc[1] + (old[0] === 'r' ? ' statt #' + old[1] : '') + '.'); return; }
               items.push(C(name) + fnIn + ' zeigt jetzt auf ' + (prev.h[enc[1]] ? 'ein anderes, schon vorhandenes Objekt' : neuDe(nh || { t: '?' })) + ': ' + C(shortRepr(enc, st.h)) + ' (#' + enc[1] + ').');
             } else if (old[0] === 'r') {
               var oh = prev.h[old[1]], still = (curNames[String(old[1])] || []);
@@ -907,6 +1378,7 @@ json.dumps(_res)
       var freed = Object.keys(prev.h).filter(function (id) { return !st.h[id] && prev.h[id]; });
       freed.slice(0, 3).forEach(function (id) {
         var h = prev.h[id];
+        if (h.k === 'teil') { items.push({ t: 'Auf das Bauteil #' + id + ' zeigt kein Name mehr. Python räumt es weg.', lv: 2 }); return; }
         items.push({ t: 'Auf ' + typDe(h.t) + ' #' + id + ' ' + C(shortRepr(['r', +id], prev.h)) + ' zeigt nichts mehr. Python räumt das Objekt weg und gibt den Speicher frei (Garbage Collection).', lv: 2 });
       });
 
@@ -917,11 +1389,20 @@ json.dumps(_res)
         items.push('Ausgabe im Terminal: ' + C(cut(txt, 90)));
       }
 
-      // 9. Fehler
-      if (st.ev === 'exception' && st.err) items.push('Dabei tritt ein Fehler auf: ' + C(st.err) + '.');
-
-      if (!items.some(function (x) { return typeof x === 'string' || x.lv <= 1; })) items.push('Diese Zeile ändert nichts an den Variablen und erzeugt keine Ausgabe.');
+      // Ein Fehler steht in seinem eigenen Kasten darunter
+      if (!(st.ev === 'exception' && st.err) && !items.some(function (x) { return typeof x === 'string' || x.lv <= 1; })) items.push('Diese Zeile ändert nichts an den Variablen und erzeugt keine Ausgabe.');
       return { title: title, code: codeTxt, items: items };
+    }
+
+    function kursSaetze(st) {
+      var bau3d = (st.k || []).filter(function (k) { return k.m === 'bauteil3d' && !k.x; }), aus = [];
+      if (bau3d.length > 1) aus.push('Python rechnet von innen nach außen: erst ' + bau3d.map(function (k) { return C(aufrufText(k)); }).join(', dann ') + '.');
+      (bau3d.length > 1 ? [] : bau3d).concat((st.k || []).filter(function (k) { return k.m !== 'bauteil3d' && !k.x; })).forEach(function (k) {
+        var b = befehle[k.n], ruf = C(aufrufText(k));
+        var ant = k.r ? (k.r[0] === 't' ? ' Es bekommt die Nummer #' + k.r[1] + '.' : ' Antwort: ' + C(k.r[1]) + '.') : '';
+        aus.push(ruf + ' ' + (b ? b.tut : 'ist ausgeführt') + '.' + ant);
+      });
+      return aus;
     }
 
     function upcoming(i) {
@@ -938,7 +1419,7 @@ json.dumps(_res)
       var line = src(st.l);
       if (arrivedBy === 'bp' && bps[st.l]) items.push('Haltepunkt erreicht: Das Programm hält vor dieser Zeile an.');
       if (st.s) items.push('Mit den aktuellen Werten heißt das: ' + C(st.s));
-      if (st.c) items.push('Hier wird die Bedingung ' + C(st.c[0]) + (st.c[1] ? ' geprüft, also ' + C(st.c[1]) : ' geprüft') + '. Überleg vorher: True oder False?');
+      if (st.c) items.push('Hier wird die Bedingung ' + C(st.c[0]) + (st.c[1] && st.c[1] !== st.c[2] ? ' geprüft, also ' + C(st.c[1]) : ' geprüft') + '. Überleg vorher: True oder False?');
       if (/^def\s/.test(line)) items.push('def führt die Funktion noch nicht aus. Python merkt sich nur, was sie tun soll.');
       if (/^class\s/.test(line)) items.push('class beschreibt nur den Bauplan. Objekte entstehen erst, wenn die Klasse aufgerufen wird.');
       return { title: 'Als Nächstes: Zeile ' + st.l, code: line, items: items };
@@ -954,7 +1435,7 @@ json.dumps(_res)
       box.textContent = '';
       var h = el('h3', { class: 'kv-ex__h' }, [el('span', { class: 'kv-ex__tag kv-ex__tag--' + kind, text: kind === 'now' ? 'Was ist passiert?' : 'Als Nächstes' }), document.createTextNode(' ' + (kind === 'now' ? part.title : part.title.replace(/^Als Nächstes: /, '')))]);
       box.appendChild(h);
-      if (part.code && mode === 'experte') { var pre = el('pre', { class: 'kv-ex__code' }); highlight(part.code, pre); box.appendChild(pre); }
+      if (part.code && (mode === 'experte' || lang[part.code])) { var pre = el('pre', { class: 'kv-ex__code' }); highlight(part.code, pre); box.appendChild(pre); }
       var vis = visibleItems(part);
       if (vis.length) {
         var ul = el('ul', { class: 'kv-ex__list' });
@@ -1038,8 +1519,16 @@ json.dumps(_res)
         if (n === nextLine) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
         cntEls[i].textContent = counts[n] > 1 ? counts[n] + '×' : '';
       });
-      if (nextLine && lineEls[nextLine - 1]) scrollInto(codeBox, lineEls[nextLine - 1]);
-      else if (prevLine && lineEls[prevLine - 1]) scrollInto(codeBox, lineEls[prevLine - 1]);
+      var werte = {};
+      for (var wi = 1; wi <= idx; wi++) if (notizen[wi]) werte[notizen[wi][0]] = [notizen[wi][1], wi === idx, notizen[wi][2]];
+      wertEls.forEach(function (w, i) {
+        var x = werte[i + 1];
+        w.textContent = x ? x[0] : '';
+        if (x && x[2]) w.appendChild(el('span', { class: 'kv-wert__lauf', text: ' · Durchlauf ' + x[2] }));
+        w.classList.toggle('is-neu', !!(x && x[1]));
+      });
+      /* Passen beide Zeilen in den Kasten, sind beide zu sehen; sonst gewinnt die, von der die Erklärung spricht */
+      (mode === 'einfach' ? [nextLine, prevLine] : [prevLine, nextLine]).forEach(function (n) { if (n && lineEls[n - 1]) scrollInto(codeBox, lineEls[n - 1]); });
 
       // Frames: oben der aktuelle Aufruf
       framesBox.textContent = '';
@@ -1069,6 +1558,9 @@ json.dumps(_res)
         }
         var fe = el('section', { class: 'kv-frame' + (top ? ' is-top' : '') + (pf ? '' : ' is-new') + (isG ? ' is-global' : ''), 'aria-label': 'Frame ' + frameTitle(fr[0]) });
         fe.appendChild(el('header', { class: 'kv-frame__h' }, [el('strong', { text: frameTitle(fr[0]) }), el('span', { class: 'kv-frame__meta', text: meta })]));
+        if (isG && st.kn && mode !== 'einfach') Object.keys(st.kn).forEach(function (m) {
+          fe.appendChild(el('p', { class: 'kv-frame__kurs', text: st.kn[m] + ' Kursbefehle ' + KIND[m] + ' (nicht Teil von Python)' }));
+        });
         if (!fr[2].length) fe.appendChild(el('p', { class: 'kv-frame__empty', text: 'noch keine Variablen' }));
         var params = fr[3] || [];
         fr[2].forEach(function (pair) {
@@ -1081,7 +1573,8 @@ json.dumps(_res)
           if (params.indexOf(pair[0]) >= 0) nm.appendChild(el('span', { class: 'kv-tag', text: 'Parameter' }));
           row.appendChild(nm);
           var cell = el('span', { class: 'kv-cell' });
-          cell.appendChild(valNode(pair[1], true));
+          /* Der Name steht schon links: „Funktion“ genügt */
+          cell.appendChild(valNode(isCodeVal(pair[1]) && pair[1][1] === 'Funktion ' + pair[0] ? ['v', 'Funktion', pair[1][2]] : pair[1], true));
           row.appendChild(cell);
           fe.appendChild(row);
         });
@@ -1118,23 +1611,14 @@ json.dumps(_res)
       if (st.o > po) outPre.appendChild(el('mark', { class: 'kv-out-new', text: data.out.slice(po, st.o) }));
       outPre.scrollTop = outPre.scrollHeight;
 
-      // Erklärung
-      var hp = happened(idx), up = upcoming(idx);
-      fillPart(exNow, hp, 'now');
-      fillPart(exNext, up, 'next');
-
-      // Fehler / Abbruch
+      // Erklärung, Fehler, Mitraten, Bühne
       var last = idx === N - 1;
-      errBox.hidden = st.ev !== 'exception' || !st.err;
-      errBox.textContent = '';
-      if (!errBox.hidden) {
-        var eh = el('p', { class: 'kv__errmsg' }, [icon('x'), document.createTextNode(' Fehler in Zeile ' + st.l + ': ' + st.err)]);
-        errBox.appendChild(eh);
-        var hint = hintFor(st.err);
-        if (hint) errBox.appendChild(el('p', { class: 'kv__errhint', text: 'Was das meistens heißt: ' + hint }));
-      }
-      note.hidden = !(last && data.trunc);
-      if (last && data.trunc) note.textContent = 'Die Aufzeichnung endet nach ' + N + ' Schritten, das Programm läuft aber weiter. Läuft da eine Endlosschleife?';
+      var ex = fuelleErklaerung(), hp = ex[0], up = ex[1];
+      exBox.scrollTop = 0;
+      zeigeRaten();
+      zeigeBuehne();
+      /* Der Speicher wächst mit, schrumpft aber nicht wieder: Die Tabelle darunter bleibt stehen */
+      if (mode === 'experte') memWrap.style.minHeight = Math.max(parseFloat(memWrap.style.minHeight) || 0, memWrap.offsetHeight) + 'px';
 
       // Ablauftabelle
       tableRows.forEach(function (tr, j) { tr.hidden = j > idx; tr.classList.toggle('is-cur', j === idx); });
@@ -1152,6 +1636,29 @@ json.dumps(_res)
       arrivedBy = '';
       drawArrows();
       if (hl) setHl(hl);
+    }
+
+    function fuelleErklaerung() {
+      var st = data.steps[idx], hp = happened(idx), up = upcoming(idx);
+      fillPart(exNow, hp, 'now');
+      var ke = kette(idx);
+      if (ke) exNow.appendChild(ke);
+      fillPart(exNext, up, 'next');
+      var fehler = st.ev === 'exception' && st.err;
+      errBox.hidden = !fehler;
+      errBox.textContent = '';
+      if (fehler) {
+        errBox.appendChild(el('p', { class: 'kv__errmsg' }, [icon('x'), document.createTextNode(' ' + st.err)]));
+        var hint = hintFor(st.err);
+        if (hint) errBox.appendChild(el('p', { class: 'kv__errhint', text: 'Was das meistens heißt: ' + hint }));
+        exNow.appendChild(errBox);
+      }
+      note.hidden = !(idx === N - 1 && data.trunc);
+      if (!note.hidden) {
+        note.textContent = 'Die Aufzeichnung endet nach ' + N + ' Schritten, das Programm läuft aber weiter. Läuft da eine Endlosschleife?';
+        exNow.appendChild(note);
+      }
+      return [hp, up];
     }
 
     function objBox(key, st, prev, names, primObjs, ghost, prevPrims) {
@@ -1172,6 +1679,7 @@ json.dumps(_res)
           el('span', { class: 'kv-type' }, [h.t, el('span', { class: 'kv-obj__mut', text: [TYP[h.t], mut].filter(Boolean).map(function (x) { return ' · ' + x; }).join('') })]),
           el('span', { class: 'kv-obj__id', text: '#' + key })
         ]));
+        if (h.k === 'teil') box.appendChild(teilInhalt(key, h));
         if (ghost) box.appendChild(el('p', { class: 'kv-obj__freed', text: 'kein Name zeigt mehr darauf: wird weggeräumt' }));
         if (h.k === 'other') box.appendChild(el('p', { class: 'kv-obj__repr', text: h.r }));
         else if (h.k === 'seq') {
@@ -1186,7 +1694,7 @@ json.dumps(_res)
           });
           if (h.more > 0) lst.appendChild(el('span', { class: 'kv-obj__repr', text: '… +' + h.more }));
           box.appendChild(lst);
-        } else {
+        } else if (h.k !== 'teil') {
           var kv = el('div', { class: 'kv-kv' });
           if (!h.v.length) kv.appendChild(el('span', { class: 'kv-obj__repr', text: 'leer' }));
           h.v.forEach(function (pr) {
@@ -1204,8 +1712,28 @@ json.dumps(_res)
       return box;
     }
 
+    /* Nummern der Teile, aus denen vereinige() dieses Bauteil gemacht hat */
+    function ausTeilen(d) {
+      return d.aus && d.aus[0] === 'vereinige' ? [].concat.apply([], d.aus[1].map(function (a) { return !a[1] ? [] : a[1][0] === 'l' ? a[1][1] : a[1][0] === 't' ? [a[1][1]] : []; })) : [];
+    }
+    function herkunft(d) {
+      var t = ausTeilen(d).map(function (x) { return '#' + x; });
+      return d.p + (!t.length ? '' : t.length > 4 ? ' aus ' + t.length + ' Teilen, die letzten: ' + t.slice(-4).join(', ') : ' aus ' + t.slice(0, -1).join(', ') + (t.length > 1 ? ' und ' : '') + t[t.length - 1]);
+    }
+
+    /* Ein Bauteil im Speicher: Bild, Herkunft, Maße. Das Dreiecksnetz dahinter ist nur in Experte eine Zahl wert. */
+    function teilInhalt(id, h) {
+      var d = data.teile[h.i], knopf = el('button', { type: 'button', class: 'kv-teil__bild', 'aria-label': 'Bauteil #' + id + ' groß ansehen' }, [teilBild(h.i)]);
+      knopf.addEventListener('click', function () { fest = h.i; zeigeBuehne(); buehneBox.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+      var txt = el('div', { class: 'kv-teil__t' }, [el('p', { text: herkunft(d) }), el('p', { class: 'kv-teil__m', text: masse(d) })]);
+      var teile = ausTeilen(d);
+      if (teile.length) txt.appendChild(el('div', { class: 'kv-teil__aus' }, teile.slice(-4).map(teilBild)));
+      txt.appendChild(el('p', { class: 'kv-teil__m kv-x', text: 'gespeichert als Netz: ' + d.e.toLocaleString('de-DE') + ' Ecken, ' + d.f.toLocaleString('de-DE') + ' Dreiecke' }));
+      return el('div', { class: 'kv-teil' }, [knopf, txt]);
+    }
+
     function scrollInto(box, li) {
-      var top = li.offsetTop, h = li.offsetHeight;
+      var top = li.getBoundingClientRect().top - box.getBoundingClientRect().top - box.clientTop + box.scrollTop, h = li.offsetHeight;
       if (top < box.scrollTop + 8) box.scrollTop = Math.max(0, top - 8);
       else if (top + h > box.scrollTop + box.clientHeight - 8) box.scrollTop = top + h - box.clientHeight + 8;
     }
@@ -1264,7 +1792,7 @@ json.dumps(_res)
     function go(i, keepHint) {
       i = Math.max(0, Math.min(N - 1, i));
       if (!keepHint) hintEl.textContent = '';
-      idx = i; render();
+      idx = i; fest = null; render();
     }
 
     /* Tastatur, Fokusfalle */
@@ -1295,7 +1823,8 @@ json.dumps(_res)
     function close() {
       stop();
       document.removeEventListener('keydown', onKey, true);
-      window.removeEventListener('resize', drawArrows);
+      window.removeEventListener('resize', neuGroesse);
+      if (bau) bau.entsorgen();
       if (back.parentNode) back.parentNode.removeChild(back);
       document.documentElement.classList.remove('kv-open');
       if (current === view) current = null;
@@ -1312,15 +1841,19 @@ json.dumps(_res)
       body.appendChild(box);
     }
 
-    record(code, o).then(function (d) {
+    Promise.all([record(code, o), kursbefehle()]).then(function (beide) {
       if (!back.parentNode) return;
-      data = d; N = data.steps.length;
+      data = beide[0]; befehle = beide[1]; N = data.steps.length;
       if (!N) {
         showError(data.err ? (data.errline ? 'Zeile ' + data.errline + ': ' : '') + data.err : 'Der Code enthält nichts, was Schritt für Schritt ausgeführt werden kann.');
         return;
       }
+      if (data.teile) verfolgeTeile();
+      runden = schleifenRunden(data);
+      verfolgeWerte();
       buildView();
       setPlayBtn();
+      messe();
       go(0);
       nextBtn.focus();
     }).catch(function (err) {

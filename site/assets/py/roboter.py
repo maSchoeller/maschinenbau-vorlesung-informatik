@@ -9,24 +9,26 @@ Spalten und Zeilen zählen ab 1, links oben. Nur Standardbibliothek; läuft in P
 Im Kurs wird die Fahrt danach gezeichnet (assets/js/roboter.js). Anleitung für Aufgaben: docs/ROBOTER.md.
 
 Welt als Text: '#' Regal, '.' frei, '>' '<' '^' 'v' Start mit Blickrichtung, 'P' Paket, 'Z' Ziel,
-'*' Paket auf Ziel. Unter einer Leerzeile stehen Schilder als 'Spalte,Zeile = Text'.
+'*' Paket auf Ziel, 'C' Rollcontainer; gefärbte Felder: r rot, b blau, y gelb, g gruen, a grau, w weiss.
+Unter einer Leerzeile stehen Schilder als 'Spalte,Zeile = Text'.
 """
 import ast
 import json
 import sys
 
-__all__ = ["vor", "links", "rechts", "nimm", "ablegen", "frei", "paket_da", "am_ziel",
-           "male", "lies", "sage", "halle"]
+__all__ = ["vor", "links", "rechts", "nimm", "ablegen", "frei", "frei_links", "frei_rechts", "paket_da", "am_ziel",
+           "container_da", "male", "bodenfarbe", "lies", "sage", "halle"]
 
 MAX_SPALTEN, MAX_ZEILEN = 12, 10
 _MAX_SCHRITTE = 1000
 _MAX_FRAGEN = 5000
 _FARBEN = ("rot", "blau", "gelb", "gruen", "grau", "weiss")
+_BODEN = {"r": "rot", "b": "blau", "y": "gelb", "g": "gruen", "a": "grau", "w": "weiss"}   # vorgefärbte Felder
 _PFEILE = "^>v<"
 _HIMMEL = ("Norden", "Osten", "Süden", "Westen")
 _NACH = ((0, -1), (1, 0), (0, 1), (-1, 0))
 _HIER = (lambda: 0).__code__.co_filename
-_OHNE_WERT = ("vor", "links", "rechts", "nimm", "ablegen", "frei", "paket_da", "am_ziel", "lies", "male", "sage")
+_OHNE_WERT = tuple(n for n in __all__ if n != "halle")
 
 
 class RoboterFehler(Exception):
@@ -36,7 +38,7 @@ class RoboterFehler(Exception):
 class _Welt:
     def __init__(self, spalten, zeilen):
         self.spalten, self.zeilen = spalten, zeilen
-        self.regale, self.pakete, self.ziele = set(), set(), set()
+        self.regale, self.pakete, self.ziele, self.container = set(), set(), set(), set()
         self.schilder, self.farben = {}, {}
         self.start = (1, 1, 1)   # Spalte, Zeile, Blick (Index in _PFEILE)
 
@@ -65,6 +67,10 @@ def _lies_welt(text):
                     w.pakete.add((s, z))
                 if c != "P":
                     w.ziele.add((s, z))
+            elif c == "C":
+                w.container.add((s, z))
+            elif c in _BODEN:
+                w.farben[(s, z)] = _BODEN[c]
             elif c != ".":
                 raise ValueError("Welt: unbekanntes Zeichen „%s“ in Zeile %d." % (c, z))
     if len(starts) != 1:
@@ -92,6 +98,10 @@ def _welt_text(w):
             return "#"
         if p in w.ziele:
             return "*" if p in w.pakete else "Z"
+        if p in w.container:
+            return "C"
+        if p in w.farben:
+            return next(k for k, f in _BODEN.items() if f == w.farben[p])
         return "P" if p in w.pakete else "."
     teile = ["".join(zeichen((s, z)) for s in range(1, w.spalten + 1)) for z in range(1, w.zeilen + 1)]
     if w.schilder:
@@ -106,7 +116,7 @@ class _Lage:
     def __init__(self, welt, fest=False, benutzt=False):
         self.welt, self.fest, self.benutzt = welt, fest, benutzt
         self.spalte, self.zeile, self.blick = welt.start
-        self.pakete, self.farben = set(welt.pakete), dict(welt.farben)
+        self.pakete, self.farben, self.container = set(welt.pakete), dict(welt.farben), set(welt.container)
         self.besucht = {(self.spalte, self.zeile)}
         self.traegt = False
         self.gesagt, self.spur = [], []
@@ -165,8 +175,8 @@ def _ort():
     return "Spalte %d, Reihe %d" % (_lage.spalte, _lage.zeile)
 
 
-def _voraus():
-    ds, dz = _NACH[_lage.blick]
+def _voraus(drehung=0):
+    ds, dz = _NACH[(_lage.blick + drehung) % 4]
     return (_lage.spalte + ds, _lage.zeile + dz)
 
 
@@ -182,9 +192,26 @@ def vor():
         _stopp("Vor dem Roboter ist die Wand. Er steht in %s." % _ort(), hs=p[0], hy=p[1])
     if p in _lage.welt.regale:
         _stopp("Vor dem Roboter steht ein Regal (Spalte %d, Reihe %d)." % p, hs=p[0], hy=p[1])
+    geschoben = {}
+    if p in _lage.container:
+        ds, dz = _NACH[_lage.blick]
+        dahinter = (p[0] + ds, p[1] + dz)
+        if not _im_lager(dahinter) or dahinter in _lage.welt.regale:
+            grund = "dahinter ist die Wand" if not _im_lager(dahinter) else "dahinter steht ein Regal"
+        elif dahinter in _lage.container:
+            grund = "dahinter steht noch ein Container"
+        elif dahinter in _lage.pakete:
+            grund = "dahinter liegt ein Paket"
+        else:
+            grund = ""
+        if grund:
+            _stopp("Der Container lässt sich nicht weiterschieben, %s (Spalte %d, Reihe %d)." % ((grund,) + p), hs=p[0], hy=p[1])
+        _lage.container.remove(p)
+        _lage.container.add(dahinter)
+        geschoben = {"c": list(dahinter)}
     _lage.spalte, _lage.zeile = p
     _lage.besucht.add(p)
-    _schritt("vor")
+    _schritt("vor", **geschoben)
 
 
 def _drehe(aktion, um):
@@ -229,11 +256,32 @@ def ablegen():
     _schritt("ablegen")
 
 
+def _feld_frei(p):
+    return _im_lager(p) and p not in _lage.welt.regale and p not in _lage.container
+
+
 def frei():
-    """True, wenn das Feld vor dem Roboter frei ist (keine Wand, kein Regal)."""
+    """True, wenn das Feld vor dem Roboter frei ist (keine Wand, kein Regal, kein Container)."""
     _frage()
-    p = _voraus()
-    return _im_lager(p) and p not in _lage.welt.regale
+    return _feld_frei(_voraus())
+
+
+def frei_links():
+    """True, wenn das Feld links neben dem Roboter frei ist."""
+    _frage()
+    return _feld_frei(_voraus(-1))
+
+
+def frei_rechts():
+    """True, wenn das Feld rechts neben dem Roboter frei ist."""
+    _frage()
+    return _feld_frei(_voraus(1))
+
+
+def container_da():
+    """True, wenn direkt vor dem Roboter ein Rollcontainer steht. Mit vor() schiebt er ihn weiter."""
+    _frage()
+    return _voraus() in _lage.container
 
 
 def paket_da():
@@ -256,6 +304,12 @@ def male(farbe):
         _stopp("Diese Farbe kennt der Roboter nicht: „%s“. Möglich sind: %s." % (farbe, ", ".join(_FARBEN)))
     _lage.farben[(_lage.spalte, _lage.zeile)] = f
     _schritt("male", f=f)
+
+
+def bodenfarbe():
+    """Farbe des eigenen Feldes als Text, zum Beispiel "rot"; "" ohne Farbe."""
+    _frage()
+    return _lage.farben.get((_lage.spalte, _lage.zeile), "")
 
 
 def lies():
@@ -294,7 +348,7 @@ def _ohne_klammern(quelle):
     knoten = list(ast.walk(baum))
     gerufen = {id(k.func) for k in knoten if isinstance(k, ast.Call)}
     eigene = {k.id for k in knoten if isinstance(k, ast.Name) and isinstance(k.ctx, ast.Store)}
-    eigene |= {k.name for k in knoten if isinstance(k, ast.FunctionDef)}
+    eigene |= {k.name for k in knoten if isinstance(k, ast.FunctionDef)} | {k.arg for k in knoten if isinstance(k, ast.arg)}
     return sorted((k.lineno, k.id) for k in knoten
                   if isinstance(k, ast.Name) and isinstance(k.ctx, ast.Load) and k.id in _OHNE_WERT
                   and k.id not in eigene and id(k) not in gerufen)
@@ -356,6 +410,7 @@ class _Lauf:
         self.start = l.welt
         self.spalte, self.zeile, self.blick = l.spalte, l.zeile, _HIMMEL[l.blick]
         self.pakete, self.ziele, self.farben = set(l.pakete), set(l.welt.ziele), dict(l.farben)
+        self.container = set(l.container)
         self.besucht, self.traegt = set(l.besucht), l.traegt
         self.gesagt, self.spur = list(l.gesagt), list(l.spur)
         self.daten = _fahrt(pruefung.quelle)
@@ -422,6 +477,15 @@ class _Pruefung:
             elif l.traegt:
                 l.fehler("Der Roboter trägt am Ende noch ein Paket.")
 
+    def pruefe_container(self):
+        """Alle Rollcontainer stehen auf Zielen (bei weniger Zielen als Containern: alle Ziele belegt)."""
+        for l in self.ergebnisse():
+            soll = min(len(l.start.container), len(l.ziele))
+            ist = len(l.container & l.ziele)
+            if ist < soll:
+                l.fehler("Der Container steht noch nicht auf dem Ziel." if soll == 1 else
+                         "%d von %d Containern stehen auf einem Ziel." % (ist, soll))
+
     def pruefe_position(self, spalte=None, zeile=None, am_ziel=False, blick=None):
         """Wo der Roboter am Ende steht. Werte dürfen Funktionen des Lagers sein: spalte=lambda w: w.spalten"""
         for l in self.ergebnisse():
@@ -469,12 +533,12 @@ class _Pruefung:
             elif not _gleich(l.gesagt[-1], ziel):
                 l.fehler("Der Roboter sagt „%s“. Das stimmt hier nicht." % l.gesagt[-1][:60])
 
-    def pruefe_zeilen(self, hoechstens):
+    def pruefe_zeilen(self, hoechstens, tipp="Was wiederholt sich? Eine Schleife spart Zeilen."):
         """Das Programm kommt mit höchstens so vielen Befehlszeilen aus."""
         n = _anzahl_befehle(self.quelle)
         if n > hoechstens:
             self.melde("Dein Programm hat %d Befehlszeilen, erlaubt sind höchstens %d." % (n, hoechstens),
-                       tipp="Was wiederholt sich? Eine Schleife spart Zeilen.")
+                       tipp=tipp)
 
     def spuren(self):
         """Alle Fahrten für die Ansicht."""
@@ -493,7 +557,7 @@ def _pruefhilfen(quelle, welten, fahre, melde):
     global _pruefung
     _pruefung = _Pruefung(quelle, welten, fahre, melde)
     return {n: getattr(_pruefung, n) for n in
-            ("fahrten", "pruefe_ohne_abbruch", "pruefe_pakete", "pruefe_position", "pruefe_farben",
+            ("fahrten", "pruefe_ohne_abbruch", "pruefe_pakete", "pruefe_container", "pruefe_position", "pruefe_farben",
              "pruefe_besucht", "pruefe_gesagt", "pruefe_zeilen")}
 
 

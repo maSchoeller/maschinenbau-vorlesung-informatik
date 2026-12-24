@@ -500,6 +500,74 @@ Ausgabe: anzahl
 
 </Station>
 
+<Roboterauftrag id="roboter-1" titel="Fahrplan als Text" sterne="3">
+
+<p class="l-task__intro">Der Roboter liest seinen Weg von einem Schild und fährt ihn ab.</p>
+
+<Aufgabe art="code" id="rw-1" data-mode="programm">
+
+<div class="a-task__text">
+
+Am Start steht ein Schild mit einem Fahrplan, zum Beispiel `2VLNRA`. `V` heißt ein Feld vor, `L` nach links drehen, `R` nach rechts drehen, `N` Paket nehmen, `A` Paket ablegen. Eine Ziffer von 2 bis 9 steht nur vor einem `V` und sagt, wie oft dieses eine `V` gefahren wird: `3V` bedeutet dreimal vor. In jedem Lager ist der Fahrplan anders.
+
+**Auftrag:** Führe den Fahrplan aus. Am Ende steht das Paket auf dem Ziel und der Roboter auch.
+
+</div>
+
+<Roboter welt="labor/rw-1.a.welt.txt labor/rw-1.b.welt.txt labor/rw-1.c.welt.txt labor/rw-1.d.welt.txt" />
+
+<Editor datei="labor/rw-1.vorlage.py" aria-label="Python-Code: Fahrplan als Text" />
+
+<Python rolle="tests" datei="labor/rw-1.tests.py" />
+
+<Python rolle="solution" datei="labor/rw-1.solution.py" />
+
+<Tipps>
+
+1. Was muss sich der Roboter merken, wenn er eine Ziffer liest und noch nicht fahren darf?
+2. Eine Variable hält fest, wie oft das nächste `V` gilt. Ohne Ziffer ist das einmal. Aus dem Zeichen `"3"` macht `int` die Zahl 3.
+3. Gerüst: `for zeichen in plan:` und darin je Buchstabe ein Zweig. Bleibt keiner übrig, war es eine Ziffer. Nach dem Fahren gilt wieder einmal.
+
+</Tipps>
+
+</Aufgabe>
+
+</Roboterauftrag>
+
+<Roboterauftrag id="roboter-2" titel="Geheimer Fahrplan" sterne="4">
+
+<p class="l-task__intro">Der Fahrplan ist verschlüsselt, und den Schlüssel sagt dir niemand.</p>
+
+<Aufgabe art="code" id="rw-2" data-mode="programm">
+
+<div class="a-task__text">
+
+Am Start steht ein Fahrplan aus den Buchstaben `V` (vor), `L` (links drehen), `R` (rechts drehen), `N` (Paket nehmen) und `A` (Paket ablegen). Er ist mit Cäsar verschlüsselt: Jeder Buchstabe ist um denselben Schlüssel weitergeschoben, nach `Z` geht es bei `A` weiter. Der Schlüssel ist in jedem Lager ein anderer. Bekannt ist nur: Jeder Fahrplan beginnt unverschlüsselt mit `V`.
+
+**Auftrag:** Entschlüssle den Fahrplan und führe ihn aus. Am Ende steht das Paket auf dem Ziel und der Roboter auch.
+
+</div>
+
+<Roboter welt="labor/rw-2.a.welt.txt labor/rw-2.b.welt.txt labor/rw-2.c.welt.txt labor/rw-2.d.welt.txt" />
+
+<Editor datei="labor/rw-2.vorlage.py" aria-label="Python-Code: Geheimer Fahrplan" />
+
+<Python rolle="tests" datei="labor/rw-2.tests.py" />
+
+<Python rolle="solution" datei="labor/rw-2.solution.py" />
+
+<Tipps>
+
+1. Du kennst vom ersten Zeichen beide Fassungen. Was sagt dir das über den Schlüssel?
+2. `ord` macht aus beiden Buchstaben Zahlen, ihr Abstand ist der Schlüssel. Beim Zurückschieben hält `% 26` die Zahl im Alphabet.
+3. Gerüst: In der Schleife zuerst beim ersten Zeichen den Schlüssel merken, dann jedes Zeichen zurückschieben und den passenden Befehl ausführen.
+
+</Tipps>
+
+</Aufgabe>
+
+</Roboterauftrag>
+
 <Extra id="g-x-schilder" titel="Verschlüsselte Schilder" sterne="3">
 
 <Aufgabe art="code" id="g-r2" data-mode="programm">

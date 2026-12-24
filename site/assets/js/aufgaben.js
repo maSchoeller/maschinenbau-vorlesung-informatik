@@ -960,7 +960,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
     });
     var total = r.results.length;
     var all = total > 0 && ok === total;
-    ui.results.appendChild(el('div', { class: 'a-banner ' + (all ? 'is-ok' : 'is-bad'), text: total === 0 ? 'Keine Tests gefunden.' : (all ? (root && root.getAttribute('data-erfolg') ? root.getAttribute('data-erfolg') : 'Alle ' + total + ' Tests bestanden. Aufgabe gelöst.') : ok + ' von ' + total + ' Tests bestanden. Lies die Meldungen bei den nicht bestandenen Einträgen.') }));
+    ui.results.appendChild(el('div', { class: 'a-banner ' + (all ? 'is-ok' : 'is-bad'), text: total === 0 ? 'Keine Tests gefunden.' : (all ? (root && root.getAttribute('data-erfolg') ? root.getAttribute('data-erfolg') : (total === 1 ? 'Test bestanden.' : 'Alle ' + total + ' Tests bestanden.') + ' Aufgabe gelöst.') : ok + ' von ' + total + ' Tests bestanden. Lies die Meldungen bei den nicht bestandenen Einträgen.') }));
     ui.results.appendChild(list);
     return all;
   }
@@ -1087,8 +1087,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
     var runBtn = null, checkBtn = null, resetBtn, submitBtn = null, abortBtn = null, ladeBtn = null;
     if (kind !== 'klausur') runBtn = el('button', { type: 'button', class: 'k-btn k-btn--small' + (kind === 'code' ? ' k-btn--ghost' : ''), text: 'Ausführen' });
     var stepBtn = null;
-    /* Bei Roboteraufgaben geht man die Fahrt Schritt für Schritt in der Lageransicht durch */
-    if (kind !== 'klausur' && !lager) {
+    if (kind !== 'klausur') {
       stepBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--ghost', text: 'Schritt für Schritt' });
       stepBtn.addEventListener('click', function () {
         if (!window.KursViz) return;
@@ -1109,6 +1108,9 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
     }
     function openViz(o) {
       o.opener = stepBtn;
+      o.files = dataFiles;
+      o.upload = uploader ? uploader.get() : null;
+      if (lager) o.welt = lager.welten[lager.welt()];   // das Lager, das gerade zu sehen ist
       window.KursViz.open(ta.value, o).catch(function () { /* Fehler zeigt der Visualisierer */ });
     }
     if (kind === 'code') checkBtn = el('button', { type: 'button', class: 'k-btn k-btn--small', text: 'Prüfen' });
@@ -1638,10 +1640,11 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       var f = { i: i, v: v, soll: String(soll), inp: inp, ok: false, gezeigt: false, verdeckt: false, fehl: 0, zuletzt: null };
       inp.addEventListener('focus', function () { akt = f; zeigeZeile(f); if (!fertig()) frage(f); hilfe(); });
       inp.addEventListener('input', function () { f.verdeckt = false; inp.classList.remove('is-bad'); inp.removeAttribute('aria-invalid'); hilfe(); speichern(); });
+      inp.addEventListener('blur', function () { setTimeout(hilfe, 0); });   // die Marke zieht weiter
       inp.addEventListener('keydown', function (e) {
         if (e.key !== 'Enter') return;
         e.preventDefault();
-        if (!pruefen()) return;
+        if (!pruefen() && !f.ok) return;   // stimmt dieses Feld, geht es weiter, auch wenn anderswo noch etwas rot ist
         var n = naechstes(f, true);
         if (n) { n.inp.focus(); sag('', standText(), frageText(n)); }   // der Fokus zeigt die nächste Frage, das Ergebnis bleibt davor stehen
       });
@@ -1740,7 +1743,10 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       if (f.inp.classList.contains('is-bad')) sag('bad', 'Noch nicht richtig.', frageText(f));
       else sag('', '', frageText(f));
     }
-    function start() { sag('', '', 'Tipp in ein Feld. Hier steht dann, was gefragt ist.'); }
+    function start() {
+      var begonnen = felder.some(function (f) { return f.ok || f.inp.value.trim(); });
+      sag('', '', begonnen ? 'Mach beim markierten Feld weiter.' : 'Fang oben an, Zeile für Zeile.');
+    }
     function zeigeFertig() {
       var g = felder.filter(function (f) { return f.gezeigt; }).length;
       zeigeZeile(null);
@@ -1768,6 +1774,17 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       zeigeKnopf(resetBtn, felder.some(function (x) { return x.ok || x.fehl || x.inp.value.trim(); }));
       checkBtn.setAttribute('aria-disabled', felder.some(function (x) { return !x.ok && x.inp.value.trim(); }) ? 'false' : 'true');
       tippBtn.textContent = f && loesungDran(f) ? 'Lösung' : 'Tipp';
+      markiereWeiter();
+    }
+    /* „Weiter hier“: das erste offene Feld in Lesereihenfolge (leer, falsch oder gerade in Arbeit). Springen darf man trotzdem. */
+    function markiereWeiter() {
+      var n = felder.filter(function (f) { return !f.ok && (!f.inp.value.trim() || f.inp.classList.contains('is-bad') || f.inp === document.activeElement); })[0] || null;
+      felder.forEach(function (f) {
+        var an = f === n;
+        f.inp.classList.toggle('is-weiter', an);
+        f.inp.parentNode.classList.toggle('is-weiter', an);
+        if (an) f.inp.setAttribute('aria-description', 'Weiter hier'); else f.inp.removeAttribute('aria-description');
+      });
     }
     function setze(f, gezeigt) {
       f.ok = true; f.gezeigt = !!gezeigt; f.verdeckt = false;

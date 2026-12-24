@@ -1,5 +1,5 @@
 /* =============================================================
-   pruefe-roboter.mjs – „Roboter im Lager“ im Browser: Demoseite werkzeuge/roboter.html durchspielen.
+   pruefe-roboter.mjs – „Roboter im Lager“ im Browser: Demoseite werkzeuge/roboter.html und die Seite „Roboterwelt“ durchspielen.
    Aufruf:  node skripte/pruefe-roboter.mjs [http://localhost:4431] [--bilder <Ordner>]
    Voraussetzung: gebauter Stand läuft unter der Basis-URL. Die Lösung kommt aus docs/ROBOTER.md.
    ============================================================= */
@@ -22,13 +22,13 @@ function pruefe(name, ok, detail) {
 }
 
 const browser = await chromium.launch();
-async function seite(opt = {}) {
+async function seite(opt = {}, pfad = '/werkzeuge/roboter.html') {
   const ctx = await browser.newContext({ viewport: { width: 1180, height: 820 }, serviceWorkers: 'block', ...opt });
   const page = await ctx.newPage();
   page.konsole = [];
   page.on('pageerror', (e) => page.konsole.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error' && !/\/api\/|\.auth|401|404/.test(m.text() + (m.location().url || ''))) page.konsole.push(m.text() + ' ' + m.location().url); });
-  await page.goto(BASIS + '/werkzeuge/roboter.html', { waitUntil: 'load' });
+  await page.goto(BASIS + pfad, { waitUntil: 'load' });
   await page.locator('.a-task .cm-editor').waitFor({ timeout: 30000 });
   return page;
 }
@@ -48,7 +48,7 @@ try {
 
   pruefe('Lager ist vor dem ersten Lauf gezeichnet', await lager.locator('svg.kr-bild .kr-figur').count() === 1 && await lager.locator('.kr-regal').count() > 0);
   pruefe('zwei Lager zum Umschalten', await lager.locator('.kr-wahl__knopf').count() === 2);
-  pruefe('kein „Schritt für Schritt“ bei der Roboteraufgabe', await knopf('Schritt für Schritt').count() === 0);
+  pruefe('„Schritt für Schritt“ ist da', await knopf('Schritt für Schritt').count() === 1);
   const h0 = await hoehe(), y0 = await lage();
   await bild(page, '01-vor-dem-lauf');
   await lager.getByRole('button', { name: 'Lager 2' }).click();
@@ -158,6 +158,149 @@ try {
     })));
     await bild(p, name, '#gross');
     await bild(p, name + '-aufgabe');
+    await p.context().close();
+  }
+
+  console.log('\n== Roboterwelt');
+  for (const [name, breite, hoch, extra] of [['10-welt-quer', 1180, 820, {}], ['11-welt-hoch', 820, 1180, {}], ['12-welt-dunkel', 1440, 900, { colorScheme: 'dark' }]]) {
+    const p = await seite({ viewport: { width: breite, height: hoch }, ...extra }, '/werkzeuge/roboterwelt.html');
+    p.setDefaultTimeout(8000);
+    const st = p.locator('.kr-status'), code = () => p.evaluate(() => document.querySelector('.rw-task textarea.py-editor').value);
+    const fahr = (n) => p.locator(`[data-befehl="${n}"]`).click(), frage = (n) => p.locator('.rw-antworten div', { hasText: n + '()' }).locator('dd').first().textContent();
+    /* Abstand von Bühne, Bedienfeld und Knopfleiste zum Lager: unabhängig vom Rollen der Seite */
+    const masse = () => p.evaluate(() => { const o = document.querySelector('.rw-lager').getBoundingClientRect().top; return ['.kr-buehne', '.rw-felder', '.a-bar'].map((q) => { const b = document.querySelector(q).getBoundingClientRect(); return `${Math.round(b.top - o)}+${Math.round(b.height)}`; }).join(' '); });
+    const punkt = (s, y) => p.evaluate(([a, b]) => { const g = document.querySelector('.kr-buehne svg.kr-bild'), q = g.createSVGPoint(); q.x = (a - 0.5) * 100; q.y = (b - 0.5) * 100; const z = q.matrixTransform(g.getScreenCTM()); return [z.x, z.y]; }, [s, y]);
+    const m0 = await masse();
+    for (let k = 0; k < 5; k++) await fahr('vor');
+    pruefe(`${breite}: Fernsteuerung fährt, die Fragen antworten mit`, /Schritt 5 von 5/.test(await st.textContent()) && await frage('paket_da') === 'True');
+    await fahr('nimm'); await fahr('links'); await fahr('vor');
+    pruefe(`${breite}: Wand wird erklärt, danach geht es weiter`, /Wand/.test(await st.textContent()));
+    await fahr('rechts');
+    pruefe(`${breite}: der gescheiterte Versuch zählt nicht`, /Schritt 8 von 8/.test(await st.textContent()), await st.textContent());
+    await p.locator('#rw-nimm').click();
+    pruefe(`${breite}: gefahrene Befehle werden zum Programm`, (await code()).trim().split('\n').length === 10, JSON.stringify(await code()));
+    if (breite === 1180) {
+      await p.locator('.a-bar').getByRole('button', { name: 'Ausführen', exact: true }).click();
+      await p.waitForFunction(() => /Zeile/.test(document.querySelector('.kr-status').textContent), null, { timeout: 60000 });
+      await fahr('rechts');
+      pruefe('nach dem Programm fährt die Fernsteuerung am Ende weiter', /Schritt 9 von 9/.test(await st.textContent()), await st.textContent());
+      await p.locator('#rw-nimm').click();
+      pruefe('und hängt ihre Befehle an', (await code()).endsWith('rechts()\nrechts()\n'));
+      await fahr('links');
+      pruefe('„Code zurück“ übersteht weitere Fahrbefehle', await p.locator('#rw-alt').isVisible());
+      await p.locator('#rw-nimm').click();
+      pruefe('zweites „Ins Programm“ hängt nichts doppelt an', (await code()).endsWith('rechts()\nrechts()\nlinks()\n') && !(await code()).includes('rechts()\nrechts()\nrechts()'), JSON.stringify(await code()));
+      await p.locator('#rw-alt').click();
+      pruefe('„Code zurück“ nimmt es zurück', !(await code()).endsWith('links()\n') && await p.locator('#rw-alt').isHidden());
+      await p.locator('.a-bar').getByRole('button', { name: 'Schritt für Schritt' }).click();
+      await p.locator('.kv__panel .kr-figur').waitFor({ timeout: 60000 });
+      pruefe('„Schritt für Schritt“ zeigt das Lager', true);
+      await p.keyboard.press('Escape');
+    }
+    await p.locator('[data-modus="umbauen"]').click();
+    pruefe(`${breite}: nichts springt beim Fahren und beim Wechsel zu „Umbauen“`, await masse() === m0, `${m0} | ${await masse()}`);
+    const regale = p.locator('.kr-buehne .kr-regal'), n0 = await regale.count();
+    await p.locator('.kr-buehne').scrollIntoViewIfNeeded();
+    await p.mouse.move(...await punkt(1, 3)); await p.mouse.down(); await p.mouse.move(...await punkt(3, 3), { steps: 12 }); await p.mouse.up();
+    pruefe(`${breite}: Ziehen setzt drei Regale`, await regale.count() === n0 + 3, `${n0} -> ${await regale.count()}`);
+    await p.locator('#rw-zurueck').click();
+    pruefe(`${breite}: Rückgängig nimmt den ganzen Strich zurück`, await regale.count() === n0);
+    await p.locator('.kr-buehne').focus();
+    await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter');
+    pruefe(`${breite}: Umbauen mit der Tastatur`, await regale.count() === n0 + 1);
+    await p.locator('[data-mass="spalten"][data-d="1"]').click();
+    if (BILDER) await p.screenshot({ path: path.join(BILDER, name + '.png') });
+    await p.reload(); await p.locator('.cm-editor').waitFor();
+    pruefe(`${breite}: das eigene Lager ist gemerkt`, await p.locator('#rw-lager').inputValue() === 'eigen' && await regale.count() === n0 + 1);
+    pruefe(`${breite}: kein Querrollen, keine Skriptfehler`, p.konsole.length === 0 && await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), p.konsole.slice(0, 2).join(' | '));
+    await p.context().close();
+  }
+  const geteilt = await seite({}, '/werkzeuge/roboterwelt.html#lager=' + encodeURIComponent('>..C\n...Z\n\n2,2 = Tor'));
+  pruefe('geteilter Link öffnet das Lager', await geteilt.locator('.kr-buehne .kr-container').count() === 1);
+  await geteilt.context().close();
+  const kaputt = await seite({}, '/werkzeuge/roboterwelt.html#lager=quatsch');
+  pruefe('kaputter Link: Seite bleibt benutzbar', await kaputt.locator('.kr-buehne .kr-figur').count() === 1 && kaputt.konsole.length === 0);
+  pruefe('kaputter Link: Meldung steht unter dem Lager', await kaputt.locator('.kr-status').isVisible() && /kein gültiges Lager/.test(await kaputt.locator('.kr-status').textContent()));
+  await kaputt.context().close();
+
+  console.log('\n== Roboterwelt: Gast, Ins Programm, Befehlsleiste, zwei Finger');
+  {
+    const p = await seite({}, '/werkzeuge/roboterwelt.html');
+    p.setDefaultTimeout(8000);
+    const code = () => p.evaluate(() => document.querySelector('.rw-task textarea.py-editor').value);
+    const tippe = (c) => p.evaluate((x) => window.KursEditor.setValue(document.querySelector('.rw-task textarea.py-editor'), x), c);
+    const wahl = p.locator('#rw-lager'), regale = p.locator('.kr-buehne .kr-regal'), st = p.locator('.kr-status');
+    const oeffne = async (hash) => { await p.goto('about:blank'); await p.goto(BASIS + '/werkzeuge/roboterwelt.html' + hash); await p.locator('.cm-editor').waitFor(); await p.locator('.k-kurs__b').first().waitFor(); };
+    const lauf = async () => {
+      await p.locator('.a-bar').getByRole('button', { name: 'Ausführen', exact: true }).click();
+      await p.waitForFunction(() => { const b = [...document.querySelectorAll('.a-bar button')].find((x) => x.textContent === 'Ausführen'); return b && !b.disabled; }, null, { timeout: 60000 });
+      await p.waitForTimeout(300);
+    };
+
+    /* Befehlsleiste, ohne vorher im Editor gewesen zu sein */
+    await p.locator('.k-kurs__b', { hasText: 'frei()' }).first().click();
+    pruefe('Frage ohne Schreibmarke bekommt eine eigene Zeile', (await code()).endsWith('\n    vor()\n    frei()'), JSON.stringify(await code()));
+
+    /* eigenes Lager und Programm, dann ein geteilter Link mit anderem Lager */
+    await p.locator('[data-modus="umbauen"]').click();
+    await p.locator('.kr-buehne').focus(); await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter');
+    const mein = 'from roboter import *\n\n# meins\nvor()\n';
+    await tippe(mein);
+    const n = await regale.count();
+    await oeffne('#lager=' + encodeURIComponent('>..C\n...Z'));
+    pruefe('Link ohne Code: Gast gewählt, eigenes Programm bleibt stehen', await wahl.inputValue() === 'gast' && /Aus dem Link/.test(await wahl.textContent()) && await code() === mein);
+    await tippe(mein + 'links()\n');
+    await wahl.selectOption('eigen');
+    pruefe('eigenes Lager und Programm sind unberührt', await regale.count() === n && await code() === mein, JSON.stringify(await code()));
+    await wahl.selectOption('gast');
+    pruefe('zurück zum Gast bringt dessen Code', await code() === mein + 'links()\n' && await p.locator('.kr-buehne .kr-container').count() === 1);
+
+    /* aus einer Aufgabe */
+    await p.evaluate(() => localStorage.setItem(window.KursRoboter.MIT_KEY, JSON.stringify({ welt: '>.#.\n....', code: 'from roboter import *\n\n# Aufgabe\n' })));
+    await oeffne('#mit');
+    pruefe('#mit: „Aus der Aufgabe“ mit deren Code', await wahl.inputValue() === 'gast' && /Aus der Aufgabe/.test(await wahl.textContent()) && /# Aufgabe/.test(await code()));
+    await p.locator('[data-mass="spalten"][data-d="1"]').evaluate((b) => b.click());
+    await oeffne('');
+    pruefe('nach dem Neuladen: Gast noch da, samt Umbau', await wahl.inputValue() === 'gast' && /# Aufgabe/.test(await code()) && await p.locator('#rw-sp').textContent() === '5');
+    await wahl.selectOption('eigen');
+    pruefe('nach dem Neuladen: eigenes Lager und Programm noch da', await regale.count() === n && await code() === mein, JSON.stringify(await code()));
+    await p.locator('[data-modus="umbauen"]').click(); await p.locator('#rw-zurueck').click();
+    pruefe('Rückgängig führt zum Gast samt Code zurück', await wahl.inputValue() === 'gast' && /# Aufgabe/.test(await code()));
+    await p.locator('[data-modus="fahren"]').click();
+    await wahl.selectOption('1');
+
+    /* Ins Programm */
+    const fahr = (b) => p.locator(`[data-befehl="${b}"]`).click();
+    await tippe('import roboter as r\n\nr.vor()\n'); await lauf(); await fahr('vor'); await p.locator('#rw-nimm').click();
+    pruefe('import roboter as r: angehängt wird r.vor()', await code() === 'import roboter as r\n\nr.vor()\nr.vor()\n', JSON.stringify(await code()));
+    for (const [was, prog, grund] of [['gescheiterte Fahrt', 'from roboter import *\n\nvor()\nqwertz()\n', 'Programm gescheitert'], ['Wand', 'from roboter import *\n\nwhile True:\n    vor()\n', 'Programm gescheitert']]) {
+      await p.locator('#rw-start').evaluate((b) => b.click());
+      await tippe(prog); await lauf(); await fahr('rechts'); await p.locator('#rw-nimm').click();
+      const c = await code();
+      pruefe(`${was}: ganze Strecke ab Start ersetzt, ohne Anstoß`, /^from roboter import \*\n\n(vor\(\)\n)+rechts\(\)\n$/.test(c) && (await st.textContent()).startsWith(grund), JSON.stringify(c) + ' ' + await st.textContent());
+      await p.locator('#rw-alt').click();
+      pruefe(`${was}: „Code zurück“ holt das Programm`, await code() === prog);
+    }
+    await tippe('from roboter import *\n\nvor()\n'); await lauf();
+    await tippe('from roboter import *\n\nlinks()\n'); await fahr('vor'); await p.locator('#rw-nimm').click();
+    pruefe('geänderter Code: ganze Strecke statt anhängen', await code() === 'from roboter import *\n\nvor()\nvor()\n' && /^Code geändert/.test(await st.textContent()), JSON.stringify(await code()) + await st.textContent());
+    await p.locator('.cm-content').click(); await p.keyboard.type('#');
+    pruefe('Tippen im Editor nimmt „Code zurück“ weg', await p.locator('#rw-alt').isHidden());
+
+    /* zwei Finger beim Umbauen: nur der erste zählt */
+    await wahl.selectOption('1');
+    await p.locator('[data-modus="umbauen"]').click();
+    await p.locator('.kr-buehne').scrollIntoViewIfNeeded();
+    await p.evaluate(() => {
+      const b = document.querySelector('.kr-buehne'), g = b.querySelector('svg.kr-bild');
+      const zeiger = (typ, id, s, y) => { const q = g.createSVGPoint(); q.x = (s - 0.5) * 100; q.y = (y - 0.5) * 100; const z = q.matrixTransform(g.getScreenCTM());
+        b.dispatchEvent(new PointerEvent(typ, { pointerId: id, pointerType: 'touch', button: 0, clientX: z.x, clientY: z.y, bubbles: true })); };
+      zeiger('pointerdown', 11, 2, 2); zeiger('pointermove', 11, 3, 2);
+      zeiger('pointerdown', 12, 2, 4); zeiger('pointermove', 12, 3, 4); zeiger('pointerup', 12, 3, 4);
+      zeiger('pointermove', 11, 4, 2); zeiger('pointerup', 11, 4, 2);
+    });
+    pruefe('zweiter Finger stört den Strich nicht', await regale.count() === 3, String(await regale.count()));
+    pruefe('Gast und Ins Programm: keine Skriptfehler', p.konsole.length === 0, p.konsole.slice(0, 3).join(' | '));
     await p.context().close();
   }
 } catch (e) {

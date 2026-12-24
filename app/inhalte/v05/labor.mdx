@@ -636,6 +636,80 @@ Ein Blatt ist 0.1 mm dick. Jedes Falten verdoppelt die Dicke. **Schätz zuerst:*
 
 </Station>
 
+<Roboterauftrag id="roboter-1" titel="Slalom" sterne="3">
+
+<p class="l-task__intro">Vier Regale stehen in einer Reihe, und der Roboter soll sich zwischen ihnen hindurchschlängeln.</p>
+
+<Aufgabe art="code" id="rw-1" data-mode="programm">
+
+<div class="a-task__text">
+
+Der Roboter steht links oben und schaut nach rechts. Die Regale stehen in jedem Lager gleich. Auf manchen Feldern seines Wegs liegt ein Paket, in jedem Lager auf anderen.
+
+`paket_da()` ist `True`, wenn auf dem Feld des Roboters ein Paket liegt.
+
+**Auftrag:** Der Roboter fährt im Slalom um die Regale: am ersten oben vorbei, am zweiten unten und so weiter abwechselnd. Er endet in der oberen rechten Ecke. Dann gibt dein Programm aus, wie viele Pakete auf dem Weg lagen, zum Beispiel `Pakete: 4`. Die Pakete bleiben liegen.
+
+Erlaubt sind höchstens 20 Befehlszeilen. Jede Anweisung ist eine Zeile, auch jedes `if` und jedes `for`. `else:`, die Zeile mit `import` und Kommentare zählen nicht.
+
+</div>
+
+<Roboter welt="labor/rw-1.a.welt.txt labor/rw-1.b.welt.txt labor/rw-1.c.welt.txt" />
+
+<Editor datei="labor/rw-1.vorlage.py" aria-label="Python-Code: Slalom" />
+
+<Python rolle="tests" datei="labor/rw-1.tests.py" />
+
+<Python rolle="solution" datei="labor/rw-1.solution.py" />
+
+<Tipps>
+
+1. Zeichne den Weg auf Papier und schreib an jede Ecke, wohin er sich dreht. Was ist bei allen geraden Strecken gleich?
+2. Eine Zählschleife kann über die Strecken laufen. An der Schleifenvariablen erkennst du, an welcher Ecke er gerade ist.
+3. Gerüst: Zähler vor die Schleife. Im Rumpf eine Strecke fahren und auf jedem Feld nach einem Paket fragen, danach mit `if` und `else` je nach Nummer der Strecke drehen. Die Ausgabe nach der Schleife.
+
+</Tipps>
+
+</Aufgabe>
+
+</Roboterauftrag>
+
+<Roboterauftrag id="roboter-2" titel="Die größte Lücke" sterne="4">
+
+<p class="l-task__intro">Wo ist am meisten Platz? Das weiß der Roboter erst, wenn er schon vorbeigefahren ist.</p>
+
+<Aufgabe art="code" id="rw-2" data-mode="programm">
+
+<div class="a-task__text">
+
+Der Roboter steht links und schaut nach rechts. Vor ihm liegen 9 Felder in einer Reihe, auf manchen steht ein Paket. Leere Felder direkt nebeneinander bilden eine Lücke, auch ein einzelnes. In jedem Lager ist genau eine Lücke die größte. Das Startfeld zählt nicht mit.
+
+`paket_da()` ist `True`, wenn auf dem Feld des Roboters ein Paket liegt.
+
+**Auftrag:** Dein Programm gibt aus, wie viele Felder die größte Lücke hat, zum Beispiel `Größte Lücke: 5`. Am Ende steht der Roboter auf einem Feld dieser Lücke, egal auf welchem. Die Pakete bleiben liegen.
+
+</div>
+
+<Roboter welt="labor/rw-2.a.welt.txt labor/rw-2.b.welt.txt labor/rw-2.c.welt.txt labor/rw-2.d.welt.txt" />
+
+<Editor datei="labor/rw-2.vorlage.py" aria-label="Python-Code: Die größte Lücke" />
+
+<Python rolle="tests" datei="labor/rw-2.tests.py" />
+
+<Python rolle="solution" datei="labor/rw-2.solution.py" />
+
+<Tipps>
+
+1. Fahr mit dem Finger über Lager 1. Welche Zahlen musst du dir merken, und was passiert mit ihnen bei einem Paket?
+2. Eine Variable zählt die Lücke, in der er gerade ist, eine zweite merkt sich die größte bisher. Für den Rückweg brauchst du noch die Nummer des Felds, auf dem die größte zuletzt gewachsen ist.
+3. Gerüst: Eine Zählschleife über die 9 Felder. Bei einem Paket beginnt die Zählung neu, sonst wächst sie um 1. Ist sie größer als die größte bisher, merk dir Länge und Feld. Danach umdrehen und so viele Felder zurückfahren, wie nach dem gemerkten Feld noch kamen.
+
+</Tipps>
+
+</Aufgabe>
+
+</Roboterauftrag>
+
 <Extra id="t-5" titel="Wärmster Tag" sterne="2">
 
 <p class="l-task__intro">Eine Zählschleife wie in <a href="#a-summe">Aufsummieren</a>, dazu ein <code class="k-i">if</code>, das sich den größten Wert merkt.</p>

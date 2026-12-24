@@ -118,7 +118,7 @@ Kurzer Check ohne Hilfen zu Beginn eines Termins.
 
 ### Studierende
 - Startdialog (`app/startdialog.js`) auf „Heute“ und den Terminseiten, solange `/api/ich` `fragen: true` meldet: „Wie heißt du im Kurs?“, vorbelegt mit `nameVorschlag`, ein Satz, „Los geht’s“ und „Ohne Mitmachen weiter“ (auch Esc). Er legt sich nicht über einen anderen offenen Dialog; auf Touch bekommt das Feld nicht sofort den Fokus.
-- Hinweisleiste unten nur noch für Gäste („Melde dich an, damit dein Dozent dir helfen kann.“), wegklickbar für den Tag.
+- Hinweisstreifen unter der Kopfleiste nur noch für Gäste („Melde dich an, damit dein Dozent dir helfen kann.“), wegklickbar für den Tag.
 - An jeder prüfbaren Aufgabe (nur wenn aufgezeichnet wird): Knopf „Ich hänge“ (Umschalter) und nach dem Lösen „Wie war’s? leicht · ging · schwer“. Platz vorab reservieren.
 - „Unser Lager“ (`app/lager.js`): füllt `[data-app-slot="lager"]` (nur angemeldet). Ein Regal mit festem Seitenverhältnis 3:1, ein Fach je Paket des Ziels, rote Marke bei 70 %; unter fünf Konten ohne Ziel. Nur Summen. `KursLager.zeige(ort, {takt})` → `{lade, stop}`, `KursLager.beamer()`; neue Pakete fallen nur ohne `prefers-reduced-motion` herein.
 

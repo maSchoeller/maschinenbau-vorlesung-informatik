@@ -269,16 +269,17 @@
   }
 
   /* ── Kopf jeder Station, Liste, Auswahlmenü ──────────────── */
-  var partName = { A: 'Im Termin', B: 'Zu Hause', K: 'Extra' };
-  var partNo = { A: 0, B: 0, K: 0 }, partTotal = { A: 0, B: 0, K: 0 };
-  tasks.forEach(function (t) { if (!t.hasAttribute('data-nonumber')) partTotal[t.getAttribute('data-part')]++; });
+  var partName = { A: 'Im Termin', B: 'Zu Hause', R: 'Roboterwelt', K: 'Extra' };
+  var partNo = { A: 0, B: 0, R: 0, K: 0 }, partTotal = { A: 0, B: 0, R: 0, K: 0 };
+  function teilVon(t) { return t.getAttribute('data-gruppe') === 'roboter' ? 'R' : t.getAttribute('data-part'); }   // Roboteraufträge sind freiwillig wie Teil K, stehen aber in einer eigenen Gruppe
+  tasks.forEach(function (t) { if (!t.hasAttribute('data-nonumber')) partTotal[teilVon(t)]++; });
   var listBox = $('[data-lab-items]', lab);
   var items = {};
 
-  ['A', 'B', 'K'].forEach(function (part) {
-    var inPart = tasks.filter(function (t) { return t.getAttribute('data-part') === part; });
+  ['A', 'B', 'R', 'K'].forEach(function (part) {
+    var inPart = tasks.filter(function (t) { return teilVon(t) === part; });
     if (!inPart.length) return;
-    var kn = part === 'K';
+    var kn = part === 'K' || part === 'R';
     var titel = part === 'B' ? 'Zu Hause weiter' + (lab.getAttribute('data-training') === 'freiwillig' ? ' (freiwillig)' : '') : partName[part];
     var h = el('h2', { class: 'lab__group' + (kn ? ' lab__group--knobel' : '') + (part === 'B' ? ' lab__group--zuhause' : ''), text: titel });
     var ol = el('ol', { class: 'lab__items' + (kn ? ' lab__items--knobel' : '') });
@@ -292,7 +293,7 @@
       var meta = !!(st || metaMin);
       // Kopf der Station
       var kick = $('.l-task__kicker', t);
-      if (kick) kick.textContent = kn ? 'Extra · freiwillig' : partName[part] + ' · ' + (nonum ? 'Zum Schluss' : (part === 'B' ? 'Aufgabe ' : 'Station ') + n + ' von ' + partTotal[part]);
+      if (kick) kick.textContent = kn ? partName[part] + ' · freiwillig' : partName[part] + ' · ' + (nonum ? 'Zum Schluss' : (part === 'B' ? 'Aufgabe ' : 'Station ') + n + ' von ' + partTotal[part]);
       var mt = $('.l-task__meta', t);
       if (mt) {
         var bits = [];
@@ -396,8 +397,8 @@
   tasks.forEach(function (t) { if (!ersteKnobel && istKnobel(t)) ersteKnobel = t; });
   var knobelHinweis = null;
   if (ersteKnobel && next && next.parentNode) {
-    var knobelLink = el('a', { href: '#' + ersteKnobel.id, text: 'Extra ansehen' });
-    knobelHinweis = el('p', { class: 'lab__knobelhint', id: 'lab-knobelhint' }, ['Das war die letzte Pflichtaufgabe. Wenn du Lust auf mehr hast, gibt es noch Extra-Aufgaben (freiwillig). ', knobelLink]);
+    var knobelLink = el('a', { href: '#' + ersteKnobel.id, text: ersteKnobel.getAttribute('data-gruppe') === 'roboter' ? 'Zur Roboterwelt' : 'Extra ansehen' });
+    knobelHinweis = el('p', { class: 'lab__knobelhint', id: 'lab-knobelhint' }, ['Das war die letzte Pflichtaufgabe. Wenn du Lust auf mehr hast, gibt es noch ' + (ersteKnobel.getAttribute('data-gruppe') === 'roboter' ? 'Roboteraufträge und ' : '') + 'Extra-Aufgaben (freiwillig). ', knobelLink]);
     knobelHinweis.hidden = true;
     next.parentNode.appendChild(knobelHinweis);
   }

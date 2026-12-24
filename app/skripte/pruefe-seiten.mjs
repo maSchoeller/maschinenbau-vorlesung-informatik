@@ -56,13 +56,17 @@ async function knobelRegeln(page) {
     const warte = (ms) => new Promise((x) => setTimeout(x, ms));
     const alle = [...document.querySelectorAll('.l-task')];
     const pflicht = alle.filter((s) => !s.hasAttribute('data-knobel'));
-    if (kn.length > 5) r.push('Extra: mehr als 5 Aufgaben');
+    const rob = kn.filter((s) => s.getAttribute('data-gruppe') === 'roboter'), ex = kn.filter((s) => !rob.includes(s));
+    if (ex.length > 5) r.push('Extra: mehr als 5 Aufgaben');
+    if (rob.length < 2) r.push('Roboterwelt: weniger als zwei Aufträge');
     if (alle.slice(pflicht.length).some((s) => !s.hasAttribute('data-knobel'))) r.push('Knobel: nicht die letzte Gruppe');
     const gruppen = [...document.querySelectorAll('[data-lab-items] .lab__group')];
-    if (!gruppen.length || gruppen[gruppen.length - 1].textContent.trim() !== 'Extra') r.push('Knobel: letzte Gruppe der Liste heißt nicht „Extra“');
-    if (gruppen.filter((g) => /Extra/.test(g.textContent)).length !== 1) r.push('Knobel: Gruppe der Liste fehlt oder doppelt');
+    const rg = gruppen.find((g) => g.textContent.trim() === 'Roboterwelt');
+    if (rob.length && (!rg || rg.nextElementSibling.children.length !== rob.length)) r.push('Roboterwelt: Gruppe der Liste fehlt oder ist unvollständig');
+    if (ex.length && gruppen[gruppen.length - 1].textContent.trim() !== 'Extra') r.push('Knobel: letzte Gruppe der Liste heißt nicht „Extra“');
+    if (ex.length && gruppen.filter((g) => /Extra/.test(g.textContent)).length !== 1) r.push('Knobel: Gruppe der Liste fehlt oder doppelt');
     const kg = gruppen[gruppen.length - 1], kl = kg && kg.nextElementSibling;
-    if (!kg || !kg.classList.contains('lab__group--knobel') || !kl || kl.tagName !== 'OL' || kl.children.length !== kn.length || kl.nextElementSibling) r.push('Knobel: die Gruppe am Ende der Liste enthält nicht genau die Knobel-Einträge');
+    if (ex.length && (!kg || !kg.classList.contains('lab__group--knobel') || !kl || kl.tagName !== 'OL' || kl.children.length !== ex.length || kl.nextElementSibling)) r.push('Knobel: die Gruppe am Ende der Liste enthält nicht genau die Knobel-Einträge');
     for (const s of kn) {
       const nr = s.id;
       const a = s.querySelectorAll('[data-a][data-id]');

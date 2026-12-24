@@ -6,9 +6,10 @@
    ============================================================= */
 :root { --teiler: 40%; }
 body[data-page="labor"] .app-flaeche { height: calc(100vh - var(--app-bar-h)); height: calc(100dvh - var(--app-bar-h)); }
-/* Hinweisleiste (app/protokoll.js): Sie bekommt ihren Platz unter der Fläche statt darüber zu liegen */
-body.kp-mit-leiste[data-page="labor"] { padding-bottom: 0; }
-body.kp-mit-leiste[data-page="labor"] .app-flaeche { height: calc(100vh - var(--app-bar-h) - 88px); height: calc(100dvh - var(--app-bar-h) - 88px); }
+/* Hinweisstreifen (app/protokoll.js) über der Fläche: Sie wird um seine Höhe kürzer. Mit offener Tastatur ist er weg. */
+body.kp-mit-leiste[data-page="labor"] .app-flaeche { height: calc(100vh - var(--app-bar-h) - var(--kp-h)); height: calc(100dvh - var(--app-bar-h) - var(--kp-h)); }
+html.kbd-offen body.kp-mit-leiste[data-page="labor"] .app-flaeche { height: calc(100vh - var(--app-bar-h)); height: calc(100dvh - var(--app-bar-h)); }
+html.beamer body { --kp-h: 0px; }
 body[data-page="labor"] .app-inhalt { height: 100%; overflow: clip; }
 .lab {
   height: 100%; box-sizing: border-box;

@@ -387,6 +387,74 @@ Das Programm soll den Durchschnitt der Punkte zeigen. Die Zeile mit der Liste ni
 
 </Station>
 
+<Roboterauftrag id="roboter-1" titel="Der vollste Gang" sterne="4">
+
+<p class="l-task__intro">Der Roboter soll herausfinden, in welchem Gang die meisten Pakete liegen, und sich davor stellen.</p>
+
+<Aufgabe art="code" id="rw-1" data-mode="programm">
+
+<div class="a-task__text">
+
+Die Gänge führen vom Fahrweg in der untersten Reihe nach oben. Der erste beginnt links unten, danach folgt in jeder zweiten Spalte einer. Der Roboter steht links unten auf dem Fahrweg und schaut nach rechts. Wie viele Gänge es gibt, wie lang sie sind und wo Pakete liegen, ist in jedem Lager anders.
+
+**Auftrag:** Der Roboter steht am Ende am Eingang des Gangs mit den meisten Paketen, also auf dem Fahrweg direkt unter diesem Gang. Teilen sich mehrere Gänge den ersten Platz, gilt der linke von ihnen. Wohin er am Ende schaut, ist egal.
+
+</div>
+
+<Roboter welt="labor/rw-1.a.welt.txt labor/rw-1.b.welt.txt labor/rw-1.c.welt.txt labor/rw-1.d.welt.txt" />
+
+<Editor datei="labor/rw-1.vorlage.py" aria-label="Python-Code: Der vollste Gang" />
+
+<Python rolle="tests" datei="labor/rw-1.tests.py" />
+
+<Python rolle="solution" datei="labor/rw-1.solution.py" />
+
+<Tipps>
+
+1. Was musst du dir von jedem Gang merken, und wie weit ist es später vom letzten Gang zu einem bestimmten Platz in der Liste?
+2. Eine Funktion fährt einen Gang hinauf und zurück und gibt die Zahl der Pakete zurück. `append` hängt sie an die Liste. Beim Suchen des größten Werts brauchst du zwei Merker: den Wert und seinen Platz.
+3. Gerüst: Gang für Gang zählen, solange der Fahrweg weitergeht. Dann die Liste durchgehen und den Platz mitzählen. Zum Schluss umdrehen und für jeden Gang zwischen dem letzten und dem gesuchten zwei Felder zurückfahren.
+
+</Tipps>
+
+</Aufgabe>
+
+</Roboterauftrag>
+
+<Roboterauftrag id="roboter-2" titel="Denselben Weg zurück" sterne="4">
+
+<p class="l-task__intro">Der Roboter holt ein Paket aus einem verwinkelten Gang und bringt es auf demselben Weg zum Start.</p>
+
+<Aufgabe art="code" id="rw-2" data-mode="programm">
+
+<div class="a-task__text">
+
+Schilder zeigen den Weg zum Paket. Steht der Roboter auf einem Schild mit `links` oder `rechts`, fährt er ein Feld weiter und dreht sich dort in diese Richtung. Ohne Schild geht es geradeaus, auch an Abzweigungen. Am Start schaut er schon in die richtige Richtung. Der Weg ist in jedem Lager anders.
+
+**Auftrag:** Der Roboter holt das Paket und steht am Ende mit ihm wieder auf seinem Startfeld. Auf dem Rückweg betritt er nur Felder, auf denen er auf dem Hinweg war. Male dabei nichts auf den Boden.
+
+</div>
+
+<Roboter welt="labor/rw-2.a.welt.txt labor/rw-2.b.welt.txt labor/rw-2.c.welt.txt" />
+
+<Editor datei="labor/rw-2.vorlage.py" aria-label="Python-Code: Denselben Weg zurück" />
+
+<Python rolle="tests" datei="labor/rw-2.tests.py" />
+
+<Python rolle="solution" datei="labor/rw-2.solution.py" />
+
+<Tipps>
+
+1. Auf dem Rückweg zeigen die Schilder nicht mehr, wo es langgeht. Was müsste der Roboter vom Hinweg noch wissen, und welche Bewegung braucht er davon zuerst?
+2. Häng für jedes Feld des Hinwegs an eine Liste, was er dort gelesen hat, auch den leeren Text. Zurück liest du die Liste von hinten: Der Platz `len(weg) - 1 - i` läuft vom letzten zum ersten Eintrag. Wer auf dem Hinweg nach links gedreht hat, dreht zurück nach rechts.
+3. Gerüst: Solange kein Paket da ist, Schild lesen, fahren, drehen, merken. Paket nehmen und umdrehen. Dann für jeden Eintrag von hinten: erst die Drehung mit vertauschten Seiten, dann ein Feld fahren.
+
+</Tipps>
+
+</Aufgabe>
+
+</Roboterauftrag>
+
 <Extra id="kn-1" titel="Die längste Serie">
 
 <Aufgabe art="code" id="l-k-1" data-mode="programm">

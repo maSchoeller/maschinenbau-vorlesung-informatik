@@ -1,0 +1,16 @@
+.#######
+v#####.#
+...##..P
+...###.#
+#....#.#
+##......
+
+1,2 = links
+1,3 = rechts
+2,3 = links
+2,4 = rechts
+3,4 = links
+3,5 = rechts
+4,5 = links
+6,6 = links
+7,4 = rechts

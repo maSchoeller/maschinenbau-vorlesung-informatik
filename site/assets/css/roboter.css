@@ -3,7 +3,7 @@
    Farben aus dhbw-base.css; eigene nur für Holz, Karton, Fahrzeug und die sechs Malfarben.
    Alles hat seine Größe von Anfang an: Abspielen, Lagerwechsel und Meldungen verschieben nichts.
    ============================================================= */
-.k-roboter {
+.k-roboter, .kr-symbol {
   --kr-karton: #C99A5B;
   --kr-band: #8A6232;
   --kr-holz: #7A828F;
@@ -16,6 +16,8 @@
   --kr-gruen: #83C99B;
   --kr-grau: #AEB4BD;
   --kr-weiss: #FFFFFF;
+}
+.k-roboter {
   --kr-sp: 6;
   --kr-ze: 4;
   display: block;
@@ -23,12 +25,12 @@
   margin: var(--sp-4) 0;
 }
 @media screen and (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .k-roboter {
+  :root:not([data-theme="light"]) :is(.k-roboter, .kr-symbol) {
     --kr-karton: #B5854A; --kr-band: #6F4E28; --kr-holz: #5B6370; --kr-kiste: #848C98; --kr-rumpf: #C9D2DD; --kr-glas: #4C6580;
     --kr-rot: #8E3A45; --kr-blau: #2F538A; --kr-gelb: #7D6520; --kr-gruen: #2D6B45; --kr-grau: #565D68; --kr-weiss: #D9DEE5;
   }
 }
-:root[data-theme="dark"] .k-roboter {
+:root[data-theme="dark"] :is(.k-roboter, .kr-symbol) {
   --kr-karton: #B5854A; --kr-band: #6F4E28; --kr-holz: #5B6370; --kr-kiste: #848C98; --kr-rumpf: #C9D2DD; --kr-glas: #4C6580;
   --kr-rot: #8E3A45; --kr-blau: #2F538A; --kr-gelb: #7D6520; --kr-gruen: #2D6B45; --kr-grau: #565D68; --kr-weiss: #D9DEE5;
 }
@@ -53,6 +55,8 @@
 .kr-wahl__knopf.is-fehler[aria-pressed="true"] { border-color: var(--k-bad); }
 
 .kr-buehne { position: relative; width: 100%; aspect-ratio: var(--kr-sp) / var(--kr-ze); max-height: 55vh; min-height: 110px; }
+.k-roboter--buehne { margin: 0; }
+.k-roboter--buehne .kr-buehne { max-height: none; }
 .kr-bild { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
 
 .kr-steuer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); margin: var(--sp-2) 0 0; }
@@ -61,6 +65,12 @@
 /* feste Höhe mit eigenem Rollbalken: eine lange Meldung schiebt nichts weg */
 .kr-status { height: 3.2em; overflow: auto; margin: var(--sp-2) 0 0; font-size: var(--fs-sm); line-height: 1.55; color: var(--k-muted); }
 .kr-status.is-fehler { color: var(--k-bad); }
+
+.kr-umbau { font-weight: 500; text-decoration: none; }
+.kr-symbol { display: block; flex: none; width: 34px; height: 34px; }
+.kr-symbol__farbe { stroke: var(--linie-feld); stroke-width: 4; }
+.kr-symbol__leer { fill: none; stroke: var(--linie-feld); stroke-width: 6; stroke-dasharray: 14 12; }
+.kr-zeiger { fill: color-mix(in srgb, var(--k-focus) 14%, transparent); stroke: var(--k-focus); stroke-width: 6; pointer-events: none; }
 
 /* ── Lager ── */
 .kr-boden { fill: var(--flaeche-leise); stroke: var(--linie-feld); stroke-width: 4; }
@@ -84,6 +94,16 @@
 .kr-farbe--grau { fill: var(--kr-grau); }
 .kr-farbe--weiss { fill: var(--kr-weiss); }
 .kr-farbe__kuerzel { fill: var(--text); font: 700 20px var(--dhbw-font); }
+.kr-container__rolle { fill: var(--text); }
+.kr-container__boden { fill: var(--kr-kiste); stroke: var(--kr-rumpf); stroke-width: 5; }
+.kr-container__gitter { fill: none; stroke: var(--kr-rumpf); stroke-width: 3; }
+/* Fühler: wohin eine Frage wie frei() geschaut hat, Haken = True, Kreuz = False */
+.kr-fuehler { --kr-antwort: var(--k-info); }
+.kr-fuehler.is-ja { --kr-antwort: var(--k-ok); }
+.kr-fuehler.is-nein { --kr-antwort: var(--k-bad); }
+.kr-fuehler__feld { fill: none; stroke: var(--kr-antwort); stroke-width: 6; stroke-dasharray: 10 8; }
+.kr-fuehler__punkt { fill: var(--surface); stroke: var(--kr-antwort); stroke-width: 4; }
+.kr-fuehler__zeichen { fill: none; stroke: var(--kr-antwort); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
 .kr-spur { fill: none; stroke: var(--k-muted); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 2 16; }
 .kr-stoss { fill: none; stroke: var(--k-bad); stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
 .kr-blase rect { fill: var(--flaeche-hoch); stroke: var(--text); stroke-width: 3; }
@@ -97,8 +117,8 @@
 .kr-figur__auge { fill: var(--auf-farbe); }
 .kr-figur__leuchte { fill: var(--red); }
 /* gleitet vom gezeigten Stand zum nächsten; ein neuer Schritt lenkt die laufende Bewegung um */
-.kr-figur { transition: transform var(--kr-dauer, 320ms) cubic-bezier(.32, .08, .24, 1); }
-.k-roboter.is-sofort .kr-figur { transition: none; }
+.kr-figur, .kr-container { transition: transform var(--kr-dauer, 320ms) cubic-bezier(.32, .08, .24, 1); }
+.k-roboter.is-sofort .kr-figur, .k-roboter.is-sofort .kr-container { transition: none; }
 .kr-figur.is-stoss .kr-figur__innen { animation: kr-stoss .32s ease-out; }
 @keyframes kr-stoss { 40% { transform: translateX(16px); } 70% { transform: translateX(-4px); } }
 
@@ -107,7 +127,7 @@
 .cm-line.kr-zeile--fehler { background: color-mix(in srgb, var(--red) 34%, transparent); box-shadow: inset 3px 0 0 var(--red); }
 
 @media (prefers-reduced-motion: reduce) {
-  .kr-figur { transition: none; }
+  .kr-figur, .kr-container { transition: none; }
   .kr-figur.is-stoss .kr-figur__innen { animation: none; }
   .kr-knopf:active:not(:disabled) { transform: none; }
 }

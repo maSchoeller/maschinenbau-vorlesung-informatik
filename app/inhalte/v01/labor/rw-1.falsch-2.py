@@ -1,0 +1,23 @@
+from roboter import *
+
+# in der obersten Reihe ein Feld zu wenig
+vor()
+nimm()
+links()
+links()
+vor()
+rechts()
+vor()
+vor()
+vor()
+vor()
+vor()
+vor()
+rechts()
+vor()
+vor()
+vor()
+vor()
+vor()
+vor()
+ablegen()

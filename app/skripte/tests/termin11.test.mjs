@@ -24,14 +24,14 @@ test('Termin 11: Reihenfolge, neun gezählte Aufgaben, vier Extra', () => {
   const stationen = [...labor.matchAll(/<(Station|Extra) id="([^"]+)"[^>]*?>/g)];
   assert.deepEqual(stationen.map((m) => m[2]), ['g-auftakt', 'g-text', 'g-botschaft', 'g-ord', 'g-weiter', 'g-verschluesseln', 'g-geknackt', 'g-deine', 'g-check', 'g-zaehlen', 'g-loeffel', 'g-x-schilder', 'g-x-bits', 'g-x-finden', 'g-x-wort']);
   assert.deepEqual(ids(lerneinheit), ['g-codes', 'g-scheibe']);
-  assert.deepEqual(ids(labor), ['g-r1', 'g-1', 'g-2', 'g-3', 'g-4', 'g-5', 'g-6', 'g-r2', 'g-7', 'g-8', 'g-9']);
+  assert.deepEqual(ids(labor).filter((x) => !/^rw-/.test(x)), ['g-r1', 'g-1', 'g-2', 'g-3', 'g-4', 'g-5', 'g-6', 'g-r2', 'g-7', 'g-8', 'g-9']);
   const teilB = stationen.filter((m) => /teil="B"/.test(m[0])).map((m) => m[2]);
   assert.deepEqual(teilB, ['g-zaehlen', 'g-loeffel']);
 });
 
 test('Termin 11: alle Kennungen beginnen mit g- (früheres V11 hatte anderen Inhalt)', () => {
   const alle = lerneinheit + labor;
-  for (const m of alle.matchAll(/<(?:Abschnitt|Station|Extra|Aufgabe|Frage|Syntaxkarte)\b[^>]*?\sid="([^"]+)"/g)) assert.match(m[1], /^(sk-)?g-/, m[1]);
+  for (const m of alle.matchAll(/<(?:Abschnitt|Station|Extra|Aufgabe|Frage|Syntaxkarte)\b[^>]*?\sid="([^"]+)"/g)) assert.match(m[1], /^((sk-)?g-|rw-\d$)/, m[1]);
   for (const m of alle.matchAll(/<Uebung id="([^"]+)"/g)) assert.match(m[1], /^u-g-/);
   for (const m of alle.matchAll(/<Quiz id="([^"]+)"/g)) assert.match(m[1], /^v11-g-/);
 });

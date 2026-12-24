@@ -274,12 +274,14 @@
     svg.appendChild(sv('text', { x: FELD / 2, y: FELD - 3, class: 'v13-achse v13-achse--name', 'text-anchor': 'middle' }, 'Tempo'));
     svg.appendChild(sv('text', { x: 11, y: FELD / 2, class: 'v13-achse v13-achse--name', 'text-anchor': 'middle', transform: 'rotate(-90 11 ' + (FELD / 2) + ')' }, 'Lautstärke'));
     svg.appendChild(ebeneLinien); svg.appendChild(ebeneBeispiele); svg.appendChild(ebeneNeu);
-    BEISPIELE.forEach(function (b) {
+    var schriften = BEISPIELE.map(function (b) {
       var g = sv('g', {});
       g.appendChild(marke(b));
       /* Beispiel 5 liegt dicht unter 3: seine Schrift steht darunter */
-      g.appendChild(sv('text', { x: px(b.tempo) + (b.nr === 5 ? -8 : 10), y: py(b.laut) + (b.nr === 5 ? 21 : -8), class: 'v13-beschr' }, b.nr + ' ' + b.klasse));
+      var x = px(b.tempo) + (b.nr === 5 ? -8 : 10), t = sv('text', { x: x, y: py(b.laut) + (b.nr === 5 ? 21 : -8), class: 'v13-beschr' }, b.nr + ' ' + b.klasse);
+      g.appendChild(t);
       ebeneBeispiele.appendChild(g);
+      return { b: b, text: t, x: x };
     });
     var koerper = el('tbody');
     var tafel = el('div', { class: 'b-tafel v13-nachbarn', role: 'region', 'aria-label': 'Die gewählten Nachbarn' }, [
@@ -300,6 +302,12 @@
       });
       ergebnis.hidden = !v; ergebnis.textContent = v ? satzVorschlag(v) : '';
       tempo.wert.textContent = punkt ? String(punkt.tempo) : '–'; laut.wert.textContent = punkt ? String(punkt.laut) : '–';
+      /* Liegt das neue Lied dicht rechts neben einem Beispiel, weicht dessen Schrift nach links aus */
+      schriften.forEach(function (s) {
+        var links = !!punkt && punkt.tempo >= s.b.tempo && punkt.tempo - s.b.tempo < 1.6 && Math.abs(punkt.laut - s.b.laut) < 1.2;
+        s.text.setAttribute('x', links ? px(s.b.tempo) - 9 : s.x);
+        s.text.style.textAnchor = links ? 'end' : '';
+      });
       if (!v) { fuelle(sag, [NACHBAR_START, ergebnis]); return; }
       nachbarn.forEach(function (n) {
         var x1 = px(punkt.tempo), y1 = py(punkt.laut), x2 = px(n.tempo), y2 = py(n.laut);

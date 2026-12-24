@@ -323,6 +323,9 @@ async function ablauf(k) {
   const alle = felderZahl(cfg), letzter = cfg.steps.length - 1;
   pruefe(cfg.steps.length >= 4 && await t.locator('.a-trace__in').count() === alle && await t.locator('.a-trace__in[readonly], .a-trace__in[disabled]').count() === 0, 'Mindestens vier Schritte, alle Felder sind sofort offen', alle);
 
+  const marke = () => t.locator('.a-trace__in').evaluateAll((l) => l.map((f, i) => (f.classList.contains('is-weiter') ? i : -1)).filter((i) => i >= 0).join());
+  pruefe(await marke() === '0', '„Weiter hier“ steht vor dem ersten Eintrag am ersten Feld');
+
   /* Freie Reihenfolge: zuerst der letzte Schritt, dann der erste; ein Eintrag bleibt ungeprüft */
   await ablaufSchritt(p, 'w-trace', cfg.steps[letzter], letzter);
   await ablaufPruefen(t);
@@ -331,6 +334,7 @@ async function ablauf(k) {
   const richtig = felderZahl({ steps: [cfg.steps[0], cfg.steps[letzter]] });
   let z = await ablaufZustand(p, 'w-trace');
   pruefe(z.richtig === richtig && new RegExp(`^${richtig} von ${alle} richtig\\.`).test(z.meldung), 'Freie Reihenfolge: letzter und erster Schritt zuerst gelöst', z);
+  pruefe(await marke() === String(Object.keys(cfg.steps[0].set || {}).length + (cfg.steps[0].out !== undefined ? 1 : 0)), '„Weiter hier“ wandert zum ersten offenen Feld in Lesereihenfolge', await marke());
   const iOffen = cfg.steps.findIndex((s, i) => i > 0 && i < letzter && Object.keys(s.set || {}).length), vOffen = Object.keys(cfg.steps[iOffen].set)[0];
   await ablaufFeld(t, iOffen, vOffen).fill('angefangen');
   const kOffen = iOffen + '/' + vOffen;
@@ -464,7 +468,7 @@ async function ablaufSchalter(k) {
   pruefe(await t.locator('.a-trace__in--out').count() === 0 && await t.locator('tbody tr:first-child td').count() === 4, 'ausgabe: false: kein Ausgabefeld in der Zeile');
   const meldung = () => t.locator('.a-trace__msg').innerText();
   const zeile = (i) => t.locator('tbody tr').nth(i).locator('.a-trace__line').innerText();
-  pruefe(await meldung() === 'Tipp in ein Feld. Hier steht dann, was gefragt ist.', 'Vor dem ersten Klick steht die Aufforderung', await meldung());
+  pruefe(await meldung() === 'Fang oben an, Zeile für Zeile.', 'Vor dem ersten Klick steht die Aufforderung', await meldung());
   await ablaufFeld(t, 0, 'geld').focus();
   pruefe(await meldung() === PROBE.steps[0].frage, 'Im Feld steht die eigene frage des Schritts, ohne „Typen beachten“', await meldung());
   /* Welche Zeile nach dem if läuft, ist selbst gefragt und steht erst da, wenn das if gelöst ist */

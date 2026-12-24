@@ -1,0 +1,20 @@
+from roboter import *
+
+# beide Pakete einsammeln und dann liefern: er trägt nur eines
+rechts()
+vor()
+vor()
+vor()
+vor()
+vor()
+vor()
+links()
+vor()
+nimm()
+vor()
+vor()
+vor()
+links()
+vor()
+vor()
+nimm()

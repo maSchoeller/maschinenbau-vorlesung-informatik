@@ -211,6 +211,30 @@ async function terminalPruefen(page, g) {
   pruefe(gespeichert === '25', 'Werkbank: „eingaben“ (vorab) bleibt unverändert, getippte Terminal-Eingaben landen nicht darin (' + JSON.stringify(gespeichert) + ')');
 }
 
+/* Der Lauf des alten Programms wird verworfen: Ausgabe leer, Knöpfe frei, nichts trifft später noch ein */
+async function wechselPruefen(page) {
+  const vorher = await codeLesen(page);
+  const ausgangsHash = await page.evaluate(() => location.hash);
+  const knopf = page.locator('#wb-runner .k-runner__bar button', { hasText: 'Ausführen' });
+  await codeSetzen(page, 'print("ALT")\nwhile True:\n    pass\n');
+  await speicherWarten(page);
+  await ausfuehrenKlick(page);
+  await page.waitForFunction(() => /ALT/.test(document.querySelector('#wb-runner .k-runner__out').textContent), null, { timeout: 90000 });
+  await page.locator('[data-wb="neu"]').first().click();
+  await page.waitForFunction(() => window.KursEditor.getValue(document.getElementById('wb-code')) === '', null, { timeout: 5000 });
+  pruefe(await ausgabeText(page) === '' && await statusText(page) === '' && !await knopf.isDisabled(), 'Programmwechsel im Lauf: Ausgabe leer, „Ausführen“ frei');
+  await codeSetzen(page, 'print("NEU")\n');
+  await ausfuehrenKlick(page);
+  await wartenAufEnde(page, 90000);
+  await warte(11000);   /* über das Zeitlimit des alten Laufs hinaus */
+  pruefe(await ausgabeText(page) === 'NEU\n', 'Programmwechsel im Lauf: vom alten Lauf kommt nichts nach (' + JSON.stringify(await ausgabeText(page)) + ')');
+  await mehr(page, 'loeschen');
+  await page.evaluate((h) => { location.hash = h; }, ausgangsHash);
+  await page.waitForFunction(() => /ALT/.test(window.KursEditor.getValue(document.getElementById('wb-code'))), null, { timeout: 5000 });
+  await codeSetzen(page, vorher);
+  await speicherWarten(page);
+}
+
 async function anmelden(context, userId, name) {
   const p = await context.newPage();
   await p.goto(BASIS + '.auth/login/github');
@@ -262,6 +286,9 @@ async function main() {
 
       /* ── 2a. Terminal-Dialog im Einzelnen ─────────────────── */
       await terminalPruefen(page, g);
+
+      /* ── 2a2. Programm wechseln, während ein Lauf noch läuft ── */
+      await wechselPruefen(page);
 
       /* ── 2b. Umschalten auf „vorab eintragen“: wie früher, und nach dem Neuladen gemerkt ── */
       await page.click('#wb-runner .k-imodus__btn[data-modus="vorab"]');

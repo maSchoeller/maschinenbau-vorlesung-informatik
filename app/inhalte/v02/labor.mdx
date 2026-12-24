@@ -492,6 +492,78 @@ Es fehlen 0.50 Euro
 
 </Station>
 
+<Roboterauftrag id="roboter-1" titel="Liegt da was?" sterne="3">
+
+<p class="l-task__intro">Mal liegt ein Paket bereit, mal muss der Roboter erst Ersatz holen.</p>
+
+<Aufgabe art="code" id="rw-1" data-mode="programm">
+
+<div class="a-task__text">
+
+Der Roboter steht links unten und schaut nach rechts. Zwei Felder vor ihm liegt manchmal ein Paket, manchmal nicht. Ein Ersatzpaket liegt immer zwei Felder über dieser Stelle. Das Ziel ist rechts oben und in beiden Lagern gleich.
+
+`paket_da()` ist `True`, wenn auf dem Feld des Roboters ein Paket liegt.
+
+**Auftrag:** Liegt an der Stelle ein Paket, bringt er es zum Ziel, und das Ersatzpaket bleibt liegen. Sonst holt er das Ersatzpaket und bringt es zum Ziel. Erlaubt sind höchstens 27 Befehlszeilen. Jeder Befehl und jedes `if` ist eine Zeile. `else:`, `import` und Kommentare zählen nicht.
+
+</div>
+
+<Roboter welt="labor/rw-1.a.welt.txt labor/rw-1.b.welt.txt" />
+
+<Editor datei="labor/rw-1.vorlage.py" aria-label="Python-Code: Liegt da was?" />
+
+<Python rolle="tests" datei="labor/rw-1.tests.py" />
+
+<Python rolle="solution" datei="labor/rw-1.solution.py" />
+
+<Tipps>
+
+1. Ab welcher Stelle der Fahrt ist es egal, welches Paket der Roboter trägt?
+2. Beide Wege, `if` und `else`, müssen auf demselben Feld und mit derselben Blickrichtung enden.
+3. Zur Stelle fahren. Liegt ein Paket da, nimm es. Sonst hinauf, Ersatz nehmen, zurück und wieder nach rechts drehen. Danach ohne Einrückung zum Ziel.
+
+</Tipps>
+
+</Aufgabe>
+
+</Roboterauftrag>
+
+<Roboterauftrag id="roboter-2" titel="Umleitung" sterne="4">
+
+<p class="l-task__intro">Zwei Stellen auf dem Weg können versperrt sein, jede unabhängig von der anderen.</p>
+
+<Aufgabe art="code" id="rw-2" data-mode="programm">
+
+<div class="a-task__text">
+
+Der Roboter steht links unten und schaut nach rechts. Vor ihm liegt ein Paket, das Ziel ist rechts oben. An zwei Stellen des Weges steht in manchen Lagern ein Regal: in der untersten Reihe und weiter oben vor dem Ziel. Um jede Stelle führt eine Umleitung, die in allen Lagern gleich ist.
+
+`frei()` ist `True`, wenn das Feld vor dem Roboter frei ist.
+
+**Auftrag:** Bring das Paket auf das Ziel. Ist eine der beiden Stellen frei, fährt er dort gerade hindurch, sonst nimmt er die Umleitung. Erlaubt sind höchstens 37 Befehlszeilen. Jeder Befehl und jedes `if` ist eine Zeile. `else:`, `import` und Kommentare zählen nicht.
+
+</div>
+
+<Roboter welt="labor/rw-2.a.welt.txt labor/rw-2.b.welt.txt labor/rw-2.c.welt.txt labor/rw-2.d.welt.txt" />
+
+<Editor datei="labor/rw-2.vorlage.py" aria-label="Python-Code: Umleitung" />
+
+<Python rolle="tests" datei="labor/rw-2.tests.py" />
+
+<Python rolle="solution" datei="labor/rw-2.solution.py" />
+
+<Tipps>
+
+1. Muss der Roboter an der zweiten Stelle noch wissen, was an der ersten los war?
+2. Eine Umleitung soll genau dort enden, wo auch der gerade Weg endet, mit derselben Blickrichtung. Dann geht es für beide gleich weiter.
+3. Paket holen. `if` und `else` für die erste Stelle, dann das gemeinsame Stück, dann `if` und `else` für die zweite Stelle, dann zum Ziel.
+
+</Tipps>
+
+</Aufgabe>
+
+</Roboterauftrag>
+
 <Knobel id="kn-1" titel="Wettlauf mit Vorsprung">
 
 <Aufgabe art="code" id="k-1" data-mode="programm" data-inputs="10|4|5">

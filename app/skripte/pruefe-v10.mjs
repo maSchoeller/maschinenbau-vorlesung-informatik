@@ -156,7 +156,7 @@ try {
   const ergebnis = async (id) => (await aufgabe(id).locator('.a-results, .a-banner').allInnerTexts()).join(' ');
   const datei = (name) => fs.readFileSync(path.join(QUELLE, name), 'utf8');
   /* „Dein Spiel“ hat einen eigenen Erfolgssatz (data-erfolg) */
-  const BESTANDEN = /Alle \d+ Tests bestanden|Dein Spiel läuft\./;
+  const BESTANDEN = /(?:Alle \d+ Tests|Test) bestanden|Dein Spiel läuft\./;
   const laeufe = [['w-stufe2', 'a-stufe2'], ['w-stufe3', 'a-stufe3'], ['r-1', 'a-waermer'], ['w-stufe4', 'a-stufe4'], ['tr-5', 't-5'],
     ['w-raet', 'a-raet'], ['w-ausbau-a', 'a-ausbau-a'], ['w-ausbau-b', 'a-ausbau-b'], ['tr-6', 't-6'], ['tr-7', 't-7']];
   for (const [id, station] of laeufe) {
@@ -170,7 +170,7 @@ try {
       await setze(id, datei(name));
       await aufgabe(id).getByRole('button', { name: 'Prüfen', exact: true }).click();
       await fertig(id);
-      await p.waitForFunction((i) => /Alle \d+ Tests bestanden|Dein Spiel läuft\./.test([...document.querySelectorAll(`.a-task[data-id="${i}"] .a-results, .a-task[data-id="${i}"] .a-banner`)].map((e) => e.textContent).join(' ')), id, { timeout: 60000 }).catch(() => {});
+      await p.waitForFunction((i) => /(?:Alle \d+ Tests|Test) bestanden|Dein Spiel läuft\./.test([...document.querySelectorAll(`.a-task[data-id="${i}"] .a-results, .a-task[data-id="${i}"] .a-banner`)].map((e) => e.textContent).join(' ')), id, { timeout: 60000 }).catch(() => {});
       pruefe(BESTANDEN.test(await ergebnis(id)), name + ' besteht', (await ergebnis(id)).slice(0, 250));
     }
   }

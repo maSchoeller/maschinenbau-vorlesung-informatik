@@ -109,6 +109,7 @@ export function stationDaten(s, seite = 'programmieren') {
     art: s.getAttribute('data-art') || null,
     sterne: zahl(s.getAttribute('data-stars')), minuten: knobel ? null : zahl(s.getAttribute('data-min')),
     extra: leer(s.getAttribute('data-extra')) || null, pruefbar: knobel ? [] : ids, ...(knobel ? { knobel: ids } : {}),
+    ...(s.getAttribute('data-gruppe') ? { gruppe: s.getAttribute('data-gruppe') } : {}),
   };
   return { a, ids, knobel };
 }
@@ -219,7 +220,7 @@ export default function indexBauen() {
     });
 
     /* Aufgaben beider Seiten in Lesereihenfolge, Theorie zuerst */
-    const suchOrt = (a) => `${t.terminLang} ${SEITENNAME[a.seite]}${a.knobel ? ' · Extra' : a.teil === 'B' ? ' · Zu Hause' : ''}`;
+    const suchOrt = (a) => `${t.terminLang} ${SEITENNAME[a.seite]}${a.gruppe === 'roboter' ? ' · Roboterwelt' : a.knobel ? ' · Extra' : a.teil === 'B' ? ' · Zu Hause' : ''}`;
     const sucheAufgabe = (a, url) => { if (t.aktiv) suche.push({ typ: 'aufgabe', titel: a.titel, text: suchOrt(a), url: `${url}#${a.id}`, lektion: t.nr }); };
     const aufgaben = le.querySelectorAll('section.k-uebung').map((s) => {
       const { a } = stationDaten(s, 'theorie');
@@ -263,6 +264,10 @@ export default function indexBauen() {
   /* Gehört ein Eintrag zu einem Entwurf (aktiv: false), nennt die Suche den Termin noch nicht: bis zur Freischaltung steht dort „einem späteren Termin“ */
   const entwurfsNr = new Set(ladeKurs().lektionen.filter((l) => !l.aktiv).map((l) => l.nr));
   for (const e of bib.eintraege || []) suche.push({ typ: 'bibliothek', titel: e.name, text: kuerzen(leer(e.kurz), 140), url: `bibliothek.html#${encodeURIComponent(e.id)}`, lektion: entwurfsNr.has(e.eingefuehrt) ? 'einem späteren Termin' : (e.eingefuehrt || null) });
+
+  /* Kursbefehle: eigene Datei, in der Bibliothek stehen sie als kurs-<name> (editor.js, kursEintraege) */
+  const kurs = JSON.parse(fs.readFileSync(path.join(SITE, 'assets/data/kursbefehle.json'), 'utf8'));
+  for (const b of kurs.befehle) suche.push({ typ: 'bibliothek', titel: `${b.name}() (Kursbefehl)`, text: kuerzen(`${b.tut.charAt(0).toUpperCase()}${b.tut.slice(1)}. Nur auf dieser Lernplattform, nicht im normalen Python.`, 140), url: `bibliothek.html#kurs-${b.name}`, lektion: `V${String(b.ab).padStart(2, '0')}` });
 
   const glossarListe = glossar.liste();
   for (const g of glossarListe) suche.push({ typ: 'glossar', titel: g.begriff, text: (g.formen ? 'Auch: ' + g.formen.join(', ') + '. ' : '') + kuerzen(g.erklaerung, 140), url: `glossar.html#${g.id}`, lektion: g.lektion });
