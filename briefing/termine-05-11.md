@@ -167,12 +167,12 @@ Gezählt: 8.
 
 Alle Kennungen beginnen mit `g-`, auch Stationen, Abschnitte und Quizze (`v11-g-theorie`, `v11-g-auftakt`, `v11-g-praxis`), weil V11 früher anderen Inhalt hatte. Nur Großbuchstaben A bis Z, Leerzeichen bleiben stehen, keine Umlaute.
 
-Roter Faden: Eine verschlüsselte Nachricht hängt am Anfang des Termins. Am Ende kann sie jede und jeder selbst lesen. Die Nachricht ist freundlich und nennt keine Personen.
+Roter Faden: Eine verschlüsselte Nachricht hängt am Anfang des Termins. Am Ende kann sie jede und jeder selbst lesen. Sie lautet `HPC OLD WTPDE VLYY ACZRCLXXTPCPY` (Schlüssel 11: WER DAS LIEST KANN PROGRAMMIEREN). Klartext und Schlüssel stehen nirgends auf der Seite, auch nicht in Tipps. Die Videos benutzen eine andere Nachricht (GUT GEMACHT, Schlüssel 7), Beispiele auf den Seiten also auch nicht die 11.
 
 **Theorie**
 1. Zeichen sind Zahlen (`g-zeichen`), Baustein `zeichen` aus Termin 10. Wiederholt: ein Byte, Lesarten, Hex. **`g-codes`** Übung.
 2. Verschieben: die Cäsar-Verschlüsselung (`g-caesar`). **Neuer Baustein `scheibe`:** zwei Alphabete auf einer drehbaren Scheibe, ziehbar und mit Tasten bedienbar, dazu ein Text, der sich mitändert. **`g-scheibe`** Übung: von Hand ver- und entschlüsseln.
-3. Knacken und Schlüssel (`g-schluessel`): 25 Schlüssel sind schnell probiert; der häufigste Buchstabe verrät viel. Rückgriff auf XOR aus Termin 06: Mit einem zufälligen Schlüssel, der so lang ist wie die Nachricht und nur einmal benutzt wird, bleibt nichts zu raten. Offene Frage: Wie kommt der Schlüssel zum Empfänger? (2. Semester.)
+3. Knacken und Schlüssel (`g-schluessel`): 25 Schlüssel sind schnell probiert; der häufigste Buchstabe verrät viel. Rückgriff auf XOR aus Termin 06: Mit einem zufälligen Schlüssel, der so lang ist wie die Nachricht und nur einmal benutzt wird, hilft Durchprobieren nicht mehr. (Bleiben die Leerzeichen stehen, sieht man weiterhin die Wortlängen. Das ist eine gute Frage an die Gruppe.) Offene Frage: Wie kommt der Schlüssel zum Empfänger? (2. Semester.)
 4. Prüf dich: Theorie (5 Fragen).
 
 **Programmieren**
