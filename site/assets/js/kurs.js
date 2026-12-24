@@ -1150,6 +1150,9 @@ _result
     }
     function warte(prompt) {
       t.waiting = true;
+      /* Während des Ladens oder Rechnens wurde der Code geändert: Der Dialog gehörte zum alten Programm */
+      var alt = cfg.veraltet && cfg.veraltet();
+      if (alt) { ctl.abort(alt); return; }
       put(prompt); t.shown += prompt;
       var name = prompt.replace(/\s+$/, '').replace(/[:\s]+$/, '') || 'Eingabe für input()';
       var inp = el('input', { type: 'text', class: 'k-term__in', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'send', 'aria-label': name + ' (Eingabe: Enter sendet, Escape bricht ab)' });
@@ -1167,8 +1170,13 @@ _result
       zeile.appendChild(inp);
       out.appendChild(zeile);
       ansEnde(out);
-      try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); }
-      try { inp.scrollIntoView({ block: 'nearest' }); } catch (e) { /* egal */ }
+      /* Wer inzwischen in einem anderen Feld tippt, behält den Fokus; das eigene Programm gibt ihn an die Eingabe weiter */
+      var a = document.activeElement, eigen = out.closest('.k-runner, .a-task');
+      var woanders = a && a !== document.body && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) && !(eigen && eigen.contains(a));
+      if (!woanders) {
+        try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); }
+        try { inp.scrollIntoView({ block: 'nearest' }); } catch (e) { /* egal */ }
+      }
       if (cfg.onWait) cfg.onWait(prompt);
     }
     function senden(v) {
@@ -1517,8 +1525,8 @@ _result
       if (!result.parentNode) predict.appendChild(result);
       var optsOrig = $$('.k-predict__opts button', predict);
       var opts = mische(optsOrig.slice());
-      /* Mit eigenen Eingaben kann die Ausgabe von der Frage abweichen: dann nicht auf die Ausgabe zeigen */
-      var falschText = INPUT_RE.test(original) ? ' Das stimmt nicht. ' : ' Die Ausgabe sieht anders aus. ';
+      /* Mit eigenen Eingaben kann die Ausgabe von der Frage abweichen: dann nicht auf die Ausgabe zeigen; ebenso bei geändertem Code */
+      var neutral = ' Das stimmt nicht. ', falschText = INPUT_RE.test(original) ? neutral : ' Die Ausgabe sieht anders aus. ';
       platzVorab(result, opts, expl, falschText);
       /* Bearbeitungsstand: tipp:<Kennung des Inhalts> = {v, t (gewählte Antwort), g (Programm lief danach)} */
       var frage = $('.k-predict__q', predict);
@@ -1530,7 +1538,7 @@ _result
           opts.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
           predicted = b;
           if (vorhersageLief) zeigeTipp();   // das Programm lief schon: neue Antwort gleich auswerten
-          if (!running) status.textContent = vorhersageLief ? '' : 'Tipp gespeichert. Jetzt ausführen.';
+          if (!running && !(term && term.waiting())) status.textContent = vorhersageLief ? '' : 'Tipp gespeichert. Jetzt ausführen.';
           knoepfe();
           syncStdinBox(); syncReset();
           stVorhersage.aendern(tippStand);
@@ -1540,7 +1548,7 @@ _result
         var good = predicted.hasAttribute('data-correct');
         var res = $('.k-predict__result', predict);
         platzFrei(res);
-        res.appendChild(el('strong', { text: good ? 'Dein Tipp „' + predicted.textContent + '“ stimmt. ' : 'Dein Tipp war „' + predicted.textContent + '“.' + falschText }));
+        res.appendChild(el('strong', { text: good ? 'Dein Tipp „' + predicted.textContent + '“ stimmt. ' : 'Dein Tipp war „' + predicted.textContent + '“.' + (curCode() === original ? falschText : neutral) }));
         var ex = $('.k-predict__expl', predict);
         if (ex) { var c = el('span'); c.innerHTML = ex.innerHTML; res.appendChild(c); }
       };
@@ -1585,7 +1593,7 @@ _result
     function knoepfe() {
       var zu = !!warte || !!(predict && !predicted);
       runBtn.disabled = !!running || zu;
-      stepBtn.disabled = zu;
+      stepBtn.disabled = !!running || zu;
       resetBtn.disabled = !!running;
       runBtn.classList.toggle('k-btn--ghost', !(predict && predicted && !vorhersageLief));
     }
@@ -1631,9 +1639,10 @@ _result
             onErr: function (t) { cap(t, 'err'); }
           }, rich)).then(function (r) { rich.finish(); return r; }, function (e) { rich.finish(); throw e; });
         },
+        veraltet: function () { return curCode() !== termCode ? 'Code geändert. Starte das Programm neu mit „Ausführen“.' : null; },
         onWait: function () {
           laeuft(false); abortBtn.hidden = false;
-          status.textContent = vizNachLauf ? 'Tippe die Eingaben, danach startet Schritt für Schritt.' : 'wartet auf Eingabe';
+          status.textContent = vizNachLauf ? 'Tippe erst die Eingaben.' : 'wartet auf Eingabe';
         },
         onResume: function () { laeuft(true); abortBtn.hidden = true; busyStatus('läuft …'); },
         onEnd: function (r) {
@@ -1645,7 +1654,7 @@ _result
         },
         onAbort: function (text) {
           abortBtn.hidden = true; vizNachLauf = false;
-          if (text) { append('(' + text + ')\n', 'sys'); status.textContent = text; }
+          if (text) { append('(' + text + ')\n', 'sys'); status.textContent = text.split('.')[0]; }   // der ganze Satz steht in der Ausgabe
           laeuft(false);
         }
       });
@@ -1693,7 +1702,7 @@ _result
       if (term && term.complete() && termCode === code) { openViz(code, { inputs: term.inputs() }); return; }
       if (term && term.waiting() && termCode === code) {
         vizNachLauf = true;
-        status.textContent = 'Tippe die Eingaben, danach startet Schritt für Schritt.';
+        status.textContent = 'Tippe erst die Eingaben.';
         return;
       }
       if (running || runBtn.disabled) return;

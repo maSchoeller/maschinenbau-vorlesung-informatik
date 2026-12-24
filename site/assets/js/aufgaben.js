@@ -1095,7 +1095,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
         /* Terminal-Modus: Eingaben des letzten vollständigen Laufs desselben Codes; sonst erst der Dialog, dann der Visualisierer */
         if (termMode()) {
           if (term && term.complete() && termCode === ta.value) { openViz({ inputs: term.inputs() }); return; }
-          if (term && term.waiting() && termCode === ta.value) { vizNachLauf = true; ui.status.textContent = 'Tippe die Eingaben, danach startet Schritt für Schritt.'; return; }
+          if (term && term.waiting() && termCode === ta.value) { vizNachLauf = true; ui.status.textContent = 'Tippe erst die Eingaben.'; return; }
           if (running) return;
           doRun({ viz: true });
           return;
@@ -1168,7 +1168,8 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
     function busy(on, text) {
       if (on && !running) hatteFokus = [runBtn, checkBtn, submitBtn].indexOf(document.activeElement) >= 0 ? document.activeElement : null;
       running = on;
-      [runBtn, checkBtn, submitBtn].forEach(function (b) { if (b) b.disabled = on; });
+      /* Auch „Zurücksetzen“ und „Meinen Code laden“: sonst stünde das Ergebnis des alten Laufs unter dem neuen Code */
+      [runBtn, checkBtn, submitBtn, resetBtn, ladeBtn].forEach(function (b) { if (b) b.disabled = on; });
       /* Ein gesperrter Knopf verliert den Tastaturfokus: nach dem Lauf zurückgeben, wenn er nirgends sonst steht */
       if (!on && hatteFokus) { if (document.activeElement === document.body) hatteFokus.focus({ preventScroll: true }); hatteFokus = null; }
       ui.status.innerHTML = '';
@@ -1198,9 +1199,10 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
           var cap = KP.kappe ? KP.kappe(sink) : sink;
           return runPython('run', termCode, inputs, '', mode, timeout, { py: rich, files: dataFiles, welten: welten(), term: seed, onLine: function (t) { cap(t); }, onErr: function (t) { cap(t, 'err'); } });
         },
+        veraltet: function () { return ta.value !== termCode ? 'Code geändert. Starte das Programm neu mit „Ausführen“.' : null; },
         onWait: function () {
           busy(false); abortBtn.hidden = false;
-          ui.status.textContent = vizNachLauf ? 'Tippe die Eingaben, danach startet Schritt für Schritt.' : 'wartet auf deine Eingabe';
+          ui.status.textContent = vizNachLauf ? 'Tippe erst die Eingaben.' : 'wartet auf deine Eingabe';
         },
         onResume: function () { abortBtn.hidden = true; busy(true, 'läuft …'); },
         onEnd: function (r) {
@@ -1506,13 +1508,13 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       if (running) return;
       if (gaps.some(function (g) { return !g.inp.value.trim(); })) { ui.status.textContent = 'Fülle erst alle Lücken.'; return; }
       var hatteFokus = document.activeElement === checkBtn;
-      running = true; checkBtn.disabled = true; ui.status.innerHTML = '';
+      running = true; checkBtn.disabled = resetBtn.disabled = true; ui.status.innerHTML = '';
       ui.status.appendChild(el('span', { class: 'k-spinner', 'aria-hidden': 'true' }));
       ui.status.appendChild(document.createTextNode(window.KursPy && !window.KursPy.worker ? 'Python lädt (einmalig 10 MB) …' : 'läuft …'));
       gaps.forEach(function (g) { g.inp.classList.remove('is-ok', 'is-bad'); });
       var geprueft = assemble();
       runPython('test', geprueft, [], tests, mode, timeout, { files: window.KursPy && window.KursPy.parseFiles ? window.KursPy.parseFiles(root.getAttribute('data-files')) : [] }).then(function (r) {
-        running = false; checkBtn.disabled = false; ui.status.textContent = '';
+        running = false; checkBtn.disabled = resetBtn.disabled = false; ui.status.textContent = '';
         if (hatteFokus && document.activeElement === document.body) checkBtn.focus({ preventScroll: true });   // gesperrte Knöpfe verlieren den Fokus
         var all = renderResults(ui, r, root, timeout);
         protokollLauf(root, r, all, geprueft);
