@@ -80,6 +80,7 @@ const touchIcon = gibtPublic('app/icons/apple-touch-icon.png');
   {stylesheets.map((h) => <link rel="stylesheet" href={h}>)}
   {(p.kopfStile ?? []).map((s) => <Fragment set:html={s} />)}
   {dateien.css.map((c) => <link rel="stylesheet" href={appUrl(basis, c)}>)}
+  {L && <link rel="stylesheet" href={`${basis}assets/css/beamer.css`}>}
 </head>
 <body {...attrs}>
   <a class="app-skip" href="#inhalt">Zum Inhalt springen</a>
@@ -112,5 +113,6 @@ const touchIcon = gibtPublic('app/icons/apple-touch-icon.png');
   {dateien.frueh.map((s) => <script is:inline src={appUrl(basis, s)}></script>)}
   {(p.bestandSkripte ?? []).map((s) => <Fragment set:html={s} />)}
   {dateien.defer.map((s) => <script is:inline src={appUrl(basis, s)} defer></script>)}
+  {L && <script is:inline src={`${basis}assets/js/beamer.js`} defer></script>}
 </body>
 </html>

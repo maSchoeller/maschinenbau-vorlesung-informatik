@@ -292,6 +292,7 @@ body.app--termin { --app-rail-w: 0px; --app-bar-h: calc(48px + env(safe-area-ins
 .app--termin .app-bar .kb-toggle--bar { min-height: 44px; }
 .app--termin .app-darstellung__knopf { width: 44px; height: 44px; }
 .app-aufgaben { flex: none; display: flex; align-items: center; }
+.app-aufgaben [data-app-abschnitt] { min-width: 3ch; text-align: center; }
 .app-aufgaben__liste {
   flex: none; display: inline-flex; align-items: center; gap: 4px; min-width: 44px; min-height: 44px; padding: 0 8px;
   font: inherit; font-weight: 700; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; color: var(--text);
@@ -324,9 +325,13 @@ body.app--termin { --app-rail-w: 0px; --app-bar-h: calc(48px + env(safe-area-ins
 /* Befehls-Bibliothek: Überlagerung von rechts, die Fläche behält ihre Breite */
 html.kb-open body.app.app--termin { margin-right: 0; }
 
-/* Theorie: eine Spalte in Lesebreite, das Inhaltsverzeichnis hinter „Inhalt“ */
+/* Theorie: eine Spalte, die Abschnittsliste hinter „2/6“. Text bleibt in Lesebreite, Bausteine, Tabellen und Übungen
+   nutzen die ganze Spalte. */
 body.app.app--termin .l-page { display: block; }
-body.app.app--termin .l-content { max-width: 62rem; margin: 0 auto; padding-top: var(--sp-5); }
+body.app.app--termin .l-content { --k-measure: 44rem; max-width: 66rem; margin: 0 auto; padding-top: var(--sp-5); }
+body.app.app--termin .l-content :is(.k-section, .k-title, .k-next, .k-try, .k-uebung, .k-explorable) > :is(p, h2, h3, h4, ul:not([class]), ol:not([class]), blockquote, pre, details, .hinweis, .k-title__list, .k-title__lead, .k-copy, .k-formula, .k-quiz, .k-done, .k-predict, .k-try:not(:has(.a-task)), h1, .k-explorable__lead) { max-width: var(--k-measure); margin-left: auto; margin-right: auto; }
+body.app.app--termin .l-content .k-section { scroll-margin-top: calc(var(--app-bar-h) + var(--sp-3)); }
+body.app.app--termin .app-weiter { max-width: 44rem; margin-left: auto; margin-right: auto; }
 body.app.app--termin .k-toc {
   position: fixed; top: calc(var(--app-bar-h) + 4px); right: 8px; z-index: 136; width: min(360px, calc(100vw - 16px));
   max-height: calc(100vh - var(--app-bar-h) - 16px); overflow-y: auto; box-sizing: border-box; padding: var(--sp-4);

@@ -56,3 +56,18 @@ test('Arbeitsfläche: Feld mindestens 16 px, Teiler rastet bei 0, 40 und 60 Proz
   for (const wort of ["'Im Termin'", "'Zu Hause weiter'", "'Extra'"]) assert.ok(LABOR_JS.includes(wort), wort);
   assert.doesNotMatch(LABOR_JS, /['"](Teil [AB]|Training|Knobelaufgaben ansehen)/);
 });
+
+test('Theorie und Beamer: Abschnittsliste im Kopf, Beamer-Modus auf Terminseiten eingebunden', () => {
+  const SHELL = lies(PUBLIC_APP, 'shell.js');
+  for (const attr of ['data-app-abschnitt', 'data-abschnitt-vor', 'data-abschnitt-nach']) {
+    assert.match(KOPF, new RegExp(`\\s${attr}[\\s>=]`), attr);
+    assert.ok(SHELL.includes(`[${attr}]`), `shell.js sucht [${attr}]`);
+  }
+  assert.doesNotMatch(KOPF, /rel="(prev|next)"/, 'keine Pfeile zum Nachbartermin neben den Abschnittspfeilen');
+  assert.match(LAYOUT, /L && .*assets\/css\/beamer\.css/);
+  assert.match(LAYOUT, /L && .*assets\/js\/beamer\.js/);
+  const beamer = lies(SITE, 'assets', 'js', 'beamer.js');
+  for (const wort of ["get('beamer') === '1'", "'Escape'", "'ArrowRight'", "'PageDown'"]) assert.ok(beamer.includes(wort), wort);
+  const css = lies(SITE, 'assets', 'css', 'beamer.css');
+  for (const weg of ['.app-bar', '.app-rail', '.a-badge', '.a-progress', '.k-done', '.l-task__status', '.kp-hinweis']) assert.ok(css.includes(weg), `${weg} im Beamer-Modus weg`);
+});

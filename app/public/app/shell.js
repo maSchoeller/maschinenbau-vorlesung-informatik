@@ -100,6 +100,35 @@
   ueberlagerung($('[data-app-menue]'), $('.app-rail'), 'app--menue');
   ueberlagerung($('[data-app-inhalt]'), $('.app--termin .k-toc'), 'app--inhalt');
 
+  /* ── Theorie: „2/6“ und Blättern durch die Abschnitte ────── */
+  var inhaltKnopf = $('[data-app-inhalt]');
+  var abschnitte = inhaltKnopf ? $$('.k-section[data-section]') : [];
+  if (abschnitte.length) {
+    var zaehler = $('[data-app-abschnitt]'), davor = $('[data-abschnitt-vor]'), danach = $('[data-abschnitt-nach]');
+    var stelleAlt = null, wartet = false;
+    var ziel = function (pfeil, s) {
+      if (s) { pfeil.setAttribute('href', '#' + s.id); pfeil.removeAttribute('aria-disabled'); }
+      else { pfeil.removeAttribute('href'); pfeil.setAttribute('aria-disabled', 'true'); }
+    };
+    /* Der laufende Abschnitt ist der letzte, dessen Anfang im oberen Drittel oder darüber liegt; -1 = noch im Seitenkopf */
+    var zaehlen = function () {
+      wartet = false;
+      var grenze = window.innerHeight / 3, i = -1;
+      abschnitte.forEach(function (s, n) { if (s.getBoundingClientRect().top <= grenze) i = n; });
+      if (window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) i = abschnitte.length - 1;
+      if (i === stelleAlt) return;
+      stelleAlt = i;
+      var nr = Math.max(i, 0) + 1;
+      zaehler.textContent = nr + '/' + abschnitte.length;
+      inhaltKnopf.setAttribute('aria-label', 'Abschnitt ' + nr + ' von ' + abschnitte.length + ', Liste der Abschnitte');
+      ziel(davor, abschnitte[i - 1]);
+      ziel(danach, abschnitte[i + 1]);
+    };
+    window.addEventListener('scroll', function () { if (!wartet) { wartet = true; requestAnimationFrame(zaehlen); } }, { passive: true });
+    window.addEventListener('resize', zaehlen);
+    zaehlen();
+  }
+
   /* ── Panel ───────────────────────────────────────────────── */
   var panelEl = $('[data-app-slot="panel"]');
   var tutorKnopf = $('[data-app-aktion="tutor"]');
