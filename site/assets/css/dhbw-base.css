@@ -86,6 +86,8 @@
   --border:       #D1D5DB;   /* Rahmen */
   --linie-stark:  #9CA3AF;   /* Rahmen beim Überfahren */
   --linie-feld:   #6B7280;   /* Rahmen von Eingabefeldern, Kontrast >= 3:1 */
+  --pixel-an:     #1A1A1A;   /* Pixelbild: Schwarz bleibt schwarz, auch dunkel */
+  --pixel-aus:    #FFFFFF;
   --k-focus:      #1A1A1A;
 
   /* Status: Text, heller Hintergrund, Linie; Fläche = gefüllt mit --auf-farbe */
@@ -161,7 +163,7 @@
 
   /* Radien & Schatten */
   --r-sm:   4px;
-  --r-base: 6px;
+  --r-base: 8px;
   --r-card: 8px;
   --shadow-card:   0 2px 8px rgba(0,0,0,0.08);
   --shadow-raised: 0 4px 16px rgba(0,0,0,0.12);
@@ -205,6 +207,8 @@
     --border:       #3D434B;
     --linie-stark:  #6B737E;
     --linie-feld:   #8A929C;
+    --pixel-an:     #1A1A1A;   /* Pixelbild: Schwarz bleibt schwarz, auch dunkel */
+    --pixel-aus:    #FFFFFF;
     --k-focus:      #ECEEF1;
 
     --k-ok:         #5BD08F;
@@ -267,6 +271,8 @@
     --border:       #3D434B;
     --linie-stark:  #6B737E;
     --linie-feld:   #8A929C;
+    --pixel-an:     #1A1A1A;   /* Pixelbild: Schwarz bleibt schwarz, auch dunkel */
+    --pixel-aus:    #FFFFFF;
     --k-focus:      #ECEEF1;
 
     --k-ok:         #5BD08F;

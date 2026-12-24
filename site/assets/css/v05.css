@@ -63,109 +63,23 @@
 .pap__cap { font-family: var(--dhbw-font); font-size: var(--fs-sm); font-weight: 600; color: var(--k-muted); margin: 0 0 var(--sp-2); }
 
 /* ── Bausteine von Termin 05: byte, range, summe ─────────────────
-   Ruhiger DHBW-Stil wie v04.css. Zustand steht immer auch als Wort, Zeichen oder Linienstärke da, nie nur als Farbe.
-   Nur Desktop und Tablet (ab 768 px). */
-[class^="v05-"][hidden], [class*=" v05-"][hidden] { display: none; }
-.v05-titel { margin: 0 0 var(--sp-1); font-size: var(--fs-sm); font-weight: 600; color: var(--k-muted); }
-.v05-knoepfe { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-3); }
-.v05-knopf, .v05-aktion {
-  min-height: 44px; min-width: 44px; padding: var(--sp-2) var(--sp-4); font: inherit; font-weight: 600; color: var(--text); background: var(--surface); cursor: pointer;
-  border: 2px solid var(--text); border-radius: var(--r-base);
-}
-.v05-knopf.is-code { font-family: var(--font-mono, ui-monospace, Consolas, monospace); }
-.v05-knopf[aria-pressed="true"] { background: var(--red-tint); border-color: var(--red-dark); box-shadow: inset 0 -4px 0 var(--red-dark); }
-.v05-aktion { background: var(--text); color: var(--surface); }
-.v05-aktion--leise { background: var(--surface); color: var(--text); }
-.v05-aktion.is-aus, .v05-knopf.is-aus { opacity: .5; cursor: default; text-decoration: line-through; }
-.v05-aktionen { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin: var(--sp-3) 0; }
-.v05-jetzt { margin: 0 0 var(--sp-3); font-weight: 600; }
-.v05-rechnung { margin: 0 0 var(--sp-2); font-weight: 700; font-variant-numeric: tabular-nums; }
-.v05-hinweis { margin: 0; font-weight: 600; }
-.v05-meldung { margin: 0 0 var(--sp-3); padding: var(--sp-3) var(--sp-4); font-weight: 700; color: var(--k-bad); border-left: 6px solid var(--k-bad); background: var(--red-tint); }
-.v05-code, .v05-ausgabe, .v05-prog, .v05-forzeile, .v05-byte { font-family: var(--font-mono, ui-monospace, Consolas, monospace); }
-.v05-ausgabe { margin: 0 0 var(--sp-3); padding: var(--sp-2) var(--sp-3); min-height: 3em; background: var(--canvas); border-left: 4px solid var(--k-line); overflow-x: auto; }
-.v05-feldzeile { display: grid; gap: var(--sp-1); margin-bottom: var(--sp-3); max-width: 240px; }
-.v05-feldzeile label { font-size: var(--fs-sm); font-weight: 600; }
-.v05-feld { font: inherit; min-height: 44px; padding: var(--sp-2) var(--sp-3); color: var(--text); background: var(--surface); border: 2px solid var(--text); border-radius: var(--r-base); max-width: 100%; font-variant-numeric: tabular-nums; }
-.v05-feld[aria-invalid="true"] { border-color: var(--k-bad); box-shadow: inset 0 -4px 0 var(--k-bad); }
-.v05-feld--eng { width: 5.5em; }
-.v05-auswahlzeile { display: grid; gap: var(--sp-1); margin-bottom: var(--sp-4); }
-.v05-auswahlzeile label { font-size: var(--fs-sm); font-weight: 600; }
-.v05-auswahl { font: inherit; min-height: 44px; padding: var(--sp-2) var(--sp-3); color: var(--text); background: var(--surface); border: 2px solid var(--text); border-radius: var(--r-base); max-width: 100%; }
-
-/* Schalter (an oder aus, mit Wort) */
-.v05-schalterreihe { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin: var(--sp-3) 0; }
-.v05-schalter {
-  display: grid; justify-items: center; gap: var(--sp-2); min-width: 104px; min-height: 44px; padding: var(--sp-3) var(--sp-4);
-  font: inherit; font-weight: 600; color: var(--text); background: var(--surface); cursor: pointer; border: 2px solid var(--text); border-radius: var(--r-base);
-}
-.v05-schalter__hebel, .v05-bit__hebel { position: relative; width: 56px; height: 28px; border-radius: 14px; background: var(--k-line); border: 2px solid var(--text); }
-.v05-schalter__hebel::after, .v05-bit__hebel::after { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: var(--text); }
-.v05-schalter.is-an, .v05-bit.is-an { border-color: var(--red-dark); background: var(--red-tint); }
-.v05-schalter.is-an .v05-schalter__hebel, .v05-bit.is-an .v05-bit__hebel { background: var(--red-dark); border-color: var(--red-dark); }
-.v05-schalter.is-an .v05-schalter__hebel::after, .v05-bit.is-an .v05-bit__hebel::after { left: 30px; background: var(--surface); }
-.v05-schalter__name { font-size: var(--fs-sm); }
-
-/* Byte: acht Schalter in zwei Vierergruppen */
-.v05-byte-bau { display: grid; gap: var(--sp-2); }
-.v05-bitreihe { display: flex; flex-wrap: wrap; gap: var(--sp-5); margin: var(--sp-3) 0; }
-.v05-bitgruppe { display: flex; gap: var(--sp-2); padding-top: var(--sp-2); border-top: 3px solid var(--k-line); }
-.v05-bit {
-  display: grid; justify-items: center; gap: var(--sp-2); min-width: 64px; min-height: 44px; padding: var(--sp-3) var(--sp-2);
-  font: inherit; font-weight: 600; color: var(--text); background: var(--surface); cursor: pointer; border: 2px solid var(--text); border-radius: var(--r-base);
-}
-.v05-bit[aria-disabled="true"] { cursor: default; }
-.v05-bit__wert { font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
-.v05-bit__hebel { width: 40px; }
-.v05-bit.is-an .v05-bit__hebel::after { left: 14px; }
-.v05-bit__ziffer { font-size: 1.25em; font-variant-numeric: tabular-nums; }
-.v05-anzeige { margin-top: var(--sp-2); }
-.v05-grossweg { margin: 0 0 var(--sp-3); }
-.v05-gross { font-size: 2.6em; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.v05-bytezeile { margin: 0 0 var(--sp-3); }
-.v05-byte { font-size: 1.5em; font-weight: 700; letter-spacing: .08em; }
-
-/* range */
-.v05-range-bau { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--sp-4) var(--sp-5); align-items: start; }
-.v05-stufen { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-3); }
-.v05-stufen__name { min-width: 4.5em; font-weight: 600; }
-.v05-stufe { padding: var(--sp-2) var(--sp-3); font-size: 1.25em; }
-.v05-stufe__wert { min-width: 2em; text-align: center; font-size: 1.4em; font-weight: 700; font-variant-numeric: tabular-nums; }
-.v05-forwrap { margin: 0 0 var(--sp-2); }
-.v05-forzeile { font-size: 1.2em; font-weight: 700; }
-.v05-kurz { margin: 0 0 var(--sp-2); font-weight: 600; font-family: var(--font-mono, ui-monospace, Consolas, monospace); }
-.v05-kaesten { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-3) 0; padding: 0; list-style: none; }
-.v05-kasten { display: grid; justify-items: center; min-width: 44px; min-height: 44px; align-content: center; padding: var(--sp-2) var(--sp-3); font-weight: 700; font-variant-numeric: tabular-nums; background: var(--surface); border: 2px solid var(--text); border-radius: var(--r-base); }
-.v05-kasten.is-fertig { background: var(--canvas); border-color: var(--k-muted); font-weight: 600; }
-.v05-kasten.is-jetzt { background: var(--red-tint); border-color: var(--red-dark); border-width: 4px; box-shadow: inset 0 -4px 0 var(--red-dark); }
-.v05-kasten--stopp { border-style: dashed; border-color: var(--k-muted); color: var(--k-muted); background: transparent; }
-.v05-kasten--stopp s { text-decoration-thickness: 3px; }
-.v05-kasten__text { font-size: var(--fs-sm); font-weight: 600; }
-.v05-raute { margin: var(--sp-3) 0; font-weight: 700; }
-.v05-code { margin: 0 0 var(--sp-2); padding: var(--sp-3); background: var(--code-bg); color: var(--code-text); border-radius: var(--r-base); overflow-x: auto; }
-
-/* summe: Programm mit markierter Zeile, Tabelle, Ausgabe */
-.v05-summe { display: grid; grid-template-columns: minmax(300px, 1.1fr) minmax(0, 1fr); gap: var(--sp-5); align-items: start; }
-.v05-werte { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
-.v05-feldzeile--eng { margin-bottom: 0; max-width: none; }
-.v05-prog { margin: var(--sp-3) 0 0; padding: var(--sp-2) 0; background: var(--code-bg); color: var(--code-text); border-radius: var(--r-base); overflow-x: auto; font-size: var(--fs-sm); }
-.v05-zeile { display: flex; gap: var(--sp-3); padding: 2px var(--sp-3); border-left: 6px solid transparent; white-space: pre; }
-.v05-zeile__nr { flex: none; width: 1.6em; text-align: right; color: var(--code-dim); font-variant-numeric: tabular-nums; }
-.v05-zeile.is-jetzt { background: var(--code-jetzt-bg); border-left-color: var(--code-mark); font-weight: 700; }
-.v05-zeile.is-jetzt .v05-zeile__nr { color: var(--auf-farbe); }
-.v05-zeile.is-fehler { background: var(--code-fehler-bg); border-left-color: var(--code-err); text-decoration: underline wavy var(--code-err); text-underline-offset: 3px; }
-.v05-tabelle-host { max-height: 18em; overflow: auto; margin-bottom: var(--sp-3); }
-.v05-tabelle { margin: 0; width: 100%; }
-.v05-tabelle th, .v05-tabelle td { text-align: center; font-variant-numeric: tabular-nums; }
-.v05-tabelle tbody th { border-bottom: 1px solid var(--border); font-weight: 600; }
-.v05-tabelle tbody tr.is-jetzt th, .v05-tabelle tbody tr.is-jetzt td { background: var(--red-tint); font-weight: 700; box-shadow: inset 0 -2px 0 var(--red); }
-
-@media (max-width: 1099px) { .v05-range-bau, .v05-summe { grid-template-columns: minmax(0, 1fr); } }
-/* Schmaler Inhalt (breites Tutor-Panel): einspaltig wie unter 1100 px */
-html.app-eng .v05-range-bau, html.app-eng .v05-summe { grid-template-columns: minmax(0, 1fr); }
-@media (prefers-reduced-motion: no-preference) {
-  .v05-schalter__hebel, .v05-schalter__hebel::after, .v05-bit__hebel, .v05-bit__hebel::after { transition: background-color .15s, left .15s, border-color .15s; }
-}
+   Bedienteile kommen aus kurs.css (.b-…). Hier steht nur, was es nur in diesem Termin gibt. */
+.v05-modus { min-height: 50px; }
+.v05-pixel { display: flex; gap: 5px; margin-top: 10px; }
+.v05-pixel > i { flex: 1 1 0; max-width: 62px; height: 26px; box-sizing: border-box; background: var(--pixel-aus); border: 1px solid var(--linie-feld); }
+.v05-pixel > i.is-an { background: var(--pixel-an); }
+.v05-pixel > i:nth-child(5) { margin-left: 14px; }
+.v05-forzeile { margin-left: auto; font-family: var(--dhbw-font-mono); font-weight: 500; }
+.v05-while { margin-top: 4px; }
+.v05-punkte { gap: 8px; }
+.v05-punkte > .b-feld--zahl { width: 52px; }
+.v05-aus { height: 88px; }
+/* Die Mitschrift ist so hoch wie Programm und Ausgabe daneben und scrollt in sich. */
+.v05-lauf { align-items: stretch; }
+.v05-lauf .b-code { font-size: .8125rem; }
+.v05-tafel :is(th, td) { padding-inline: 4px; }
+.v05-tafel { height: 0; min-height: 100%; }
+@container baustein (max-width: 600px) { .v05-tafel { height: 216px; min-height: 0; } }
 
 /* Zwei Pläne nebeneinander (Lerneinheit, Abschnitt 2: while-Form und Zählschleife) */
 .v05-planpaar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; align-items: start; }

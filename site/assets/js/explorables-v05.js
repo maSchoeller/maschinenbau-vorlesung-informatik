@@ -237,11 +237,11 @@
     (kinder || []).forEach(function (c) { if (c) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
     return n;
   }
-  /* Knopfgruppe mit „gedrückt“-Zustand */
+  /* Umschalter: eins von mehreren, das gewählte ist „gedrückt“ */
   function knopfgruppe(label, eintraege, aktiv, fn) {
-    var gruppe = el('div', { class: 'v05-knoepfe', role: 'group', 'aria-label': label }), knoepfe = [];
+    var gruppe = el('div', { class: 'b-seg' + (eintraege[0].code ? ' is-code' : ''), role: 'group', 'aria-label': label }), knoepfe = [];
     eintraege.forEach(function (e) {
-      var b = el('button', { type: 'button', class: 'v05-knopf' + (e.code ? ' is-code' : ''), 'aria-pressed': 'false', text: e.text });
+      var b = el('button', { type: 'button', 'aria-pressed': 'false', text: e.text });
       if (e.aria) b.setAttribute('aria-label', e.aria);
       b.addEventListener('click', function () { setze(e.wert); fn(e.wert); });
       knoepfe.push({ b: b, wert: e.wert });
@@ -249,260 +249,226 @@
     });
     function setze(wert) { knoepfe.forEach(function (k) { k.b.setAttribute('aria-pressed', k.wert === wert ? 'true' : 'false'); }); }
     setze(aktiv);
-    return { gruppe: gruppe, setze: setze };
+    return { gruppe: gruppe, setze: setze, sperre: function (aus) { knoepfe.forEach(function (k) { k.b.disabled = !!aus; }); } };
   }
   function schalterKnopf(text, fn) {
-    var b = el('button', { type: 'button', class: 'v05-schalter', role: 'switch', 'aria-checked': 'false' });
-    var z = el('span', { class: 'v05-schalter__zustand', 'aria-hidden': 'true' });
-    b.appendChild(el('span', { class: 'v05-schalter__name', text: text }));
-    b.appendChild(el('span', { class: 'v05-schalter__hebel', 'aria-hidden': 'true' }));
-    b.appendChild(z);
+    var b = el('button', { type: 'button', class: 'b-schalter', role: 'switch', 'aria-checked': 'false' }, [el('span', { class: 'b-schalter__hebel', 'aria-hidden': 'true' }), el('span', { text: text })]);
     b.addEventListener('click', fn);
-    return { knopf: b, zustand: z };
+    return b;
   }
-  function setzeSchalter(s, an) {
-    s.knopf.setAttribute('aria-checked', an ? 'true' : 'false');
-    s.knopf.classList.toggle('is-an', !!an);
-    s.zustand.textContent = an ? 'an' : 'aus';
-  }
-  function aktion(text, leise) { return el('button', { type: 'button', class: 'v05-aktion' + (leise ? ' v05-aktion--leise' : ''), text: text }); }
-  function sperre(b, aus) { b.setAttribute('aria-disabled', aus ? 'true' : 'false'); b.classList.toggle('is-aus', !!aus); }
+  function aktion(text, haupt) { return el('button', { type: 'button', class: 'b-knopf' + (haupt ? ' b-knopf--haupt' : ''), text: text }); }
+  function sperre(b, aus) { b.setAttribute('aria-disabled', aus ? 'true' : 'false'); }
+  /* Kartenfuß: links die Rückmeldung (zugleich die Ansage für Vorleseprogramme), rechts die Knöpfe */
+  function fuss(sag, knoepfe) { return el('div', { class: 'k-karte__fuss k-karte__fuss--hoch' }, [sag, knoepfe.length ? el('div', { class: 'k-karte__knoepfe' }, knoepfe) : null]); }
+  function sagEl() { return el('p', { class: 'k-karte__sag', role: 'status', 'aria-live': 'polite' }); }
 
   /* ── Byte ─────────────────────────────────────────────────── */
   function initByte(host) {
     var id = 'v05-byte-' + (++nr);
-    var modus = 'schalter', an = [0, 0, 0, 0, 0, 0, 0, 0], zahl = 45, k = 0, gueltigEingabe = true;
+    var modus = 'schalter', an = [0, 0, 0, 0, 0, 0, 0, 0], zahl = 45, k = 0, gueltigEingabe = true, meldung = '';
+    var mitPixeln = host.hasAttribute('data-pixel');
     host.textContent = '';
-    var knoepfe = [];
-    var reihe = el('div', { class: 'v05-bitreihe', role: 'group', 'aria-label': 'Acht Schalter, links der Stellenwert 128, rechts 1' });
-    [0, 1].forEach(function (g) {
-      var gr = el('div', { class: 'v05-bitgruppe' });
-      WERTE.slice(g * 4, g * 4 + 4).forEach(function (w, j) {
-        var pos = g * 4 + j;
-        var b = el('button', { type: 'button', class: 'v05-bit', role: 'switch', 'aria-checked': 'false' });
-        var bitZahl = el('span', { class: 'v05-bit__ziffer' });
-        b.appendChild(el('span', { class: 'v05-bit__wert', text: String(w) }));
-        b.appendChild(el('span', { class: 'v05-bit__hebel', 'aria-hidden': 'true' }));
-        b.appendChild(bitZahl);
-        b.addEventListener('click', function () {
-          if (modus !== 'schalter') return;
-          an[pos] = an[pos] ? 0 : 1;
-          zeige(true, 'Schalter ' + w + (an[pos] ? ' an. ' : ' aus. '));
-        });
-        knoepfe.push({ b: b, ziffer: bitZahl, wert: w });
-        gr.appendChild(b);
+    var knoepfe = [], pixel = [];
+    var reihe = el('div', { class: 'b-bits b-bits--acht', role: 'group', 'aria-label': 'Acht Schalter, links der Stellenwert 128, rechts 1' });
+    WERTE.forEach(function (w, pos) {
+      var ziffer = el('span', { text: '0' });
+      var b = el('button', { type: 'button', class: 'b-bit v05-bit', role: 'switch', 'aria-checked': 'false', 'aria-label': 'Stellenwert ' + w }, [el('small', { text: String(w) }), ziffer]);
+      b.addEventListener('click', function () {
+        if (modus !== 'schalter') return;
+        an[pos] = an[pos] ? 0 : 1;
+        zeige();
       });
-      reihe.appendChild(gr);
+      knoepfe.push({ b: b, ziffer: ziffer });
+      reihe.appendChild(b);
     });
-    var modusWahl = knopfgruppe('Betriebsart', [{ wert: 'schalter', text: 'Schalter einstellen' }, { wert: 'zahl', text: 'Zahl eingeben' }], modus, function (m) {
+    var bild = mitPixeln ? el('div', { class: 'v05-pixel', 'aria-hidden': 'true' }, WERTE.map(function () { var p = el('i'); pixel.push(p); return p; })) : null;
+    var modusWahl = knopfgruppe('Betriebsart', [{ wert: 'schalter', text: 'Schalter' }, { wert: 'zahl', text: 'Zahl eingeben' }], modus, function (m) {
       modus = m; k = 0;
-      if (m === 'zahl') { var p = pruefeEingabe(feld.value); gueltigEingabe = p.ok; if (p.ok) zahl = p.zahl; else fehler.textContent = p.meldung; }
-      zeige(true, m === 'zahl' ? 'Betriebsart Zahl eingeben. ' : 'Betriebsart Schalter einstellen. ');
+      if (m === 'zahl') lies();
+      zeige();
     });
-    var feld = el('input', { type: 'number', id: id + '-zahl', class: 'v05-feld', min: '0', max: '255', step: '1', inputmode: 'numeric' });
+    var feld = el('input', { type: 'number', id: id + '-zahl', class: 'b-feld b-feld--zahl', min: '0', max: '255', step: '1', inputmode: 'numeric' });
     feld.value = String(zahl);
-    var feldZeile = el('div', { class: 'v05-feldzeile' }, [el('label', { for: id + '-zahl', text: 'Zahl von 0 bis 255' }), feld]);
-    var fehler = el('p', { class: 'v05-meldung', hidden: '' });
-    var weiter = aktion('Nächste Stelle'), vonVorn = aktion('Von vorn', true);
-    var aktionen = el('div', { class: 'v05-aktionen' }, [weiter, vonVorn]);
+    var feldZeile = el('div', { class: 'b-angabe' }, [el('label', { for: id + '-zahl', text: 'Zahl von 0 bis 255' }), feld]);
+    var alle = aktion('Alle an'), keine = aktion('Alle aus');
+    var weiter = aktion('Nächste Stelle', true), vonVorn = aktion('Von vorn');
     var gross = el('strong', { class: 'v05-gross' });
-    var bytes = el('code', { class: 'v05-byte' });
-    var rechnungEl = el('p', { class: 'v05-rechnung' });
-    var schrittEl = el('p', { class: 'v05-jetzt' });
-    var hinweisEl = el('p', { class: 'v05-hinweis' });
-    var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
-    function zeige(ansagen, vorsatz) {
-      var a = modus === 'schalter' ? ansichtSchalter(an) : ansichtZahl(zahl, k);
+    var bytes = el('span', { class: 'v05-byte k-sr' });
+    var sag = sagEl();
+    function lies() {
+      var p = pruefeEingabe(feld.value);
+      gueltigEingabe = p.ok; meldung = p.ok ? '' : p.meldung;
+      if (p.ok) { zahl = p.zahl; feld.removeAttribute('aria-invalid'); } else feld.setAttribute('aria-invalid', 'true');
+    }
+    function zeige() {
+      var zahlModus = modus === 'zahl', a = zahlModus ? ansichtZahl(zahl, k) : ansichtSchalter(an), ok = !zahlModus || gueltigEingabe;
       knoepfe.forEach(function (x, pos) {
         var on = a.bits[pos] === 1;
         x.b.setAttribute('aria-checked', on ? 'true' : 'false');
-        x.b.classList.toggle('is-an', on);
-        x.b.setAttribute('aria-label', 'Stellenwert ' + x.wert);
-        x.b.setAttribute('aria-disabled', modus === 'schalter' ? 'false' : 'true');
+        x.b.setAttribute('aria-disabled', zahlModus ? 'true' : 'false');
+        x.b.classList.toggle('is-jetzt', zahlModus && ok && k > 0 && pos === k - 1);
         x.ziffer.textContent = on ? '1' : '0';
+        if (mitPixeln) pixel[pos].className = on ? 'is-an' : '';
       });
-      var zahlModus = modus === 'zahl';
-      feldZeile.hidden = !zahlModus; aktionen.hidden = !zahlModus;
-      var ok = !zahlModus || gueltigEingabe;
-      fehler.hidden = ok;
+      feldZeile.hidden = !zahlModus; weiter.hidden = !zahlModus; vonVorn.hidden = !zahlModus;
+      alle.hidden = zahlModus; keine.hidden = zahlModus;
       gross.textContent = ok ? String(a.wert) : '?';
       bytes.textContent = ok ? a.gruppen : '';
-      rechnungEl.textContent = ok ? a.rechnung : '';
-      schrittEl.textContent = zahlModus && ok ? a.satz : '';
-      schrittEl.hidden = !(zahlModus && ok);
-      hinweisEl.textContent = ok ? a.hinweis : '';
+      sag.textContent = !ok ? meldung : zahlModus ? a.satz : a.rechnung + (a.hinweis ? '. ' + a.hinweis : '');
       sperre(weiter, !ok || (zahlModus && a.fertig));
-      sperre(vonVorn, !ok || (zahlModus && k === 0));
-      if (ansagen) status.textContent = (vorsatz || '') + (ok ? (zahlModus ? a.satz : a.satz) : fehler.textContent);
+      sperre(vonVorn, !ok || k === 0);
     }
-    feld.addEventListener('input', function () {
-      var p = pruefeEingabe(feld.value);
-      gueltigEingabe = p.ok; k = 0;
-      if (p.ok) { zahl = p.zahl; feld.removeAttribute('aria-invalid'); } else { feld.setAttribute('aria-invalid', 'true'); fehler.textContent = p.meldung; }
-      zeige(true, '');
-    });
-    weiter.addEventListener('click', function () { if (!gueltigEingabe || k >= 8) return; k++; zeige(true, ''); });
-    vonVorn.addEventListener('click', function () { if (!gueltigEingabe || k === 0) return; k = 0; zeige(true, 'Von vorn. '); });
-    zeige(false);
-    host.appendChild(el('div', { class: 'v05-byte-bau' }, [
-      el('p', { class: 'v05-titel', text: 'Betriebsart' }), modusWahl.gruppe, feldZeile, fehler, aktionen,
-      reihe,
-      el('div', { class: 'v05-anzeige' }, [
-        el('p', { class: 'v05-titel', text: 'Dezimal' }), el('p', { class: 'v05-grossweg' }, [gross]),
-        el('p', { class: 'v05-titel', text: 'Byte in Vierergruppen' }), el('p', { class: 'v05-bytezeile' }, [bytes]),
-        rechnungEl, schrittEl, hinweisEl, status
-      ])
-    ]));
+    feld.addEventListener('input', function () { k = 0; lies(); zeige(); });
+    weiter.addEventListener('click', function () { if (!gueltigEingabe || k >= 8) return; k++; zeige(); });
+    vonVorn.addEventListener('click', function () { if (!gueltigEingabe || k === 0) return; k = 0; zeige(); });
+    alle.addEventListener('click', function () { an = bits(255); zeige(); });
+    keine.addEventListener('click', function () { an = bits(0); zeige(); });
+    zeige();
+    [
+      el('div', { class: 'b-reihe v05-modus' }, [modusWahl.gruppe, feldZeile]),
+      el('div', { class: 'b-mitwert' }, [el('div', {}, [reihe, bild]), el('div', { class: 'b-wert' }, [el('small', { text: 'Dezimal' }), gross, bytes])]),
+      fuss(sag, [weiter, vonVorn, alle, keine])
+    ].forEach(function (x) { host.appendChild(x); });
   }
 
   /* ── range von Hand ───────────────────────────────────────── */
   function stepper(label, wert, lo, hi, fn) {
-    var minus = el('button', { type: 'button', class: 'v05-knopf v05-stufe', text: '−', 'aria-label': label + ' verkleinern' });
-    var plus = el('button', { type: 'button', class: 'v05-knopf v05-stufe', text: '+', 'aria-label': label + ' vergrößern' });
-    var zeigt = el('output', { class: 'v05-stufe__wert', 'aria-label': label });
+    var minus = el('button', { type: 'button', text: '−', 'aria-label': label + ' verkleinern' });
+    var plus = el('button', { type: 'button', text: '+', 'aria-label': label + ' vergrößern' });
+    var zeigt = el('output', { 'aria-label': label });
     var w = wert;
     function setze(x) { w = klemme(x, lo, hi); zeigt.textContent = String(w); sperre(minus, w <= lo); sperre(plus, w >= hi); }
     minus.addEventListener('click', function () { if (w > lo) { setze(w - 1); fn(w); } });
     plus.addEventListener('click', function () { if (w < hi) { setze(w + 1); fn(w); } });
     setze(wert);
-    return { zeile: el('div', { class: 'v05-stufen', role: 'group', 'aria-label': label }, [el('span', { class: 'v05-stufen__name', text: label }), minus, zeigt, plus]), setze: setze };
+    return { zeile: el('div', { class: 'b-stufe', role: 'group', 'aria-label': label }, [el('span', { text: label }), el('span', { class: 'b-stufe__rahmen' }, [minus, zeigt, plus])]), setze: setze };
   }
   function initRange(host) {
-    var start = 3, stopp = 8, k = 0;
+    var start = 1, stopp = 4, k = 0; /* nicht 3 und 8: danach fragt der Einleitungssatz */
     host.textContent = '';
     var sSt = stepper('Start', start, 0, START_MAX, function (w) { start = w; reset(); });
     var sSp = stepper('Stopp', stopp, 0, STOPP_MAX, function (w) { stopp = w; reset(); });
     var forEl = el('code', { class: 'v05-forzeile' });
-    var kurz = el('p', { class: 'v05-kurz' });
-    var kaesten = el('ol', { class: 'v05-kaesten', 'aria-label': 'Die Zahlen, die i annimmt' });
-    var rechnungEl = el('p', { class: 'v05-rechnung' });
-    var rauteEl = el('p', { class: 'v05-raute' });
-    var whileEl = el('pre', { class: 'v05-code', 'aria-label': 'Gleichwertige while-Schleife' });
-    var leer = el('p', { class: 'v05-meldung', hidden: '' });
-    var ein = aktion('Ein Durchlauf'), von = aktion('Von vorn', true);
-    var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
-    function zeige(ansagen) {
-      var n = durchlaeufe(start, stopp), zahlen = zahlenVon(start, stopp);
+    var streifen = el('ol', { class: 'b-streifen', 'aria-label': 'Die Zahlen von 0 bis ' + STOPP_MAX + '. Hervorgehoben sind die, die i annimmt.' });
+    var rauteEl = el('p', { class: 'b-klein' });
+    var whileEl = el('div', { class: 'b-code__zeilen' });
+    var ein = aktion('Ein Durchlauf', true), von = aktion('Von vorn');
+    var sag = sagEl();
+    function zeige() {
+      var n = durchlaeufe(start, stopp), kurz = kurzForm(start, stopp);
       forEl.textContent = forZeile(start, stopp);
-      kurz.textContent = kurzForm(start, stopp); kurz.hidden = !kurz.textContent;
-      kaesten.textContent = '';
-      zahlen.forEach(function (z, j) {
-        var li = el('li', { class: 'v05-kasten' + (j < k - 1 ? ' is-fertig' : '') + (j === k - 1 ? ' is-jetzt' : ''), text: String(z) });
-        if (j === k - 1) li.setAttribute('aria-current', 'true');
-        kaesten.appendChild(li);
-      });
-      kaesten.appendChild(el('li', { class: 'v05-kasten v05-kasten--stopp' }, [el('s', { text: String(stopp) }), el('span', { class: 'v05-kasten__text', text: 'gehört nicht dazu' })]));
-      rechnungEl.textContent = rechnungDurchlaeufe(start, stopp);
-      rauteEl.textContent = 'Raute im Plan: ' + rautenText(start, stopp);
-      whileEl.textContent = whileZeilen(start, stopp).join('\n');
-      leer.hidden = n > 0; leer.textContent = n > 0 ? '' : KEINE_ZAHL;
+      streifen.textContent = '';
+      for (var z = 0; z <= STOPP_MAX; z++) {
+        var dabei = z >= start && z < stopp, jetzt = dabei && k > 0 && z === start + k - 1;
+        var li = el('li', { class: 'b-kasten' + (jetzt ? ' is-jetzt' : dabei ? ' is-an' : z === stopp ? ' is-stopp' : '') }, [String(z), el('small', { text: dabei ? (z - start + 1) + '.' : z === stopp ? 'Stopp' : '' })]);
+        if (jetzt) li.setAttribute('aria-current', 'true');
+        streifen.appendChild(li);
+      }
+      rauteEl.textContent = 'Raute im Plan: ' + rautenText(start, stopp) + (kurz ? ' · Kurzform: ' + kurz : '');
+      whileEl.textContent = '';
+      whileZeilen(start, stopp).forEach(function (t) { whileEl.appendChild(el('div', { class: 'b-zeile', text: t })); });
       sperre(ein, k >= n); sperre(von, k === 0);
-      if (ansagen) status.textContent = satzRange(start, stopp, k);
+      sag.textContent = satzRange(start, stopp, k);
     }
-    function reset() { k = 0; zeige(true); }
-    ein.addEventListener('click', function () { if (k >= durchlaeufe(start, stopp)) return; k++; zeige(true); });
+    function reset() { k = 0; zeige(); }
+    ein.addEventListener('click', function () { if (k >= durchlaeufe(start, stopp)) return; k++; zeige(); });
     von.addEventListener('click', function () { if (k === 0) return; reset(); });
-    zeige(false);
-    host.appendChild(el('div', { class: 'v05-range-bau' }, [
-      el('div', { class: 'v05-range-bau__links' }, [sSt.zeile, sSp.zeile, el('p', { class: 'v05-titel', text: 'Zählschleife' }), el('p', { class: 'v05-forwrap' }, [forEl]), kurz, kaesten, rechnungEl, leer,
-        el('div', { class: 'v05-aktionen' }, [ein, von])]),
-      el('div', { class: 'v05-range-bau__rechts' }, [el('p', { class: 'v05-titel', text: 'Dasselbe mit while' }), whileEl, rauteEl, status])
-    ]));
+    zeige();
+    [
+      el('div', { class: 'b-reihe' }, [sSt.zeile, sSp.zeile, forEl]),
+      streifen, rauteEl,
+      el('details', { class: 'b-auf' }, [el('summary', { text: 'Dasselbe mit while' }), el('div', { class: 'b-code v05-while' }, [whileEl])]),
+      fuss(sag, [ein, von])
+    ].forEach(function (x) { host.appendChild(x); });
   }
 
   /* ── Summe Schritt für Schritt ────────────────────────────── */
+  /* Zeilen der längsten Fassung: So viel Platz bekommt das Programm, damit beim Umschalten nichts springt. */
+  function maxZeilen() {
+    return Math.max.apply(null, FASSUNGEN.map(function (f) { var c = standard(); c.fassung = f.id; c.zaehlen = true; return lauf(c).zeilen.length; }));
+  }
   function initSumme(host) {
     var id = 'v05-summe-' + (++nr);
     var cfg = standard(), l = null, p = 0;
     if (host.getAttribute('data-zaehlen')) cfg.zaehlen = true;
     host.textContent = '';
-    var auswahl = el('select', { id: id, class: 'v05-auswahl' }, FASSUNGEN.map(function (f) { return el('option', { value: f.id, text: f.text }); }));
-    var auswahlZeile = el('div', { class: 'v05-auswahlzeile' }, [el('label', { for: id, text: 'Fassung des Programms' }), auswahl]);
+    function gueltigerWert(f) { var q = Number(f.value); return f.value !== '' && q === Math.floor(q) && q >= 0 && q <= 10; }
+    var auswahl = el('select', { id: id, class: 'b-feld' }, FASSUNGEN.map(function (f) { return el('option', { value: f.id, text: f.text }); }));
     var felder = cfg.werte.map(function (w, j) {
-      var f = el('input', { type: 'number', id: id + '-p' + j, class: 'v05-feld v05-feld--eng', min: '0', max: '10', step: '1', inputmode: 'numeric' });
-      f.value = String(w); f.setAttribute('aria-describedby', id + '-hinweis');
+      var f = el('input', { type: 'number', class: 'b-feld b-feld--zahl', min: '0', max: '10', step: '1', inputmode: 'numeric', 'aria-label': 'Punkte Blatt ' + (j + 1) + ', 0 bis 10' });
+      f.value = String(w);
       f.addEventListener('input', function () {
-        var q = Number(f.value);
-        if (f.value !== '' && q === Math.floor(q) && q >= 0 && q <= 10) { cfg.werte[j] = q; f.removeAttribute('aria-invalid'); reset(''); }
-        else f.setAttribute('aria-invalid', 'true');
+        if (gueltigerWert(f)) { cfg.werte[j] = Number(f.value); f.removeAttribute('aria-invalid'); reset(); }
+        else { f.setAttribute('aria-invalid', 'true'); sag.textContent = 'Punkte: 0 bis 10, ganze Zahl.'; }
       });
-      /* Die Ansage kommt erst beim Verlassen des Feldes, nicht bei jeder Ziffer. */
       f.addEventListener('change', function () {
-        var q = Number(f.value), gueltigW = f.value !== '' && q === Math.floor(q) && q >= 0 && q <= 10;
+        var ok = gueltigerWert(f);
         f.value = String(cfg.werte[j]); f.removeAttribute('aria-invalid');
-        if (gueltigW) reset('Punkte geändert. ');
+        if (!ok) zeige();
       });
-      return { feld: f, zelle: el('div', { class: 'v05-feldzeile v05-feldzeile--eng' }, [el('label', { for: id + '-p' + j, text: 'Blatt ' + (j + 1) }), f]) };
+      return f;
     });
-    var werteZeile = el('div', { class: 'v05-werte', role: 'group', 'aria-label': 'Punkte der vier Übungsblätter, je 0 bis 10' }, felder.map(function (x) { return x.zelle; }));
-    var zaehlen = schalterKnopf('mitzählen, wie viele mindestens 8 haben', function () { cfg.zaehlen = !cfg.zaehlen; reset(cfg.zaehlen ? 'Zählen ist an. ' : 'Zählen ist aus. '); });
-    var vergleich = knopfgruppe('Vergleich in der Bedingung', VERGLEICHE.map(function (o) { return { wert: o, text: o, code: true, aria: o === '>' ? 'größer als (>)' : 'größer oder gleich (>=)' }; }), cfg.op, function (o) { cfg.op = o; reset('Vergleich ' + o + '. '); });
-    var vergleichZeile = el('div', { class: 'v05-vergleich' }, [el('p', { class: 'v05-titel', text: 'Vergleich' }), vergleich.gruppe]);
-    var codeEl = el('div', { class: 'v05-prog', role: 'region', 'aria-label': 'Das Programm, die zuletzt ausgeführte Zeile ist markiert', tabindex: '0' });
-    var einer = aktion('Ein Schritt'), ende = aktion('Bis zum Ende'), zurueck = aktion('Von vorn', true);
-    var jetzt = el('p', { class: 'v05-jetzt' });
-    var tabelleHost = el('div', { class: 'v05-tabelle-host', tabindex: '0', role: 'region', 'aria-label': 'Werte nach jeder Zeile' });
-    var ausgabeEl = el('pre', { class: 'v05-ausgabe', 'aria-label': 'Bisherige Ausgabe' });
-    var meldung = el('p', { class: 'v05-meldung', hidden: '' });
-    var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
+    var zaehlen = schalterKnopf('Blätter ab 8 Punkten mitzählen', function () { cfg.zaehlen = !cfg.zaehlen; reset(); });
+    var vergleich = knopfgruppe('Vergleich in der Bedingung', VERGLEICHE.map(function (o) { return { wert: o, text: o, code: true, aria: o === '>' ? 'größer als (>)' : 'größer oder gleich (>=)' }; }), cfg.op, function (o) { cfg.op = o; reset(); });
+    var codeEl = el('div', { class: 'b-code__zeilen', role: 'region', 'aria-label': 'Das Programm, die zuletzt ausgeführte Zeile ist markiert', tabindex: '0' });
+    codeEl.style.minHeight = 'calc(' + maxZeilen() + ' * 1.65em + 20px)';
+    var einer = aktion('Ein Schritt', true), ende = aktion('Bis zum Ende'), zurueck = aktion('Von vorn');
+    var tafel = el('div', { class: 'b-tafel v05-tafel', tabindex: '0', role: 'region', 'aria-label': 'Werte nach jeder Zeile' });
+    var ausgabeEl = el('pre', { class: 'b-aus v05-aus', 'aria-label': 'Bisherige Ausgabe', tabindex: '0' });
+    var sag = sagEl();
     var zeilenEl = [];
     function baueCode() {
       codeEl.textContent = ''; zeilenEl = [];
       l.zeilen.forEach(function (z, j) {
-        var r = el('div', { class: 'v05-zeile' }, [el('span', { class: 'v05-zeile__nr', 'aria-hidden': 'true', text: String(j + 1) }), el('span', { class: 'v05-zeile__text', text: new Array(z.ein + 1).join('    ') + z.text })]);
+        var r = el('div', { class: 'b-zeile' }, [el('span', { class: 'b-zeile__nr', 'aria-hidden': 'true', text: String(j + 1) }), el('span', { text: new Array(z.ein + 1).join('    ') + z.text })]);
         zeilenEl.push(r); codeEl.appendChild(r);
       });
     }
-    function wertText(v) { return v === null ? 'noch leer' : String(v); }
-    function zeige(ansagen, vorsatz) {
+    function wertText(v) { return v === null ? '–' : String(v); }
+    function zeige() {
       var aktiv = p > 0 ? l.ereignisse[p - 1].zeile : -1, z = zustandNach(l, p), fertig = p >= l.ereignisse.length, fehlerNun = fertig && l.fehler;
       zeilenEl.forEach(function (r, j) {
         r.classList.toggle('is-jetzt', j === aktiv);
         r.classList.toggle('is-fehler', j === aktiv && !!fehlerNun);
         if (j === aktiv) r.setAttribute('aria-current', 'true'); else r.removeAttribute('aria-current');
       });
-      setzeSchalter(zaehlen, cfg.zaehlen); vergleichZeile.hidden = !cfg.zaehlen;
+      zaehlen.setAttribute('aria-checked', cfg.zaehlen ? 'true' : 'false'); vergleich.sperre(!cfg.zaehlen);
       auswahl.value = cfg.fassung;
       var spalten = ['Zeile', 'i', 'punkte', 'summe'].concat(cfg.zaehlen ? ['anzahl'] : []);
-      var zeilen = [];
-      for (var q = 1; q <= p; q++) {
-        var e = l.ereignisse[q - 1], s = e.nachher;
-        var zellen = [e.zeile + 1, wertText(s.i), wertText(s.punkte), wertText(s.summe)].concat(cfg.zaehlen ? [wertText(s.anzahl)] : []);
-        var tr = el('tr', { class: q === p ? 'is-jetzt' : '' }, zellen.map(function (t, c) { return c === 0 ? el('th', { scope: 'row', text: String(t) }) : el('td', { text: String(t) }); }));
-        if (q === p) tr.setAttribute('aria-current', 'true');
-        zeilen.push(tr);
-      }
-      tabelleHost.textContent = '';
-      tabelleHost.appendChild(el('table', { class: 'k-types v05-tabelle' }, [
+      var zeilen = l.ereignisse.slice(0, p).map(function (e, q) {
+        var s = e.nachher, werte = [e.zeile + 1, wertText(s.i), wertText(s.punkte), wertText(s.summe)].concat(cfg.zaehlen ? [wertText(s.anzahl)] : []);
+        var tr = el('tr', { class: q === p - 1 ? 'is-jetzt' : '' }, werte.map(function (t, c) { return c === 0 ? el('th', { scope: 'row', text: String(t) }) : el('td', { text: String(t) }); }));
+        if (q === p - 1) tr.setAttribute('aria-current', 'true');
+        return tr;
+      });
+      tafel.textContent = '';
+      tafel.appendChild(el('table', {}, [
         el('caption', { class: 'k-sr', text: 'Werte der Variablen nach jeder ausgeführten Zeile; die letzte Zeile ist markiert' }),
         el('thead', {}, [el('tr', {}, spalten.map(function (t) { return el('th', { scope: 'col', text: t }); }))]),
-        el('tbody', {}, zeilen.length ? zeilen : [el('tr', {}, [el('td', { colspan: String(spalten.length), text: 'Noch nichts ausgeführt.' })])])
+        el('tbody', {}, zeilen)
       ]));
-      ausgabeEl.textContent = z.ausgabe.length ? z.ausgabe.join('\n') : '(noch nichts)';
-      meldung.hidden = !fehlerNun;
-      meldung.textContent = '';
-      if (fehlerNun) { meldung.appendChild(el('span', { text: fehlerNun })); meldung.appendChild(el('br')); meldung.appendChild(el('span', { text: 'So bricht Python ab: Die Zeile benutzt summe, bevor summe einen Wert hat.' })); }
-      jetzt.textContent = p === 0 ? 'Noch keine Zeile ausgeführt.' : (fertig ? (fehlerNun ? 'Abbruch mit Fehlermeldung.' : 'Fertig: Das Programm ist zu Ende.') : 'Zuletzt ausgeführt: Zeile ' + (aktiv + 1) + '.');
+      tafel.scrollTop = tafel.scrollHeight;
+      ausgabeEl.textContent = z.ausgabe.concat(fehlerNun ? [fehlerNun] : []).join('\n') || 'Hier erscheint die Ausgabe.';
+      ausgabeEl.classList.toggle('is-leer', !z.ausgabe.length && !fehlerNun);
+      ausgabeEl.scrollTop = ausgabeEl.scrollHeight;
       sperre(einer, fertig); sperre(ende, fertig); sperre(zurueck, p === 0);
-      if (ansagen) status.textContent = (vorsatz || '') + satzSumme(l, p);
+      sag.textContent = p === 0 ? 'Noch keine Zeile ausgeführt.' : satzSumme(l, p);
     }
-    function reset(vorsatz) { l = lauf(cfg); p = 0; baueCode(); zeige(!!vorsatz, vorsatz ? vorsatz + 'Das Programm steht am Anfang. ' : ''); }
-    auswahl.addEventListener('change', function () { cfg.fassung = auswahl.value; reset('Fassung ' + fassungMit(cfg.fassung).text + '. '); });
-    einer.addEventListener('click', function () { if (p >= l.ereignisse.length) return; p++; zeige(true); });
-    ende.addEventListener('click', function () { if (p >= l.ereignisse.length) return; p = l.ereignisse.length; zeige(true); });
-    zurueck.addEventListener('click', function () { if (p === 0) return; reset('Von vorn. '); });
-    reset('');
-    host.appendChild(el('div', { class: 'v05-summe' }, [
-      el('div', { class: 'v05-summe__links' }, [
-        auswahlZeile, el('p', { class: 'v05-titel', text: 'Punkte der vier Blätter' }), werteZeile, el('p', { id: id + '-hinweis', class: 'k-small k-muted', text: '0 bis 10, ganze Zahl' }),
-        el('div', { class: 'v05-schalterreihe' }, [zaehlen.knopf]), vergleichZeile, codeEl
+    function reset() { l = lauf(cfg); p = 0; baueCode(); zeige(); }
+    auswahl.addEventListener('change', function () { cfg.fassung = auswahl.value; reset(); });
+    einer.addEventListener('click', function () { if (p >= l.ereignisse.length) return; p++; zeige(); });
+    ende.addEventListener('click', function () { if (p >= l.ereignisse.length) return; p = l.ereignisse.length; zeige(); });
+    zurueck.addEventListener('click', function () { if (p === 0) return; reset(); });
+    reset();
+    [
+      el('div', { class: 'b-reihe' }, [
+        el('span', { class: 'b-angabe' }, [el('label', { for: id, text: 'Fassung' }), auswahl]),
+        el('span', { class: 'b-angabe v05-punkte', role: 'group', 'aria-label': 'Punkte der vier Übungsblätter, je 0 bis 10' }, [el('span', { 'aria-hidden': 'true', text: 'Punkte' })].concat(felder)),
+        zaehlen, vergleich.gruppe
       ]),
-      el('div', { class: 'v05-summe__rechts' }, [
-        el('div', { class: 'v05-aktionen' }, [einer, ende, zurueck]), jetzt,
-        el('p', { class: 'v05-titel', text: 'Werte nach jeder Zeile' }), tabelleHost,
-        el('p', { class: 'v05-titel', text: 'Bisherige Ausgabe' }), ausgabeEl, meldung, status
-      ])
-    ]));
+      el('div', { class: 'b-zwei b-zwei--code v05-lauf' }, [el('div', { class: 'b-code' }, [codeEl, ausgabeEl]), tafel]),
+      fuss(sag, [einer, ende, zurueck])
+    ].forEach(function (x) { host.appendChild(x); });
   }
 
   function init() {

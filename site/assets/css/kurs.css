@@ -112,7 +112,7 @@ a:hover { color: var(--akzent-text); text-decoration-thickness: 2px; }
 .k-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
   min-height: 44px; padding: 8px 18px; font: inherit; font-weight: 600; font-size: var(--fs-base);
-  background: var(--red-dark); color: var(--auf-farbe); border: 2px solid var(--red-dark); border-radius: var(--r-base);
+  background: var(--red-dark); color: var(--auf-farbe); border: 1px solid var(--red-dark); border-radius: var(--r-base);
   cursor: pointer; text-decoration: none; line-height: 1.2;
 }
 .k-btn:hover { background: var(--red-druck); border-color: var(--red-druck); color: var(--auf-farbe); text-decoration: none; }
@@ -222,6 +222,128 @@ a:hover { color: var(--akzent-text); text-decoration-thickness: 2px; }
 .k-video figcaption { margin-top: 14px; color: var(--k-muted); font-size: var(--fs-sm); max-width: none; }
 
 .k-explorable__lead { max-width: none; }
+
+/* ── Bausteine: gemeinsame Bedienteile (DESIGN.md Regel 23) ──────
+   Jeder Baustein („Ausprobieren“) setzt sich aus diesen Teilen zusammen. In vNN.css steht nur, was es nur dort gibt.
+   Aufbau im Halter: Einstellungen (.b-reihe), Schaubild oder Programm, zuletzt der Kartenfuß (.k-karte__fuss) mit
+   Rückmeldung (.k-karte__sag) links und Knöpfen (.k-karte__knoepfe) rechts. Umbruch nach Kartenbreite, nicht nach Fenster. */
+.k-explorable > [data-explorable] { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); container: baustein / inline-size; }
+.k-explorable > [data-explorable] > * { margin-top: 0; margin-bottom: 0; min-width: 0; }
+.k-explorable > [data-explorable] > .k-karte__fuss { margin: 4px calc(-1 * var(--kr)) calc(-1 * var(--kr)); }
+.k-explorable > [data-explorable] > .k-sr { position: absolute; }
+.k-explorable .k-karte__sag { margin: 0; }
+.k-explorable .k-karte__fuss--hoch { min-height: 88px; }
+:is(.b-reihe, .b-zwei, .b-spalte, .b-knopf, .b-feld, .b-bits, .b-tafel, .b-code, .b-aus, .b-titel, .b-schalter, .b-stufe, .b-seg, .b-wahl)[hidden] { display: none; }
+.b-reihe { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.b-spalte { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
+.b-spalte > *, .b-reihe > * { margin: 0; }
+.b-zwei { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.b-zwei--code { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; }
+@container baustein (max-width: 600px) { .b-zwei, .b-zwei--code { grid-template-columns: minmax(0, 1fr); } }
+:is(.b-mono, .b-code, .b-kasten, .b-bit, .b-seg.is-code, .b-wahl.is-code, .b-tafel td, input.b-feld) { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.b-titel { margin: 0; font-size: var(--fs-sm); font-weight: 600; line-height: 1.4; color: var(--k-muted); }
+.b-klein { margin: 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--k-muted); }
+.b-name { font-size: var(--fs-sm); font-weight: 600; }
+.b-mono { font-family: var(--dhbw-font-mono); font-variant-numeric: tabular-nums; }
+
+/* Knöpfe. --haupt: der eine nächste Schritt je Baustein. Gesperrt heißt blass, nie durchgestrichen. */
+.b-knopf { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 4px 16px; font: inherit; font-size: var(--fs-sm); font-weight: 600; line-height: 1.3; color: var(--text); background: var(--karte); border: 1px solid var(--linie-feld); border-radius: var(--r-base); cursor: pointer; box-sizing: border-box; }
+.b-knopf:hover { background: var(--flaeche-leise); }
+.b-knopf--haupt { background: var(--text); border-color: var(--text); color: var(--karte); }
+.b-knopf--haupt:hover { background: var(--text); }
+.b-knopf:is(:disabled, [aria-disabled="true"]), .b-knopf--haupt:is(:disabled, [aria-disabled="true"]) { background: transparent; border-color: var(--k-line); color: var(--text-sec); cursor: default; }
+
+/* Eins von mehreren: .b-seg als zusammenhängender Umschalter (2 bis 4 kurze Wörter), .b-wahl als einzelne Felder (mehr oder längere) */
+.b-seg { display: inline-flex; justify-self: start; max-width: 100%; padding: 2px; gap: 2px; background: var(--flaeche-leise); border: 1px solid var(--border); border-radius: var(--r-base); box-sizing: border-box; }
+.b-seg > button { min-width: 44px; min-height: 44px; padding: 0 14px; font: inherit; font-size: var(--fs-sm); font-weight: 600; color: var(--k-muted); background: none; border: 0; border-radius: 6px; cursor: pointer; }
+.b-seg > button:hover { color: var(--text); }
+.b-seg > button[aria-pressed="true"] { background: var(--karte); color: var(--text); box-shadow: 0 0 0 1px var(--linie-feld); }
+.b-seg > button:disabled { opacity: .55; cursor: default; }
+.b-wahl { display: flex; flex-wrap: wrap; gap: 8px; }
+.b-wahl > button { min-width: 44px; min-height: 44px; padding: 4px 14px; font: inherit; font-size: var(--fs-sm); font-weight: 600; color: var(--text); background: var(--karte); border: 1px solid var(--linie-feld); border-radius: var(--r-base); cursor: pointer; }
+.b-wahl > button:hover { background: var(--flaeche-leise); }
+.b-wahl > button[aria-pressed="true"] { background: var(--red-tint); border-color: var(--red-dark); color: var(--akzent-text); box-shadow: inset 0 0 0 1px var(--red-dark); }
+.b-seg.is-code > button, .b-wahl.is-code > button { font-family: var(--dhbw-font-mono); }
+
+/* Zahl schrittweise: Name, dann −, Wert, + in einem Rahmen */
+.b-stufe { display: inline-flex; align-items: center; gap: 10px; font-size: var(--fs-sm); font-weight: 600; }
+.b-stufe__rahmen { display: inline-flex; border: 1px solid var(--linie-feld); border-radius: var(--r-base); overflow: hidden; }
+.b-stufe__rahmen > button { width: 44px; height: 44px; padding: 0; font: inherit; font-size: 1.25rem; line-height: 1; color: var(--text); background: var(--flaeche-leise); border: 0; cursor: pointer; }
+.b-stufe__rahmen > button:hover { background: var(--flaeche-grau); }
+.b-stufe__rahmen > button:focus-visible { outline-offset: -3px; }
+.b-stufe__rahmen > button:is(:disabled, [aria-disabled="true"]) { color: var(--linie-feld); cursor: default; }
+.b-stufe__rahmen > output { display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0 6px; box-sizing: border-box; font-family: var(--dhbw-font-mono); font-size: var(--fs-base); font-variant-numeric: tabular-nums; border-inline: 1px solid var(--linie-feld); }
+
+/* An oder aus: Hebel links, Name rechts. Die Stellung steht im Hebel (rechts und rot = an) und im aria-checked. */
+.b-schalter { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0; font: inherit; font-size: var(--fs-sm); font-weight: 600; text-align: left; color: var(--text); background: none; border: 0; cursor: pointer; }
+.b-schalter__hebel { flex: none; position: relative; width: 44px; height: 26px; border-radius: 13px; background: var(--linie-feld); }
+.b-schalter__hebel::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--auf-farbe); }
+.b-schalter[aria-checked="true"] .b-schalter__hebel { background: var(--red-dark); }
+.b-schalter[aria-checked="true"] .b-schalter__hebel::after { transform: translateX(18px); }
+
+/* Eingaben: Name davor (.b-angabe) oder darüber (.b-angabe--oben) */
+.b-angabe { display: inline-flex; align-items: center; gap: 10px; min-width: 0; font-size: var(--fs-sm); font-weight: 600; }
+.b-angabe--oben { display: grid; gap: 6px; }
+.b-feld { min-height: 44px; max-width: 100%; padding: 0 10px; font: inherit; font-size: var(--fs-base); font-weight: 400; font-variant-numeric: tabular-nums; color: var(--text); background: var(--surface); border: 1px solid var(--linie-feld); border-radius: var(--r-base); box-sizing: border-box; }
+input.b-feld { font-family: var(--dhbw-font-mono); }
+.b-feld--zahl { width: 64px; text-align: center; padding: 0 4px; appearance: textfield; }
+.b-feld--zahl::-webkit-inner-spin-button { appearance: none; margin: 0; }
+.b-feld[aria-invalid="true"] { border-color: var(--k-bad); background: var(--k-bad-bg); color: var(--k-bad); }
+.b-regler { width: 100%; min-height: 44px; margin: 0; accent-color: var(--red-dark); }
+
+/* Bits: Stellenwert klein oben, 0 oder 1 groß darunter, Lücke nach vier. <span class="b-bit"> zeigt nur, <button> kippt. */
+.b-bits { display: flex; gap: 5px; }
+.b-bit { flex: 1 1 0; min-width: 0; max-width: 62px; height: 64px; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-family: var(--dhbw-font-mono); font-size: 1.375rem; font-weight: 500; line-height: 1.1; color: var(--text); background: var(--flaeche-leise); border: 1px solid var(--linie-feld); border-radius: var(--r-base); box-sizing: border-box; }
+button.b-bit { cursor: pointer; }
+button.b-bit[aria-disabled="true"] { cursor: default; }
+span.b-bit { border-color: var(--border); }
+.b-bits--acht > .b-bit:nth-child(5) { margin-left: 14px; }
+.b-bit > small { font-size: .8125rem; font-weight: 400; color: var(--k-muted); }
+.b-bit:is([aria-checked="true"], [aria-pressed="true"], .is-an) { background: var(--red-tint); border-color: var(--red-dark); color: var(--akzent-text); }
+.b-bit:is([aria-checked="true"], [aria-pressed="true"], .is-an) > small { color: var(--akzent-text); }
+.b-bit.is-jetzt { outline: 3px solid var(--k-focus); outline-offset: 1px; }
+/* Ergebnis rechts neben den Bits: Name klein, Zahl groß */
+.b-mitwert { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 24px; align-items: center; }
+.b-wert { min-width: 120px; padding-left: 24px; text-align: center; border-left: 1px solid var(--k-line); box-sizing: border-box; }
+.b-wert > small { display: block; font-size: .8125rem; color: var(--k-muted); }
+.b-wert > strong { display: block; font-family: var(--dhbw-font-mono); font-size: 2.25rem; font-weight: 500; line-height: 1.15; font-variant-numeric: tabular-nums; }
+@container baustein (max-width: 560px) { .b-mitwert { grid-template-columns: minmax(0, 1fr); } .b-wert { padding: 0; border: 0; text-align: left; } }
+
+/* Kästchen in einer Reihe (Zahlen, Listenplätze, Zeichen). is-an = dabei, is-jetzt = gerade dran, is-stopp = Grenze, gehört nicht dazu */
+.b-streifen { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.b-streifen > .b-kasten { margin: 0; }
+.b-kasten { flex: 1 1 0; min-width: 0; min-height: 52px; padding: 4px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: var(--dhbw-font-mono); line-height: 1.15; color: var(--k-muted); background: var(--karte); border: 1px solid var(--k-line); border-radius: 6px; box-sizing: border-box; }
+.b-kasten > small { min-height: 1.2em; font-family: var(--dhbw-font); font-size: .8125rem; }
+.b-kasten.is-an { color: var(--akzent-text); background: var(--red-tint); border-color: var(--red-dark); font-weight: 500; }
+.b-kasten.is-jetzt { color: var(--auf-farbe); background: var(--red-dark); border-color: var(--red-dark); font-weight: 600; }
+.b-kasten.is-stopp { color: var(--text); border: 1px dashed var(--text); }
+
+/* Programm, Zeile für Zeile, mit Ausgabe direkt darunter: der einzige dunkle Block */
+.b-code { background: var(--code-bg); color: var(--code-text); border-radius: var(--r-base); overflow: hidden; font-family: var(--dhbw-font-mono); font-size: .875rem; line-height: 1.65; }
+.b-code__zeilen { padding: 10px 0; overflow-x: auto; }
+.b-zeile { display: flex; gap: 10px; width: max-content; min-width: 100%; padding: 0 14px 0 10px; white-space: pre; box-sizing: border-box; border-left: 4px solid transparent; }
+.b-zeile__nr { flex: none; width: 1.4em; text-align: right; color: var(--code-dim); user-select: none; }
+.b-zeile.is-jetzt { background: var(--code-jetzt-bg); border-left-color: var(--code-mark); }
+.b-zeile.is-fehler { background: var(--code-fehler-bg); border-left-color: var(--code-err); }
+.b-aus { margin: 0; min-height: 40px; padding: 8px 14px; font: inherit; white-space: pre-wrap; overflow-y: auto; color: var(--code-text); background: var(--code-out-bg); box-sizing: border-box; }
+.b-aus.is-leer { color: var(--code-dim); }
+/* Mitschrift: Tabelle, die mit jedem Schritt wächst. Feste Höhe, damit nichts springt. */
+.b-tafel { overflow: auto; border: 1px solid var(--border); border-radius: var(--r-base); background: var(--karte); box-sizing: border-box; }
+.b-tafel table { width: 100%; margin: 0; border: 0; border-collapse: collapse; font-size: var(--fs-sm); line-height: 1.3; font-variant-numeric: tabular-nums; }
+.b-tafel :is(th, td) { padding: 6px 8px; text-align: center; font-weight: 400; border: 0; border-top: 1px solid var(--k-line); }
+.b-tafel td { font-family: var(--dhbw-font-mono); }
+.b-tafel thead th { position: sticky; top: 0; z-index: 1; font-weight: 600; color: var(--k-muted); background: var(--flaeche-leise); border-top: 0; }
+.b-tafel tbody tr.is-jetzt > * { background: var(--red-tint); color: var(--akzent-text); }
+.b-tafel--fest { height: 100%; min-height: 216px; }
+/* Ergebnisfeld für Text, der nicht in den Fuß passt */
+.b-feldtext { margin: 0; padding: 12px 14px; background: var(--flaeche-leise); border: 1px solid var(--k-line); border-radius: var(--r-base); }
+.b-leer { color: var(--k-muted); }
+@media (prefers-reduced-motion: no-preference) { .b-schalter__hebel, .b-schalter__hebel::after { transition: background-color .15s, transform .15s; } .b-knopf:active { transform: scale(.98); } }
+/* Aufklapper im Baustein */
+.b-auf { border-top: 1px solid var(--k-line); }
+.b-auf > summary { display: flex; align-items: center; min-height: 44px; font-size: var(--fs-sm); font-weight: 600; cursor: pointer; }
+.b-auf > summary::before { content: "+"; width: 1.4em; font-size: 1.2em; color: var(--akzent-text); }
+.b-auf[open] > summary::before { content: "−"; }
 .k-controls { display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-4); align-items: end; margin-bottom: var(--sp-4); }
 .k-field { display: grid; gap: 4px; font-size: var(--fs-sm); font-weight: 600; }
 .k-field input[type="text"], .k-field input[type="number"], .k-field select {
