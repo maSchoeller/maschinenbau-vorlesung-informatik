@@ -129,8 +129,12 @@ def _hint(e):
         return "Index außerhalb der Liste. Eine Liste mit n Elementen hat die Indizes 0 bis n-1."
     if isinstance(e, FileNotFoundError):
         return "Datei nicht gefunden. Stimmen Name, Endung und Ordner? Groß-/Kleinschreibung beachten."
+    if isinstance(e, TypeError) and "can only concatenate str" in m:
+        return 'Text plus Zahl geht nicht. In einer Ausgabe hilft ein Komma: print("Summe:", summe). Soll gerechnet werden, wandle den Text vorher mit int() oder float() um.'
     if isinstance(e, TypeError):
         return "Die Typen passen nicht zusammen. input() liefert immer Text (str): mit float() oder int() in eine Zahl umwandeln, bevor du rechnest."
+    if isinstance(e, ValueError) and m.endswith(": ''"):
+        return "Der Text ist leer, daraus wird keine Zahl. Fehlt eine Eingabe?"
     if isinstance(e, ValueError):
         return "Dieser Text passt nicht zur Umwandlung. Prüfe Komma statt Punkt und das Zahlensystem: int('2.5') geht nicht, int('102', 2) auch nicht (2 ist keine Binärziffer)."
     if isinstance(e, EOFError):

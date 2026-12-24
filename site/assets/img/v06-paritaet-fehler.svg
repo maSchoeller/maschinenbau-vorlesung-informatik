@@ -2,7 +2,7 @@
 <title id="t">Empfangenes Feld mit einem gekippten Bit</title>
 <desc id="d">Das empfangene Feld mit Prüfbits. Zeile 2 und Spalte 3 sind rot hinterlegt, denn beide haben eine ungerade Zahl von Einsen. Das Bit in der Kreuzung von Zeile 2 und Spalte 3 ist eine 1 und ist gekippt, gesendet wurde 0.</desc>
 <rect width="450" height="356" fill="#FFFFFF"/>
-<g font-family="Source Sans 3, Arial, Helvetica, sans-serif" text-anchor="middle">
+<g font-family="'Source Sans 3', Arial, Helvetica, sans-serif" text-anchor="middle">
 <text x="93.0" y="42" font-size="11" fill="#6B7280">Spalte 1</text>
 <text x="139.0" y="42" font-size="11" fill="#6B7280">Spalte 2</text>
 <text x="185.0" y="42" font-size="11" fill="#6B7280">Spalte 3</text>

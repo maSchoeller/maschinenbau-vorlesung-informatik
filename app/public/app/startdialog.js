@@ -52,7 +52,9 @@
     feld.setAttribute('aria-labelledby', 'sd-titel');
     feld.setAttribute('aria-describedby', 'sd-satz sd-status');
     feld.value = vorschlag;
-    var satz = el('p', null, 'Dein Dozent sieht damit, was du gelöst hast und wie lange du gebraucht hast.'); satz.id = 'sd-satz';
+    var satz = el('p', null, 'Dein Dozent sieht damit deine Lösungen, wie oft du probiert hast und wie lange du gebraucht hast. '); satz.id = 'sd-satz';
+    var mehr = el('a', null, 'Was genau?'); mehr.href = KA.url('konto.html#mitmachen');
+    satz.appendChild(mehr);
     var status = el('p', 'sd-status'); status.id = 'sd-status'; status.setAttribute('role', 'alert');
     var los = el('button', 'k-btn', 'Los geht’s'); los.type = 'submit';
     var ohne = el('button', 'k-btn k-btn--link k-btn--small', 'Ohne Mitmachen weiter'); ohne.type = 'button';

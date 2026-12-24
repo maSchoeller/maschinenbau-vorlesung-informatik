@@ -1,5 +1,5 @@
 ---
-titel: "Termin 12 · Wieder da: Auffrischer, dein Spiel und die erste Liste · Lerneinheit · Informatik Maschinenbau"
+titel: "Termin 12 · Wieder da: Auffrischer, dein Spiel und die erste Liste · Theorie · Informatik Maschinenbau"
 beschreibung: "Wahrheitstabelle, Zahlen umrechnen, XOR und Datentypen wieder rechnen, dein Zahlenraten mit begrenzten Versuchen, Noch einmal und Bestwert ausbauen und die erste Liste anlegen, lesen und ändern. Mit Byte-Werkstatt, Bestwert-Baustein und Liste mit Fächern zum Ausprobieren."
 body:
   data-lesson: V12
@@ -24,7 +24,7 @@ skripte:
 
 <Lerneinheit nr="V12" name="Termin 12" labor="v12-labor.html">
 
-<Kopf marke="Termin 12 · 2. Semester · Lerneinheit" titel="Wieder da: Auffrischer, dein Spiel und die erste Liste">
+<Kopf marke="Termin 12 · 2. Semester · Theorie" titel="Wieder da: Auffrischer, dein Spiel und die erste Liste">
 
 Nach drei Monaten ist vieles verschwunden. Das ist normal, und dafür ist dieser Termin da. Heute holst du zurück, was für die Klausur zählt, packst dein Zahlenraten wieder aus und baust es aus. Zum Schluss lernst du etwas Neues: viele Werte in einer einzigen Variablen, die Liste.
 
@@ -33,7 +33,7 @@ Nach drei Monaten ist vieles verschwunden. Das ist normal, und dafür ist dieser
 - erklären, wie der Startwert eines Bestwerts gewählt werden muss, damit er funktioniert
 - eine Liste anlegen, ein Element lesen und ändern, die Länge bestimmen und die Meldung `IndexError` lesen
 
-Alles aus Termin 02 bis 11 gilt weiter. Nichts in diesem Termin setzt das Training 10 voraus. Geübt wird im [Programmierlabor](v12-labor.html).
+Alles aus Termin 02 bis 11 gilt weiter. Geübt wird unter [Programmieren](v12-labor.html).
 
 </Kopf>
 
@@ -41,7 +41,7 @@ Alles aus Termin 02 bis 11 gilt weiter. Nichts in diesem Termin setzt das Traini
 
 Was in der Klausur gerechnet wird, hast du schon einmal gerechnet. Vier Dinge frischen wir auf: die Wahrheitstabelle (Termin 03 und 04), das Umrechnen von Zahlen (Termin 05 und 06), XOR (Termin 06) und Datentypen (Termin 07 und 08). Die Theorie-Videos dieser Termine bleiben gültig. Es kommt keine neue Regel dazu.
 
-Das Quiz zeigt dir, was noch sitzt. Es geht in keine Note ein. Danach rechnest du im Labor auf Papier, wo es hakt. Die Reihenfolge der Fragen und Antworten ist bei jedem Aufruf anders.
+Das Quiz zeigt dir, was noch sitzt. Es geht in keine Note ein. Danach rechnest du beim Programmieren auf Papier, wo es hakt. Die Reihenfolge der Fragen und Antworten ist bei jedem Aufruf anders.
 
 <Quiz id="v12-auffrischer">
 
@@ -184,7 +184,7 @@ Zum Auffrischen auf einen Blick, alles schon aus Termin 03 bis 08 bekannt:
 
 Dein Spiel aus Termin 10 besteht aus zwei Funktionen und einem kurzen Hauptprogramm. Die Funktion `hinweis(geraten, geheim)` bewertet einen Tipp. Die Funktion `spiel()` spielt eine Runde und gibt die Zahl der Versuche zurück. Das Hauptprogramm ruft `anzahl = spiel()` auf. Wer jede Zeile erklären kann, kann das Spiel ändern.
 
-Dein Code liegt nur in diesem Browser. Im Labor in Station 3 lädst du ihn mit dem Knopf „Meinen Code laden“. Hast du ihn nicht, zum Beispiel an einem anderen Gerät oder weil Termin 10 fehlte, nimmst du die Vorlage. Sie ist dasselbe Spiel.
+Dein Code liegt nur in diesem Browser. Beim Programmieren in Station 3 lädst du ihn mit dem Knopf „Meinen Code laden“. Hast du ihn nicht, zum Beispiel an einem anderen Gerät oder weil Termin 10 fehlte, nimmst du die Vorlage. Sie ist dasselbe Spiel.
 
 **Lesen und erklären.** In Station 4 verfolgst du den Ablauf in einer Tabelle. Danach erklärst du deiner Nachbarin dein Spiel in drei Sätzen: Was tut `hinweis`? Was tut `spiel()`? Wann endet das Spiel?
 
@@ -219,7 +219,7 @@ Nach dem dritten Tipp stimmt `versuche < 3` nicht mehr, die Schleife endet, und 
 
 </div>
 
-Im Labor in Station 5 baust du das in dein Spiel ein: Nach 7 Tipps ist Schluss. Wer die Zahl trifft, sieht `Gewonnen! Versuche: 4` (mit der Zahl seiner Versuche). Wer sie nicht trifft, sieht `Verloren, die Zahl war 57` (mit der gesuchten Zahl). Die Funktion `spiel()` gibt `versuche` auch nach einer verlorenen Runde zurück.
+Beim Programmieren in Station 5 baust du das in dein Spiel ein: Nach 7 Tipps ist Schluss. Wer die Zahl trifft, sieht `Gewonnen! Versuche: 4` (mit der Zahl seiner Versuche). Wer sie nicht trifft, sieht `Verloren, die Zahl war 57` (mit der gesuchten Zahl). Die Funktion `spiel()` gibt `versuche` auch nach einer verlorenen Runde zurück.
 
 <Hinweis art="merke">
 
@@ -263,7 +263,7 @@ Für den Baustein wird JavaScript benötigt. Er zeigt das Hauptprogramm mit der 
 
 **Was der Baustein zeigt.** Mit dem Startwert 1000 steht nach den drei Runden nacheinander 6, 4 und 4 im Bestwert. Mit dem Startwert 0 steht immer 0 da, denn es gibt nie etwas, das kleiner ist als 0. Die Zeile `if anzahl < bestwert:` ersetzt den Bestwert nur durch etwas Kleineres. Darum muss der Startwert größer sein als alles, was vorkommen kann. Beim Kleinsten startet man groß, beim Größten (wie beim Rekord oben) startet man klein. Hier reicht 1000, denn mehr als 7 Versuche gibt es nie.
 
-Den Plan des Hauptprogramms zeichnest du im Labor in Station 6, den Code schreibst du in Station 7.
+Den Plan des Hauptprogramms zeichnest du beim Programmieren in Station 6, den Code schreibst du in Station 7.
 
 <div class="k-try">
 
@@ -487,13 +487,13 @@ Nach dem fünften Tipp stimmt `versuche < 5` nicht mehr, die Schleife endet.
 
 <Weiter ziel="v12-labor.html">
 
-Jetzt bist du dran. Im Labor rechnest du auf Papier nach, lädst dein Spiel, begrenzt die Versuche, zeichnest und schreibst „Noch einmal und Bestwert“ und arbeitest zum ersten Mal mit einer Liste. An zwei Stationen kommt ein kurzes Video dazu. Pflicht zu Hause: Werkzeugkasten, Selbstcheck und Training. Aufgabe 3 des Trainings, „Liste verfolgen“, ist das Warm-up von Termin 13.
+Jetzt bist du dran. Beim Programmieren rechnest du auf Papier nach, lädst dein Spiel, begrenzt die Versuche, zeichnest und schreibst „Noch einmal und Bestwert“ und arbeitest zum ersten Mal mit einer Liste. An zwei Stationen kommt ein kurzes Video dazu. Pflicht zu Hause: Werkzeugkasten, Selbstcheck und die Aufgaben unter „Zu Hause weiter“. Die Aufgabe „Liste verfolgen“ ist das Warm-up von Termin 13.
 
 </Weiter>
 
 <Dozent titel="Für Dozierende: Ablauf des Termins (125 Minuten) und Ausblick">
 
-<p class="k-small k-muted">Vier Blöcke: einer Theorie (T7 Auffrischer, 1 von 1) und drei Programmieren (P6 Auffrischer, Teil 1 und 2, und P7 Listen, Teil 1 von 6). Termin 12 ist der erste des 2. Semesters, nach rund drei Monaten Praxisphase. Das Training 10 war freiwillig, darum setzt nichts es voraus. Jeder Block à 30 Minuten verplant höchstens 28 Minuten, der letzte (25 Minuten) höchstens 24; die Minuten eines Abschnitts enthalten das Zeigen der genannten Karte. Die Lerneinheit ist zum Zeigen und Nachlesen, geübt wird im <a href="v12-labor.html">Programmierlabor</a>. Die Videos laufen nicht im Termin. Baustein „Byte-Werkstatt“ in Block 1, „Bestwert merken“ in Block 3 und „Liste mit Fächern“ in Block 4; Block 2 hat keinen Baustein.</p>
+<p class="k-small k-muted">Vier Blöcke: einer Theorie (T7 Auffrischer, 1 von 1) und drei Programmieren (P6 Auffrischer, Teil 1 und 2, und P7 Listen, Teil 1 von 6). Termin 12 ist der erste des 2. Semesters, nach rund drei Monaten Praxisphase. Der letzte Termin davor war Termin 11 „Geheimbotschaften“; nichts hier setzt ihn voraus. Jeder Block à 30 Minuten verplant höchstens 28 Minuten, der letzte (25 Minuten) höchstens 24; die Minuten eines Abschnitts enthalten das Zeigen der genannten Karte. Die Theorie ist zum Zeigen und Nachlesen, geübt wird unter <a href="v12-labor.html">Programmieren</a>. Die Videos laufen nicht im Termin. Baustein „Byte-Werkstatt“ in Block 1, „Bestwert merken“ in Block 3 und „Liste mit Fächern“ in Block 4; Block 2 hat keinen Baustein.</p>
 
 <p class="k-small k-muted">Das Warm-up auf dem Beamer ist ein Papierprogramm aus dem 1. Semester, nicht bewertet, zu zweit erlaubt:</p>
 
@@ -519,10 +519,10 @@ print(summe)
 <thead><tr><th scope="col">Minuten</th><th scope="col">Wo</th><th scope="col">Was zu tun ist</th></tr></thead>
 <tbody>
 <tr><td>0–10</td><td>Papier, Beamer</td><td><strong>Warm-up.</strong> Das Papierprogramm mit <code>wertung</code> und <code>for</code> (5), Auflösung (2). Ankommen: Wer hat in drei Monaten programmiert, wer gar nicht? Beides ist in Ordnung (3).</td></tr>
-<tr><td>10–40</td><td>Lerneinheit 1, Labor 2</td><td><strong>Theorie: Auffrischer.</strong> Einstieg (2). Auffrischer-Quiz, 6 Fragen allein (8). Auflösung der meistverfehlten Fragen am Beamer (3). Papier: Station 2 (8). Baustein „Byte-Werkstatt“ mit Vermutung (5). Merkzettel (1). Verplant: 27.</td></tr>
-<tr><td>40–70</td><td>Lerneinheit 2, Labor 3, 4, 5</td><td><strong>Programmieren 1: Zahlenraten wieder auspacken.</strong> Das Spiel am Beamer in drei Sätzen (2). Spiel laden und starten, Station 3 (4). Ablauf verfolgen, Station 4 (7). Erkläre deinem Nachbarn dein Spiel (2). Vorhersage „Zwei Gründe aufzuhören“ (3). Begrenzte Versuche, Station 5 (9). Verplant: 27.</td></tr>
-<tr><td>70–100</td><td>Lerneinheit 3, Labor 6, 7</td><td><strong>Programmieren 2: Noch einmal und Bestwert.</strong> Das Beispiel „Rekord“ am Beamer, nur Code, eine Frage (2). Baustein „Bestwert merken“ mit Vermutung (6). Plan zeichnen, Station 6 (8). Code zum Plan mit Gerüst, Station 7 (9). Vorhersage „for oder while“ und Läufe am Beamer (2). Verplant: 27.</td></tr>
-<tr><td>100–125</td><td>Lerneinheit 4, Labor 8, 9</td><td><strong>Programmieren 3: die erste Liste.</strong> Brücke „viele Werte, ein Name“ (2). Anlegen am Beamer ohne Index (2). Baustein „Liste mit Fächern“ mit Vermutung (5). Index und <code>len</code> am Beamer (2). Liste lesen, Station 8 (5). Vorhersage „Liste ändern“ (1). Liste ändern, Station 9 (5). Auftrag für zu Hause, 45 Minuten Pflicht, und Ausblick auf Termin 13 (2). Verplant: 24.</td></tr>
+<tr><td>10–40</td><td>Theorie 1, Programmieren 2</td><td><strong>Theorie: Auffrischer.</strong> Einstieg (2). Auffrischer-Quiz, 6 Fragen allein (8). Auflösung der meistverfehlten Fragen am Beamer (3). Papier: Station 2 (8). Baustein „Byte-Werkstatt“ mit Vermutung (5). Merkzettel (1). Verplant: 27.</td></tr>
+<tr><td>40–70</td><td>Theorie 2, Programmieren 3, 4, 5</td><td><strong>Programmieren 1: Zahlenraten wieder auspacken.</strong> Das Spiel am Beamer in drei Sätzen (2). Spiel laden und starten, Station 3 (4). Ablauf verfolgen, Station 4 (7). Erkläre deinem Nachbarn dein Spiel (2). Vorhersage „Zwei Gründe aufzuhören“ (3). Begrenzte Versuche, Station 5 (9). Verplant: 27.</td></tr>
+<tr><td>70–100</td><td>Theorie 3, Programmieren 6, 7</td><td><strong>Programmieren 2: Noch einmal und Bestwert.</strong> Das Beispiel „Rekord“ am Beamer, nur Code, eine Frage (2). Baustein „Bestwert merken“ mit Vermutung (6). Plan zeichnen, Station 6 (8). Code zum Plan mit Gerüst, Station 7 (9). Vorhersage „for oder while“ und Läufe am Beamer (2). Verplant: 27.</td></tr>
+<tr><td>100–125</td><td>Theorie 4, Programmieren 8, 9</td><td><strong>Programmieren 3: die erste Liste.</strong> Brücke „viele Werte, ein Name“ (2). Anlegen am Beamer ohne Index (2). Baustein „Liste mit Fächern“ mit Vermutung (5). Index und <code>len</code> am Beamer (2). Liste lesen, Station 8 (5). Vorhersage „Liste ändern“ (1). Liste ändern, Station 9 (5). Auftrag für zu Hause, 45 Minuten Pflicht, und Ausblick auf Termin 13 (2). Verplant: 24.</td></tr>
 </tbody>
 </table>
 </div>
@@ -533,9 +533,9 @@ print(summe)
 
 <p class="k-small k-muted"><strong>Bestwert und verlorene Runde.</strong> Eine verlorene Runde zählt mit 7 Versuchen, weil <code>spiel()</code> auch dann <code>versuche</code> zurückgibt. Sie kann den Bestwert nur setzen, wenn es die erste Runde ist und <code>bestwert</code> noch 1000 ist. Das ist bewusst einfach, mit einer einzigen Bedingung. Nur auf Nachfrage erklären. Der Bestwert ist die Vorstufe zum „Minimum selbst suchen“ in Termin 13: derselbe Gedanke, dann auf einer Liste.</p>
 
-<p class="k-small k-muted"><strong>Ausblick (im Auftrag zu Hause).</strong> Nächste Woche geht eine Schleife durch die Liste. Dann lassen sich 100 Werte summieren und das Minimum finden, so wie du es heute für den Bestwert gemacht hast. Das Warm-up von Termin 13 ist Training 12, Aufgabe 3, „Liste verfolgen“.</p>
+<p class="k-small k-muted"><strong>Ausblick (im Auftrag zu Hause).</strong> Nächste Woche geht eine Schleife durch die Liste. Dann lassen sich 100 Werte summieren und das Minimum finden, so wie du es heute für den Bestwert gemacht hast. Das Warm-up von Termin 13 ist die Aufgabe „Liste verfolgen“ aus diesem Termin.</p>
 
-<p class="k-small k-muted">Wie weit die Gruppe im Training ist und an welcher Aufgabe sie hängt, zeigt vor dem nächsten Termin die Kursübersicht (Konto, „Kursübersicht für Dozierende“). Gezählt wird dort nur, wer mit Konto lernt. Die Knobelaufgaben am Ende des Labors sind freiwillig und zählen dort nicht mit.</p>
+<p class="k-small k-muted">Wie weit die Gruppe im Training ist und an welcher Aufgabe sie hängt, zeigt vor dem nächsten Termin die Seite „Dozent“ (in der App-Leiste links). Gezählt wird dort nur, wer mit Konto lernt. Die Extra-Aufgaben am Ende sind freiwillig und zählen dort nicht mit.</p>
 
 </Dozent>
 

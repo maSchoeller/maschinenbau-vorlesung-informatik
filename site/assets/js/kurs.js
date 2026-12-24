@@ -1485,7 +1485,8 @@ _result
     /* Vorhersage: der erste Runner eines .k-try gehört zur Vorhersage darin, auch wenn er aus einem
        Codeblock entstanden ist (MDX-Lektionen schreiben den Code als ```python). */
     predict = tryBox && $('.k-predict', tryBox);
-    if (predict && predict._kRunner && predict._kRunner !== box) predict = null;
+    /* _kOhne: Die Vorhersage ist schon beantwortet, der Runner kam erst danach (data-run="nach-antwort") */
+    if (predict && (predict._kOhne || (predict._kRunner && predict._kRunner !== box))) predict = null;
     var stVorhersage = KEIN_STAND, vorhersageLief = false;
     if (predict) {
       predict._kRunner = box;
@@ -1696,7 +1697,7 @@ _result
     if (!t.trim() || /^\s*Traceback\b/.test(t)) return null;
     return t;
   }
-  // data-run="nach-antwort": erst nur Highlighting, wird nach der Antwort auf die Quizfrage zum Runner
+  // data-run="nach-antwort": erst nur Highlighting, wird nach der Antwort auf die Quizfrage oder Vorhersage zum Runner
   function holdPre(pre) {
     if (pre._kHold) return;
     pre._kHold = true;
@@ -2015,6 +2016,7 @@ _result
       res.innerHTML = '';
       res.appendChild(el('strong', { text: gut ? 'Dein Tipp „' + b.textContent + '“ stimmt. ' : 'Dein Tipp war „' + b.textContent + '“, das stimmt nicht. ' }));
       if (expl) { var c = el('span'); c.innerHTML = expl.innerHTML; res.appendChild(c); }
+      if (tryBox) setTimeout(function () { releasePres(tryBox); }, 0);
     }
     opts.forEach(function (b) {
       b.setAttribute('aria-pressed', 'false');

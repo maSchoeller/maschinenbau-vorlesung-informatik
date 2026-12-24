@@ -1,0 +1,1 @@
+Jetzt du. Der Roboter führt diese vier Befehle aus. Wo steht er am Ende: auf Feld A, B oder C? Halte das Video kurz an und überleg. Er fährt zwei Felder und dreht sich dann nur. Erst das letzte vor bringt ihn nach unten. Richtig ist also B.
