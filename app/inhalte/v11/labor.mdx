@@ -1,0 +1,612 @@
+---
+titel: "Termin 11 · Geheimbotschaften · Programmieren · Informatik Maschinenbau"
+beschreibung: "Text Zeichen für Zeichen bearbeiten, mit ord und chr verschieben, ver- und entschlüsseln und eine Geheimnachricht knacken."
+body:
+  data-lesson: V11
+  data-page: labor
+stile:
+  - ../assets/css/dhbw-base.css
+  - ../assets/css/kurs.css
+  - ../assets/css/aufgaben.css
+  - ../assets/css/editor.css
+  - ../assets/css/labor.css
+  - ../assets/css/v05.css
+  - ../assets/css/v11.css
+skripte:
+  - ../assets/js/speicher.js
+  - ../assets/js/icons.js
+  - src: ../assets/js/editor.js
+    defer: true
+  - ../assets/js/explorables-v11.js
+  - ../assets/js/kurs.js
+  - ../assets/js/aufgaben.js
+  - ../assets/js/labor.js
+---
+
+<Labor nr="V11" name="Termin 11" lerneinheit="v11-geheimbotschaften.html">
+
+<Station id="g-auftakt" titel="Auftakt" teil="A" art="ueben">
+
+<p class="l-task__intro">Vier kurze Fragen zu dem, was du schon kannst.</p>
+
+<Quiz id="v11-g-auftakt">
+
+<Frage id="g-rest" typ="mc" punkte="1" titel="Rest beim Teilen">
+
+Was ergeben `26 % 26` und `28 % 26`?
+
+- [x] 0 und 2
+- 1 und 2
+- 26 und 28
+- 0 und 54
+
+<Erklaerung>
+
+26 geht genau einmal in 26, Rest 0. In 28 geht es einmal, Rest 2.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="g-antwort" typ="output" punkte="1" antwort="7" titel="Funktion mit Antwort">
+
+```python class="k-code" data-run="nach-antwort"
+def doppelt(x):
+    return 2 * x
+
+print(doppelt(3) + 1)
+```
+
+Was gibt das Programm aus?
+
+<Erklaerung>
+
+`doppelt(3)` gibt 6 zurück, dann kommt 1 dazu.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="g-zaehlen" typ="num" punkte="1" antwort="4" tol="0" titel="Durchläufe">
+
+Wie oft läuft der Rumpf von `for i in range(3, 7):`?
+
+<Erklaerung>
+
+`i` ist 3, 4, 5 und 6.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="g-xor" typ="mc" punkte="1" titel="XOR">
+
+Was ergeben bei XOR die Bits 1 und 1, und was die Bits 1 und 0?
+
+- [x] 0 und 1
+- 1 und 0
+- 1 und 1
+- 0 und 0
+
+<Erklaerung>
+
+XOR ergibt 1, wenn die beiden Bits verschieden sind.
+
+</Erklaerung>
+
+</Frage>
+
+</Quiz>
+
+</Station>
+
+<Station id="g-text" titel="Zeichen für Zeichen" teil="A" art="lernen">
+
+<p class="l-task__intro"><code class="k-i">for</code> läuft auch über einen Text: In jeder Runde bekommst du das nächste Zeichen. Mit <code class="k-i">+</code> hängst du etwas hinten an.</p>
+
+<div class="k-try">
+
+### Vorhersage: Was zeigt das Programm?
+
+<Vorhersage>
+
+Was steht in der Ausgabe?
+
+- [x] AABBCC
+- ABCABC
+- CC
+- ABC
+
+In jeder Runde kommt das Zeichen zweimal hinten an `neu`.
+
+</Vorhersage>
+
+```python data-run="nach-antwort"
+text = "ABC"
+neu = ""
+for zeichen in text:
+    neu = neu + zeichen + zeichen
+print(neu)
+```
+
+</div>
+
+<Explorable name="durchgehen" titel="Runde für Runde">
+
+Schreib ein kurzes Wort und geh die Schleife durch. Was steht nach der zweiten Runde in `neu`?
+
+<Ohne>
+
+Für den Baustein wird JavaScript benötigt. Bei `ABC` steht in `neu` nacheinander `AA`, `AABB`, `AABBCC`.
+
+</Ohne>
+
+</Explorable>
+
+<Syntaxkarte id="sk-g-for" nr="1" titel="for über einen Text">
+
+```python
+neu = ""
+for zeichen in "HALLO":
+    neu = neu + zeichen + "-"
+print(neu)
+```
+
+- `zeichen` ist nacheinander `H`, `A`, `L`, `L`, `O`.
+- `""` ist ein leerer Text. Er steht **vor** der Schleife.
+- `neu = neu + zeichen` hängt hinten an.
+
+</Syntaxkarte>
+
+</Station>
+
+<Station id="g-botschaft" titel="Botschaft einsammeln" teil="A" art="ueben" sterne="2">
+
+<p class="l-task__intro">Auf jedem Schild steht ein Zeichen. <code class="k-i">lies()</code> liest es.</p>
+
+<Aufgabe art="code" id="g-r1" data-mode="programm">
+
+<div class="a-task__text">
+
+**Auftrag:** Fahr den Gang bis zur Wand ab, häng die Zeichen aneinander und gib am Ende die Botschaft aus. Sie ist in jedem Lager anders lang.
+
+</div>
+
+<Roboter welt="labor/g-r1.a.welt.txt labor/g-r1.b.welt.txt" />
+
+<Editor datei="labor/g-r1.vorlage.py" aria-label="Python-Code: Botschaft einsammeln" />
+
+<Python rolle="tests" datei="labor/g-r1.tests.py" />
+
+<Python rolle="solution" datei="labor/g-r1.solution.py" />
+
+<Tipps>
+
+1. Wie weit es ist, steht nicht fest. `frei()` sagt dir, ob es weitergeht.
+2. Nach jedem Schritt: Zeichen lesen und an `nachricht` anhängen.
+3. Gerüst: `while frei():` mit `vor()` und dem Anhängen, danach `print(nachricht)` ohne Einrückung.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="g-ord" titel="Zahl und Zeichen" teil="A" art="lernen">
+
+<p class="l-task__intro"><code class="k-i">ord</code> macht aus einem Zeichen seine Zahl, <code class="k-i">chr</code> aus einer Zahl wieder ein Zeichen.</p>
+
+<div class="k-try">
+
+### Vorhersage: Ein Schritt weiter
+
+<Vorhersage>
+
+Was gibt das Programm aus?
+
+- [x] B
+- 66
+- A1
+- 65
+
+`ord("A")` ist 65, plus 1 sind 66, und `chr(66)` ist `B`.
+
+</Vorhersage>
+
+```python data-run="nach-antwort"
+print(chr(ord("A") + 1))
+```
+
+</div>
+
+<Explorable name="ordchr" titel="Hin und zurück">
+
+Wähl einen Buchstaben. Welche Zahl bekommt `Z`, wenn du 65 abziehst?
+
+<Ohne>
+
+Für den Baustein wird JavaScript benötigt. `ord("A")` ist 65, `ord("Z")` ist 90, `chr(66)` ist `B`.
+
+</Ohne>
+
+</Explorable>
+
+<Syntaxkarte id="sk-g-ord" nr="2" titel="ord und chr">
+
+```python
+print(ord("A"))
+print(ord("Z"))
+print(chr(66))
+```
+
+- Ausgabe: `65`, `90`, `B`.
+- `ord` nimmt genau ein Zeichen.
+- `ord(zeichen) - 65` zählt das Alphabet von 0 bis 25.
+
+</Syntaxkarte>
+
+</Station>
+
+<Station id="g-weiter" titel="Ein Buchstabe weiter" teil="A" art="ueben" sterne="2">
+
+<p class="l-task__intro">Die Funktion <code class="k-i">verschiebe</code> schiebt einen Großbuchstaben um den Schlüssel weiter. Am <code class="k-i">Z</code> geht es bei <code class="k-i">A</code> weiter. Füll die vier Lücken.</p>
+
+<Aufgabe art="gap" id="g-1" data-mode="code">
+
+```text class="a-gap__src" data-run="no"
+def verschiebe(zeichen, schluessel):
+    nummer = ord(zeichen) - @@65@@
+    neu = (nummer + schluessel) @@%@@ @@26@@
+    return @@chr@@(neu + 65)
+
+print(verschiebe("Z", 3))
+```
+
+<Python rolle="tests" datei="labor/g-1.tests.py" />
+
+<Tipps>
+
+1. Bei welcher Zahl beginnt das Alphabet?
+2. Was hält die Zahl zwischen 0 und 25, auch wenn sie 28 wird? Denk an den Rest.
+3. Die letzte Zeile macht aus der Zahl wieder ein Zeichen.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="g-verschluesseln" titel="Verschlüsseln" teil="A" art="anwenden" sterne="3">
+
+<p class="l-task__intro"><code class="k-i">verschiebe</code> steht schon da. Jetzt kommt ein ganzer Text dran.</p>
+
+<Aufgabe art="code" id="g-2" data-mode="programm" data-inputs="GUT GEMACHT|7">
+
+<div class="a-task__text">
+
+**Auftrag:** Verschlüssle den eingelesenen Text und gib ihn aus. Leerzeichen bleiben stehen. Beispiel: `GUT GEMACHT` mit 7 wird `NBA NLTHJOA`.
+
+</div>
+
+<Editor datei="labor/g-2.vorlage.py" aria-label="Python-Code: Verschlüsseln" />
+
+<Python rolle="tests" datei="labor/g-2.tests.py" />
+
+<Python rolle="solution" datei="labor/g-2.solution.py" />
+
+<Tipps>
+
+1. Was brauchst du vor der Schleife, um am Ende einen Text ausgeben zu können?
+2. `verschiebe` versteht nur Buchstaben. Frag vorher, ob das Zeichen ein Leerzeichen ist.
+3. Gerüst: leerer Text, `for zeichen in text:`, darin `if zeichen == " ":` mit `else:`, danach `print`.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="g-geknackt" titel="Geknackt" teil="A" art="anwenden" sterne="3">
+
+<p class="l-task__intro">Jetzt die Nachricht vom Anfang: <code class="k-i">HPC OLD WTPDE VLYY ACZRCLXXTPCPY</code>. Eine negative Zahl schiebt zurück: <code class="k-i">verschiebe("D", -3)</code> ergibt <code class="k-i">A</code>.</p>
+
+<Aufgabe art="code" id="g-3" data-mode="code">
+
+<div class="a-task__text">
+
+**Auftrag:** Schieb sie mit jedem Schlüssel von 1 bis 25 **zurück** und gib jede Fassung aus. Trag den Schlüssel, der passt, in `gefunden` ein.
+
+</div>
+
+<Editor datei="labor/g-3.vorlage.py" aria-label="Python-Code: Geknackt" />
+
+<Python rolle="tests" datei="labor/g-3.tests.py" />
+
+<Python rolle="solution" datei="labor/g-3.solution.py" />
+
+<Tipps>
+
+1. Du brauchst zwei Schleifen: außen die Schlüssel, innen die Zeichen.
+2. Heißt der Schlüssel `s`, dann schiebt `-s` zurück. Leerzeichen bleiben stehen.
+3. Gerüst: `for s in range(1, 26):` mit `klar = ""`, darin die Schleife über `geheim`, dann `print(s, klar)`.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="g-deine" titel="Deine Botschaft" teil="A" art="anwenden" sterne="3">
+
+<p class="l-task__intro">Dein eigenes Programm, ohne Plan.</p>
+
+<Aufgabe art="code" id="g-4" data-mode="programm" data-inputs="v|GUT GEMACHT|7">
+
+<div class="a-task__text">
+
+**Auftrag:** Frag zuerst nach `v` oder `e`, dann nach dem Text, dann nach dem Schlüssel. Verschlüssle oder entschlüssle. Danach tauschst du Nachrichten mit deinem Nachbarn.
+
+Beispiel: `e`, `NBA NLTHJOA`, `7` ergibt `GUT GEMACHT`.
+
+</div>
+
+<Editor datei="labor/g-4.vorlage.py" aria-label="Python-Code: Deine Botschaft" />
+
+<Python rolle="tests" datei="labor/g-4.tests.py" />
+
+<Python rolle="solution" datei="labor/g-4.solution.py" />
+
+<Tipps>
+
+1. Ver- und Entschlüsseln unterscheiden sich nur im Vorzeichen des Schlüssels.
+2. Frag nach den drei Eingaben, und dreh bei `e` den Schlüssel um: `schluessel = -schluessel`.
+3. Gerüst: drei `input`, ein `if`, dann die Schleife wie beim Verschlüsseln.
+
+</Tipps>
+
+</Aufgabe>
+
+<Video name="v11-geheim-python" titel="Zum Nachschauen: Text durchgehen und verschieben" fehlt="Video folgt.">
+
+Zum Nachschauen: for, ord, chr und verschiebe. Untertitel sind eingeschaltet (Deutsch).
+
+</Video>
+
+</Station>
+
+<Station id="g-check" titel="Prüf dich: Programmieren" teil="A" art="ueben">
+
+<Quiz id="v11-g-praxis">
+
+<Frage id="g-ordchr" typ="output" punkte="3" antwort="E" titel="Zahl und Zeichen">
+
+```python class="k-code" data-run="nach-antwort"
+print(chr(ord("C") + 2))
+```
+
+Was gibt das Programm aus?
+
+<Erklaerung>
+
+`C` hat die Nummer 67, plus 2 sind 69, das ist `E`.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="g-anhaengen" typ="output" punkte="4" antwort="BA" titel="Anhängen">
+
+```python class="k-code" data-run="nach-antwort"
+neu = ""
+for zeichen in "AB":
+    neu = zeichen + neu
+print(neu)
+```
+
+Was gibt das Programm aus?
+
+<Erklaerung>
+
+Hier kommt jedes Zeichen **vorn** an. Erst `A`, dann `B` davor.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="g-minus" typ="num" punkte="4" antwort="23" tol="0" titel="Rest mit Minus">
+
+Was ergibt `(0 - 3) % 26` in Python?
+
+<Erklaerung>
+
+Das Ergebnis von `% 26` liegt in Python immer zwischen 0 und 25, auch bei einer negativen Zahl: -3 + 26 ist 23. Von `A` drei zurück landet man bei `X`, und `X` ist die 23.
+
+</Erklaerung>
+
+</Frage>
+
+</Quiz>
+
+</Station>
+
+<Station id="g-zaehlen" titel="Buchstaben zählen" teil="B" art="ueben" sterne="2">
+
+<p class="l-task__intro">Klausurform „Plan in Code übertragen“: Schreib das Programm wie auf Papier, ohne Ausführen und ohne Vorschläge. Dann gib ab und vergleiche.</p>
+
+<Aufgabe art="klausur" id="g-5" data-mode="programm">
+
+<div class="a-task__text">
+
+Eingelesen werden ein Text (`text`) und ein Buchstabe (`suche`). Ausgegeben wird, wie oft der Buchstabe im Text vorkommt.
+
+<Plan titel="Buchstaben zählen">
+
+```text
+Eingabe: text
+Eingabe: suche
+anzahl = 0
+Schleife: zeichen in text?
+  Entscheidung: zeichen == suche?
+    ja:
+      anzahl = anzahl + 1
+Ausgabe: anzahl
+```
+
+</Plan>
+
+</div>
+
+<Editor data-assist="off" aria-label="Python-Code von Hand schreiben, ohne Ausführen" />
+
+<Python rolle="tests" datei="labor/g-5.tests.py" />
+
+<Python rolle="solution" datei="labor/g-5.solution.py" />
+
+<Daten datei="labor/g-5.scheme.json" rolle="scheme" />
+
+</Aufgabe>
+
+</Station>
+
+<Station id="g-loeffel" titel="Löffelsprache" teil="B" art="anwenden" sterne="3">
+
+<p class="l-task__intro">Eine alte Geheimsprache unter Freunden. Ohne Plan.</p>
+
+<Aufgabe art="code" id="g-6" data-mode="programm" data-inputs="HALLO">
+
+<div class="a-task__text">
+
+**Auftrag:** Aus jedem Selbstlaut (A, E, I, O, U) wird Selbstlaut, `LEW`, Selbstlaut. Alles andere bleibt. Aus `HALLO` wird `HALEWALLOLEWO`.
+
+</div>
+
+<Editor datei="labor/g-6.vorlage.py" aria-label="Python-Code: Löffelsprache" />
+
+<Python rolle="tests" datei="labor/g-6.tests.py" />
+
+<Python rolle="solution" datei="labor/g-6.solution.py" />
+
+<Tipps>
+
+1. Du gehst den Text Zeichen für Zeichen durch. Was hängst du bei einem Selbstlaut an?
+2. Ein Zeichen ist ein Selbstlaut, wenn es `"A"` oder `"E"` oder ... ist. Jeder Vergleich steht vollständig da.
+3. Gerüst: leerer Text, Schleife, `if` mit fünf Vergleichen und `or`, `else`, danach `print`.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Extra id="g-x-schilder" titel="Verschlüsselte Schilder" sterne="3">
+
+<Aufgabe art="code" id="g-r2" data-mode="programm">
+
+<div class="a-task__text">
+
+**Auftrag:** Sammle die Zeichen ein und gib die Botschaft **entschlüsselt** aus. Der Schlüssel ist 3.
+
+</div>
+
+<Roboter welt="labor/g-r2.a.welt.txt labor/g-r2.b.welt.txt" />
+
+<Editor datei="labor/g-r2.vorlage.py" aria-label="Python-Code: Verschlüsselte Schilder" />
+
+<Python rolle="tests" datei="labor/g-r2.tests.py" />
+
+<Python rolle="solution" datei="labor/g-r2.solution.py" />
+
+<Tipps>
+
+1. Zwei Teile kennst du schon: den Gang abfahren und ein Zeichen verschieben.
+2. Entschlüsseln heißt: um den Schlüssel zurück.
+
+</Tipps>
+
+</Aufgabe>
+
+</Extra>
+
+<Extra id="g-x-bits" titel="Bits mit XOR" sterne="4">
+
+<Aufgabe art="code" id="g-7" data-mode="programm" data-inputs="1011|0110">
+
+<div class="a-task__text">
+
+Eingelesen werden zwei Texte aus 0 und 1, beide gleich lang: die Bits und der Schlüssel. Ausgegeben wird Bit für Bit das XOR, zum Beispiel `1101` für `1011` und `0110`.
+
+</div>
+
+<Editor datei="labor/g-7.vorlage.py" aria-label="Python-Code: Bits mit XOR" />
+
+<Python rolle="tests" datei="labor/g-7.tests.py" />
+
+<Python rolle="solution" datei="labor/g-7.solution.py" />
+
+<Tipps>
+
+1. XOR ergibt 1, wenn die beiden Zeichen verschieden sind.
+2. Zum ersten Bit brauchst du das erste Zeichen des Schlüssels. Zähl mit, an welcher Stelle du bist.
+3. Gerüst: In der äußeren Schleife die Stelle zählen. Eine innere Schleife über den Schlüssel zählt mit und nimmt das Zeichen an derselben Stelle.
+
+</Tipps>
+
+</Aufgabe>
+
+</Extra>
+
+<Extra id="g-x-finden" titel="Schlüssel automatisch finden" sterne="4">
+
+<Aufgabe art="code" id="g-8" data-mode="programm" data-inputs="HMI FMIRI WYQQX YIFIV HMI AMIWI">
+
+<div class="a-task__text">
+
+Eingelesen wird ein Geheimtext. Ausgegeben werden der Schlüssel und der Klartext. Nimm den Schlüssel, bei dem im Klartext die meisten `E` stehen.
+
+</div>
+
+<Editor datei="labor/g-8.vorlage.py" aria-label="Python-Code: Schlüssel automatisch finden" />
+
+<Python rolle="tests" datei="labor/g-8.tests.py" />
+
+<Python rolle="solution" datei="labor/g-8.solution.py" />
+
+<Tipps>
+
+1. Du probierst alle Schlüssel aus und zählst bei jedem die `E`.
+2. Merk dir die größte Anzahl bisher und den zugehörigen Schlüssel.
+
+</Tipps>
+
+</Aufgabe>
+
+</Extra>
+
+<Extra id="g-x-wort" titel="Schlüsselwort" sterne="4">
+
+<Aufgabe art="code" id="g-9" data-mode="programm" data-inputs="AAA BBB|BC">
+
+<div class="a-task__text">
+
+Statt einer Zahl gibt ein Wort an, wie weit geschoben wird: `A` schiebt 0, `B` 1, `C` 2. Jeder Buchstabe des Textes bekommt den nächsten Buchstaben des Worts, am Wortende geht es von vorn los. Leerzeichen bleiben und zählen nicht mit. `AAA BBB` mit `BC` wird `BCB DCD`.
+
+</div>
+
+<Editor datei="labor/g-9.vorlage.py" aria-label="Python-Code: Schlüsselwort" />
+
+<Python rolle="tests" datei="labor/g-9.tests.py" />
+
+<Python rolle="solution" datei="labor/g-9.solution.py" />
+
+<Tipps>
+
+1. Zähl mit, der wievielte Buchstabe gerade dran ist.
+2. Mit `%` und der Länge des Worts beginnst du wieder vorn. Die Länge zählst du vorher mit einer Schleife.
+
+</Tipps>
+
+</Aufgabe>
+
+</Extra>
+
+</Labor>

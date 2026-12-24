@@ -38,10 +38,10 @@ E("random-randint", "random.randint(a, b)", ZU, "V09", "kopf",
   ["import-random", "range"],
   bez=["random.randint", "randint"], aliase=["Zufallszahl", "würfeln"])
 
-E("ord-chr", "ord() und chr() (nur lesen)", VD, "V10", "lesen",
+E("ord-chr", "ord() und chr()", VD, "V11", "lesen",
   "Zeichen und ihre Zahl im ASCII-Code ineinander umrechnen.",
   "ord(\"A\")    chr(65)",
-  "Jedes Zeichen ist im Rechner eine Zahl. ord(zeichen) liefert diese Zahl, chr(zahl) das Zeichen dazu. Bei diesem Kurs liest du die beiden Befehle nur, schreiben musst du sie nicht.",
+  "Jedes Zeichen ist im Rechner eine Zahl. ord(zeichen) liefert diese Zahl, chr(zahl) das Zeichen dazu. In der Klausur musst du die beiden Befehle nur lesen.",
   '''
   print(ord("A"))
   print(chr(66))

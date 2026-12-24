@@ -11,7 +11,7 @@
 #                      Termin ohne Seiten (Lernpfad: "Seiten folgen.", kein Verweis), die Seiten bleiben unter
 #                      ihrer Adresse aufrufbar (Durchsicht durch den Dozenten). Freischalten = aktiv: false streichen.
 #            freigabe: Datum (JJJJ-MM-TT) oder weglassen. Termin 11 bis 22 tragen keins; der Dozent setzt sie in den Einstellungen.
-# lektionen  Seiten, die es gibt: V01 bis V10 und V12 bis V14 (Termin 11 folgt, Termin 15 bis 22 sind nur geplant).
+# lektionen  Seiten, die es gibt: V01 bis V14 (Termin 15 bis 22 sind nur geplant).
 #            Termin NN bekommt die Kennung VNN.
 #            Dateinamen sind die Adressen unter lektionen/; die Quelle liegt in app/inhalte/vNN/ (MDX).
 #            Fehlt eine genannte Datei, bricht der Build ab (src/lib/kurs.mjs).
@@ -72,7 +72,7 @@ termine:
   - { nr: 8,  theorie: { T5: 1 },        programmieren: { P4: 3 }, lektion: V08, freigabe: 2027-02-02 }
   - { nr: 9,  theorie: { T6: 2 },        programmieren: { P4: 1, P5: 1 }, lektion: V09, freigabe: 2027-02-09 }
   - { nr: 10, theorie: { T6: 1 },        programmieren: { P5: 3 }, lektion: V10, freigabe: 2027-02-16 }
-  - { nr: 11, theorie: { T12: 2 },       programmieren: { P12: 2 } }
+  - { nr: 11, theorie: { T12: 2 },       programmieren: { P12: 2 }, lektion: V11 }
   - { nr: 12, theorie: { T7: 1 },        programmieren: { P6: 2, P7: 1 }, lektion: V12 }
   - { nr: 13, theorie: { T8: 2 },        programmieren: { P7: 2 }, lektion: V13 }
   - { nr: 14, theorie: { T8: 1 },        programmieren: { P7: 3 }, lektion: V14 }
@@ -186,6 +186,16 @@ lektionen:
     labor: v10-labor.html
     notebook: null
     freigabe: 2027-02-16
+  - nr: V11
+    titel: "Geheimbotschaften: Zeichen sind Zahlen"
+    kurz: "Geheimbotschaften"
+    hook: "Lies, was keiner lesen soll"
+    python: ["for zeichen in text", "ord()", "chr()", "Text anhängen mit +"]
+    semester: 1
+    lerneinheit: v11-geheimbotschaften.html
+    labor: v11-labor.html
+    notebook: null
+    freigabe: null
   - nr: V12
     titel: "Wieder da: Auffrischer, dein Spiel und die erste Liste"
     kurz: "Auffrischer, Listen"
