@@ -170,13 +170,12 @@ print("fertig")
 - Ausgabe: `0`, `5`, `10`, `fertig`.
 - Start, Stopp, Schritt. Der Stoppwert gehört nie dazu.
 - Rückwärts: `range(5, 0, -1)` ergibt 5, 4, 3, 2, 1.
-- `range(5, 0)` ohne Schritt läuft nie, und Python meldet nichts.
 
 </Syntaxkarte>
 
 <Video name="v06-python" titel="range mit Schritt, Schleife in Schleife" fehlt="Video folgt.">
 
-range mit Schrittweite und Schleife in Schleife. Untertitel sind eingeschaltet (Deutsch).
+range mit Schrittweite und Schleife in Schleife. Die letzte Karte über Hex und Bits in Python brauchst du hier nicht. Untertitel sind eingeschaltet (Deutsch).
 
 </Video>
 
@@ -273,13 +272,14 @@ print("fertig")
 - Die innere Schleife läuft bei jedem `i` ganz durch und beginnt wieder bei ihrem Startwert.
 - Der innere Rumpf läuft außen mal innen so oft: hier 2 · 3 = 6.
 - `for j` steht 4 Leerzeichen tief, sein Rumpf 8.
-- Ein Zähler steht vor beiden Schleifen.
+- Die innere darf beim äußeren Zähler beginnen: `range(i, 4)` läuft erst 3-mal, dann 2-mal.
+- Zählst du alle Durchläufe, steht `anzahl = 0` vor beiden Schleifen.
 
 </Syntaxkarte>
 
 <Video name="v06-beispiel" titel="Vorgerechnet: Kino" fehlt="Video folgt.">
 
-Vorgerechnet: Kino. Untertitel sind eingeschaltet (Deutsch).
+Vorgerechnet: Kino. Die Frage am Ende ist zum Überlegen, das Programm dazu steht nicht auf dieser Seite. Untertitel sind eingeschaltet (Deutsch).
 
 </Video>
 
@@ -293,7 +293,7 @@ Vorgerechnet: Kino. Untertitel sind eingeschaltet (Deutsch).
 
 <div class="a-task__text">
 
-**Auftrag:** Jedes Feld wird blau. Eine `for`-Schleife für die drei Reihen, darin fährst du mit `while frei():`. `male("blau")` färbt das Feld unter dem Roboter.
+**Auftrag:** Jedes Feld wird blau, mit höchstens 16 Befehlszeilen. Eine `for`-Schleife für die drei Reihen, darin fährst du mit `while frei():`. `male("blau")` färbt das Feld unter dem Roboter.
 
 </div>
 
@@ -366,7 +366,7 @@ Ausgabe: reihe zeigen
 
 <div class="a-task__text">
 
-**Auftrag:** Male eine Flagge mit drei Streifen auf die 6 mal 3 Felder, waagrecht oder senkrecht. Streifen nebeneinander haben verschiedene Farben.
+**Auftrag:** Male eine Flagge mit drei Streifen auf die 6 mal 3 freien Felder, waagrecht oder senkrecht. Streifen nebeneinander haben verschiedene Farben. Höchstens 30 Befehlszeilen.
 
 </div>
 
@@ -547,7 +547,7 @@ Jede Reihe einer Dosenpyramide hat eine Dose weniger als die darunter, oben steh
 
 <div class="a-task__text">
 
-Erwachsene zahlen 9 Euro, Kinder 4 Euro. Eingelesen wird ein Budget in ganzen Euro. Gib jede passende Kombination aus 1 bis 5 Erwachsenen und 0 bis 5 Kindern aus, zum Beispiel `2 Erwachsene, 1 Kinder: 22 Euro`, erst alle mit 1 Erwachsenen, dann mit 2 und so weiter. Danach die Anzahl, etwa `Möglichkeiten: 11`. Gibt es eine, kommt zuletzt die mit den meisten Personen, etwa `Meiste Personen: 1 Erwachsene, 5 Kinder`. Bei Gleichstand zählt die erste.
+Erwachsene zahlen 9 Euro, Kinder 4 Euro. Eingelesen wird ein Budget in ganzen Euro. Gib jede passende Kombination aus 1 bis 5 Erwachsenen und 0 bis 5 Kindern aus, zum Beispiel `2 Erwachsene, 1 Kinder: 22 Euro`, erst alle mit 1 Erwachsenen, dann mit 2 und so weiter. Danach die Anzahl, bei 30 Euro `Möglichkeiten: 11`. Gibt es eine, kommt zuletzt die mit den meisten Personen, hier `Meiste Personen: 1 Erwachsene, 5 Kinder`. Bei Gleichstand zählt die erste.
 
 </div>
 
@@ -571,13 +571,11 @@ Erwachsene zahlen 9 Euro, Kinder 4 Euro. Eingelesen wird ein Budget in ganzen Eu
 
 <Extra id="x-schach" titel="Schachbrett malen" sterne="3">
 
-<p class="l-task__intro">Vier Reihen, einmal 6 und einmal 5 Felder breit.</p>
-
 <Aufgabe art="code" id="r-3" data-mode="programm">
 
 <div class="a-task__text">
 
-**Auftrag:** Male ein Schachbrettmuster. Das Feld oben links ist gefärbt, die Farben wählst du.
+**Auftrag:** Male ein Schachbrettmuster in deinen Farben. Das Feld oben links ist gefärbt.
 
 </div>
 

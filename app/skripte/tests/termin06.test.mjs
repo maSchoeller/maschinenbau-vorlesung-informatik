@@ -47,10 +47,12 @@ test('Termin 06, Lernstationen: Beispiel mit Vorhersage, Baustein, Syntaxkarte; 
 
 test('Termin 06, Übungen: Zahlen stimmen mit der Rechnung überein', () => {
   const h = daten('lerneinheit', 'hex-uebung.daten.json');
-  assert.deepEqual(h.steps.map((s) => s.set.Ergebnis), [zuHex(byte('0110 1110')), zuBinaer(0xa7), String(0xb3), zuHex(100)]);
+  assert.deepEqual(h.steps.map((s) => s.set.Ergebnis), [zuHex(byte('0110 1110')), zuBinaer(0xd4), String(0xb3), zuHex(100)]);
   const b = daten('lerneinheit', 'w-bits.daten.json');
   const a = byte('0110 1001'), s = byte('1010 1100');
   assert.deepEqual(b.steps.map((x) => x.set.Ergebnis), [a & s, a | s, a ^ s, byte('1100 0101') ^ s].map(zuBinaer));
+  assert.ok(!h.steps.some((s) => s.set.Ergebnis.length > 4 && lerneinheit.includes(s.set.Ergebnis)), 'Ergebnis steht schon im Text darüber');
+  assert.ok(!b.code.join(' ').includes(b.steps[2].set.Ergebnis), 'Zeile 4 verrät das Ergebnis von Zeile 3 nicht');
   const f = daten('lerneinheit', 'feld.daten.json');
   const par = (xs) => xs.reduce((x, y) => x ^ y, 0);
   f.code.forEach((z, i) => {

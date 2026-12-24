@@ -1,4 +1,4 @@
-# Zwei Hallen: 6 und 5 Felder breit. Die Farben sind frei, das Muster zählt.
+# Zwei Hallen: 10 und 9 Felder breit. Die Farben sind frei, das Muster zählt.
 
 def test_muster():
     """Ein Schachbrettmuster, oben links gefärbt"""

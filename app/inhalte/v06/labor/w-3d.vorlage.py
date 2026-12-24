@@ -1,7 +1,7 @@
 # zylinder(10, 30): eine Säule
-# verschiebe(säule, x): x mm nach rechts
-# vereinige(a, b): zwei Körper verbinden
+# verschiebe(säule, x): nach rechts
+# vereinige(a, b): beide verbinden
 from bauteil3d import *
 reihe = zylinder(10, 30)
-# Hier fehlen die Schleife und ihr Rumpf.
+# Hier fehlt die Schleife.
 zeige(reihe)

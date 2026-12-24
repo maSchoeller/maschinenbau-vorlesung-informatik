@@ -3,6 +3,11 @@
 def _pruefe(unten):
     soll = list(range(unten, 0, -1))
     gesamt = sum(soll)
+    summen = [z for z in zeilen(run_program([str(unten)])) if enthaelt(z, "Gesamt")]
+    if len(summen) > 1:
+        fehler("Die Summe erscheint %s-mal statt einmal" % len(summen), ausgabe=summen[-1], tipp="Gib sie erst nach der Schleife aus.")
+    if summen and zahlen(summen[0]) and gesamt not in zahlen(summen[0]):
+        fehler("Gesamt %g statt %s" % (zahlen(summen[0])[-1], gesamt), ausgabe=summen[0])
     alles = pruefe_ausgabe([unten], zahlen=soll + [gesamt], woerter=["Gesamt"], zusammen=True,
                            bei="Bei %s Dosen unten" % unten,
                            beispiel="%s, dann Gesamt: %s" % (", ".join(str(z) for z in soll), gesamt))

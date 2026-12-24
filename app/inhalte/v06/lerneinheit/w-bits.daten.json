@@ -7,7 +7,7 @@
   "A = 0110 1001, Art = UND, B = 1010 1100",
   "A = 0110 1001, Art = ODER, B = 1010 1100",
   "A = 0110 1001, Art = XOR, B = 1010 1100",
-  "A = 1100 0101, Art = XOR, B = 1010 1100"
+  "A = Ergebnis 3, Art = XOR, B = 1010 1100"
  ],
  "vars": [
   "Ergebnis"

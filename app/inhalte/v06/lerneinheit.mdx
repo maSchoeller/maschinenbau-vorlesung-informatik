@@ -118,7 +118,7 @@ Rechne zuerst auf Papier. Groß oder klein ist hier egal, ohne Anführungszeiche
 
 <Abschnitt id="xor" nr="2" titel="Eine Nachricht verschlüsseln">
 
-Du willst jemandem etwas schicken, das sonst niemand lesen soll. Dafür brauchst du einen Schlüssel und eine Rechenregel, die man rückgängig machen kann. Die Regel heißt <Begriff e="Entweder … oder: Das Ergebnis ist 1, wenn genau eines der beiden Bits 1 ist.">XOR</Begriff>.
+Du willst jemandem etwas schicken, das sonst niemand lesen soll. Dafür brauchst du einen Schlüssel und eine Rechenregel, die man rückgängig machen kann. Hier ist es <Begriff e="Entweder … oder: Das Ergebnis ist 1, wenn genau eines der beiden Bits 1 ist.">XOR</Begriff>: Es ergibt 1, wenn die beiden Bits verschieden sind. UND und ODER kennst du schon, nur stehen hier 1 und 0 für wahr und falsch.
 
 <div class="k-tablewrap">
 <table class="k-types">
@@ -132,7 +132,7 @@ Du willst jemandem etwas schicken, das sonst niemand lesen soll. Dafür brauchst
 </table>
 </div>
 
-<Begriff e="Spalte für Spalte: Jedes Bit wird nur mit dem Bit darunter verknüpft.">Bitweise</Begriff> heißt: Zwei Bytes stehen untereinander, und jede Spalte wird für sich verknüpft. Dein Byte mit dem Schlüssel per XOR ergibt den Geheimtext. Buchstaben sind dabei Zahlen: A ist 1, B ist 2.
+<Begriff e="Spalte für Spalte: Jedes Bit wird nur mit dem Bit darunter verknüpft.">Bitweise</Begriff> heißt: Zwei Bytes stehen untereinander, und jede Spalte wird für sich verknüpft. Verknüpfst du deine Nachricht per XOR mit dem Schlüssel, entsteht der Geheimtext. Im Baustein sind Buchstaben Zahlen: A ist 1, B ist 2.
 
 <Explorable name="xorschrift" titel="XOR-Geheimschrift">
 
@@ -166,7 +166,7 @@ Schreib die beiden Bytes untereinander und geh Spalte für Spalte.
 
 Beim Übertragen kann ein Bit kippen. Deshalb hängt der Sender ein <Begriff e="Ein zusätzliches Bit, das aus den Datenbits berechnet wird, damit der Empfänger einen Fehler bemerken kann.">Prüfbit</Begriff> an: Es macht die Zahl der Einsen gerade. Ist sie beim Empfänger ungerade, ist etwas schiefgegangen.
 
-Wo, verrät erst ein zweites Prüfbit: Jede Zeile und jede Spalte eines Feldes bekommt eines.
+Welches Bit gekippt ist, weiß er damit noch nicht. Dafür ordnet der Sender die Bits in einem Feld an, und jede Zeile und jede Spalte bekommt ein Prüfbit.
 
 <p><img src="../assets/img/v06-paritaet-feld.svg" width="330" alt="Feld aus 4 mal 4 Datenbits, rechts je Zeile ein Prüfbit und unten je Spalte ein Prüfbit, rot hinterlegt. Zeile 1: 1 0 1 1, Prüfbit 1. Zeile 2: 0 1 1 0, Prüfbit 0. Zeile 3: 1 1 0 0, Prüfbit 0. Zeile 4: 0 0 1 0, Prüfbit 1. Prüfbits der Spalten: 0 0 1 1." /></p>
 
@@ -189,13 +189,18 @@ Das Bit steht in genau einer Zeile und einer Spalte. In ihrer Kreuzung liegt der
 
 </div>
 
-So sieht es aus: Hier sind Zeile 2 und Spalte 3 ungerade.
+<details class="k-deep">
+<summary>Beispiel mit gekipptem Bit ansehen</summary>
+
+Hier sind Zeile 2 und Spalte 3 ungerade.
 
 <p><img src="../assets/img/v06-paritaet-fehler.svg" width="450" alt="Ein anderes Feld mit Prüfbits. Zeile 2 und Spalte 3 sind rot hinterlegt, beide sind ungerade. Das Bit in ihrer Kreuzung, eine 1, trägt einen roten Rahmen: Es ist gekippt, gesendet wurde 0." /></p>
 
+</details>
+
 <Uebung id="u-paritaet" titel="Fehler im Feld finden" teil="B" sterne="2">
 
-`Z1` bis `Z4` sind die Zeilen mit ihrem Prüfbit dahinter, `P` sind die Prüfbits der Spalten.
+`Z1` bis `Z4` sind die Zeilen mit ihrem Prüfbit dahinter, `P` sind die Prüfbits der Spalten. In jedem Feld ist genau ein Datenbit gekippt.
 
 <Aufgabe art="trace" id="feld-fehler">
 
