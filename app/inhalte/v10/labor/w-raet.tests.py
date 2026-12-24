@@ -1,4 +1,4 @@
-# Geprüft wird die Zahl der Versuche in der Schlusszeile, nicht der Wortlaut. Der Test antwortet so, als hätte er sich die Zahl gedacht.
+# Geprüft werden die gefragten Tipps und die Zahl der Versuche in der Schlusszeile, nicht der Wortlaut. Der Test antwortet so, als hätte er sich die Zahl gedacht.
 
 def _antworten(geheim):
     # So antwortest du, wenn du dir die Zahl geheim gedacht hast: größer, kleiner oder richtig.
@@ -23,6 +23,28 @@ def _pruefe(geheim):
                           len(ant) + 1: "Jeder Tipp zählt genau einmal."},
                    bei="Bei deiner Zahl %d (Antworten: %s)" % (geheim, ", ".join(ant)),
                    beispiel="Gefunden nach %d Versuchen" % len(ant))
+
+def _pruefe_tipps(geheim):
+    ant = _antworten(geheim)
+    soll, unten, oben = [], 1, 100
+    for a in ant:
+        tipp = int((unten + oben) / 2)
+        soll.append(tipp)
+        if a == "größer":
+            unten = tipp + 1
+        else:
+            oben = tipp - 1
+    rest = zeilen(run_program(ant))
+    for tipp in soll:
+        while rest and tipp not in zahlen(rest[0]):
+            rest.pop(0)
+        if not rest:
+            fehler("Der Tipp %d wird nicht gefragt" % tipp, tipp="Steht der Tipp in deiner Frage? Prüf auch, welche Grenze sich bei größer ändert.")
+        rest.pop(0)
+
+def test_tipps():
+    """Deine Zahl ist 80: Der Rechner fragt 50, 75, 88 und so weiter"""
+    _pruefe_tipps(80)
 
 def test_sofort():
     """Deine Zahl ist 50: der erste Tipp trifft, 1 Versuch"""

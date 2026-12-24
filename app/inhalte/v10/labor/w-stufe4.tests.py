@@ -39,21 +39,6 @@ def _lauf(werte, eingaben):
             raise AssertionError("Mehr Eingaben verlangt als vorgesehen: Wird die Zahl wirklich nur einmal gezogen?" + t)
         raise
 
-def _nach_eingabe(werte, eingaben):
-    # Die Zeilen nach der letzten Eingabe: Eingabeaufforderungen („Versuch 2: “) zählen nicht als Ausgabe.
-    import random
-    n = [0]
-    echt = random.randint
-    def fest(a, b):
-        n[0] += 1
-        return werte[min(n[0], len(werte)) - 1]
-    random.randint = fest
-    try:
-        text = run_program([str(e) for e in eingaben])
-    finally:
-        random.randint = echt
-    return zeilen(text[run_program.__globals__.get("_NACH_EINGABE", [0])[0]:])
-
 def _einmal(aufrufe):
     if aufrufe != [(1, 100)]:
         fehler("Zufallszahl %d-mal gezogen statt 1-mal" % len(aufrufe) if len(aufrufe) != 1 else "randint%s statt randint(1, 100)" % (aufrufe[0],),
@@ -79,15 +64,17 @@ def _hinweise(z, folge):
         fehler("%d Hinweise statt %d" % (len(gesehen), len(folge)), ausgabe=zeige)
 
 def _pruefe(werte, eingaben, folge, versuche):
-    z, aufrufe = _lauf(werte, eingaben)
+    # Ein „nein“ am Ende steht bereit, falls das Spiel „Noch einmal?“ fragt.
+    z, aufrufe = _lauf(werte, eingaben + ["nein"])
     _einmal(aufrufe)
     _hinweise(z, folge)
-    anz = [l for l in _nach_eingabe(werte, eingaben) if enthaelt(l, "versuch") and zahlen(l) and _art(l) not in (K, G)]
+    ab = max(i for i, l in enumerate(z) if _art(l) == R)
+    anz = [l for l in z[ab:] if enthaelt(l, "versuch") and zahlen(l)]
     if len(anz) != 1:
-        fehler("Versuche-Zeile %d-mal statt 1-mal" % len(anz), ausgabe=" | ".join(anz),
-               tipp="Die Zeile mit den Versuchen steht einmal, nach der Schleife.")
-    pruefe_ausgabe(eingaben, zufall=werte, zeile_mit="versuch", zahlen=[versuche],
-                   tipps={versuche - 1: "Der Versuch mit dem Treffer zählt mit.", versuche + 1: "Jeder Tipp zählt genau einmal."})
+        fehler("Versuche-Zeile %d-mal statt 1-mal" % len(anz), ausgabe=" | ".join(anz) or z[-1],
+               tipp="Nach dem Treffer zeigt das Hauptprogramm die Zahl, die spiel() zurückgibt.")
+    if versuche not in zahlen(anz[0]):
+        fehler("%d Versuche erwartet" % versuche, ausgabe=anz[0], tipp="Jeder Tipp zählt genau einmal, auch der Treffer.")
 
 def test_drei_tipps():
     """Zahl 30, Tipps 50, 20, 30: zu groß, zu klein, richtig, drei Versuche"""
@@ -119,7 +106,7 @@ def test_gliederung():
         return 30
     random.randint = fest
     try:
-        run_program(["50", "20", "30"])
+        run_program(["50", "20", "30", "nein"])
     finally:
         random.randint = echt
     if orte != ["spiel"]:

@@ -1,15 +1,13 @@
 /* =============================================================
-   explorables-v10.js – interaktive Bausteine für Termin 10 (Speicher, Zeichen als Zahlen, Zahlenraten mit der Mitte)
+   explorables-v10.js – interaktive Bausteine für Termin 10 (Speicher, Zahlenraten mit der Mitte)
      data-explorable="treppe"    „Speicher-Treppe“: vier Stufen (Speicher im Prozessor, Arbeitsspeicher, SSD, Festplatte) als Balken,
                                  Länge = Größe ungefähr (Maßstab Logarithmus). Ein Klick lässt einen Wartebalken in Zeitlupe laufen
                                  (Arbeitsspeicher = 1 Sekunde). Davor steht die Zeit als „?“. Der Baustein rechnet nichts.
-     data-explorable="zeichen"   „Zeichen sind Zahlen“: bis zu 8 Zeichen (Buchstaben, Ziffern, Leerzeichen), je Zeichen eine Karte mit
-                                 der ASCII-Zahl, Knopf „Groß und klein tauschen“ (nur Buchstaben, plus oder minus 32)
      data-explorable="halbieren" „Immer die Mitte“: geheime Zahl von 1 bis 100, Tipp oder „Die Mitte tippen“, Streifen mit dem Bereich,
                                  der noch möglich ist, Zähler und letzte Tipps. Die geheime Zahl steht erst nach dem Treffer da.
    Eigenständig wie alle explorables-vNN.js: keine Bibliothek, Texte per textContent.
    Der Rechenkern steht oben und ist ohne Browser prüfbar (module.exports, app/skripte/tests/explorables-v10.test.mjs).
-   Im Ausgangszustand steht keine Lösung: keine Zeiten der Treppe, keine Zeichentabelle, keine Halbierungsfolge, keine Höchstzahl.
+   Im Ausgangszustand steht keine Lösung: keine Zeiten der Treppe, keine Halbierungsfolge, keine Höchstzahl.
    Meldungstexte ohne Gedankenstrich. Zustand steht immer auch als Wort, Zeichen oder Linienstärke da, nie nur als Farbe.
    ============================================================= */
 (function () {
@@ -45,49 +43,6 @@
     return s.name + ', Größe ungefähr ' + s.groesse + '. ' + zeitlupeText(i) + '. ' + geraffText(i);
   }
   var TREPPE_START = 'Noch keine Stufe angeklickt. Die Zeit zeigt „?“.';
-
-  /* ── Rechenkern: Zeichen als Zahlen ───────────────────────── */
-  var MAX_ZEICHEN = 8;
-  var MELDUNG_UNBEKANNT = 'Dieses Zeichen kennt der Baustein nicht.';
-  var MELDUNG_LANG = 'Der Baustein nimmt höchstens ' + MAX_ZEICHEN + ' Zeichen.';
-  function istBuchstabe(c) { return (c >= 65 && c <= 90) || (c >= 97 && c <= 122); }
-  /* Nur Leerzeichen (32), Ziffern (48 bis 57), A bis Z (65 bis 90), a bis z (97 bis 122) */
-  function kennt(c) { return c === 32 || (c >= 48 && c <= 57) || istBuchstabe(c); }
-  function codeVon(zeichen) { return String(zeichen).charCodeAt(0); }
-  function zeichenVon(code) { return String.fromCharCode(code); }
-  function benennung(zeichen) { return zeichen === ' ' ? 'Leerzeichen' : zeichen; }
-  /* Prüft die Eingabe; bei Erfolg die Karten (Zeichen und Zahl) */
-  function pruefeZeichen(text) {
-    var t = String(text === undefined || text === null ? '' : text), k, c, karten = [];
-    for (k = 0; k < t.length; k++) {
-      c = t.charCodeAt(k);
-      if (!kennt(c) || (t.charAt(k) !== String.fromCharCode(c))) return { ok: false, meldung: MELDUNG_UNBEKANNT, karten: [] };
-    }
-    if (t.length > MAX_ZEICHEN) return { ok: false, meldung: MELDUNG_LANG, karten: [] };
-    for (k = 0; k < t.length; k++) karten.push({ zeichen: t.charAt(k), code: t.charCodeAt(k), name: benennung(t.charAt(k)) });
-    return { ok: true, meldung: '', karten: karten };
-  }
-  /* Groß und klein tauschen: nur Buchstaben, plus oder minus 32; Ziffern und Leerzeichen bleiben */
-  function tausche(text) {
-    var t = String(text), s = '', k, c;
-    for (k = 0; k < t.length; k++) {
-      c = t.charCodeAt(k);
-      if (c >= 65 && c <= 90) c += 32; else if (c >= 97 && c <= 122) c -= 32;
-      s += String.fromCharCode(c);
-    }
-    return s;
-  }
-  /* Je Zeichen die Änderung des Codes beim Tauschen: +32, −32 oder 0 */
-  function aenderung(zeichen) {
-    var c = codeVon(zeichen);
-    if (c >= 65 && c <= 90) return 32;
-    if (c >= 97 && c <= 122) return -32;
-    return 0;
-  }
-  function satzZeichen(karten) {
-    if (!karten.length) return 'Noch keine Zeichen.';
-    return karten.map(function (k) { return k.name + ' ist ' + k.code; }).join(', ') + '.';
-  }
 
   /* ── Rechenkern: Immer die Mitte ──────────────────────────── */
   var VON = 1, BIS = 100;
@@ -140,8 +95,6 @@
       MINUS: MINUS, ganz: ganz, versuchWort: versuchWort,
       STUFEN: STUFEN, TEILSTRICHE: TEILSTRICHE, anteil: anteil, balkenAnteil: balkenAnteil, teilstrichAnteil: teilstrichAnteil, laufMs: laufMs,
       zeitlupeText: zeitlupeText, geraffText: geraffText, satzStufe: satzStufe, TREPPE_START: TREPPE_START,
-      MAX_ZEICHEN: MAX_ZEICHEN, MELDUNG_UNBEKANNT: MELDUNG_UNBEKANNT, MELDUNG_LANG: MELDUNG_LANG, kennt: kennt, codeVon: codeVon, zeichenVon: zeichenVon,
-      benennung: benennung, pruefeZeichen: pruefeZeichen, tausche: tausche, aenderung: aenderung, satzZeichen: satzZeichen,
       VON: VON, BIS: BIS, MELDUNG_TIPP: MELDUNG_TIPP, SPIEL_START: SPIEL_START, neuesSpiel: neuesSpiel, zufallZahl: zufallZahl, mitte: mitte,
       pruefeTipp: pruefeTipp, tippe: tippe, spanne: spanne, streifen: streifen, spieleMitte: spieleMitte, satzSpiel: satzSpiel
     };
@@ -238,58 +191,6 @@
     void gewaehlt;
   }
 
-  /* ── zeichen ──────────────────────────────────────────────── */
-  function initZeichen(host) {
-    var id = 'v10-zeichen-' + (++nr);
-    var vorher = null;
-    host.textContent = '';
-    var feld = el('input', { type: 'text', id: id + '-feld', class: 'v10-feld v10-feld--mittel', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'off', 'aria-describedby': id + '-hilfe ' + id + '-meld', 'aria-label': 'Deine Zeichen' });
-    var tauschen = aktion('Groß und klein tauschen');
-    var meld = el('p', { id: id + '-meld', class: 'v10-meldung', role: 'alert', hidden: '' });
-    var hilfe = el('p', { id: id + '-hilfe', class: 'k-small k-muted', text: 'Bis zu ' + MAX_ZEICHEN + ' Zeichen: Buchstaben, Ziffern und Leerzeichen.' });
-    var karten = el('ul', { class: 'v10-karten', 'aria-label': 'Die Zahlen zu deinen Zeichen' });
-    var leer = el('p', { class: 'v10-leer k-muted', text: 'Noch keine Zeichen.' });
-    var tauschSatz = el('p', { class: 'v10-hinweis', hidden: '' });
-    var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
-    function zeige(ansagen, vorsatz, wechsel) {
-      var p = pruefeZeichen(feld.value);
-      karten.textContent = '';
-      if (!p.ok) {
-        feld.setAttribute('aria-invalid', 'true'); meld.textContent = p.meldung; meld.hidden = false;
-      } else {
-        feld.removeAttribute('aria-invalid'); meld.hidden = true;
-      }
-      p.karten.forEach(function (k) {
-        var d = wechsel ? -aenderung(k.zeichen) : 0; /* das Zeichen ist schon das getauschte: A wurde zu a (+32) */
-        var li = el('li', { class: 'v10-karte' }, [
-          el('span', { class: 'v10-karte__zeichen', text: k.zeichen === ' ' ? '␣' : k.zeichen, 'aria-hidden': 'true' }),
-          el('span', { class: 'v10-karte__code', text: String(k.code) }),
-          el('span', { class: 'v10-karte__name', text: k.name === 'Leerzeichen' ? 'Leerzeichen' : 'Zeichen ' + k.zeichen })
-        ]);
-        li.setAttribute('aria-label', k.name + ' hat die Zahl ' + k.code);
-        if (d) li.appendChild(el('span', { class: 'v10-karte__aend', text: (d > 0 ? '+' : MINUS) + '32' }));
-        karten.appendChild(li);
-      });
-      leer.hidden = !(p.ok && p.karten.length === 0);
-      tauschSatz.hidden = !wechsel || !p.karten.length;
-      if (wechsel && p.karten.length) tauschSatz.textContent = 'Getauscht: Vorher stand „' + vorher + '“ da.';
-      sperre(tauschen, !p.ok || !p.karten.length);
-      if (ansagen) status.textContent = (vorsatz || '') + (p.ok ? satzZeichen(p.karten) : p.meldung);
-    }
-    feld.addEventListener('input', function () { zeige(true, '', false); });
-    tauschen.addEventListener('click', function () {
-      if (tauschen.getAttribute('aria-disabled') === 'true') return;
-      vorher = feld.value; feld.value = tausche(feld.value); zeige(true, 'Getauscht. ', true);
-    });
-    zeige(false);
-    host.appendChild(el('div', { class: 'v10-zeichen' }, [
-      el('div', { class: 'v10-feldzeile' }, [el('label', { for: id + '-feld', text: 'Deine Zeichen' }), feld]),
-      hilfe, meld,
-      el('div', { class: 'v10-aktionen' }, [tauschen]),
-      tauschSatz, karten, leer, status
-    ]));
-  }
-
   /* ── halbieren ────────────────────────────────────────────── */
   function initHalbieren(host) {
     var id = 'v10-halbieren-' + (++nr);
@@ -358,7 +259,7 @@
   }
 
   function init() {
-    var map = { treppe: initTreppe, zeichen: initZeichen, halbieren: initHalbieren };
+    var map = { treppe: initTreppe, halbieren: initHalbieren };
     Object.keys(map).forEach(function (k) {
       Array.prototype.forEach.call(document.querySelectorAll('[data-explorable="' + k + '"]'), function (host) {
         if (host._v10) return;

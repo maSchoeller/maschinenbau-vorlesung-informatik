@@ -1,5 +1,5 @@
-/* Selbsttest Termin 10: Rechenkern der Bausteine treppe, zeichen und halbieren (site/assets/js/explorables-v10.js).
-   Die Erwartungswerte sind mit Python 3.13 erzeugt: ord(), Zeitlupe aus 100 ns, 100 µs, 10 ms und die Versuchszahlen von
+/* Selbsttest Termin 10: Rechenkern der Bausteine treppe und halbieren (site/assets/js/explorables-v10.js).
+   Die Erwartungswerte sind mit Python 3.13 erzeugt: Zeitlupe aus 100 ns, 100 µs, 10 ms und die Versuchszahlen von
    "immer die Mitte" (int((unten + oben) / 2)) für alle 100 Zahlen (Verteilung 1, 2, 4, 8, 16, 32, 37, Höchstwert 7).
    Das Verhalten im Browser (Ausgangszustand ohne Lösung, Tastatur, Ansagen) prüft pruefe-v10.mjs an der gebauten Seite. */
 import { test } from 'node:test';
@@ -52,61 +52,6 @@ test('treppe: Sätze nennen die Zeitlupe, keine echten Zeiten, keine Gedankenstr
   assert.ok(V.laufMs(1, false) > 0);
   assert.ok(!/17|28|1 Sekunde/.test(V.TREPPE_START), 'der Ausgangssatz verrät keine Zeit');
   keinStrich(V.TREPPE_START);
-});
-
-test('zeichen: die Codes sind die von Python (ord)', () => {
-  const erwartet = { ' ': 32, '0': 48, '5': 53, '9': 57, 'A': 65, 'D': 68, 'Z': 90, 'a': 97, 'z': 122 };
-  for (const [z, c] of Object.entries(erwartet)) {
-    const p = V.pruefeZeichen(z);
-    assert.equal(p.ok, true, z);
-    assert.equal(p.karten[0].code, c, 'Code von ' + JSON.stringify(z));
-  }
-  assert.equal(V.pruefeZeichen('5').karten[0].code, 53, 'das Zeichen 5 hat die Zahl 53');
-  assert.equal(V.codeVon('a') - V.codeVon('A'), 32);
-  assert.equal(V.codeVon('D') - V.codeVon('A'), 3);
-  for (let c = 48; c <= 57; c++) assert.equal(V.codeVon(String.fromCharCode(c)), c);
-  for (let c = 65; c <= 90; c++) assert.equal(V.pruefeZeichen(String.fromCharCode(c)).karten[0].code, c);
-  for (let c = 97; c <= 122; c++) assert.equal(V.pruefeZeichen(String.fromCharCode(c)).karten[0].code, c);
-});
-
-test('zeichen: nur Buchstaben, Ziffern, Leerzeichen, höchstens 8 Zeichen, leer ist erlaubt', () => {
-  assert.deepEqual(V.pruefeZeichen('').karten, []);
-  assert.equal(V.pruefeZeichen('').ok, true);
-  assert.equal(V.pruefeZeichen('Hallo 5ab').ok, false, '9 Zeichen');
-  assert.equal(V.pruefeZeichen('Hallo 5a').ok, true, '8 Zeichen');
-  assert.equal(V.pruefeZeichen('Hallo 5a').karten.length, 8);
-  for (const falsch of ['ä', 'ö', 'ß', 'Ü', '!', '.', ',', '-', '+', '@', '€', '😀', 'á', '\n', '\t', '~', '_', '{']) {
-    const p = V.pruefeZeichen(falsch);
-    assert.equal(p.ok, false, 'abgelehnt: ' + JSON.stringify(falsch));
-    assert.equal(p.meldung, 'Dieses Zeichen kennt der Baustein nicht.');
-    assert.deepEqual(p.karten, []);
-  }
-  keinStrich(V.MELDUNG_UNBEKANNT); keinStrich(V.MELDUNG_LANG);
-  assert.equal(V.pruefeZeichen('ab ').karten[2].name, 'Leerzeichen');
-  assert.equal(V.pruefeZeichen('ab ').karten[2].code, 32);
-});
-
-test('zeichen: Groß und klein tauschen ändert nur Buchstaben, um genau 32', () => {
-  assert.equal(V.tausche('Hallo 5'), 'hALLO 5', 'Python: "Hallo 5".swapcase()');
-  assert.equal(V.tausche('AZaz'), 'azAZ');
-  assert.equal(V.tausche('09 '), '09 ', 'Ziffern und Leerzeichen bleiben');
-  assert.equal(V.tausche(V.tausche('Abc 1Xy')), 'Abc 1Xy', 'zweimal tauschen bringt alles zurück');
-  for (let c = 65; c <= 90; c++) {
-    const g = String.fromCharCode(c), k = V.tausche(g);
-    assert.equal(k.charCodeAt(0), c + 32);
-    assert.equal(V.aenderung(g), 32);
-    assert.equal(V.aenderung(k), -32);
-  }
-  for (const z of ['0', '5', '9', ' ']) { assert.equal(V.tausche(z), z); assert.equal(V.aenderung(z), 0); }
-  assert.equal(V.tausche('5').charCodeAt(0), 53, 'die 5 wird nie zu einem Steuerzeichen');
-  assert.equal(V.pruefeZeichen(V.tausche('Ab 12 Zz')).ok, true);
-});
-
-test('zeichen: Satz für Screenreader, ohne Gedankenstrich', () => {
-  assert.equal(V.satzZeichen([]), 'Noch keine Zeichen.');
-  const s = V.satzZeichen(V.pruefeZeichen('A 5').karten);
-  assert.equal(s, 'A ist 65, Leerzeichen ist 32, 5 ist 53.');
-  keinStrich(s);
 });
 
 test('halbieren: immer die Mitte braucht höchstens 7 Versuche, Verteilung 1, 2, 4, 8, 16, 32, 37 (Python)', () => {
