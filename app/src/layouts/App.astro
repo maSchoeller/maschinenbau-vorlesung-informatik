@@ -52,6 +52,8 @@ for (const a of (p.bodyAttribute ?? [{ name: 'data-page', wert: p.art }])) {
   else attrs[a.name] = a.wert == null ? true : a.wert;
 }
 if (!attrs['data-page']) attrs['data-page'] = p.art;
+/* Terminseiten (Theorie und Programmieren) sind Arbeitsflächen: App-Leiste nur auf Knopfdruck (app/shell.css, shell.js) */
+if (L) attrs.class += ' app--termin';
 /* Lösungsfreigabe (app/loesungen.js): ab wann die Lösungen dieser Lektion sichtbar sind; ohne Datum gesperrt */
 const ab = p.termin ? loesungenAb(p.termin.nr) : null;
 if (ab) attrs['data-loesungen-ab'] = ab;
@@ -62,7 +64,7 @@ const touchIcon = gibtPublic('app/icons/apple-touch-icon.png');
 <html lang="de" class="app-html">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{titel}</title>
   {p.beschreibung && <meta name="description" content={p.beschreibung}>}
   <meta name="theme-color" content="#E2001A">
@@ -78,6 +80,7 @@ const touchIcon = gibtPublic('app/icons/apple-touch-icon.png');
   {stylesheets.map((h) => <link rel="stylesheet" href={h}>)}
   {(p.kopfStile ?? []).map((s) => <Fragment set:html={s} />)}
   {dateien.css.map((c) => <link rel="stylesheet" href={appUrl(basis, c)}>)}
+  {L && <link rel="stylesheet" href={`${basis}assets/css/beamer.css`}>}
 </head>
 <body {...attrs}>
   <a class="app-skip" href="#inhalt">Zum Inhalt springen</a>
@@ -110,5 +113,6 @@ const touchIcon = gibtPublic('app/icons/apple-touch-icon.png');
   {dateien.frueh.map((s) => <script is:inline src={appUrl(basis, s)}></script>)}
   {(p.bestandSkripte ?? []).map((s) => <Fragment set:html={s} />)}
   {dateien.defer.map((s) => <script is:inline src={appUrl(basis, s)} defer></script>)}
+  {L && <script is:inline src={`${basis}assets/js/beamer.js`} defer></script>}
 </body>
 </html>

@@ -1,0 +1,30 @@
+/* =============================================================
+   Beamer-Modus (../js/beamer.js): Leisten weg, große Schrift, ein Abschnitt bzw. eine Station je Ansicht.
+   Alle Schriftgrößen hängen an rem: Die Wurzel wächst mit der Breite (1920 px: Text 27 px, Code 24 px).
+   Kein persönlicher Fortschritt und keine Namen an der Wand.
+   ============================================================= */
+html.beamer { font-size: clamp(16px, 1.32vw, 28px); --rand: 56px; }
+html.beamer body.app { --app-bar-h: 0px; margin-right: 0; padding-bottom: 0; }
+html.beamer :is(.app-bar, .app-rail, .app-panel, .app-schleier, .app-meldungen, .app-weiter, .app-skip, .k-toc, .lab__pager, .kp-zeile, .kp-hinweis,
+  .a-badge, .a-progress, .k-done, .l-task__status) { display: none !important; }
+html.beamer .beamer-weg { display: none !important; }
+html.beamer body.app.app--termin .l-page { padding: 0 var(--rand); }
+html.beamer body.app.app--termin .l-content .k-title,
+html.beamer body.app.app--termin .l-content .k-section { margin-top: 0; }
+html.beamer .k-diagram svg { max-width: 45rem; }
+html.beamer .k-video { max-width: 50rem; margin-left: auto; margin-right: auto; }
+html.beamer .lab { padding-left: var(--rand); padding-right: var(--rand); }
+
+.beamer-leiste[hidden] { display: none; }
+.beamer-rand, .beamer-ende {
+  position: fixed; z-index: 140; display: flex; align-items: center; justify-content: center; padding: 0; border: 0;
+  background: transparent; color: var(--k-muted); cursor: pointer;
+}
+.beamer-rand { top: 56px; bottom: 56px; width: var(--rand); }
+.beamer-rand--vor { left: 0; }
+.beamer-rand--nach { right: 0; }
+.beamer-rand:hover, .beamer-rand:active, .beamer-ende:hover { background: var(--flaeche-leise); color: var(--text); }
+.beamer-ende { top: 0; right: 0; width: var(--rand); height: 56px; }
+.beamer-rand .k-ic, .beamer-ende .k-ic { width: 28px; height: 28px; }
+.beamer-zahl { position: fixed; z-index: 140; right: 8px; bottom: 8px; margin: 0; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; color: var(--k-muted); }
+@media print { .beamer-leiste { display: none; } }

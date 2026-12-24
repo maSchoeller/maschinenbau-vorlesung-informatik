@@ -59,7 +59,7 @@ Wert:
 }
 ```
 
-Aufgezeichnet wird nur, wenn angemeldet UND `zustimmung` gesetzt (Stand aus `KursApp.konto`). Aktive Zeit: Abstand zwischen aufeinanderfolgenden Eingaben (keydown, input, pointerup; ein `pointerup` zählt nur auf Bedienelementen, damit Wischen zum Rollen und ein Tipp auf Text keine Akte anlegen und die Aufgabe nicht „in Arbeit“ zeigt) innerhalb derselben Aufgabe, nur Abstände bis 120 s zählen, nur bei sichtbarem Tab. Geschrieben wird gebündelt (nicht bei jedem Tastendruck; höchstens alle 20 s für reine Zeit, sofort bei Prüfversuch, Lösen, Tipp, „Ich hänge“, Einschätzung).
+Aufgezeichnet wird nur, wenn angemeldet UND `zustimmung` gesetzt (Stand aus `KursApp.konto`). Aktive Zeit: Abstand zwischen aufeinanderfolgenden Eingaben (keydown, input, pointerup auf Bedienelementen) innerhalb derselben Aufgabe, nur Abstände bis 120 s zählen, nur bei sichtbarem Tab. Antippen oder eine Taste allein legt noch keine Akte an: erst eine Änderung, „Ausführen“ oder „Prüfen“ (die Zeit davor zählt dann mit). Geschrieben wird gebündelt (nicht bei jedem Tastendruck; höchstens alle 20 s für reine Zeit, sofort bei Prüfversuch, Lösen, Tipp, „Ich hänge“, Einschätzung).
 
 Server: Pfade mit `akte:` bekommen beim Schreiben ein `ttl` bis 2027-09-30T00:00:00Z.
 

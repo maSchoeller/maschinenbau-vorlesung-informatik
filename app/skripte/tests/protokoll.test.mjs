@@ -136,8 +136,25 @@ test('Tipp, Musterlösung, gelöst ohne Prüflauf, „Ich hänge“ und Einschä
   assert.equal(s.akte('t-2').m, 'schwer');
   s.P.einschaetzung('V04', 't-2', 'quatsch');
   assert.equal(s.akte('t-2').m, null);
-  s.P.geloest('V04', 't-2', 'code');
-  assert.deepEqual([s.akte('t-2').n, s.akte('t-2').nl, s.akte('t-2').c], [0, 0, 'code']);
+  assert.equal(s.P.geloest, undefined, 'gelöst wird nur durch einen bestandenen Prüflauf');
+});
+
+test('Antippen allein legt keine Akte an; die Zeit davor zählt, sobald etwas geändert wird', () => {
+  const s = seite();
+  const ziel = { closest: (sel) => (sel.includes('data-a') ? { closest: () => null, getAttribute: (n) => (n === 'data-id' ? 't-1' : null) } : null) };
+  s.ausloesen('pointerdown', ziel); s.vor(8); s.ausloesen('keydown', ziel);
+  s.uhren[0].fn(); s.ausloesen('pagehide');
+  assert.deepEqual(s.pfade(), [], 'nur angetippt');
+  s.vor(4); s.ausloesen('input', ziel); s.ausloesen('pagehide');
+  assert.equal(s.akte('t-1').a, 12);
+});
+
+test('gelöst zählt in der Klausuraufgabe nur mit bestandenen Tests; „begonnen“ nicht durch Tipp oder Musterlösung', () => {
+  const a = fs.readFileSync(path.join(SITE, 'assets', 'js', 'aufgaben.js'), 'utf8');
+  const klausur = a.slice(a.indexOf('function initKlausur'), a.indexOf('/* ── Typ: gap'));
+  assert.equal((klausur.match(/markSolved\(/g) || []).length, 1, 'nur nach dem Prüflauf');
+  assert.match(klausur, /if \(all\) \{ markSolved\(root\)/);
+  assert.equal((a.match(/'data-ansicht': ''/g) || []).length, 2, 'Tipp und Musterlösung');
 });
 
 test('Aktive Zeit: nur Abstände bis 120 s in derselben Aufgabe bei sichtbarem Tab, gebündelt geschrieben', () => {

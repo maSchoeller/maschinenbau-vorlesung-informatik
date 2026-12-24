@@ -2,7 +2,7 @@
    app/shell.css – Hülle der Lern-App (Leiste, Kopfzeile, Panel, Meldungen)
    Baut auf dhbw-base.css und kurs.css auf (Variablen --red, --k-line, --k-muted …).
    Passt Bestandsseiten an die Hülle an, ohne site/-CSS zu ändern:
-   klebende Elemente unter die Kopfzeile, Labor-Breite, Anker-Sprünge, Druck.
+   klebende Elemente unter die Kopfzeile, Anker-Sprünge, Druck; Terminseiten als Arbeitsfläche.
    Nur Desktop (ab 1100 px) und Tablet (768 bis 1099 px).
    ============================================================= */
 
@@ -198,7 +198,7 @@ body.app--panel .kb-toggle:not(.kb-toggle--dock):not(.kb-toggle--bar) { right: c
 .app-weiter .k-btn .k-ic { margin: 0 0 0 .3em; }
 
 /* ── Meldungen ──────────────────────────────────────────────── */
-.app-meldungen { position: fixed; left: calc(var(--app-rail-w) + 24px); bottom: 24px; z-index: 450; display: flex; flex-direction: column; gap: 8px; max-width: min(34rem, calc(100vw - var(--app-rail-w) - 48px)); pointer-events: none; }
+.app-meldungen { position: fixed; left: calc(var(--app-rail-w) + 24px); bottom: calc(24px + env(safe-area-inset-bottom, 0px)); z-index: 450; display: flex; flex-direction: column; gap: 8px; max-width: min(34rem, calc(100vw - var(--app-rail-w) - 48px)); pointer-events: none; }
 .app-meldung { pointer-events: auto; display: flex; align-items: center; gap: var(--sp-3); padding: 10px 8px 10px 16px; color: var(--auf-farbe); background: var(--meldung-bg); border-radius: var(--r-base); box-shadow: 0 6px 22px rgba(0, 0, 0, .22); font-size: var(--fs-sm); }
 .app-meldung--ok { background: var(--ok-flaeche); }
 .app-meldung--fehler { background: var(--bad-flaeche); }
@@ -219,27 +219,6 @@ body.app--panel .kb-toggle:not(.kb-toggle--dock):not(.kb-toggle--bar) { right: c
 
 /* Lerneinheit: Inhaltsverzeichnis klebt unter der Kopfzeile */
 .app .k-toc { top: var(--app-bar-h); max-height: calc(100vh - var(--app-bar-h)); overflow-y: auto; box-sizing: border-box; }
-
-/* Labor: Arbeitsfläche füllt den Inhaltsbereich statt 90vw; Liste und Bibliothek kleben unter der Kopfzeile */
-.app-inhalt { --lab-w: min(100%, 2400px); }
-.app .lab__list { top: var(--app-oben); max-height: calc(100vh - var(--app-oben) - var(--sp-4)); }
-.app .lab__dock { top: var(--app-oben); height: calc(100vh - var(--app-oben) - var(--sp-4)); }
-/* Programmierstationen (zwei Spalten, ab ca. 880 px Breite der Aufgabenspalte, labor.css): rechte Spalte klebt unter der Kopfzeile und endet am unteren Fensterrand.
-   Nur innerhalb der Container-Abfrage, sonst überlappt die gestapelte Spalte den Inhalt darunter. */
-@container labmain (min-width: 880px) {
-  .app .l-task__split > .l-task__werk { top: var(--app-oben); max-height: calc(100vh - var(--app-oben) - var(--sp-4)); }
-}
-/* labor.js scrollt beim Aufgabenwechsel auf die Oberkante der Arbeitsfläche: Platz für die Kopfzeile lassen */
-.app .lab { padding-top: var(--app-bar-h); margin-top: calc(-1 * var(--app-bar-h)); }
-@media (min-width: 1100px) and (max-width: 1439px) {
-  .app .lab { grid-template-columns: var(--lab-liste, 230px) minmax(0, 1fr) 320px; gap: 0 var(--sp-5); padding-left: var(--sp-4); padding-right: var(--sp-4); }
-  html.kb-dock-closed .app .lab { grid-template-columns: var(--lab-liste, 230px) minmax(0, 1fr) 52px; }
-}
-/* Panel neben dem Labor: Bibliothek einklappen, damit der Editor breit genug bleibt */
-@media (min-width: 1100px) {
-  body.app--panel .lab, html.kb-dock-closed body.app--panel .lab { grid-template-columns: var(--lab-liste, 220px) minmax(0, 1fr); gap: 0 var(--sp-5); }
-  body.app--panel .lab__dock { display: none; }
-}
 
 /* Klausurtrainer, Befehls-Bibliothek: klebende Elemente unter die Kopfzeile */
 .app .kt-wrap { width: min(calc(100% - 2 * var(--sp-5)), 1560px); }
@@ -287,9 +266,88 @@ body.app--panel .kb-toggle:not(.kb-toggle--dock):not(.kb-toggle--bar) { right: c
   .app-rail, .app-bar, .app-panel, .app-meldungen, .app-skip, .app-weiter { display: none !important; }
   .app-flaeche { margin-left: 0; display: block; }
   body.app { overflow: visible; }
-  .app .lab { margin-top: 0; padding-top: 0; }
+  .app-schleier { display: none; }
   /* Inhaltsverzeichnis ist im Druck ausgeblendet: Lesespalte volle Breite (im Bestand rutscht sie in die 210-px-Spalte) */
   .app .l-page { display: block; }
 }
 
-@media (prefers-reduced-motion: reduce) { html.app-html { scroll-behavior: auto; } }
+/* ── Terminseiten: eine schmale Kopfzeile, sonst gehört der Bildschirm dem Termin ───────
+   App-Leiste (Menü) und Inhaltsverzeichnis (Theorie) öffnen als Überlagerung (shell.js). Ränder
+   der Geräte (viewport-fit=cover) bleiben über env(safe-area-inset-*) frei. */
+body.app--termin { --app-rail-w: 0px; --app-bar-h: calc(48px + env(safe-area-inset-top, 0px)); }
+.app--termin .app-bar {
+  margin-left: 0; gap: var(--sp-2);
+  padding: env(safe-area-inset-top, 0px) max(8px, env(safe-area-inset-right, 0px)) 0 max(8px, env(safe-area-inset-left, 0px));
+}
+.app--termin .app-lektion { gap: 2px; }
+.app--termin .app-lektion__pfeil { width: 44px; height: 44px; }
+.app-menue { padding: 0; background: none; border: 0; cursor: pointer; }
+.app--termin .app-waehler__knopf { min-height: 44px; }
+.app--termin .app-waehler__liste { width: min(460px, calc(100vw - 32px)); }
+.app--termin .app-ansicht { margin-left: var(--sp-1); padding: 0 2px; }
+.app--termin .app-ansicht a { min-height: 44px; padding: 0 12px; }
+.app--termin .app-bar__suche { min-width: 44px; min-height: 44px; justify-content: center; }
+.app--termin .app-bar__suche span, .app--termin .app-bar__suche kbd, .app--termin .app-bar__link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.app--termin .app-bar__link { min-width: 44px; min-height: 44px; justify-content: center; }
+.app--termin .app-bar .kb-toggle--bar { min-height: 44px; }
+.app--termin .app-darstellung__knopf { width: 44px; height: 44px; }
+.app-aufgaben { flex: none; display: flex; align-items: center; }
+.app-aufgaben [data-app-abschnitt] { min-width: 3ch; text-align: center; }
+.app-aufgaben__liste {
+  flex: none; display: inline-flex; align-items: center; gap: 4px; min-width: 44px; min-height: 44px; padding: 0 8px;
+  font: inherit; font-weight: 700; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; color: var(--text);
+  background: none; border: 1px solid var(--border); border-radius: var(--r-base); cursor: pointer;
+}
+.app-aufgaben__liste .k-ic { width: 18px; height: 18px; vertical-align: 0; color: var(--k-muted); }
+.app-aufgaben__liste:active, .app-aufgaben__liste[aria-expanded="true"] { background: var(--app-flaeche); }
+.app-aufgaben a[aria-disabled="true"] { color: var(--text-aus); }
+.app-aufgaben a.is-dran { background: var(--red-dark); color: var(--auf-farbe); }
+.app--termin .app-bar__suche:active, .app--termin .app-lektion__pfeil:active { background: var(--app-flaeche); }
+@media (max-width: 899px) {
+  .app--termin .app-bar { gap: 4px; }
+  .app--termin .app-ansicht { margin-left: 0; }
+  .app--termin .app-ansicht a { padding: 0 8px; }
+  .app--termin .app-waehler__knopf { padding: 0 4px; gap: 4px; }
+}
+
+.app-schleier { position: fixed; inset: 0; z-index: 135; background: rgba(0, 0, 0, .3); }
+.app-schleier[hidden] { display: none; }
+
+.app--termin .app-rail {
+  width: 92px; z-index: 136; padding-top: max(10px, env(safe-area-inset-top, 0px)); padding-left: env(safe-area-inset-left, 0px);
+  overflow-y: auto; visibility: hidden; transform: translateX(-100%); transition: transform .2s cubic-bezier(.2, .8, .2, 1), visibility 0s .2s;
+}
+.app--termin.app--menue .app-rail { z-index: 460; visibility: visible; transform: none; transition: transform .2s cubic-bezier(.2, .8, .2, 1); }
+.app--termin .app-skip:focus { left: 8px; }
+
+/* Tutor liegt über der Fläche, auch auf großen Bildschirmen */
+.app--termin .app-panel { position: fixed; top: var(--app-bar-h); right: 0; bottom: 0; z-index: 130; height: auto; width: min(var(--app-panel-w), 100vw); box-shadow: -8px 0 28px rgba(0, 0, 0, .16); }
+/* Befehls-Bibliothek: Überlagerung von rechts, die Fläche behält ihre Breite */
+html.kb-open body.app.app--termin { margin-right: 0; }
+
+/* Theorie: eine Spalte, die Abschnittsliste hinter „2/6“. Text bleibt in Lesebreite, Bausteine, Tabellen und Übungen
+   nutzen die ganze Spalte. */
+body.app.app--termin .l-page { display: block; }
+body.app.app--termin .l-content { --k-measure: 44rem; max-width: 66rem; margin: 0 auto; padding-top: var(--sp-5); }
+body.app.app--termin .l-content :is(.k-section, .k-title, .k-next, .k-try, .k-uebung, .k-explorable) > :is(p, h2, h3, h4, ul:not([class]), ol:not([class]), blockquote, pre, details, .hinweis, .k-title__list, .k-title__lead, .k-copy, .k-formula, .k-quiz, .k-done, .k-predict, .k-try:not(:has(.a-task)), h1, .k-explorable__lead) { max-width: var(--k-measure); margin-left: auto; margin-right: auto; }
+body.app.app--termin .l-content .k-section { scroll-margin-top: calc(var(--app-bar-h) + var(--sp-3)); }
+body.app.app--termin .app-weiter { max-width: 44rem; margin-left: auto; margin-right: auto; }
+body.app.app--termin .k-toc {
+  position: fixed; top: calc(var(--app-bar-h) + 4px); right: 8px; z-index: 136; width: min(360px, calc(100vw - 16px));
+  max-height: calc(100vh - var(--app-bar-h) - 16px); overflow-y: auto; box-sizing: border-box; padding: var(--sp-4);
+  background: var(--flaeche-hoch); border: 1px solid var(--app-linie); border-radius: var(--r-card); box-shadow: var(--shadow-raised);
+  visibility: hidden; opacity: 0; transform: scale(.98); transform-origin: top right; transition: opacity .15s, transform .15s, visibility 0s .15s;
+}
+body.app.app--termin.app--inhalt .k-toc { visibility: visible; opacity: 1; transform: none; transition: opacity .15s, transform .15s; }
+body.app.app--termin .k-toc__list { display: block; }
+body.app.app--termin .k-toc__list a { padding: 4px 12px; border-left: 3px solid transparent; }
+body.app.app--termin .k-toc__list a.is-active { border-left-color: var(--red); text-decoration: none; }
+body.app.app--termin .k-toc__lab { display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.app-html { scroll-behavior: auto; }
+  .app--termin .app-rail, body.app.app--termin .k-toc { transition: none !important; }
+}
+@media print {
+  body.app.app--termin .k-toc { display: none; }
+}

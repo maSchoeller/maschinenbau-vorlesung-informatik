@@ -1,6 +1,8 @@
 ---
 /* Kopfzeile (.app-bar): Kontext des Bereichs, Status-Slot, Suche. Vertrag 4.1 und 4.2.
-   In Lektionen: Pfeile, Lektionswähler (alle Lektionen mit Fortschritt, nach Semester), Umschalter Theorie/Programmieren, Notebook. */
+   Auf Terminseiten ist sie die einzige Leiste: Menü (öffnet die App-Leiste), Lektionswähler (alle Lektionen mit Fortschritt,
+   nach Semester), Umschalter Theorie/Programmieren, Notebook. Rechts die Liste der Seite mit Stand und Blättern:
+   Theorie „2/6“ = Abschnitte (shell.js), Programmieren „5/8“ = Aufgaben (labor.js). */
 import Icon from '../Icon.astro';
 import { bereich as findeBereich } from '../../lib/navigation.mjs';
 interface Props { basis: string; bereich: string | null; reiter: string | null; titel?: string | null; lektion?: any }
@@ -13,9 +15,7 @@ const lek = (datei: string) => `${basis}lektionen/${datei}`;
   <div class="app-bar__kontext" data-app-slot="kontext">
     {L ? (
       <div class="app-lektion">
-        {L.vor
-          ? <a class="app-lektion__pfeil" href={lek(L.vor.datei)} rel="prev" aria-label={`Voriger Termin: ${L.vor.termin.terminLang} · ${L.vor.termin.kurz}`} title={`${L.vor.termin.terminLang} · ${L.vor.termin.kurz}`}><Icon id="chevron-left" basis={basis} /></a>
-          : <span class="app-lektion__pfeil" aria-hidden="true" data-aus><Icon id="chevron-left" basis={basis} /></span>}
+        <button type="button" class="app-lektion__pfeil app-menue" data-app-menue aria-expanded="false" aria-label="Menü"><Icon id="menu" basis={basis} /></button>
         <div class="app-waehler">
           <button type="button" class="app-waehler__knopf" data-app-waehler aria-expanded="false" aria-controls="app-waehler-liste" aria-haspopup="true">
             <span class="app-waehler__nr"><span aria-hidden="true">{L.termin.terminKurz}</span><span class="app-sr">{L.termin.terminLang}: </span></span>
@@ -39,9 +39,6 @@ const lek = (datei: string) => `${basis}lektionen/${datei}`;
             ))}
           </div>
         </div>
-        {L.nach
-          ? <a class="app-lektion__pfeil" href={lek(L.nach.datei)} rel="next" aria-label={`Nächster Termin: ${L.nach.termin.terminLang} · ${L.nach.termin.kurz}`} title={`${L.nach.termin.terminLang} · ${L.nach.termin.kurz}`}><Icon id="chevron-right" basis={basis} /></a>
-          : <span class="app-lektion__pfeil" aria-hidden="true" data-aus><Icon id="chevron-right" basis={basis} /></span>}
         {L.termin.labor && (
           <nav class="app-ansicht" aria-label="Ansicht">
             <a href={lek(L.termin.lerneinheit)} aria-current={L.art === 'lerneinheit' ? 'page' : undefined}>Theorie</a>
@@ -60,6 +57,24 @@ const lek = (datei: string) => `${basis}lektionen/${datei}`;
       <p class="app-bar__titel">{b ? b.name : titel}</p>
     )}
   </div>
+  {L?.art === 'labor' && (
+    <div class="app-aufgaben">
+      <button type="button" class="app-aufgaben__liste" data-lab-liste aria-expanded="false" aria-controls="lab-liste" title="Aufgabenliste">
+        <span data-lab-count></span><Icon id="chevron-down" basis={basis} />
+      </button>
+      <a class="app-lektion__pfeil" data-lab-vor aria-label="Vorige Aufgabe"><Icon id="chevron-left" basis={basis} /></a>
+      <a class="app-lektion__pfeil" data-lab-nach aria-label="Nächste Aufgabe"><Icon id="chevron-right" basis={basis} /></a>
+    </div>
+  )}
+  {L?.art === 'lerneinheit' && (
+    <div class="app-aufgaben">
+      <button type="button" class="app-aufgaben__liste" data-app-inhalt aria-expanded="false" title="Abschnitte">
+        <span data-app-abschnitt></span><Icon id="chevron-down" basis={basis} />
+      </button>
+      <a class="app-lektion__pfeil" data-abschnitt-vor aria-label="Voriger Abschnitt"><Icon id="chevron-left" basis={basis} /></a>
+      <a class="app-lektion__pfeil" data-abschnitt-nach aria-label="Nächster Abschnitt"><Icon id="chevron-right" basis={basis} /></a>
+    </div>
+  )}
   <div class="app-bar__status" data-app-slot="status" aria-live="polite"></div>
   <div class="app-bar__werkzeuge" data-app-slot="werkzeuge"></div>
   <div class="app-darstellung" data-app-darstellung hidden>

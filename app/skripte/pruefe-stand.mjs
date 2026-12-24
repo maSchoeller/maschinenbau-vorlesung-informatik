@@ -151,7 +151,7 @@ async function knobel(k) {
   await p.evaluate((i) => window.KursAufgaben.store.setSolved('V01', i), k0.aufgabe);
   await p.goto(LABOR + '#' + k0.station);
   await p.reload();
-  await p.waitForSelector('.lab__item', { timeout: 30000 });
+  await p.waitForSelector('.lab__item', { state: 'attached', timeout: 30000 });
   const status = await p.locator('.lab__item[href="#' + k0.station + '"]').getAttribute('data-status');
   pruefe(status === 'done', 'Die Liste zeigt die gelöste Knobelaufgabe als gelöst', status);
   pruefe((await lies(p, 'aufg'))[k0.aufgabe] === 1, 'aufg enthält die Knobel-Kennung (kein neues Speicherformat)');

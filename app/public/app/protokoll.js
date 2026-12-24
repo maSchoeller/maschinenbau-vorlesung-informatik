@@ -3,7 +3,7 @@
    Vertrag: docs/app/FORTSCHRITT.md, Abschnitte 3 und 7. Läuft nach kern.js und speicher-azure.js, vor dem Bestand.
    Aufgezeichnet wird nur, wenn angemeldet UND zugestimmt, und nur auf Lektionsseiten (body[data-lesson]).
    Gespeichert über KursSpeicher (kein eigener Schreibweg): inf-mb/<lektion>/akte:<aufgabe>:<geraet>.
-   Die Laufzeit-Skripte (aufgaben.js, kurs.js, pap-editor.js) rufen versuch, tipp, loesungGesehen und geloest.
+   Die Laufzeit-Skripte (aufgaben.js, kurs.js, pap-editor.js) rufen versuch, tipp, loesungGesehen und eingabe.
    Außerdem: „Ich hänge“ und „Wie war’s?“ an den Aufgaben und die Hinweisleiste unten.
    Fremdtexte nur per textContent. Zeiten werden gespeichert, aber Studierenden nie gezeigt.
    ============================================================= */
@@ -86,7 +86,7 @@
   function alleSchreiben() {
     if (uhr) { clearTimeout(uhr); uhr = null; }
     if (!aktiv()) { offen = {}; return; }
-    Object.keys(offen).forEach(function (p) { if (offen[p].neu) schreibe(p); });
+    Object.keys(offen).forEach(function (p) { if (offen[p].neu && (offen[p].echt || lesen(p))) schreibe(p); });
   }
   function aendern(lektion, id, fn) {
     id = kennung(id);
@@ -96,7 +96,9 @@
 
   /* ── Aktive Zeit ─────────────────────────────────────────── */
   var zuletztPfad = null, zuletztZeit = 0;
-  function eingabe(lektion, id) {
+  /* nurBeruehrt: Antippen oder eine Taste ohne Änderung. Das zählt zur Zeit, legt aber noch keine Akte an: „in Arbeit“
+     ist eine Aufgabe erst nach Änderung, Ausführen oder Prüfen. */
+  function eingabe(lektion, id, nurBeruehrt) {
     id = kennung(id);
     if (!id || !lektionOk(lektion) || !aktiv() || doc.visibilityState === 'hidden') return;
     var p = pfad(lektion, id), t = Date.now(), jetzt = new Date(t).toISOString();
@@ -104,6 +106,7 @@
     if (!o || o.za !== za()) o = offen[p] = { ms: 0, g: jetzt, z: jetzt, za: za(), neu: false };
     if (zuletztPfad === p && t - zuletztZeit > 0 && t - zuletztZeit <= PAUSE_MAX) o.ms += t - zuletztZeit;
     o.z = jetzt; o.neu = true;
+    if (nurBeruehrt !== true) o.echt = true;
     zuletztPfad = p; zuletztZeit = t;
     if (!uhr) uhr = setTimeout(alleSchreiben, BUENDEL);
   }
@@ -118,7 +121,7 @@
   function beiEingabe(e) {
     if (e.type === 'pointerup' && !(e.target && e.target.closest && e.target.closest(BEDIENBAR))) return;
     var id = aufgabeVon(e.target);
-    if (id) eingabe(doc.body.getAttribute('data-lesson'), id);
+    if (id) eingabe(doc.body.getAttribute('data-lesson'), id, e.type !== 'input');
   }
   ['keydown', 'input', 'pointerup'].forEach(function (typ) { doc.addEventListener(typ, beiEingabe, true); });
   /* in der Fangphase auf window: vor den Sicherungen und dem Abgleich beim Verlassen */
@@ -147,11 +150,6 @@
     });
     if (a) zeilenAktualisieren();
   }
-  /* gelöst ohne Prüflauf (Selbstbewertung der Klausuraufgabe) */
-  function geloest(lektion, id, code) {
-    var a = aendern(lektion, id, function (akte, jetzt) { loesen(akte, jetzt, code); });
-    if (a) zeilenAktualisieren();
-  }
   function tipp(lektion, id, nummer) {
     aendern(lektion, id, function (akte) { akte.t = Math.max(akte.t || 0, zahl(nummer) || (akte.t || 0) + 1); });
   }
@@ -166,7 +164,7 @@
   }
 
   window.KursProtokoll = {
-    versuch: versuch, geloest: geloest, tipp: tipp, loesungGesehen: loesungGesehen,
+    versuch: versuch, tipp: tipp, loesungGesehen: loesungGesehen,
     haengt: haengt, einschaetzung: einschaetzung, eingabe: eingabe, aktiv: aktiv, fehlerArt: fehlerArt,
     sichern: alleSchreiben,
     /* Zustimmung zurückgezogen: nichts mehr nachschreiben */

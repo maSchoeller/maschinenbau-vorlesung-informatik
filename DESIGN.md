@@ -17,6 +17,7 @@ Lineares Lesestück wie ein gutes Lehrbuchkapitel.
 3. Ausprobieren – Vorhersagen und gezählte Übungen (`<Uebung>`) direkt im Text
 4. Prüf dich – Quiz im Klausurformat
 5. Deep Dive (freiwillig, eingeklappt)
+Layout: eine Spalte, Kopfzeile wie beim Programmieren. Die Abschnittsliste steht hinter „2/6“ in der Kopfzeile, daneben Pfeile zum vorigen und nächsten Abschnitt; kein dauerhaftes Inhaltsverzeichnis. Text in Lesebreite (44rem, zentriert), Bausteine, Tabellen und Übungen bis 66rem.
 Am Ende ein kurzer Abschnitt mit allen Videos des Termins, dann „Weiter zum Programmieren →“. Ablaufpläne für Dozierende (`<Dozent>`) stehen **nicht** auf der Seite, sondern nur in `dozent.html`.
 
 ### 2. Programmieren `lektionen/vXX-labor.html` – selbst programmieren
@@ -25,15 +26,17 @@ Arbeitsumgebung wie eine IDE: immer **eine Aufgabe** im Blick statt einer langen
 - Zu Hause: gestufte Aufgaben (1 bis 4 Sterne), alter Stoff, eine Klausur-Aufgabe
 - Extra: freiwillig, zählt nirgends
 
-Layout Desktop (≥ 1100 px): Leiste · Aufgabenliste · Aufgabe · Befehls-Bibliothek:
-- links (ca. 230–260 px, sticky): Aufgabenliste in zwei Gruppen (Im Labor / Training zu Hause, ohne Minutenangaben) mit Status (Symbole) offen · begonnen · gelöst, Sterne (SVG), Gesamtfortschritt. Der Knopf im Kopf klappt sie zu einem schmalen Streifen (ca. 52 px, mit Knopf und Fortschritt wie „3/11“) ein; der Zustand wird je Gerät gemerkt, der gewonnene Platz geht an die Aufgabe.
-- Mitte: genau eine Aufgabe; unten „← Zurück · Weiter →“. **Programmierstationen** (Code-Aufgabe mit Ausführen/Prüfen, art="code" oder "run") haben ab ca. 880 px Breite der Aufgabenspalte (Container-Query) zwei Spalten: links die Aufgabenstellung (Titel, Text, Bilder, Plan; Bilder skalieren auf Spaltenbreite), rechts Editor, Knopfleiste, Ausgabe und Testergebnis. Die rechte Spalte klebt unter der Kopfzeile und endet am unteren Fensterrand, die Knopfleiste bleibt darin oben sichtbar. Darunter (und bei Stationen ohne Editor, etwa Video, Werkzeugkasten, Zeilen ordnen, Lücken) bleibt alles untereinander.
-- Eingaben für `input()`: Nur wenn der Code `input()` enthält, steht zwischen Editor und Knopfleiste die Zeile „Eingaben“ mit einer Segment-Steuerung (Im Terminal · Vorab eintragen, gleiche Form wie „Theorie | Programmieren“) und einem Satz zum Modus; bei „Vorab eintragen“ darunter das Feld (eine Eingabe pro Zeile). Im Terminal tippt man ohne Kasten direkt hinter der Aufforderung in der Ausgabe, „Enter ↵“ steht leise dahinter.
-- Knopfleiste: Ausführen · Schritt für Schritt · Prüfen · Zurücksetzen (nur wenn der Code vom Ausgangsstand abweicht) · Tipp; „Musterlösung ansehen“ bleibt ein ruhiger Link. „Prüfen“ ist der rote Hauptknopf, bis die Aufgabe gelöst ist; danach wird „Weiter“ der rote Hauptknopf und „Prüfen“ zweitrangig. Direkt in der Leiste steht das Kurzergebnis (Symbol und „2 von 3 Tests bestanden“ bzw. „Alle Tests bestanden“, role="status"); liegt die Ergebnisliste nicht im Bild, ist es ein Knopf, der sie ins Bild holt und den Fokus dorthin setzt.
-- rechts (ca. 340 px, beim ersten Besuch eingeklappt zu einem 52-px-Streifen; „Befehle“ in der Kopfzeile öffnet sie): Befehls-Bibliothek angedockt (nicht als Overlay), einklappbar.
-Das Tutor-Panel ist an der linken Kante ziehbar (320 px bis zur vollen Breite neben der Leiste, Doppelklick = 380 px, auch per Pfeiltasten). Tablet (768–1099 px): zwei Spalten ohne Bibliothek (sie öffnet als Overlay); Programmierstationen stehen untereinander.
-Arbeitsfläche ca. 90 % der Fensterbreite (zentriert); die Editor-Spalte bekommt den Zuwachs, Editor mindestens ca. 18 Zeilen hoch.
+Layout (Desktop und Tablet): eine Kopfzeile (48 px: Menü ☰, Termin, Theorie | Programmieren, „5/8“ Aufgabenliste, Pfeile, „Befehle“), darunter eine Arbeitsfläche in fester Höhe. Die Seite selbst rollt nicht.
+- Stationen mit Arbeitsfeld (Code, Klausur, Plan, Ordnen, Lücken, Verfolgen): zwei Spalten mit ziehbarem Teiler (0, 40, 60 %, je Gerät gemerkt), links Auftrag, rechts Knopfleiste (Prüfen zuerst), Editor und Ausgabe; jede Spalte rollt für sich. Unter 700 px nutzbarer Breite untereinander.
+- Lernstationen, Videos, Karten, „Fehler finden“: eine Spalte in Lesebreite.
+- Aufgabenliste, App-Leiste und Befehls-Bibliothek öffnen als Überlagerung. Gruppen der Liste: Im Termin · Zu Hause weiter · Extra, mit Status (Symbole) und Sternen, ohne Minutenangaben.
+- Offene Bildschirmtastatur: Kopf, Titel und Ausgabe weichen, über der Tastatur eine Zeichenzeile.
+- Eingaben für `input()`: Nur wenn der Code `input()` enthält, steht unter der Knopfleiste die Zeile „Eingaben“ mit der Segment-Steuerung (Terminal · Vorab) ; bei „Vorab“ darunter das Feld (eine Eingabe pro Zeile). Im Terminal tippt man direkt hinter der Aufforderung in der Ausgabe.
+- Knopfleiste: Prüfen · Ausführen · Schritt für Schritt · Tipp · Zurücksetzen (nur wenn der Code vom Ausgangsstand abweicht); „Musterlösung ansehen“ bleibt ein ruhiger Link. „Prüfen“ ist der rote Hauptknopf, bis die Aufgabe gelöst ist. Das Kurzergebnis steht in der Leiste (role="status"). Prüfen, Ausführen und Meldungen verschieben nichts.
+Das Tutor-Panel öffnet aus dem Menü und liegt über der Fläche; seine linke Kante ist ziehbar.
 Jede Aufgabe hat einen Anker (`#a-werkzeugkasten`, `#t-3` …) – Deep-Links und Zurück-Taste funktionieren.
+
+**Beamer-Modus** (beide Seiten): `?beamer=1` oder „Beamer“ im Menü; ein Abschnitt bzw. eine Station je Ansicht, Schrift 27 px auf 1920 × 1080, Pfeiltasten oder Tippen am Rand, Esc beendet. Keine Namen, kein persönlicher Fortschritt.
 
 ## Gestaltungsregeln
 

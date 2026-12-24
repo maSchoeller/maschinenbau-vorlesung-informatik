@@ -59,8 +59,8 @@ async function knobelRegeln(page) {
     if (kn.length > 2) r.push('Knobel: mehr als 2 Aufgaben');
     if (alle.slice(pflicht.length).some((s) => !s.hasAttribute('data-knobel'))) r.push('Knobel: nicht die letzte Gruppe');
     const gruppen = [...document.querySelectorAll('[data-lab-items] .lab__group')];
-    if (!gruppen.length || gruppen[gruppen.length - 1].textContent.trim() !== 'Knobelaufgaben (freiwillig)') r.push('Knobel: letzte Gruppe der Liste heißt nicht „Knobelaufgaben (freiwillig)“');
-    if (gruppen.filter((g) => /Knobel/.test(g.textContent)).length !== 1) r.push('Knobel: Gruppe der Liste fehlt oder doppelt');
+    if (!gruppen.length || gruppen[gruppen.length - 1].textContent.trim() !== 'Extra') r.push('Knobel: letzte Gruppe der Liste heißt nicht „Extra“');
+    if (gruppen.filter((g) => /Extra/.test(g.textContent)).length !== 1) r.push('Knobel: Gruppe der Liste fehlt oder doppelt');
     const kg = gruppen[gruppen.length - 1], kl = kg && kg.nextElementSibling;
     if (!kg || !kg.classList.contains('lab__group--knobel') || !kl || kl.tagName !== 'OL' || kl.children.length !== kn.length || kl.nextElementSibling) r.push('Knobel: die Gruppe am Ende der Liste enthält nicht genau die Knobel-Einträge');
     for (const s of kn) {
@@ -75,7 +75,7 @@ async function knobelRegeln(page) {
       if (!document.querySelector('[data-lab-items] a[href="#' + nr + '"]')) r.push('Knobel: ' + nr + ' fehlt in der Liste');
     }
     /* Zähler: nur Pflichtaufgaben */
-    const n = document.querySelectorAll('[data-a][data-id]:not([data-count="0"]):not([data-knobel])').length;
+    const n = document.querySelectorAll('[data-a][data-id]:not([data-count="0"]):not([data-knobel]):not([data-freiwillig])').length;
     const zaehler = (document.querySelector('[data-lab-count] [aria-hidden]') || {}).textContent;
     if (zaehler !== '0/' + n) r.push('Knobel: eingeklappter Zähler ist ' + zaehler + ', erwartet 0/' + n);
     const text = (document.querySelector('.a-progress__text') || {}).textContent;
@@ -84,7 +84,7 @@ async function knobelRegeln(page) {
     location.hash = '#' + pflicht[pflicht.length - 1].id; await warte(250);
     const next = document.getElementById('lab-next'), hint = document.getElementById('lab-knobelhint');
     if (next && next.offsetParent !== null) r.push('Knobel: „Weiter“ steht nach der letzten Pflichtstation');
-    if (!hint || hint.hidden || !/Knobelaufgaben/.test(hint.textContent)) r.push('Knobel: Hinweis auf die Knobelaufgaben fehlt nach der letzten Pflichtstation');
+    if (!hint || hint.hidden || !/Extra-Aufgaben/.test(hint.textContent)) r.push('Knobel: Hinweis auf die Knobelaufgaben fehlt nach der letzten Pflichtstation');
     /* gelöst gesetzt: Liste zeigt es, Zähler und Fortschritt bleiben */
     const KS = window.KursSpeicher, ids = kn.map((s) => s.querySelector('[data-a][data-id]').getAttribute('data-id'));
     const alt = KS.sofort.lesen(KS.pfad(document.body.getAttribute('data-lesson'), 'aufg'));
@@ -228,7 +228,7 @@ async function kennungSichtbar(page, seite) {
 }
 
 /* Der Knopf „Befehle“ überdeckt weder ein Bedienelement noch Aufgabeninhalt: In der App sitzt er fest in der Kopfzeile
-   (Platz data-app-slot="werkzeuge") oder, solange die Spalte neben dem Labor offen ist, in dieser Spalte; er schwebt nicht mehr über
+   (Platz data-app-slot="werkzeuge"); er schwebt nicht über
    dem Inhalt. Er ist erreichbar (Treffer in seiner Mitte), kollidiert nicht mit den Nachbarn in der Kopfzeile, hat Namen, aria-controls
    und aria-expanded und ist auf dem Tablet mindestens 44 px hoch. Mit geöffnetem Tutor muss er bedienbar bleiben. Seiten ohne Editor
    haben den Knopf nicht, dort prüft das Skript nichts. */
@@ -240,12 +240,9 @@ async function bibliothekKnopf(page, tablet) {
     const name = (e) => e.tagName.toLowerCase() + '.' + String(e.className).split(' ')[0];
     const pruefe = (wann) => {
       const t = document.querySelector('.kb-toggle');
-      const imDock = !!t && !!t.closest('[data-library-dock]');
-      /* In der Spalte des Labors ersetzt das Panel den Knopf (er ist dort eingeklappt unsichtbar): nur prüfen, dass das Panel sichtbar ist */
-      if (imDock && t.offsetParent === null) { const a = document.querySelector('#kb-panel'); if (!a || a.hidden) r.push('Befehle ' + wann + ': weder Knopf noch Panel sichtbar'); return; }
       if (!t || t.offsetParent === null) { r.push('Knopf „Befehle“ ' + wann + ' nicht sichtbar'); return; }
       const b = t.getBoundingClientRect(), cs = getComputedStyle(t);
-      if (!t.closest('.app-bar') && !imDock) r.push('Knopf „Befehle“ ' + wann + ' sitzt weder in der Kopfzeile noch in der Spalte (' + cs.position + ')');
+      if (!t.closest('.app-bar')) r.push('Knopf „Befehle“ ' + wann + ' sitzt nicht in der Kopfzeile (' + cs.position + ')');
       if (cs.position === 'fixed' || cs.position === 'absolute') r.push('Knopf „Befehle“ ' + wann + ' schwebt über dem Inhalt (position: ' + cs.position + ')');
       if (!t.getAttribute('aria-controls') || !t.getAttribute('aria-expanded') || !(t.getAttribute('aria-label') || t.textContent.trim())) r.push('Knopf „Befehle“ ' + wann + ': Name, aria-controls oder aria-expanded fehlt');
       if (tablet && b.height < 43.5) r.push('Knopf „Befehle“ ' + wann + ' nur ' + Math.round(b.height) + ' px hoch');
@@ -344,13 +341,13 @@ async function main() {
             /* Alle bedienbaren Elemente der Seite (Knöpfe, Felder, Auswahl, anklickbare Zeilen); Radios und Kästchen zählen mit ihrer Beschriftung.
                Ausgenommen: Begriffe im Fließtext (abbr.k-begriff) und der Editor selbst. */
             const bedien = [...document.querySelectorAll('button, input:not([type=hidden]), select, textarea, summary, .k-line')]
-              .filter((x) => x.offsetParent !== null && !x.closest('.cm-editor, .app-rail, .app-bar') && !x.classList.contains('k-sr'))
+              .filter((x) => x.offsetParent !== null && getComputedStyle(x).visibility !== 'hidden' && !x.closest('.cm-editor, .app-rail, .app-bar') && !x.classList.contains('k-sr'))
               .map((x) => { const t = x.matches('input[type=radio], input[type=checkbox]') ? (x.closest('label') || x) : x; return [x, t, t.getBoundingClientRect()]; })
               .filter(([, , b]) => b.width > 0 && b.height > 0 && b.height < 43.5)
               .map(([x, , b]) => `${x.tagName.toLowerCase()}.${String(x.className).split(' ')[0]} ${Math.round(b.width)}×${Math.round(b.height)}`);
             if (bedien.length) r.push('Bedienelemente unter 44 px Höhe: ' + [...new Set(bedien)].slice(0, 6).join(', '));
-            const klein = [...document.querySelectorAll('.app-ansicht a, .app-lektion__pfeil, .app-bar__suche, .app-bar__link, .app-bar .kb-toggle, .app-waehler__knopf, .app-panel__zu, .app-panel__griff, .lab__fold, .gl-buchstaben a, .k-btn--small')]
-              .filter((x) => x.offsetParent !== null).map((x) => [x, x.getBoundingClientRect()]).filter(([, b]) => b.width < 43.5 || b.height < 43.5)
+            const klein = [...document.querySelectorAll('.app-ansicht a, .app-lektion__pfeil, .app-bar__suche, .app-bar__link, .app-bar .kb-toggle, .app-waehler__knopf, .app-panel__zu, .app-panel__griff, .lab__zu, .l-wahl__knopf, .gl-buchstaben a, .k-btn--small')]
+              .filter((x) => x.offsetParent !== null && getComputedStyle(x).visibility !== 'hidden').map((x) => [x, x.getBoundingClientRect()]).filter(([, b]) => b.width < 43.5 || b.height < 43.5)
               .map(([x, b]) => `${x.className || x.tagName} ${Math.round(b.width)}×${Math.round(b.height)}`);
             if (klein.length) r.push('Ziele unter 44 px: ' + [...new Set(klein)].slice(0, 4).join(', '));
           }
