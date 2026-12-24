@@ -200,7 +200,7 @@ try {
     await p.goto(BASIS + '/lektionen/v07-labor.html#a-luecken');
     await aufgabe('w-luecken').locator('input').first().waitFor({ timeout: 30000 });
     const felder = aufgabe('w-luecken').locator('input.a-gap__in, .a-gap input');
-    const werte = ['def', zweite, 'neuer_stand', 'stand'];
+    const werte = ['def', zweite, 'addiere', 'stand'];
     pruefe(await felder.count() === 4, 'vier Lücken', await felder.count());
     for (let i = 0; i < 4; i++) await felder.nth(i).fill(werte[i]);
     const t = await pruefen('w-luecken');
@@ -213,7 +213,7 @@ try {
   const lauf = kasten.getByRole('button', { name: 'Ausführen' });
   await lauf.waitFor({ timeout: 30000 });
   pruefe(await lauf.isDisabled(), 'vor dem Tipp ist „Ausführen“ gesperrt');
-  await kasten.getByRole('button', { name: 'Am Start, Blick nach Westen' }).click();
+  await kasten.getByRole('button', { name: 'Ein Feld weiter und eins tiefer, Blick nach Westen' }).click();
   await lauf.click();
   await kasten.locator('.k-rich__roboter svg').first().waitFor({ timeout: 60000 }).catch(() => {});
   await p.waitForTimeout(1500);

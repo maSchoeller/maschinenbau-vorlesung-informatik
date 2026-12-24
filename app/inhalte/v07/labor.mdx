@@ -120,14 +120,14 @@ XOR gibt 1, wenn sich die beiden Bits unterscheiden: nur an den zwei mittleren S
 
 <Vorhersage>
 
-Wo steht der Roboter am Ende, und wohin schaut er?
+Er startet links oben, Blick nach Osten. Wo steht er am Ende?
 
-- [x] Am Start, Blick nach Westen
-- Zwei Felder weiter, Blick nach Osten
+- [x] Ein Feld weiter und eins tiefer, Blick nach Westen
+- Zwei Felder weiter, Blick nach Westen
+- Ein Feld weiter, Blick nach Süden
 - Am Start, Blick nach Osten
-- Ein Feld weiter, Blick nach Westen
 
-Er fährt ein Feld vor, `umdrehen()` dreht ihn um, dann fährt er ein Feld zurück.
+`ecke()` läuft zweimal. Er fährt ein Feld nach Osten und dreht nach Süden, dann ein Feld nach Süden und dreht nach Westen.
 
 </Vorhersage>
 
@@ -135,13 +135,12 @@ Er fährt ein Feld vor, `umdrehen()` dreht ihn um, dann fährt er ein Feld zurü
 from roboter import *
 halle(5, 3)
 
-def umdrehen():
-    links()
-    links()
+def ecke():
+    vor()
+    rechts()
 
-vor()
-umdrehen()
-vor()
+ecke()
+ecke()
 ```
 
 </div>
@@ -166,7 +165,7 @@ linie()
 
 <Video name="v07-python" titel="hoch lesen, def, return, type und round" fehlt="Video folgt.">
 
-hoch lesen, def, return, type und round. Untertitel sind eingeschaltet (Deutsch).
+Überblick über den Termin: hoch lesen, def, return, type und round. Parameter und `return` kommen gleich noch einzeln dran. Untertitel sind eingeschaltet (Deutsch).
 
 </Video>
 
@@ -252,7 +251,7 @@ Für den Baustein wird JavaScript benötigt. Nach dem Aufruf springt das Program
 
 ```python
 def zeige(runde, punkte):
-    print("Runde", runde, ":", punkte)
+    print("Runde", runde, punkte)
 
 zeige(1, 12)
 zeige(2, 9)
@@ -392,30 +391,18 @@ Vorgerechnet: Fahrenheit. Untertitel sind eingeschaltet (Deutsch).
 
 <Station id="a-luecken" titel="Spielstand" teil="A" art="ueben" sterne="1">
 
-<p class="l-task__intro">Nach jeder Runde rechnet eine Funktion den neuen Stand aus. Ergänze die Lücken.</p>
+<p class="l-task__intro">Nach jeder Runde rechnet eine Funktion den neuen Stand aus. Mit 12, 9 und 15 Punkten sind es am Ende 36. Ergänze die Lücken.</p>
 
 <Aufgabe art="gap" id="w-luecken" data-mode="programm">
 
-<Plan titel="Spielstand, Hauptprogramm">
-
-```text
-stand = 0
-Schleife: runde von 1 bis 3?
-  Eingabe: punkte
-  Unterprogramm: stand = neuer_stand(stand, punkte)
-  Ausgabe: "Runde", runde, stand
-```
-
-</Plan>
-
 ```text class="a-gap__src" data-run="no"
-@@def@@ neuer_stand(alt, punkte):
+@@def@@ addiere(alt, punkte):
     @@return@@ alt + punkte
 
 stand = 0
 for runde in range(1, 4):
     punkte = int(input("Punkte: "))
-    stand = @@neuer_stand@@(@@stand@@, punkte)
+    stand = @@addiere@@(@@stand@@, punkte)
     print("Runde", runde, stand)
 ```
 
@@ -447,7 +434,7 @@ for runde in range(1, 4):
 - **Kletterhalle:** Gurt, Eintritt je Person, Zahl der Personen
 - **Fahrradverleih:** Helm, Preis je Stunde, Zahl der Stunden
 
-**Auftrag:** Schreib `preis(grund, stueck, anzahl)`, die den Betrag zurückgibt. Ab 10 Stück gibt es ein Zehntel Nachlass auf alles. Lies die drei Werte in dieser Reihenfolge ein und gib den Betrag aus.
+**Auftrag:** Schreib `preis(grund, stueck, anzahl)`, die den Betrag zurückgibt. Ist die Anzahl 10 oder mehr, wird der ganze Betrag um ein Zehntel billiger. Lies die drei Werte in dieser Reihenfolge ein und gib den Betrag aus. Die Preise dürfen Kommazahlen sein.
 
 Beispiel: 5, 4, 3 ergibt `Zu zahlen: 17.00 Euro`.
 
@@ -462,7 +449,7 @@ Beispiel: 5, 4, 3 ergibt `Zu zahlen: 17.00 Euro`.
 <Tipps>
 
 1. Was geht in die Funktion hinein, was kommt heraus?
-2. Die ersten zwei Werte dürfen Komma haben, die Anzahl ist ganz. Die Funktion rechnet, das Ausgeben steht außerhalb.
+2. Die Preise liest du mit `float` ein, die Anzahl mit `int`. Die Funktion rechnet, das Ausgeben steht außerhalb.
 3. Gerüst: `def preis(…):` mit Summe, `if` und `return`. Darunter dreimal einlesen, `betrag = preis(…)`, ausgeben.
 
 </Tipps>
@@ -569,7 +556,7 @@ print(round(celsius(fahrenheit(18.4)), 2) == 18.4)
 
 <Tipps>
 
-1. Wie viele Zehntel sind es, wenn `zehntel` schon die Zahl der Zehntel ist?
+1. Wie viele Sekunden sind 25 Zehntel? Wie rechnest du das im Kopf?
 2. Du brauchst keine Schleife.
 3. `zehntel * 0.1` bringt auch einen Rest mit, zum Beispiel bei 7. Teile durch 10.
 

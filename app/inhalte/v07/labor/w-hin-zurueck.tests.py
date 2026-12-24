@@ -39,3 +39,13 @@ def test_negativ():
 def test_null():
     """Grenzfall 0 Grad: hin 32.0, zurück 0.0"""
     _pruefe(0, 32.0, 0.0)
+
+def test_probe_vergleicht():
+    """Die Probe vergleicht wirklich und sagt nicht immer „stimmt“"""
+    # nan ist die einzige Zahl, die sich selbst nicht gleicht: Mit ihr muss jede echte Probe „stimmt nicht“ sagen.
+    try:
+        probe = [z.lower() for z in zeilen(run_program(["nan"])) if "probe" in z.lower()]
+    except AssertionError:
+        return
+    if probe and "nicht" not in probe[-1]:
+        fehler("Die Probe sagt immer „stimmt“", tipp="Vergleich zurueck und x mit if und else.")

@@ -17,7 +17,7 @@
  "steps": [
   {
    "line": 1,
-   "frage": "Zeile 1 legt die Funktion nur an. Es läuft noch nichts darin, also ändert sich keine Zelle. Klick auf Prüfen, um zur nächsten Zeile zu gehen.",
+   "frage": "Zeile 1 legt die Funktion nur an, keine Zelle ändert sich. Weiter mit „Zeile prüfen“.",
    "hint": "Gleich weiter."
   },
   {
@@ -32,7 +32,7 @@
    "set": {
     "x": "3"
    },
-   "frage": "Zeile 5 ruft die Funktion auf. Die Funktion läuft jetzt los. Trag ein, welchen Wert x dabei bekommt.",
+   "frage": "Zeile 5 ruft die Funktion auf. Welchen Wert bekommt x dabei?",
    "hint": "Der Aufruf gibt x den Wert von zahl."
   },
   {
@@ -40,7 +40,7 @@
    "set": {
     "Rückgabe": "6"
    },
-   "frage": "Zeile 2 läuft in der Funktion. Trag in die Spalte Rückgabe ein, was die Funktion zurückgibt.",
+   "frage": "Zeile 2 läuft in der Funktion. Was gibt sie zurück?",
    "hint": "return gibt x * 2 zurück. x ist 3."
   },
   {
@@ -49,7 +49,7 @@
     "x": "weg",
     "b": "6"
    },
-   "frage": "Zeile 5 ist noch einmal dran, weil die Zuweisung erst jetzt fertig wird. Die Funktion ist zu Ende. Was steht danach in b? Und was ist mit x? Einen Namen, den es nicht mehr gibt, trägst du als weg ein.",
+   "frage": "Die Funktion ist zu Ende, Zeile 5 wird fertig. Was steht in b? Das x gibt es nicht mehr, trag dort weg ein.",
    "hint": "Der Wert, den die Funktion zurückgibt, steht jetzt in b. Das x gehörte nur der Funktion und ist mit ihrem Ende verschwunden."
   },
   {

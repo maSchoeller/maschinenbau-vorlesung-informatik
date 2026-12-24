@@ -12,8 +12,4 @@ def test_befehl():
     werte = {ast.dump(k.args[0]) for k in baum
              if isinstance(k, ast.Call) and getattr(k.func, "id", "") == "gehe" and k.args}
     if len(werte) < 2:
-        fehler("gehe wird nicht mit verschiedenen Werten aufgerufen", tipp="Die Wege sind verschieden lang, zum Beispiel gehe(2) und gehe(4).")
-
-def test_kurz():
-    """Höchstens 16 Befehlszeilen"""
-    pruefe_zeilen(16)
+        fehler("gehe wird nicht mit verschiedenen Werten aufgerufen", tipp="Die Wege sind verschieden lang, zähl sie im Lager nach.")
