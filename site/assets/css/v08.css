@@ -1,5 +1,5 @@
 /* =============================================================
-   v08.css – Stile der Bausteine von Termin 08 (umwandler, raeume, kette in explorables-v08.js, Präfix v08-)
+   v08.css – Stile der Bausteine von Termin 08 (lesarten, umwandler, raeume, kette in explorables-v08.js, Präfix v08-)
    Baut auf kurs.css auf. Rot nur für den aktiven Zustand und für Fehler.
    Zustand steht immer auch als Wort, Zeichen oder Linienstärke da, nie nur als Farbe. Nur Desktop und Tablet (ab 768 px).
    ============================================================= */
@@ -24,6 +24,20 @@
 .v08-wahl { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0 0 var(--sp-3); }
 .v08-wahl__knopf { font-family: var(--font-mono, ui-monospace, Consolas, monospace); }
 .v08-wahl__knopf.is-an { border-color: var(--red-dark); background: var(--red-tint); box-shadow: inset 0 -4px 0 var(--red-dark); font-weight: 700; }
+
+/* lesarten: acht Schalter, vier Lesarten; feste Höhen, damit beim Schalten nichts springt */
+.v08-bits { display: grid; grid-template-columns: repeat(8, minmax(44px, 1fr)); gap: var(--sp-2); margin: 0 0 var(--sp-3); }
+.v08-bit { display: flex; flex-direction: column; align-items: center; padding: var(--sp-2) 0; font-family: var(--font-mono, ui-monospace, Consolas, monospace); touch-action: manipulation; }
+.v08-bit__wert { font-size: var(--fs-sm); font-weight: 400; color: var(--k-muted); }
+.v08-bit__ziffer { font-size: 1.5em; line-height: 1.3; }
+.v08-bit.is-an { border-color: var(--red-dark); background: var(--red-tint); box-shadow: inset 0 -4px 0 var(--red-dark); }
+.v08-arten { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-3); }
+.v08-art { min-width: 0; padding: var(--sp-3); border: 2px solid var(--k-line); border-radius: var(--r-base); background: var(--surface); }
+.v08-art__wert { display: flex; align-items: center; gap: var(--sp-2); margin: 0; min-height: 3rem; font-family: var(--font-mono, ui-monospace, Consolas, monospace); font-size: 1.9rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.v08-art__wert.is-wort { font-size: 1.1rem; }
+.v08-art__zusatz { margin: 0; font-size: var(--fs-sm); color: var(--k-muted); }
+.v08-grau { flex: none; width: 2.5rem; height: 2.5rem; border: 2px solid var(--text); border-radius: var(--r-base); }
+@media (max-width: 899px) { .v08-arten { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* umwandler */
 .v08-umwandler { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-4) var(--sp-5); align-items: start; }
@@ -64,3 +78,6 @@
 @media (max-width: 1099px) { .v08-umwandler, .v08-lauf { grid-template-columns: minmax(0, 1fr); } }
 /* Schmaler Inhalt (breites Tutor-Panel): einspaltig wie unter 1100 px */
 html.app-eng .v08-umwandler, html.app-eng .v08-lauf { grid-template-columns: minmax(0, 1fr); }
+
+/* Schilder sortieren: Das Paket rückt nach oben, damit die Zahl auf dem Schild darunter lesbar bleibt. */
+body[data-lesson="V08"] .kr-bild .kr-paket rect { transform: translateY(-18px); }

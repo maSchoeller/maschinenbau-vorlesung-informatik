@@ -6,9 +6,9 @@ def _pruefe(kekse, personen, je, rest):
         fehler("Eine Zeile mit %s und %s (je Person, dann übrig) fehlt" % (je, rest), ausgabe=z[-1] if z else "",
                tipp="Ganze Kekse: int(kekse / personen). Was übrig bleibt: kekse % personen.")
     letzte = z[-1].lower() if z else ""
-    erwartet = "es geht auf" if rest == 0 else "es geht nicht auf"
-    if erwartet not in letzte:
-        fehler("In der letzten Zeile fehlt „%s“" % erwartet.capitalize(), ausgabe=z[-1] if z else "")
+    stimmt = "geht" in letzte or "auf" in letzte
+    if not stimmt or ("nicht" in letzte) != (rest != 0):
+        fehler("In der letzten Zeile fehlt „%s“" % ("Es geht auf" if rest == 0 else "Es geht nicht auf"), ausgabe=z[-1] if z else "")
 
 def test_geht_auf():
     """12 Kekse, 4 Personen: je 3, übrig 0, Es geht auf"""
