@@ -1,11 +1,14 @@
-# Einkauf: Rabatt nach Betrag, danach Trinkgeld.
+# Fehler: > statt >=, die Grenzen fallen heraus
+def rabatt_satz(betrag):
+    if betrag > 100:
+        return 10
+    elif betrag > 50:
+        return 5
+    else:
+        return 0
+
 betrag = float(input("Einkauf in Euro: "))
-if betrag >= 100:
-    satz = 10
-elif betrag >= 50:
-    satz = 5
-else:
-    satz = 0
+satz = rabatt_satz(betrag)
 nach_rabatt = betrag - betrag * satz / 100
 trinkgeld = nach_rabatt * 0.1
 gesamt = nach_rabatt + trinkgeld

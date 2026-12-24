@@ -27,3 +27,25 @@ def test_grenzfall_gleich():
 def test_ein_wurf():
     """Ein Wurf mit 2: Zahl gewinnt"""
     _pruefe([2], "Zahl gewinnt")
+
+def _rueckgaben(name, starte):
+    # Was die Funktion name zurückgibt, während das Programm läuft
+    import sys
+    werte = []
+    def merke(rahmen, ereignis, wert):
+        if ereignis == "return" and rahmen.f_code.co_name == name:
+            werte.append(wert)
+    sys.setprofile(merke)
+    try:
+        starte()
+    finally:
+        sys.setprofile(None)
+    return werte
+
+def test_funktion():
+    """muenze() wirft: Sie gibt 1 oder 2 zurück"""
+    werte = _rueckgaben("muenze", lambda: mit_zufall([2, 1], [2]))
+    if not werte:
+        fehler("Die Funktion muenze() wird nicht aufgerufen.")
+    if werte != [2, 1]:
+        fehler("Erwartet waren die Würfe 2 und 1, muenze() gibt %s zurück." % " und ".join(str(w) for w in werte))

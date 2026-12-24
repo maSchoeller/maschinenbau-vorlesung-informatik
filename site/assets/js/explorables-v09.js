@@ -6,6 +6,8 @@
      data-explorable="zerlegen"  „Programm zerlegen“: Getränkeautomat (Getränk 1 bis 3, Geld 0 bis 5 Euro in halben Euro),
                                  langes Programm mit drei Gruppen, „Zerlegen“ bildet die Funktionen preis_von und antwort,
                                  „Beide laufen lassen“ zeigt unter beiden Fassungen die Ausgabe, beim zerlegten Programm die nächste Zeile
+     data-explorable="zufall"    „Würfelbecher“: random.randint(1, 6) einmal oder 60-mal, je Augenzahl ein Zähler
+     data-explorable="tipp"      „Zahl erraten“: ein Tipp von 1 bis 100, Antwort „Zu klein“, „Zu groß“ oder „Richtig!“
      data-explorable="spielzeug" „Spielzeug-Rechner“: vier Zellen A bis D, Rechenplatz, vier Befehle (LADE, ADDIERE, SPEICHERE, STOPP),
                                  zwei feste Programme, Knöpfe „Ein Takt“, „Ein Befehl“, „Von vorn“, drei Lämpchen für holen, entschlüsseln, ausführen
    Eigenständig wie alle explorables-vNN.js: keine Bibliothek, Texte per textContent.
@@ -89,10 +91,10 @@
   var GRUPPEN = { eingabe: 'Eingabe', preis: 'Preis bestimmen', antwort: 'Antwort bilden' };
   var GRUPPEN_KURZ = { eingabe: 'Eingabe', preis: 'Preis', antwort: 'Antwort' };
   var GRUPPEN_ID = ['eingabe', 'preis', 'antwort'];
-  var Z_WAHL = 'wahl = int(input("Getränk (1 Cola, 2 Wasser, 3 Saft): "))';
-  var Z_GELD = 'geld = float(input("Geld in Euro: "))';
-  var Z_BITTE = 'f"Bitte sehr. Wechselgeld: {rest:.2f} Euro"';
-  var Z_FEHLT = 'f"Es fehlen {fehlt:.2f} Euro"';
+  var Z_WAHL = 'wahl = int(input("Getränk 1-3: "))';
+  var Z_GELD = 'geld = float(input("Geld: "))';
+  var Z_BITTE = 'f"Rest: {rest:.2f}"';
+  var Z_FEHLT = 'f"Fehlt: {fehlt:.2f}"';
   /* Das lange Programm (14 Zeilen ohne Kommentar) */
   var LANG = [
     { ein: 0, text: Z_WAHL, gruppe: 'eingabe' },
@@ -145,14 +147,14 @@
   /* Das lange Programm: nur das, was print ausgibt */
   function ausgabeLang(wahl, geld) {
     var preis = preisLang(wahl);
-    if (geld >= preis) { var rest = geld - preis; return 'Bitte sehr. Wechselgeld: ' + rest.toFixed(2) + ' Euro'; }
-    var fehlt = preis - geld; return 'Es fehlen ' + fehlt.toFixed(2) + ' Euro';
+    if (geld >= preis) { var rest = geld - preis; return 'Rest: ' + rest.toFixed(2); }
+    var fehlt = preis - geld; return 'Fehlt: ' + fehlt.toFixed(2);
   }
   /* Das zerlegte Programm mit echten Funktionen */
   function preisVon(nr) { if (nr === 1) return 2.5; else if (nr === 2) return 1.0; else return 2.0; }
   function antwortVon(geld, preis) {
-    if (geld >= preis) { var rest = geld - preis; return 'Bitte sehr. Wechselgeld: ' + rest.toFixed(2) + ' Euro'; }
-    var fehlt = preis - geld; return 'Es fehlen ' + fehlt.toFixed(2) + ' Euro';
+    if (geld >= preis) { var rest = geld - preis; return 'Rest: ' + rest.toFixed(2); }
+    var fehlt = preis - geld; return 'Fehlt: ' + fehlt.toFixed(2);
   }
   function ausgabeZerlegt(wahl, geld) { var preis = preisVon(wahl); return antwortVon(geld, preis); }
   /* Ablauf des zerlegten Programms: welche Zeile (Index in ZERLEGT) als Nächstes dran ist */
@@ -249,6 +251,18 @@
     return z.id === 'beispiel' ? 'Das Programm hat C aus A und B berechnet, so wie die Python-Zeile c = a + b.' : 'Das Programm ist zu Ende.';
   }
 
+  /* ── Rechenkern: zufall und tipp ──────────────────────────── */
+  /* rand() liefert eine Zahl von 0 bis unter 1, wie Math.random */
+  function ganz(a, b, rand) { return a + Math.floor(rand() * (b - a + 1)); }
+  function startWuerfel() { return { letzter: null, anzahl: 0, zaehler: [0, 0, 0, 0, 0, 0] }; }
+  function wuerfle(z, mal, rand) {
+    var n = { letzter: z.letzter, anzahl: z.anzahl, zaehler: z.zaehler.slice() };
+    for (var i = 0; i < mal; i++) { n.letzter = ganz(1, 6, rand); n.zaehler[n.letzter - 1]++; n.anzahl++; }
+    return n;
+  }
+  function tippText(geraten, geheim) { return geraten < geheim ? 'Zu klein' : geraten > geheim ? 'Zu groß' : 'Richtig!'; }
+  function tippGueltig(text) { return /^\s*\d{1,3}\s*$/.test(text) && Number(text) >= 1 && Number(text) <= 100; }
+
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
       BAUTEIL_NAMEN: BAUTEIL_NAMEN, SZENARIEN: SZENARIEN, MELDUNG_AUS: MELDUNG_AUS, startBau: startBau, laeuft: laeuft, stromAus: stromAus, speichern: speichern,
@@ -256,6 +270,7 @@
       GRUPPEN: GRUPPEN, GRUPPEN_KURZ: GRUPPEN_KURZ, LANG: LANG, ZERLEGT: ZERLEGT, TEIL_NAMEN: TEIL_NAMEN, GETRAENKE: GETRAENKE, GELD_WERTE: GELD_WERTE,
       pyFloat: pyFloat, anzahlCode: anzahlCode, hauptZeilen: hauptZeilen, einr: einr, codeText: codeText,
       ausgabeLang: ausgabeLang, ausgabeZerlegt: ausgabeZerlegt, ablauf: ablauf, satzAblauf: satzAblauf, geldText: geldText, eingabeText: eingabeText,
+      ganz: ganz, startWuerfel: startWuerfel, wuerfle: wuerfle, tippText: tippText, tippGueltig: tippGueltig,
       ZELLEN: ZELLEN, LAMPEN: LAMPEN, PROGRAMME: PROGRAMME, PROGRAMM_IDS: PROGRAMM_IDS, TAKTE_PRO_BEFEHL: TAKTE_PRO_BEFEHL,
       neuSpielzeug: neuSpielzeug, bedeutung: bedeutung, takt: takt, befehl: befehl, laufen: laufen, schlussSatz: schlussSatz
     };
@@ -547,8 +562,67 @@
     ]));
   }
 
+  /* ── zufall ───────────────────────────────────────────────── */
+  function initZufall(host) {
+    var z = startWuerfel();
+    host.textContent = '';
+    var einmal = aktion('Einmal würfeln'), viele = aktion('60-mal würfeln', true), vorn = aktion('Von vorn', true);
+    var letzte = el('p', { class: 'v09-wurf', 'aria-label': 'letzter Wurf' });
+    var anzahl = el('p', { class: 'v09-jetzt' });
+    var werte = [], zellen = el('div', { class: 'v09-augen' });
+    for (var i = 1; i <= 6; i++) {
+      var w = el('span', { class: 'v09-zelle__wert' });
+      werte.push(w);
+      zellen.appendChild(el('div', { class: 'v09-zelle' }, [el('span', { class: 'v09-zelle__name', text: 'Augen ' + i }), w]));
+    }
+    var status = el('p', { class: 'k-sr', role: 'status', 'aria-live': 'polite' });
+    function zeige(ansage) {
+      letzte.textContent = z.letzter === null ? '?' : String(z.letzter);
+      anzahl.textContent = 'Würfe bisher: ' + z.anzahl;
+      z.zaehler.forEach(function (n, k) { werte[k].textContent = String(n); });
+      if (ansage) status.textContent = 'Zuletzt ' + z.letzter + '. Würfe bisher: ' + z.anzahl + '.';
+    }
+    klick(einmal, function () { z = wuerfle(z, 1, Math.random); zeige(true); });
+    klick(viele, function () { z = wuerfle(z, 60, Math.random); zeige(true); });
+    klick(vorn, function () { z = startWuerfel(); zeige(false); status.textContent = 'Von vorn.'; });
+    zeige(false);
+    host.appendChild(el('div', { class: 'v09-zufall' }, [
+      el('div', { class: 'v09-zufall__kopf' }, [letzte, anzahl]), zellen,
+      el('div', { class: 'v09-aktionen' }, [einmal, viele, vorn]), status
+    ]));
+  }
+
+  /* ── tipp ─────────────────────────────────────────────────── */
+  function initTipp(host) {
+    var id = 'v09-tipp-' + (++nr);
+    var geheim = ganz(1, 100, Math.random), tipps = [];
+    host.textContent = '';
+    var feld = el('input', { id: id, class: 'v09-feld v09-feld--eng', type: 'text', inputmode: 'numeric', autocomplete: 'off', maxlength: '3' });
+    var los = aktion('Tippen'), neu = aktion('Neue Zahl', true);
+    var satz = el('p', { class: 'v09-satz', role: 'status', 'aria-live': 'polite' });
+    var liste = el('p', { class: 'v09-verlauf k-small k-muted' });
+    function zeige(text) {
+      satz.textContent = text;
+      liste.textContent = tipps.length ? 'Tipps (' + tipps.length + '): ' + tipps.join(', ') : 'Noch kein Tipp.';
+    }
+    function tippe() {
+      if (!tippGueltig(feld.value)) { zeige('Tipp eine ganze Zahl von 1 bis 100.'); return; }
+      var t = Number(feld.value);
+      tipps.push(t);
+      zeige(t + ': ' + tippText(t, geheim));
+      feld.select();
+    }
+    klick(los, tippe);
+    feld.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); tippe(); } });
+    klick(neu, function () { geheim = ganz(1, 100, Math.random); tipps = []; feld.value = ''; zeige('Eine neue Zahl steht fest.'); });
+    zeige('Die Zahl steht fest. Was tippst du?');
+    host.appendChild(el('div', { class: 'v09-raten' }, [
+      el('div', { class: 'v09-raten__zeile' }, [el('label', { for: id, text: 'Dein Tipp' }), feld, los, neu]), satz, liste
+    ]));
+  }
+
   function init() {
-    var map = { bauteile: initBauteile, zerlegen: initZerlegen, spielzeug: initSpielzeug };
+    var map = { bauteile: initBauteile, zerlegen: initZerlegen, zufall: initZufall, tipp: initTipp, spielzeug: initSpielzeug };
     Object.keys(map).forEach(function (k) {
       Array.prototype.forEach.call(document.querySelectorAll('[data-explorable="' + k + '"]'), function (hostEl) {
         if (hostEl._v09) return;
