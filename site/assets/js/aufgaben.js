@@ -777,7 +777,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       hintsList.hidden = true;
       var shown = 0;
       var hintBox = el('div', { class: 'a-hintbox' });
-      ui.hintBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--ghost', text: 'Tipp 1 von ' + items.length });
+      ui.hintBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--ghost', text: 'Tipp 1 von ' + items.length, 'data-ansicht': '' });
       ui.hintBtn.addEventListener('click', function () {
         if (shown >= items.length) return;
         var box = el('div', { class: 'a-hint' }, [el('strong', { text: 'Tipp ' + (shown + 1) + ': ' })]);
@@ -797,7 +797,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
     var sol = opts.solution;
     if (sol) {
       ui.solBox = el('div', { class: 'a-solution', hidden: '' }, [el('strong', { text: 'Musterlösung' }), el('pre', { class: 'k-code', text: sol })]);
-      ui.solBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--link', text: 'Musterlösung ansehen' });
+      ui.solBtn = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--link', text: 'Musterlösung ansehen', 'data-ansicht': '' });
       ui.solBtn.addEventListener('click', function () {
         if (!loesungFrei()) { ui.status.textContent = abText(); return; }
         var open = ui.solBox.hidden;
@@ -1320,7 +1320,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
     o.cursor.insertAdjacentElement('afterend', schemeBox);
     var scoreEl = el('p', { class: 'a-scheme__score', role: 'status', 'aria-live': 'polite' });
     var lesen = null;
-    function hinweise() { if (lesen) lesen.textContent = schemaHinweis() + ' Die Tests oben zeigen, ob es läuft; in der Klausur zählt der Code auf Papier.'; }
+    function hinweise() { if (lesen) lesen.textContent = schemaHinweis() + ' Als gelöst zählt die Aufgabe, wenn die Tests oben bestehen; in der Klausur zählt der Code auf Papier.'; }
     beiFreigabe(function () { hinweise(); if (buildScheme.zeige && boxes.some(function (b) { return b.cb.checked; })) buildScheme.zeige(); });
     function buildScheme(testsPassed) {
       schemeBox.innerHTML = '';
@@ -1343,10 +1343,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
         scoreEl.textContent = 'Du gibst dir ' + got + ' von ' + maxPts + ' Punkten (' + pct + ' %). ' + (pct >= 50 ? 'Das wäre bestanden.' : loesungFrei() ? 'Unter 50 %: Schau dir die Musterlösung an und schreib den Code morgen nochmal.' : 'Unter 50 %: Schreib den Code morgen nochmal.');
         return got;
       }
-      function update() {
-        var got = zeige();
-        if (got * 2 >= maxPts && maxPts) { protokoll('geloest', root, ta.value); markSolved(root); addBadge(root); }
-      }
+      function update() { zeige(); }   /* nur eine Einschätzung: gelöst ist die Aufgabe erst, wenn die Tests bestehen */
       buildScheme.zeige = zeige;
       schemeBox.appendChild(fs); schemeBox.appendChild(scoreEl);
       scoreEl.textContent = 'Noch nichts angekreuzt.';
@@ -1945,11 +1942,16 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
     var sv = Store.solved(lessonId());
     badgeNodes().forEach(function (t) { if (sv[t.getAttribute('data-id')]) addBadge(t); });
     updateProgress();
-    // „begonnen“: erste Eingabe oder Bedienung in einer Aufgabe
-    function startedFrom(e) { var t = e.target && e.target.closest ? e.target.closest('[data-a][data-id]') : null; if (t) markStarted(t); }
+    // „begonnen“: erst wenn etwas geändert, ausgeführt oder geprüft wird (nicht beim Antippen, Tipp oder Musterlösung)
+    function startedFrom(e) {
+      var t = e.target && e.target.closest ? e.target.closest('[data-a][data-id]') : null;
+      if (t) { markStarted(t); protokoll('eingabe', t); }
+    }
     document.addEventListener('input', startedFrom);
+    document.addEventListener('drop', startedFrom);
     document.addEventListener('click', function (e) {
-      if (e.target && e.target.closest && e.target.closest('.a-p-item, .a-bar button, .a-trace button')) startedFrom(e);
+      var k = e.target && e.target.closest ? e.target.closest('.a-p-item, .a-bar button, .a-trace button') : null;
+      if (k && !k.hasAttribute('data-ansicht')) startedFrom(e);
     });
     // Startseite: Trainingsfortschritt
     $$('[data-a-index]').forEach(function (n) {

@@ -743,6 +743,7 @@
       syncCode();
       if (src !== 'user') return;
       markStarted();
+      protokoll('eingabe');
       clearTimeout(persistTimer); persistTimer = setTimeout(function () { persist(box.classList.contains('is-solved')); }, 600);
     });
     Spei.load(pfad).then(function (v) { if (v && v.baum && v.baum.length) { ctl.setJson(v.baum, { history: false }); status.textContent = 'Dein letzter Stand wurde geladen.'; } });
