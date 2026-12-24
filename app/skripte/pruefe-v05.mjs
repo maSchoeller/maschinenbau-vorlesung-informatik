@@ -1,6 +1,6 @@
 /* =============================================================
-   pruefe-v05.mjs – Bedienung der Bausteine byte, range und summe im Browser (Termin 05)
-   Aufruf:  node skripte/pruefe-v05.mjs [Ausgabeordner, Standard: dist]   (z. B. dist-int5; erst bauen)
+   pruefe-v05.mjs – Termin 05 im Browser: Bausteine byte, range und summe, Roboteraufgaben und Treppe in 3D
+   Aufruf:  node skripte/pruefe-v05.mjs [Ausgabeordner, Standard: dist] [--port 4505]   (erst bauen)
    Startet einen kleinen statischen Server, kein Emulator nötig. Chromium, 1440×900.
    Geprüft: Tastatur und aria-checked an den Bit-Schaltern, „Nächste Stelle“ achtmal, Stepper-Grenzen,
    „Bis zum Ende“ bei „Startwert fehlt“ mit NameError, beide summe-Bausteine laufen unabhängig.
@@ -12,9 +12,12 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const HIER = path.dirname(fileURLToPath(import.meta.url));
-const WURZEL = path.resolve(HIER, '..', process.argv[2] || 'dist');
+const args = process.argv.slice(2);
+const PORT = args.includes('--port') ? Number(args.splice(args.indexOf('--port'), 2)[1]) : 0;
+const WURZEL = path.resolve(HIER, '..', args[0] || 'dist');
+const QUELLE = path.join(HIER, '..', 'inhalte', 'v05', 'labor');
 if (!fs.existsSync(WURZEL)) { console.error('Ausgabeordner fehlt: ' + WURZEL); process.exit(2); }
-const TYPEN = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' };
+const TYPEN = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.zip': 'application/zip', '.whl': 'application/zip', '.py': 'text/plain; charset=utf-8' };
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]);
   if (p.endsWith('/')) p += 'index.html';
@@ -23,7 +26,7 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { 'content-type': TYPEN[path.extname(f)] || 'application/octet-stream' });
   fs.createReadStream(f).pipe(res);
 });
-await new Promise((r) => server.listen(0, '127.0.0.1', r));
+await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
 const BASIS = 'http://127.0.0.1:' + server.address().port;
 
 const ok = [], fehler = [];
@@ -42,7 +45,7 @@ try {
   await p.locator('[data-explorable="byte"] .v05-bit').first().waitFor({ timeout: 30000 });
 
   console.log('\n== byte');
-  const byte = p.locator('[data-explorable="byte"]');
+  const byte = p.locator('[data-explorable="byte"]').first();
   const bits = byte.locator('.v05-bit');
   pruefe(await bits.count() === 8, 'acht Bit-Schalter');
   const erster = bits.first();
@@ -66,6 +69,8 @@ try {
   pruefe(await byte.locator('input[type="number"]').getAttribute('aria-invalid') === 'true', '300 ist ungültig (aria-invalid)');
 
   console.log('\n== range');
+  await p.goto(BASIS + '/lektionen/v05-labor.html#a-for');
+  await p.locator('#a-for [data-explorable="range"] .v05-knopf').first().waitFor({ timeout: 30000 });
   const range = p.locator('[data-explorable="range"]');
   const druecke = async (name, mal) => { const b = range.getByRole('button', { name }); for (let i = 0; i < mal; i++) await b.click({ force: true }); return b; };
   const startMinus = await druecke('Start verkleinern', 6);
@@ -78,20 +83,49 @@ try {
   pruefe(/gleich beim ersten Mal nein/.test(text), 'Raute ohne unsinnige Zahlen');
 
   console.log('\n== summe');
-  const sums = p.locator('[data-explorable="summe"]');
-  pruefe(await sums.count() === 2, 'zwei summe-Bausteine auf der Seite', await sums.count());
-  const a = sums.nth(0), b = sums.nth(1);
+  await p.goto(BASIS + '/lektionen/v05-labor.html#a-summe');
+  const a = p.locator('#a-summe [data-explorable="summe"]'), b = p.locator('#a-wenn [data-explorable="summe"]');
+  await a.locator('select').waitFor({ timeout: 30000 });
   await a.locator('select').selectOption('startfehlt');
   await a.getByRole('button', { name: 'Bis zum Ende' }).click();
   pruefe(/NameError: name 'summe' is not defined/.test(await a.innerText()), '„Startwert fehlt“ endet mit NameError');
-  pruefe(!/NameError/.test(await b.innerText()), 'der zweite Baustein läuft unabhängig (kein NameError)');
-  await b.getByRole('button', { name: 'Ein Schritt' }).click();
-  pruefe(/Zuletzt ausgeführt: Zeile 1/.test(await b.innerText()), 'zweiter Baustein: ein Schritt führt Zeile 1 aus');
   const feld = a.locator('input[type="number"]').first();
   await feld.fill('11');
   pruefe(await feld.getAttribute('aria-invalid') === 'true' && /0 bis 10, ganze Zahl/.test(await a.innerText()), '11 ist ungültig, die erlaubte Eingabe steht sichtbar da');
   await feld.blur();
   pruefe(await feld.inputValue() === '8', 'nach dem Verlassen steht der letzte gültige Wert wieder da', await feld.inputValue());
+  await p.goto(BASIS + '/lektionen/v05-labor.html#a-wenn');
+  await b.locator('select').waitFor({ timeout: 30000 });
+  pruefe(await b.getByRole('switch').getAttribute('aria-checked') === 'true', '„Mitzählen“ ist im zweiten Baustein an');
+  pruefe(!/NameError/.test(await b.innerText()), 'der zweite Baustein läuft unabhängig (kein NameError)');
+  await b.getByRole('button', { name: 'Bis zum Ende' }).click();
+  pruefe(/mindestens 8 Punkten: 3/.test(await b.innerText()), 'mit >= zählen drei Blätter', '');
+
+  console.log('\n== Roboter und Treppe');
+  const aufgabe = (id) => p.locator(`.a-task[data-id="${id}"]`);
+  const setze = (id, code) => p.evaluate(([i, c]) => window.KursEditor.setValue(document.querySelector(`.a-task[data-id="${i}"] textarea`), c), [id, code]);
+  const fertig = (id) => p.waitForFunction((i) => { const b = [...document.querySelectorAll(`.a-task[data-id="${i}"] button`)].find((x) => x.textContent === 'Prüfen'); return b && !b.disabled; }, id, { timeout: 120000 });
+  const ergebnis = (id) => aufgabe(id).locator('.a-results, .a-banner').first().innerText();
+  const loesung = (name) => fs.readFileSync(path.join(QUELLE, name), 'utf8');
+  for (const [id, station, lager] of [['r-1', 'a-roboter', 1], ['r-2', 'a-pakete', 2], ['r-3', 'x-wand', 2], ['n-1', 'a-treppe', 0]]) {
+    await p.goto(BASIS + '/lektionen/v05-labor.html#' + station);
+    await aufgabe(id).locator('.cm-editor').waitFor({ timeout: 30000 });
+    if (lager) pruefe(await aufgabe(id).locator('svg.kr-bild .kr-figur').count() === 1, id + ': Lager ist vor dem ersten Lauf gezeichnet');
+    if (id === 'r-1') {
+      await aufgabe(id).getByRole('button', { name: 'Ausführen', exact: true }).click();
+      await fertig(id);
+      await p.waitForFunction(() => document.querySelector('.a-task[data-id="r-1"] .kr-status').textContent.includes('Schritt '), null, { timeout: 30000 });
+      pruefe(true, 'r-1: die Vorlage fährt sofort');
+    }
+    await aufgabe(id).getByRole('button', { name: 'Prüfen', exact: true }).click();
+    await fertig(id);
+    pruefe(!/Alle \d+ Tests bestanden/.test(await ergebnis(id)), id + ': Vorlage besteht nicht');
+    await setze(id, loesung(id + '.solution.py'));
+    await aufgabe(id).getByRole('button', { name: 'Prüfen', exact: true }).click();
+    await fertig(id);
+    await p.waitForFunction((i) => /Alle \d+ Tests bestanden/.test((document.querySelector(`.a-task[data-id="${i}"] .a-results, .a-task[data-id="${i}"] .a-banner`) || {}).textContent || ''), id, { timeout: 60000 }).catch(() => {});
+    pruefe(/Alle \d+ Tests bestanden/.test(await ergebnis(id)), id + ': Lösung besteht', (await ergebnis(id)).slice(0, 300));
+  }
 
   pruefe(probleme.length === 0, 'keine Skriptfehler', probleme.slice(0, 3));
 } finally { await browser.close(); server.close(); }
