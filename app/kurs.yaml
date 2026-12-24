@@ -157,8 +157,8 @@ lektionen:
     notebook: null
     freigabe: 2027-01-26
   - nr: V08
-    titel: "Zahl oder Text: Datentypen, lokale Namen und Funktionen mit Antwort"
-    kurz: "str, bool, lokale Namen"
+    titel: "Zahl oder Text: Datentypen, Prüfziffer und lokale Namen"
+    kurz: "Zahl oder Text"
     hook: "5 + 3 ist nicht immer 8"
     python: ["str, bool", "int(), float(), str()", "Text mit + und ==", "lokale Namen", "Rest mit %", "Funktion ruft Funktion", "return in if"]
     semester: 1

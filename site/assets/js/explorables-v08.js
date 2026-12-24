@@ -392,8 +392,8 @@
         el('p', { class: 'v08-titel', text: cfg.titelWahl }), auswahl.host, codeEl, el('div', { class: 'v08-aktionen' }, [einer, zurueck])
       ]),
       el('div', { class: 'v08-lauf__rechts' }, [
-        satzEl, el('p', { class: 'v08-titel', text: cfg.titelStapel }), stapelEl, pfeilEl,
-        el('p', { class: 'v08-titel', text: 'Ausgabe' }), ausEl, meldEl, status
+        satzEl, el('p', { class: 'v08-titel', text: 'Ausgabe' }), ausEl,
+        el('p', { class: 'v08-titel', text: cfg.titelStapel }), stapelEl, pfeilEl, meldEl, status
       ])
     ]));
   }

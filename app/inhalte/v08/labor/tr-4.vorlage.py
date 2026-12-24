@@ -1,3 +1,2 @@
-# Schaltjahr: Zwei Funktionen antworten mit True oder False.
+# Schaltjahr: zwei Funktionen, dann das Hauptprogramm.
 # Zeichne zuerst auf Papier.
-# Dann schreib dein Programm darunter.

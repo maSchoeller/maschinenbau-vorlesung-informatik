@@ -37,7 +37,7 @@ Im Speicher stehen nur Nullen und Einsen. Was sie bedeuten, legt der <Begriff e=
 
 <Explorable name="lesarten" titel="Ein Byte, vier Lesarten">
 
-Vermute zuerst: Du schaltest nur den linken Schalter an. Welche Zahl mit Vorzeichen steht dann da?
+Vermute zuerst: Nur der linke Schalter ist an, alle anderen sind aus. Welche Zahl mit Vorzeichen steht dann da?
 
 <Ohne>
 
@@ -74,7 +74,7 @@ So rechnet der kurze Strichcode mit sieben Ziffern und einer Prüfziffer:
 
 1. Nimm die Ziffern abwechselnd mal 3 und mal 1.
 2. Addiere die Ergebnisse.
-3. Die Prüfziffer ergänzt die Summe zum nächsten Zehner.
+3. Die Prüfziffer ergänzt die Summe zum nächsten Zehner. Ist die Summe schon ein Zehner, ist sie 0.
 
 <div class="k-tablewrap">
 <table class="k-types">
@@ -86,7 +86,7 @@ So rechnet der kurze Strichcode mit sieben Ziffern und einer Prüfziffer:
 </table>
 </div>
 
-Die Summe ist 77, ihr Rest beim Teilen durch 10 ist 7. Bis 80 fehlen 3: Der ganze Code heißt `23817463`. Geprüft wird mit allen acht Ziffern. Die Summe 80 hat den Rest 0, der Code stimmt.
+Die Summe ist 77, ihr Rest beim Teilen durch 10 ist 7. Bis 80 fehlen 3: Der ganze Code heißt `23817463`. Geprüft wird mit allen acht Ziffern, die Prüfziffer zählt mal 1. Die Summe 80 hat den Rest 0, der Code stimmt.
 
 <div class="k-try">
 

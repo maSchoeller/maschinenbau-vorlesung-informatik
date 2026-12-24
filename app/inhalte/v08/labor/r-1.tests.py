@@ -10,7 +10,12 @@ def _soll(lager):
     return ziel
 
 def test_ohne_abbruch():
-    """Der Roboter fährt ohne anzustoßen"""
+    """Das Programm läuft bis zum Ende"""
+    for lauf in fahrten():
+        if lauf.abbruch and "base 10: ''" in lauf.abbruch[0]:
+            lauf.fehler("Auf diesem Feld gibt es kein Schild, lies() liefert leeren Text.", tipp="Frag zuerst mit if paket_da():, ob hier ein Paket liegt.")
+        if lauf.abbruch and "string formatting" in lauf.abbruch[0]:
+            lauf.fehler("Das Programm rechnet mit Text statt mit einer Zahl.", tipp="lies() liefert Text. Mach mit int(...) eine Zahl daraus.")
     pruefe_ohne_abbruch()
 
 def test_sortiert():

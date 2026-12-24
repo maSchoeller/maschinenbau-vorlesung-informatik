@@ -356,18 +356,18 @@ Für die Aufrufkette wird JavaScript benötigt. `sieger` ruft `ist_gerade` auf, 
 <Syntaxkarte id="sk-rest" nr="4" titel="Rest und Antwort mit True oder False">
 
 ```python
-def ist_gerade(n):
-    if n % 2 == 0:
+def passt(breite):
+    if breite <= 80:
         return True
     else:
         return False
 
 print(7 % 2)
-if ist_gerade(10):
-    print("gerade")
+if passt(60):
+    print("Passt durch die Tür")
 ```
 
-- Ausgabe: `1`, `gerade`.
+- Ausgabe: `1`, `Passt durch die Tür`.
 - `%` ist der Rest beim Teilen.
 - In jedem Zweig steht ein `return`.
 - Der Aufruf darf direkt in der Bedingung stehen, auch in einer anderen Funktion.
@@ -406,7 +406,7 @@ Vorgerechnet: Fingerspiel. Untertitel sind eingeschaltet (Deutsch).
 
 1. Lies nur dort, wo ein Paket liegt. Ohne Schild liefert `lies()` leeren Text.
 2. Was `lies()` liefert, musst du erst in eine Zahl umwandeln.
-3. Gerüst: `ist_gerade` mit `if`, `else` und zwei `return`. In der Schleife erst `if paket_da():`, darin ein zweites `if` mit deiner Funktion.
+3. Gerüst: `ist_gerade` mit `if`, `else` und zwei `return`. In der Schleife nach `vor()` erst `if paket_da():`, darin eingerückt ein zweites `if` mit deiner Funktion.
 
 </Tipps>
 
@@ -466,7 +466,7 @@ Rückgabe: Kopf und Schaft vereinigt
 
 <div class="a-task__text">
 
-Eingelesen werden Durchmesser und Länge einer Schraube in mm (ganze Zahlen). Eine Funktion `bezeichnung(d, l)` gibt die Bezeichnung zurück, zum Beispiel `M10 x 40`. Ausgegeben wird sie. Leerzeichen und Groß/klein sind egal. 
+Eingelesen werden Durchmesser und Länge einer Schraube in mm (ganze Zahlen). Eine Funktion `bezeichnung(d, l)` gibt die Bezeichnung zurück, zum Beispiel `M10 x 40`. Ausgegeben wird sie. Leerzeichen und Groß/klein sind egal.
 
 <Plan titel="Bezeichnung, Hauptprogramm">
 
@@ -517,7 +517,7 @@ Rückgabe: "M" + str(d) + " x " + str(l)
 
 <div class="a-task__text">
 
-**Auftrag:** Lies die Zahl der Kekse und der Personen ein und gib aus, wie viele ganze Kekse jede Person bekommt und wie viele übrig bleiben. In der letzten Zeile steht `Es geht auf` oder `Es geht nicht auf`, entschieden von einer Funktion `geht_auf(kekse, personen)`.
+**Auftrag:** Lies die Zahl der Kekse und der Personen ein und gib aus, wie viele ganze Kekse jede Person bekommt und wie viele übrig bleiben. In der letzten Zeile steht `Es geht auf` oder `Es geht nicht auf`. Das entscheidet deine Funktion `geht_auf(kekse, personen)` mit `True` oder `False`.
 
 Beispiel: Aus 14 und 4 wird `Jede Person bekommt 3, übrig bleiben 2` und darunter `Es geht nicht auf`.
 
@@ -532,7 +532,7 @@ Beispiel: Aus 14 und 4 wird `Jede Person bekommt 3, übrig bleiben 2` und darunt
 <Tipps>
 
 1. Ganze Kekse je Person: `int(kekse / personen)`. Was übrig bleibt, sagt dir der Rest.
-2. Die Funktion gibt `True` oder `False` zurück. Du rufst sie direkt hinter `if` auf.
+2. Es geht auf, wenn der Rest 0 ist. Deine Funktion rufst du direkt hinter `if` auf.
 3. Gerüst: oben `def geht_auf(kekse, personen):` mit `if`, `else` und zwei `return`. Darunter zweimal einlesen, rechnen, ausgeben, dann `if geht_auf(...)`.
 
 </Tipps>
@@ -641,7 +641,7 @@ print(meldung(9))
 
 <div class="a-task__text">
 
-Eingelesen wird eine Zahl `n`. Ausgegeben wird, wie viele gerade Zahlen es von 1 bis `n` gibt, zum Beispiel so: `Gerade Zahlen: 5` bei 10. Geprüft wird die Zahl in einer Zeile mit dem Wort gerade, der Satz darf anders lauten. Eine Funktion `ist_gerade(zahl)` antwortet mit True oder False.
+Lies eine Zahl `n` ein und gib aus, wie viele gerade Zahlen es von 1 bis `n` gibt, bei 10 zum Beispiel `Gerade Zahlen: 5`. Eine Funktion `ist_gerade(zahl)` antwortet mit `True` oder `False`.
 
 <Plan titel="Gerade Zahlen, Hauptprogramm">
 
@@ -701,7 +701,12 @@ Rückgabe: antwort
 
 <div class="a-task__text">
 
-**Auftrag:** Ein Jahr ist ein Schaltjahr, wenn es durch 4 teilbar ist, außer es ist durch 100 teilbar. Es sei denn, es ist durch 400 teilbar: Dann ist es doch eins. Eingelesen wird ein Jahr. Eine Funktion `ist_teilbar(zahl, teiler)` antwortet, ob die Zahl ohne Rest durch den Teiler geht. Eine zweite Funktion `ist_schaltjahr(jahr)` benutzt sie. Ausgegeben wird `2024 ist ein Schaltjahr` oder `2023 ist kein Schaltjahr`.
+Ein Jahr ist ein Schaltjahr, wenn es durch 4 teilbar ist. Durch 100 teilbare Jahre sind aber keine, durch 400 teilbare dann doch wieder.
+
+**Auftrag:** Lies ein Jahr ein und gib aus, zum Beispiel `2024 ist ein Schaltjahr` oder `2023 ist kein Schaltjahr`. Schreib dafür zwei Funktionen, die mit `True` oder `False` antworten:
+
+- `ist_teilbar(zahl, teiler)`: Geht die Zahl ohne Rest durch den Teiler?
+- `ist_schaltjahr(jahr)`: benutzt `ist_teilbar`.
 
 </div>
 
@@ -725,20 +730,19 @@ Rückgabe: antwort
 
 <Extra id="a-pruefziffer" titel="Prüfziffer als Funktion" sterne="2">
 
-<p class="l-task__intro">Der Strichcode, verkleinert: vier Ziffern mit den Faktoren 1, 3, 1, 3 und eine Prüfziffer. <code class="k-i">pruefziffer</code> rechnet sie aus und steht schon da.</p>
+<p class="l-task__intro">Der Strichcode, verkleinert: vier Ziffern mit den Faktoren 1, 3, 1, 3 und eine Prüfziffer. Die Funktion <code class="k-i">pruefziffer</code> steht schon da.</p>
 
 <Aufgabe art="code" id="w-ist-gueltig" data-mode="code">
 
 <div class="a-task__text">
 
-**Auftrag:** Schreib die Funktion `ist_gueltig(a, b, c, d, p)` nach dem Plan. Sie ruft `pruefziffer` auf und gibt `True` zurück, wenn die Prüfziffer zu `p` passt, sonst `False`. `pruefziffer` steht schon in der Vorlage. Beispiele: `ist_gueltig(1, 2, 3, 4, 8)` ist `True`, und `ist_gueltig(2, 1, 3, 4, 8)` ist `False`: Der Dreher der ersten zwei Ziffern fällt auf.
-
+**Auftrag:** Schreib die Funktion `ist_gueltig(a, b, c, d, p)` nach dem Plan. Sie ruft `pruefziffer` auf und gibt `True` zurück, wenn das Ergebnis gleich `p` ist, sonst `False`. Beispiele: `ist_gueltig(1, 2, 3, 4, 8)` ist `True`, und `ist_gueltig(2, 1, 3, 4, 8)` ist `False`: Der Dreher der ersten zwei Ziffern fällt auf.
 
 <Plan titel="ist_gueltig, Funktion">
 
 ```text
 Funktion: ist_gueltig(a, b, c, d, p)
-Entscheidung: pruefziffer(a, b, c, d) == p?
+Entscheidung: Prüfziffer == p?
   ja:
     antwort = True
   nein:

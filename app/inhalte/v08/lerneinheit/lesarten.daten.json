@@ -19,7 +19,7 @@
   {
    "line": 1,
    "set": {"ohne Vorzeichen": "0", "als Grauwert": "schwarz"},
-   "frage": "Alle Bits sind aus. Trag die Zahl ohne Vorzeichen ein und als Grauwert die Farbe in einem Wort, ohne Anführungszeichen.",
+   "frage": "Alle Bits sind aus. Trag die Zahl ohne Vorzeichen ein und beim Grauwert die Farbe als Wort.",
    "hint": "Beim Grauwert ist die kleinste Zahl die dunkelste Farbe."
   },
   {

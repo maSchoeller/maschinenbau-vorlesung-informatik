@@ -1,7 +1,7 @@
 def _pruefe(grenze, soll):
     z = zeilen(run_program([str(grenze)]))
-    # Die Eingabeaufforderung enthält Text: Es zählen nur Zeilen, die eine reine Zahl sind.
-    ist = [l for l in z if l.isdigit()]
+    # Je Zeile zählt die erste Zahl, „6 ist vollkommen“ gilt also auch. Die Eingabeaufforderung endet auf : oder ? und zählt nicht.
+    ist = [str(int(zahlen(l)[0])) for l in z if zahlen(l) and l[-1] not in ":?"]
     soll = [str(s) for s in soll]
     if ist != soll:
         zeige = ", ".join(ist)

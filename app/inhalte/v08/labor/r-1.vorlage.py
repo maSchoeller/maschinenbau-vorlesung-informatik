@@ -1,6 +1,9 @@
 from roboter import *
 
-# Paket eine Reihe höher ablegen:
+# 1. Schreib hier ist_gerade(zahl).
+
+
+# Paket eine Reihe höher ablegen (fertig):
 def hochlegen():
     nimm()
     links()
@@ -11,8 +14,6 @@ def hochlegen():
     vor()
     links()
 
-# Schreib hier ist_gerade(zahl).
-
 while frei():
     vor()
-    # Gerade Zahl? Dann hochlegen.
+    # 2. Gerade Zahl? Dann hochlegen.
