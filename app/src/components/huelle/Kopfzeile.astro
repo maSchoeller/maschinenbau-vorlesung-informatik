@@ -1,6 +1,6 @@
 ---
 /* Kopfzeile (.app-bar): Kontext des Bereichs, Status-Slot, Suche. Vertrag 4.1 und 4.2.
-   In Lektionen: Pfeile, Lektionswähler (alle Lektionen mit Fortschritt, nach Semester), Umschalter Verstehen/Labor, Notebook. */
+   In Lektionen: Pfeile, Lektionswähler (alle Lektionen mit Fortschritt, nach Semester), Umschalter Theorie/Programmieren, Notebook. */
 import Icon from '../Icon.astro';
 import { bereich as findeBereich } from '../../lib/navigation.mjs';
 interface Props { basis: string; bereich: string | null; reiter: string | null; titel?: string | null; lektion?: any }
@@ -44,8 +44,8 @@ const lek = (datei: string) => `${basis}lektionen/${datei}`;
           : <span class="app-lektion__pfeil" aria-hidden="true" data-aus><Icon id="chevron-right" basis={basis} /></span>}
         {L.termin.labor && (
           <nav class="app-ansicht" aria-label="Ansicht">
-            <a href={lek(L.termin.lerneinheit)} aria-current={L.art === 'lerneinheit' ? 'page' : undefined}>Verstehen</a>
-            <a href={lek(L.termin.labor)} aria-current={L.art === 'labor' ? 'page' : undefined}>Labor</a>
+            <a href={lek(L.termin.lerneinheit)} aria-current={L.art === 'lerneinheit' ? 'page' : undefined}>Theorie</a>
+            <a href={lek(L.termin.labor)} aria-current={L.art === 'labor' ? 'page' : undefined}>Programmieren</a>
           </nav>
         )}
         {L.termin.notebook && (

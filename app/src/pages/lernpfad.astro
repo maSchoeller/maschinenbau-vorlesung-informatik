@@ -16,7 +16,7 @@ const mitMaterial = termine.some((t) => t.stoff.length > 0);
 const gesehen = new Set<string>();
 const anker = (nr: string) => { if (gesehen.has(nr)) return undefined; gesehen.add(nr); return nr.toLowerCase(); };
 ---
-<App pfad="lernpfad.html" art="lernpfad" titel="Lernpfad" beschreibung="Die 22 Termine des Kurses in zwei Semestern: Theorie und Programmieren je Termin, mit Stand und direkten Wegen zu Verstehen und Labor." css={['seiten']} skripte={['stand']}>
+<App pfad="lernpfad.html" art="lernpfad" titel="Lernpfad" beschreibung="Die 22 Termine des Kurses in zwei Semestern: Theorie und Programmieren je Termin, mit Stand und direkten Wegen zu beiden Seiten." css={['seiten']} skripte={['stand']}>
   <main id="inhalt" class="app-seite np-seite lp">
     <h1>Lernpfad</h1>
     <p class="np-lead">22 Termine in zwei Semestern. Jeder Termin hat einen Theorie-Teil und einen Programmier-Teil.</p>
@@ -59,7 +59,7 @@ const anker = (nr: string) => { if (gesehen.has(nr)) return undefined; gesehen.a
                     {/* Ohne JavaScript steht nur das Freigabedatum; app/lernpfad.js setzt den Stand je Zeile */}
                     <p class="np-stand np-stand--offen" data-stand hidden={!t.freigabe}><Icon id="circle" basis="" /><span>{ab(t.freigabe)}</span></p>
                     <p class="lp-zahlen k-small k-muted" data-zahlen></p>
-                    {lektion(t.lektion)!.labor && <a class="lp-labor" href={`lektionen/${lektion(t.lektion)!.labor}`}>Labor <span class="np-sr">Termin {t.kennung}</span></a>}
+                    {lektion(t.lektion)!.labor && <a class="lp-labor" href={`lektionen/${lektion(t.lektion)!.labor}`}>Programmieren <span class="np-sr">Termin {t.kennung}</span></a>}
                   </div>
                 ) : t.stoff.length > 0 ? (
                   <div class="lp-seite">
@@ -68,7 +68,7 @@ const anker = (nr: string) => { if (gesehen.has(nr)) return undefined; gesehen.a
                       {t.stoff.map((nr: string) => (
                         <li id={anker(nr)} data-nr={nr}>
                           <a class="lp-material__ziel" href={`lektionen/${lektion(nr)!.lerneinheit}`}>{nr} · {lektion(nr)!.kurz}</a>
-                          {lektion(nr)!.labor && <a class="lp-material__labor k-small" href={`lektionen/${lektion(nr)!.labor}`}>Labor <span class="np-sr">{nr}</span></a>}
+                          {lektion(nr)!.labor && <a class="lp-material__labor k-small" href={`lektionen/${lektion(nr)!.labor}`}>Programmieren <span class="np-sr">{nr}</span></a>}
                           <span class="np-stand np-stand--offen" data-stand><Icon id="circle" basis="" /><span>Offen</span></span>
                           <span class="lp-zahlen k-small k-muted" data-zahlen></span>
                         </li>

@@ -353,7 +353,7 @@
   /* ── Teilen ───────────────────────────────────────────────── */
   var dlg = $('#wb-teilen'), dlgKoerper = $('#wb-teilen-koerper'), dlgStatus = $('#wb-teilen-status');
   var dlgAusloeser = null;
-  var HINWEIS = 'Teile keine Lösungen von Trainingsaufgaben, bevor andere sie selbst versucht haben.';
+  var HINWEIS = 'Teile keine Lösungen von Aufgaben für zu Hause, bevor andere sie selbst versucht haben.';
   (function () { var z = $('#wb-teilen-zu'); z.appendChild(App.icon('x')); z.addEventListener('click', function () { dlg.close(); }); })();
   dlg.addEventListener('close', function () { if (dlgAusloeser && dlgAusloeser.focus) dlgAusloeser.focus(); });
   dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });

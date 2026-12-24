@@ -40,7 +40,7 @@ const dateien = appDateien({ art: p.art, neu, skripte: p.skripte, css: p.css });
 const L = p.termin ? lektionsKontext(p.termin, p.lektionsArt) : null;
 const weiter = L && !p.hatWeiter ? L.weiter : null;
 /* Bestandsseiten ohne h1 (Laborseiten): eine nur für Screenreader sichtbare h1 aus dem Lektionstitel */
-const srH1 = L && !neu && !/<h1[\s>]/i.test(p.inhalt ?? '') ? `${p.lektionsArt === 'labor' ? 'Programmierlabor' : 'Lektion'} ${L.termin.terminLang} · ${L.termin.kurz}` : null;
+const srH1 = L && !neu && !/<h1[\s>]/i.test(p.inhalt ?? '') ? `${p.lektionsArt === 'labor' ? 'Programmieren' : 'Theorie'} ${L.termin.terminLang} · ${L.termin.kurz}` : null;
 /* Kennung intern, Termin sichtbar: die Zuordnung Kennung -> „Termin 01“ / „T01“ für app/kern.js (window.KursTermine) */
 const termineJson = JSON.stringify(Object.fromEntries(ladeKurs().lektionen.map((l) => [l.nr, { lang: l.terminLang, kurz: l.terminKurz }]))).replace(/</g, '\\u003c');
 

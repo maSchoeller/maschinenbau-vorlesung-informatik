@@ -4,9 +4,12 @@
 import App from '../layouts/App.astro';
 import Icon from '../components/Icon.astro';
 import { ladeKurs } from '../lib/kurs.mjs';
+import { gibtApp } from '../lib/huelle.mjs';
 const erste = ladeKurs().lektionen.find((l) => l.aktiv);
+/* Kurs-Challenge (app/lager.js, füllt data-app-slot="lager"): eingebunden, sobald es die Datei gibt */
+const skripte = ['stand', 'lager'].filter((n) => n !== 'lager' || gibtApp('lager.js'));
 ---
-<App pfad="index.html" art="heute" titel="Heute" beschreibung="Dein nächster Schritt im Kurs Informatik für Maschinenbau: weitermachen, aktuelle Lektion, kurzes Warm-up." css={['seiten', 'startcheck']} skripte={['stand']}>
+<App pfad="index.html" art="heute" titel="Heute" beschreibung="Dein nächster Schritt im Kurs Informatik für Maschinenbau: weitermachen, aktueller Termin, was zu Hause offen ist." css={['seiten', 'startcheck']} skripte={skripte}>
   <noscript><style>.np-wurzel[data-laedt] { opacity: 1 !important; }</style></noscript>
   <main id="inhalt" class="app-seite np-seite">
     <h1 class="np-sr">Heute</h1>
@@ -14,7 +17,7 @@ const erste = ladeKurs().lektionen.find((l) => l.aktiv);
     <div class="np-wurzel" data-heute data-laedt>
       <section class="np-block np-start" aria-labelledby="h-start">
         <h2 id="h-start">Willkommen im Kurs</h2>
-        <p>Jede Lektion hat zwei Schritte: erst <strong>Verstehen</strong>, dann im <strong>Labor</strong> selbst programmieren. Du musst nichts einrichten. Fang vorne an.</p>
+        <p>Jeder Termin hat zwei Seiten: erst <strong>Theorie</strong>, dann <strong>Programmieren</strong>. Du musst nichts einrichten. Fang vorne an.</p>
         <a class="k-btn np-gross" href={`lektionen/${erste.lerneinheit}`}>
           <span class="np-gross__text">Starte mit {erste.terminLang} · {erste.kurz}</span>
           <Icon id="chevron-right" basis="" />
@@ -22,5 +25,6 @@ const erste = ladeKurs().lektionen.find((l) => l.aktiv);
         <p class="k-small"><a href="lernpfad.html">Alle 22 Termine im Lernpfad</a></p>
       </section>
     </div>
+    <div data-app-slot="lager"></div>
   </main>
 </App>

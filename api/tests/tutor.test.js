@@ -217,7 +217,7 @@ describe('Anfrage an das Modell', () => {
     modell._setzeClient(c);
     await post(frage('Was ist return?', { lektion: 'V07', seite: 'lerneinheit' }));
     const s = c.tutorAufrufe()[0].params.system[1].text;
-    assert.match(s, /Termin: Termin 07 \(Lerneinheit\)/);
+    assert.match(s, /Termin: Termin 07 \(Theorie\)/);
     assert.match(s, /math-Modul/);
     assert.doesNotMatch(s, /Aktuelle Aufgabe/);
   });
@@ -473,7 +473,7 @@ describe('Aufgabenbezug im Ablauf (echter Lauf 2026-11-23: L05/L16 blockiert, A3
   });
   it('Gegenprüfung: Stabiler Prompt – Konzeptfragen auch im Labor direkt, ehrliche Anfänger bekommen einen ersten Schritt', () => {
     const { STABIL } = require('../src/lib/tutor/prompt');
-    assert.match(STABIL, /auch im Labor und auch wenn eine Aufgabe ausgewählt ist/);
+    assert.match(STABIL, /auch beim Programmieren und auch wenn eine Aufgabe ausgewählt ist/);
     assert.match(STABIL, /einen konkreten ersten kleinen Schritt \(Stufe 2\)/);
     assert.match(GRENZE_STRENG, /Konzeptbeispiel muss in 3 Zeilen passen/);
   });

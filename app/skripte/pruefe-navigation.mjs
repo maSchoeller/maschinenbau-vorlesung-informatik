@@ -6,7 +6,7 @@
    Aufruf: node skripte/pruefe-navigation.mjs [ausgabeordner=dist-nav] [port=4321]
            node skripte/pruefe-navigation.mjs http://localhost:4340   (gegen einen laufenden Server, ohne eigenen)
    Fängt unter anderem: leere Suche zeigt nur die Lektionen, „Weiter“ führt nie auf Navigationsseiten,
-   im Fertig-Zustand genau ein primärer Knopf, Warm-up mit bis zu drei Aufgaben, Glossar-Filter ae/oe/ue,
+   im Fertig-Zustand genau ein primärer Knopf, „Zu Hause offen“ mit bis zu fünf Aufgaben, Glossar-Filter ae/oe/ue,
    Suche findet Python-Themen, Fokus kehrt zurück (Suche, Hinweis wegklicken).
    ============================================================= */
 import fs from 'node:fs';
@@ -106,12 +106,12 @@ async function main() {
       let haupt = await page.locator('main').innerText();
       pruefe(!/Zuletzt geöffnet/.test(haupt), 'Zuletzt = Glossar: keine „Zuletzt geöffnet“-Zeile auf Heute');
       pruefe(await page.locator('main a.k-btn:not(.k-btn--ghost)').count() === 1, 'Heute: genau ein primärer Knopf (Stand begonnen)');
-      const warm = await page.locator('.np-warmup li').count();
-      const warmSoll = Math.min(3, 2 * (Math.min(t.length, 3) - 1));   /* aus den früheren begonnenen Lektionen, höchstens 2 je Lektion */
-      pruefe(warm === warmSoll, 'Warm-up zeigt ' + warmSoll + ' offene Aufgaben aus den begonnenen Lektionen (' + warm + ')');
-      const proLektion = await page.locator('.np-aufgabe__lektion').allInnerTexts();
-      const maxLek = Math.max(...Object.values(proLektion.reduce((a, x) => ((a[x] = (a[x] || 0) + 1), a), {})), 0);
-      pruefe(maxLek <= 2, 'Warm-up: höchstens 2 Aufgaben je Lektion');
+      /* „Zu Hause offen“: ungelöste Aufgaben aus Teil B der bisherigen Termine, höchstens 5 */
+      const offen = await page.locator('.np-zuhause li').count();
+      pruefe(offen > 0 && offen <= 5, '„Zu Hause offen“ zeigt 1 bis 5 Aufgaben (' + offen + ')');
+      pruefe(/Zu Hause offen/.test(haupt) && !/Warm-up|Labor|Training/.test(haupt), 'Heute: neue Namen, keine alten');
+      pruefe(await page.locator('[data-app-slot="lager"]').count() === 1, 'Heute: Platz für die Kurs-Challenge');
+      pruefe(await page.locator('[data-app-konto]').count() === 1 && !(await page.locator('[data-app-nur-dozent]').isVisible()), 'Leiste: ein Konto-Eintrag, „Kurs“ für Gäste verborgen');
 
       /* Zuletzt = Lektion eines anderen Termins: kleine Zeile „Zuletzt geöffnet“ mit Link, weiterhin ein Hauptknopf */
       await page.evaluate((u) => window.KursSpeicher.sofort.schreiben('inf-mb/app/zuletzt', { url: 'lektionen/' + u, titel: 'Test', art: 'lerneinheit', lektion: 'V01', zeit: new Date().toISOString() }), t[t.length - 1].lerneinheit);
