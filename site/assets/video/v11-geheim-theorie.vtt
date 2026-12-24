@@ -1,0 +1,97 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:08.562
+Ein Rätsel zum Start. Auf dem Bildschirm steht eine Nachricht: NBA NLTHJOA.
+
+2
+00:00:09.154 --> 00:00:16.958
+Kannst du sie lesen? Wahrscheinlich nicht. Jemand hat sie verschlüsselt, also absichtlich unlesbar gemacht.
+
+3
+00:00:17.623 --> 00:00:31.351
+Verschlüsseln kennst du aus dem Alltag: Dein Handy macht das ständig, zum Beispiel beim Öffnen einer Webseite, nur viel stärker.
+
+4
+00:00:31.951 --> 00:00:35.090
+Am Ende dieses Videos liest du unsere Nachricht selbst.
+
+5
+00:00:35.990 --> 00:00:40.562
+Zuerst das Wichtigste: Für den Rechner ist jedes Zeichen eine Zahl.
+
+6
+00:00:40.843 --> 00:00:52.194
+Das große A ist die 65, das B ist die 66, das C ist die 67. So geht es weiter bis zum Z mit der 90.
+
+7
+00:00:52.299 --> 00:00:58.887
+Kleine Buchstaben haben eigene Zahlen. Wir nehmen heute nur die großen von A bis Z, ohne Umlaute.
+
+8
+00:00:59.833 --> 00:01:04.280
+Mit Zahlen kann der Rechner rechnen. Also kann er auch mit Buchstaben rechnen.
+
+9
+00:01:05.180 --> 00:01:12.301
+Jetzt verschieben wir. Oben steht das Alphabet, darunter noch einmal, aber um 7 Plätze versetzt.
+
+10
+00:01:12.151 --> 00:01:20.584
+Die 7 ist der Schlüssel. Er sagt, wie weit du weitergehst. Aus G wird N, denn N steht 7 Plätze hinter G.
+
+11
+00:01:20.434 --> 00:01:25.691
+Und am Ende? Nach dem Z fängt es wieder bei A an. Aus U wird so das B.
+
+12
+00:01:25.541 --> 00:01:28.590
+Die Leerzeichen lassen wir einfach stehen.
+
+13
+00:01:28.440 --> 00:01:35.630
+Wer den Schlüssel kennt, geht einfach 7 Plätze zurück. Das Verfahren heißt Cäsar-Verschlüsselung.
+
+14
+00:01:36.530 --> 00:01:44.328
+Und wenn du den Schlüssel nicht kennst? Dann probierst du. Es gibt nur 25 Schlüssel, die etwas ändern.
+
+15
+00:01:44.178 --> 00:01:50.298
+Von Hand dauert das ein paar Minuten. Ein Rechner braucht dafür weniger als eine Sekunde.
+
+16
+00:01:50.148 --> 00:01:58.751
+Schlüssel 1, 2, 3: nur Buchstabensalat. Bei 7 steht plötzlich da: GUT GEMACHT. Damit ist die Nachricht geknackt.
+
+17
+00:01:58.601 --> 00:02:04.386
+Es geht auch schlauer. In langen deutschen Texten ist das E der häufigste Buchstabe.
+
+18
+00:02:04.236 --> 00:02:14.180
+Kommt im Geheimtext das L am häufigsten vor, steht es wohl für E. Von E bis L sind es 7 Plätze. Bei kurzen Texten kann das aber täuschen.
+
+19
+00:02:15.080 --> 00:02:19.935
+Wie wird es sicher? Jeder Buchstabe bekommt seine eigene Verschiebung.
+
+20
+00:02:20.155 --> 00:02:25.079
+Der Schlüssel muss zufällig sein, so lang wie die Nachricht, und du benutzt ihn nur einmal.
+
+21
+00:02:25.286 --> 00:02:29.894
+Der erste vielleicht um 3, der zweite um 19, der dritte um 8 Plätze.
+
+22
+00:02:30.088 --> 00:02:37.848
+Dann könnte hinter drei Geheimbuchstaben GUT stecken, aber genauso ROT oder WEG. Probieren hilft nicht mehr.
+
+23
+00:02:37.996 --> 00:02:46.534
+Du kennst das von XOR aus Termin 6. Dort hatte der Schlüssel nur 5 Bit, also 32 Möglichkeiten. Das ist viel zu wenig.
+
+24
+00:02:47.230 --> 00:02:52.170
+Eine Frage bleibt offen: Wie kommt der Schlüssel zum Empfänger, ohne dass jemand mitliest?
