@@ -1,31 +1,31 @@
-def _pruefe(liste, soll):
-    pruefe_ausgabe([], liste=("folge", liste), zahlen=[soll])
-    out, ns = mit_liste("folge", liste)
-    z = [l for l in zeilen(out) if zahlen(l)]
-    if len(z) != 1 or len(zahlen(z[0])) != 1:
-        fehler("%d Zahlen in der Ausgabe statt 1" % sum(len(zahlen(l)) for l in z), ausgabe=z[0] if z else "",
-               tipp="Als einzige Ausgabe nur die längste Serie zeigen.")
+def _pruefe(n):
+    if "einsen" not in globals() or not callable(einsen):
+        fehler("Funktion einsen(n) fehlt", tipp="Steht def einsen(n): im Programm?")
+    soll = format(n, "b").count("1")
+    ist = einsen(n)
+    if ist != soll:
+        fehler("einsen(%d) gibt %s statt %d" % (n, ist, soll),
+               tipp="Fehlt ein return?" if ist is None else "%d ist im Zweiersystem %s." % (n, format(n, "b")))
 
-def test_beispiel():
-    """folge = [3, 3, 5, 5, 5, 2, 2]: 3"""
-    _pruefe([3, 3, 5, 5, 5, 2, 2], 3)
+def test_null():
+    """Grenzfall einsen(0) ist 0"""
+    _pruefe(0)
 
-def test_grenzfall_ein_element():
-    """Grenzfall folge = [4]: 1"""
-    _pruefe([4], 1)
+def test_eine_eins():
+    """einsen(1) ist 1 und einsen(128) ist 1"""
+    _pruefe(1)
+    _pruefe(128)
 
-def test_keine_serie():
-    """folge = [1, 2, 3]: 1"""
-    _pruefe([1, 2, 3], 1)
+def test_mehrere():
+    """einsen(170) ist 4 und einsen(214) ist 5"""
+    _pruefe(170)
+    _pruefe(214)
 
-def test_alles_gleich():
-    """folge = [7, 7, 7, 7]: 4"""
-    _pruefe([7, 7, 7, 7], 4)
+def test_grenzfall_255():
+    """Grenzfall einsen(255) ist 8"""
+    _pruefe(255)
 
-def test_beste_in_der_mitte():
-    """folge = [2, 2, 9, 9, 9, 9, 1, 1, 1]: 4"""
-    _pruefe([2, 2, 9, 9, 9, 9, 1, 1, 1], 4)
-
-def test_serie_am_ende():
-    """folge = [5, 1, 1, 1, 5, 5]: 3"""
-    _pruefe([5, 1, 1, 1, 5, 5], 3)
+def test_alle_zahlen():
+    """Alle Zahlen von 0 bis 255 stimmen"""
+    for n in range(256):
+        _pruefe(n)

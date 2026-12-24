@@ -1,20 +1,19 @@
-def _pruefe(liste, soll):
-    pruefe_ausgabe([], liste=("punkte", liste), zeile_mit="durchschnitt", zahlen=[soll], toleranz=0.005,
-                   tipps={liste[-1] / len(liste): "Es zählt nur der letzte Wert: Steht summe = 0 in der Schleife?",
-                          sum(liste): "Das ist die Summe. Teil sie durch die Zahl der Punkte."})
+def _pruefe(liste, erste, letzte):
+    pruefe_ausgabe([], liste=("noten", liste), zeile_mit="erste", zahlen=[erste])
+    pruefe_ausgabe([], liste=("noten", liste), zeile_mit="letzte", zahlen=[letzte])
 
-def test_vier_punkte():
-    """punkte = [8, 5, 9, 6]: Durchschnitt: 7.00"""
-    _pruefe([8, 5, 9, 6], 7.0)
+def test_erste_und_letzte():
+    """noten = [2, 1, 3, 4]: Erste Note: 2, Letzte Note: 4"""
+    _pruefe([2, 1, 3, 4], 2, 4)
+
+def test_grenzfall_zwei_elemente():
+    """Grenzfall zwei Noten [5, 3]: Erste Note: 5, Letzte Note: 3"""
+    _pruefe([5, 3], 5, 3)
 
 def test_grenzfall_ein_element():
-    """Grenzfall punkte = [7]: Durchschnitt: 7.00"""
-    _pruefe([7], 7.0)
+    """Grenzfall eine einzige Note [4]: Erste und Letzte sind dieselbe Note"""
+    _pruefe([4], 4, 4)
 
-def test_zwei_punkte():
-    """punkte = [2, 4]: Durchschnitt: 3.00"""
-    _pruefe([2, 4], 3.0)
-
-def test_drei_punkte():
-    """punkte = [1, 2, 2]: Durchschnitt: 1.67"""
-    _pruefe([1, 2, 2], 1.67)
+def test_andere_liste():
+    """Andere Liste [1, 6, 2, 5, 3]: der letzte Wert entscheidet"""
+    _pruefe([1, 6, 2, 5, 3], 1, 3)

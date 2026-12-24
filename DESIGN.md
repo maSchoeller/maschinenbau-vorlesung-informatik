@@ -1,6 +1,6 @@
 # Seitenstruktur und Gestaltungsregeln
 
-Gilt für alle 20 Termine und die Seiten der Lern-App. Ziel: ruhig, übersichtlich, DHBW-Stil – Inhalt statt Kacheln. Geprüft gegen Apples Human Interface Guidelines (Review vom 01.12.2026); Regeln 4, 6, 9, 11 und 16 bis 19 stammen daraus.
+Gilt für alle 22 Termine und die Seiten der Lern-App. Ziel: ruhig, übersichtlich, DHBW-Stil – Inhalt statt Kacheln. Geprüft gegen Apples Human Interface Guidelines (Review vom 01.12.2026); Regeln 4, 6, 9, 11 und 16 bis 19 stammen daraus.
 
 ## Seitenstruktur pro Termin
 

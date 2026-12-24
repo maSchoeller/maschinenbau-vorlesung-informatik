@@ -142,7 +142,7 @@ async function main() {
 
       /* Lernpfad */
       await page.goto(basis + 'lernpfad.html'); await page.waitForTimeout(500);
-      pruefe(await page.locator('.lp-station').count() === kurs.termine.length && kurs.termine.length === 20, 'Lernpfad zeigt die 20 Termine');
+      pruefe(await page.locator('.lp-station').count() === kurs.termine.length && kurs.termine.length === 22, 'Lernpfad zeigt die 22 Termine');
       pruefe(await page.locator('.lp-material [data-nr], .lp-seite[data-nr]').count() >= t.length, 'Lernpfad nennt zu den Terminen alle aktiven Lektionen (' + t.length + ')');
       pruefe(await page.locator('.lp-station .lp-titel__link').count() === t.length && await page.locator('.lp-station .k-btn').count() === 0, 'Lernpfad: je Termin ein Titel-Link, keine Knöpfe');
       pruefe(await page.locator('details.lp-phase[open]').count() === 2, 'Lernpfad: alles fertig, beide Semester offen');

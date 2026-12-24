@@ -110,7 +110,7 @@
 .lp-seite { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-2); }
 .lp-seite p { margin: 0; }
 .lp-zahlen:empty { display: none; }
-/* 20 Termine: je Termin Theorie und Programmieren, rechts die eigenen Seiten oder das bisherige Material */
+/* 22 Termine: je Termin Theorie und Programmieren, rechts die eigenen Seiten oder das bisherige Material */
 .lp-umbau { max-width: var(--k-measure); margin: 0 0 var(--k-block-gap); padding: var(--sp-3) var(--sp-4); border-left: 3px solid var(--k-info); background: var(--k-info-bg); }
 .lp-teil { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: var(--sp-3); }
 .lp-teil + .lp-teil { margin-top: var(--sp-1) !important; }

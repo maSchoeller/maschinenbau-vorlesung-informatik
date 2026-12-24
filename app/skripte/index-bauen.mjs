@@ -1,6 +1,6 @@
 /* =============================================================
    index-bauen.mjs – Daten aus kurs.yaml und den site/-Seiten (Vertrag, Abschnitt 3)
-     dist/app/daten/kurs.json     Plan (20 Termine, Einheiten) und Lektionen mit Abschnitten und Aufgaben
+     dist/app/daten/kurs.json     Plan (22 Termine, Einheiten) und Lektionen mit Abschnitten und Aufgaben
      dist/app/daten/suche.json    Lektionen, Abschnitte, Aufgaben, Bibliothek, Glossar
      dist/app/daten/glossar.json  alle abbr.k-begriff[data-erklaerung], je Begriff die erste Lektion
      api/daten/aufgaben.json      Aufgabentexte und Musterlösungen für den Tutor (nicht öffentlich!)
@@ -236,7 +236,7 @@ export default function indexBauen() {
   for (const g of glossarListe) suche.push({ typ: 'glossar', titel: g.begriff, text: (g.formen ? 'Auch: ' + g.formen.join(', ') + '. ' : '') + kuerzen(g.erklaerung, 140), url: `glossar.html#${g.id}`, lektion: g.lektion });
 
   const daten = path.join(DIST, 'app', 'daten');
-  /* termine: die 20 Termine des Plans; lektionen: Seiten, die es gibt, mit Abschnitten und Aufgaben */
+  /* termine: die 22 Termine des Plans; lektionen: Seiten, die es gibt, mit Abschnitten und Aufgaben */
   /* abgeschaltete Lektionen (aktiv: false; zurzeit keine) stehen nur in den Tutor-Daten und als entwuerfe in kurs.json
      (Nummer und Adressen, damit Prüfskripte sie finden); Kursstruktur, Suche und Glossar kennen sie nicht.
      Der Plan nennt sie nicht: ein Termin mit Entwurf hat dort lektion: null. */

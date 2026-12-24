@@ -648,8 +648,8 @@
       lib.entries.forEach(function (e) { if (cats.indexOf(e.kategorie) < 0) cats.push(e.kategorie); });
       cats.forEach(function (c) { catSel.appendChild(el('option', { value: c, text: c })); });
       standSel.appendChild(el('option', { value: 'alle', text: 'Alles anzeigen' }));
-      for (var i = 1; i <= 20; i++) standSel.appendChild(el('option', { value: String(i), text: 'bis ' + lessonName(i) }));   // der Kurs hat 20 Termine
-      standSel.value = P.stand == null ? 'alle' : String(Math.min(20, P.stand));
+      for (var i = 1; i <= 22; i++) standSel.appendChild(el('option', { value: String(i), text: 'bis ' + lessonName(i) }));   // der Kurs hat 22 Termine
+      standSel.value = P.stand == null ? 'alle' : String(Math.min(22, P.stand));
     }
 
     function showList() {

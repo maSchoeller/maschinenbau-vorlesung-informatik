@@ -1,0 +1,68 @@
+{
+ "sprache": "tabelle",
+ "leerzeichen": false,
+ "gross": false,
+ "ausgabe": false,
+ "typhinweis": false,
+ "code": [
+  "Frage = Was gibt groesste(zahlen) zurück?",
+  "Frage = Was gibt groesste([3]) zurück?",
+  "Frage = Was gibt groesste([-4, -1, -9]) zurück?",
+  "Frage = Was gibt groesste(zahlen) zurück, nachdem zahlen[1] = 1 gesetzt wurde?",
+  "Frage = Was ist len(zahlen)?",
+  "Frage = Wie oft wird g in der Schleife neu gesetzt (ohne den Start) bei groesste([2, 7, 7, 9])?"
+ ],
+ "vars": [
+  "Antwort"
+ ],
+ "steps": [
+  {
+   "line": 1,
+   "set": {
+    "Antwort": "9"
+   },
+   "frage": "Zeile 1: Was gibt groesste(zahlen) zurück? Trag die Zahl ein, ohne Leerzeichen.",
+   "hint": "Die Funktion merkt sich den größten Wert, den sie bisher gesehen hat. Geh die Liste von links nach rechts durch."
+  },
+  {
+   "line": 2,
+   "set": {
+    "Antwort": "3"
+   },
+   "frage": "Zeile 2: Was gibt groesste([3]) zurück? Trag die Zahl ein, ohne Leerzeichen.",
+   "hint": "Die Liste hat ein Element. g beginnt mit werte[0], und kein Wert ist größer."
+  },
+  {
+   "line": 3,
+   "set": {
+    "Antwort": "-1"
+   },
+   "frage": "Zeile 3: Was gibt groesste([-4, -1, -9]) zurück? Trag die Zahl ein, ohne Leerzeichen.",
+   "hint": "Alle Werte sind negativ. Der größte ist der, der der 0 am nächsten liegt."
+  },
+  {
+   "line": 4,
+   "set": {
+    "Antwort": "7"
+   },
+   "frage": "Zeile 4: Was gibt groesste(zahlen) zurück, nachdem zahlen[1] = 1 gesetzt wurde? Trag die Zahl ein, ohne Leerzeichen.",
+   "hint": "Die 9 steht nicht mehr in der Liste. Schreib die geänderte Liste auf und geh sie durch."
+  },
+  {
+   "line": 5,
+   "set": {
+    "Antwort": "5"
+   },
+   "frage": "Zeile 5: Was ist len(zahlen)? Trag die Zahl ein, ohne Leerzeichen.",
+   "hint": "len zählt die Elemente der Liste."
+  },
+  {
+   "line": 6,
+   "set": {
+    "Antwort": "2"
+   },
+   "frage": "Zeile 6: Wie oft wird g in der Schleife neu gesetzt (ohne den Start) bei groesste([2, 7, 7, 9])? Trag die Zahl ein, ohne Leerzeichen.",
+   "hint": "g beginnt bei 2. Die erste 7 ist größer (neu gesetzt), die zweite 7 nicht, die 9 ist größer (neu gesetzt)."
+  }
+ ]
+}

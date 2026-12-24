@@ -1,7 +1,7 @@
 """Termin 13, Video 1: Wem glaubst du? (Testdaten mit 8, 5 und 7 Treffern, das Verfahren antwortet immer, Ergebnis prüfen mit punkte[3], Tutor der App).
 Aufruf: python render.py [text|zeiten|scan|probe [Ordner]|stills t1 t2 ..]
 Vertonung (tts) sowie full und mux startet nur der Orchestrator.
-Die Daten sind ausgedacht und nur schematisch gezeichnet; die Treffer 8, 5, 7 stehen im Zuschnitt (briefing/termin-13-zuschnitt.md, Abschnitt D)."""
+Die Daten sind ausgedacht und nur schematisch gezeichnet; die Treffer 8, 5, 7 stehen im Zuschnitt (briefing/termin-14-zuschnitt.md, Abschnitt D)."""
 import os, sys, math
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "v01-common"))

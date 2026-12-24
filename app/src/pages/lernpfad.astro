@@ -1,5 +1,5 @@
 ---
-/* Lernpfad: die 20 Termine des Kurses in zwei Semestern (Vertrag Abschnitt 16). Statisch gerendert;
+/* Lernpfad: die 22 Termine des Kurses in zwei Semestern (Vertrag Abschnitt 16). Statisch gerendert;
    app/lernpfad.js ergänzt Stand und Hervorhebung. Hat ein Termin eigene Seiten (lektion in kurs.yaml),
    stehen sie rechts; sonst das bisherige Material, aus dem der Termin entsteht. Ein Entwurf (lektion: null,
    entwurf: 'VNN', Lektion mit aktiv: false) zählt wie ein Termin ohne Seiten: "Seiten folgen.", kein Verweis. */
@@ -16,10 +16,10 @@ const mitMaterial = termine.some((t) => t.stoff.length > 0);
 const gesehen = new Set<string>();
 const anker = (nr: string) => { if (gesehen.has(nr)) return undefined; gesehen.add(nr); return nr.toLowerCase(); };
 ---
-<App pfad="lernpfad.html" art="lernpfad" titel="Lernpfad" beschreibung="Die 20 Termine des Kurses in zwei Semestern: Theorie und Programmieren je Termin, mit Stand und direkten Wegen zu Verstehen und Labor." css={['seiten']} skripte={['stand']}>
+<App pfad="lernpfad.html" art="lernpfad" titel="Lernpfad" beschreibung="Die 22 Termine des Kurses in zwei Semestern: Theorie und Programmieren je Termin, mit Stand und direkten Wegen zu Verstehen und Labor." css={['seiten']} skripte={['stand']}>
   <main id="inhalt" class="app-seite np-seite lp">
     <h1>Lernpfad</h1>
-    <p class="np-lead">20 Termine in zwei Semestern. Jeder Termin hat einen Theorie-Teil und einen Programmier-Teil.</p>
+    <p class="np-lead">22 Termine in zwei Semestern. Jeder Termin hat einen Theorie-Teil und einen Programmier-Teil.</p>
     {imUmbau && mitMaterial && <p class="lp-umbau">Der Kurs wird gerade auf diesen Plan umgestellt. Hat ein Termin noch keine eigenen Seiten, steht daneben das bisherige Material zum Stoff.</p>}
     {imUmbau && !mitMaterial && <p class="lp-umbau">Die Seiten eines Termins werden rechtzeitig vor dem Termin freigeschaltet. Bis dahin siehst du hier schon, was dich erwartet.</p>}
     <p class="k-small" data-lp-sprung hidden></p>

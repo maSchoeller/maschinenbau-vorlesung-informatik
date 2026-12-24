@@ -246,7 +246,7 @@
     var sicherheit = setTimeout(function () { wurzel.removeAttribute('data-laedt'); }, 2500);
     Promise.all([A.kurs(), window.KursStand.ladeWahl()]).then(function (r) {
       var d = A.termine.anwenden(r[0]);
-      termine = d.lektionen || [];   /* Lektionen mit Seiten; die 20 Termine des Plans zeigt der Lernpfad */
+      termine = d.lektionen || [];   /* Lektionen mit Seiten; die 22 Termine des Plans zeigt der Lernpfad */
       planOffen = (d.termine || []).some(function (t) { return !t.lektion; });
       clearTimeout(sicherheit);
       hinweis = null;

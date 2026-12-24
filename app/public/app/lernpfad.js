@@ -1,6 +1,6 @@
 /* =============================================================
    app/lernpfad.js – Stand und Hervorhebung auf dem statisch gerenderten Lernpfad (Rolle Navigation)
-   Der Lernpfad zeigt die 20 Termine des Plans. Stand gibt es zu den Lektionen mit Seiten: Jedes
+   Der Lernpfad zeigt die 22 Termine des Plans. Stand gibt es zu den Lektionen mit Seiten: Jedes
    Element mit data-nr="V01" (Kennung, nie sichtbar; eigene Seiten eines Termins; Material aus stoff gibt es zurzeit nicht) bekommt Stand
    und Zahlen. Eine Lektion kann bei mehreren Terminen stehen. Ohne JavaScript bleibt die Liste
    vollständig benutzbar.

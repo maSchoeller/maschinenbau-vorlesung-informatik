@@ -1,5 +1,5 @@
 /* Selbsttest Kursplan (npm run selbsttest): kurs.yaml entspricht dem Plan aus KONZEPT.md
-   (20 Termine, 4 Blöcke je Termin, 48 Blöcke Programmieren, 32 Theorie einschließlich 2 Puffer). */
+   (22 Termine, 4 Blöcke je Termin, 52 Blöcke Programmieren, 36 Theorie einschließlich 2 Puffer). */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ladeKurs, terminLektion, TERMINE, BLOECKE_JE_TERMIN } from '../../src/lib/kurs.mjs';
@@ -7,21 +7,29 @@ import { ladeKurs, terminLektion, TERMINE, BLOECKE_JE_TERMIN } from '../../src/l
 const { semester, einheiten, termine, lektionen } = ladeKurs();
 const summe = (liste) => liste.reduce((s, x) => s + x, 0);
 
-test('20 Termine in zwei Semestern, je Termin 4 Blöcke', () => {
+test('22 Termine in zwei Semestern, je Termin 4 Blöcke', () => {
   assert.equal(termine.length, TERMINE);
   assert.deepEqual(semester.map((s) => s.nr), [1, 2]);
-  assert.deepEqual(termine.map((t) => t.semester), [...Array(10).fill(1), ...Array(10).fill(2)]);
+  assert.deepEqual(termine.map((t) => t.semester), [...Array(11).fill(1), ...Array(11).fill(2)]);
   for (const t of termine) assert.equal(summe(t.teile.map((x) => x.bloecke)) + t.puffer, BLOECKE_JE_TERMIN, `Termin ${t.kennung}`);
   assert.deepEqual(termine.map((t) => t.kennung).slice(0, 3), ['01', '02', '03']);
 });
 
-test('48 Blöcke Programmieren, 30 Theorie und 2 Puffer', () => {
+test('52 Blöcke Programmieren, 34 Theorie und 2 Puffer', () => {
   const je = (strang) => summe(termine.flatMap((t) => t.teile.filter((x) => x.strang === strang).map((x) => x.bloecke)));
-  assert.equal(je('programmieren'), 48);
-  assert.equal(je('theorie'), 30);
+  assert.equal(je('programmieren'), 52);
+  assert.equal(je('theorie'), 34);
   assert.equal(summe(termine.map((t) => t.puffer)), 2);
-  assert.equal(einheiten.filter((e) => e.strang === 'programmieren').length, 11);
-  assert.equal(einheiten.filter((e) => e.strang === 'theorie').length, 11);
+  assert.equal(einheiten.filter((e) => e.strang === 'programmieren').length, 13);
+  assert.equal(einheiten.filter((e) => e.strang === 'theorie').length, 13);
+});
+
+test('Neu im Plan: Geheimbotschaften in Termin 11, Zustandsautomaten in Termin 17 vor dem großen Spiel, ab Termin 11 ohne Datum', () => {
+  const einheitenVon = (nr) => termine[nr - 1].teile.map((x) => `${x.einheit}:${x.bloecke}`);
+  assert.deepEqual(einheitenVon(11), ['T12:2', 'P12:2']);
+  assert.deepEqual(einheitenVon(17), ['T13:2', 'P13:2']);
+  assert.deepEqual(einheitenVon(18), ['T10:2', 'P10:2']);
+  assert.deepEqual(termine.slice(10).filter((t) => t.freigabe), []);
 });
 
 test('Teil x von y zählt eine Einheit über ihre Termine durch', () => {

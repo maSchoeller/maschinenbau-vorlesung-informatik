@@ -1,68 +1,101 @@
 {
  "sprache": "tabelle",
- "leerzeichen": false,
- "gross": false,
  "ausgabe": false,
- "typhinweis": false,
  "code": [
-  "Frage = Welchen Wert hat w im 3. Durchlauf?",
-  "Frage = Wie groß ist summe nach dem 2. Durchlauf?",
-  "Frage = Wie groß ist summe am Ende?",
-  "Frage = Wie oft läuft der Rumpf der Schleife?",
-  "Frage = Wie groß ist der Mittelwert, mit zwei Nachkommastellen?",
-  "Frage = Was ist werte[3]?"
+  "A = 0, B = 0, C = 0",
+  "A = 0, B = 0, C = 1",
+  "A = 0, B = 1, C = 0",
+  "A = 0, B = 1, C = 1",
+  "A = 1, B = 0, C = 0",
+  "A = 1, B = 0, C = 1",
+  "A = 1, B = 1, C = 0",
+  "A = 1, B = 1, C = 1"
  ],
  "vars": [
-  "Antwort"
+  "A UND B",
+  "NICHT C",
+  "Y"
  ],
  "steps": [
   {
    "line": 1,
    "set": {
-    "Antwort": "2"
+    "A UND B": "0",
+    "NICHT C": "1",
+    "Y": "1"
    },
-   "frage": "Zeile 1: Welchen Wert hat w im 3. Durchlauf? Trag die Zahl ein, ohne Leerzeichen.",
-   "hint": "Der 3. Durchlauf nimmt das 3. Element, das hat den Index 2."
+   "frage": "Zeile 1 mit A gleich 0 und B gleich 0 und C gleich 0: Trag A UND B, NICHT C und Y ein, je 0 oder 1.",
+   "hint": "A UND B ist nur 1, wenn beide 1 sind. NICHT C dreht C um. Y ist 1, wenn mindestens eins von beiden 1 ist."
   },
   {
    "line": 2,
    "set": {
-    "Antwort": "13"
+    "A UND B": "0",
+    "NICHT C": "0",
+    "Y": "0"
    },
-   "frage": "Zeile 2: Wie groß ist summe nach dem 2. Durchlauf? Trag die Zahl ein, ohne Leerzeichen.",
-   "hint": "Zähl die ersten zwei Elemente zusammen."
+   "frage": "Zeile 2 mit A gleich 0 und B gleich 0 und C gleich 1: Trag A UND B, NICHT C und Y ein, je 0 oder 1.",
+   "hint": "A UND B ist nur 1, wenn beide 1 sind. NICHT C dreht C um. Y ist 1, wenn mindestens eins von beiden 1 ist."
   },
   {
    "line": 3,
    "set": {
-    "Antwort": "21"
+    "A UND B": "0",
+    "NICHT C": "1",
+    "Y": "1"
    },
-   "frage": "Zeile 3: Wie groß ist summe am Ende? Trag die Zahl ein, ohne Leerzeichen.",
-   "hint": "Zähl alle Elemente der Liste zusammen."
+   "frage": "Zeile 3 mit A gleich 0 und B gleich 1 und C gleich 0: Trag A UND B, NICHT C und Y ein, je 0 oder 1.",
+   "hint": "A UND B ist nur 1, wenn beide 1 sind. NICHT C dreht C um. Y ist 1, wenn mindestens eins von beiden 1 ist."
   },
   {
    "line": 4,
    "set": {
-    "Antwort": "4"
+    "A UND B": "0",
+    "NICHT C": "0",
+    "Y": "0"
    },
-   "frage": "Zeile 4: Wie oft läuft der Rumpf der Schleife? Trag die Zahl ein, ohne Leerzeichen.",
-   "hint": "Der Rumpf läuft einmal für jedes Element der Liste."
+   "frage": "Zeile 4 mit A gleich 0 und B gleich 1 und C gleich 1: Trag A UND B, NICHT C und Y ein, je 0 oder 1.",
+   "hint": "A UND B ist nur 1, wenn beide 1 sind. NICHT C dreht C um. Y ist 1, wenn mindestens eins von beiden 1 ist."
   },
   {
    "line": 5,
    "set": {
-    "Antwort": "5.25"
+    "A UND B": "0",
+    "NICHT C": "1",
+    "Y": "1"
    },
-   "frage": "Zeile 5: Wie groß ist der Mittelwert, mit zwei Nachkommastellen? Schreib die Zahl mit Punkt wie in Python, zum Beispiel 3.50.",
-   "hint": "Teile die Summe durch die Zahl der Elemente."
+   "frage": "Zeile 5 mit A gleich 1 und B gleich 0 und C gleich 0: Trag A UND B, NICHT C und Y ein, je 0 oder 1.",
+   "hint": "A UND B ist nur 1, wenn beide 1 sind. NICHT C dreht C um. Y ist 1, wenn mindestens eins von beiden 1 ist."
   },
   {
    "line": 6,
    "set": {
-    "Antwort": "6"
+    "A UND B": "0",
+    "NICHT C": "0",
+    "Y": "0"
    },
-   "frage": "Zeile 6: Was ist werte[3]? Trag die Zahl ein, ohne Leerzeichen.",
-   "hint": "Der Index beginnt bei 0. werte[0] ist das erste Element."
+   "frage": "Zeile 6 mit A gleich 1 und B gleich 0 und C gleich 1: Trag A UND B, NICHT C und Y ein, je 0 oder 1.",
+   "hint": "A UND B ist nur 1, wenn beide 1 sind. NICHT C dreht C um. Y ist 1, wenn mindestens eins von beiden 1 ist."
+  },
+  {
+   "line": 7,
+   "set": {
+    "A UND B": "1",
+    "NICHT C": "1",
+    "Y": "1"
+   },
+   "frage": "Zeile 7 mit A gleich 1 und B gleich 1 und C gleich 0: Trag A UND B, NICHT C und Y ein, je 0 oder 1.",
+   "hint": "A UND B ist 1: Dann ist Y schon 1, egal was NICHT C ist."
+  },
+  {
+   "line": 8,
+   "set": {
+    "A UND B": "1",
+    "NICHT C": "0",
+    "Y": "1"
+   },
+   "frage": "Zeile 8 mit A gleich 1 und B gleich 1 und C gleich 1: Trag A UND B, NICHT C und Y ein, je 0 oder 1.",
+   "hint": "A UND B ist 1: Dann ist Y schon 1, egal was NICHT C ist."
   }
  ]
 }

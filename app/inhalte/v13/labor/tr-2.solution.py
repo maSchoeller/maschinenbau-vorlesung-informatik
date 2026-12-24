@@ -1,6 +1,11 @@
-def anzahl_ueber(werte, grenze):
-    anzahl = 0
-    for w in werte:
-        if w > grenze:
-            anzahl = anzahl + 1
-    return anzahl
+import random
+
+wuerfe = []
+for i in range(6):
+    wurf = random.randint(1, 6)
+    wuerfe.append(wurf)
+anzahl = 0
+for w in wuerfe:
+    if w == 6:
+        anzahl = anzahl + 1
+print(f"Sechsen: {anzahl}")
