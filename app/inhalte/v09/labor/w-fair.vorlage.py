@@ -1,4 +1,4 @@
-# Ist der Würfel fair? Zwei Funktionen: wurf() und anteil_sechsen(n).
+# Deine Funktionen: wurf() und anteil_sechsen(n)
 import random
 
 # Hier stehen deine zwei Funktionen.

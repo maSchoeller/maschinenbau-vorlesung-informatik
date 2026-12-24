@@ -1,5 +1,5 @@
 /* =============================================================
-   v09.css – Stile der Bausteine von Termin 09 (bauteile, zerlegen, spielzeug in explorables-v09.js, Präfix v09-)
+   v09.css – Stile der Bausteine von Termin 09 (bauteile, zerlegen, zufall, tipp, spielzeug in explorables-v09.js, Präfix v09-)
    Baut auf kurs.css auf. Rot nur für den aktiven Zustand.
    Zustand steht immer auch als Wort, Zeichen oder Linienstärke da, nie nur als Farbe. Nur Desktop und Tablet (ab 768 px).
    ============================================================= */
@@ -86,6 +86,18 @@
 .v09-zelle__name { font-size: var(--fs-sm); font-weight: 700; color: var(--k-muted); }
 .v09-zelle__wert { font-size: 1.6em; font-weight: 700; font-variant-numeric: tabular-nums; }
 
+/* zufall und tipp: feste Höhen, damit beim Bedienen nichts springt */
+.v09-zufall__kopf { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4); }
+.v09-wurf { width: 3em; margin: 0; padding: var(--sp-2) 0; text-align: center; font-size: 1.6em; font-weight: 700; border: 2px solid var(--text); border-radius: var(--r-base); background: var(--surface); }
+.v09-zufall__kopf .v09-jetzt { margin: 0; font-variant-numeric: tabular-nums; }
+.v09-augen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); margin-top: var(--sp-3); }
+.v09-raten__zeile { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-3); }
+.v09-raten__zeile input { width: 5em; min-height: 44px; font: inherit; font-size: max(16px, 1em); padding: var(--sp-2); border: 2px solid var(--text); border-radius: var(--r-base); background: var(--surface); color: var(--text); }
+.v09-raten .v09-satz { min-height: 3.2em; }
+.v09-verlauf { min-height: 3em; margin: 0; }
+
 @media (max-width: 1099px) { .v09-zerl__spalten, .v09-spiel__spalten { grid-template-columns: minmax(0, 1fr); } }
 /* Schmaler Inhalt (breites Tutor-Panel): einspaltig wie unter 1100 px */
 html.app-eng .v09-zerl__spalten, html.app-eng .v09-spiel__spalten { grid-template-columns: minmax(0, 1fr); }
+/* Saugroboter auf dem iPad quer: kleineres Lager, damit die Tasten darunter ohne Rollen sichtbar sind */
+@media (min-width: 1000px) and (max-height: 820px) { .k-roboter .kr-buehne { max-width: 270px; } }

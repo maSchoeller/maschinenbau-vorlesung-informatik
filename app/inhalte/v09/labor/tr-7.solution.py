@@ -10,8 +10,10 @@ runden = int(input("Wie viele Runden? "))
 anna = 0
 ben = 0
 for i in range(runden):
-    anna_punkte = punkte(random.randint(1, 6), random.randint(1, 6))
-    ben_punkte = punkte(random.randint(1, 6), random.randint(1, 6))
+    anna_punkte = punkte(
+        random.randint(1, 6), random.randint(1, 6))
+    ben_punkte = punkte(
+        random.randint(1, 6), random.randint(1, 6))
     if anna_punkte > ben_punkte:
         anna = anna + 1
     elif ben_punkte > anna_punkte:

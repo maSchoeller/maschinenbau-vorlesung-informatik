@@ -1,4 +1,4 @@
-# Genau so addiert der Spielzeug-Rechner: Ein echter Prozessor hat zusätzlich einen Befehl für das Malnehmen.
+# Malnehmen heißt hier: oft addieren.
 def hoch(a, b):
     ergebnis = 1
     for i in range(b):

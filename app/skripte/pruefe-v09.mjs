@@ -1,14 +1,14 @@
 /* =============================================================
-   pruefe-v09.mjs – Bedienung der Bausteine bauteile, zerlegen und spielzeug im Browser (Termin 09)
-   Aufruf:  node skripte/pruefe-v09.mjs [Ausgabeordner, Standard: dist]   (erst bauen)
+   pruefe-v09.mjs – Bedienung der Bausteine von Termin 09 im Browser
+   Aufruf:  node skripte/pruefe-v09.mjs [Ausgabeordner, Standard: dist] [--port 4509]   (erst bauen)
    Startet einen kleinen statischen Server, kein Emulator nötig. Chromium, 1440×900.
-   Die Lerneinheit wird im Ordner lektionen/ gesucht (Datei beginnt mit v09-, ist nicht das Labor).
+   bauteile und spielzeug stehen auf der Theorieseite, zerlegen, zufall und tipp auf der Seite Programmieren.
    Geprüft: Rechner-Baukasten (Ausgangszustand ohne Lösung und ohne leuchtende Bauteile, Taste drücken, Strom aus leert nur den
    Arbeitsspeicher, nach Strom aus ohne Speichern Level 3, mit Speichern Level 5, bei ausgeschaltetem Rechner nur eine Meldung),
    Programm zerlegen (Ausgangszustand nur das lange Programm ohne Zahl der Zeilen und ohne Ausgabe, Laufenlassen erst nach dem Zerlegen,
    beide Ausgaben gleich, Ablauf mit Sprung in die Funktion, neue Eingabe räumt die Ausgabe weg), Spielzeug-Rechner (Ausgangszustand ohne
    Zwischenergebnis, Takt für Takt, Beispiel C gleich 8 nach 12 Takten, Vermutungsprogramm D gleich 16 nach 18 Takten, Tastatur an der Auswahl),
-   keine Skriptfehler.
+   Würfelbecher und Zahlenraten, kein Baustein rollt in sich, keine Skriptfehler.
    ============================================================= */
 import http from 'node:http';
 import fs from 'node:fs';
@@ -17,7 +17,9 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const HIER = path.dirname(fileURLToPath(import.meta.url));
-const WURZEL = path.resolve(HIER, '..', process.argv[2] || 'dist');
+const args = process.argv.slice(2);
+const PORT = args.includes('--port') ? Number(args.splice(args.indexOf('--port'), 2)[1]) : 0;
+const WURZEL = path.resolve(HIER, '..', args[0] || 'dist');
 if (!fs.existsSync(WURZEL)) { console.error('Ausgabeordner fehlt: ' + WURZEL); process.exit(2); }
 const SEITEN = path.join(WURZEL, 'lektionen');
 const seite = fs.existsSync(SEITEN) ? fs.readdirSync(SEITEN).find((n) => /^v09-.*\.html$/.test(n) && !/labor/.test(n)) : null;
@@ -31,7 +33,7 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { 'content-type': TYPEN[path.extname(f)] || 'application/octet-stream' });
   fs.createReadStream(f).pipe(res);
 });
-await new Promise((r) => server.listen(0, '127.0.0.1', r));
+await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
 const BASIS = 'http://127.0.0.1:' + server.address().port;
 
 const ok = [], fehler = [];
@@ -39,6 +41,48 @@ function pruefe(b, text, info) {
   const z = text + (info !== undefined ? ' – ' + JSON.stringify(info) : '');
   (b ? ok : fehler).push(z);
   console.log((b ? '  ok      ' : '  FEHLER  ') + z);
+}
+async function spielzeugPruefung(p, s, text, kein) {
+  const zellen = async () => (await s.locator('.v09-zelle__wert').allInnerTexts()).map((t) => t.trim()).join(' ');
+  const platz = s.locator('[aria-label="Rechenplatz"]'), takte = s.locator('[aria-label="Takte bisher"]'), geholt = s.locator('[aria-label="geholter Befehl"]');
+  pruefe(await s.locator('.v09-zeile').count() === 4 && /LADE A/.test(await s.innerText()), 'vorbelegt ist das Beispielprogramm mit 4 Zeilen');
+  pruefe(await zellen() === '5 3 0 0' && await text(platz) === '0' && await text(takte) === '0', 'Ausgangszustand: Zellen 5 3 0 0, Rechenplatz 0, Takte 0', [await zellen(), await text(platz)]);
+  pruefe(/noch nichts geholt/.test(await text(geholt)), 'noch nichts geholt');
+  pruefe(!/c = a \+ b/.test(await s.innerText()) && await s.locator('.v09-lampe.is-an').count() === 0, 'im Ausgangszustand keine Lösung und kein Lämpchen an');
+  pruefe((await s.locator('.v09-lampe__wort').allInnerTexts()).join('|') === 'holen|entschlüsseln|ausführen', 'drei Lämpchen mit Wort');
+  pruefe(/nächster Befehl/.test(await s.locator('.v09-zeile').first().innerText()), 'der Pfeil „nächster Befehl“ steht an der ersten Zeile');
+  const takt = s.getByRole('button', { name: 'Ein Takt' }), befehl = s.getByRole('button', { name: 'Ein Befehl' });
+  await takt.click();
+  pruefe(await text(geholt) === 'LADE A' && await text(takte) === '1' && await text(platz) === '0', 'Takt 1: LADE A geholt, Rechenplatz noch 0');
+  pruefe(/holen/.test(await s.locator('.v09-lampe.is-an').innerText()) && await s.locator('.v09-lampe.is-an').count() === 1, 'das Lämpchen „holen“ leuchtet (mit gefülltem Punkt)');
+  pruefe(/nächster Befehl/.test(await s.locator('.v09-zeile').nth(1).innerText()) && /wird bearbeitet/.test(await s.locator('.v09-zeile').first().innerText()), 'der Pfeil ist weitergerückt, die erste Zeile wird bearbeitet');
+  await takt.click(); await takt.click();
+  pruefe(await text(platz) === '5' && await text(takte) === '3' && /ausführen/.test(await s.locator('.v09-lampe.is-an').innerText()), 'Takt 3: der Rechenplatz hält 5, das Lämpchen „ausführen“ leuchtet');
+  pruefe(await zellen() === '5 3 0 0', 'die Zellen sind unverändert, solange nichts gespeichert ist');
+  await befehl.click();
+  pruefe(await text(platz) === '8' && await text(takte) === '6', 'Ein Befehl: ADDIERE B ergibt 8 nach 6 Takten');
+  await befehl.click(); await befehl.click();
+  pruefe(await zellen() === '5 3 8 0' && await text(takte) === '12', 'am Ende steht C auf 8 nach 12 Takten', [await zellen(), await text(takte)]);
+  pruefe(await takt.getAttribute('aria-disabled') === 'true' && await befehl.getAttribute('aria-disabled') === 'true', 'nach STOPP sind „Ein Takt“ und „Ein Befehl“ gesperrt');
+  pruefe(/c = a \+ b/.test(await s.innerText()), 'erst am Ende steht der Vergleich mit c = a + b');
+  await takt.click({ force: true });
+  pruefe(await text(takte) === '12', 'ein Klick auf den gesperrten Knopf ändert nichts');
+  await s.getByRole('button', { name: 'Von vorn' }).click();
+  pruefe(await zellen() === '5 3 0 0' && await text(takte) === '0', 'Von vorn setzt alles zurück');
+  /* Vermutungsprogramm */
+  await s.getByRole('radio', { name: 'Beispiel (Summe)' }).focus();
+  await p.keyboard.press('ArrowRight');
+  pruefe(await s.getByRole('radio', { name: 'Vermutungsprogramm' }).getAttribute('aria-checked') === 'true', 'Pfeiltaste wählt das Vermutungsprogramm');
+  pruefe(await s.locator('.v09-zeile').count() === 6 && await zellen() === '4 0 0 0' && await text(takte) === '0', 'Vermutungsprogramm: 6 Zeilen, A ist 4, sonst nichts');
+  pruefe(!/16/.test(await s.innerText()), 'vor dem ersten Takt steht die 16 nirgends');
+  for (let i = 0; i < 4; i++) await befehl.click();
+  pruefe(await text(platz) === '16' && await zellen() === '4 8 0 0', 'nach vier Befehlen: Rechenplatz 16, B ist 8, D noch 0', [await text(platz), await zellen()]);
+  await befehl.click(); await befehl.click();
+  pruefe(await zellen() === '4 8 0 16' && await text(takte) === '18', 'am Ende steht D auf 16 nach 18 Takten', [await zellen(), await text(takte)]);
+  pruefe(/drei Takte/.test(await s.innerText()) && !/Sekunde/.test(await s.innerText()), 'ein Satz sagt „drei Takte“, es gibt keine Umrechnung in Sekunden');
+  pruefe((await s.locator('[role="status"]').innerText()).length > 0, 'die Live-Ansage hat einen Text');
+  pruefe(await kein(s), 'kein Gedankenstrich im Baustein');
+
 }
 const browser = await chromium.launch();
 try {
@@ -91,6 +135,18 @@ try {
   await p.keyboard.press('Enter');
   pruefe(/Das Ergebnis geht über den Bus zum Arbeitsspeicher und weiter zur Ausgabe\./.test(await b.innerText()), 'die Eingabetaste löst einen Knopf aus');
 
+  /* kein Baustein der Theorieseite rollt in sich */
+  const rollt = () => p.evaluate(() => [...document.querySelectorAll('.k-explorable, .k-explorable *')].filter((e) => {
+    const st = getComputedStyle(e);
+    return /(auto|scroll)/.test(st.overflowY) && e.scrollHeight > e.clientHeight + 1 && e.offsetParent !== null;
+  }).map((e) => e.className + ' ' + (e.scrollHeight - e.clientHeight)));
+  console.log('\n== spielzeug');
+  const s = p.locator('[data-explorable="spielzeug"]');
+  await spielzeugPruefung(p, s, text, kein);
+  pruefe((await rollt()).length === 0, 'Theorie: kein Baustein rollt in sich', await rollt());
+
+  await p.goto(BASIS + '/lektionen/v09-labor.html#a-zerlegen');
+  await p.locator('[data-explorable="zerlegen"] .v09-prog').first().waitFor({ timeout: 30000 });
   console.log('\n== zerlegen');
   const z = p.locator('[data-explorable="zerlegen"]');
   const progs = z.locator('.v09-prog');
@@ -134,48 +190,49 @@ try {
   pruefe(await progs.nth(1).isHidden() && await z.locator('.v09-ausgabe:visible').count() === 0, 'Von vorn: wieder nur das lange Programm');
   pruefe(await kein(z), 'kein Gedankenstrich im Baustein');
 
-  console.log('\n== spielzeug');
-  const s = p.locator('[data-explorable="spielzeug"]');
-  const zellen = async () => (await s.locator('.v09-zelle__wert').allInnerTexts()).map((t) => t.trim()).join(' ');
-  const platz = s.locator('[aria-label="Rechenplatz"]'), takte = s.locator('[aria-label="Takte bisher"]'), geholt = s.locator('[aria-label="geholter Befehl"]');
-  pruefe(await s.locator('.v09-zeile').count() === 4 && /LADE A/.test(await s.innerText()), 'vorbelegt ist das Beispielprogramm mit 4 Zeilen');
-  pruefe(await zellen() === '5 3 0 0' && await text(platz) === '0' && await text(takte) === '0', 'Ausgangszustand: Zellen 5 3 0 0, Rechenplatz 0, Takte 0', [await zellen(), await text(platz)]);
-  pruefe(/noch nichts geholt/.test(await text(geholt)), 'noch nichts geholt');
-  pruefe(!/c = a \+ b/.test(await s.innerText()) && await s.locator('.v09-lampe.is-an').count() === 0, 'im Ausgangszustand keine Lösung und kein Lämpchen an');
-  pruefe((await s.locator('.v09-lampe__wort').allInnerTexts()).join('|') === 'holen|entschlüsseln|ausführen', 'drei Lämpchen mit Wort');
-  pruefe(/nächster Befehl/.test(await s.locator('.v09-zeile').first().innerText()), 'der Pfeil „nächster Befehl“ steht an der ersten Zeile');
-  const takt = s.getByRole('button', { name: 'Ein Takt' }), befehl = s.getByRole('button', { name: 'Ein Befehl' });
-  await takt.click();
-  pruefe(await text(geholt) === 'LADE A' && await text(takte) === '1' && await text(platz) === '0', 'Takt 1: LADE A geholt, Rechenplatz noch 0');
-  pruefe(/holen/.test(await s.locator('.v09-lampe.is-an').innerText()) && await s.locator('.v09-lampe.is-an').count() === 1, 'das Lämpchen „holen“ leuchtet (mit gefülltem Punkt)');
-  pruefe(/nächster Befehl/.test(await s.locator('.v09-zeile').nth(1).innerText()) && /wird bearbeitet/.test(await s.locator('.v09-zeile').first().innerText()), 'der Pfeil ist weitergerückt, die erste Zeile wird bearbeitet');
-  await takt.click(); await takt.click();
-  pruefe(await text(platz) === '5' && await text(takte) === '3' && /ausführen/.test(await s.locator('.v09-lampe.is-an').innerText()), 'Takt 3: der Rechenplatz hält 5, das Lämpchen „ausführen“ leuchtet');
-  pruefe(await zellen() === '5 3 0 0', 'die Zellen sind unverändert, solange nichts gespeichert ist');
-  await befehl.click();
-  pruefe(await text(platz) === '8' && await text(takte) === '6', 'Ein Befehl: ADDIERE B ergibt 8 nach 6 Takten');
-  await befehl.click(); await befehl.click();
-  pruefe(await zellen() === '5 3 8 0' && await text(takte) === '12', 'am Ende steht C auf 8 nach 12 Takten', [await zellen(), await text(takte)]);
-  pruefe(await takt.getAttribute('aria-disabled') === 'true' && await befehl.getAttribute('aria-disabled') === 'true', 'nach STOPP sind „Ein Takt“ und „Ein Befehl“ gesperrt');
-  pruefe(/c = a \+ b/.test(await s.innerText()), 'erst am Ende steht der Vergleich mit c = a + b');
-  await takt.click({ force: true });
-  pruefe(await text(takte) === '12', 'ein Klick auf den gesperrten Knopf ändert nichts');
-  await s.getByRole('button', { name: 'Von vorn' }).click();
-  pruefe(await zellen() === '5 3 0 0' && await text(takte) === '0', 'Von vorn setzt alles zurück');
-  /* Vermutungsprogramm */
-  await s.getByRole('radio', { name: 'Beispiel (Summe)' }).focus();
-  await p.keyboard.press('ArrowRight');
-  pruefe(await s.getByRole('radio', { name: 'Vermutungsprogramm' }).getAttribute('aria-checked') === 'true', 'Pfeiltaste wählt das Vermutungsprogramm');
-  pruefe(await s.locator('.v09-zeile').count() === 6 && await zellen() === '4 0 0 0' && await text(takte) === '0', 'Vermutungsprogramm: 6 Zeilen, A ist 4, sonst nichts');
-  pruefe(!/16/.test(await s.innerText()), 'vor dem ersten Takt steht die 16 nirgends');
-  for (let i = 0; i < 4; i++) await befehl.click();
-  pruefe(await text(platz) === '16' && await zellen() === '4 8 0 0', 'nach vier Befehlen: Rechenplatz 16, B ist 8, D noch 0', [await text(platz), await zellen()]);
-  await befehl.click(); await befehl.click();
-  pruefe(await zellen() === '4 8 0 16' && await text(takte) === '18', 'am Ende steht D auf 16 nach 18 Takten', [await zellen(), await text(takte)]);
-  pruefe(/drei Takte/.test(await s.innerText()) && !/Sekunde/.test(await s.innerText()), 'ein Satz sagt „drei Takte“, es gibt keine Umrechnung in Sekunden');
-  pruefe((await s.locator('[role="status"]').innerText()).length > 0, 'die Live-Ansage hat einen Text');
-  pruefe(await kein(s), 'kein Gedankenstrich im Baustein');
+  pruefe((await rollt()).length === 0, 'Zerlegen: kein Baustein rollt in sich', await rollt());
 
+  console.log('\n== zufall');
+  await p.goto(BASIS + '/lektionen/v09-labor.html#a-zufall');
+  const w = p.locator('[data-explorable="zufall"]');
+  await w.locator('.v09-wurf').waitFor({ timeout: 30000 });
+  const augen = async () => (await w.locator('.v09-zelle__wert').allInnerTexts()).map(Number);
+  pruefe((await augen()).every((n) => n === 0) && await text(w.locator('.v09-wurf')) === '?', 'Ausgangszustand: kein Wurf');
+  const hoehe = async (l) => Math.round((await l.boundingBox()).height);
+  const vorher = await hoehe(w);
+  await w.getByRole('button', { name: '60-mal würfeln' }).click();
+  pruefe((await augen()).reduce((a, b) => a + b, 0) === 60, '60 Würfe sind gezählt', await augen());
+  await w.getByRole('button', { name: 'Einmal würfeln' }).focus();
+  await p.keyboard.press('Enter');
+  pruefe(/Würfe bisher: 61/.test(await w.innerText()) && /^[1-6]$/.test(await text(w.locator('.v09-wurf'))), 'Eingabetaste würfelt einmal');
+  pruefe(await hoehe(w) === vorher, 'nichts springt', [vorher, await hoehe(w)]);
+  await w.getByRole('button', { name: 'Von vorn' }).click();
+  pruefe((await augen()).every((n) => n === 0), 'Von vorn leert die Zähler');
+
+  console.log('\n== tipp');
+  await p.goto(BASIS + '/lektionen/v09-labor.html#a-raten');
+  const r = p.locator('[data-explorable="tipp"]');
+  await r.locator('input').waitFor({ timeout: 30000 });
+  const vorR = await hoehe(r);
+  let unten = 1, oben = 100, richtig = false;
+  for (let i = 0; i < 8 && !richtig; i++) {
+    const t = Math.floor((unten + oben) / 2);
+    await r.locator('input').fill(String(t));
+    await r.locator('input').press('Enter');
+    const satz = await text(r.locator('[role="status"]'));
+    if (/Zu klein/.test(satz)) unten = t + 1; else if (/Zu groß/.test(satz)) oben = t - 1; else richtig = /Richtig!/.test(satz);
+  }
+  pruefe(richtig, 'mit Halbieren ist die Zahl in höchstens 7 Tipps gefunden');
+  await r.locator('input').fill('200');
+  await r.getByRole('button', { name: 'Tippen' }).click();
+  pruefe(/von 1 bis 100/.test(await r.innerText()), 'eine Eingabe außerhalb meldet den Bereich');
+  pruefe(await hoehe(r) === vorR, 'nichts springt', [vorR, await hoehe(r)]);
+  pruefe((await r.locator('button, input').evaluateAll((n) => n.map((x) => x.getBoundingClientRect().height))).every((h) => h >= 44), 'Felder mindestens 44 px');
+
+  console.log('\n== Saugroboter');
+  await p.goto(BASIS + '/lektionen/v09-labor.html#a-saugroboter');
+  await p.locator('.k-roboter svg').first().waitFor({ timeout: 30000 });
+  pruefe(await p.locator('.k-roboter:visible').count() === 1, 'das Lager steht in der Aufgabe');
   pruefe(probleme.length === 0, 'keine Skriptfehler', probleme.slice(0, 3));
 } finally { await browser.close(); server.close(); }
 console.log(fehler.length ? `\n${fehler.length} von ${ok.length + fehler.length} Prüfungen fehlgeschlagen.` : `\n${ok.length} von ${ok.length} Prüfungen bestanden.`);

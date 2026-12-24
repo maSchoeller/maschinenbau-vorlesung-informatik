@@ -282,3 +282,23 @@ test('spielzeug: Sätze ohne Gedankenstrich und ohne Umrechnung in Sekunden', ()
   }
   assert.equal(V9.TAKTE_PRO_BEFEHL, 3);
 });
+
+/* ── zufall und tipp ── */
+test('zufall: jeder Wurf zählt genau einmal, die Grenzen 1 und 6 kommen vor', () => {
+  assert.equal(V9.ganz(1, 6, () => 0), 1);
+  assert.equal(V9.ganz(1, 6, () => 0.999999), 6);
+  let k = 0;
+  const z = V9.wuerfle(V9.startWuerfel(), 60, () => ((k++ % 6) + 0.5) / 6);
+  assert.equal(z.anzahl, 60);
+  assert.deepEqual(z.zaehler, [10, 10, 10, 10, 10, 10]);
+  assert.equal(z.letzter, 6);
+  assert.deepEqual(V9.startWuerfel().zaehler, [0, 0, 0, 0, 0, 0], 'der Ausgangszustand bleibt leer');
+});
+
+test('tipp: Antworten und erlaubte Eingaben', () => {
+  assert.equal(V9.tippText(30, 42), 'Zu klein');
+  assert.equal(V9.tippText(77, 42), 'Zu groß');
+  assert.equal(V9.tippText(42, 42), 'Richtig!');
+  for (const gut of ['1', '100', ' 7 ']) assert.ok(V9.tippGueltig(gut), gut);
+  for (const schlecht of ['', '0', '101', '4.5', '-3', 'zehn']) assert.ok(!V9.tippGueltig(schlecht), schlecht);
+});

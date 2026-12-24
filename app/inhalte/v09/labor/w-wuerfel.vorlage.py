@@ -1,2 +1,2 @@
 # Würfelraten: Eine Funktion bewertet den Tipp.
-# Schreibe dein Programm unter diese Zeilen. Der Plan steht oben.
+# Schreib hier dein Programm. Der Plan steht oben.

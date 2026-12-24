@@ -1,6 +1,6 @@
 ---
-titel: "Termin 09 · Programmierlabor · Informatik Maschinenbau"
-beschreibung: "Programmierlabor zu Termin 09: ein Programm in Funktionen zerlegen, den Hauptplan mit Unterprogrammen zeichnen, eine Zufallszahl mit random.randint ziehen, der Spielzeug-Rechner Befehl für Befehl. Dazu die Station „Ist der Würfel fair?“, in der du mit vielen Würfen Zufall zählst, und Training zum Spielzeug-Rechner, zu Medaillen, zum Zahlenraten und zum Zerlegen für zu Hause."
+titel: "Termin 09 · Was im Rechner läuft · Programmieren · Informatik Maschinenbau"
+beschreibung: "Zufall mit random: ein Saugroboter, der würfelt, Programme in Funktionen zerlegen und der erste Tipp im Zahlenraten."
 body:
   data-lesson: V09
   data-page: labor
@@ -11,6 +11,7 @@ stile:
   - ../assets/css/editor.css
   - ../assets/css/labor.css
   - ../assets/css/v05.css
+  - ../assets/css/v09.css
   - ../assets/css/pap-editor.css
 skripte:
   - ../assets/js/speicher.js
@@ -18,25 +19,146 @@ skripte:
   - src: ../assets/js/editor.js
     defer: true
   - ../assets/js/pap-engine.js
+  - ../assets/js/explorables-v09.js
   - ../assets/js/kurs.js
   - ../assets/js/aufgaben.js
   - ../assets/js/pap-editor.js
   - ../assets/js/labor.js
 ---
 
-<Labor nr="V09" zuhause="80" name="Termin 09" lerneinheit="v09-rechneraufbau-und-zufall.html">
+<Labor nr="V09" name="Termin 09" lerneinheit="v09-rechneraufbau-und-zufall.html">
 
-<Station id="a-werkzeugkasten" titel="Werkzeugkasten" teil="A" min="5">
+<Station id="a-auftakt" titel="Auftakt" teil="A" art="ueben">
 
-<p class="l-task__intro">Zwei neue Karten. Alles aus Termin 02 bis 08 gilt weiter. Jeder Codeblock läuft: Ändere etwas und führ ihn aus. Den Werkzeugkasten erreichst du von jeder Aufgabe aus in der Befehls-Bibliothek oben rechts.</p>
+<p class="l-task__intro">Vier kurze Fragen zu dem, was du schon kannst.</p>
 
-<Video name="v09-python" titel="Python-Werkzeugkasten: random und ein Programm in Funktionen" fehlt="Video folgt. Bis dahin: Lies die zwei Karten und probier jeden Codeblock aus.">
+<Quiz id="v09-auftakt">
 
-Python-Werkzeugkasten: random und ein Programm in Funktionen. Untertitel sind eingeschaltet (Deutsch).
+<Frage id="gerade-rest" typ="mc" punkte="1" titel="Gerade Zahl">
 
-</Video>
+Welche Bedingung ist nur für gerade Zahlen wahr?
 
-<Werkzeugkasten>
+- [x] `zahl % 2 == 0`
+- `zahl % 2 == 1`
+- `zahl / 2 == 0`
+- `zahl % 0 == 2`
+
+<Erklaerung>
+
+`%` gibt den Rest. Gerade Zahlen lassen beim Teilen durch 2 den Rest 0.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="lokaler-name" typ="output" punkte="1" antwort="3" titel="Zwei Plätze">
+
+Was gibt das Programm aus?
+
+```python class="k-code" data-run="nach-antwort"
+def test():
+    x = 10
+    return x
+
+x = 3
+test()
+print(x)
+```
+
+<Erklaerung>
+
+Das `x` in der Funktion ist ein eigener Platz. Draußen bleibt `x` gleich 3.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="rueckgabe" typ="output" punkte="1" antwort="7" titel="Rückgabe">
+
+Was gibt das Programm aus?
+
+```python class="k-code" data-run="nach-antwort"
+def doppelt(n):
+    return n * 2
+
+print(doppelt(3) + 1)
+```
+
+<Erklaerung>
+
+`doppelt(3)` gibt 6 zurück, dazu kommt 1.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="int-text" typ="mc" punkte="1" titel="Text und Zahl">
+
+```python class="k-code" data-run="nach-antwort"
+x = "4"
+print(x + x, int(x) + int(x))
+```
+
+Was wird ausgegeben?
+
+- [x] 44 8
+- 8 8
+- 44 44
+- 8 44
+
+<Erklaerung>
+
+Bei Texten hängt `+` aneinander, bei Zahlen rechnet es.
+
+</Erklaerung>
+
+</Frage>
+
+</Quiz>
+
+</Station>
+
+<Station id="a-zufall" titel="Der Rechner würfelt" teil="A" art="lernen">
+
+<p class="l-task__intro">Spiele brauchen Überraschungen. <code class="k-i">import random</code> holt dir den Würfel ins Programm.</p>
+
+<div class="k-try">
+
+### Vorhersage: Was kann herauskommen?
+
+<Vorhersage>
+
+Welche Zahlen kann `wurf` annehmen?
+
+- [x] 1 bis 6
+- 1 bis 5
+- 0 bis 6
+- 0 bis 5
+
+Bei `randint` gehören beide Grenzen dazu. Bei `range(1, 6)` würde die 6 fehlen.
+
+</Vorhersage>
+
+```python data-run="nach-antwort"
+import random
+
+wurf = random.randint(1, 6)
+print("Du hast", wurf)
+```
+
+</div>
+
+<Explorable name="zufall" titel="Würfelbecher">
+
+Würfle sechsmal. Kommt jede Zahl genau einmal?
+
+<Ohne>
+
+Für den Würfelbecher wird JavaScript benötigt. Er zählt, wie oft jede Augenzahl fällt. Bei wenigen Würfen ist das meist ungleich.
+
+</Ohne>
+
+</Explorable>
 
 <Syntaxkarte id="sk-random" nr="1" titel="random: Zufallszahl">
 
@@ -47,45 +169,74 @@ zahl = random.randint(1, 100)
 print(zahl)
 ```
 
-- Ausgabe: eine Zahl von 1 bis 100. Bei jedem Lauf wird neu gezogen, meist kommt eine andere Zahl.
-- `import random` steht ganz oben. `random.randint(1, 100)` zieht eine ganze Zahl, beide Grenzen gehören dazu. Bei `range` ist das anders: Dort gehört der Stoppwert nicht dazu.
-- Die Zahl wird einmal gezogen und in einem Namen gespeichert, hier `zahl`.
-- Ohne `import` meldet Python `NameError: name 'random' is not defined`. Dann fehlt oben das `import random`.
-- Diese zwei Zeilen brauchst du in der Klausur ohne Vorlage.
+- `import random` steht ganz oben.
+- `randint(1, 100)` zieht eine ganze Zahl, beide Grenzen gehören dazu.
+- Ohne `import` meldet Python einen `NameError`.
 
 </Syntaxkarte>
 
-<Syntaxkarte id="sk-zerlegen" nr="2" titel="Programm in Funktionen">
+<Video name="v09-python" titel="random und Programme zerlegen" fehlt="Video folgt.">
 
-```python
-def frage(text):
-    return int(input(text))
+random und ein Programm in Funktionen. Untertitel sind eingeschaltet (Deutsch).
 
-def melde(x):
-    print(f"Ergebnis: {x}")
-
-a = frage("Erste Zahl: ")
-b = frage("Zweite Zahl: ")
-melde(a + b)
-```
-
-- Die Eingaben 3 und 4 ergeben `Ergebnis: 7`.
-- Die Funktionen stehen oben, das Hauptprogramm steht unten.
-- Das Hauptprogramm liest sich wie die Beschreibung: erste Zahl fragen, zweite Zahl fragen, Ergebnis melden.
-- Eine Funktion, eine Aufgabe: Was hineingeht, sind die Parameter. Was herauskommt, ist der Rückgabewert.
-
-</Syntaxkarte>
-
-</Werkzeugkasten>
+</Video>
 
 </Station>
 
-<Station id="a-vorgemacht" titel="Vorgerechnetes Beispiel: Getränkeautomat zerlegen" teil="A" min="5">
+<Station id="a-saugroboter" titel="Saugroboter" teil="A" art="anwenden" sterne="3">
 
-<p class="l-task__intro">Aufgabe: Ein langes Programm soll in Funktionen zerlegt werden. Die Ausgabe darf sich dabei nicht ändern. Wieder gilt: **erst der Plan, dann der Code.** Hier ist das Programm vorher, 14 Zeilen ohne den Kommentar hintereinander:</p>
+<p class="l-task__intro">Schätz erst, dann führ die Vorlage aus: Welche Felder bleiben grau?</p>
 
-```python
-# Getränkeautomat: 1 = Cola, 2 = Wasser, 3 = Saft
+<Aufgabe art="code" id="r-1" data-mode="programm">
+
+<div class="a-task__text">
+
+**Auftrag:** Er würfelt in jedem Schritt von 1 bis 6. Bei 1 dreht er nach links, bei 2 nach rechts, sonst fährt er vor, wenn frei ist.
+
+</div>
+
+<Roboter welt="labor/r-1.a.welt.txt labor/r-1.b.welt.txt" />
+
+<Editor datei="labor/r-1.vorlage.py" aria-label="Python-Code: Saugroboter" />
+
+<Python rolle="tests" datei="labor/r-1.tests.py" />
+
+<Python rolle="solution" datei="labor/r-1.solution.py" />
+
+<Tipps>
+
+1. Wo muss `random.randint` stehen, damit jedes Mal neu gewürfelt wird?
+2. Drei Fälle: eine 1, eine 2, sonst. Im letzten Fall fragst du gleich `frei()` mit.
+3. Gerüst: In der Schleife `male`, dann `wurf`, dann `if`, `elif` und `elif frei()`.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="a-zerlegen" titel="In Funktionen zerlegen" teil="A" art="lernen">
+
+<p class="l-task__intro">Ein langes Programm teilst du in Funktionen. Jede hat eine Aufgabe. Darunter ruft das Hauptprogramm sie der Reihe nach auf.</p>
+
+<div class="k-try">
+
+### Vorhersage: Wie kurz wird es?
+
+<Vorhersage>
+
+Der Preis und die Antwort werden Funktionen. Wie viele Zeilen bleiben im Hauptprogramm, ohne Kommentar?
+
+- [x] 4
+- 14
+- 8
+- 1
+
+Es bleiben zwei Eingaben, ein Aufruf für den Preis und die Ausgabe.
+
+</Vorhersage>
+
+```python data-stdin="1\n3" data-run="nach-antwort"
 wahl = int(input("Getränk (1 Cola, 2 Wasser, 3 Saft): "))
 geld = float(input("Geld in Euro: "))
 if wahl == 1:
@@ -102,13 +253,23 @@ else:
     print(f"Es fehlen {fehlt:.2f} Euro")
 ```
 
-<Video name="v09-beispiel" titel="Vorgerechnet: Getränkeautomat zerlegen" fehlt="Video folgt. Bis dahin: Lies die Pläne und den Code Zeile für Zeile und probier das zerlegte Programm mit 1 und 3 und mit 2 und 1 aus.">
+</div>
 
-Vorgerechnet: Getränkeautomat zerlegen. Untertitel sind eingeschaltet (Deutsch).
+<Explorable name="zerlegen" titel="Programm zerlegen">
 
-</Video>
+Drück „Zerlegen“ und lass beide Fassungen laufen.
 
-<Plan titel="Getränkeautomat, Hauptprogramm">
+<Ohne>
+
+Für den Baustein wird JavaScript benötigt. Er zeigt das lange und das zerlegte Programm mit `preis_von` und `antwort`. Beide geben dasselbe aus.
+
+</Ohne>
+
+</Explorable>
+
+<p>Im Plan ist ein Aufruf ein Rechteck mit doppelten Seitenlinien:</p>
+
+<Plan titel="Hauptplan des Getränkeautomaten">
 
 ```text
 Eingabe: wahl
@@ -120,93 +281,74 @@ Ausgabe: text
 
 </Plan>
 
-<p class="k-small k-muted">Im Code darfst du `text = …` und `print(text)` zu `print(antwort(…))` zusammenziehen.</p>
+<Syntaxkarte id="sk-zerlegen" nr="2" titel="Programm in Funktionen">
 
-<Plan titel="Getränkeautomat, Funktion preis_von">
+```python data-stdin="3\n4"
+def frage(text):
+    return int(input(text))
 
-```text
-Funktion: preis_von(nr)
-Entscheidung: nr == 1?
-  ja:
-    preis = 2.5
-  nein:
-    Entscheidung: nr == 2?
-      ja:
-        preis = 1.0
-      nein:
-        preis = 2.0
-Rückgabe: preis
+def melde(x):
+    print(f"Ergebnis: {x}")
+
+a = frage("Erste Zahl: ")
+b = frage("Zweite Zahl: ")
+melde(a + b)
 ```
 
-</Plan>
+- Die Funktionen stehen oben, das Hauptprogramm unten.
+- Hinein gehen die Parameter, heraus kommt der Rückgabewert.
 
-<Plan titel="Getränkeautomat, Funktion antwort">
+</Syntaxkarte>
 
-```text
-Funktion: antwort(geld, preis)
-Entscheidung: geld >= preis?
-  ja:
-    rest = geld - preis
-    text = f"Bitte sehr. Wechselgeld: {rest:.2f} Euro"
-  nein:
-    fehlt = preis - geld
-    text = f"Es fehlen {fehlt:.2f} Euro"
-Rückgabe: text
-```
+<Video name="v09-beispiel" titel="Vorgerechnet: Getränkeautomat" fehlt="Video folgt.">
 
-</Plan>
+Vorgerechnet: Getränkeautomat zerlegen. Untertitel sind eingeschaltet (Deutsch).
 
-<Aufgabe art="run" id="w-vorgemacht" data-count="0" data-mode="programm" data-inputs="1|3">
-
-<Editor datei="labor/w-vorgemacht.vorlage.py" aria-label="Python-Code: Getränkeautomat, zerlegt" />
-
-</Aufgabe>
-
-<Schritte>
-
-1. **Der Ablauf in Worten:** Getränk und Geld einlesen. Den Preis zum Getränk bestimmen. Die Antwort bilden. Ausgeben.
-2. **Was wird eine Funktion?** Der Preis und die Antwort, weil jeweils etwas hineingeht und etwas herauskommt: eine Nummer hinein und ein Preis heraus, Geld und Preis hinein und ein Text heraus. Eingabe und Ausgabe bleiben im Hauptprogramm.
-3. **Die Pläne:** Der Hauptplan hat zwei Rechtecke mit Doppellinien, je eines für `preis_von` und `antwort`. Jede Funktion hat ihren eigenen kleinen Plan: Start mit dem Namen, die Verzweigung, am Ende die Rückgabe.
-4. **Der Code:** Erst die zwei Funktionen, dann das Hauptprogramm mit vier Zeilen. Die Funktionen stehen vor dem Aufruf.
-5. **Probe:** Mit den Eingaben 1 und 3 erscheint `Bitte sehr. Wechselgeld: 0.50 Euro`, genau wie beim langen Programm: Die Cola kostet 2.5, und 3 minus 2.5 ist 0.5.
-6. **Selbsterklärung:** Ändere in `preis_von` den Preis der Cola auf 3.0 und lass das Programm mit 1 und 3 laufen. Vermute: Was erscheint jetzt? Probier es aus und lies dann Schritt 7.
-7. **Auflösung:** Du musstest nur in `preis_von` etwas ändern, im Hauptprogramm und in `antwort` nicht. Es erscheint `Bitte sehr. Wechselgeld: 0.00 Euro`. Das ist der Vorteil: Jede Aufgabe steht an genau einer Stelle.
-
-</Schritte>
+</Video>
 
 </Station>
 
-<Station id="a-bauteile" titel="Bauteile zuordnen" teil="A" min="4">
+<Station id="t-4" titel="Einkauf zerlegen" teil="A" art="anwenden" sterne="2">
 
-<p class="l-task__intro">Welches Bauteil ist gemeint? Trag in jeder Zeile die Nummer ein: 1 Prozessor, 2 Arbeitsspeicher, 3 SSD, 4 Eingabe oder Ausgabe, 5 Bus. Eingabe und Ausgabe haben zusammen eine Nummer.</p>
+<p class="l-task__intro">Schreib wie auf Papier, ohne Ausführen. Dann gib ab und vergleiche.</p>
 
-<Aufgabe art="trace" id="w-bauteile">
+<Aufgabe art="klausur" id="tr-4" data-mode="programm">
 
-<Daten datei="labor/w-bauteile.daten.json" />
+<div class="a-task__text">
 
-</Aufgabe>
+**Auftrag:** Schreib das Programm neu. Eine Funktion `rabatt_satz(betrag)` gibt den Rabatt zurück: 10, 5 oder 0. Die Ausgabe bleibt gleich.
 
-</Station>
+```python data-run="no" class="k-code"
+# Einkauf: Rabatt nach Betrag, danach Trinkgeld.
+betrag = float(input("Einkauf in Euro: "))
+if betrag >= 100:
+    satz = 10
+elif betrag >= 50:
+    satz = 5
+else:
+    satz = 0
+nach_rabatt = betrag - betrag * satz / 100
+trinkgeld = nach_rabatt * 0.1
+gesamt = nach_rabatt + trinkgeld
+print(f"Rabatt: {satz} Prozent")
+print(f"Gesamt mit Trinkgeld: {gesamt:.2f} Euro")
+```
 
-<Station id="a-hauptplan" titel="Hauptplan zeichnen: Schere, Stein, Papier" teil="A" sterne="2" min="8">
+</div>
 
-<p class="l-task__intro">Die Funktion `urteil` steht schon im Editor, gezeichnet wird nur der Hauptplan. Das Symbol mit Doppellinien ruft eine eigene Funktion auf. „Prüfen“ führt deinen Plan mit Beispielwerten aus.</p>
+<Editor data-assist="off" aria-label="Python-Code von Hand umschreiben, ohne Ausführen" />
 
-<Aufgabe art="pap-zeichnen" id="w-hauptplan" titel="Schere, Stein, Papier" data-timeout="8000" data-erlaubt="in,out,for,call,def">
+<Python rolle="tests" datei="labor/tr-4.tests.py" />
 
-Das Programm aus Termin 03 wird zerlegt. Gespielt werden drei Runden, 1 ist Schere, 2 ist Stein, 3 ist Papier. Die vorgegebene Funktion `urteil(a, b)` gibt `Unentschieden`, `Ich gewinne` oder `Du gewinnst` zurück. Zeichne den Hauptplan: drei Runden, in jeder Runde zwei Eingaben, dann das Urteil holen und ausgeben.
+<Python rolle="solution" datei="labor/tr-4.solution.py" />
 
-<Python rolle="tests" datei="labor/w-hauptplan.tests.py" />
-
-<Daten datei="labor/w-hauptplan.start.json" rolle="start" />
-
-<Daten datei="labor/w-hauptplan.solution.json" rolle="solution" />
+<Daten datei="labor/tr-4.scheme.json" rolle="scheme" />
 
 <Tipps>
 
-1. Was passiert in jeder Runde?
-2. Die Schleife wiederholt alles dreimal: zwei Eingaben, den Aufruf von `urteil`, die Ausgabe.
-3. Das Rechteck mit den Doppellinien steht in der Schleife. `urteil` ist schon da.
+1. Was geht hinein, was kommt heraus?
+2. Die drei Zweige wandern in die Funktion. Sie geben die Zahl mit `return` zurück, in jedem Zweig oder einmal am Ende.
+3. Im Hauptprogramm bleibt `satz = rabatt_satz(betrag)`.
 
 </Tipps>
 
@@ -214,21 +356,65 @@ Das Programm aus Termin 03 wird zerlegt. Gespielt werden drei Runden, 1 ist Sche
 
 </Station>
 
-<Station id="a-spielzeug" titel="Ablauf verfolgen: Spielzeug-Rechner" teil="A" min="6">
+<Station id="a-raten" titel="Zahlenraten, Teil 1" teil="A" art="lernen">
 
-<p class="l-task__intro">Zelle `A` ist 2, `B` ist 7, `C` ist 5, `D` ist 0. Du verfolgst das Programm Zeile für Zeile. Trag nach jedem Befehl die markierten Felder ein: den Rechenplatz, den Inhalt von `D` und den Taktzähler. Jeder Befehl braucht 3 Takte.</p>
+<p class="l-task__intro">Dein erstes Spiel beginnt. Der Rechner denkt sich eine Zahl, und eine Funktion sagt, wie gut du geraten hast. Darin darf jeder Zweig gleich mit <code class="k-i">return</code> antworten.</p>
 
-<Aufgabe art="trace" id="w-spielzeug">
+<div class="k-try">
 
-<Daten datei="labor/w-spielzeug.daten.json" />
+### Vorhersage: Welche Antwort?
 
-</Aufgabe>
+<Vorhersage>
+
+Was gibt das Programm aus?
+
+- [x] darüber
+- darunter
+- genau
+- darüber und genau
+
+`return` beendet die Funktion sofort. Die letzte Zeile wird nicht mehr erreicht.
+
+</Vorhersage>
+
+```python data-run="nach-antwort"
+def urteil(wert, grenze):
+    if wert < grenze:
+        return "darunter"
+    elif wert > grenze:
+        return "darüber"
+    return "genau"
+
+print(urteil(8, 5))
+```
+
+</div>
+
+<Explorable name="tipp" titel="Rate die Zahl">
+
+Der Rechner hat eine Zahl von 1 bis 100. Wie viele Tipps brauchst du?
+
+<Ohne>
+
+Für den Baustein wird JavaScript benötigt. Er antwortet auf jeden Tipp mit „Zu klein“, „Zu groß“ oder „Richtig!“.
+
+</Ohne>
+
+</Explorable>
+
+<Syntaxkarte id="sk-raten" nr="3" titel="Ein Tipp im Spiel">
+
+- Die geheime Zahl wird **einmal** gezogen und gemerkt.
+- `int(input(…))` macht aus der Eingabe eine Zahl.
+- Eine Funktion vergleicht und gibt den Satz mit `return` zurück.
+
+</Syntaxkarte>
 
 </Station>
 
-<Station id="a-luecken" titel="Lücken füllen: Ein Tipp" teil="A" min="6">
+<Station id="a-luecken" titel="Ein Tipp" teil="A" art="ueben" sterne="2">
 
-<p class="l-task__intro">Der Rechner zieht eine Zahl, du tippst, und eine Funktion sagt, ob der Tipp zu klein, zu groß oder richtig ist. Die Pläne stehen vollständig da. Ergänze die sechs Lücken. Dann läuft der erste Teil deines Spiels.</p>
+<p class="l-task__intro">Die Pläne sind fertig. Ergänze die Lücken, dann läuft dein Spiel für einen Tipp.</p>
 
 <Aufgabe art="gap" id="w-luecken" data-mode="programm">
 
@@ -275,7 +461,7 @@ def hinweis(geraten, geheim):
         return "Richtig!"
 
 geheim = random.@@randint@@(1, 100)
-geraten = int(input("Dein Tipp (1 bis 100): "))
+geraten = int(input("Dein Tipp: "))
 print(@@hinweis@@(geraten, geheim))
 ```
 
@@ -293,15 +479,178 @@ print(@@hinweis@@(geraten, geheim))
 
 </Station>
 
-<Station id="a-wuerfel" titel="Erste eigene Aufgabe: Würfelraten" teil="A" sterne="2" min="8">
+<Station id="a-eigene" titel="Der Zufall entscheidet" teil="A" art="anwenden" sterne="3">
 
-<p class="l-task__intro">Der Rechner würfelt, du tippst eine Zahl von 1 bis 6. Die Pläne stehen schon da, du überträgst sie Symbol für Symbol in Code.</p>
+<p class="l-task__intro">Dein eigenes Programm, ohne Plan. Such dir aus: Essen, Film oder Ausrede.</p>
 
-<Aufgabe art="code" id="w-wuerfel" titel="Würfelraten" data-mode="programm" data-inputs="4">
+<Aufgabe art="code" id="n-1" data-mode="programm" data-inputs="3">
 
 <div class="a-task__text">
 
-Eine Funktion `bewerte(tipp, wurf)` gibt `Treffer` zurück, wenn der Tipp stimmt, sonst zum Beispiel `Leider nein, es war 4` mit der gewürfelten Zahl. Das Hauptprogramm würfelt mit `random.randint(1, 6)`, liest den Tipp ein und gibt den Text aus. Den Satz darfst du anders formulieren. Geprüft wird, ob du einen Treffer meldest und sonst die gewürfelte Zahl nennst.
+**Auftrag:** `antwort(zahl)` gibt für 1, 2 und 3 je einen eigenen Text zurück. Das Hauptprogramm fragt, wie oft, und würfelt so oft mit `random.randint(1, 3)`.
+
+Beispiel: Die Eingabe 2 zeigt zum Beispiel `Pizza` und `Nudeln`.
+
+</div>
+
+<Editor datei="labor/n-1.vorlage.py" aria-label="Python-Code: Der Zufall entscheidet" />
+
+<Python rolle="tests" datei="labor/n-1.tests.py" />
+
+<Python rolle="solution" datei="labor/n-1.solution.py" />
+
+<Tipps>
+
+1. Was geht in `antwort` hinein, was kommt heraus?
+2. Die Funktion zeigt nichts an, sie gibt zurück. Gewürfelt wird in der Schleife.
+3. Gerüst: `def antwort(zahl)` mit drei Zweigen, dann `input`, dann `for`, darin `print(antwort(…))`.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="a-check" titel="Prüf dich: Programmieren" teil="A" art="ueben">
+
+<Quiz id="v09-p">
+
+<Frage id="zerlegen-preis" typ="mc" punkte="3" titel="Zerlegtes Programm ändern">
+
+Im zerlegten Getränkeautomaten soll der Saft mehr kosten. Wo änderst du?
+
+- [x] Nur in `preis_von`
+- Nur im Hauptprogramm
+- Nur in `antwort`
+- In `antwort` und `preis_von`
+
+<Erklaerung>
+
+Der Preis steht nur in `preis_von`. Alle anderen bekommen ihn als Wert.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="tipp-bewerten" typ="output" punkte="3" antwort="Zu groß" titel="Tipp bewerten">
+
+Was gibt das Programm aus?
+
+```python class="k-code" data-run="nach-antwort"
+def hinweis(geraten, geheim):
+    if geraten < geheim:
+        return "Zu klein"
+    elif geraten > geheim:
+        return "Zu groß"
+    else:
+        return "Richtig!"
+
+print(hinweis(40, 25))
+```
+
+<Erklaerung>
+
+40 ist größer als 25, also greift der zweite Zweig.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="anteil-sechsen" typ="mc" punkte="3" titel="Anteil der Sechsen">
+
+Gesucht ist der Anteil der Sechsen, etwa 0.17. Bei 600 Würfen kommt etwa 17 heraus. Was ist falsch?
+
+```python class="k-code" data-run="no"
+import random
+
+def anteil_sechsen(n):
+    sechsen = 0
+    for i in range(n):
+        if random.randint(1, 6) == 6:
+            sechsen = sechsen + 1
+    return sechsen / 6
+```
+
+- [x] Geteilt wird durch 6 statt `n`
+- Gewürfelt wird nur ein einziges Mal
+- `range(n)` zählt einen Wurf zu wenig
+- `sechsen` muss bei 1 anfangen
+
+<Erklaerung>
+
+Etwa 100 Sechsen geteilt durch 6 sind etwa 17. Der Anteil ist `sechsen / n`.
+
+</Erklaerung>
+
+</Frage>
+
+</Quiz>
+
+</Station>
+
+<Station id="a-hauptplan" titel="Schere, Stein, Papier" teil="B" art="ueben" sterne="2">
+
+<p class="l-task__intro">„Prüfen“ führt deinen Plan mit Beispielwerten aus.</p>
+
+<Aufgabe art="pap-zeichnen" id="w-hauptplan" data-timeout="8000" data-erlaubt="in,out,for,call,def">
+
+Drei Runden, 1 ist Schere, 2 Stein, 3 Papier. Die Funktion `urteil(a, b)` ist schon da. Zeichne den Hauptplan: je Runde zwei Eingaben, Urteil holen und ausgeben.
+
+<Python rolle="tests" datei="labor/w-hauptplan.tests.py" />
+
+<Daten datei="labor/w-hauptplan.start.json" rolle="start" />
+
+<Daten datei="labor/w-hauptplan.solution.json" rolle="solution" />
+
+<Tipps>
+
+1. Was passiert in jeder Runde?
+2. Die Schleife wiederholt alles dreimal: zwei Eingaben, den Aufruf von `urteil`, die Ausgabe.
+3. Das Rechteck mit den Doppellinien steht in der Schleife. `urteil` ist schon da.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="t-5" titel="Münzwurf-Duell" teil="B" art="anwenden" sterne="2">
+
+<p class="l-task__intro">Ohne Plan. Eine Funktion wirft die Münze, das Hauptprogramm zählt.</p>
+
+<Aufgabe art="code" id="tr-5" data-mode="programm" data-inputs="5">
+
+<div class="a-task__text">
+
+Schreib `muenze()` mit `random.randint(1, 2)`: 1 ist Kopf, 2 ist Zahl. Lies ein, wie oft geworfen wird. Gib zum Beispiel `Kopf: 3, Zahl: 2` aus und in der letzten Zeile `Kopf gewinnt`, `Zahl gewinnt` oder `Unentschieden`.
+
+</div>
+
+<Editor datei="labor/tr-5.vorlage.py" aria-label="Python-Code: Münzwurf-Duell" />
+
+<Python rolle="tests" datei="labor/tr-5.tests.py" />
+
+<Python rolle="solution" datei="labor/tr-5.solution.py" />
+
+<Tipps>
+
+1. Vergiss `import random` ganz oben nicht. Die Funktion gibt die gezogene Zahl mit `return` zurück.
+2. In der Schleife wird bei jedem Durchlauf neu geworfen. Wer die Münze vor der Schleife wirft, hat immer dasselbe Ergebnis.
+3. Zwei Zähler, beide vorher 0. Nach der Schleife drei Fälle: Kopf öfter, Zahl öfter, gleich oft.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Extra id="a-wuerfel" titel="Würfelraten" sterne="2">
+
+<Aufgabe art="code" id="w-wuerfel" data-mode="programm" data-inputs="4">
+
+<div class="a-task__text">
+
+Würfle mit `random.randint(1, 6)` und lies einen Tipp ein. `bewerte(tipp, wurf)` gibt `Treffer` zurück, sonst einen Satz mit der gewürfelten Zahl.
 
 <Plan titel="Würfelraten, Hauptprogramm">
 
@@ -340,42 +689,21 @@ Rückgabe: text
 
 1. Lies zuerst den Plan der Funktion: Was geht in `bewerte` hinein, was kommt heraus?
 2. `import random` ist die erste Zeile. Die Funktion steht vor dem Hauptprogramm, wo sie benutzt wird.
-3. Die Aufgabe „Lücken füllen: Ein Tipp“: Du hast das fast genauso schon geschrieben.
+3. Schau in [Ein Tipp](#a-luecken): Das hast du fast genauso geschrieben.
 
 </Tipps>
 
 </Aufgabe>
 
-</Station>
+</Extra>
 
-<Station id="a-fair" titel="Ist der Würfel fair? Zufall zählen" teil="A" sterne="3" min="10" extra="Vertiefung">
+<Extra id="a-fair" titel="Ist der Würfel fair?" sterne="3">
 
-<p class="l-task__intro">Ein fairer Würfel zeigt jede Zahl gleich oft, auf lange Sicht ist also jeder sechste Wurf eine Sechs. Wie lang ist „lange Sicht“? Das findest du mit einem Programm heraus, das würfelt und zählt.</p>
-
-<div class="k-try">
-
-### Vorhersage: Sechzig Würfe
-
-<Vorhersage>
-
-Du würfelst 60-mal. Was stimmt über die Zahl der Sechsen?
-
-- Es sind genau 10 Sechsen
-- [x] Es sind etwa 10 Sechsen, ob es genau 10 sind, weiß man vorher nicht
-- Es sind mindestens 10 Sechsen
-- Es sind höchstens 6 Sechsen
-
-Im Einzelnen ist der Zufall nicht vorhersagbar. Bei 60 Würfen erwartest du etwa 10 Sechsen, aber 7 oder 13 sind nicht ungewöhnlich. Wie genau das Ergebnis wird, hängt davon ab, wie oft du würfelst. Das siehst du gleich.
-
-</Vorhersage>
-
-</div>
-
-<Aufgabe art="code" id="w-fair" titel="Ist der Würfel fair?" data-mode="programm" data-inputs="600">
+<Aufgabe art="code" id="w-fair" data-mode="programm" data-inputs="600">
 
 <div class="a-task__text">
 
-Schreib zwei Funktionen. `wurf()` würfelt einmal mit `random.randint(1, 6)` und gibt die Augenzahl zurück. `anteil_sechsen(n)` würfelt `n`-mal mit `wurf()`, zählt die Sechsen in einer `for`-Schleife und gibt den Anteil zurück, also die Zahl der Sechsen geteilt durch `n`. Das Hauptprogramm in der Vorlage liest `n` und zeigt zum Beispiel `Anteil der Sechsen: 0.167`.
+`wurf()` gibt eine gewürfelte Zahl von 1 bis 6 zurück. `anteil_sechsen(n)` würfelt `n`-mal damit und gibt den Anteil der Sechsen zurück. Probier 60 und 6000 Würfe: Was schwankt stärker?
 
 </div>
 
@@ -395,217 +723,11 @@ Schreib zwei Funktionen. `wurf()` würfelt einmal mit `random.randint(1, 6)` und
 
 </Aufgabe>
 
-<p>Führ dein Programm mehrmals mit 60 Würfen aus, dann mehrmals mit 6000. Eins von beiden schwankt viel stärker. Vermute, welches, bevor du probierst.</p>
+</Extra>
 
-<details class="k-deep">
-<summary>Auflösung</summary>
+<Extra id="t-6" titel="Tombola" sterne="3">
 
-Bei 60 Würfen liegt der Anteil mal bei 0.100, mal bei 0.200, er springt hin und her. Bei 6000 Würfen bleibt er fast immer nahe bei 0.167, also nahe bei einem Sechstel. Je mehr Würfe, desto näher kommt der Anteil an die Wahrscheinlichkeit. Mit wenigen Würfen kannst du also nicht sagen, ob ein Würfel fair ist.
-
-</details>
-
-</Station>
-
-<Station id="t-1" titel="Spielzeug-Rechner von Hand" teil="B" sterne="1" min="6">
-
-<p class="l-task__intro">Das Training gehört zum Termin: Mach es zusammen mit Schritt 6 und 7 der vorgerechneten Aufgabe, dem Selbstcheck und der Station „Ist der Würfel fair?“ bis zum nächsten Mal. Termin 10 beginnt mit dieser Aufgabe. Rechne zuerst auf Papier, dann prüf hier. Zelle `A` ist 6, `B` ist 1, `C` ist 9, `D` ist 0. Das Programm:</p>
-
-```text
-LADE C
-SPEICHERE D
-LADE A
-ADDIERE D
-SPEICHERE A
-STOPP
-```
-
-<p class="l-task__intro">Trag die Zahl ein, ohne Leerzeichen. Jeder Befehl braucht 3 Takte.</p>
-
-<Aufgabe art="trace" id="tr-1" titel="Spielzeug-Rechner von Hand">
-
-<Daten datei="labor/tr-1.daten.json" />
-
-</Aufgabe>
-
-</Station>
-
-<Station id="t-2" titel="Plan in Code übertragen: Medaille" teil="B" sterne="2" min="8">
-
-<p class="l-task__intro">Klausurform „Plan in Code übertragen“: Schreib das Programm wie auf Papier, ohne Ausführen und ohne Vorschläge des Editors. Dann abgeben und mit der Lösung vergleichen. Die Funktion hat einen Plan mit einer Rückgabe am Ende. Im Code darfst du `return` auch in den Zweigen schreiben.</p>
-
-<Aufgabe art="klausur" id="tr-2" titel="Medaille" data-mode="programm" data-minutes="8">
-
-<div class="a-task__text">
-
-Übertrage die Pläne in ein Python-Programm. Eingelesen werden die Punkte (ganze Zahl). Eine Funktion `medaille(punkte)` gibt `Gold` ab 90 Punkten zurück, `Silber` ab 70, `Bronze` ab 50, sonst `keine`. Ausgegeben wird zum Beispiel `Medaille: Gold`. Den Satz darfst du anders formulieren. Geprüft wird, welche Medaille du nennst.
-
-<Plan titel="Medaille, Hauptprogramm">
-
-```text
-Eingabe: punkte
-Unterprogramm: m = medaille(punkte)
-Ausgabe: "Medaille:", m
-```
-
-</Plan>
-
-<Plan titel="Medaille, Funktion">
-
-```text
-Funktion: medaille(punkte)
-Entscheidung: punkte >= 90?
-  ja:
-    name = "Gold"
-  nein:
-    Entscheidung: punkte >= 70?
-      ja:
-        name = "Silber"
-      nein:
-        Entscheidung: punkte >= 50?
-          ja:
-            name = "Bronze"
-          nein:
-            name = "keine"
-Rückgabe: name
-```
-
-</Plan>
-
-</div>
-
-<Editor data-assist="off" aria-label="Python-Code von Hand schreiben, ohne Ausführen" />
-
-<Python rolle="tests" datei="labor/tr-2.tests.py" />
-
-<Python rolle="solution" datei="labor/tr-2.solution.py" />
-
-<Daten datei="labor/tr-2.scheme.json" rolle="scheme" />
-
-<Tipps>
-
-1. Lies zuerst den Plan der Funktion: Was kommt hinein, was kommt heraus?
-2. Die Zweige setzen `name`, am Ende gibt die Funktion `name` zurück.
-3. Fängt der Plan mit der größten Grenze an, bleibt die Reihenfolge der Zweige so.
-
-</Tipps>
-
-</Aufgabe>
-
-</Station>
-
-<Station id="t-3" titel="Fehler finden und beheben: Ein Tipp" teil="B" sterne="2" min="8">
-
-<p class="l-task__intro">In diesem Programm stecken zwei Fehler: einer, den Python meldet, und einer, den du nur an der Ausgabe findest. Probier die Eingabe 30.</p>
-
-<Aufgabe art="code" id="tr-3" titel="Ein Tipp" data-mode="programm" data-inputs="30">
-
-<div class="a-task__text">
-
-Das Programm zieht eine Zahl von 1 bis 100 und bewertet deinen Tipp. Bei der Zufallszahl 42 und dem Tipp 30 soll zum Beispiel `Zu klein` erscheinen und sonst nichts. Geprüft wird, ob der richtige Hinweis erscheint, nicht der Wortlaut. Beim Ausführen zieht der Rechner eine andere Zahl, der Hinweis kann also anders lauten. Achte darauf, was außer dem Hinweis noch erscheint. Die Funktion `hinweis` soll den Text zurückgeben, nicht selbst anzeigen, denn so braucht ihn Termin 10. Behebe beide Fehler.
-
-</div>
-
-<Editor datei="labor/tr-3.vorlage.py" aria-label="Python-Code: Ein Tipp" />
-
-<Python rolle="tests" datei="labor/tr-3.tests.py" />
-
-<Python rolle="solution" datei="labor/tr-3.solution.py" />
-
-<Tipps>
-
-1. Führ das Programm aus und lies die Meldung von unten: Welcher Name ist unbekannt?
-2. Läuft es, schau auf die Ausgabe: Was steht außer dem Hinweis noch da?
-3. Abschnitt 3 der Lerneinheit und die Station „Lücken füllen: Ein Tipp“: Wie bekommt die Funktion ihr Ergebnis nach außen?
-
-</Tipps>
-
-</Aufgabe>
-
-</Station>
-
-<Station id="t-4" titel="Programm zerlegen: Einkauf" teil="B" sterne="3" min="8">
-
-<p class="l-task__intro">Klausurform „Zerlegen“: Zeichne zuerst den Plan auf Papier, dann schreib das Programm um, ohne Ausführen. Das Programm steht im Aufgabentext, du schreibst es im Editor neu. Danach abgeben und mit der Lösung vergleichen.</p>
-
-<Aufgabe art="klausur" id="tr-4" titel="Einkauf" data-mode="programm" data-minutes="8">
-
-<div class="a-task__text">
-
-Das folgende Programm rechnet einen Rabatt nach dem Einkaufsbetrag (ab 100 Euro 10 Prozent, ab 50 Euro 5 Prozent, sonst nichts) und fügt 10 Prozent Trinkgeld hinzu. Zerlege es: Eine Funktion `rabatt_satz(betrag)` gibt den Satz zurück (10, 5 oder 0). Die Ausgabe bleibt dieselbe.
-
-```python
-# Einkauf: Rabatt nach Betrag, danach Trinkgeld.
-betrag = float(input("Einkauf in Euro: "))
-if betrag >= 100:
-    satz = 10
-elif betrag >= 50:
-    satz = 5
-else:
-    satz = 0
-nach_rabatt = betrag - betrag * satz / 100
-trinkgeld = nach_rabatt * 0.1
-gesamt = nach_rabatt + trinkgeld
-print(f"Rabatt: {satz} Prozent")
-print(f"Gesamt mit Trinkgeld: {gesamt:.2f} Euro")
-```
-
-</div>
-
-<Editor data-assist="off" aria-label="Python-Code von Hand umschreiben, ohne Ausführen" />
-
-<Python rolle="tests" datei="labor/tr-4.tests.py" />
-
-<Python rolle="solution" datei="labor/tr-4.solution.py" />
-
-<Daten datei="labor/tr-4.scheme.json" rolle="scheme" />
-
-<Tipps>
-
-1. Was geht hinein, was kommt heraus?
-2. Die drei Zweige wandern in die Funktion. Sie geben die Zahl mit `return` zurück, in jedem Zweig oder einmal am Ende.
-3. Im Hauptprogramm bleibt `satz = rabatt_satz(betrag)`.
-
-</Tipps>
-
-</Aufgabe>
-
-</Station>
-
-<Station id="t-5" titel="Münzwurf-Duell" teil="B" sterne="2" min="8">
-
-<p class="l-task__intro">Ohne vorgegebenen Plan. Eine Funktion wirft die Münze, das Hauptprogramm zählt und entscheidet.</p>
-
-<Aufgabe art="code" id="tr-5" titel="Münzwurf-Duell" data-mode="programm" data-inputs="5">
-
-<div class="a-task__text">
-
-Zwei Freunde werfen um die Wette eine Münze. Schreib eine Funktion `muenze()`, die mit `random.randint(1, 2)` würfelt: 1 ist Kopf, 2 ist Zahl. Eingelesen wird, wie oft geworfen wird. Ausgegeben werden in einer Zeile die Zahl für Kopf und für Zahl, in dieser Reihenfolge, etwa `Kopf: 3, Zahl: 2`, und in der letzten Zeile `Kopf gewinnt`, `Zahl gewinnt` oder `Unentschieden`. Die Würfe sind Zufall, deshalb kommt beim Ausführen jedes Mal etwas anderes. Die Tests legen die Würfe fest.
-
-</div>
-
-<Editor datei="labor/tr-5.vorlage.py" aria-label="Python-Code: Münzwurf-Duell" />
-
-<Python rolle="tests" datei="labor/tr-5.tests.py" />
-
-<Python rolle="solution" datei="labor/tr-5.solution.py" />
-
-<Tipps>
-
-1. Vergiss `import random` ganz oben nicht. Die Funktion gibt die gezogene Zahl mit `return` zurück.
-2. In der Schleife wird bei jedem Durchlauf neu geworfen. Wer die Münze vor der Schleife wirft, hat immer dasselbe Ergebnis.
-3. Zwei Zähler, beide vorher 0. Nach der Schleife drei Fälle: Kopf öfter, Zahl öfter, gleich oft.
-
-</Tipps>
-
-</Aufgabe>
-
-</Station>
-
-<Station id="t-6" titel="Tombola" teil="B" sterne="3" min="10">
-
-<p class="l-task__intro">Ohne vorgegebenen Plan. Schreib zuerst die Funktion, die zu einer Losnummer den Gewinn liefert.</p>
-
-<Aufgabe art="code" id="tr-6" titel="Tombola" data-mode="programm" data-inputs="3">
+<Aufgabe art="code" id="tr-6" data-mode="programm" data-inputs="3">
 
 <div class="a-task__text">
 
@@ -629,13 +751,11 @@ Bei einer Tombola kostet jedes Los 1 Euro. Ein Los zieht mit `random.randint(1, 
 
 </Aufgabe>
 
-</Station>
+</Extra>
 
-<Station id="t-7" titel="Würfelduell mit Pasch" teil="B" sterne="4" min="12">
+<Extra id="t-7" titel="Würfelduell mit Pasch" sterne="4">
 
-<p class="l-task__intro">Ohne vorgegebenen Plan. Zeichne zuerst auf Papier: die Funktion für die Punkte, die Schleife über die Runden, die Entscheidungen.</p>
-
-<Aufgabe art="code" id="tr-7" titel="Würfelduell mit Pasch" data-mode="programm" data-inputs="1">
+<Aufgabe art="code" id="tr-7" data-mode="programm" data-inputs="1">
 
 <div class="a-task__text">
 
@@ -659,15 +779,15 @@ Anna und Ben spielen mehrere Runden. Jede Runde würfelt zuerst Anna zwei Würfe
 
 </Aufgabe>
 
-</Station>
+</Extra>
 
-<Knobel id="kn-1" titel="Hoch ohne Mal">
+<Extra id="kn-1" titel="Hoch ohne Mal" sterne="4">
 
 <Aufgabe art="code" id="k-1" data-mode="programm" data-inputs="2|10">
 
 <div class="a-task__text">
 
-Der Spielzeug-Rechner kann nur addieren. Malnehmen kann er nicht. Wie weit kommst du in Python, wenn du nur `+` benutzt? Eingelesen werden eine Zahl `a` und ein Exponent `b` (ganze Zahlen, `a` höchstens 10, `b` höchstens 5). Eine Funktion `hoch(a, b)` gibt `a` hoch `b` zurück, **ohne `*` und ohne `**`**. Ausgegeben wird zum Beispiel `2 hoch 10 ist 1024`. Den Satz darfst du anders formulieren. Geprüft wird das Ergebnis.
+Der Spielzeug-Rechner kann nur addieren. Schaffst du das auch? Eingelesen werden eine Zahl `a` und ein Exponent `b` (ganze Zahlen, `a` höchstens 10, `b` höchstens 5). Eine Funktion `hoch(a, b)` gibt `a` hoch `b` zurück, **ohne `*` und ohne `**`**. Ausgegeben wird zum Beispiel `2 hoch 10 ist 1024`. Den Satz darfst du anders formulieren. Geprüft wird das Ergebnis.
 
 </div>
 
@@ -687,6 +807,6 @@ Der Spielzeug-Rechner kann nur addieren. Malnehmen kann er nicht. Wie weit komms
 
 </Aufgabe>
 
-</Knobel>
+</Extra>
 
 </Labor>
