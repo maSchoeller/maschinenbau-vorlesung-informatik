@@ -359,7 +359,7 @@ async function main() {
           if (document.querySelectorAll('header.dhbw-header, footer.dhbw-footer').length) r.push('Bestands-Kopf/Fuß noch vorhanden');
           if (!window.KursApp) r.push('KursApp fehlt');
           /* Arbeitsfläche: gerollt wird nur in den Bereichen, nie die ganze Seite */
-          if (document.body.classList.contains('app--termin') && document.documentElement.scrollHeight > innerHeight + 1) r.push('Arbeitsfläche: die ganze Seite lässt sich rollen (' + document.documentElement.scrollHeight + ' > ' + innerHeight + ' px)');
+          if (/\blabor\b/.test(document.body.getAttribute('data-page') || '') && document.documentElement.scrollHeight > innerHeight + 1) r.push('Arbeitsfläche: die ganze Seite lässt sich rollen (' + document.documentElement.scrollHeight + ' > ' + innerHeight + ' px)');
           const sw = document.documentElement.scrollWidth, cw = document.documentElement.clientWidth;
           if (sw > cw + 1) r.push(`horizontales Scrollen (${sw} > ${cw})`);
           const art = document.body.getAttribute('data-page');
