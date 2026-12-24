@@ -58,6 +58,7 @@ if (L) attrs.class += ' app--termin';
 const ab = p.termin ? loesungenAb(p.termin.nr) : null;
 if (ab) attrs['data-loesungen-ab'] = ab;
 const manifest = gibtPublic('manifest.webmanifest');
+const mitProtokoll = dateien.frueh.includes('protokoll.js');
 const touchIcon = gibtPublic('app/icons/apple-touch-icon.png');
 ---
 <!DOCTYPE html>
@@ -86,6 +87,9 @@ const touchIcon = gibtPublic('app/icons/apple-touch-icon.png');
   <a class="app-skip" href="#inhalt">Zum Inhalt springen</a>
   <Leiste basis={basis} bereich={info.bereich} />
   <Kopfzeile basis={basis} bereich={info.bereich} reiter={info.reiter} titel={info.titel} lektion={L} />
+  {/* Platz für den Hinweisstreifen (app/protokoll.js füllt ihn), bevor zum ersten Mal gezeichnet wird: für Gäste laut
+      gemerktem Kontostand, die ihn heute nicht geschlossen haben. Sonst schöbe er den Inhalt nachträglich nach unten. */}
+  {mitProtokoll && <script is:inline>try{(function(){var b=document.body,d=new Date(),k=null;if(/^(konto|dozent|offline|404)$/.test(b.getAttribute('data-page')))return;try{if(localStorage.getItem('inf-mb-app:hinweis-weg')===d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate())return;k=JSON.parse(localStorage.getItem('inf-mb-app:konto'))}catch(e){}if(k&&k.angemeldet)return;var p=document.createElement('div');p.className='kp-hinweis';b.appendChild(p);b.classList.add('kp-mit-leiste')})()}catch(e){}</script>}
   <div class="app-flaeche">
     <div class="app-inhalt">
       {srH1 && <h1 class="app-sr">{srH1}</h1>}

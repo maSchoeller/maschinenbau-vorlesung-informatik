@@ -303,6 +303,58 @@ try {
     pruefe('Gast und Ins Programm: keine Skriptfehler', p.konsole.length === 0, p.konsole.slice(0, 3).join(' | '));
     await p.context().close();
   }
+
+  console.log('\n== Roboterwelt: zwei Tabs, voriges Lager, Strg+Z, Link in offene Seite');
+  {
+    const p = await seite({}, '/werkzeuge/roboterwelt.html');
+    p.setDefaultTimeout(8000);
+    const link = (w) => BASIS + '/werkzeuge/roboterwelt.html#lager=' + encodeURIComponent(w);
+    const tab2 = await p.context().newPage();
+    tab2.on('pageerror', (e) => p.konsole.push(String(e)));
+    await tab2.goto(link('>..C\n...Z')); await tab2.locator('.cm-editor').waitFor();
+    const gemerkt = () => p.evaluate(() => JSON.parse(localStorage.getItem('kurs-roboterwelt')));
+    const tippe = (s, c) => s.evaluate((x) => window.KursEditor.setValue(document.querySelector('.rw-task textarea.py-editor'), x), c);
+    const code = () => p.evaluate(() => document.querySelector('.rw-task textarea.py-editor').value);
+    const breiter = () => p.locator('[data-mass="spalten"][data-d="1"]').click();
+    const wahl = p.locator('#rw-lager'), sp = p.locator('#rw-sp');
+
+    await p.locator('[data-modus="umbauen"]').click();
+    await breiter();
+    await tippe(tab2, '# gast\n');
+    await breiter();
+    let g = await gemerkt();
+    pruefe('zwei Tabs: eigenes Lager und Gast samt Programm bleiben beide', g.eigenes.startsWith('>....P....') && g.gast && g.gast.code === '# gast\n', JSON.stringify(g));
+    pruefe('zwei Tabs: das sichtbare Lager wird nicht ausgetauscht', await sp.textContent() === '10' && await wahl.inputValue() === 'eigen');
+
+    const eigenes = g.eigenes;
+    await wahl.selectOption('1'); await breiter();
+    pruefe('Umbau einer Vorlage: bisheriges Lager ist „Voriges Lager“', /Voriges Lager/.test(await wahl.textContent()));
+    await p.locator('#rw-zurueck').click();
+    pruefe('Rückgängig stellt auch „Eigenes Lager“ wieder her', (await gemerkt()).eigenes === eigenes && !/Voriges Lager/.test(await wahl.textContent()));
+    await breiter(); await p.reload(); await p.locator('.cm-editor').waitFor();
+    await wahl.selectOption({ label: 'Voriges Lager' });
+    pruefe('„Voriges Lager“ übersteht das Neuladen', await sp.textContent() === '10');
+
+    /* zweiter Link in die schon offene Seite */
+    await tippe(p, '# meins\n');
+    await p.goto(link('>..C\n....\n...Z'));
+    await p.locator('.kr-buehne .kr-container').first().waitFor();
+    pruefe('Link in die offene Seite öffnet das Lager', await wahl.inputValue() === 'gast' && await p.evaluate(() => location.hash) === '');
+    pruefe('voriger Gast bleibt wählbar', /Voriger Link/.test(await wahl.textContent()));
+    await p.locator('[data-modus="umbauen"]').click(); await p.locator('#rw-zurueck').click();
+    await wahl.selectOption({ label: 'Voriger Link' });
+    pruefe('„Voriger Link“ bringt Lager und Programm zurück', await code() === '# gast\n' && await p.locator('#rw-ze').textContent() === '2', JSON.stringify(await code()));
+
+    /* Strg+Z nach dem Platzwechsel */
+    await p.locator('.cm-content').click(); await p.keyboard.press('Control+End'); await p.keyboard.type('#x');
+    await p.waitForTimeout(700);
+    await wahl.selectOption('0');
+    const vorher = await code();
+    await p.locator('.cm-content').click(); await p.keyboard.press('Control+z');
+    pruefe('Strg+Z holt nicht das Programm des anderen Platzes', await code() === vorher && vorher === '# meins\n', JSON.stringify(await code()));
+    pruefe('zwei Tabs und Links: keine Skriptfehler', p.konsole.length === 0, p.konsole.slice(0, 3).join(' | '));
+    await p.context().close();
+  }
 } catch (e) {
   pruefe('Lauf ohne Ausnahme', false, String((e && e.stack) || e).split('\n').slice(0, 6).join(' | '));
 } finally {

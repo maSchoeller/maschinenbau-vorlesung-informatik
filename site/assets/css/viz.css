@@ -128,7 +128,8 @@ html.kv-open { overflow: hidden; }
 
 /* Die Höhe setzt viz.js einmal nach dem längsten Schritt */
 .kv-ex { flex: none; overflow: auto; }
-.kv-ex .kv__err, .kv-ex .kv__note { margin-top: 10px; }
+.kv-ex .kv__err { margin-top: 10px; }
+.kv-ex .kv__note { margin: 0 0 10px; }
 
 /* Mitraten */
 .kv-raten { flex: none; display: flex; flex-direction: column; justify-content: center; gap: 4px; height: calc(1.6em + 66px); padding: 7px 14px; border: 1px solid var(--k-line); border-radius: var(--r-base); font-size: var(--fs-sm); }
@@ -286,7 +287,9 @@ html.kv-open { overflow: hidden; }
 @media (max-width: 1100px) {
   .kv-ex { grid-template-columns: minmax(0, 1fr); }
   .kv-ex__part--next { border-left: 0; border-top: 1px solid var(--k-line); }
+  .kv__segbtn { min-height: 44px; }
 }
+@media (pointer: coarse) { .kv__segbtn { min-height: 44px; } }
 @media (max-width: 900px) {
   .kv { padding: 0; }
   .kv__panel { border-radius: 0; }
@@ -304,7 +307,8 @@ html.kv-open { overflow: hidden; }
   .kv__main:has(.kv__buehne) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 14px 20px; }
   .kv__main:has(.kv__buehne) > * > * { grid-column: 1 / -1; }
   .kv__main:has(.kv__buehne) .kv__buehne { grid-column: 1; grid-row: 2 / 4; }
-  .kv__main:has(.kv__buehne) > * > :is(.kv-ex, .kv-raten) { grid-column: 2; }
+  .kv__main:has(.kv__buehne) > * > .kv-ex { grid-column: 2; }
+  .kv__main:has(.kv__buehne) > * > .kv-raten { grid-row: 4; }   /* volle Breite: lange Bedingungen bleiben ganz lesbar */
   .kv__main:has(.kv__buehne) .kv__code { max-height: 28vh; }
   .kv .kv__bild .kr-buehne { max-height: 30vh; }
   .kv__right { overflow: visible; }

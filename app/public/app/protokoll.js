@@ -239,15 +239,19 @@
   }
 
   /* ── Hinweisstreifen unter der Kopfleiste ─────────────────
-     Steht im Seitenfluss und verdeckt deshalb nichts. Er entsteht schon beim Laden (nach dem gemerkten Kontostand),
-     damit nichts springt; nur beim allerersten Besuch nach dem Anmelden verschwindet er noch einmal. */
+     Steht im Seitenfluss und verdeckt deshalb nichts. Sein Platz steht nach dem gemerkten Kontostand schon vor dem
+     ersten Zeichnen fest (layouts/App.astro), damit nichts springt; nur beim allerersten Besuch nach dem Anmelden
+     verschwindet er noch einmal. Die Bedingung dort muss zu leisteGewollt() passen. */
   var leiste = null;
   function heute() {
     var d = new Date(Date.now());
     return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
   }
+  /* Den leeren Streifen setzt das Seitengerüst (layouts/App.astro) schon vor dem ersten Zeichnen */
+  function platz() { return doc.querySelector('.kp-hinweis'); }
   function leisteWeg() {
-    if (leiste && leiste.parentNode) leiste.parentNode.removeChild(leiste);
+    var n = leiste || platz();
+    if (n && n.parentNode) n.parentNode.removeChild(n);
     leiste = null;
     if (doc.body && doc.body.classList) doc.body.classList.remove('kp-mit-leiste');
   }
@@ -262,7 +266,8 @@
     var flaeche = doc.querySelector('.app-flaeche');
     if (!flaeche || !leisteGewollt(s)) { leisteWeg(); return; }
     if (leiste) return;
-    leiste = neu('div', 'kp-hinweis');
+    var frei = platz();
+    leiste = frei || neu('div', 'kp-hinweis');
     leiste.setAttribute('role', 'status');
     leiste.appendChild(neu('span', 'kp-hinweis__text', 'Melde dich an, damit dein Dozent dir helfen kann.'));
     var tun = neu('button', 'kp-hinweis__aktion', 'Anmelden');
@@ -278,7 +283,7 @@
       leisteWeg();
     });
     leiste.appendChild(zu);
-    flaeche.parentNode.insertBefore(leiste, flaeche);
+    if (!frei) flaeche.parentNode.insertBefore(leiste, flaeche);
     doc.body.classList.add('kp-mit-leiste');
   }
 

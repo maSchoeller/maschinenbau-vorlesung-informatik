@@ -33,11 +33,44 @@
     var a = null;
     try { a = JSON.parse(roh); } catch (e) { /* kaputt: von vorn */ }
     a = a && typeof a === 'object' ? a : {};
-    var g = a.gast && typeof a.gast === 'object' && gueltig(a.gast.welt);
-    var gast = g ? { art: a.gast.art === 'mit' ? 'mit' : 'link', welt: g, code: typeof a.gast.code === 'string' ? a.gast.code : null } : null;
-    return { welt: gueltig(a.welt), eigenes: gueltig(a.eigenes), gast: gast, istGast: !!gast && a.wahl === 'gast' };
+    function eintrag(x) {
+      var w = x && typeof x === 'object' && gueltig(x.welt);
+      return w ? { art: x.art === 'mit' || x.art === 'eigen' ? x.art : 'link', welt: w, code: typeof x.code === 'string' ? x.code : null, nr: +x.nr || 0 } : null;
+    }
+    var gast = eintrag(a.gast);
+    if (gast && gast.art === 'eigen') gast.art = 'link';
+    return { welt: gueltig(a.welt), eigenes: gueltig(a.eigenes), gast: gast, istGast: !!gast && a.wahl === 'gast', vorige: (Array.isArray(a.vorige) ? a.vorige : []).map(eintrag).filter(Boolean) };
   }
-  if (!global.document) { global.KursRoboterwelt = { programm: programm, liesStand: liesStand }; return; }
+  /* „Voriges Lager“: Was ersetzt wird, bleibt wählbar, je 3 eigene und 3 mitgebrachte. Ein Gast ist an seiner nr erkennbar */
+  function ablegen(vorige, e) {
+    var eigen = e.art === 'eigen', anzahl = 1;
+    return [e].concat(vorige.filter(function (x) {
+      if ((x.art === 'eigen') !== eigen) return true;
+      if (eigen ? x.welt === e.welt : x.nr === e.nr) return false;
+      return ++anzahl <= 3;
+    }));
+  }
+  function gleich(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+  /* Mehrere Tabs: In den frisch gelesenen Speicher kommt nur, was dieser Tab seit dem letzten Abgleich (basis) geändert hat.
+     Haben beide dasselbe geändert, gewinnt dieser Tab, und das andere Lager wandert zu den vorigen. */
+  function verbinde(basis, meins, frisch) {
+    function feld(k) { return gleich(meins[k], basis[k]) && frisch[k] !== null ? frisch[k] : meins[k]; }
+    function drin(liste, e) { return liste.some(function (x) { return gleich(x, e); }); }
+    var vorige = frisch.vorige.filter(function (e) { return !drin(basis.vorige, e) || drin(meins.vorige, e); });
+    meins.vorige.slice().reverse().forEach(function (e) { if (!drin(basis.vorige, e)) vorige = ablegen(vorige, e); });
+    var eigenes = feld('eigenes'), f = frisch.eigenes, gast = meins.gast, g = frisch.gast, b = basis.gast;
+    if (!gleich(meins.eigenes, basis.eigenes) && f && f !== basis.eigenes && f !== eigenes) vorige = ablegen(vorige, { art: 'eigen', welt: f, code: null, nr: 0 });
+    if (gleich(gast, b)) gast = g || gast;
+    else if (gast && g && gast.nr !== g.nr) {
+      /* Der andere Tab hat einen neuen Gast, hier wurde nur am alten weitergearbeitet: Der neue bleibt */
+      if (b && gast.nr === b.nr) { vorige = ablegen(vorige, gast); gast = g; } else vorige = ablegen(vorige, g);
+    } else if (gast && g && b) {
+      gast = { art: gast.art, welt: gast.welt === b.welt ? g.welt : gast.welt, code: gast.code === b.code ? g.code : gast.code, nr: gast.nr };
+    }
+    vorige = vorige.filter(function (e) { return e.art === 'eigen' ? e.welt !== eigenes : !gast || e.nr !== gast.nr; });
+    return { welt: feld('welt'), eigenes: eigenes, gast: gast, istGast: feld('istGast'), vorige: vorige };
+  }
+  if (!global.document) { global.KursRoboterwelt = { programm: programm, liesStand: liesStand, ablegen: ablegen, verbinde: verbinde }; return; }
 
   var R = window.KursRoboter, node = document.querySelector('.k-roboter[data-roboterwelt]');
   if (!R || !node) return;
@@ -70,6 +103,7 @@
   var sicht = R.ansicht(node, ta), buehne = node.querySelector('.kr-buehne');
   var wahl = $('rw-lager'), modus = 'fahren', text = '', l = null, gefahren = [], verlauf = [], farbe = 'rot';
   var eigenes = null, eigenWelt = LAGER[0][1], gast = null, istGast = false, vorlage = '', eigenCode = '';
+  var vorige = [], basis = null, letzteNr = 0;   // basis: Stand beim letzten Abgleich mit dem Speicher
   /* alterCode: Programm vor dem ersten „Ins Programm“; eingesetzt: Programm, hinter das die jetzige Fahrt gehört; laufCode: zuletzt ausgeführt */
   var alterCode = null, eingesetzt = null, laufCode = null, nachProgramm = false, progKaputt = false, wechselt = false, setzt = false;
   var task = document.querySelector('.rw-task'), status = node.querySelector('.kr-status');
@@ -82,29 +116,74 @@
   });
 
   /* ── Lager zeigen, merken, wechseln ── */
-  function merke() {
-    if (istGast) gast.welt = text;
-    else { eigenWelt = text; if (LAGER.every(function (x) { return x[1] !== text; })) eigenes = text; }
-    try { localStorage.setItem(KEY, JSON.stringify({ welt: eigenWelt, eigenes: eigenes, gast: gast, wahl: istGast ? 'gast' : undefined })); } catch (e) { /* gilt dann nur für jetzt */ }
+  function meins() { return { welt: eigenWelt, eigenes: eigenes, gast: gast, istGast: istGast, vorige: vorige }; }
+  function lies() {
+    var roh = null;
+    try { roh = localStorage.getItem(KEY); } catch (e) { /* ohne Speicher */ }
+    return liesStand(roh, gueltig);
   }
+  /* Fremde Änderungen übernehmen, nur nicht am sichtbaren Lager: Das wird nicht mitten in der Arbeit ausgetauscht */
+  function uebernimm(neu) {
+    eigenes = neu.eigenes; vorige = neu.vorige;
+    if (istGast) eigenWelt = neu.welt || eigenWelt; else gast = neu.gast;
+    basis = JSON.parse(JSON.stringify(meins()));
+  }
+  function merke() {
+    if (istGast) gast.welt = text; else eigenWelt = text;
+    var neu = verbinde(basis, meins(), lies());
+    try { localStorage.setItem(KEY, JSON.stringify({ welt: neu.welt, eigenes: neu.eigenes, gast: neu.gast, wahl: neu.istGast ? 'gast' : undefined, vorige: neu.vorige })); } catch (e) { /* gilt dann nur für jetzt */ }
+    uebernimm(neu);
+    zeigeWahl();
+  }
+  window.addEventListener('storage', function (e) {
+    if (e.key !== KEY || !basis) return;
+    uebernimm(verbinde(basis, meins(), liesStand(e.newValue, gueltig)));
+    zeigeWahl();
+  });
   node.addEventListener('kr-stand', function (e) { antworten(e.detail); });
   node.addEventListener('kr-fahrt', function () { anfang(); });
+  function istVorlage(w) { return LAGER.some(function (x) { return x[1] === w; }); }
   function zeige(neu) {
     text = neu;
     sicht.setzeWelt(neu);
-    var w = R.lies(neu), i = LAGER.map(function (x) { return x[1]; }).indexOf(neu);
-    wahl.value = istGast ? 'gast' : i < 0 ? 'eigen' : String(i);
+    var w = R.lies(neu);
+    zeigeWahl();
     $('rw-sp').textContent = w.spalten; $('rw-ze').textContent = w.zeilen;
     anfang();
   }
-  /* Ein anderes Lager, auf Wunsch auch vom Gast weg oder zu ihm hin; das bisherige holt „Rückgängig“ zurück */
+  /* Ein anderes Lager wählen, auf Wunsch auch vom Gast weg oder zu ihm hin; das bisherige holt „Rückgängig“ zurück */
   function wechsle(neu, zuGast) {
-    if (zuGast === undefined) zuGast = istGast;
     if (neu === text && zuGast === istGast) return;
     merkeZurueck(text, istGast);
     platz(zuGast); zeige(neu); merke(); zurueckKnopf();
   }
-  function merkeZurueck(w, g) { if (w) { verlauf.push({ w: w, g: g }); if (verlauf.length > 60) verlauf.shift(); } }
+  /* Umbauen: Wer an einer Vorlage oder an einem vorigen Lager baut, ersetzt „Eigenes Lager“; das bisherige bleibt als „Voriges Lager“ */
+  function umbaue(neu) {
+    if (neu === text) return;
+    var schritt = merkeZurueck(text, istGast), vorher = eigenes;
+    if (!istGast && !istVorlage(neu)) {
+      if (eigenes && eigenes !== text && eigenes !== neu) vorige = ablegen(vorige, { art: 'eigen', welt: eigenes, code: null, nr: neueNr() });
+      vorige = vorige.filter(function (x) { return x.art !== 'eigen' || x.welt !== text; });
+      eigenes = neu;
+    }
+    zeige(neu); merke(); zurueckKnopf();
+    schritt.eigenes = [vorher, eigenes];
+  }
+  function neueNr() { letzteNr = Math.max(Date.now(), letzteNr + 1); return letzteNr; }
+  function merkeZurueck(w, g) {
+    var schritt = { w: w, g: g, gast: gast };
+    verlauf.push(schritt);
+    if (verlauf.length > 60) verlauf.shift();
+    return schritt;
+  }
+  /* Ein anderer Gast (neuer Link, „Voriger Link“): Der bisherige bleibt wählbar */
+  function neuerGast(g) {
+    if (gast) vorige = ablegen(vorige, gast);
+    gast = g;
+    vorige = vorige.filter(function (x) { return x.art === 'eigen' || x.nr !== g.nr; });
+    istGast = true;
+    zeigeCode(); zeige(g.welt); merke();
+  }
   /* Gast und eigener Platz haben je ihr Programm; ein Gast ohne Code zeigt das eigene, bis jemand darin schreibt */
   function platz(g) {
     if (g === istGast) return;
@@ -115,12 +194,22 @@
     var c = istGast && gast.code !== null ? gast.code : eigenCode;
     alterCode = eingesetzt = laufCode = null;
     if (ta.value !== c) { wechselt = true; code(c); wechselt = false; }
+    /* Strg+Z darf das Programm des anderen Platzes nicht zurückholen */
+    if (window.KursEditor) window.KursEditor.leereVerlauf(ta);
     knoepfe();
   }
-  function gastWahl() {
-    if (!gast) return;
-    var o = wahl.querySelector('option[value="gast"]') || wahl.appendChild(el('option', { value: 'gast' }));
-    o.textContent = gast.art === 'mit' ? 'Aus der Aufgabe' : 'Aus dem Link';
+  var VORIGE = { eigen: 'Voriges Lager', link: 'Voriger Link', mit: 'Vorige Aufgabe' };
+  function zeigeWahl() {
+    Array.prototype.slice.call(wahl.options).forEach(function (o) { if (/^(gast|v)/.test(o.value)) o.remove(); });
+    if (gast) wahl.appendChild(el('option', { value: 'gast', text: gast.art === 'mit' ? 'Aus der Aufgabe' : 'Aus dem Link' }));
+    var zahl = {};
+    vorige.forEach(function (x, i) {
+      zahl[x.art] = (zahl[x.art] || 0) + 1;
+      wahl.appendChild(el('option', { value: 'v' + i, text: VORIGE[x.art] + (zahl[x.art] > 1 ? ' ' + zahl[x.art] : '') }));
+    });
+    var i = LAGER.map(function (x) { return x[1]; }).indexOf(text);
+    var alt = vorige.map(function (x) { return x.art === 'eigen' && x.welt; }).indexOf(text);
+    wahl.value = istGast ? 'gast' : i >= 0 ? String(i) : text !== eigenes && alt >= 0 ? 'v' + alt : 'eigen';
   }
   function zurueckKnopf() { $('rw-zurueck').disabled = !verlauf.length; }
   LAGER.forEach(function (x, i) { wahl.appendChild(el('option', { value: String(i), text: x[0] })); });
@@ -128,7 +217,11 @@
   wahl.addEventListener('change', function () {
     var v = wahl.value, ohne = v === 'eigen' && !eigenes;
     if (v === 'gast') wechsle(gast.welt, true);
-    else wechsle(v === 'eigen' ? eigenes || text : LAGER[+v][1], false);
+    else if (v.charAt(0) === 'v') {
+      var x = vorige[+v.slice(1)];
+      if (x.art === 'eigen') wechsle(x.welt, false);
+      else { merkeZurueck(text, istGast); neuerGast(x); zurueckKnopf(); }
+    } else wechsle(v === 'eigen' ? eigenes || text : LAGER[+v][1], false);
     if (ohne) setzeModus('umbauen');   // noch kein eigenes Lager: gleich eines bauen
   });
 
@@ -279,7 +372,7 @@
     sicht.zeiger(k);
   }
   function beginne(k) { var w = R.lies(text); strich = { w: w, weg: steht(w, k), k: null, neu: text }; male(k); }
-  function fertig() { if (!strich) return; var neu = strich.neu; strich = null; wechsle(neu); sicht.zeiger(cursor); }
+  function fertig() { if (!strich) return; var neu = strich.neu; strich = null; umbaue(neu); sicht.zeiger(cursor); }
   buehne.addEventListener('pointerdown', function (e) {
     if (modus !== 'umbauen' || e.button || strich) return;
     var k = sicht.feld(e.clientX, e.clientY);
@@ -312,13 +405,18 @@
   Array.prototype.forEach.call(document.querySelectorAll('[data-mass]'), function (b) {
     b.addEventListener('click', function () {
       var w = R.lies(text), mass = b.getAttribute('data-mass');
-      if (groesser(w, mass, +b.getAttribute('data-d'))) wechsle(R.schreibe(w));
+      if (groesser(w, mass, +b.getAttribute('data-d'))) umbaue(R.schreibe(w));
       else $('rw-hilfe').textContent = mass === 'spalten' ? 'Möglich sind 2 bis 12 Spalten.' : 'Möglich sind 2 bis 10 Reihen.';
     });
   });
   $('rw-zurueck').addEventListener('click', function () {
     var s = verlauf.pop();
-    if (s) { platz(s.g); zeige(s.w); merke(); zurueckKnopf(); }
+    if (!s) return;
+    if (s.eigenes && eigenes === s.eigenes[1]) eigenes = s.eigenes[0];
+    /* Seither kam ein anderer Gast: den alten zurückholen, samt seinem Programm */
+    if (s.g && s.gast && s.gast.nr !== gast.nr) { s.gast.welt = s.w; neuerGast(s.gast); }
+    else { platz(s.g); zeige(s.w); merke(); }
+    zurueckKnopf();
   });
   $('rw-link').addEventListener('click', function () {
     var url = location.href.split('#')[0] + '#lager=' + encodeURIComponent(text);
@@ -369,12 +467,29 @@
 
   /* ── Start: geteilter Link, aus einer Aufgabe, sonst das zuletzt gezeigte Lager ── */
   function gueltig(t) { try { return typeof t === 'string' ? R.schreibe(R.lies(t)) : null; } catch (e) { return null; } }
+  /* Geteilter Link (#lager=…) oder aus einer Aufgabe (#mit); auch in eine schon offene Seite */
+  function oeffneHash() {
+    var hash = location.hash, mit = null, kaputt = false;
+    if (/^#lager=/.test(hash)) {
+      try { mit = { welt: decodeURIComponent(hash.slice(7)) }; } catch (e) { /* kaputter Link */ }
+      kaputt = !mit || !gueltig(mit.welt);
+    } else if (hash === '#mit') { try { mit = JSON.parse(localStorage.getItem(R.MIT_KEY) || 'null'); } catch (e) { /* nichts dabei */ } }
+    else return;
+    history.replaceState(null, '', location.pathname + location.search);
+    var welt = mit && gueltig(mit.welt);
+    if (welt) {
+      var art = hash === '#mit' ? 'mit' : 'link', c = typeof mit.code === 'string' && mit.code ? mit.code : null;
+      setzeModus('fahren');
+      if (gast && gast.art === art && gast.welt === welt && gast.code === c) wechsle(welt, true);
+      else { merkeZurueck(text, istGast); neuerGast({ art: art, welt: welt, code: c, nr: neueNr() }); }
+      zurueckKnopf();
+    }
+    if (kaputt) melde('Der Link enthält kein gültiges Lager.', true);
+  }
   function start() {
-    var roh = null;
-    try { roh = localStorage.getItem(KEY); } catch (e) { /* ohne Speicher */ }
-    var alt = liesStand(roh, gueltig);
-    eigenes = alt.eigenes; eigenWelt = alt.welt || LAGER[0][1]; gast = alt.gast; istGast = alt.istGast;
-    gastWahl();
+    var alt = lies();
+    eigenes = alt.eigenes; eigenWelt = alt.welt || LAGER[0][1]; gast = alt.gast; istGast = alt.istGast; vorige = alt.vorige;
+    basis = JSON.parse(JSON.stringify(meins()));
     zeige(istGast ? gast.welt : eigenWelt);
     vorlage = eigenCode = ta.value;
     if (ablage) ablage.wiederherstellen(function (w) {
@@ -383,23 +498,10 @@
       if (!istGast || gast.code === null) zeigeCode();
     });
     if (istGast && gast.code !== null) zeigeCode();
-
-    var hash = location.hash, mit = null, kaputt = false;
-    if (/^#lager=/.test(hash)) {
-      try { mit = { welt: decodeURIComponent(hash.slice(7)) }; } catch (e) { /* kaputter Link */ }
-      kaputt = !mit || !gueltig(mit.welt);
-    } else if (hash === '#mit') { try { mit = JSON.parse(localStorage.getItem(R.MIT_KEY) || 'null'); } catch (e) { /* nichts dabei */ } }
-    if (hash) history.replaceState(null, '', location.pathname + location.search);
     nimmBaustein('regal'); setzeModus('fahren');
-    var welt = mit && gueltig(mit.welt);
-    if (welt) {
-      merkeZurueck(istGast ? eigenWelt : text, false);
-      gast = { art: hash === '#mit' ? 'mit' : 'link', welt: welt, code: typeof mit.code === 'string' && mit.code ? mit.code : null };
-      istGast = true;
-      gastWahl(); zeigeCode(); zeige(welt); merke();
-    }
+    oeffneHash();
+    window.addEventListener('hashchange', oeffneHash);
     zurueckKnopf(); knoepfe();
-    if (kaputt) melde('Der Link enthält kein gültiges Lager.', true);
   }
   /* Erst wenn aufgaben.js die Aufgabe aufgebaut hat: Seine Vorlage ist dann noch die aus der Seite */
   if (document.readyState === 'complete') start(); else document.addEventListener('DOMContentLoaded', start);

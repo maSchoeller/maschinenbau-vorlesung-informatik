@@ -276,3 +276,28 @@ html.kbd-offen .l-feld, html.kbd-offen .l-werk > .ped-task { min-height: 0; }
 /* In der schmalen Spalte braucht der Titel des Videos die ganze Breite */
 .l-lese .k-video > .k-karte__kopf > :is(.k-karte__art, .k-karte__neben) { display: none; }
 @container (max-width: 599px) { .l-werk > .a-bar > .k-btn:not(.k-btn--link) { padding-left: 8px; padding-right: 8px; font-size: var(--fs-sm); } }
+
+/* ── Programmablaufpläne: ganz sichtbar, Beschriftung mindestens 13 px (pap-breite.js wählt die Aufteilung) ── */
+.lab .pap .pap-lab { font-size: 13px; }
+.lab .l-lese svg.pap:not(.ped svg) { min-width: var(--pap-max); }
+html:not(.teiler-zu) .a-task.l-split.l-plan-breit { grid-template-columns: max(var(--teiler), var(--plan-spalte)) 20px minmax(0, 1fr); transition: none; }
+.l-task--flaeche:has(> .a-task.l-plan-unten:not([hidden])) { height: auto; }
+.a-task.l-split.l-plan-unten:not([hidden]) { display: flex; flex-direction: column; flex: none; }
+.a-task.l-split.l-plan-unten > .l-griff { display: none; }
+.a-task.l-split.l-plan-unten > .l-lese { display: contents; visibility: visible; }
+.a-task.l-split.l-plan-unten > .l-lese > * { visibility: visible; }
+.a-task.l-split.l-plan-unten > .l-lese > .l-fuss { order: 2; }
+.a-task.l-split.l-plan-unten > .l-werk { order: 1; flex: none; padding-left: 0; margin-top: var(--sp-4); }
+/* Editor und Zeichenfläche bekommen eine Bildschirmhöhe, sonst fielen sie unter dem Auftrag zusammen */
+.a-task.l-split.l-plan-unten > :is(.l-werk--editor, .l-werk--plan) { height: min(640px, calc(100dvh - var(--app-bar-h) - 32px)); }
+html.kbd-offen .a-task.l-split.l-plan-unten > :is(.l-werk--editor, .l-werk--plan) { height: calc(var(--vv-hoehe) - 48px); }
+/* Falls doch einmal etwas seitlich übersteht: Schatten am Rand. Er liegt still, die Abdeckungen wandern mit dem Inhalt
+   und verbergen ihn, sobald das Ende erreicht ist. */
+.lab .pap-wrap, .lab .ped-pap {
+  background:
+    linear-gradient(to right, var(--surface) 40%, transparent) left / 32px 100% no-repeat local,
+    linear-gradient(to left, var(--surface) 40%, transparent) right / 32px 100% no-repeat local,
+    linear-gradient(to right, color-mix(in srgb, var(--text) 24%, transparent), transparent) left / 16px 100% no-repeat scroll,
+    linear-gradient(to left, color-mix(in srgb, var(--text) 24%, transparent), transparent) right / 16px 100% no-repeat scroll,
+    var(--surface);
+}

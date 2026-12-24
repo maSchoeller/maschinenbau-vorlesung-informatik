@@ -970,30 +970,40 @@ _result
       if (Py.ready) return Py.ready;
       Py.ready = new Promise(function (resolve, reject) {
         var w;
+        Py.ablehnen = reject;   // reset() beendet so auch ein noch offenes Versprechen
         try {
           var blob = new Blob(['(' + workerMain.toString() + ')()'], { type: 'text/javascript' });
           w = new Worker(URL.createObjectURL(blob));
         } catch (e) { reject(new Error('Web Worker nicht verfügbar: ' + e.message)); return; }
         Py.worker = w;
         w.onmessage = function (ev) {
+          if (Py.worker !== w) return;   // Nachzügler eines beendeten Workers
           var m = ev.data;
           if (m.type === 'rpc') {
             var q = Py.rpcs[m.rid];
             if (q) { clearTimeout(q.t); delete Py.rpcs[m.rid]; if (m.ok) q.resolve(m.result); else q.reject(new Error(m.error || 'Fehler')); }
           }
           else if (m.type === 'ready') resolve();
-          else if (m.type === 'initerror') { Py.reset(); reject(new Error(m.message)); }
+          else if (m.type === 'initerror') { reject(new Error(m.message)); Py.reset(); }
           else if (Py.handler) Py.handler(m);
         };
-        w.onerror = function (ev) { Py.reset(); reject(new Error(ev.message || 'Worker-Fehler')); };
+        w.onerror = function (ev) {
+          if (Py.worker !== w) return;
+          var grund = ev.message || 'Worker-Fehler';
+          reject(new Error(grund));
+          if (Py.handler) Py.handler({ type: 'done', id: Py.seq, error: grund });   // der laufende Lauf wartet sonst bis zum Zeitlimit
+          Py.reset();
+        };
         w.postMessage({ type: 'init', base: PYODIDE_BASE, lokal: PYODIDE_LOKAL });
       });
       Py.ready.catch(function () { /* wird beim Aufrufer behandelt */ });
       return Py.ready;
     },
     reset: function () {
-      if (Py.worker) { try { Py.worker.terminate(); } catch (e) {} }
-      Py.worker = null; Py.ready = null; Py.handler = null;
+      var w = Py.worker, ablehnen = Py.ablehnen;
+      if (w) { w.onmessage = w.onerror = null; try { w.terminate(); } catch (e) {} }
+      Py.worker = null; Py.ready = null; Py.handler = null; Py.ablehnen = null;
+      if (ablehnen) ablehnen(new Error('Python neu gestartet'));   // nach dem Laden ohne Wirkung
       Object.keys(Py.rpcs).forEach(function (k) { var q = Py.rpcs[k]; clearTimeout(q.t); q.reject(new Error('Python neu gestartet')); });
       Py.rpcs = {}; Py.jediP = null;
       if (Py.status !== 'error') Py.setStatus('idle');
@@ -2189,7 +2199,8 @@ _result
     var d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
     var b = d && !e.defaultPrevented && !e.altKey && !e.ctrlKey && !e.metaKey && e.target.closest ? e.target.closest('button[aria-pressed]') : null;
     var gruppe = b && b.closest('.b-seg, .b-wahl, .k-seg');
-    if (!gruppe) return;
+    /* v09-was: Dort sind die Knöpfe Aktionen am Rechner, eine Pfeiltaste darf keine auslösen */
+    if (!gruppe || gruppe.classList.contains('v09-was')) return;
     var alle = $$('button[aria-pressed]', gruppe).filter(function (x) { return !x.disabled && !x.hidden && x.getAttribute('aria-disabled') !== 'true'; });
     var i = alle.indexOf(b);
     if (i < 0 || alle.length < 2) return;

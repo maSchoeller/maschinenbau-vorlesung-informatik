@@ -626,7 +626,7 @@ sup, sub { font-size: 0.75em; }
 code, pre, kbd, samp, textarea, input, .pk-formel, .dhbw-code, .cm-editor, .cm-content, .cm-line, .k-line, .k-copy, .k-codelines,
 .a-p-item, .a-gap__code, .a-gap__in, .a-trace__code, .a-trace__in, .a-trace__line, .k-predict__opts button, .v01-eva__zeile, .v01-box__zeile,
 .k-ziffern :is(th, td), .b-wert > strong, .b-stufe__rahmen output, .l-zeichen__knopf, .v03-tabelle th, .v04-tabelle th, .v04-wert, .v06-farbe__tafel td,
-.v06-codegross, .v06-raster :is(th, td, caption), .v07-zahl, .v10-zaehler strong, .v11-ergebnis, .v11-tabelle th, .v13-trainingstext li, .v14-wurf {
+.v06-codegross, .v06-raster :is(th, td, caption), .v07-zahl, .v10-zaehler strong, .v11-ergebnis, .v11-tabelle th, .v13-trainingstext li, .v14-wurf, .rw-antworten :is(dt, dd), .kv * {
   /* !important, weil die Kurzschrift „font: inherit“ vieler Bausteine beides sonst auf „normal“ zurücksetzt */
   font-variant-ligatures: none !important;
   font-feature-settings: "liga" 0, "calt" 0 !important;

@@ -281,6 +281,8 @@ def _subst(frame, s, tk, i0, i1):
         return None
     a = tk[i0].start[1]
     b = tk[i1 - 1].end[1]
+    if any(t.string in ("for", "lambda") for t in tk[i0:i1]):
+        return None  # Laufvariablen darin haben noch keinen Wert
     reps = []
     for i in range(i0, i1):
         t = tk[i]
@@ -352,6 +354,7 @@ def _lineinfo(frame, st):
                 pass
         return
     start = 0
+    ende = len(tk)
     depth = 0
     for i, t in enumerate(tk):
         if t.type == tokenize.OP:
@@ -359,6 +362,10 @@ def _lineinfo(frame, st):
                 depth += 1
             elif t.string in _CLOSE:
                 depth -= 1
+            elif first == "for":
+                if depth == 0 and t.string == ":":
+                    ende = i  # nur der Kopf, nicht der Rumpf dahinter
+                    break
             elif depth == 0 and (t.string == "=" or t.string in _AUG):
                 start = i + 1
         elif first == "for" and start == 0 and depth == 0 and t.string == "in":
@@ -373,10 +380,10 @@ def _lineinfo(frame, st):
                 rhs = "(" + rhs + ")"
             st["s"] = tk[0].string + " = " + repr(v) + " " + tk[1].string[:-1] + " " + rhs
         return
-    sub = _subst(frame, s, tk, start, len(tk))
+    sub = _subst(frame, s, tk, start, ende)
     if sub is None:
         return
-    full = s[:tk[start].start[1]] + sub + s[tk[-1].end[1]:] if start > 0 else sub + s[tk[-1].end[1]:]
+    full = s[:tk[start].start[1]] + sub + s[tk[ende - 1].end[1]:] if start > 0 else sub + s[tk[ende - 1].end[1]:]
     if full != s:
         st["s"] = full
 
@@ -565,14 +572,20 @@ json.dumps(_res)
      Ergebnis je Schritt: { zeile, nr } mit nr = Durchlauf, 0 = Schleife fertig */
   function schleifenRunden(data) {
     var s = data.schleifen || {}, aus = [], lauf = [], letzte = [];   // lauf und letzte je Tiefe der Aufrufe
+    /* Ein Kopf darf über mehrere Zeilen gehen: zu jeder Zeile die, in der er beginnt */
+    function kopf(l) {
+      if (!l || s[l]) return l && s[l][0] > l ? l : 0;
+      return Object.keys(s).reduce(function (k, z) { return +z < l && l < s[z][0] && +z > k ? +z : k; }, 0);
+    }
     data.steps.forEach(function (st, i) {
       var tief = st.f.length, prev = data.steps[i - 1];
       lauf.length = Math.min(lauf.length, tief + 1); letzte.length = Math.min(letzte.length, tief + 1);
       if (prev && st.ev !== 'exception') {
         /* Kopf eben fertig ausgewertet: direkt oder nach der Rückkehr aus einem Aufruf darin */
-        var zeile = prev.ev === 'line' && prev.f.length === tief ? prev.l : prev.ev === 'return' && prev.f.length === tief + 1 ? prev.f[tief - 1][1] : null;
+        var zeile = /^<(?!module)/.test(st.f[tief - 1][0]) ? 0 : kopf(prev.ev === 'line' && prev.f.length === tief ? prev.l : prev.ev === 'return' && prev.f.length === tief + 1 ? prev.f[tief - 1][1] : 0);
         var r = zeile && s[zeile];
-        if (r && r[0] > zeile && !(prev.ev === 'return' && st.ev === 'line' && st.l === zeile)) {
+        /* noch im Kopf (mehrzeilig, Liste in eckigen Klammern): Entschieden ist erst danach */
+        if (r && !(st.ev === 'line' && st.l >= zeile && st.l < r[0])) {
           var z = lauf[tief] = lauf[tief] || {}, drin = st.ev === 'line' && st.l >= r[0] && st.l <= r[1];
           z[zeile] = drin ? (z[zeile] || 0) + 1 : 0;
           aus[i] = { zeile: zeile, nr: z[zeile] };
@@ -581,9 +594,11 @@ json.dumps(_res)
       if (st.ev === 'line') {
         /* von außen am Kopf angekommen (auch nach break oder return): Es geht wieder bei 1 los */
         var k = s[st.l], vor = letzte[tief];
-        if (k && !(vor >= k[0] && vor <= k[1]) && lauf[tief]) lauf[tief][st.l] = 0;
+        if (k && !(vor > st.l && vor <= k[1]) && lauf[tief]) lauf[tief][st.l] = 0;
         letzte[tief] = st.l;
       }
+      /* Aufruf vorbei: Der nächste fängt neu an, auch wenn er in derselben Zeile steht */
+      if (st.ev === 'return') { lauf.length = Math.min(lauf.length, tief); letzte.length = Math.min(letzte.length, tief); }
     });
     return aus;
   }
@@ -759,7 +774,7 @@ json.dumps(_res)
     var bps = {};               // Haltepunkte: Zeilennummer -> true
     var arrivedBy = '';         // 'bp' wenn per „Bis Haltepunkt“ angekommen
     var raten = !!loadPref(RATEN_KEY), tipp = null, treffer = 0, versuche = 0;   // Mitraten: letzter Tipp {i, ok}
-    var befehle = {}, notizen = [], teilBei = [], runden = [], lagerJetzt = null, lang = {};   // lang: Zeilen, die breiter sind als der Codekasten
+    var befehle = {}, notizen = [], teilBei = [], runden = [], hatBedingung = false, lagerJetzt = null, lang = {};   // lang: Zeilen, die breiter sind als der Codekasten
     var lager = null, bau = null, bilder = {}, fest = null;   // Bühnen; fest = von Hand gewähltes Bauteil
     var uid = 'kv' + Math.random().toString(36).slice(2, 7);
 
@@ -843,7 +858,7 @@ json.dumps(_res)
         raten = !raten; savePref(RATEN_KEY, raten); tipp = null; treffer = versuche = 0;
         stop(); setRaten(); messe(); render();
       });
-      var hatBedingung = data.steps.some(function (s) { return s.c; });
+      hatBedingung = data.steps.some(function (s, i) { return frage(i); });
       var groupStep = el('div', { class: 'kv__btns', role: 'group', 'aria-label': 'Schritte' }, [firstBtn, prevBtn, nextBtn, lastBtn]);
       var groupDbg = el('div', { class: 'kv__btns kv-x', role: 'group', 'aria-label': 'Wie ein Debugger' }, hasCalls ? [overBtn, outBtn, bpBtn] : [bpBtn]);
       var groupPlay = el('div', { class: 'kv__btns', role: 'group', 'aria-label': 'Abspielen' }, [playBtn, el('label', { class: 'kv__tempolabel kv-x' }, ['Tempo ', tempoSel])]);
@@ -1123,10 +1138,12 @@ json.dumps(_res)
     }
 
     /* ── Mitraten: vor jeder Bedingung erst selbst entscheiden ── */
+    /* „while True“ ist keine Frage, und nach dem letzten Schritt gibt es keine Auflösung */
+    function frage(i) { var c = data.steps[i].c; return i < N - 1 && c && c[0] !== 'True' ? c : null; }
     function setRaten() {
       ratenBtn.setAttribute('aria-pressed', raten ? 'true' : 'false');
       ratenBtn.replaceChild(icon(raten ? 'check' : 'vorhersage'), ratenBtn.firstChild);
-      ratenBox.hidden = !raten;
+      ratenBox.hidden = !raten || !hatBedingung;
     }
     function zeigeRaten() {
       if (!raten) return;
@@ -1141,7 +1158,7 @@ json.dumps(_res)
         oben.appendChild(icon(tipp.ok ? 'check' : 'x'));
         oben.appendChild(rich(el('span'), (tipp.ok ? 'Richtig: ' : 'Nein: ') + C(c[0]) + ' ergibt ' + C(c[3] ? 'True' : 'False') + '.'));
       }
-      if (st.ev === 'line' && st.c) {
+      if (frage(idx)) {
         unten.appendChild(rich(el('span'), 'Was meinst du? Zeile ' + st.l + ': ' + C(st.c[0])));
         [['True', true], ['False', false]].forEach(function (w) {
           var b = el('button', { type: 'button', class: 'k-btn k-btn--small k-btn--ghost', text: w[0] });
@@ -1152,25 +1169,32 @@ json.dumps(_res)
           });
           unten.appendChild(b);
         });
-      } else unten.appendChild(el('span', { class: 'kv-raten__leer', text: 'Bei der nächsten Bedingung bist du dran.' }));
+      } else unten.appendChild(el('span', { class: 'kv-raten__leer', text: data.steps.some(function (s, i) { return i > idx && frage(i); }) ? 'Bei der nächsten Bedingung bist du dran.' : 'In diesem Lauf kommt keine Bedingung mehr.' }));
       if (versuche) oben.appendChild(el('span', { class: 'kv-raten__stand', text: treffer + ' von ' + versuche + ' richtig' }));
-      ratenBox.classList.toggle('is-leer', !oben.childNodes.length && !st.c);
+      ratenBox.classList.toggle('is-leer', !oben.childNodes.length && !frage(idx));
     }
 
     /* Die Erklärung bekommt einmal die Höhe des längsten Schritts, damit darunter nichts springt */
     function messe() {
       if (!exBox) return;
       engeZeilen();
-      var merke = idx, laengen = data.steps.map(function (s, i) { return [i, happened(i).items.map(function (x) { return typeof x === 'string' ? x : mode === 'einfach' ? '' : x.t; }).join('').length + (s.err ? 200 : 0)]; });
-      laengen.sort(function (a, b) { return b[1] - a[1]; });
-      var hoch = 0;
+      /* Alle Schritte zu messen dauert zu lange: je Zeile und Art des Schritts genügen die zwölf längsten */
+      var merke = idx, hoch = 0, laengste = {};
+      data.steps.forEach(function (s, i) {
+        var prev = data.steps[i - 1] || {}, art = [prev.l, prev.ev, s.ev, !!(runden[i] && runden[i].nr)].join();
+        var lang = visibleItems(happened(i)).reduce(function (sum, x) { return sum + 36 * Math.ceil(x.t.length / 36); }, 0);
+        if (s.err || i === N - 1) art = i;
+        (laengste[art] = laengste[art] || []).push([i, lang]);
+      });
       exBox.style.height = 'auto';
-      laengen.slice(0, 24).forEach(function (x) {
-        idx = x[0]; fuelleErklaerung();
-        hoch = Math.max(hoch, exBox.offsetHeight);
+      Object.keys(laengste).forEach(function (art) {
+        laengste[art].sort(function (a, b) { return b[1] - a[1]; }).slice(0, 12).forEach(function (x) {
+          idx = x[0]; fuelleErklaerung();
+          hoch = Math.max(hoch, exBox.offsetHeight);
+        });
       });
       idx = merke;
-      exBox.style.height = Math.ceil(Math.min(hoch, window.innerHeight * (mode === 'einfach' ? 0.3 : 0.34))) + 'px';
+      exBox.style.height = Math.ceil(Math.min(hoch, window.innerHeight * 0.36)) + 'px';
       fuelleErklaerung();
       exBox.scrollTop = 0;
     }
@@ -1212,7 +1236,7 @@ json.dumps(_res)
       if (idx >= N - 1) go(0);
       playing = true; setPlayBtn();
       timer = setInterval(function () {
-        if (idx >= N - 1 || (raten && data.steps[idx].c)) { stop(); return; }
+        if (idx >= N - 1 || (raten && frage(idx))) { stop(); return; }
         go(idx + 1);
       }, parseInt(tempoSel.value, 10) || 1000);
     }
@@ -1250,8 +1274,8 @@ json.dumps(_res)
       else { title = 'Zeile ' + prev.l + ' wurde ausgeführt'; codeTxt = src(prev.l); }
       if (st.ev === 'exception') title = 'Fehler in Zeile ' + st.l;
 
-      var prevTop = prev.f.length - 1;
-      var sameFrames = st.f.length === prev.f.length;
+      /* f(2) + f(3): Nach der Rückkehr läuft in derselben Tiefe schon der nächste Aufruf */
+      var neuerAufruf = prev.ev === 'return' && !st.end && st.f.length === prev.f.length, bleiben = prev.f.length - (neuerAufruf ? 1 : 0);
 
       // 0. Kursbefehle: was der Roboter getan oder geantwortet hat, welche Bauteile entstanden sind
       var kurs = kursSaetze(st);
@@ -1281,8 +1305,9 @@ json.dumps(_res)
       }
 
       // 4. Funktionsaufrufe
-      if (st.f.length > prev.f.length) {
-        for (var fi = prev.f.length; fi < st.f.length; fi++) {
+      if (neuerAufruf) rueckkehr();
+      if (st.f.length > bleiben) {
+        for (var fi = bleiben; fi < st.f.length; fi++) {
           var fr = st.f[fi], params = fr[3] || [];
           var t = 'Aufruf: ' + C(frameTitle(fr[0])) + ' startet.';
           if (params.length) t += ' Die Parameter bekommen die übergebenen Werte: ' + params.map(function (p) { var v = findVar(fr, p); return C(p + ' = ' + (v ? shortRepr(v, st.h) : '?')); }).join(', ') + '.';
@@ -1298,7 +1323,8 @@ json.dumps(_res)
         var noRet = !/^return\b/.test(src(prev.l)) && rv === 'None';
         items.push(C(frameTitle(fname)) + ' ist fertig und gibt ' + C(rv) + ' zurück.' + (noRet ? ' Ohne return gibt eine Funktion automatisch None zurück.' : ''));
       }
-      if (prev.ev === 'return' && st.f.length < prev.f.length) {
+      if (prev.ev === 'return' && st.f.length < prev.f.length) rueckkehr();
+      function rueckkehr() {
         var gone = prev.f[prev.f.length - 1];
         var locs = gone[2].map(function (p) { return p[0]; });
         var callLine = prev.f.length > 1 ? prev.f[prev.f.length - 2][1] : null;
@@ -1313,7 +1339,7 @@ json.dumps(_res)
       });
 
       // 6. Namen: neu, geändert, gelöscht (nur Frames, die vorher schon da waren)
-      var common = Math.min(prev.f.length, st.f.length), prevNames = namesTo(prev), curNames = namesTo(st);
+      var common = Math.min(bleiben, st.f.length), prevNames = namesTo(prev), curNames = namesTo(st);
       for (var k = 0; k < common; k++) {
         var a = prev.f[k], b = st.f[k];
         if (a[0] !== b[0]) break;
@@ -1545,8 +1571,8 @@ json.dumps(_res)
       }
       for (var fi = st.f.length - 1; fi >= 0; fi--) {
         var fr = st.f[fi];
-        var pf = prev && prev.f[fi] && prev.f[fi][0] === fr[0] ? prev.f[fi] : null;
         var top = fi === st.f.length - 1;
+        var pf = prev && prev.f[fi] && prev.f[fi][0] === fr[0] && !(top && prev.ev === 'return' && prev.f.length === st.f.length) ? prev.f[fi] : null;
         var isG = fr[0] === 'Globale Variablen';
         var meta;
         if (mode === 'einfach') meta = top ? '' : 'wartet in Zeile ' + fr[1];
@@ -1655,8 +1681,8 @@ json.dumps(_res)
       }
       note.hidden = !(idx === N - 1 && data.trunc);
       if (!note.hidden) {
-        note.textContent = 'Die Aufzeichnung endet nach ' + N + ' Schritten, das Programm läuft aber weiter. Läuft da eine Endlosschleife?';
-        exNow.appendChild(note);
+        note.textContent = 'Die Aufzeichnung endet nach ' + N + ' Schritten, das Programm läuft aber weiter. Ist das eine Endlosschleife, oder braucht es einfach so viele Schritte?';
+        exNow.insertBefore(note, exNow.firstChild);
       }
       return [hp, up];
     }
@@ -1844,7 +1870,7 @@ json.dumps(_res)
     Promise.all([record(code, o), kursbefehle()]).then(function (beide) {
       if (!back.parentNode) return;
       data = beide[0]; befehle = beide[1]; N = data.steps.length;
-      if (!N) {
+      if (!data.steps.some(function (s) { return s.l > 0; })) {
         showError(data.err ? (data.errline ? 'Zeile ' + data.errline + ': ' : '') + data.err : 'Der Code enthält nichts, was Schritt für Schritt ausgeführt werden kann.');
         return;
       }

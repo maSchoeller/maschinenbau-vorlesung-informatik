@@ -119,3 +119,26 @@ test('Roboter: ein zweites Lager mitten im Programm gehört nur zu den Schritten
   assert.ok(d.rob.lager[2].welt.startsWith('>.....\n'));
   assert.deepEqual(d.steps.map((s) => [s.w ?? 0, s.sp ?? 0]).slice(-4), [[1, 1], [2, 0], [2, 1], [2, 2]]);
 });
+
+test('Durchläufe: zwei Aufrufe in einer Zeile, Rekursion und mehrzeilige Köpfe zählen richtig', () => {
+  const enthaelt = 'def enthaelt(liste, wert):\n    for w in liste:\n        if w == wert:\n            return True\n    return False\n';
+  assert.deepEqual(runden(enthaelt + 'print(enthaelt([1, 2, 3], 3) and enthaelt([4, 5, 6], 5))\n', 2), [1, 2, 3, 1, 2]);
+  assert.deepEqual(runden('def f(n):\n    for i in range(3):\n        if n == 0:\n            return 0\n        return f(n - 1)\nf(2)\nf(0)\n', 2), [1, 1, 1, 1]);
+  assert.deepEqual(runden('n = 3\nfor i in range(\n    1,\n    n,\n):\n    print(i)\nprint("ende")\n', 2), [1, 2, 0]);
+  assert.deepEqual(runden('i = 0\nwhile (i < 5 and\n       i < 2):\n    i = i + 1\nprint(i)\n', 2), [1, 2, 0]);
+  assert.deepEqual(runden('for x in [i * 2 for i in range(3)]:\n    print(x)\nprint("ende")\n', 1), [1, 2, 3, 0]);
+  assert.deepEqual(runden('for p in sorted([[1, 5], [2, 3]], key=lambda q: q[1]):\n    print(p)\nprint("ende")\n', 1), [1, 2, 0]);
+  assert.deepEqual(runden('n = 0\nwhile True:\n    for x in [1, 2]:\n        n = n + x\n    if n > 3:\n        break\n', 3), [1, 2, 0, 1, 2, 0]);
+});
+
+test('Eingesetzte Werte: nur im Kopf der Schleife, nicht im Rumpf dahinter und nicht für Laufvariablen', () => {
+  const ersetzt = (code) => lauf(code).steps.map((s) => s.s).filter(Boolean);
+  assert.deepEqual(ersetzt('i = 7\nfor x in [i * 2 for i in range(3)]:\n    pass\n'), []);
+  assert.deepEqual([...new Set(ersetzt('l = [1, 2]\nfor x in l: print(x)\n'))], []);
+  assert.deepEqual([...new Set(ersetzt('n = 2\nfor x in range(n): print(x)\n'))], ['for x in range(2): print(x)']);
+});
+
+test('Ein Programm nur aus Kommentaren hat keinen Schritt mit einer Zeile', () => {
+  assert.ok(!lauf('# nichts\n# zu tun\n').steps.some((s) => s.l > 0));
+  assert.ok(!lauf('').steps.some((s) => s.l > 0));
+});

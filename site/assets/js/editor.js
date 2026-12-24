@@ -965,7 +965,7 @@
     }, { dark: true });
 
     var exts = [
-      V.lineNumbers(), V.highlightActiveLineGutter(), V.highlightSpecialChars(), CMD.history(), V.drawSelection(),
+      V.lineNumbers(), V.highlightActiveLineGutter(), V.highlightSpecialChars(), (c.verlauf = new S.Compartment()).of(CMD.history()), V.drawSelection(),
       L.indentUnit.of('    '), S.EditorState.tabSize.of(4), L.indentOnInput(), L.bracketMatching(), AC.closeBrackets(),
       V.highlightActiveLine(), CMm.python(), L.syntaxHighlighting(highlighter()), theme,
       CMm.search.search({ top: true }), CMm.search.highlightSelectionMatches(),
@@ -1176,6 +1176,14 @@
     }
   }
 
+  /* Strg+Z soll nicht hinter diesen Stand zurück, etwa wenn der Editor jetzt ein anderes Programm zeigt */
+  function leereVerlauf(ta) {
+    var c = registry.get(ta);
+    if (!c || !c.view || !c.verlauf) return;
+    c.view.dispatch({ effects: c.verlauf.reconfigure([]) });
+    c.view.dispatch({ effects: c.verlauf.reconfigure(window.CM.commands.history()) });
+  }
+
   /* Befehlsleiste über dem Editor (<Aufgabe> mit Kursbefehlen, .k-kurs): Antippen setzt den Befehl in den Code.
      Fragen kommen an den Cursor, Anweisungen in eine eigene Zeile mit passender Einrückung.
      War noch niemand im Editor, gibt es keinen Cursor: Dann bekommt auch die Frage ihre eigene Zeile. */
@@ -1246,6 +1254,7 @@
     attach: attach,
     getValue: getValue,
     setValue: setValue,
+    leereVerlauf: leereVerlauf,
     openLibrary: openLibrary,
     eigeneNamen: eigeneNamen,
     hasEditor: canTake,
