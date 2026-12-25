@@ -7,7 +7,7 @@
    Beispiele je Datensatz, Treffer 8, 5 und 7 von 8, Wechsel des Datensatzes verbirgt das Ergebnis), Zählliste (sechs Nullen und keine
    Zeile im Ausgangszustand, 4, 4, 1 ergibt [1, 0, 0, 2, 0, 0], Platz hervorgehoben, Von vorn, Ende nach 12 Würfen), Dieselbe Liste
    (nichts aufgerufen und keine Ausgabe im Ausgangszustand, Zahl bleibt 5, Liste wird [10, 2, 8], Wechsel der Variante, Tastatur),
-   kein Gedankenstrich, keine Skriptfehler.
+   kein Gedankenstrich, keine Skriptfehler. Danach je ein Lauf der Würfelstatistik, der Welle in 3D und des Glättens.
    ============================================================= */
 import http from 'node:http';
 import fs from 'node:fs';
@@ -21,7 +21,7 @@ if (!fs.existsSync(WURZEL)) { console.error('Ausgabeordner fehlt: ' + WURZEL); p
 const SEITEN = path.join(WURZEL, 'lektionen');
 const seite = fs.existsSync(SEITEN) ? fs.readdirSync(SEITEN).find((n) => /^v14-.*\.html$/.test(n) && !/labor/.test(n)) : null;
 if (!seite) { console.error('Lerneinheit von Termin 14 nicht gefunden in ' + SEITEN); process.exit(2); }
-const TYPEN = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' };
+const TYPEN = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.zip': 'application/zip', '.whl': 'application/zip', '.py': 'text/plain; charset=utf-8', '.webp': 'image/webp' };
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]);
   if (p.endsWith('/')) p += 'index.html';
@@ -155,6 +155,31 @@ try {
   pruefe(await ohneAusgabe() && await aufruf.getAttribute('aria-disabled') === 'false' && /Noch nicht aufgerufen\./.test(await l.innerText()), '„Von vorn“ setzt zurück');
   pruefe((await l.locator('[role="status"]').innerText()).length > 0, 'die Live-Ansage hat einen Text');
   pruefe(!/[–—]/.test(await l.innerText()), 'kein Gedankenstrich im Baustein');
+
+  console.log('\n== Aufgaben');
+  const QUELLE = path.join(HIER, '..', 'inhalte', 'v14', 'labor');
+  const aufgabe = (id) => p.locator(`.a-task[data-id="${id}"]`);
+  const setze = (id, code) => p.evaluate(([i, c]) => window.KursEditor.setValue(document.querySelector(`.a-task[data-id="${i}"] textarea`), c), [id, code]);
+  const fertig = (id) => p.waitForFunction((i) => { const b = [...document.querySelectorAll(`.a-task[data-id="${i}"] button`)].find((x) => x.textContent === 'Prüfen'); return b && !b.disabled; }, id, { timeout: 120000 });
+  const ergebnis = (id) => aufgabe(id).locator('.a-results, .a-banner').first().innerText();
+  for (const [id, station] of [['w-wuerfeln', 'a-wuerfel'], ['d-1', 'a-welle'], ['w-glaetten', 'a-glaetten']]) {
+    await p.goto(BASIS + '/lektionen/v14-labor.html#' + station);
+    await aufgabe(id).locator('.cm-editor').waitFor({ timeout: 30000 });
+    await aufgabe(id).getByRole('button', { name: 'Prüfen', exact: true }).click();
+    await fertig(id);
+    pruefe(!/(?:Alle \d+ Tests|Test) bestanden/.test(await ergebnis(id)), id + ': Vorlage besteht nicht');
+    await setze(id, fs.readFileSync(path.join(QUELLE, id + '.solution.py'), 'utf8'));
+    await aufgabe(id).getByRole('button', { name: 'Prüfen', exact: true }).click();
+    await fertig(id);
+    await p.waitForFunction((i) => /(?:Alle \d+ Tests|Test) bestanden/.test((document.querySelector(`.a-task[data-id="${i}"] .a-results, .a-task[data-id="${i}"] .a-banner`) || {}).textContent || ''), id, { timeout: 60000 }).catch(() => {});
+    pruefe(/(?:Alle \d+ Tests|Test) bestanden/.test(await ergebnis(id)), id + ': Lösung besteht', (await ergebnis(id)).slice(0, 300));
+    if (id === 'd-1') {
+      await aufgabe(id).getByRole('button', { name: 'Ausführen', exact: true }).click();
+      await fertig(id);
+      await aufgabe(id).locator('.v3d__info').waitFor({ timeout: 30000 });
+      pruefe(/205/.test(await aufgabe(id).locator('.v3d__info').innerText()), 'd-1: die Welle ist 205 mm hoch', await aufgabe(id).locator('.v3d__info').innerText());
+    }
+  }
 
   pruefe(probleme.length === 0, 'keine Skriptfehler', probleme.slice(0, 3));
 } finally { await browser.close(); server.close(); }

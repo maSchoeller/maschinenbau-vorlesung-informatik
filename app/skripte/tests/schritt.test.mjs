@@ -30,8 +30,22 @@ function lauf(code, mehr = {}) {
   return JSON.parse(r.stdout.trim().split('\n').pop());
 }
 
+/* Eine Welle aus Stufen, jedes Bauteil steckt in einer Variablen */
+const WELLE = `from bauteil3d import *
+
+durchmesser = [30, 24, 18, 12]
+laenge = 20
+teile = []
+for i in range(len(durchmesser)):
+    stufe = zylinder(durchmesser[i], laenge)
+    stufe = verschiebe(stufe, 0, 0, i * laenge)
+    teile.append(stufe)
+meine_welle = vereinige(teile)
+zeige(meine_welle)
+`;
+
 test('Bauteile: ein Kasten je Teil, Netzdaten nur einmal, nichts wird während der Aufzeichnung gezeichnet', () => {
-  const d = lauf(readFileSync(wurzel + 'app/inhalte/v14/labor/w-welle.solution.py', 'utf8'));
+  const d = lauf(WELLE);
   assert.equal(d.err ?? null, null);
   assert.ok(Math.max(...d.steps.map((s) => Object.keys(s.h).length)) <= 10, 'der Speicher bleibt klein');
   const kaesten = d.steps.flatMap((s) => Object.values(s.h)).filter((h) => h.t === 'Bauteil');
