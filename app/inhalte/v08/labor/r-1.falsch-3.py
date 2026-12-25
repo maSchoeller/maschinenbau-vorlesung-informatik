@@ -1,4 +1,8 @@
+# Fehler: jedes Paket wird hochgelegt
 from roboter import *
+
+def ist_gerade(zahl):
+    return zahl % 2 == 0
 
 # Paket eine Reihe höher ablegen:
 def hochlegen():
@@ -11,11 +15,7 @@ def hochlegen():
     vor()
     links()
 
-def ist_gerade(zahl):
-    print(zahl % 2 == 0)
-
 while frei():
     vor()
     if paket_da():
-        if ist_gerade(int(lies())):
-            hochlegen()
+        hochlegen()

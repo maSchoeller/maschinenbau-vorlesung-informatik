@@ -1,5 +1,8 @@
-# Fehler: ist_gerade zeigt nur an statt zurückzugeben
+# Fehler: die ungeraden werden hochgelegt
 from roboter import *
+
+def ist_gerade(zahl):
+    return zahl % 2 == 0
 
 # Paket eine Reihe höher ablegen:
 def hochlegen():
@@ -12,15 +15,8 @@ def hochlegen():
     vor()
     links()
 
-
-def ist_gerade(zahl):
-    if zahl % 2 == 0:
-        print(True)
-    else:
-        print(False)
-
 while frei():
     vor()
     if paket_da():
-        if ist_gerade(int(lies())):
+        if not ist_gerade(int(lies())):
             hochlegen()

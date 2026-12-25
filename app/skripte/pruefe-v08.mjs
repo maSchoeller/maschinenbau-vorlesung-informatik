@@ -1,8 +1,8 @@
 /* =============================================================
-   pruefe-v08.mjs – Termin 08 im Browser: Bausteine lesarten, umwandler, raeume, kette, Roboteraufgabe, Schraube in 3D
+   pruefe-v08.mjs – Termin 08 im Browser: Bausteine lesarten, umwandler, raeume, Roboteraufgabe, Schraube und Mauer in 3D
    Aufruf:  node skripte/pruefe-v08.mjs [Ausgabeordner, Standard: dist] [--port 4508]   (erst bauen)
    Startet einen kleinen statischen Server, kein Emulator nötig. Chromium, 1440×900.
-   Geprüft: Bit-Schalter mit Tastatur, vier Lesarten; Umwandler; Zwei Räume; Aufrufkette; für jede Code-Aufgabe
+   Geprüft: Bit-Schalter mit Tastatur, vier Lesarten; Umwandler; Zwei Räume (beide in „Kurz erklärt“); für jede Code-Aufgabe
    besteht die Vorlage nicht und die Lösung besteht; keine Skriptfehler.
    ============================================================= */
 import http from 'node:http';
@@ -65,7 +65,8 @@ try {
   const kasten = async (b) => (await b.locator('.v08-kasten').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim());
 
   console.log('\n== umwandler');
-  await oeffne('a-zahltext');
+  await oeffne('t-3');
+  await p.locator('#t-3 .k-kurz > summary').click();
   await p.locator('[data-explorable="umwandler"] .b-seg').first().waitFor({ timeout: 30000 });
   const u = p.locator('[data-explorable="umwandler"]');
   const nichts = async () => (await u.locator('.k-karte__sag').innerText()).trim() === 'Noch nichts ausgeführt. Vermute, wähle und drück auf Ausführen.';
@@ -115,7 +116,8 @@ try {
   pruefe(!/[–—]/.test(await u.innerText()), 'kein Gedankenstrich im Baustein');
 
   console.log('\n== raeume');
-  await oeffne('a-namen');
+  await oeffne('a-ablauf');
+  await p.locator('#a-ablauf .k-kurz > summary').click();
   await p.locator('[data-explorable="raeume"] .b-seg').first().waitFor({ timeout: 30000 });
   const r = p.locator('[data-explorable="raeume"]');
   const rEin = r.getByRole('button', { name: 'Ein Schritt' }), rVorn = r.getByRole('button', { name: 'Von vorn' });
@@ -153,53 +155,20 @@ try {
   pruefe((await r.locator('[role="status"]').innerText()).length > 0, 'die Live-Ansage hat einen Text');
   pruefe(!/[–—]/.test(await r.innerText()), 'kein Gedankenstrich im Baustein');
 
-  console.log('\n== kette');
-  await oeffne('a-rest');
-  await p.locator('[data-explorable="kette"] .b-seg').first().waitFor({ timeout: 30000 });
-  const k = p.locator('[data-explorable="kette"]');
-  const kEin = k.getByRole('button', { name: 'Ein Schritt' });
-  pruefe(/print\(sieger\(7\)\)/.test(await k.innerText()), 'vorbelegt ist die Summe 7');
-  pruefe((await kasten(k)).length === 0 && /Hier erscheint die Ausgabe/.test(await text(k.locator('.v08-ausgabe'))), 'im Ausgangszustand ist der Stapel leer');
-  pruefe((await k.locator('.b-zeile.is-grau').count()) === 0, 'am Anfang ist keine Zeile grau');
-  for (let i = 0; i < 3; i++) await kEin.click();
-  pruefe((await kasten(k)).length === 2, 'nach dem Aufruf von sieger stehen zwei Kästen da');
-  await kEin.click();
-  pruefe((await kasten(k)).length === 3 && (await kasten(k))[2].includes('n = 7'), 'beim Aufruf von ist_gerade stehen drei Kästen da', await kasten(k));
-  await kEin.click();
-  pruefe(/Rechnung: 7 % 2 ist 1. Der Rest ist nicht 0./.test((await kasten(k))[2]), 'beim Rechnen steht 7 % 2 ist 1', await kasten(k));
-  pruefe((await k.locator('.b-zeile.is-grau').count()) === 0, 'vor dem Ende ist keine Zeile grau');
-  await kEin.click();
-  pruefe((await kasten(k)).length === 2 && /Rückgabewert unterwegs: False/.test(await k.innerText()), 'ist_gerade ist fertig, sein Kasten ist weg, False ist unterwegs');
-  await kEin.click(); await kEin.click();
-  pruefe(/^Ben$/.test(await text(k.locator('.v08-ausgabe'))), 'am Ende zeigt print Ben');
-  const grau = await k.locator('.b-zeile.is-grau').allInnerTexts();
-  pruefe(grau.length === 2 && grau.every((t) => /lief nicht/.test(t)), 'am Ende sind zwei Zeilen grau und tragen das Wort „lief nicht“', grau);
-  await k.getByRole('button', { name: '10', exact: true }).click();
-  pruefe((await kasten(k)).length === 0 && (await k.locator('.b-zeile.is-grau').count()) === 0 && /print\(sieger\(10\)\)/.test(await k.innerText()), 'eine neue Summe beginnt von vorn');
-  for (let i = 0; i < 5; i++) await kEin.click();
-  pruefe(/Rechnung: 10 % 2 ist 0. Der Rest ist 0, der Vergleich mit 0 stimmt./.test((await kasten(k))[2]), 'bei 10 steht 10 % 2 ist 0');
-  for (let i = 0; i < 3; i++) await kEin.click();
-  pruefe(/^Anna$/.test(await text(k.locator('.v08-ausgabe'))), 'bei 10 zeigt print Anna');
-  pruefe(!/[–—]/.test(await k.innerText()), 'kein Gedankenstrich im Baustein');
-
   console.log('\n== Code-Aufgaben');
   const aufgabe = (id) => p.locator(`.a-task[data-id="${id}"]`);
-  /* Die Ersatzaufgabe ohne 3D liegt zur Laufzeit in der linken Spalte der Schraube: immer die eigene Aufgabe nehmen. */
-  const eigen = (id, wahl) => p.evaluate(([i, w]) => [...document.querySelectorAll(w)].findIndex((e) => e.closest('.a-task') && e.closest('.a-task').dataset.id === i), [id, wahl]);
   const setze = (id, code) => p.evaluate(([i, c]) => window.KursEditor.setValue([...document.querySelectorAll('textarea')].find((t) => t.closest('.a-task') && t.closest('.a-task').dataset.id === i), c), [id, code]);
-  const ergebnis = async (id) => p.locator('.a-results, .a-banner').nth(await eigen(id, '.a-results, .a-banner')).innerText();
-  const knopf = async (id) => p.locator('.a-task button', { hasText: /^Prüfen$/ }).nth(await p.evaluate((i) => [...document.querySelectorAll('.a-task button')].filter((b) => /^Prüfen$/.test(b.textContent.trim())).findIndex((b) => b.closest('.a-task').dataset.id === i), id));
+  const ergebnis = (id) => aufgabe(id).locator('.a-results, .a-banner').first().innerText();
   async function pruefen(id) {
-    const k = await knopf(id);
-    await k.click();
+    await aufgabe(id).getByRole('button', { name: 'Prüfen', exact: true }).click();
     await p.waitForFunction((i) => { const b = [...document.querySelectorAll('.a-task button')].find((x) => x.textContent.trim() === 'Prüfen' && x.closest('.a-task').dataset.id === i); return b && !b.disabled; }, id, { timeout: 120000 });
     await p.waitForTimeout(400);
     return ergebnis(id);
   }
-  for (const [id, station] of [['tr-3', 't-3'], ['r-1', 'a-schilder'], ['w-3d', 'a-schraube'], ['tr-5', 't-5'], ['tr-4', 't-4'],
-    ['w-ist-gueltig', 'a-pruefziffer'], ['tr-6', 't-6'], ['tr-7', 't-7'], ['k-1', 'kn-1'], ['k-2', 'kn-2']]) {
+  for (const [id, station] of [['tr-3', 't-3'], ['r-1', 'a-schilder'], ['d-1', 'a-schraube'], ['p-1', 'a-pruefziffer'], ['d-2', 'a-mauer'],
+    ['rw-1', 'roboter-1'], ['tr-7', 't-7'], ['rw-2', 'roboter-2']]) {
     await oeffne(station);
-    await p.locator(`.a-task[data-id="${id}"] > * .cm-editor, .a-task[data-id="${id}"] .cm-editor`).last().waitFor({ timeout: 30000 });
+    await aufgabe(id).locator('.cm-editor').waitFor({ timeout: 30000 });
     if (id === 'r-1') pruefe(await aufgabe(id).locator('svg.kr-bild .kr-figur').count() === 1, 'r-1: Lager ist vor dem ersten Lauf gezeichnet');
     const vorher = await pruefen(id);
     pruefe(!/(?:Alle \d+ Tests|Test) bestanden/.test(vorher), id + ': Vorlage besteht nicht');

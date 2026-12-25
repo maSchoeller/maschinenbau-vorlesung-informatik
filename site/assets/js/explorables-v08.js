@@ -1,15 +1,14 @@
 /* =============================================================
-   explorables-v08.js – interaktive Bausteine für Termin 08 (Zahl oder Text, lokale Namen, Funktionen mit Antwort)
+   explorables-v08.js – interaktive Bausteine für Termin 08 (Lesarten eines Bytes, Zahl oder Text, lokale Namen)
      data-explorable="lesarten"  „Ein Byte, vier Lesarten“: acht Schalter, daneben Zahl ohne und mit Vorzeichen, Grauwert, Zeichen
      data-explorable="umwandler" „Umwandler“: Teil 1 int, float, str auf 5, "5" oder 3.7 anwenden (Ausgabe und Typ);
                                  Teil 2 zwei Werte mit + zusammensetzen, je als Zahl oder als Text (bei Text plus Zahl die Meldung von Python)
      data-explorable="raeume"   „Zwei Räume“: Programm A (quadrat, NameError draußen) oder B (x an zwei Plätzen) Schritt für Schritt,
                                  Kasten für das Hauptprogramm und, solange die Funktion läuft, ein zweiter Kasten
-     data-explorable="kette"    „Aufrufkette“: sieger(summe) ruft ist_gerade, Stapel aus bis zu drei Kästen, Summe 5, 7, 8 oder 10
    Eigenständig wie alle explorables-vNN.js: keine Bibliothek, Texte per textContent.
    Der Rechenkern steht oben und ist ohne Browser prüfbar (module.exports, app/skripte/tests/explorables-v08.test.mjs).
    Die Werte des Umwandlers sind eine feste Tabelle der Python-Ergebnisse (JavaScript schreibt 5.0 als 5, deshalb wird nicht gerechnet).
-   Die Schrittlisten von raeume und kette sind fest; die Zeilenfolgen sind mit sys.settrace in Python 3.13 nachgeprüft.
+   Die Schrittlisten von raeume sind fest; die Zeilenfolgen sind mit sys.settrace in Python 3.13 nachgeprüft.
    Im Ausgangszustand steht keine Lösung: Ergebnisse, Kästen und Meldungen erscheinen erst nach dem Ausprobieren.
    Meldungstexte ohne Gedankenstrich. Zustand steht immer auch als Wort, Zeichen oder Linienstärke da, nie nur als Farbe.
    Aufbau aus den gemeinsamen Bedienteilen (.b-…, DESIGN.md Regel 23): Einstellungen, Schaubild oder Programm, Kartenfuß.
@@ -76,14 +75,14 @@
     return r.fehler ? r.zeile + ' meldet ' + r.fehler + '. ' + MELDUNG_ABBRUCH : r.zeile + ' zeigt ' + r.ausgabe + '.';
   }
 
-  /* ── Rechenkern: Läufe mit Kästen (raeume und kette) ──────── */
+  /* ── Rechenkern: Läufe mit Kästen (raeume) ──────── */
   /* Programmzeile: ein = Einrückung, ausf = erzeugt ein Zeilenereignis (def, Rechnung, return, print; nicht else und Leerzeile) */
   function zl(ein, text, ausf) { return { ein: ein, text: text, ausf: !!ausf }; }
-  /* Schritt: zeile (1-basiert), satz, stapel (Kästen von unten nach oben), pfeil (Rückgabewert unterwegs), ausgabe, meldung, rechnung */
+  /* Schritt: zeile (1-basiert), satz, stapel (Kästen von unten nach oben), pfeil (Rückgabewert unterwegs), ausgabe, meldung */
   function kasten(titel, vars) { return { titel: titel, vars: vars || [] }; }
   function hauptK(vars) { return kasten('Hauptprogramm', vars); }
   function schr(zeile, satz, stapel, extra) {
-    var s = { zeile: zeile, satz: satz, stapel: stapel, pfeil: null, ausgabe: undefined, meldung: '', rechnung: '' };
+    var s = { zeile: zeile, satz: satz, stapel: stapel, pfeil: null, ausgabe: undefined, meldung: '' };
     Object.keys(extra || {}).forEach(function (k) { s[k] = extra[k]; });
     return s;
   }
@@ -132,33 +131,7 @@
     ];
   }
 
-  var KETTE_SUMMEN = [5, 7, 8, 10];
-  var KETTE_START = 7;
-  function ketteProgramm(n) {
-    return [zl(0, 'def ist_gerade(n):', 1), zl(1, 'if n % 2 == 0:', 1), zl(2, 'return True', 1), zl(1, 'else:', 0), zl(2, 'return False', 1),
-      zl(0, '', 0), zl(0, 'def sieger(summe):', 1), zl(1, 'if ist_gerade(summe):', 1), zl(2, 'return "Anna"', 1), zl(1, 'else:', 0),
-      zl(2, 'return "Ben"', 1), zl(0, '', 0), zl(0, 'print(sieger(' + n + '))', 1)];
-  }
-  function ketteGerade(n) { return n % 2 === 0; }
-  function ketteSchritte(n) {
-    var gerade = ketteGerade(n), rest = n % 2, N = String(n);
-    var h = hauptK(), sg = kasten('sieger', [['summe', N]]), ig = kasten('ist_gerade', [['n', N]]);
-    var rechnung = N + ' % 2 ist ' + rest + '. ' + (gerade ? 'Der Rest ist 0, der Vergleich mit 0 stimmt.' : 'Der Rest ist nicht 0.');
-    var ergebnis = gerade ? 'True' : 'False', name = gerade ? 'Anna' : 'Ben';
-    var igMit = kasten('ist_gerade', [['n', N]]); igMit.rechnung = rechnung;
-    return [
-      schr(1, 'Zeile 1: Die Funktion ist_gerade wird bekannt gemacht. Sie läuft noch nicht.', [h]),
-      schr(7, 'Zeile 7: Die Funktion sieger wird bekannt gemacht. Sie läuft noch nicht.', [h]),
-      schr(13, 'Zeile 13: Der Aufruf sieger(' + N + ') startet die Funktion. Sie bekommt einen Kasten, darin summe mit dem Wert ' + N + '.', [h, sg]),
-      schr(8, 'Zeile 8: sieger ruft ist_gerade(summe) auf. Der Wert ' + N + ' geht in einen neuen Kasten, darin n mit dem Wert ' + N + '.', [h, sg, ig]),
-      schr(2, 'Zeile 2: ' + rechnung + ' Die Bedingung ergibt ' + ergebnis + '.', [h, sg, igMit], { rechnung: rechnung }),
-      schr(gerade ? 3 : 5, 'Zeile ' + (gerade ? 3 : 5) + ': return ' + ergebnis + '. ist_gerade ist fertig, ihr Kasten ist weg. Der Wert ' + ergebnis + ' geht zurück an sieger.', [h, sg], { pfeil: ergebnis }),
-      schr(gerade ? 9 : 11, 'Zeile ' + (gerade ? 9 : 11) + ': return "' + name + '". sieger ist fertig, ihr Kasten ist weg.', [h], { pfeil: '"' + name + '"' }),
-      schr(13, 'Zeile 13: print zeigt ' + name + '.', [h], { ausgabe: name })
-    ];
-  }
-
-  /* Zustand nach p Schritten (für beide Läufe) */
+  /* Zustand nach p Schritten */
   function laufStand(programm, steps, p) {
     var aus = [], gelaufen = {}, i, last = null;
     for (i = 0; i < p && i < steps.length; i++) {
@@ -174,8 +147,6 @@
     };
   }
   function raeumeStand(id, p) { return laufStand(raeumeProgramm(id), raeumeSchritte(id), p); }
-  function ketteStand(n, p) { return laufStand(ketteProgramm(n), ketteSchritte(n), p); }
-  function maxKaesten(steps) { return steps.reduce(function (m, s) { return Math.max(m, s.stapel.length); }, 0); }
 
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
@@ -183,8 +154,7 @@
       NICHTS: NICHTS, UMW_WERTE: UMW_WERTE, UMW_FUNKTIONEN: UMW_FUNKTIONEN, UMW: UMW, umwandle: umwandle, satzUmwandle: satzUmwandle,
       SUM_ERSTE: SUM_ERSTE, SUM_ZWEITE: SUM_ZWEITE, SUM: SUM, summe: summe, satzSumme: satzSumme, MELDUNG_ABBRUCH: MELDUNG_ABBRUCH,
       RAEUME_NAMEN: RAEUME_NAMEN, raeumeProgramm: raeumeProgramm, raeumeSchritte: raeumeSchritte, raeumeStand: raeumeStand, MELDUNG_NAMEERROR: MELDUNG_NAMEERROR,
-      KETTE_SUMMEN: KETTE_SUMMEN, KETTE_START: KETTE_START, ketteProgramm: ketteProgramm, ketteSchritte: ketteSchritte, ketteStand: ketteStand,
-      laufStand: laufStand, maxKaesten: maxKaesten
+      laufStand: laufStand
     };
   }
   if (typeof document === 'undefined') return;
@@ -334,7 +304,7 @@
     ].forEach(function (x) { host.appendChild(x); });
   }
 
-  /* ── Lauf mit Kästen (raeume und kette) ───────────────────── */
+  /* ── Lauf mit Kästen (raeume) ───────────────────── */
   function initLauf(host, cfg) {
     host.textContent = '';
     var wert = cfg.start, p = 0;
@@ -366,8 +336,7 @@
           : [el('span', { class: 'v08-kasten__zeile v08-kasten__zeile--leer', text: 'keine Namen' })];
         stapelEl.appendChild(el('div', { class: 'v08-kasten' + (oben ? ' is-oben' : ''), style: 'margin-left:' + (i * 16) + 'px' }, [
           el('p', { class: 'v08-kasten__titel', text: k.titel + (oben ? ' (läuft gerade)' : '') }),
-          el('p', { class: 'v08-kasten__namen b-mono' }, namen),
-          k.rechnung ? el('p', { class: 'v08-kasten__rechnung', text: 'Rechnung: ' + k.rechnung }) : null
+          el('p', { class: 'v08-kasten__namen b-mono' }, namen)
         ]));
       });
       pfeilEl.textContent = s.pfeil ? 'Rückgabewert unterwegs: ' + s.pfeil : '';
@@ -397,17 +366,8 @@
       programm: raeumeProgramm, stand: raeumeStand
     });
   }
-  function initKette(host) {
-    initLauf(host, {
-      start: KETTE_START, label: 'Summe für sieger', titelWahl: 'Summe wählen', titelStapel: 'Der Stapel der laufenden Funktionen', stapelLabel: 'Die Kästen der laufenden Funktionen',
-      leerText: 'Noch läuft nichts. Hier erscheinen die Kästen der laufenden Funktionen.', code: true,
-      optionen: KETTE_SUMMEN.map(function (n) { return { wert: n, text: String(n) }; }),
-      programm: ketteProgramm, stand: ketteStand
-    });
-  }
-
   function init() {
-    var map = { lesarten: initLesarten, umwandler: initUmwandler, raeume: initRaeume, kette: initKette };
+    var map = { lesarten: initLesarten, umwandler: initUmwandler, raeume: initRaeume };
     Object.keys(map).forEach(function (k) {
       Array.prototype.forEach.call(document.querySelectorAll('[data-explorable="' + k + '"]'), function (host) {
         if (host._v08) return;
