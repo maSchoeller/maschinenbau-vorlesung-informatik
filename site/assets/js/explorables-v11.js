@@ -2,15 +2,13 @@
    explorables-v11.js – interaktive Bausteine für Termin 11 (Geheimbotschaften)
      data-explorable="zeichen"     Zeichen tippen, je Zeichen Zahl, Byte und Hex
      data-explorable="scheibe"     zwei Alphabete auf einer drehbaren Scheibe (ziehen, Knöpfe, Pfeiltasten) mit eigenem Text
-     data-explorable="durchgehen"  for zeichen in text: Runde für Runde
-     data-explorable="ordchr"      einen Buchstaben wählen: ord, chr und ord minus 65
    Eigenständig wie alle explorables-vNN.js. Der Rechenkern steht oben und ist ohne Browser prüfbar (module.exports).
    ============================================================= */
 (function () {
   'use strict';
 
   var ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  var MAX_ZEICHEN = 6, MAX_TEXT = 12, MAX_WORT = 6;
+  var MAX_ZEICHEN = 6, MAX_TEXT = 12;
 
   /* ── Rechenkern ───────────────────────────────────────────── */
   function rest(k) { return ((k % 26) + 26) % 26; }
@@ -29,16 +27,11 @@
       return { zeichen: z, code: c, bits: b.slice(0, 4) + ' ' + b.slice(4), hex: ('0' + c.toString(16).toUpperCase()).slice(-2) };
     });
   }
-  /* die Runden von „neu = neu + zeichen + zeichen“ */
-  function runden(text) {
-    var neu = '';
-    return String(text).split('').map(function (z) { neu += z + z; return { zeichen: z, neu: neu }; });
-  }
   /* aus dem Drehwinkel (Grad im Uhrzeigersinn gegen den Start) die Zahl der Schritte */
   function schritteAusWinkel(grad) { return Math.round(grad / (360 / 26)); }
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { ABC: ABC, rest: rest, schiebe: schiebe, verschluessle: verschluessle, saeubere: saeubere, karten: karten, runden: runden, schritteAusWinkel: schritteAusWinkel };
+    module.exports = { ABC: ABC, rest: rest, schiebe: schiebe, verschluessle: verschluessle, saeubere: saeubere, karten: karten, schritteAusWinkel: schritteAusWinkel };
   }
   if (typeof document === 'undefined') return;
 
@@ -60,8 +53,6 @@
     if (text !== undefined) n.textContent = text;
     return n;
   }
-  function aktion(text, haupt) { return el('button', { type: 'button', class: 'b-knopf' + (haupt ? ' b-knopf--haupt' : ''), text: text }); }
-  function sperre(b, aus) { b.setAttribute('aria-disabled', aus ? 'true' : 'false'); }
   function feld(label, wert, max, klasse) {
     var id = 'v11-feld-' + (++nr);
     var i = el('input', { type: 'text', id: id, class: 'b-feld ' + klasse, autocomplete: 'off', spellcheck: 'false', autocapitalize: 'characters', maxlength: String(max) });
@@ -196,74 +187,8 @@
     ]);
   }
 
-  /* ── durchgehen ───────────────────────────────────────────── */
-  function initDurchgehen(host) {
-    var k = 0;
-    host.textContent = '';
-    var f = feld('text =', 'ABC', MAX_WORT, 'v11-feld--kurz');
-    var weiter = aktion('Nächste Runde', true), neu = aktion('Von vorn');
-    var koerper = el('tbody');
-    var tabelle = el('div', { class: 'b-tafel v11-tafel' }, [el('table', { class: 'v11-tabelle' }, [
-      el('thead', {}, [el('tr', {}, [el('th', { scope: 'col', text: 'Runde' }), el('th', { scope: 'col', text: 'zeichen' }), el('th', { scope: 'col', text: 'neu' })])]),
-      koerper
-    ])]);
-    var code = el('div', { class: 'b-code' }, [el('div', { class: 'b-code__zeilen' }, ['neu = ""', 'for zeichen in text:', '    neu = neu + zeichen + zeichen'].map(function (t, i) {
-      return el('div', { class: 'b-zeile' }, [el('span', { class: 'b-zeile__nr', 'aria-hidden': 'true', text: String(i + 1) }), el('span', { text: t })]);
-    }))]);
-    var sag = sagEl();
-    function zeige() {
-      var r = runden(f.input.value);
-      koerper.textContent = '';
-      for (var i = 0; i < MAX_WORT; i++) {
-        var da = i < k && r[i];
-        /* Zeilen hinter dem letzten Buchstaben halten nur den Platz frei */
-        koerper.appendChild(el('tr', { class: da && i === k - 1 ? 'is-jetzt' : '' }, [
-          el('th', { scope: 'row', text: i < r.length ? String(i + 1) : ' ' }),
-          el('td', { text: da ? r[i].zeichen : ' ' }),
-          el('td', { text: da ? r[i].neu : ' ' })
-        ]));
-      }
-      var fertig = k >= r.length;
-      sperre(weiter, fertig); sperre(neu, k === 0);
-      sag.textContent = k === 0 ? 'Vor der Schleife ist neu leer.' : (fertig ? 'Fertig: print(neu) zeigt ' + r[k - 1].neu + '.' : 'Runde ' + k + ' von ' + r.length + '. neu ist ' + r[k - 1].neu + '.');
-    }
-    weiter.addEventListener('click', function () { if (k < f.input.value.length) { k++; zeige(); } });
-    neu.addEventListener('click', function () { if (k === 0) return; k = 0; zeige(); });
-    f.input.addEventListener('input', function () { k = 0; zeige(); });
-    zeige();
-    haenge(host, [el('div', { class: 'b-reihe' }, [f.zeile]), el('div', { class: 'b-zwei' }, [code, tabelle]), fuss(sag, [weiter, neu])]);
-  }
-
-  /* ── ordchr ───────────────────────────────────────────────── */
-  function initOrdchr(host) {
-    var i = 0;
-    host.textContent = '';
-    var s = stufe('Buchstabe', ['◀', '▶'], ['Buchstabe davor', 'Buchstabe danach']);
-    var zeilen = el('div', { class: 'b-code__zeilen' });
-    var streifen = el('div', { class: 'b-wahl is-code v11-streifen', role: 'group', 'aria-label': 'Alphabet' });
-    var sag = sagEl();
-    var knoepfe = ABC.split('').map(function (b, j) {
-      var k = el('button', { type: 'button', text: b });
-      k.addEventListener('click', function () { i = j; zeige(); });
-      streifen.appendChild(k);
-      return k;
-    });
-    function zeige() {
-      var b = ABC.charAt(i), c = b.charCodeAt(0);
-      s.wert.textContent = b;
-      zeilen.textContent = '';
-      ['ord("' + b + '")        → ' + c, 'chr(' + c + ')         → "' + b + '"', 'ord("' + b + '") - 65   → ' + i].forEach(function (t) { zeilen.appendChild(el('div', { class: 'b-zeile', text: t })); });
-      knoepfe.forEach(function (k, j) { k.setAttribute('aria-pressed', String(j === i)); });
-      sag.textContent = 'ord von ' + b + ' ist ' + c + ', minus 65 ist ' + i + '.';
-    }
-    s.minus.addEventListener('click', function () { i = rest(i - 1); zeige(); });
-    s.plus.addEventListener('click', function () { i = rest(i + 1); zeige(); });
-    zeige();
-    haenge(host, [el('div', { class: 'b-reihe' }, [s.zeile]), streifen, el('div', { class: 'b-code' }, [zeilen]), fuss(sag, [])]);
-  }
-
   function init() {
-    var map = { zeichen: initZeichen, scheibe: initScheibe, durchgehen: initDurchgehen, ordchr: initOrdchr };
+    var map = { zeichen: initZeichen, scheibe: initScheibe };
     Object.keys(map).forEach(function (k) {
       Array.prototype.forEach.call(document.querySelectorAll('[data-explorable="' + k + '"]'), function (host) {
         if (host._v11) return;

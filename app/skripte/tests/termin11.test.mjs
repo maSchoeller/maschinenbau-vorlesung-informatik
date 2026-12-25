@@ -20,18 +20,42 @@ const mitPython = { skip: py ? false : 'kein Python im PATH' };
 const RAETSEL = 'HPC OLD WTPDE VLYY ACZRCLXXTPCPY';
 const ids = (text) => [...text.matchAll(/<Aufgabe [^>]*id="([^"]+)"/g)].map((m) => m[1]);
 
-test('Termin 11: Reihenfolge, neun gezählte Aufgaben, vier Extra', () => {
-  const stationen = [...labor.matchAll(/<(Station|Extra) id="([^"]+)"[^>]*?>/g)];
-  assert.deepEqual(stationen.map((m) => m[2]), ['g-auftakt', 'g-text', 'g-botschaft', 'g-ord', 'g-weiter', 'g-verschluesseln', 'g-geknackt', 'g-deine', 'g-check', 'g-zaehlen', 'g-loeffel', 'g-x-schilder', 'g-x-bits', 'g-x-finden', 'g-x-wort']);
+test('Termin 11: neun Aufgaben in einer Liste, von leicht nach schwer', () => {
+  const stationen = [...labor.matchAll(/<Station id="([^"]+)" titel="[^"]+" sterne="(\d)">([\s\S]*?)<\/Station>/g)];
+  assert.deepEqual(stationen.map((m) => [m[1], ids(m[3]).join(), Number(m[2])]), [
+    ['g-botschaft', 'g-r1', 1], ['g-zaehlen', 'g-5', 2], ['g-weiter', 'g-1', 2], ['g-skyline', 'd-1', 2], ['g-verschluesseln', 'g-11', 3],
+    ['g-geknackt', 'g-10', 3], ['roboter-1', 'rw-1', 3], ['g-x-finden', 'g-8', 4], ['roboter-2', 'rw-2', 4]]);
+  assert.equal((labor.match(/<Station /g) || []).length, 9);
+  assert.doesNotMatch(labor, /<(Extra|Knobel|Roboterauftrag|Quiz)\b/);
   assert.deepEqual(ids(lerneinheit), ['g-codes', 'g-scheibe']);
-  assert.deepEqual(ids(labor).filter((x) => !/^rw-/.test(x)), ['g-r1', 'g-1', 'g-2', 'g-3', 'g-4', 'g-5', 'g-6', 'g-r2', 'g-7', 'g-8', 'g-9']);
-  const teilB = stationen.filter((m) => /teil="B"/.test(m[0])).map((m) => m[2]);
-  assert.deepEqual(teilB, ['g-zaehlen', 'g-loeffel']);
+});
+
+test('Termin 11: der neue Stoff steht als „Kurz erklärt“ in der Aufgabe, die ihn braucht', () => {
+  for (const [id, titel] of [['g-zaehlen', 'for zeichen in text'], ['g-weiter', 'ord und chr'], ['g-verschluesseln', 'Rest mit Minus']]) {
+    const s = new RegExp(`<Station id="${id}"[\\s\\S]*?</Station>`).exec(labor)[0];
+    const kurz = s.indexOf(`<Kurz titel="${titel}">`);
+    assert.ok(kurz >= 0 && kurz < s.indexOf('<Aufgabe'), id + ': Erklärung vor der Aufgabe');
+  }
+  assert.equal((labor.match(/<Kurz /g) || []).length, 3);
+});
+
+test('Termin 11: verschiebe wird erst selbst geschrieben und liegt danach bei', () => {
+  const d = path.join(ordner, 'labor');
+  const vor = labor.slice(0, labor.indexOf('id="g-verschluesseln"'));
+  /* davor steht verschiebe nur als Lückentext in „Ein Buchstabe weiter“ */
+  assert.doesNotMatch(vor.replace(/```text class="a-gap__src"[\s\S]*?```/g, ''), /def verschiebe/);
+  assert.match(lies(path.join(d, 'g-11.vorlage.py')), /^def verschiebe\(zeichen, schluessel\):\n( {4}#.*\n){3} {4}return zeichen /);
+  for (const id of ['g-10', 'g-8', 'rw-2']) assert.match(lies(path.join(d, id + '.vorlage.py')), /def verschiebe[\s\S]*return chr\(neu \+ 65\)/, id);
+});
+
+test('Termin 11: die 3D-Aufgabe zeigt vorab das Ergebnis', () => {
+  assert.match(labor, /id="d-1"[^>]*data-files="\.\.\/assets\/py\/bauteil3d\.py"[^>]*>[\s\S]*?<Zielbild datei="v11-d-1"/);
+  assert.ok(fs.existsSync(path.join(SITE, 'assets', 'img', '3d', 'v11-d-1.webp')));
 });
 
 test('Termin 11: alle Kennungen beginnen mit g- (früheres V11 hatte anderen Inhalt)', () => {
   const alle = lerneinheit + labor;
-  for (const m of alle.matchAll(/<(?:Abschnitt|Station|Extra|Aufgabe|Frage|Syntaxkarte)\b[^>]*?\sid="([^"]+)"/g)) assert.match(m[1], /^((sk-)?g-|rw-\d$)/, m[1]);
+  for (const m of alle.matchAll(/<(?:Abschnitt|Station|Extra|Aufgabe|Frage|Syntaxkarte)\b[^>]*?\sid="([^"]+)"/g)) assert.match(m[1], /^((sk-)?g-|rw-\d$|d-\d$|roboter-\d$)/, m[1]);
   for (const m of alle.matchAll(/<Uebung id="([^"]+)"/g)) assert.match(m[1], /^u-g-/);
   for (const m of alle.matchAll(/<Quiz id="([^"]+)"/g)) assert.match(m[1], /^v11-g-/);
 });
@@ -53,7 +77,7 @@ test('Termin 11: Klartext und Schlüssel der Rätselnachricht werden nicht ausge
   }
 });
 
-test('Termin 11: Quizantworten und Vorhersagen nachgerechnet', () => {
+test('Termin 11: Quizantworten, Vorhersagen und Erklärungen nachgerechnet', () => {
   const frage = (id) => new RegExp(`<Frage id="${id}"([^>]*)>([\\s\\S]*?)</Frage>`).exec(lerneinheit + labor);
   const antwort = (id) => /antwort="([^"]+)"/.exec(frage(id)[1])[1];
   const richtig = (id) => /^- \[x\] (.+)$/m.exec(frage(id)[2])[1];
@@ -61,14 +85,9 @@ test('Termin 11: Quizantworten und Vorhersagen nachgerechnet', () => {
   assert.equal(richtig('g-anzahl'), String(2 ** 7));
   assert.equal(richtig('g-verschieben'), '`' + V11.verschluessle('ROT', 3) + '`');
   assert.equal(V11.schiebe('E', Number(richtig('g-haeufig'))), 'H');
-  assert.equal(richtig('g-rest'), `${26 % 26} und ${28 % 26}`);
-  assert.equal(antwort('g-antwort'), String((5 < 6 ? 0 : 3) + (6 < 6 ? 0 : 3)));
-  assert.equal(antwort('g-zaehlen'), '4');
-  assert.equal(richtig('g-xor'), `${1 ^ 1} und ${1 ^ 0}`);
-  assert.equal(antwort('g-ordchr'), String.fromCharCode('C'.charCodeAt(0) + 2));
-  assert.equal(antwort('g-anhaengen'), 'BA');
-  assert.equal(antwort('g-minus'), String(V11.rest(-3)));
   assert.equal(V11.schiebe('W', 4), 'A');
+  assert.equal(V11.rest(-3), 23);
+  assert.match(labor, /print\(\(0 - 3\) % 26\) {2}# 23/);
   for (const m of (lerneinheit + labor).matchAll(/<Frage ([^>]*)>([\s\S]*?)<\/Frage>/g)) {
     assert.match(m[2], /<Erklaerung>/, m[1]);
     if (/typ="mc"/.test(m[1])) assert.equal((m[2].match(/^- \[x\]/gm) || []).length, 1, m[1]);
@@ -91,7 +110,6 @@ test('Termin 11, Bausteine: Rechenkern', () => {
   assert.equal(V11.saeubere('Hallo, Wält 12!', 12), 'HALLO WLT ');
   assert.deepEqual(V11.karten('A5').map((k) => [k.code, k.bits, k.hex]), [[65, '0100 0001', '41'], [53, '0011 0101', '35']]);
   assert.equal(V11.karten('Ä')[0].code, null);
-  assert.deepEqual(V11.runden('ABC').map((r) => r.neu), ['AA', 'AABB', 'AABBCC']);
   assert.equal(V11.schritteAusWinkel(360 / 26 * 3), 3);
 });
 
@@ -155,7 +173,7 @@ test('Termin 11: Adresse im Kurs, Videos in der richtigen Reihenfolge', () => {
   assert.match(yaml, /lerneinheit: v11-geheimbotschaften\.html/);
   assert.match(yaml, /labor: v11-labor\.html/);
   assert.match(lerneinheit, /<Video name="v11-geheim-theorie"/);
-  assert.ok(labor.indexOf('<Video name="v11-geheim-python"') > labor.indexOf('id="g-4"'), 'das Video mit der Lösung kommt erst nach g-4');
+  assert.ok(labor.indexOf('<Video name="v11-geheim-python"') > labor.indexOf('id="g-10"'), 'das Video zeigt die Lösung von g-11, deshalb steht es erst bei Geknackt');
   assert.equal((labor.match(/<Video /g) || []).length, 1);
   for (const n of ['v11-geheim-theorie', 'v11-geheim-python']) assert.ok(fs.existsSync(path.join(SITE, 'assets', 'video', n + '.mp4')), n);
 });
