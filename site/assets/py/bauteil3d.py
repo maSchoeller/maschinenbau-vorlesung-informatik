@@ -319,6 +319,8 @@ def _neu():
 
 def setze(teil, x=0, y=0, z=0):
     """Stellt eine Kopie des Teils in die 3D-Welt, um (x, y, z) mm vom Ursprung verschoben. zeige() zeigt alle."""
+    if teil is None:
+        raise ValueError("setze() hat kein Bauteil bekommen (None). Kommt es aus deiner Funktion? Dann fehlt dort das return.")
     if not isinstance(teil, dict) or "vertices" not in teil:
         raise ValueError("setze() braucht zuerst ein Bauteil, zum Beispiel setze(quader(20, 20, 10), 0, 0, 0)")
     _welt.append(verschiebe(teil, x, y, z))
