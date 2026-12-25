@@ -38,12 +38,3 @@
 
 /* Ablaufplan „Buchstaben zählen“: hochkant auf dem Tablet ganz sichtbar statt rechts abgeschnitten */
 #g-zaehlen .pap { min-width: 0; }
-
-/* Vorhersage in „Kurz erklärt“: in der schmalen Lesespalte steht die Frage unter dem Code, sonst wird die Codezeile abgeschnitten */
-.k-kurz > .k-deep__body { container: v11-kurz / inline-size; }
-@container v11-kurz (max-width: 620px) {
-  .k-kurz .k-karte--zwei { grid-template-columns: minmax(0, 1fr); }
-  .k-kurz .k-karte--zwei > .k-predict { grid-column: 1; grid-row: 3; }
-}
-/* Nach der Vorhersage folgen Stichpunkte: Die Karte ist hier nicht das letzte Element und braucht Abstand nach unten */
-.k-kurz .k-karte:not(:last-child) { margin-bottom: 16px; border-bottom-width: 1px; border-radius: 0; }

@@ -198,6 +198,17 @@ a:hover { color: var(--akzent-text); text-decoration-thickness: 2px; }
   /* Ist die rechte Spalte höher, bleibt links weißer Grund: Die Ausgabe ist nur so hoch wie Code und reservierte Zeilen es brauchen */
   .k-karte--zwei .k-lauf { align-self: start; }
 }
+/* Karte in „Kurz erklärt“: In der schmalen Lesespalte steht die Frage unter dem Code (sonst wird die Codezeile abgeschnitten),
+   und der Fuß hat immer zwei Zeilen: oben Status und „Zurücksetzen“, unten die Knöpfe zum Ausführen. So springt nichts, wenn „Zurücksetzen“ erscheint. */
+.k-kurz > .k-deep__body { container: kurz / inline-size; }
+@container kurz (max-width: 620px) {
+  .k-kurz .k-karte--zwei { grid-template-columns: minmax(0, 1fr); }
+  .k-kurz .k-karte--zwei > :is(.k-predict, .a-syntax__text) { grid-column: 1; grid-row: 3; }
+  .k-kurz .k-karte--lauf .k-runner__bar .k-runner__status { flex: 1 1 0; min-width: 0; min-height: 44px; display: flex; align-items: center; }
+  .k-kurz .k-karte--lauf .k-runner__bar > :is(.k-btn--link, .k-term__abbruch) { order: -1; }
+  .k-kurz .k-karte--lauf .k-runner__bar::after { content: ""; order: -1; flex: 0 0 100%; height: 0; margin-top: calc(-1 * var(--sp-2)); }
+}
+.k-kurz .k-karte:not(:last-child) { margin-bottom: 16px; border-bottom-width: 1px; border-radius: 0; }
 /* Bearbeitungsstand im Kopf: Kreis und Wort */
 .k-status { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--k-muted); }
 .k-status::before { content: ""; width: 10px; height: 10px; border: 2px solid var(--linie-feld); border-radius: 50%; box-sizing: border-box; }
