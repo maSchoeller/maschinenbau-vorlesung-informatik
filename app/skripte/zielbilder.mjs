@@ -26,7 +26,7 @@ if (!liste.length) { console.error('Kein <Zielbild> gefunden: ' + gewollt.join('
 
 /* Die Lösung läuft mit dem System-Python; kursausgabe fängt das Netz ab */
 function netz({ ordner, loesung, eingaben }) {
-  const programm = `import sys, types, io\nsys.dont_write_bytecode = True\nsys.path.insert(0, ${JSON.stringify(path.join(SITE, 'assets', 'py'))})\n`
+  const programm = `import sys, types, io, random\nrandom.seed(5)\nsys.dont_write_bytecode = True\nsys.path.insert(0, ${JSON.stringify(path.join(SITE, 'assets', 'py'))})\n`
     + `k = types.ModuleType("kursausgabe"); k.zeige = lambda art, daten: sys.stderr.write("\\n@@" + daten)\nsys.modules["kursausgabe"] = k\n`
     + `sys.stdin = io.StringIO(${JSON.stringify(eingaben.join('\n') + '\n')})\nexec(compile(${JSON.stringify(fs.readFileSync(path.join(ordner, loesung), 'utf8'))}, "loesung", "exec"), {"__name__": "__main__"})\n`;
   const r = spawnSync('python', ['-I', '-X', 'utf8', '-'], { input: programm, encoding: 'utf8', timeout: 60000, maxBuffer: 1e8 });

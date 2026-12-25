@@ -31,27 +31,35 @@ function spielzeug(prog, zellen) {
   return { z, spur, takte: befehle * 3 };
 }
 
-test('Termin 09: Stationen in der Reihenfolge des Feinentwurfs, neun gezählte Aufgaben, fünf Extra', () => {
-  const stationen = [...labor.matchAll(/<(Station|Extra) id="([^"]+)"[^>]*?>/g)];
-  assert.deepEqual(stationen.map((m) => m[2]), ['a-auftakt', 'a-zufall', 'a-saugroboter', 'a-zerlegen', 't-4', 'a-raten', 'a-luecken', 'a-eigene', 'a-check', 'a-hauptplan', 't-5', 'a-wuerfel', 'a-fair', 't-6', 't-7', 'kn-1']);
-  assert.deepEqual(stationen.filter((m) => m[1] === 'Extra').map((m) => m[2]), ['a-wuerfel', 'a-fair', 't-6', 't-7', 'kn-1']);
+test('Termin 09: zehn Aufgaben in einer Liste, in der Reihenfolge des Konzepts', () => {
+  const stationen = [...labor.matchAll(/<Station id="([^"]+)" titel="[^"]+" sterne="(\d)">([\s\S]*?)<\/Station>/g)];
   const ids = (text) => [...text.matchAll(/<Aufgabe [^>]*id="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(stationen.map((m) => [m[1], ids(m[3]).join(), Number(m[2])]), [
+    ['a-luecken', 'w-luecken', 1], ['a-saugroboter', 'r-1', 2], ['a-hauptplan', 'w-hauptplan', 2], ['a-klemmt', 'w-klemmt', 2], ['t-4', 'tr-4', 2],
+    ['t-5', 'tr-5', 2], ['a-stadt', 'd-1', 3], ['a-fair', 'w-fair', 3], ['roboter-1', 'rw-1', 3], ['roboter-2', 'rw-2', 4]]);
+  assert.equal((labor.match(/<Station /g) || []).length, 10);
+  assert.doesNotMatch(labor, /<(Extra|Knobel|Roboterauftrag|Quiz|Syntaxkarte|Vorhersage)\b/);
   assert.deepEqual(ids(lerneinheit), ['w-bauteile', 'w-spielzeug', 'sprung']);
-  assert.deepEqual(ids(labor).filter((x) => !/^rw-/.test(x)), ['r-1', 'tr-4', 'w-luecken', 'n-1', 'w-hauptplan', 'tr-5', 'w-wuerfel', 'w-fair', 'tr-6', 'tr-7', 'k-1']);
   assert.match(lerneinheit, /<Uebung id="u-bauteile"[^>]*teil="A"/);
   assert.match(lerneinheit, /<Uebung id="u-spielzeug"[^>]*teil="A"/);
   assert.match(lerneinheit, /<Uebung id="u-sprung"[^>]*teil="B"/);
-  const zuHause = stationen.filter((m) => /teil="B"/.test(m[0])).map((m) => m[2]);
-  assert.deepEqual(zuHause, ['a-hauptplan', 't-5']);
 });
 
-test('Termin 09, Lernstationen: Beispiel mit Vorhersage, Baustein, Syntaxkarte', () => {
-  for (const [id, baustein] of [['a-zufall', 'zufall'], ['a-zerlegen', 'zerlegen'], ['a-raten', 'tipp']]) {
-    const s = new RegExp(`<Station id="${id}"[^>]*art="lernen"[\\s\\S]*?</Station>`).exec(labor)[0];
-    const stellen = ['<Vorhersage>', `<Explorable name="${baustein}"`, '<Syntaxkarte'].map((t) => s.indexOf(t));
-    assert.ok(stellen.every((x) => x > 0) && stellen[0] < stellen[1] && stellen[1] < stellen[2], id + ': ' + stellen);
-    assert.match(s, /```python [^\n]*data-run="nach-antwort"/, id);
+test('Termin 09: der neue Stoff steht als „Kurz erklärt“ in der Aufgabe, die ihn braucht', () => {
+  for (const [id, titel, baustein] of [['a-luecken', 'random.randint', 'zufall'], ['t-4', 'In Funktionen zerlegen', 'zerlegen']]) {
+    const s = new RegExp(`<Station id="${id}"[\\s\\S]*?</Station>`).exec(labor)[0];
+    const kurz = new RegExp(`<Kurz titel="${titel}">([\\s\\S]*?)</Kurz>`).exec(s);
+    assert.ok(kurz, id);
+    assert.ok(kurz.index < s.indexOf('<Aufgabe'), id + ': Erklärung vor der Aufgabe');
+    assert.ok(kurz[1].indexOf('```python') < kurz[1].indexOf(`<Explorable name="${baustein}"`), id);
+    assert.ok((kurz[1].match(/^- /gm) || []).length <= 4, id);
   }
+  assert.equal((labor.match(/<Kurz /g) || []).length, 2);
+});
+
+test('Termin 09: die Zufallsstadt zeigt vorab ein Ergebnis', () => {
+  assert.match(labor, /id="d-1"[^>]*data-files="\.\.\/assets\/py\/bauteil3d\.py"[^>]*>[\s\S]*?<Zielbild datei="v09-d-1"/);
+  assert.ok(fs.existsSync(path.join(SITE, 'assets', 'img', '3d', 'v09-d-1.webp')));
 });
 
 test('Termin 09, Übungen der Theorie: Zahlen stimmen mit der Rechnung überein', () => {
@@ -77,23 +85,17 @@ test('Termin 09, Übungen der Theorie: Zahlen stimmen mit der Rechnung überein'
   assert.deepEqual(teile.steps.map((x) => x.set.Antwort), ['1', '2', '3', '4', '4', '5']);
 });
 
-test('Termin 09, Quiz: fünf, vier und drei Fragen, Antworten nachgerechnet, genau eine richtig', () => {
-  const fragen = (text, id) => [...new RegExp(`<Quiz id="${id}">([\\s\\S]*?)</Quiz>`).exec(text)[1].matchAll(/<Frage ([^>]*)>([\s\S]*?)<\/Frage>/g)];
-  const theorie = fragen(lerneinheit, 'v09'), auftakt = fragen(labor, 'v09-auftakt'), p = fragen(labor, 'v09-p');
-  assert.deepEqual(theorie.map((f) => /id="([^"]+)"/.exec(f[1])[1]), ['wo-laeuft', 'strom-aus', 'befehl-schritte', 'spielzeug-rechnen', 'sprung-wozu']);
-  assert.deepEqual(p.map((f) => /id="([^"]+)"/.exec(f[1])[1]), ['zerlegen-preis', 'tipp-bewerten', 'anteil-sechsen']);
-  assert.equal(auftakt.length, 4);
-  for (const f of [...theorie, ...auftakt, ...p]) {
+test('Termin 09, Quiz der Theorie: drei Fragen, genau eine Antwort richtig', () => {
+  const fragen = [...new RegExp('<Quiz id="v09">([\\s\\S]*?)</Quiz>').exec(lerneinheit)[1].matchAll(/<Frage ([^>]*)>([\s\S]*?)<\/Frage>/g)];
+  assert.deepEqual(fragen.map((f) => /id="([^"]+)"/.exec(f[1])[1]), ['strom-aus', 'befehl-schritte', 'sprung-wozu']);
+  for (const f of fragen) {
     assert.match(f[2], /<Erklaerung>/, f[1]);
-    if (/typ="mc"/.test(f[1])) assert.equal((f[2].match(/^- \[x\]/gm) || []).length, 1, f[1]);
+    assert.equal((f[2].match(/^- \[x\]/gm) || []).length, 1, f[1]);
     assert.ok(!/\d/.test(/titel="([^"]+)"/.exec(f[1])[1]), 'keine Zahl im Titel: ' + f[1]);
   }
-  const antwort = (liste, id) => /antwort="([^"]+)"/.exec(liste.find((f) => f[1].includes(`id="${id}"`))[1])[1];
-  assert.equal(antwort(theorie, 'spielzeug-rechnen'), String(spielzeug(['LADE A', 'ADDIERE A', 'SPEICHERE B', 'STOPP'], { A: 6, B: 0 }).z.B));
-  assert.equal(antwort(auftakt, 'lokaler-name'), '3');
-  assert.equal(antwort(auftakt, 'rueckgabe'), String(3 * 2 + 1));
-  assert.match(auftakt[3][2], /^- \[x\] 44 8$/m);
-  assert.equal(antwort(p, 'tipp-bewerten'), 40 > 25 ? 'Zu groß' : 'Zu klein');
+});
+
+test('Termin 09, Vermutung zum Spielzeug-Rechner: D wird 16', () => {
   assert.equal(spielzeug(['LADE A', 'ADDIERE A', 'SPEICHERE B', 'ADDIERE B', 'SPEICHERE D', 'STOPP'], { A: 4, B: 0, D: 0 }).z.D, 16);
 });
 
