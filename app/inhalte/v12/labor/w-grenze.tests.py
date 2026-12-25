@@ -16,9 +16,12 @@ def _pruefe(zahl, eingaben, gewonnen, versuche=None):
         raise
     _gezogen(aufrufe)
     if gewonnen:
-        pruefe_ausgabe(eingaben, zufall=[zahl], woerter=[("gewonnen", "geschafft", "treffer", "richtig")], zahlen=[versuche], nicht=["verloren"])
+        zeile = pruefe_ausgabe(eingaben, zufall=[zahl], woerter=[("gewonnen", "geschafft", "treffer", "richtig")], zahlen=[versuche], nicht=["verloren"])
     else:
-        pruefe_ausgabe(eingaben, zufall=[zahl], woerter=[("verloren", "leider", "nicht geschafft")], zahlen=[zahl], nicht=["gewonnen"])
+        zeile = pruefe_ausgabe(eingaben, zufall=[zahl], woerter=[("verloren", "leider", "nicht geschafft")], zahlen=[zahl], nicht=["gewonnen"])
+    # die alte Zeile „Versuche: …“ des Hauptprogramms ist noch da
+    if z[-1] != zeile and zahlen(z[-1]):
+        fehler("Nach dem Ergebnis kommt noch eine Zeile", ausgabe=z[-1], tipp="Die Ausgabe unter spiel() im Hauptprogramm entfällt.")
 
 def test_grenzfall_gewonnen_im_siebten():
     """Grenzfall Zahl 83, sieben Tipps, der siebte trifft: gewonnen nach 7 Versuchen"""
@@ -35,6 +38,34 @@ def test_gewonnen_zahl_61():
 def test_grenzfall_gleich_beim_ersten():
     """Grenzfall Zahl 42, Tipp 42: gewonnen nach einem Versuch"""
     _pruefe(42, [42], True, 1)
+
+def _rueckgabe(zahl, tipps):
+    # spielt eine Runde und ruft spiel() danach noch einmal direkt auf: Was kommt zurück?
+    import builtins, contextlib, io, random, sys
+    welt = {}
+    echt, eingabe = random.randint, builtins.input
+    def fest(a, b):
+        welt.setdefault("g", sys._getframe(1).f_globals)
+        return zahl
+    random.randint = fest
+    try:
+        run_program([str(t) for t in tipps])
+        if not callable(welt.get("g", {}).get("spiel")):
+            fehler("Die Funktion spiel() fehlt", tipp="Die Runde bleibt in der Funktion spiel().")
+        rest = [str(t) for t in tipps]
+        builtins.input = lambda *a: rest.pop(0)
+        with contextlib.redirect_stdout(io.StringIO()):
+            return welt["g"]["spiel"]()
+    finally:
+        random.randint, builtins.input = echt, eingabe
+
+def test_rueckgabe():
+    """spiel() gibt die Zahl der Versuche zurück: 3 nach einem Sieg, 7 nach einer Niederlage"""
+    for tipps, soll, wann in (([50, 20, 30], 3, "einem Sieg"), ([50, 20, 40, 25, 35, 28, 31], 7, "einer Niederlage")):
+        ist = _rueckgabe(30, tipps)
+        if ist != soll:
+            fehler("Nach %s gibt spiel() %s statt %d zurück" % (wann, "nichts" if ist is None else ist, soll),
+                   tipp="Das Hauptprogramm braucht später die Zahl der Versuche, egal wie die Runde ausgeht.")
 
 def test_gliederung():
     """Gliederung: Die Zufallszahl wird in der Funktion spiel() gezogen"""

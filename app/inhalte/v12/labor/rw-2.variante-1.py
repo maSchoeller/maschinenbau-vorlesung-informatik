@@ -1,38 +1,56 @@
 from roboter import *
 
-def fahre(felder):
-    for i in range(felder):
-        vor()
+bestellung = [0, 0, 0]
 
-bestand = [0, 0, 0, 0, 0]
-links()
-for gang in range(5):
-    rechts()
-    for i in range(5):
+def bis_zum_gang(gang):
+    offen = 0
+    while offen < gang:
         vor()
-        if paket_da():
-            bestand[gang] = bestand[gang] + 1
+        if frei_rechts():
+            offen = offen + 1
+
+def zurueck():
     links()
     links()
-    fahre(5)
-    rechts()
-    if gang < 4:
-        fahre(2)
-print(bestand)
+    while frei():
+        vor()
+    links()
 
-# Zurück an den Anfang und unten entlang.
+def bringe(gang):
+    while not paket_da():
+        vor()
+    nimm()
+    links()
+    links()
+    bis_zum_gang(gang)
+    rechts()
+    while frei():
+        vor()
+    while paket_da():
+        links()
+        links()
+        vor()
+        links()
+        links()
+    ablegen()
+    zurueck()
+
+vor()
+bestellung[0] = int(lies())
+vor()
+vor()
+bestellung[1] = int(lies())
+vor()
+vor()
+bestellung[2] = int(lies())
 links()
 links()
-fahre(8)
-links()
-fahre(5)
-links()
-for gang in range(5):
-    am_meisten = True
-    for anderer in range(5):
-        if bestand[anderer] > bestand[gang]:
-            am_meisten = False
-    if am_meisten:
-        male("rot")
-    if gang < 4:
-        fahre(2)
+rest = bestellung[2]
+while rest > 0:
+    bringe(3)
+    rest = rest - 1
+for i in range(bestellung[1]):
+    bringe(2)
+for i in range(bestellung[0]):
+    bringe(1)
+print("Bestellung:", bestellung)

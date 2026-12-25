@@ -28,7 +28,7 @@ skripte:
 
 Nach drei Monaten ist vieles verschwunden. Das ist normal, und dafür ist dieser Termin da. Heute holst du zurück, was für die Klausur zählt, packst dein Zahlenraten wieder aus und baust es aus. Zum Schluss lernst du etwas Neues: viele Werte in einer einzigen Variablen, die Liste.
 
-- Wahrheitstabelle, Zahlen umrechnen, XOR und Datentypen auf Papier wieder rechnen
+- Wahrheitstabelle, Zahlen umrechnen, XOR und Datentypen wieder rechnen
 - dein Spiel lesen und erklären und es ausbauen: begrenzte Versuche, „Noch einmal?“, Bestwert
 - erklären, wie der Startwert eines Bestwerts gewählt werden muss, damit er funktioniert
 - eine Liste anlegen, ein Element lesen und ändern, die Länge bestimmen und die Meldung `IndexError` lesen
@@ -41,7 +41,7 @@ Alles aus Termin 02 bis 11 gilt weiter. Geübt wird unter [Programmieren](v12-la
 
 Was in der Klausur gerechnet wird, hast du schon einmal gerechnet. Vier Dinge frischen wir auf: die Wahrheitstabelle (Termin 03 und 04), das Umrechnen von Zahlen (Termin 05 und 06), XOR (Termin 06) und Datentypen (Termin 07 und 08). Die Theorie-Videos dieser Termine bleiben gültig. Es kommt keine neue Regel dazu.
 
-Das Quiz zeigt dir, was noch sitzt. Es geht in keine Note ein. Danach rechnest du beim Programmieren auf Papier, wo es hakt. Die Reihenfolge der Fragen und Antworten ist bei jedem Aufruf anders.
+Das Quiz zeigt dir, was noch sitzt. Es geht in keine Note ein. Wo es hakt, hilft dir der Merkzettel am Ende des Abschnitts. Die Reihenfolge der Fragen und Antworten ist bei jedem Aufruf anders.
 
 <Quiz id="v12-auffrischer">
 
@@ -52,18 +52,6 @@ Zwei Aussagen A und B können je 0 oder 1 sein, die Tabelle hat vier Zeilen. In 
 <Erklaerung>
 
 Nur wenn A und B beide 0 sind, ist `A ODER B` gleich 0, und `NICHT` macht daraus 1. Das ist genau eine Zeile.
-
-</Erklaerung>
-
-</Frage>
-
-<Frage id="binaer-in-dezimal" typ="num" punkte="3" antwort="214" tol="0" titel="Binär in dezimal">
-
-Wie viel ist `1101 0110` im Zehnersystem?
-
-<Erklaerung>
-
-128 plus 64 plus 16 plus 4 plus 2 ergibt 214.
 
 </Erklaerung>
 
@@ -98,23 +86,6 @@ Was ergibt `1110 0101` XOR `0101 0011`?
 <Erklaerung>
 
 XOR ist 1, wo die Bits verschieden sind. `0100 0001` wäre UND, `1111 0111` wäre ODER.
-
-</Erklaerung>
-
-</Frage>
-
-<Frage id="zaehler-am-ende" typ="mc" punkte="4" titel="Zähler am Ende">
-
-Ein Zähler hat 8 Bit ohne Vorzeichen und steht auf 255. Was zeigt er nach einem weiteren `+1`?
-
-- [x] 0
-- 256
-- 128
-- −1
-
-<Erklaerung>
-
-Mit 8 Bit gibt es 256 Werte, 0 bis 255. Nach 255 geht es bei 0 weiter. Python rechnet mit `255 + 1` dagegen bis 256, weil Python-Ganzzahlen mitwachsen (Termin 07).
 
 </Erklaerung>
 
@@ -184,9 +155,9 @@ Zum Auffrischen auf einen Blick, alles schon aus Termin 03 bis 08 bekannt:
 
 Dein Spiel aus Termin 10 besteht aus zwei Funktionen und einem kurzen Hauptprogramm. Die Funktion `hinweis(geraten, geheim)` bewertet einen Tipp. Die Funktion `spiel()` spielt eine Runde und gibt die Zahl der Versuche zurück. Das Hauptprogramm ruft `anzahl = spiel()` auf. Wer jede Zeile erklären kann, kann das Spiel ändern.
 
-Dein Code liegt nur in diesem Browser. Beim Programmieren in Station 3 lädst du ihn mit dem Knopf „Meinen Code laden“. Hast du ihn nicht, zum Beispiel an einem anderen Gerät oder weil Termin 10 fehlte, nimmst du die Vorlage. Sie ist dasselbe Spiel.
+Dein Code liegt nur in diesem Browser. Bei [Begrenzte Versuche](v12-labor.html#a-grenze) lädst du ihn mit dem Knopf „Meinen Code laden“. Hast du ihn nicht, zum Beispiel an einem anderen Gerät oder weil Termin 10 fehlte, nimmst du die Vorlage. Sie ist dasselbe Spiel.
 
-**Lesen und erklären.** In Station 4 verfolgst du den Ablauf in einer Tabelle. Danach erklärst du deiner Nachbarin dein Spiel in drei Sätzen: Was tut `hinweis`? Was tut `spiel()`? Wann endet das Spiel?
+**Lesen und erklären.** Erklär jemandem neben dir dein Spiel in drei Sätzen: Was tut `hinweis`? Was tut `spiel()`? Wann endet das Spiel?
 
 **Eine Schleife mit zwei Gründen aufzuhören.** Das kennst du aus dem Zahlenraten: `geraten != geheim and versuche < 3` läuft nur weiter, solange beides stimmt. Im Rumpf zählt `versuche = versuche + 1` die Tipps.
 
@@ -219,7 +190,7 @@ Nach dem dritten Tipp stimmt `versuche < 3` nicht mehr, die Schleife endet, und 
 
 </div>
 
-Beim Programmieren in Station 5 baust du das in dein Spiel ein: Nach 7 Tipps ist Schluss. Wer die Zahl trifft, sieht `Gewonnen! Versuche: 4` (mit der Zahl seiner Versuche). Wer sie nicht trifft, sieht `Verloren, die Zahl war 57` (mit der gesuchten Zahl). Die Funktion `spiel()` gibt `versuche` auch nach einer verlorenen Runde zurück.
+Das baust du bei [Begrenzte Versuche](v12-labor.html#a-grenze) in dein Spiel ein: Nach 7 Tipps ist Schluss. Wer die Zahl trifft, sieht `Gewonnen! Versuche: 4` (mit der Zahl seiner Versuche). Wer sie nicht trifft, sieht `Verloren, die Zahl war 57` (mit der gesuchten Zahl). Die Funktion `spiel()` gibt `versuche` auch nach einer verlorenen Runde zurück.
 
 <Hinweis art="merke">
 
@@ -263,7 +234,7 @@ Für den Baustein wird JavaScript benötigt. Er zeigt das Hauptprogramm mit der 
 
 **Was der Baustein zeigt.** Mit dem Startwert 1000 steht nach den drei Runden nacheinander 6, 4 und 4 im Bestwert. Mit dem Startwert 0 steht immer 0 da, denn es gibt nie etwas, das kleiner ist als 0. Die Zeile `if anzahl < bestwert:` ersetzt den Bestwert nur durch etwas Kleineres. Darum muss der Startwert größer sein als alles, was vorkommen kann. Beim Kleinsten startet man groß, beim Größten (wie beim Rekord oben) startet man klein. Hier reicht 1000, denn mehr als 7 Versuche gibt es nie.
 
-Den Plan des Hauptprogramms zeichnest du beim Programmieren in Station 6, den Code schreibst du in Station 7.
+Den Plan des Hauptprogramms zeichnest du bei [Noch einmal und Bestwert planen](v12-labor.html#a-plan), den Code schreibst du bei [Noch einmal und Bestwert](v12-labor.html#a-haupt).
 
 <div class="k-try">
 
@@ -309,7 +280,7 @@ punkte = [7, 3, 9]
 print(punkte)
 ```
 
-<p class="k-small k-muted">Führ das Programm aus. <code>print</code> zeigt die ganze Liste, mit den eckigen Klammern. In diesem Termin stehen nur ganze Zahlen in den Listen: Punkte und Noten.</p>
+<p class="k-small k-muted">Führ das Programm aus. <code>print</code> zeigt die ganze Liste, mit den eckigen Klammern. In der Theorie stehen heute nur ganze Zahlen in den Listen. Texte gehen genauso, dann in Anführungszeichen.</p>
 
 Jeder Wert in der Liste heißt <Begriff e="Ein Wert in der Liste, auch Eintrag genannt.">Element</Begriff>. Jedes Element hat eine Nummer, den <Begriff e="Die Nummer eines Elements.">Index</Begriff>. Mit der Nummer in eckigen Klammern greifst du auf ein Element zu. Wie die Nummern vergeben werden, siehst du im Baustein.
 
@@ -384,21 +355,9 @@ Eine Liste hält mehrere Werte in einer Variablen: `punkte = [7, 3, 9]`. Der Ind
 
 <Abschnitt id="l-selbstcheck" nr="5" titel="Selbstcheck">
 
-Sechs Fragen in den Formen der Klausur: eine Liste lesen und ändern, die Fehlermeldung, der Bestwert, die Schleife mit zwei Gründen aufzuhören. Die Reihenfolge der Fragen und Antworten ist bei jedem Aufruf anders. Rechne im Kopf oder auf Papier, nicht im Editor.
+Drei Fragen in den Formen der Klausur: das letzte Element, eine Liste ändern und der Startwert des Bestwerts. Die Reihenfolge der Fragen und Antworten ist bei jedem Aufruf anders. Rechne im Kopf oder auf Papier, nicht im Editor.
 
 <Quiz id="v12-liste">
-
-<Frage id="element-lesen" typ="num" punkte="3" antwort="15" tol="0" titel="Element lesen">
-
-Es gilt `werte = [4, 8, 15, 16]`. Was gibt `print(werte[2])` aus?
-
-<Erklaerung>
-
-Der Index beginnt bei 0: `werte[0]` ist 4, `werte[1]` ist 8, `werte[2]` ist 15.
-
-</Erklaerung>
-
-</Frage>
 
 <Frage id="letztes-element" typ="mc" punkte="3" titel="Letztes Element">
 
@@ -435,23 +394,6 @@ Erst wird `8 + 1` gerechnet, dann kommt 9 an die Stelle 0.
 
 </Frage>
 
-<Frage id="fehlermeldung" typ="mc" punkte="3" titel="Fehlermeldung">
-
-Die Liste `werte` hat vier Elemente. Welche Meldung gibt `print(werte[4])`?
-
-- [x] `IndexError`
-- `NameError`
-- `SyntaxError`
-- `ValueError`
-
-<Erklaerung>
-
-Die Nummern gehen nur von 0 bis 3. `IndexError: list index out of range` heißt: Diese Nummer gibt es nicht.
-
-</Erklaerung>
-
-</Frage>
-
 <Frage id="startwert-des-bestwerts" typ="mc" punkte="4" titel="Startwert des Bestwerts">
 
 Der Bestwert soll die kleinste Zahl von Versuchen merken. Warum startet `bestwert` bei 1000 und nicht bei 0?
@@ -469,73 +411,29 @@ Der Bestwert soll die kleinste Zahl von Versuchen merken. Warum startet `bestwer
 
 </Frage>
 
-<Frage id="zwei-gruende-zum-aufhoeren" typ="num" punkte="3" antwort="5" tol="0" titel="Zwei Gründe zum Aufhören">
-
-Die Schleife heißt `while geraten != geheim and versuche < 5:`. Wie viele Tipps verlangt das Spiel höchstens?
-
-<Erklaerung>
-
-Nach dem fünften Tipp stimmt `versuche < 5` nicht mehr, die Schleife endet.
-
-</Erklaerung>
-
-</Frage>
-
 </Quiz>
 
 </Abschnitt>
 
 <Weiter ziel="v12-labor.html">
 
-Jetzt bist du dran. Beim Programmieren rechnest du auf Papier nach, lädst dein Spiel, begrenzt die Versuche, zeichnest und schreibst „Noch einmal und Bestwert“ und arbeitest zum ersten Mal mit einer Liste. An zwei Stationen kommt ein kurzes Video dazu. Pflicht zu Hause: Werkzeugkasten, Selbstcheck und die Aufgaben unter „Zu Hause weiter“. Die Aufgabe „Liste verfolgen“ ist das Warm-up von Termin 13.
+Jetzt bist du dran: Dein Zahlenraten wartet, und danach kommt die erste Liste.
 
 </Weiter>
 
-<Dozent titel="Für Dozierende: Ablauf des Termins (125 Minuten) und Ausblick">
+<Dozent titel="Ablauf Termin 12">
 
-<p class="k-small k-muted">Vier Blöcke: einer Theorie (T7 Auffrischer, 1 von 1) und drei Programmieren (P6 Auffrischer, Teil 1 und 2, und P7 Listen, Teil 1 von 6). Termin 12 ist der erste des 2. Semesters, nach rund drei Monaten Praxisphase. Der letzte Termin davor war Termin 11 „Geheimbotschaften“; nichts hier setzt ihn voraus. Jeder Block à 30 Minuten verplant höchstens 28 Minuten, der letzte (25 Minuten) höchstens 24; die Minuten eines Abschnitts enthalten das Zeigen der genannten Karte. Die Theorie ist zum Zeigen und Nachlesen, geübt wird unter <a href="v12-labor.html">Programmieren</a>. Die Videos laufen nicht im Termin. Baustein „Byte-Werkstatt“ in Block 1, „Bestwert merken“ in Block 3 und „Liste mit Fächern“ in Block 4; Block 2 hat keinen Baustein.</p>
+**Vorab:** Erster Termin nach der Praxisphase. Wer lange nicht programmiert hat, ist in Ordnung.
 
-<p class="k-small k-muted">Das Warm-up auf dem Beamer ist ein Papierprogramm aus dem 1. Semester, nicht bewertet, zu zweit erlaubt:</p>
+1. **Theorie:** Quiz [Auffrischer](v12-auffrischer-und-listen.html#auffrischer) allein, meistverfehlte Frage auflösen. Dann „Byte-Werkstatt“ zeigen. Frage: Was ergibt ein Byte XOR sich selbst?
+2. **Spiel auspacken:** [Begrenzte Versuche](v12-labor.html#a-grenze) starten, alle spielen einmal. Frage: Wann hört die Schleife auf? „Kurz erklärt“ zeigen, dann alle selbst.
+3. **Erste Liste:** „Liste mit Fächern“ in der Theorie, Vermutung einholen. Dann [Liste verfolgen](v12-labor.html#t-3) und [Liste lesen und ändern](v12-labor.html#a-liste).
+4. **Selbst weiter:** [Buchse](v12-labor.html#a-buchse) am Beamer starten, dann eigenes Tempo. Zum Schluss [Bestellung ausliefern](v12-labor.html#roboter-2) zeigen, sie ist das Ziel.
 
-```python data-run="no"
-def wertung(zahl):
-    if zahl == 6:
-        return 10
-    elif zahl % 2 == 0:
-        return 2
-    else:
-        return 0
+**Wird es knapp**
 
-summe = 0
-for wurf in range(1, 7):
-    summe = summe + wertung(wurf)
-print(summe)
-```
-
-<p class="k-small k-muted">Auflösung: <code>wertung(4)</code> ergibt 2, <code>wertung(5)</code> ergibt 0, <code>wertung(6)</code> ergibt 10, der Rumpf der Schleife läuft 6 Mal, das Programm gibt 14 aus, nämlich 0 + 2 + 0 + 2 + 0 + 10.</p>
-
-<div class="k-tablewrap">
-<table class="k-plan">
-<thead><tr><th scope="col">Minuten</th><th scope="col">Wo</th><th scope="col">Was zu tun ist</th></tr></thead>
-<tbody>
-<tr><td>0–10</td><td>Papier, Beamer</td><td><strong>Warm-up.</strong> Das Papierprogramm mit <code>wertung</code> und <code>for</code> (5), Auflösung (2). Ankommen: Wer hat in drei Monaten programmiert, wer gar nicht? Beides ist in Ordnung (3).</td></tr>
-<tr><td>10–40</td><td>Theorie 1, Programmieren 2</td><td><strong>Theorie: Auffrischer.</strong> Einstieg (2). Auffrischer-Quiz, 6 Fragen allein (8). Auflösung der meistverfehlten Fragen am Beamer (3). Papier: Station 2 (8). Baustein „Byte-Werkstatt“ mit Vermutung (5). Merkzettel (1). Verplant: 27.</td></tr>
-<tr><td>40–70</td><td>Theorie 2, Programmieren 3, 4, 5</td><td><strong>Programmieren 1: Zahlenraten wieder auspacken.</strong> Das Spiel am Beamer in drei Sätzen (2). Spiel laden und starten, Station 3 (4). Ablauf verfolgen, Station 4 (7). Erkläre deinem Nachbarn dein Spiel (2). Vorhersage „Zwei Gründe aufzuhören“ (3). Begrenzte Versuche, Station 5 (9). Verplant: 27.</td></tr>
-<tr><td>70–100</td><td>Theorie 3, Programmieren 6, 7</td><td><strong>Programmieren 2: Noch einmal und Bestwert.</strong> Das Beispiel „Rekord“ am Beamer, nur Code, eine Frage (2). Baustein „Bestwert merken“ mit Vermutung (6). Plan zeichnen, Station 6 (8). Code zum Plan mit Gerüst, Station 7 (9). Vorhersage „for oder while“ und Läufe am Beamer (2). Verplant: 27.</td></tr>
-<tr><td>100–125</td><td>Theorie 4, Programmieren 8, 9</td><td><strong>Programmieren 3: die erste Liste.</strong> Brücke „viele Werte, ein Name“ (2). Anlegen am Beamer ohne Index (2). Baustein „Liste mit Fächern“ mit Vermutung (5). Index und <code>len</code> am Beamer (2). Liste lesen, Station 8 (5). Vorhersage „Liste ändern“ (1). Liste ändern, Station 9 (5). Auftrag für zu Hause, 45 Minuten Pflicht, und Ausblick auf Termin 13 (2). Verplant: 24.</td></tr>
-</tbody>
-</table>
-</div>
-
-<p class="k-small k-muted">Wenn die Zeit knapp wird: Im Block 10–40 wird zuerst der Baustein „Byte-Werkstatt“ nur vorgeführt (5 auf 2 Minuten), dann entfällt der Merkzettel (er steht in der Lerneinheit), dann werden Zeile 5 bis 8 der Papieraufgabe zu Hause gemacht. Im Block 40–70 entfällt zuerst das Gespräch zu zweit, dann die Vorhersage; Station 5 hat Vorrang, weil Station 7 auf ihr aufbaut. Im Block 70–100 wird das Beispiel „Rekord“ gelesen statt vorgeführt, dann entfällt die Vorhersage „for oder while“; der Baustein und die Stationen 6 und 7 bleiben. Wer Station 7 nicht schafft, baut zu Hause nach; die Musterlösung ist ab dem Tag nach der Vorlesung sichtbar. Die Pflicht zu Hause wächst dann auf 55 Minuten, das wird ausdrücklich gesagt. Im letzten Block gilt: Station 8 hat Vorrang vor Station 9. Der Baustein „Liste mit Fächern“ geht beiden nur vor, wenn die Zeit für alles reicht. Die Vermutung zum Baustein „Liste mit Fächern“ bleibt immer, weil sie den Index ab 0 erklärt. Ausblick und Auftrag bleiben immer im Termin.</p>
-
-<p class="k-small k-muted">Die drei Klausurformen im Termin: Plan zeichnen (Station 6), Plan in Code übertragen (Station 7), Code lesen (Station 4, die Vorhersagen in Block 2 bis 4, Station 8). Zu Hause kommen dazu: Plan in Code im Klausurmodus („Bestzeit mit for“), Liste verfolgen („Zu Hause weiter“), Fehler finden (Training 4).</p>
-
-<p class="k-small k-muted"><strong>Bestwert und verlorene Runde.</strong> Eine verlorene Runde zählt mit 7 Versuchen, weil <code>spiel()</code> auch dann <code>versuche</code> zurückgibt. Sie kann den Bestwert nur setzen, wenn es die erste Runde ist und <code>bestwert</code> noch 1000 ist. Das ist bewusst einfach, mit einer einzigen Bedingung. Nur auf Nachfrage erklären. Der Bestwert ist die Vorstufe zum „Minimum selbst suchen“ in Termin 13: derselbe Gedanke, dann auf einer Liste.</p>
-
-<p class="k-small k-muted"><strong>Ausblick (im Auftrag zu Hause).</strong> Nächste Woche geht eine Schleife durch die Liste. Dann lassen sich 100 Werte summieren und das Minimum finden, so wie du es heute für den Bestwert gemacht hast. Das Warm-up von Termin 13 ist die Aufgabe „Liste verfolgen“ aus diesem Termin.</p>
-
-<p class="k-small k-muted">Wie weit die Gruppe mit den Aufgaben ist und an welcher Aufgabe sie hängt, zeigt vor dem nächsten Termin die Seite „Dozent“ (in der App-Leiste links). Gezählt wird dort nur, wer mit Konto lernt. Die Extra-Aufgaben am Ende sind freiwillig und zählen dort nicht mit.</p>
+- „Bestwert merken“ nur vorführen, den Plan und das Programm dazu zu Hause.
+- Das Auffrischer-Quiz als Hausaufgabe, „Byte-Werkstatt“ kurz zeigen.
 
 </Dozent>
 
