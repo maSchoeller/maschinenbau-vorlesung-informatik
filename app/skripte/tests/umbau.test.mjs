@@ -117,13 +117,14 @@ test('<Dozent> steht nicht auf der Seite, sondern wandert in den Ablaufplan; Ver
   }
 });
 
-/* ── Lernstand aus der Zeit vor dem Umbau ──
-   Festgehalten mit dem Stand 0d49ec3 (vor dem Umbau): Abschnitte, prüfbare Kennungen und Quiz von V01 bis V04. */
+/* ── Lernstand aus der Zeit vor den Umbauten ──
+   Abschnitte, Kennungen und Quiz von V01 bis V04 tragen die Namen des ersten Standes (0d49ec3), damit Gelöstes gelöst bleibt.
+   `weg`: dort gestrichene Aufgaben. Ihr Stand bleibt gespeichert, zählt aber nicht mehr. */
 const VORHER = {
-  V01: { quiz: 'v01', abschnitte: 'ablauf pap variablen eingabe selbstcheck', A: 'w-trace w-plan w-parsons w-luecken w-eigene', B: 'tr-1 tr-2 tr-3 tr-4 tr-5 tr-6' },
-  V02: { quiz: 'v02', abschnitte: 'wahr-falsch raute if-else f-string selbstcheck', A: 'w-trace w-plan w-parsons w-luecken w-eigene', B: 'tr-1 tr-2 tr-3 tr-4 tr-5' },
-  V03: { quiz: 'v03', abschnitte: 'und-oder elif and-or tabelle verschachtelt selbstcheck', A: 'w-trace w-plan w-parsons w-luecken w-eigene w-grenzen', B: 'tr-1 tr-2 tr-3 tr-4 tr-5 tr-6 tr-7 tr-8' },
-  V04: { quiz: 'v04', abschnitte: 'text-formel gleichwertig tabelle-formel while eingabe selbstcheck', A: 'w-trace w-plan w-parsons w-luecken w-eigene w-ende', B: 'tr-1 tr-2 tr-3 tr-4 tr-5 tr-6 tr-7' },
+  V01: { quiz: 'v01', abschnitte: 'ablauf pap variablen eingabe selbstcheck', aufgaben: 'w-trace w-plan w-luecken w-eigene tr-5 tr-4 tr-6 rw-1 rw-2', weg: 'w-parsons tr-1 tr-2 tr-3' },
+  V02: { quiz: 'v02', abschnitte: 'wahr-falsch raute if-else f-string selbstcheck', aufgaben: 'w-trace w-plan w-luecken w-eigene tr-4 tr-3 tr-5 rw-1 rw-2', weg: 'w-parsons tr-1 tr-2' },
+  V03: { quiz: 'v03', abschnitte: 'und-oder elif and-or tabelle verschachtelt selbstcheck', aufgaben: 'w-trace w-plan w-eigene w-luecken tr-1 tr-3 w-grenzen tr-5 rw-1 rw-2', weg: 'w-parsons tr-2 tr-4 tr-6 tr-7 tr-8' },
+  V04: { quiz: 'v04', abschnitte: 'text-formel gleichwertig tabelle-formel while eingabe selbstcheck', aufgaben: 'w-trace w-plan w-eigene w-luecken tr-2 tr-3 w-ende tr-7 rw-1 rw-2', weg: 'w-parsons tr-1 tr-4 tr-5 tr-6' },
 };
 const liste = (s) => s.split(' ');
 
@@ -159,19 +160,19 @@ const eimer = (ids) => Object.fromEntries(ids.map((i) => [i, 1]));
 const j = (x) => JSON.parse(JSON.stringify(x));   /* andere vm-Welt */
 
 for (const [nr, alt] of Object.entries(VORHER)) {
-  test(`Alter Lernstand ${nr}: Kennungen, Zahlen und Status wie vor dem Umbau`, () => {
+  test(`Alter Lernstand ${nr}: Gelöstes bleibt gelöst, Gestrichenes zählt nicht`, () => {
     const t = lektion(nr);
-    const abschnitte = liste(alt.abschnitte), a = liste(alt.A), b = liste(alt.B), alle = [...a, ...b];
+    const abschnitte = liste(alt.abschnitte), alle = liste(alt.aufgaben), weg = liste(alt.weg);
     assert.deepEqual(t.abschnitte.map((x) => x.id), abschnitte);
     assert.deepEqual(t.aufgaben.flatMap((x) => x.pruefbar), alle);
-    for (const x of t.aufgaben) for (const id of x.pruefbar) assert.equal(x.teil, a.includes(id) ? 'A' : 'B', id);
+    for (const x of t.aufgaben) assert.equal(x.teil, 'P', x.id);
     assert.equal(t.quizze[0].id, alt.quiz, 'der Quizstand quiz-<id> bleibt lesbar');
 
     const k = nr.toLowerCase();
     const halb = {
       [`inf-mb/${k}/done`]: eimer(abschnitte.slice(0, 2)),
-      [`inf-mb/${k}/aufg`]: eimer([a[0], a[1], b[0], 'k-1']),
-      [`inf-mb/${k}/begonnen`]: eimer([a[2]]),
+      [`inf-mb/${k}/aufg`]: eimer([alle[0], alle[1], alle[4], ...weg, 'k-1']),
+      [`inf-mb/${k}/begonnen`]: eimer([alle[2]]),
       [`inf-mb/${k}/quiz-${alt.quiz}`]: { got: 3, total: 5 },
     };
     const s = fortschritt(halb).termin(t);

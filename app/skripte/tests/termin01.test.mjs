@@ -37,7 +37,7 @@ test('Schachteln: erst rechts ausrechnen, dann links ablegen; die andere Schacht
   assert.deepEqual(w, { a: 6, b: 10 });
 });
 
-test('Seiten von Termin 01: fünf Abschnitte, drei Bausteine, Quiz ohne Nummern im Titel, Labor mit Teil A und B', () => {
+test('Seiten von Termin 01: fünf Abschnitte, drei Bausteine, Quiz ohne Nummern im Titel, neun Aufgaben in einer Liste', () => {
   const le = zerlege('lektionen/v01-ablauf-und-erste-programme.html', { videoBasis: '' }).inhalt;
   assert.equal((le.match(/class="k-section" id=/g) || []).length, 5);
   for (const n of ['eva', 'papschritt', 'schachteln']) assert.ok(le.includes(`data-explorable="${n}"`), n);
@@ -46,8 +46,7 @@ test('Seiten von Termin 01: fünf Abschnitte, drei Bausteine, Quiz ohne Nummern 
   for (const t of titel) assert.doesNotMatch(t, /^(T|Frage)\s*\d/, 'Fragen werden gemischt: keine Nummer im Titel');
   assert.doesNotMatch(le, /Wissens-Ampel|k-ampel/, 'die Wissens-Ampel entfällt');
   const lab = zerlege('lektionen/v01-labor.html', { videoBasis: '' }).inhalt;
-  assert.equal((lab.match(/data-part="A"/g) || []).length, 8);
-  assert.equal((lab.match(/data-part="B"/g) || []).length, 6);
-  assert.ok(/id="a-werkzeugkasten"[\s\S]*id="lab-toolbox"/.test(lab), 'Werkzeugkasten in der ersten Station');
-  assert.equal((lab.match(/class="pap-wrap"/g) || []).length, 5, 'Pläne zu Beispiel, Zeilen ordnen, eigener Aufgabe und zwei Trainingsaufgaben');
+  assert.equal((lab.match(/data-part="P"/g) || []).length, 9);
+  assert.doesNotMatch(lab, /data-part="[ABK]"|a-werkzeugkasten/);
+  assert.match(lab, /id="a-plan"[\s\S]*Kurz erklärt: Vom Plan zum Programm, vorgerechnet[\s\S]*id="a-luecken"/, 'das Beispiel steht aufklappbar beim ersten Plan');
 });
