@@ -1782,7 +1782,6 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
       felder.forEach(function (f) {
         var an = f === n;
         f.inp.classList.toggle('is-weiter', an);
-        f.inp.parentNode.classList.toggle('is-weiter', an);
         if (an) f.inp.setAttribute('aria-description', 'Weiter hier'); else f.inp.removeAttribute('aria-description');
       });
     }
