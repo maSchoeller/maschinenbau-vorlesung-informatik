@@ -41,6 +41,8 @@
 
 /* sprung */
 .v06-sprung__code { margin: 0; font-weight: 500; }
+/* schmale Lesespalte: 13 Kästen passen nicht nebeneinander, sonst laufen 10, 11 und 12 ineinander */
+@container baustein (max-width: 420px) { .v06-sprung__feld { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); } }
 
 /* xorschrift */
 .v06-wort { width: 8.5em; text-transform: uppercase; }

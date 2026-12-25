@@ -1,16 +1,9 @@
-# Alle Lager sind gleich groß, die grauen Felder liegen jedes Mal anders.
+# Zwei Hallen mit verschiedener Breite.
 
-def negativ(lager):
-    soll = {}
-    for spalte in range(1, lager.spalten + 1):
-        for reihe in range(1, lager.zeilen + 1):
-            soll[(spalte, reihe)] = "weiss" if lager.farben.get((spalte, reihe)) == "grau" else "grau"
-    return soll
+def test_alles_blau():
+    """Jedes Feld ist blau"""
+    pruefe_farben(lambda lager: {(s, z): "blau" for s in range(1, lager.spalten + 1) for z in range(1, lager.zeilen + 1)})
 
-def test_ohne_abbruch():
-    """Der Roboter fährt ohne anzustoßen"""
-    pruefe_ohne_abbruch()
-
-def test_negativ():
-    """Jedes graue Feld ist jetzt weiß, jedes andere grau"""
-    pruefe_farben(negativ)
+def test_kurz():
+    """Höchstens 16 Befehlszeilen"""
+    pruefe_zeilen(16)
