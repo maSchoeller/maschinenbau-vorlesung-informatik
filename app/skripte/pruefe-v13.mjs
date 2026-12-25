@@ -1,5 +1,5 @@
 /* =============================================================
-   pruefe-v13.mjs – Bedienung der Bausteine nachbar, merker und wort im Browser (Termin 13)
+   pruefe-v13.mjs – Termin 13 im Browser: Bausteine nachbar, merker und wort, Bolzen in 3D und die Roboteraufgaben
    Aufruf:  node skripte/pruefe-v13.mjs [Ausgabeordner, Standard: dist]   (erst bauen)
    Startet einen kleinen statischen Server, kein Emulator nötig. Chromium, 1440×900.
    Die Lerneinheit wird im Ordner lektionen/ gesucht (Datei beginnt mit v13-, ist nicht das Labor).
@@ -22,7 +22,7 @@ if (!fs.existsSync(WURZEL)) { console.error('Ausgabeordner fehlt: ' + WURZEL); p
 const SEITEN = path.join(WURZEL, 'lektionen');
 const seite = fs.existsSync(SEITEN) ? fs.readdirSync(SEITEN).find((n) => /^v13-.*\.html$/.test(n) && !/labor/.test(n)) : null;
 if (!seite) { console.error('Lerneinheit von Termin 13 nicht gefunden in ' + SEITEN); process.exit(2); }
-const TYPEN = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' };
+const TYPEN = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.zip': 'application/zip', '.whl': 'application/zip', '.py': 'text/plain; charset=utf-8' };
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]);
   if (p.endsWith('/')) p += 'index.html';
@@ -33,6 +33,7 @@ const server = http.createServer((req, res) => {
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const BASIS = 'http://127.0.0.1:' + server.address().port;
+const QUELLE = path.join(HIER, '..', 'inhalte', 'v13', 'labor');
 
 const ok = [], fehler = [];
 function pruefe(b, text, info) {
@@ -175,6 +176,34 @@ try {
     const t = (await l.innerText()).replace(/^–$/gm, '');
     pruefe(!/[—]|\s–\s/.test(t), 'kein Gedankenstrich im Baustein ' + name);
   }
+  console.log('\n== Programmieren: Roboter und 3D');
+  const aufgabe = (id) => p.locator(`.a-task[data-id="${id}"]`);
+  const setze = (id, code) => p.evaluate(([i, c]) => window.KursEditor.setValue(document.querySelector(`.a-task[data-id="${i}"] textarea`), c), [id, code]);
+  const fertig = (id) => p.waitForFunction((i) => { const b = [...document.querySelectorAll(`.a-task[data-id="${i}"] button`)].find((x) => x.textContent === 'Prüfen'); return b && !b.disabled; }, id, { timeout: 120000 });
+  const ergebnisText = (id) => aufgabe(id).locator('.a-results, .a-banner').first().innerText();
+  const BESTANDEN = /(?:Alle \d+ Tests|Test) bestanden/;
+  for (const [id, station, lager] of [['d-1', 'a-bolzen', 0], ['rw-1', 'roboter-1', 4], ['rw-2', 'roboter-2', 3]]) {
+    await p.goto(BASIS + '/lektionen/v13-labor.html#' + station);
+    await aufgabe(id).locator('.cm-editor').waitFor({ timeout: 30000 });
+    if (lager) pruefe(await aufgabe(id).locator('svg.kr-bild .kr-figur').count() === 1, id + ': Lager ist vor dem ersten Lauf gezeichnet');
+    else {
+      await aufgabe(id).getByRole('button', { name: 'Ausführen', exact: true }).click();
+      await fertig(id);
+      await aufgabe(id).locator('.v3d__info').waitFor({ timeout: 60000 });
+      await aufgabe(id).locator('canvas:visible').first().waitFor({ timeout: 60000 }).catch(() => {});
+      pruefe(await aufgabe(id).locator('canvas:visible').count() === 1, id + ': die Vorlage zeigt die Bolzen', await aufgabe(id).locator('.v3d__info').innerText());
+      pruefe(await aufgabe(id).locator('img[src*="v13-d-1"]').evaluate((i) => i.naturalWidth > 0), id + ': Zielbild ist geladen');
+    }
+    await aufgabe(id).getByRole('button', { name: 'Prüfen', exact: true }).click();
+    await fertig(id);
+    pruefe(!BESTANDEN.test(await ergebnisText(id)), id + ': Vorlage besteht nicht');
+    await setze(id, fs.readFileSync(path.join(QUELLE, id + '.solution.py'), 'utf8'));
+    await aufgabe(id).getByRole('button', { name: 'Prüfen', exact: true }).click();
+    await fertig(id);
+    await p.waitForFunction((i) => /(?:Alle \d+ Tests|Test) bestanden/.test((document.querySelector(`.a-task[data-id="${i}"] .a-results, .a-task[data-id="${i}"] .a-banner`) || {}).textContent || ''), id, { timeout: 60000 }).catch(() => {});
+    pruefe(BESTANDEN.test(await ergebnisText(id)), id + ': Lösung besteht', (await ergebnisText(id)).slice(0, 300));
+  }
+
   pruefe(probleme.length === 0, 'keine Skriptfehler', probleme.slice(0, 3));
 } finally { await browser.close(); server.close(); }
 console.log(fehler.length ? `\n${fehler.length} von ${ok.length + fehler.length} Prüfungen fehlgeschlagen.` : `\n${ok.length} von ${ok.length} Prüfungen bestanden.`);

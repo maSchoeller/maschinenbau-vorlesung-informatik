@@ -1,6 +1,6 @@
 ---
 titel: "Termin 13 · Programmieren · Informatik Maschinenbau"
-beschreibung: "Programmieren zu Termin 13: eine Liste durchgehen, Durchschnitt, Würfe sammeln, kleinste und größte Temperatur mit dem Merker. Mit Aufgaben für zu Hause und den Knobelaufgaben „Die längste Serie“ und „Der zweitgrößte Wert“."
+beschreibung: "Programmieren zu Termin 13: eine Liste durchgehen, mit append füllen, Mittelwert, Merker für den kleinsten und größten Wert, Bolzen in 3D sortieren und zwei Roboteraufträge."
 body:
   data-lesson: V13
   data-page: labor
@@ -25,55 +25,46 @@ skripte:
   - ../assets/js/pap-breite.js
 ---
 
-<Labor nr="V13" zuhause="44" name="Termin 13" lerneinheit="v13-ki-und-listen.html">
+<Labor nr="V13" name="Termin 13" lerneinheit="v13-ki-und-listen.html">
 
-<Station id="a-werkzeugkasten" titel="Werkzeugkasten" teil="A" min="5">
+<Station id="t-1" titel="Liste durchgehen von Hand" sterne="1">
 
-<p class="l-task__intro">Vier Karten. Pflicht zu Hause: Ablauf verfolgen: Summe über eine Liste, Fehler finden: Das größte Element, Selbstcheck und die Aufgaben unter „Zu Hause weiter“. Alles aus Termin 02 bis 12 gilt weiter. Jeder Codeblock läuft: Ändere etwas und führ ihn aus. Den Werkzeugkasten erreichst du von jeder Aufgabe aus in der Befehls-Bibliothek oben rechts.</p>
+<Kurz titel="for über eine Liste">
 
-<Video name="v12-python" titel="Python-Werkzeugkasten: Durch die Liste" fehlt="Video folgt. Bis dahin: Lies die Karten und probier jeden Codeblock aus.">
-
-Python-Werkzeugkasten: Durch die Liste. Untertitel sind eingeschaltet (Deutsch).
-
-</Video>
-
-<Werkzeugkasten>
-
-<Syntaxkarte id="sk-for-liste" nr="1" titel="Schleife über eine Liste">
-
-```python
+```python data-run="no"
 punkte = [7, 3, 9]
 for p in punkte:
     print(p + 1)
 ```
 
 - Ausgabe: `8`, `4`, `10`.
-- Gelesen heißt `for p in punkte:` „für jedes p in punkte“. Der Rumpf läuft einmal je Element.
+- `for p in punkte:` heißt „für jedes p in punkte“. Der Rumpf läuft einmal je Element.
 - `p` ist der Wert des Elements, nicht sein Index.
 
-</Syntaxkarte>
+</Kurz>
 
-<Syntaxkarte id="sk-mittelwert" nr="2" titel="Mittelwert">
+<p class="l-task__intro">Die Schleife läuft über die Liste <code class="k-i">werte</code> und zählt alles zusammen. Rechne auf Papier und prüf dann hier. Der Mittelwert ist die Summe geteilt durch die Zahl der Elemente.</p>
 
-```python
-noten = [2, 1, 3, 2, 4]
+```python data-run="no"
+werte = [5, 8, 2, 6]
 summe = 0
-for n in noten:
-    summe = summe + n
-schnitt = summe / len(noten)
-print(f"Durchschnitt: {schnitt:.2f}")
+for w in werte:
+    summe = summe + w
 ```
 
-- Ausgabe: `Durchschnitt: 2.40`.
-- `len(noten)` ist die Zahl der Elemente.
-- `summe = 0` steht vor der Schleife. Die Division steht nach der Schleife.
-- Bei einer leeren Liste wäre `len(noten)` gleich 0, und Python meldet `ZeroDivisionError`.
+<Aufgabe art="trace" id="l-tr-1">
 
-</Syntaxkarte>
+<Daten datei="labor/l-tr-1.daten.json" />
 
-<Syntaxkarte id="sk-append" nr="3" titel="Liste füllen">
+</Aufgabe>
 
-```python
+</Station>
+
+<Station id="a-wuerfe" titel="Würfe sammeln" sterne="1">
+
+<Kurz titel="append">
+
+```python data-run="no"
 zahlen = []
 zahlen.append(5)
 zahlen.append(2)
@@ -81,114 +72,11 @@ print(zahlen)
 ```
 
 - Ausgabe: `[5, 2]`.
-- `[]` ist die leere Liste. `append` hängt einen Wert hinten an.
-- Eine Eingabe sammelst du in zwei Zeilen: erst `zahl = int(input("Zahl: "))`, dann `zahlen.append(zahl)`.
+- `[]` ist die leere Liste.
+- `append` hängt einen Wert hinten an.
+- Eine Eingabe sammelst du in zwei Zeilen: erst einlesen, dann anhängen.
 
-</Syntaxkarte>
-
-<Syntaxkarte id="sk-merker" nr="4" titel="Merker">
-
-```python
-werte = [5, 3, 8, 1, 9, 2]
-kleinste = werte[0]
-for w in werte:
-    if w < kleinste:
-        kleinste = w
-print(kleinste)
-```
-
-- Ausgabe: `1`.
-- Der Merker beginnt mit dem ersten Element der Liste, nicht mit einer festen Zahl wie 0.
-- Er wird nur ersetzt, wenn ein Wert kleiner ist. Für das Maximum drehst du das Vergleichszeichen um.
-
-</Syntaxkarte>
-
-</Werkzeugkasten>
-
-</Station>
-
-<Station id="a-trace" titel="Ablauf verfolgen: Summe über eine Liste" teil="A" sterne="1" min="4">
-
-<p class="l-task__intro">Das Programm summiert die Werte einer Liste. Verfolge es Durchlauf für Durchlauf: Trag nach jedem Durchlauf ein, welchen Wert `w` hat und wie groß `summe` ist.</p>
-
-```python data-run="no"
-werte = [6, 2, 9, 5]
-summe = 0
-for w in werte:
-    summe = summe + w
-```
-
-<Aufgabe art="trace" id="l-trace" titel="Summe über eine Liste">
-
-<Daten datei="labor/l-trace.daten.json" />
-
-</Aufgabe>
-
-</Station>
-
-<Station id="a-plan" titel="Plan zeichnen: Durchschnitt der Noten" teil="A" sterne="2" min="7">
-
-<p class="l-task__intro">Die Noten einer Klausur stehen in einer Liste. Die Liste steht schon im Editor. Du zeichnest den Rest des Plans. „Prüfen“ führt deinen Plan mit anderen Listen aus.</p>
-
-<Aufgabe art="pap-zeichnen" id="l-plan" titel="Durchschnitt der Noten" data-timeout="8000" data-erlaubt="op,out,for" data-ohne-code>
-
-Die Noten einer Klausur stehen in der Liste `noten`. Zeichne den Plan, der den Durchschnitt ausgibt, zum Beispiel `Durchschnitt: 2.40`. Die Liste in der ersten Operation ändert sich nicht.
-
-<Python rolle="tests" datei="labor/l-plan.tests.py" />
-
-<Daten datei="labor/l-plan.start.json" rolle="start" />
-
-<Daten datei="labor/l-plan.solution.json" rolle="solution" />
-
-<Tipps>
-
-1. Was passiert vor der Schleife, was für jedes Element, was danach?
-2. Die Raute heißt „n in noten“. In den Rumpf kommt nur das Aufsummieren.
-3. Der Mittelwert steht nach der Schleife und teilt durch `len(noten)`.
-
-</Tipps>
-
-</Aufgabe>
-
-</Station>
-
-<Station id="a-code" titel="Code zum Plan: Durchschnitt" teil="A" sterne="2" min="8">
-
-<p class="l-task__intro">Jetzt wird dein Plan zu Code. Zeile 1 steht schon da und bleibt, wie sie ist: Die Tests setzen eigene Listen ein. Das Gerüst sagt dir, was jede Zeile tun soll.</p>
-
-<Aufgabe art="code" id="l-code" titel="Durchschnitt" data-mode="programm" data-loesung-nach-tipps="ja">
-
-<div class="a-task__text">
-
-Übertrage deinen Plan in Code. Die Zeile mit der Liste nicht ändern. Das Programm zeigt den Durchschnitt der Noten mit zwei Nachkommastellen, zum Beispiel `Durchschnitt: 2.40`.
-
-</div>
-
-<Editor datei="labor/l-code.vorlage.py" aria-label="Python-Code: Durchschnitt" />
-
-<Python rolle="tests" datei="labor/l-code.tests.py" />
-
-<Python rolle="solution" datei="labor/l-code.solution.py" />
-
-<Tipps>
-
-1. Der Plan von Station 3, Zeile für Zeile.
-2. Die Schleifenzeile heißt `for n in noten:` und endet mit einem Doppelpunkt.
-3. Der Plan „Durchschnitt der Punkte“ und der Code darunter in Abschnitt 2 der Theorie und Karte 2.
-
-</Tipps>
-
-</Aufgabe>
-
-<Video name="v12-beispiel" titel="Durchschnitt Schritt für Schritt" fehlt="Video folgt. Bis dahin: Lies die Musterlösung Zeile für Zeile, sobald sie sich öffnet.">
-
-Durchschnitt Schritt für Schritt. Schau das Video erst an, wenn du Station 4 selbst versucht hast. Untertitel sind eingeschaltet (Deutsch).
-
-</Video>
-
-</Station>
-
-<Station id="a-wuerfe" titel="Würfe sammeln" teil="A" sterne="1" min="5">
+</Kurz>
 
 <p class="l-task__intro">Der Rechner würfelt fünfmal und sammelt die Würfe in einer Liste. Setz die vier Lücken ein.</p>
 
@@ -210,7 +98,7 @@ print(@@wuerfe@@)
 
 1. Eine leere Liste hat nichts zwischen den Klammern.
 2. Wie oft läuft die Schleife?
-3. Karte 3 und das Beispiel mit den drei Eingaben in Abschnitt 3 der Theorie.
+3. Schau in „Kurz erklärt“: Welcher Befehl hängt an, und was steht am Anfang?
 
 </Tipps>
 
@@ -218,29 +106,25 @@ print(@@wuerfe@@)
 
 </Station>
 
-<Station id="a-temperatur" titel="Kleinste und größte Temperatur" teil="A" sterne="2" min="9">
+<Station id="a-plan" titel="Mittlerer Durchmesser" sterne="2">
 
-<p class="l-task__intro">Jetzt gibt es nur ein Gerüst aus Kommentaren. Du sammelst erst, dann suchst du. Nimm weder `min` noch `max`: Das baust du jetzt selbst.</p>
+<p class="l-task__intro">Eine Prüferin misst an mehreren Bolzen den Durchmesser in Millimetern. Am Ende will sie den Mittelwert wissen.</p>
 
-<Aufgabe art="code" id="w-temperatur" titel="Kleinste und größte Temperatur" data-mode="programm" data-loesung-nach-tipps="ja">
+<Aufgabe art="pap-zeichnen" id="l-messplan" data-timeout="8000" data-erlaubt="in,out,op,for" data-ohne-code>
 
-<div class="a-task__text">
+Zeichne den Plan. Er liest zuerst die Zahl der Messungen (mindestens 1), dann jeden Durchmesser (auch mit Kommastellen) und gibt am Ende einmal den Mittelwert aller Durchmesser aus. Die ersten zwei Symbole stehen schon da. „Prüfen“ führt deinen Plan mit anderen Messwerten aus. Geprüft wird der Mittelwert.
 
-Das Programm liest erst die Zahl der Tage, dann die Tageshöchsttemperatur jedes Tages (ganze Grad, auch unter 0). Es sammelt die Werte in einer Liste und zeigt zwei Zeilen. Bei 5 Tagen mit 4, -3, 8, 0 und 2 zeigt es zum Beispiel `Kleinste: -3` und `Größte: 8`. Geprüft werden die beiden Zahlen, nicht der Wortlaut. Der Merker beginnt mit dem ersten Element der Liste.
+<Python rolle="tests" datei="labor/l-messplan.tests.py" />
 
-</div>
+<Daten datei="labor/l-messplan.start.json" rolle="start" />
 
-<Editor datei="labor/w-temperatur.vorlage.py" aria-label="Python-Code: Kleinste und größte Temperatur" />
-
-<Python rolle="tests" datei="labor/w-temperatur.tests.py" />
-
-<Python rolle="solution" datei="labor/w-temperatur.solution.py" />
+<Daten datei="labor/l-messplan.solution.json" rolle="solution" />
 
 <Tipps>
 
-1. Zwei Schritte: erst sammeln, dann suchen.
-2. Karte 3 zum Sammeln, Karte 4 zum Suchen.
-3. Für das Maximum drehst du das Vergleichszeichen um.
+1. Was passiert für jede Messung, und was erst, wenn alle da sind?
+2. Du brauchst zwei Schleifen: eine zum Einlesen und Anhängen, eine zum Zusammenzählen. Die Eingabe in der Schleife ist eine Zahl mit Komma.
+3. Gerüst: Schleife `i in range(anzahl)` mit Eingabe und `append`. Dann `summe = 0`, eine Schleife über `messwerte`, danach teilen durch `len(messwerte)` und ausgeben.
 
 </Tipps>
 
@@ -248,11 +132,29 @@ Das Programm liest erst die Zahl der Tage, dann die Tageshöchsttemperatur jedes
 
 </Station>
 
-<Station id="a-fehler" titel="Fehler finden: Das größte Element" teil="A" sterne="2" min="5">
+<Station id="a-fehler" titel="Das größte Element" sterne="2">
+
+<Kurz titel="Der Merker">
+
+```python data-run="no"
+werte = [5, 3, 8, 1, 9]
+kleinste = werte[0]
+for w in werte:
+    if w < kleinste:
+        kleinste = w
+print(kleinste)
+```
+
+- Ausgabe: `1`.
+- Der Merker beginnt mit dem ersten Element, nicht mit einer festen Zahl wie 0.
+- Er wird nur ersetzt, wenn ein Wert kleiner ist.
+- Für den größten Wert drehst du das Vergleichszeichen um.
+
+</Kurz>
 
 <p class="l-task__intro">In diesem Programm stecken zwei Fehler: einer, den Python meldet, und einer, den du nur an der Ausgabe findest. Zeile 1 bleibt, wie sie ist: Die Tests setzen eigene Listen ein.</p>
 
-<Aufgabe art="code" id="w-fehler" titel="Das größte Element" data-mode="programm">
+<Aufgabe art="code" id="w-fehler" data-mode="programm">
 
 <div class="a-task__text">
 
@@ -270,7 +172,7 @@ Das Programm soll das größte Element der Liste zeigen, zum Beispiel `Größte:
 
 1. Führ das Programm aus und lies die Meldung von unten: In welcher Zeile fehlt etwas?
 2. Läuft es, probier die Liste mit den Minuszahlen: Steht die Antwort in der Liste?
-3. Mit welchem Wert muss der Merker beginnen? Karte 4 zeigt es.
+3. Mit welchem Wert muss der Merker beginnen? „Kurz erklärt“ zeigt es.
 
 </Tipps>
 
@@ -278,109 +180,82 @@ Das Programm soll das größte Element der Liste zeigen, zum Beispiel `Größte:
 
 </Station>
 
-<Station id="t-1" titel="Liste durchgehen von Hand" teil="B" sterne="1" min="6">
+<Station id="a-code" titel="Mittlerer Durchmesser: Programm zum Plan" sterne="2">
 
-<p class="l-task__intro">Die Aufgaben ab hier gehören zum Termin. Erst auf Papier, dann hier prüfen. Das Programm:</p>
+<p class="l-task__intro">Jetzt wird aus <a href="#a-plan">deinem Plan</a> ein Programm.</p>
 
-```python data-run="no"
-werte = [5, 8, 2, 6]
-summe = 0
-for w in werte:
-    summe = summe + w
-```
-
-<Aufgabe art="trace" id="l-tr-1" titel="Liste durchgehen von Hand">
-
-<Daten datei="labor/l-tr-1.daten.json" />
-
-</Aufgabe>
-
-</Station>
-
-<Station id="t-2" titel="Plan in Code übertragen: Sechsen zählen" teil="B" sterne="2" min="8">
-
-<p class="l-task__intro">Klausurform „Plan in Code übertragen“: Schreib das Programm wie auf Papier, ohne Ausführen und ohne Vorschläge des Editors. Dann abgeben und mit der Lösung vergleichen.</p>
-
-<Aufgabe art="klausur" id="l-tr-2" titel="Sechsen zählen" data-mode="programm" data-minutes="8">
+<Aufgabe art="code" id="l-messcode" data-mode="programm" data-inputs="4|20.1|19.9|20.0|20.2" data-loesung-nach-tipps="ja">
 
 <div class="a-task__text">
 
-Übertrage den Plan in ein Python-Programm. Der Rechner würfelt sechsmal und sammelt die Würfe in einer Liste. Danach zählt das Programm, wie oft eine 6 dabei war, und zeigt als letzte Zeile zum Beispiel `Sechsen: 3`. Den Satz darfst du anders formulieren. Geprüft wird die Zahl der Sechsen.
-
-<Plan titel="Sechsen zählen">
-
-```text
-wuerfe = []
-Schleife: i von 0 bis 5?
-  wurf = random.randint(1, 6)
-  wuerfe.append(wurf)
-anzahl = 0
-Schleife: w in wuerfe?
-  Entscheidung: w == 6?
-    ja:
-      anzahl = anzahl + 1
-Ausgabe: "Sechsen:", anzahl
-```
-
-</Plan>
+Das Programm liest die Zahl der Messungen (mindestens 1), dann jeden Durchmesser in mm, auch mit Kommastellen. Am Ende zeigt es einmal den Mittelwert mit zwei Nachkommastellen und der Einheit, zum Beispiel `Mittel: 20.05 mm` bei 20.1, 19.9, 20.0 und 20.2.
 
 </div>
 
-<Editor data-assist="off" aria-label="Python-Code von Hand schreiben, ohne Ausführen" />
+<Editor datei="labor/l-messcode.vorlage.py" aria-label="Python-Code: Mittlerer Durchmesser" />
 
-<Python rolle="tests" datei="labor/l-tr-2.tests.py" />
+<Python rolle="tests" datei="labor/l-messcode.tests.py" />
 
-<Python rolle="solution" datei="labor/l-tr-2.solution.py" />
-
-<Daten datei="labor/l-tr-2.scheme.json" rolle="scheme" />
+<Python rolle="solution" datei="labor/l-messcode.solution.py" />
 
 <Tipps>
 
-1. Zwei Schleifen: erst sammeln, dann zählen.
-2. Karte 3 und die Aufgabe „Würfe sammeln“ zeigen das Sammeln.
-3. Beim Zählen wächst `anzahl` nur, wenn `w` eine 6 ist.
+1. Geh deinen Plan Symbol für Symbol durch.
+2. Eine Zahl mit Komma liest du mit `float(input(...))`. Die Zeile einer Schleife endet mit einem Doppelpunkt.
+3. Gerüst: Anzahl einlesen, `messwerte = []`, `for` mit `append`, `summe = 0`, `for w in messwerte:`, teilen, ausgeben mit `:.2f` und `mm`.
 
 </Tipps>
 
 </Aufgabe>
 
+<Video name="v12-beispiel" titel="Durchschnitt Schritt für Schritt" fehlt="Video folgt.">
+
+Durchschnitt Schritt für Schritt. Der Film rechnet mit Noten aus einer festen Liste. Schau ihn erst an, wenn du das Programm selbst versucht hast. Untertitel sind eingeschaltet (Deutsch).
+
+</Video>
+
+<Video name="v12-python" titel="Python-Werkzeugkasten: Durch die Liste" fehlt="Video folgt.">
+
+Python-Werkzeugkasten: Durch die Liste. Die „Karten“ aus dem Film heißen hier „Kurz erklärt“ und stehen bei [Liste durchgehen von Hand](#t-1), [Würfe sammeln](#a-wuerfe) und [Das größte Element](#a-fehler). Der Film rechnet mit Noten statt mit Durchmessern. Untertitel sind eingeschaltet (Deutsch).
+
+</Video>
+
 </Station>
 
-<Station id="t-3" titel="Nächstes Wort von Hand" teil="B" sterne="1" min="6">
+<Station id="a-bolzen" titel="Bolzen sortieren: Gut oder Ausschuss" sterne="3">
 
-<p class="l-task__intro">Ein einfaches Modell schaut nur auf das letzte Wort und zählt, welche Wörter im Text darauf folgten. Der Trainingstext hat vier Sätze: `der Hund läuft im Park .`, `der Hund schläft im Haus .`, `die Katze schläft im Haus .` und `der Hund schläft im Park .` Zähl, welche Wörter auf welche folgen. Trag die Zahl oder das Wort ein.</p>
+<p class="l-task__intro">Acht Bolzen kommen aus der Fertigung. Dein Programm stellt sie in 3D auf und trennt die guten vom Ausschuss. <code class="k-i">zylinder(d, 50)</code> ist ein Bolzen mit Durchmesser d und 50 mm Höhe, <code class="k-i">setze(teil, x, y, z)</code> stellt ihn hin.</p>
 
-<Aufgabe art="trace" id="l-tr-3" titel="Nächstes Wort von Hand">
-
-<Daten datei="labor/l-tr-3.daten.json" />
-
-</Aufgabe>
-
-</Station>
-
-<Station id="t-4" titel="Fehler finden: Durchschnitt" teil="B" sterne="2" min="8">
-
-<p class="l-task__intro">In diesem Programm stecken zwei Fehler: einer, den Python meldet, und einer, den du nur an der Ausgabe findest. Zeile 1 bleibt, wie sie ist: Die Tests setzen eigene Listen ein.</p>
-
-<Aufgabe art="code" id="l-tr-4" titel="Durchschnitt" data-mode="programm">
+<Aufgabe art="code" id="d-1" data-mode="programm" data-files="../assets/py/bauteil3d.py" data-timeout="10000">
 
 <div class="a-task__text">
 
-Das Programm soll den Durchschnitt der Punkte zeigen. Die Zeile mit der Liste nicht ändern. Behebe beide Fehler.
+Führ das Programm aus: Alle Bolzen stehen in einer Reihe.
+
+**Auftrag:** Gut ist ein Bolzen mit 19 bis 21 mm Durchmesser, 19 und 21 gehören dazu.
+
+- Gute Bolzen bleiben vorne bei y = 0, Ausschuss kommt nach hinten auf y = 60.
+- Jeder Bolzen behält seinen Platz in x, der Abstand bleibt 35 mm.
+- Sammle die guten Durchmesser in der Liste `gut`.
+- Gib am Ende einmal aus, wie viele gut sind und wie viele Ausschuss, in dieser Reihenfolge. Bei 12 guten von 16 Bolzen wäre das zum Beispiel `Gut: 12 Ausschuss: 4`.
+
+Die Liste `durchmesser` bleibt stehen. Die Tests setzen auch eigene Durchmesser ein.
+
+<Zielbild datei="v13-d-1" titel="So soll es aussehen" alt="Acht Bolzen auf zwei Reihen, die dickeren und dünneren stehen in der hinteren Reihe" />
 
 </div>
 
-<Editor datei="labor/l-tr-4.vorlage.py" aria-label="Python-Code: Durchschnitt" />
+<Editor datei="labor/d-1.vorlage.py" aria-label="Python-Code: Bolzen sortieren" />
 
-<Python rolle="tests" datei="labor/l-tr-4.tests.py" />
+<Python rolle="tests" datei="labor/d-1.tests.py" />
 
-<Python rolle="solution" datei="labor/l-tr-4.solution.py" />
+<Python rolle="solution" datei="labor/d-1.solution.py" />
 
 <Tipps>
 
-1. Führ das Programm aus und lies die Meldung von unten.
-2. Läuft es: Passt die Summe zu den Zahlen?
-3. Wo steht `summe = 0`, vor oder in der Schleife?
+1. Was entscheidet für jeden Bolzen, in welche Reihe er kommt? Was passiert mit x in jedem Fall?
+2. Im Rumpf steht ein `if` mit `else`. Beide Zweige stellen den Bolzen hin, nur das y ist verschieden. Nur ein Zweig hängt an `gut` an.
+3. Gerüst: `gut = []` vor die Schleife, `if d >= 19 and d <= 21:` mit `setze` und `append`, `else:` mit `setze` bei y = 60. `x = x + 35` steht nach dem `if`. Die Zahlen bekommst du mit `len`.
 
 </Tipps>
 
@@ -388,17 +263,77 @@ Das Programm soll den Durchschnitt der Punkte zeigen. Die Zeile mit der Liste ni
 
 </Station>
 
-<Roboterauftrag id="roboter-1" titel="Der vollste Gang" sterne="4">
+<Station id="a-temperatur" titel="Kleinste und größte Temperatur" sterne="3">
 
-<p class="l-task__intro">Der Roboter soll herausfinden, in welchem Gang die meisten Pakete liegen, und sich davor stellen.</p>
+<p class="l-task__intro">Wie kalt war der kälteste Tag, wie warm der wärmste? Du sammelst erst alle Werte, dann suchst du. Python hat dafür die Befehle <code class="k-i">min</code> und <code class="k-i">max</code>. Nimm sie hier nicht, die Suche schreibst du selbst.</p>
+
+<Aufgabe art="code" id="w-temperatur" data-mode="programm" data-loesung-nach-tipps="ja">
+
+<div class="a-task__text">
+
+Das Programm liest erst die Zahl der Tage, dann die Tageshöchsttemperatur jedes Tages (ganze Grad, auch unter 0). Es sammelt die Werte in einer Liste und zeigt am Ende zwei Zeilen, erst die kleinste, dann die größte Temperatur. Bei 5 Tagen mit 4, -3, 8, 0 und 2 zeigt es zum Beispiel `Kleinste: -3` und `Größte: 8`. Geprüft werden die beiden Zahlen, nicht der Wortlaut. Der Merker beginnt mit dem ersten Element der Liste.
+
+</div>
+
+<Editor datei="labor/w-temperatur.vorlage.py" aria-label="Python-Code: Kleinste und größte Temperatur" />
+
+<Python rolle="tests" datei="labor/w-temperatur.tests.py" />
+
+<Python rolle="solution" datei="labor/w-temperatur.solution.py" />
+
+<Tipps>
+
+1. Zwei Schritte: erst sammeln, dann suchen.
+2. Das Sammeln kennst du aus [Würfe sammeln](#a-wuerfe), den Merker aus [Das größte Element](#a-fehler).
+3. Für das Maximum drehst du das Vergleichszeichen um.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="kn-1" titel="Die längste Serie" sterne="3">
+
+<p class="l-task__intro">Beim Würfeln fällt oft dieselbe Zahl mehrmals hintereinander. Wie lang war die längste solche Serie?</p>
+
+<Aufgabe art="code" id="l-serie" data-mode="programm" data-inputs="7|3|3|5|5|5|2|2">
+
+<div class="a-task__text">
+
+Das Programm liest erst die Zahl der Würfe (mindestens 1), dann jeden Wurf. Am Ende gibt es aus, wie lang die längste Serie gleicher Zahlen direkt hintereinander ist, zum Beispiel `Längste Serie: 3` bei 3, 3, 5, 5, 5, 2, 2. Nach der letzten Eingabe ist die Länge die einzige Zahl in der Ausgabe.
+
+</div>
+
+<Editor datei="labor/l-serie.vorlage.py" aria-label="Python-Code: Die längste Serie" />
+
+<Python rolle="tests" datei="labor/l-serie.tests.py" />
+
+<Python rolle="solution" datei="labor/l-serie.solution.py" />
+
+<Tipps>
+
+1. Wann wird die Serie länger, wann beginnt eine neue?
+2. Du brauchst drei Merker: den vorherigen Wert, die aktuelle Serie, die beste Serie.
+3. Die beste Serie wird nach jedem Wurf verglichen, nicht nur am Ende.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="roboter-1" titel="Der vollste Gang" sterne="3">
 
 <Aufgabe art="code" id="rw-1" data-mode="programm">
 
 <div class="a-task__text">
 
-Die Gänge führen vom Fahrweg in der untersten Reihe nach oben. Der erste beginnt links unten, danach folgt in jeder zweiten Spalte einer. Der Roboter steht links unten auf dem Fahrweg und schaut nach rechts. Wie viele Gänge es gibt, wie lang sie sind und wo Pakete liegen, ist in jedem Lager anders.
+Vom Fahrweg unten führen Gänge nach oben, in jeder zweiten Spalte einer. Der Roboter steht links unten und schaut nach rechts. Zahl und Länge der Gänge und die Pakete sind in jedem Lager anders.
 
-**Auftrag:** Der Roboter steht am Ende am Eingang des Gangs mit den meisten Paketen, also auf dem Fahrweg direkt unter diesem Gang. Teilen sich mehrere Gänge den ersten Platz, gilt der linke von ihnen. Wohin er am Ende schaut, ist egal.
+`zaehle_gang()` ist fertig: Am Eingang eines Gangs aufgerufen, fährt der Roboter ihn ab, kommt zurück, schaut wieder nach rechts und gibt die Zahl der Pakete zurück.
+
+**Auftrag:** Der Roboter steht am Ende auf dem Fahrweg unter dem Gang mit den meisten Paketen. Bei Gleichstand gilt der linke. Die Blickrichtung ist egal.
 
 </div>
 
@@ -412,27 +347,40 @@ Die Gänge führen vom Fahrweg in der untersten Reihe nach oben. Der erste begin
 
 <Tipps>
 
-1. Was musst du dir von jedem Gang merken, und wie weit ist es später vom letzten Gang zu einem bestimmten Platz in der Liste?
-2. Eine Funktion fährt einen Gang hinauf und zurück und gibt die Zahl der Pakete zurück. `append` hängt sie an die Liste. Beim Suchen des größten Werts brauchst du zwei Merker: den Wert und seinen Platz.
-3. Gerüst: Gang für Gang zählen, solange der Fahrweg weitergeht. Dann die Liste durchgehen und den Platz mitzählen. Zum Schluss umdrehen und für jeden Gang zwischen dem letzten und dem gesuchten zwei Felder zurückfahren.
+1. Was musst du dir von jedem Gang merken, und was beim Suchen nach dem vollsten?
+2. `append` hängt jede Anzahl an die Liste. Beim Suchen brauchst du zwei Merker: den größten Wert und seinen Platz.
+3. Gerüst: Gang für Gang zählen, solange der Fahrweg weitergeht, dazwischen zwei Felder fahren. Dann die Liste durchgehen und den Platz mitzählen. Zum Schluss umdrehen und für jeden Gang zwischen dem letzten und dem gesuchten zwei Felder zurückfahren.
 
 </Tipps>
 
 </Aufgabe>
 
-</Roboterauftrag>
+</Station>
 
-<Roboterauftrag id="roboter-2" titel="Denselben Weg zurück" sterne="4">
+<Station id="roboter-2" titel="Denselben Weg zurück" sterne="4">
 
-<p class="l-task__intro">Der Roboter holt ein Paket aus einem verwinkelten Gang und bringt es auf demselben Weg zum Start.</p>
+<Kurz titel="Liste von hinten lesen">
+
+```python data-run="no"
+t = [4, 7, 9]
+n = len(t)
+for i in range(n):
+    print(t[n - 1 - i])
+```
+
+- Ausgabe: `9`, `7`, `4`.
+- `n - 1` ist der Index des letzten Elements.
+- Mit wachsendem `i` wandert der Index nach vorn.
+
+</Kurz>
 
 <Aufgabe art="code" id="rw-2" data-mode="programm">
 
 <div class="a-task__text">
 
-Schilder zeigen den Weg zum Paket. Steht der Roboter auf einem Schild mit `links` oder `rechts`, fährt er ein Feld weiter und dreht sich dort in diese Richtung. Ohne Schild geht es geradeaus, auch an Abzweigungen. Am Start schaut er schon in die richtige Richtung. Der Weg ist in jedem Lager anders.
+Schilder zeigen den Weg zum Paket. Bei `links` oder `rechts` fährt der Roboter ein Feld weiter und dreht sich dort. Sonst geht es geradeaus. Am Start schaut er richtig. Jedes Lager ist anders.
 
-**Auftrag:** Der Roboter holt das Paket und steht am Ende mit ihm wieder auf seinem Startfeld. Auf dem Rückweg betritt er nur Felder, auf denen er auf dem Hinweg war. Male dabei nichts auf den Boden.
+**Auftrag:** Der Roboter holt das Paket und bringt es zum Startfeld zurück, nur über Felder des Hinwegs. Ob er es dort ablegt, ist egal. Male nichts auf den Boden. Die Rückwärtsschleife steht schon in der Vorlage.
 
 </div>
 
@@ -447,69 +395,13 @@ Schilder zeigen den Weg zum Paket. Steht der Roboter auf einem Schild mit `links
 <Tipps>
 
 1. Auf dem Rückweg zeigen die Schilder nicht mehr, wo es langgeht. Was müsste der Roboter vom Hinweg noch wissen, und welche Bewegung braucht er davon zuerst?
-2. Häng für jedes Feld des Hinwegs an eine Liste, was er dort gelesen hat, auch den leeren Text. Zurück liest du die Liste von hinten: Der Platz `len(weg) - 1 - i` läuft vom letzten zum ersten Eintrag. Wer auf dem Hinweg nach links gedreht hat, dreht zurück nach rechts.
-3. Gerüst: Solange kein Paket da ist, Schild lesen, fahren, drehen, merken. Paket nehmen und umdrehen. Dann für jeden Eintrag von hinten: erst die Drehung mit vertauschten Seiten, dann ein Feld fahren.
+2. Häng für jedes Feld des Hinwegs an die Liste, was er dort gelesen hat, auch den leeren Text. Wer auf dem Hinweg nach links gedreht hat, dreht zurück nach rechts.
+3. Gerüst: Solange kein Paket da ist, Schild lesen, fahren, drehen, merken. Paket nehmen und umdrehen. In der vorgegebenen Schleife erst die Drehung mit vertauschten Seiten, dann ein Feld fahren.
 
 </Tipps>
 
 </Aufgabe>
 
-</Roboterauftrag>
-
-<Extra id="kn-1" titel="Die längste Serie">
-
-<Aufgabe art="code" id="l-k-1" data-mode="programm">
-
-<div class="a-task__text">
-
-Beim Würfeln fällt oft dieselbe Zahl mehrmals hintereinander. Die Liste `folge` enthält Würfe. Zeig, wie lang die längste Serie gleicher Zahlen ist, als einzige Ausgabe, zum Beispiel `3` für `[3, 3, 5, 5, 5, 2, 2]`. Die Liste hat mindestens ein Element. Die Zeile mit der Liste nicht ändern. Du darfst dir den vorherigen Wert merken.
-
-</div>
-
-<Editor datei="labor/l-k-1.vorlage.py" aria-label="Python-Code: Die längste Serie" />
-
-<Python rolle="tests" datei="labor/l-k-1.tests.py" />
-
-<Python rolle="solution" datei="labor/l-k-1.solution.py" />
-
-<Tipps>
-
-1. Wann wird die Serie länger, wann beginnt eine neue?
-2. Du brauchst drei Merker: den vorherigen Wert, die aktuelle Serie, die beste Serie.
-3. Die beste Serie wird nach jedem Wert verglichen, nicht nur am Ende.
-
-</Tipps>
-
-</Aufgabe>
-
-</Extra>
-
-<Extra id="kn-2" titel="Der zweitgrößte Wert">
-
-<Aufgabe art="code" id="l-k-2" data-mode="programm">
-
-<div class="a-task__text">
-
-Die Liste `werte` hat mindestens zwei Werte, alle verschieden. Zeig den zweitgrößten Wert als einzige Ausgabe, ohne die Liste zu sortieren, zum Beispiel `7` für `[4, 9, 2, 7]`. Du darfst auch einen Satz drumherum schreiben, solange der zweitgrößte Wert die einzige Zahl bleibt. Die Zeile mit der Liste nicht ändern. Du darfst mit zwei Merkern arbeiten.
-
-</div>
-
-<Editor datei="labor/l-k-2.vorlage.py" aria-label="Python-Code: Der zweitgrößte Wert" />
-
-<Python rolle="tests" datei="labor/l-k-2.tests.py" />
-
-<Python rolle="solution" datei="labor/l-k-2.solution.py" />
-
-<Tipps>
-
-1. Wenn ein neuer größter Wert kommt, was wird aus dem alten größten?
-2. Zwei Merker, am Anfang aus den ersten zwei Elementen, in der richtigen Reihenfolge.
-3. Ein Wert, der kleiner als der größte, aber größer als der zweite ist, ersetzt den zweiten.
-
-</Tipps>
-
-</Aufgabe>
-
-</Extra>
+</Station>
 
 </Labor>
