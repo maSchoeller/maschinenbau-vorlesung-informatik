@@ -6,12 +6,12 @@ Verbindlich für alle, die an diesem Umbau arbeiten. Wo dieses Dokument KONZEPT.
 
 1. **Spaß am Programmieren zuerst.** Sichtbare Ergebnisse, ein Spielfaden („Roboter im Lager“), ein gemeinsames Kursziel. Keine Ranglisten, keine Abzeichen, keine Serien.
 2. **Erst Theorie, dann Programmieren.** Theorie ist nur theoretische Informatik (Zahlen, Logik, Rechner, Verschlüsselung). Danach kommt nur noch Programmieren, samt Programmiertheorie (Schleife, Funktion, Plan). Kein Springen zurück.
-3. **Eine Liste statt Teil A, Teil B, Vertiefung, Knobel.** Eine Linie: „Bis hier im Termin“, darunter „Zu Hause weiter“. Alles Freiwillige heißt **Extra** und steht am Ende.
-4. **Rund 8 Pflichtaufgaben je Termin** ab Termin 05 (7 bis 9, Theorie und Programmieren zusammen), abwechslungsreich.
+3. **Eine Liste „Aufgaben“ ohne Gruppen** (seit 25.12.2026, `briefing/aufgaben-konzept.md`).
+4. **9 bis 10 Programmieraufgaben je Termin**, Schwerpunkt Roboterwelt, 3D und echte Programme.
 5. **Alter Stoff kommt ständig wieder** und wird weiterverwendet.
 6. **Viel Platz auf dem iPad.** Geräte bunt gemischt: iPad mit und ohne Tastatur, Laptop. Kein Handy.
 7. **Der Dozent sieht anonym je Konto, wer was wie löst und wie lange braucht.** Einfach zu bedienen, nicht überbaut.
-8. **Termin 01 bis 04 sind gehalten:** kein Inhalt, keine Kennung, keine Reihenfolge ändern. Nur neue Oberfläche und neue Namen. Gelöste Aufgaben müssen gelöst bleiben.
+8. **Termin 01 bis 04 sind gehalten:** Aufgaben dürfen gekürzt und umsortiert werden, sonst bleiben Inhalte und Kennungen. Gelöste Aufgaben müssen gelöst bleiben.
 
 Dauerregeln: 3 bis 4 Kerninhalte je Termin. Keine Zeitangaben für Studierende. Pausen nicht erwähnen. Keine Layoutsprünge. Quizfragen in zufälliger Reihenfolge. In jedem Termin etwas zum Ausprobieren. Beispiele ohne Fachwissen. Du-Ansprache, kurze Sätze, keine Werbesprache.
 
@@ -144,7 +144,7 @@ Vier Bereiche statt acht Reiter, Eintrag „Kurs“ in der App-Leiste nur für d
 
 Kopfzahlen: aktiv seit dem letzten Termin (x von Kursgröße), Zuhause erledigt, seit zwei Terminen nichts gelöst, noch nicht dabei.
 
-Lösungen: im Termin bearbeitete Aufgaben (`A`, `K`) ab dem Folgetag, Zuhause-Aufgaben (`B`) ab dem nächsten Termin. Ein Schalter je Termin gibt beides sofort frei.
+Lösungen: alle ab dem nächsten Termin, spätestens eine Woche nach dem eigenen. Ein Schalter je Termin gibt sie sofort frei.
 
 Beamer-Modus auf Theorie und Programmieren: Leisten weg, große Schrift, ein Abschnitt je Ansicht, Pfeiltasten, keine Namen.
 

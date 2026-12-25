@@ -82,9 +82,13 @@ Text des Hinweises.
 …
 </Uebung>
 
-<Station id="t-3" titel="Toleranzprüfung als Funktion" teil="B" art="anwenden" sterne="2">   Station auf „Programmieren“; art: lernen, ueben, anwenden (freiwillig)
+<Station id="a-treppe" titel="Treppe in 3D" sterne="2">     eine Aufgabe auf „Programmieren“ (eine Liste, höchstens 10 je Termin); genau eine <Aufgabe>, höchstens ein <Kurz>, Videos stehen zugeklappt am Ende
+<Kurz titel="for i in range"> … </Kurz>                   „Kurz erklärt“: Code, höchstens vier Punkte, bei Bedarf ein <Explorable>; aufklappbar über dem Auftrag
+<Zielbild datei="v05-d-1" titel="So soll es aussehen" alt="…" />   Bild des fertigen Bauteils (jede 3D-Aufgabe); erzeugt mit node skripte/zielbilder.mjs v05-d-1 aus der Musterlösung
 …
 </Station>
+
+Bis alle Termine umgestellt sind, gelten daneben die alten Gruppen: <Station … teil="A|B" art="lernen|ueben|anwenden">, <Roboterauftrag> und <Extra>. Beide Formen auf einer Seite brechen den Build ab. Vorbild für die eine Liste: app/inhalte/v05/labor.mdx.
 
 <Roboterauftrag id="roboter-1" titel="…" sterne="3">   freiwilliger Auftrag in der Roboterwelt, nach den <Station>, vor <Extra>; genau eine <Aufgabe art="code" id="rw-1">, mindestens zwei je Termin (docs/ROBOTER.md)
 …

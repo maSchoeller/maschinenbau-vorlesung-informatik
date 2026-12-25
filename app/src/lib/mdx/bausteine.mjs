@@ -212,6 +212,7 @@ function videoZu(x) {
   const titel = kopf.kinder.find((n) => istElement(n, 'h3'));
   const id = x.attrs.id;
   delete x.attrs.id;
+  x.attrs.class = 'k-video';   // zugeklappt steht der Titel in der Zeile, der Film braucht keine Karte
   x.kinder = rest;
   return klappe(['Video: ', titel.kinder], x, { id });
 }

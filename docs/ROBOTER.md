@@ -88,19 +88,19 @@ Bring das Paket auf das Ziel. Wie weit es ist, steht nicht fest: Lass den Robote
 
 ## Roboteraufträge je Termin
 
-Jeder Termin hat mindestens zwei freiwillige Aufträge in einer eigenen Gruppe „Roboterwelt“, nach den `<Station>` und vor `<Extra>`:
+Jeder Termin hat zwei Roboteraufträge in der einen Aufgabenliste, einer davon steht zuletzt:
 
 ```mdx
-<Roboterauftrag id="roboter-1" titel="Slalom" sterne="3">
+<Station id="roboter-1" titel="Slalom" sterne="3">
 
 <Aufgabe art="code" id="rw-1" titel="Slalom">
 …
 </Aufgabe>
 
-</Roboterauftrag>
+</Station>
 ```
 
-- Kennungen fest: `roboter-1` bis `roboter-3`, darin genau eine Aufgabe `rw-1` bis `rw-3`. Sterne 3 oder 4. Sie zählen nicht im Fortschritt; den Satz dazu schreibt der Baustein.
+- Kennungen fest: `roboter-1` bis `roboter-3`, darin genau eine Aufgabe `rw-1` bis `rw-3`. Sterne 3 oder 4. Sie zählen wie jede andere Aufgabe. Noch nicht umgestellte Termine nutzen `<Roboterauftrag>`.
 - Dateien: `labor/rw-1.{vorlage,solution,tests}.py`, Lager `rw-1.a.welt.txt`, `.b`, … (mindestens zwei, in Termin 01 genügt eines, weil es dort noch keine Verzweigung gibt).
 - Zum Prüfen gehören mindestens zwei falsche Fassungen (`falsch-1.py` …) und eine andere richtige (`variante-1.py`).
 - Erlaubt ist nur der Stoff bis zu diesem Termin. `node --test skripte/tests/roboterauftraege.test.mjs` prüft Aufbau, Stoff und alle Fassungen; mit `ROBOTER_TERMIN=05` davor nur einen Termin.

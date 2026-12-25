@@ -72,7 +72,7 @@ Das Dozentenkonto zählt nirgends mit (Listen, Gruppenbild, Lager). Jede Person 
 
 - `PUT /api/dozent/erledigt {id, termin: 'V05', aufgaben: [id], bis: ISO}` → `{erledigt: true}`. Hakt Hilfewünsche ab: `akte.h` ≤ `bis` kommt danach als null; ein neuer Druck zählt wieder. Dokument `hilfe-erledigt`.
 - `GET /api/dozent/ablauf?termin=V05` → `{termin, titel, html}` aus `api/daten/ablauf.json` (schreibt der App-Build); 404 ohne Plan.
-- `GET /api/kurs/lager` (jedes angemeldete Konto) → `{termin, pakete, ziel, marke}`: gelöste Pflichtaufgaben (Teil A und B) des laufenden Termins über alle Konten; `ziel` = Pflichtaufgaben × beteiligte Konten, `marke` = 70 %; beide null unter fünf Konten. 30 s zwischengespeichert. Laufender Termin: `aktuell`, sonst der jüngste mit erreichtem Datum (`freigabe` in der Kursstruktur, verschoben über `termine`).
+- `GET /api/kurs/lager` (jedes angemeldete Konto) → `{termin, pakete, ziel, marke}`: gelöste Aufgaben des laufenden Termins über alle Konten; `ziel` = Pflichtaufgaben × beteiligte Konten, `marke` = 70 %; beide null unter fünf Konten. 30 s zwischengespeichert. Laufender Termin: `aktuell`, sonst der jüngste mit erreichtem Datum (`freigabe` in der Kursstruktur, verschoben über `termine`).
 - `PUT /api/kurs/aktuell` nimmt außerdem `kursgroesse` (1 bis 500 oder null).
 
 Alle unter `/api/dozent`: 401 ohne Anmeldung, 403 `kein-dozent`, `gebremst`, ändernde mit `pruefen.body`. Konten ohne `zustimmung` liefern NIE Daten je Person.
@@ -105,7 +105,7 @@ Kurzer Check ohne Hilfen zu Beginn eines Termins.
 
 ## 6. Lösungsfreigabe
 
-- Regel: Lösungen einer Lektion sind sichtbar ab dem Kalendertag NACH dem Vorlesungsdatum (`freigabe` des Termins in `app/kurs.yaml`), Zeitzone Europe/Berlin. Ohne Datum: gesperrt. Ab Termin 05 gilt für die Aufgaben für zu Hause (`[data-part="B"]`) ein späteres Datum: der Tag des nächsten Termins (verschoben wie unten), nie früher als die übrigen; ohne Folgedatum gesperrt. „frei“ gibt beides sofort frei. Termin 01 und 02 bekommen die Daten 2026-11-24 und 2026-12-01.
+- Regel: Lösungen einer Lektion sind sichtbar ab dem Kalendertag NACH dem Vorlesungsdatum (`freigabe` des Termins in `app/kurs.yaml`), Zeitzone Europe/Berlin. Ohne Datum: gesperrt. Ab Termin 05 gilt für alle Aufgaben eine Regel: ab dem Tag des nächsten Termins (verschoben wie unten), spätestens eine Woche nach dem eigenen. „frei“ gibt sofort frei. Termin 01 und 02 bekommen die Daten 2026-11-24 und 2026-12-01.
 - Verschieben zur Laufzeit: `app/kurs.yaml` trägt nur den Plan. Die Dozentin oder der Dozent setzt je Lektion „Vorlesung am“ und bei Bedarf „Lösungen ab“ (Einstellungen → Termine und Lösungen). Ablage im Dokument `kurs-einstellung`, Feld `termine: {V05: {ab?, loesungenAb?}}`. Reihenfolge für die Lösungen: „frei“/„gesperrt“ → `loesungenAb` → Tag nach `ab` → Datum aus `kurs.yaml`. `ab` gilt auch für „ab 14.01.“ im Lernpfad und auf „Heute“ sowie für die Einordnung der Hausaufgaben (`KursApp.termine` in `kern.js`).
 - Übersteuern: Die Dozentin oder der Dozent kann je Lektion „frei“, „gesperrt“ oder „nach Datum“ wählen. Ablage im Dokument `kurs-einstellung`, Feld `loesungen: {V04:'frei'|'zu'}`.
 - `GET /api/kurs/aktuell` → `{aktuell, loesungen: {…}, termine: {…}, heute: 'JJJJ-MM-TT' (Server, Europe/Berlin)}`. `PUT /api/kurs/aktuell` nimmt `aktuell`, `loesungen: {V04: 'frei'|'zu'|null}` und/oder `termine: {V05: {ab?, loesungenAb?}|null}` (ersetzt den Eintrag der Lektion).

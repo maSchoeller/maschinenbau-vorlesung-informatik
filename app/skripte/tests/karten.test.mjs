@@ -31,7 +31,7 @@ test('Karten: nie eine Karte in der Karte, immer genau ein Kopf mit Art', () => 
 
 test('Karten: Fragen, Bausteine, Vorhersagen und Videos stehen in einer Karte', () => {
   for (const { name, dom } of seiten) {
-    for (const sel of ['.k-q', '.k-explorable', 'figure.k-video']) for (const e of dom.querySelectorAll(sel)) assert.ok(hat(e, 'k-karte'), `${name}: ${sel} ohne Karte`);
+    for (const sel of ['.k-q', '.k-explorable', 'figure.k-video']) for (const e of dom.querySelectorAll(sel)) assert.ok(hat(e, 'k-karte') || (hat(e, 'k-video') && e.closest('details.k-deep')), `${name}: ${sel} ohne Karte`);
     for (const e of dom.querySelectorAll('.k-predict')) assert.ok(e.closest('.k-karte') || e.closest('.l-task'), `${name}: Vorhersage ohne Karte`);
   }
 });
