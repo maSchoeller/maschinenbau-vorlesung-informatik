@@ -246,7 +246,7 @@ async function anmelden(context, userId, name) {
 }
 
 async function main() {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'msedge' }));
   const zeigeStand = {};
   try {
     for (const g of GERAETE) {

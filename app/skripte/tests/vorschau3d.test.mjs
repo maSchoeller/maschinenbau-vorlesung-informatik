@@ -200,10 +200,11 @@ def pruefe(*teile):
 pruefe(soll[1], soll[0])
 pruefe()
 pruefe(soll[0])
+pruefe(soll[0], soll[0], soll[1])
 pruefe(soll[0], (zylinder(10, 20), 25, 0, 10))
 pruefe(soll[0], (quader(10, 10, 30), 25, 0, 10))
 pruefe(soll[0], (zylinder(10, 30), 20, 0, 10))
 b._neu(); zeige(vereinige(quader(20, 20, 10), verschiebe(zylinder(10, 30), 25, 0, 10)))
 b._pruefe_szene(soll, None); print("ok")
-`), ['ok', 'Es ist nichts in 3D zu sehen', '1 Teil statt 2', 'Das Teil bei x = 25, y = 0, z = 10 misst 10 × 10 × 20 mm statt 10 × 10 × 30 mm', 'Das Teil bei x = 25, y = 0, z = 10 hat die falsche Form', 'Bei x = 25, y = 0, z = 10 fehlt ein Teil (10 × 10 × 30 mm)', 'ok']);
+`), ['ok', 'Es ist nichts in 3D zu sehen', '1 Teil statt 2', '3 Teile statt 2', 'Das Teil bei x = 25, y = 0, z = 10 misst 10 × 10 × 20 mm statt 10 × 10 × 30 mm', 'Das Teil bei x = 25, y = 0, z = 10 hat die falsche Form', 'Bei x = 25, y = 0, z = 10 fehlt ein Teil (10 × 10 × 30 mm)', 'ok']);
 });

@@ -40,7 +40,7 @@ function pruefe(b, text, info) {
   console.log((b ? '  ok      ' : '  FEHLER  ') + z);
 }
 const M = '−';
-const browser = await chromium.launch();
+const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'msedge' }));
 try {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'de-DE', serviceWorkers: 'block' });
   const p = await ctx.newPage();

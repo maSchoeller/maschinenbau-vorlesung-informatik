@@ -21,7 +21,7 @@ function pruefe(name, ok, detail) {
   console.log(`  ${ok ? 'OK    ' : 'FEHLER'} ${name}${detail ? ' – ' + detail : ''}`);
 }
 
-const browser = await chromium.launch();
+const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'msedge' }));
 async function seite(opt = {}, pfad = '/werkzeuge/roboter.html') {
   const ctx = await browser.newContext({ viewport: { width: 1180, height: 820 }, serviceWorkers: 'block', ...opt });
   const page = await ctx.newPage();

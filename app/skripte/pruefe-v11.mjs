@@ -38,7 +38,7 @@ function pruefe(b, text, info) {
   console.log((b ? '  ok      ' : '  FEHLER  ') + z);
 }
 const lies = (p) => fs.readFileSync(path.join(QUELLE, p), 'utf8').replace(/\r\n/g, '\n');
-const browser = await chromium.launch();
+const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'msedge' }));
 try {
   const ctx = await browser.newContext({ viewport: { width: 1180, height: 748 }, hasTouch: true, locale: 'de-DE', serviceWorkers: 'block' });
   const p = await ctx.newPage();

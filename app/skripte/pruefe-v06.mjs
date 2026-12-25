@@ -36,7 +36,7 @@ function pruefe(b, text, info) {
   (b ? ok : fehler).push(z);
   console.log((b ? '  ok      ' : '  FEHLER  ') + z);
 }
-const browser = await chromium.launch();
+const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'msedge' }));
 try {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'de-DE', serviceWorkers: 'block' });
   const p = await ctx.newPage();

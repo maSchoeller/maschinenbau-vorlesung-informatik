@@ -62,7 +62,7 @@ async function main() {
     await new Promise((r) => server.listen(port, r));
     basis = 'http://localhost:' + port + '/';
   }
-  const browser = await chromium.launch();
+  const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'msedge' }));
   try {
     for (const g of [{ n: 'desktop', width: 1440, height: 900 }, { n: 'tablet', width: 1024, height: 768 }]) {
       console.log('== ' + g.n + ' ' + g.width + '×' + g.height);

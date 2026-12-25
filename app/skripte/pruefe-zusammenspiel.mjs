@@ -742,7 +742,7 @@ async function main() {
   const st = await fetch(BASIS + '/api/status').then((r) => r.json()).catch(() => null);
   if (!st || !st.ok) { console.error('API nicht erreichbar unter ' + BASIS + '/api/status'); process.exit(2); }
   if (!st.tutor) console.log('Hinweis: /api/status meldet tutor:false (Emulator ohne TUTOR_DOPPEL=1?)');
-  browser = await chromium.launch();
+  browser = await chromium.launch().catch(() => chromium.launch({ channel: 'msedge' }));
   const plan = [['gast', gast], ['konto', konto], ['teilen', teilen], ['tutor', tutor], ['offline', offline], ['seiten', seitenAngemeldet]];
   try {
     for (const [id, fn] of plan) {

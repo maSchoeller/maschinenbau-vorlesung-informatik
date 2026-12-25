@@ -418,7 +418,7 @@ const TESTS = { t1, t2, t3, t4, t5, t6, t7, t8, t9 };
 try {
   const r = await fetch(`${BASIS}/api/status`).catch(() => null);
   if (!r) { console.error(`Kein Server unter ${BASIS}. Zuerst: swa start app/${path.basename(DIST)} --api-location api --port 4322 --api-port 7332`); process.exit(2); }
-  browser = await chromium.launch();
+  browser = await chromium.launch().catch(() => chromium.launch({ channel: 'msedge' }));
   for (const [name, fn] of Object.entries(TESTS)) {
     if (nur && !nur.includes(name)) continue;
     try { await fn(); } catch (e) { pruefe(`${name} lief ohne Ausnahme`, false, String(e && e.message || e).slice(0, 300)); }

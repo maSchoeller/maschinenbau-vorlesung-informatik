@@ -75,6 +75,7 @@ html.teiler-zu .l-lese { visibility: hidden; }
 /* „Kurz erklärt“ ist eine Karte zum Nachschlagen; der Baustein darin ist ihr unterer Teil, keine Karte in der Karte */
 .l-task details.k-kurz { margin: 0; padding: 0 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--karte); }
 .l-task details.k-kurz > summary { border-bottom: 0; }
+.k-kurz > .k-deep__body > ul code { white-space: nowrap; }
 .l-task .k-kurz > .k-deep__body { padding: 0 0 16px; }
 .k-kurz .k-karte { --kr: 16px; margin: 16px -16px -16px; border-width: 1px 0 0; border-radius: 0 0 11px 11px; box-shadow: none; max-width: none; }
 /* In der schmalen Textspalte passt „Stopp“ nicht unter die Zahl; der gestrichelte Rahmen bleibt */

@@ -104,13 +104,13 @@ Auftakt, „Prüf dich“ und die Werkzeugkästen entfallen überall. Unter jede
 
 | | Art | Aufgabe | Sterne | Neu darin |
 |---|---|---|---|---|
-| 1 | Grundlage | Der erste Auftrag (Roboter) | ★1 | Erklärung zu `for i in range` |
+| 1 | Grundlage | Kürzer mit for (Roboter) | ★1 | Erklärung zu `for i in range` |
 | 2 | Grundlage | Wochenschritte (Lücken) | ★1 | Erklärung zum Aufsummieren |
 | 3 | Grundlage | Pakete zählen (Roboter) | ★2 | Erklärung zu `if` ohne `else` |
 | 4 | Grundlage | Sparplan (Plan in Code) | ★2 |  |
 | 5 | **3D** | Treppe | ★2 | mit `setze` statt `vereinige(verschiebe(…))` |
-| 6 | Programm | Wärmster Tag | ★2 |  |
-| 7 | **3D** | Stufenpyramide: Was wiegt sie? | ★3 | **neu**, Stufenzahl eingeben (1 bis 7), bauen, Masse aufsummieren |
+| 6 | **3D** | Stufenpyramide: Was wiegt sie? | ★3 | **neu**, Stufenzahl eingeben (1 bis 7), bauen, Masse aufsummieren |
+| 7 | Programm | Wärmster Tag | ★3 |  |
 | 8 | **Roboter** | Slalom | ★3 |  |
 | 9 | Programm | Bits einlesen | ★3 |  |
 | 10 | **Roboter** | Die größte Lücke | ★4 |  |

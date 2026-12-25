@@ -394,6 +394,8 @@ def _pruefe_szene(soll, melde, bei="", tipp=None):
             fehlt.append(k)
     if not fehlt and not rest:
         return
+    if not fehlt:
+        melde(vor + "%d Teile statt %d" % (len(ist), len(ziel)), tipp="Ein Teil steht doppelt oder ist übrig. Vielleicht noch das aus der Vorlage?")
     if len(ist) != len(ziel):
         melde(vor + "%d %s statt %d" % (len(ist), "Teil" if len(ist) == 1 else "Teile", len(ziel)), tipp=tipp)
     k = fehlt[0]

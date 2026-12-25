@@ -869,7 +869,7 @@ const PLAN = [['code', code], ['klausur', klausur], ['luecken', luecken], ['zeil
 async function main() {
   const st = await fetch(BASIS + '/api/status').then((r) => r.json()).catch(() => null);
   if (!st || !st.ok) { console.error('API nicht erreichbar unter ' + BASIS + '/api/status'); process.exit(2); }
-  browser = await chromium.launch();
+  browser = await chromium.launch().catch(() => chromium.launch({ channel: 'msedge' }));
   try {
     const k = await kontext('Gast');
     for (const [id, fn] of PLAN) {

@@ -42,7 +42,7 @@ function pruefe(name, ok, detail) {
   console.log(`  ${ok ? 'OK    ' : 'FEHLER'} ${name}${detail ? ' – ' + detail : ''}`);
 }
 
-const browser = await chromium.launch();
+const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'msedge' }));
 try {
   const kurs = await fetch(BASIS + '/app/daten/kurs.json').then((r) => r.json());
   const lektionen = [

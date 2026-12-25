@@ -94,7 +94,7 @@ async function konto(userId, name, { geloest = [], akten = {}, code = {} } = {})
   await g.ctx.close();
 }
 
-browser = await chromium.launch();
+browser = await chromium.launch().catch(() => chromium.launch({ channel: 'msedge' }));
 try {
   const kurs = await fetch(BASIS + '/app/daten/kurs.json').then((r) => r.json());
   const v01 = kurs.lektionen[0];

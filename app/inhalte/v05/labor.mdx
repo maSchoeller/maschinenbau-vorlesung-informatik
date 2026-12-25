@@ -25,7 +25,7 @@ skripte:
 
 <Labor nr="V05" name="Termin 05" lerneinheit="v05-zweiersystem-und-zaehlschleifen.html">
 
-<Station id="a-roboter" titel="Der erste Auftrag" sterne="1">
+<Station id="a-roboter" titel="Kürzer mit for" sterne="1">
 
 <Kurz titel="for i in range">
 
@@ -34,8 +34,8 @@ for i in range(1, 4):
     print(i)
 ```
 
-- `range(1, 4)` ergibt 1, 2, 3. Der Stoppwert gehört nicht dazu.
-- Für 1 bis n schreibst du `range(1, n + 1)`.
+- `range(1, 4)` ergibt 1, 2, 3. Der Stoppwert gehört nicht dazu, für 1 bis n schreibst du also `range(1, n + 1)`.
+- `i` wächst von selbst. Im Rumpf steht kein `i = i + 1`.
 - `range(4)` mit nur einer Zahl beginnt bei 0: 0, 1, 2, 3.
 - Steht vorher fest, wie oft, nimm `for`. Sonst nimm `while`.
 
@@ -53,23 +53,19 @@ Für den Baustein wird JavaScript benötigt. `range(3, 8)` ergibt 3, 4, 5, 6, 7,
 
 </Kurz>
 
-<p class="l-task__intro">Das ist dein Roboter. Drück auf <strong>Ausführen</strong> und sieh zu.</p>
+<p class="l-task__intro">Drück auf <strong>Ausführen</strong> und sieh dem Roboter zu. Das Programm stimmt, ist aber unnötig lang.</p>
 
 <Aufgabe art="code" id="r-1" data-mode="programm">
 
 <div class="a-task__text">
 
-Er kann `vor()`, `links()`, `rechts()`, `nimm()` und `ablegen()`. Unter dem Lager spielst du die Fahrt ab.
-
-Die erste Zeile `from roboter import *` holt die Befehle des Roboters ins Programm. Lass sie stehen.
-
-**Auftrag:** Dasselbe mit zwei Zählschleifen und höchstens 7 Befehlszeilen (ohne `from`).
+**Auftrag:** Schreib dieselbe Fahrt mit zwei Zählschleifen und höchstens 7 Befehlszeilen. Die Zeile mit `import` zählt nicht mit und bleibt stehen.
 
 </div>
 
 <Roboter welt="labor/r-1.welt.txt" />
 
-<Editor datei="labor/r-1.vorlage.py" aria-label="Python-Code: Der erste Auftrag" />
+<Editor datei="labor/r-1.vorlage.py" aria-label="Python-Code: Kürzer mit for" />
 
 <Python rolle="tests" datei="labor/r-1.tests.py" />
 
@@ -93,7 +89,7 @@ Dein Roboter im Lager: die fünf Befehle, eine Zählschleife und was beim Ansto�
 
 <Video name="v05-python" titel="for, range und if ohne else" fehlt="Video folgt.">
 
-for und range. Der zweite Teil über if ohne else gehört zu [Pakete zählen](#a-pakete). Untertitel sind eingeschaltet (Deutsch).
+for und range, danach if ohne else für [Pakete zählen](#a-pakete). Die beiden „Karten“ aus dem Film heißen hier „Kurz erklärt“. Untertitel sind eingeschaltet (Deutsch).
 
 </Video>
 
@@ -181,16 +177,14 @@ Vorgerechnet: Pendelzeit. Untertitel sind eingeschaltet (Deutsch).
 <Kurz titel="if ohne else">
 
 ```python data-run="no"
-anzahl = 0
 for i in range(1, 5):
-    punkte = int(input("Punkte: "))
-    if punkte >= 8:
-        anzahl = anzahl + 1
-print(anzahl)
+    grad = int(input("Grad: "))
+    if grad < 0:
+        print("Frost")
 ```
 
 - Bei „nein“ passiert nichts, und die Schleife läuft weiter.
-- Das `if` steht 4 Leerzeichen weit im Rumpf, sein Inhalt 8.
+- Das `if` ist 4 Leerzeichen eingerückt, sein Inhalt 8.
 
 <Explorable name="summe" titel="Mitzählen" data-zaehlen="1">
 
@@ -206,7 +200,7 @@ Für den Baustein wird JavaScript benötigt. Mit 8, 10, 4, 8 zählt `>=` drei Bl
 
 </Kurz>
 
-<p class="l-task__intro">Im Gang liegen Pakete, mal hier, mal dort. Er ist in beiden Lagern 9 Schritte lang.</p>
+<p class="l-task__intro">Im Gang liegen Pakete, mal hier, mal dort. Der Gang ist in beiden Lagern 9 Schritte lang.</p>
 
 <Aufgabe art="code" id="r-2" data-mode="programm">
 
@@ -244,7 +238,7 @@ Für den Baustein wird JavaScript benötigt. Mit 8, 10, 4, 8 zählt `>=` drei Bl
 
 <div class="a-task__text">
 
-Eingelesen werden der Betrag, den du jeden Monat zurücklegst, und die Zahl der Monate (ganze Zahlen). Ausgegeben wird nach jedem Monat eine Zeile mit der Nummer des Monats und dem Stand, zum Beispiel `Monat 2: 100 Euro`. Geprüft werden die beiden Zahlen jeder Zeile, der Satz darf anders lauten.
+Eingelesen werden der Betrag, den du jeden Monat zurücklegst, und die Zahl der Monate (ganze Zahlen). Ausgegeben wird nach jedem Monat eine Zeile mit der Nummer des Monats und dem Stand, zum Beispiel `Monat 2: 100 Euro`. Sonst gibt das Programm nichts aus. Geprüft werden die beiden Zahlen jeder Zeile, der Satz darf anders lauten.
 
 <Plan titel="Sparplan">
 
@@ -283,7 +277,7 @@ Schleife: i von 1 bis monate?
 
 Führ das Programm aus und dreh die Ansicht. Die Treppe steigt nach rechts an.
 
-**Auftrag:** Dreh sie um. Links bei x = 0 steht die höchste Säule mit 60 mm, nach rechts geht es in 10er-Schritten hinunter bis 10 mm.
+**Auftrag:** Dreh sie um. Links bei x = 0 steht die höchste Säule mit 60 mm, nach rechts geht es in 10er-Schritten hinunter bis 10 mm. Durchmesser und Abstand bleiben gleich.
 
 <Zielbild datei="v05-d-1" titel="So soll es aussehen" alt="Sechs Säulen nebeneinander, von links nach rechts immer niedriger" />
 
@@ -300,36 +294,6 @@ Führ das Programm aus und dreh die Ansicht. Die Treppe steigt nach rechts an.
 1. `range(6)` ergibt 0, 1, 2, 3, 4, 5. Schreib dir für jedes `i` auf, wie hoch die Säule sein soll.
 2. Bei `i = 0` soll die Höhe 60 sein, bei `i = 1` 50, bei `i = 2` 40. Was ziehst du jedes Mal von 60 ab?
 3. Nur die Höhe im Rumpf ändert sich: `60 - 10 * i`.
-
-</Tipps>
-
-</Aufgabe>
-
-</Station>
-
-<Station id="t-5" titel="Wärmster Tag" sterne="2">
-
-<p class="l-task__intro">Eine Zählschleife, dazu ein <code class="k-i">if</code>, das sich den größten Wert merkt.</p>
-
-<Aufgabe art="code" id="tr-5" data-mode="programm" data-inputs="4|12|18|27|9">
-
-<div class="a-task__text">
-
-Eingelesen werden zuerst die Zahl der Tage (mindestens 1), dann die Temperatur jedes Tages in ganzen Grad. Auch Minusgrade kommen vor. Ausgegeben werden die Nummer des wärmsten Tages und seine Temperatur, in dieser Reihenfolge, zum Beispiel `Wärmster Tag: 3 mit 27 Grad`. Sind mehrere Tage gleich warm, zählt der erste.
-
-</div>
-
-<Editor datei="labor/tr-5.vorlage.py" aria-label="Python-Code: Wärmster Tag" />
-
-<Python rolle="tests" datei="labor/tr-5.tests.py" />
-
-<Python rolle="solution" datei="labor/tr-5.solution.py" />
-
-<Tipps>
-
-1. Merk dir die höchste Temperatur bisher und die Nummer ihres Tages. Beides ändert sich nur, wenn ein Tag wärmer ist.
-2. Womit startest du? Mit 0 liegst du falsch, sobald alle Tage unter null sind.
-3. Lies den ersten Tag vor der Schleife ein. Die Schleife läuft dann von Tag 2 bis n: `range(2, n + 1)`.
 
 </Tipps>
 
@@ -363,9 +327,39 @@ Eingelesen werden zuerst die Zahl der Tage (mindestens 1), dann die Temperatur j
 
 <Tipps>
 
-1. Bau zuerst nur und rechne später. Welche zwei Werte ändern sich von Stufe zu Stufe?
+1. Bau zuerst nur und rechne später. Beides wird einzeln geprüft. Welche zwei Werte ändern sich von Stufe zu Stufe?
 2. Mit `for i in range(stufen):` ist die Kante `100 - 15 * i` und die Unterseite `10 * i`.
 3. Gerüst: Eingabe, mit `if` auf 7 begrenzen, `summe = 0`. Im Rumpf `setze(…)` und das Volumen `kante * kante * 10` dazuzählen. Danach durch 1000 teilen, mal 2.7, ausgeben und `zeige()`.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="t-5" titel="Wärmster Tag" sterne="3">
+
+<p class="l-task__intro">Eine Zählschleife, dazu ein <code class="k-i">if</code>, das sich den größten Wert merkt.</p>
+
+<Aufgabe art="code" id="tr-5" data-mode="programm" data-inputs="4|12|18|27|9">
+
+<div class="a-task__text">
+
+Eingelesen werden zuerst die Zahl der Tage (mindestens 1), dann die Temperatur jedes Tages in ganzen Grad. Auch Minusgrade kommen vor. Ausgegeben werden die Nummer des wärmsten Tages und seine Temperatur, in dieser Reihenfolge, zum Beispiel `Wärmster Tag: 3 mit 27 Grad`. Sind mehrere Tage gleich warm, zählt der erste.
+
+</div>
+
+<Editor datei="labor/tr-5.vorlage.py" aria-label="Python-Code: Wärmster Tag" />
+
+<Python rolle="tests" datei="labor/tr-5.tests.py" />
+
+<Python rolle="solution" datei="labor/tr-5.solution.py" />
+
+<Tipps>
+
+1. Merk dir die höchste Temperatur bisher und die Nummer ihres Tages. Beides ändert sich nur, wenn ein Tag wärmer ist.
+2. Womit startest du? Mit 0 liegst du falsch, sobald alle Tage unter null sind.
+3. Lies den ersten Tag vor der Schleife ein. Die Schleife läuft dann von Tag 2 bis n: `range(2, n + 1)`.
 
 </Tipps>
 
@@ -381,7 +375,7 @@ Eingelesen werden zuerst die Zahl der Tage (mindestens 1), dann die Temperatur j
 
 <div class="a-task__text">
 
-Der Roboter steht links oben und schaut nach rechts. Die Regale stehen in jedem Lager gleich. Auf manchen Feldern seines Wegs liegt ein Paket, in jedem Lager auf anderen.
+Der Roboter steht links oben und schaut nach rechts. Die Regale stehen in jedem Lager gleich. Auf seinem Weg können Pakete liegen, in jedem Lager auf anderen Feldern und manchmal gar keine.
 
 `paket_da()` ist `True`, wenn auf dem Feld des Roboters ein Paket liegt.
 

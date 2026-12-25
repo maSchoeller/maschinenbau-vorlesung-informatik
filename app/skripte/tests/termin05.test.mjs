@@ -19,7 +19,7 @@ test('Termin 05: zehn Aufgaben in einer Liste, von leicht nach schwer', () => {
   const ids = (text) => [...text.matchAll(/<Aufgabe [^>]*id="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(stationen.map((m) => [m[1], ids(m[3]).join(), Number(m[2])]), [
     ['a-roboter', 'r-1', 1], ['a-luecken', 'w-luecken', 1], ['a-pakete', 'r-2', 2], ['t-2', 'tr-2', 2], ['a-treppe', 'd-1', 2],
-    ['t-5', 'tr-5', 2], ['a-pyramide', 'd-2', 3], ['roboter-1', 'rw-1', 3], ['kn-1', 'k-1', 3], ['roboter-2', 'rw-2', 4]]);
+    ['a-pyramide', 'd-2', 3], ['t-5', 'tr-5', 3], ['roboter-1', 'rw-1', 3], ['kn-1', 'k-1', 3], ['roboter-2', 'rw-2', 4]]);
   assert.equal((labor.match(/<Station /g) || []).length, 10);
   assert.doesNotMatch(labor, /<(Extra|Knobel|Roboterauftrag|Quiz)\b/);
   assert.deepEqual(ids(lerneinheit), ['tr-1', 'bildzeilen']);

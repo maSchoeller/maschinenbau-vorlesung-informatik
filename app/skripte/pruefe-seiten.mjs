@@ -389,7 +389,7 @@ async function main() {
   if (apiFehlt) console.log(`Hinweis: /api/status liefert ${apiFehlt}, die API fehlt noch. ${apiFehlt} auf /api/* wird toleriert.`);
   if (!ohneFotos) fs.mkdirSync(FOTOS, { recursive: true });
 
-  const browser = await chromium.launch();
+  const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'msedge' }));
   const liste = seiten();
   const fehler = [];
   const kk = await knobelKurs();
