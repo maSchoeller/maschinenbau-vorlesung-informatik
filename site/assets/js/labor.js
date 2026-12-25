@@ -249,17 +249,9 @@
     });
   }
 
-  /* Knobelaufgaben (data-knobel, Teil K) sind freiwillig: Status und Bearbeitung wie bei jeder Aufgabe, aber sie
-     zählen nirgends mit. countable() ist die Menge, die zählt („x/11“, Fortschritt); statusNodes() die, deren
-     Status die Liste zeigt (mit Knobelaufgaben). */
   function statusNodes(sec) { return $$('[data-a][data-id]:not([data-count="0"])', sec); }
-  function countable(sec) { return $$('[data-a][data-id]:not([data-count="0"]):not([data-knobel]):not([data-freiwillig])', sec); }
-  function istKnobel(sec) { return sec.hasAttribute('data-knobel'); }
   function stars(n) { n = parseInt(n, 10) || 0; if (!n) return null; return window.KStars(n, 4); }
   function setMark(node, s) { node.textContent = ''; node.appendChild(window.KIcon(MARK[s])); }
-  /* Zeitangaben werden nicht mehr angezeigt (Festlegung des Dozenten, 2026-12-01: nur der Fortschritt zählt).
-     data-min und data-zuhause dürfen in den Seiten stehen bleiben, die Oberfläche zeigt sie nicht. */
-  function minText() { return ''; }
   function starLabel(n) { n = parseInt(n, 10) || 0; return n ? 'Schwierigkeit ' + n + ' von 4' : ''; }
 
   function statusOf(sec) {
@@ -273,61 +265,29 @@
   }
 
   /* ── Kopf jeder Station, Liste, Auswahlmenü ──────────────── */
-  /* P: die eine Liste. A, B, R und K: ältere Form mit Gruppen */
-  var partName = { P: 'Aufgaben', A: 'Im Termin', B: 'Zu Hause', R: 'Roboterwelt', K: 'Extra' };
-  var partNo = { P: 0, A: 0, B: 0, R: 0, K: 0 }, partTotal = { P: 0, A: 0, B: 0, R: 0, K: 0 };
-  function teilVon(t) { return t.getAttribute('data-gruppe') === 'roboter' ? 'R' : t.getAttribute('data-part'); }   // Roboteraufträge sind freiwillig wie Teil K, stehen aber in einer eigenen Gruppe
-  tasks.forEach(function (t) { if (!t.hasAttribute('data-nonumber')) partTotal[teilVon(t)]++; });
-  var listBox = $('[data-lab-items]', lab);
-  var items = {};
-
-  ['P', 'A', 'B', 'R', 'K'].forEach(function (part) {
-    var inPart = tasks.filter(function (t) { return teilVon(t) === part; });
-    if (!inPart.length) return;
-    var kn = part === 'K' || part === 'R';
-    var titel = part === 'B' ? 'Zu Hause weiter' + (lab.getAttribute('data-training') === 'freiwillig' ? ' (freiwillig)' : '') : partName[part];
-    var h = el('h2', { class: 'lab__group' + (kn ? ' lab__group--knobel' : '') + (part === 'B' ? ' lab__group--zuhause' : ''), text: titel });
-    var ol = el('ol', { class: 'lab__items' + (kn ? ' lab__items--knobel' : '') });
-    inPart.forEach(function (t) {
-      var nonum = t.hasAttribute('data-nonumber');
-      if (!nonum) partNo[part]++;
-      var n = partNo[part];
-      var title = t.getAttribute('data-title');
-      var st = stars(t.getAttribute('data-stars'));
-      var metaMin = minText(t.getAttribute('data-min'));
-      var meta = !!(st || metaMin);
-      // Kopf der Station
-      var kick = $('.l-task__kicker', t);
-      if (kick) kick.textContent = part === 'P' ? 'Aufgabe ' + n + ' von ' + partTotal.P : kn ? partName[part] + ' · freiwillig' : partName[part] + ' · ' + (nonum ? 'Zum Schluss' : (part === 'B' ? 'Aufgabe ' : 'Station ') + n + ' von ' + partTotal[part]);
-      var mt = $('.l-task__meta', t);
-      if (mt) {
-        var bits = [];
-        if (st) { var sp = el('span', {}, [stars(t.getAttribute('data-stars')), el('span', { class: 'k-sr', text: starLabel(t.getAttribute('data-stars')) })]); bits.push(sp); }
-        var m = minText(t.getAttribute('data-min')); if (m) bits.push(m);
-        var ex = t.getAttribute('data-extra'); if (ex) bits.push(ex);
-        bits.forEach(function (b, i) { if (i) mt.appendChild(document.createTextNode(' · ')); if (typeof b === 'string') mt.appendChild(document.createTextNode(b)); else mt.appendChild(b); });
-        mt.hidden = !bits.length;
-        var stat = el('span', { class: 'l-task__status', 'aria-live': 'polite' });
-        mt.appendChild(stat); t._stat = stat;
-      }
-      // Eintrag in der Liste
-      var mark = el('span', { class: 'lab__mark', 'aria-hidden': 'true' });
-      if (kn) mark.setAttribute('data-frei', ''); else setMark(mark, 'open');
-      var sr = el('span', { class: 'k-sr', text: kn ? ' (freiwillig)' : ' (offen)' });
-      var name = el('span', { class: 'lab__name' }, [el('span', { class: 'lab__nm', text: title })]);
-      if (meta) {
-        var metaEl = el('span', { class: 'lab__meta' });
-        if (st) { metaEl.appendChild(stars(t.getAttribute('data-stars'))); metaEl.appendChild(el('span', { class: 'k-sr', text: starLabel(t.getAttribute('data-stars')) + (metaMin ? ', ' : '') })); }
-        if (metaMin) metaEl.appendChild(document.createTextNode(metaMin));
-        name.appendChild(metaEl);
-      }
-      var a = el('a', { class: 'lab__item', href: '#' + t.id }, [mark, name, sr]);
-      ol.appendChild(el('li', null, [a]));
-      items[t.id] = { a: a, mark: mark, sr: sr };
-    });
-    if (part !== 'P') listBox.appendChild(h);   /* „Aufgaben“ steht schon im Kopf der Liste */
-    listBox.appendChild(ol);
+  var items = {}, ol = el('ol', { class: 'lab__items' });
+  tasks.forEach(function (t, i) {
+    var sterne = t.getAttribute('data-stars');
+    function sterneMitText() { return [stars(sterne), el('span', { class: 'k-sr', text: starLabel(sterne) })]; }
+    // Kopf der Station
+    var kick = $('.l-task__kicker', t), mt = $('.l-task__meta', t);
+    if (kick) kick.textContent = 'Aufgabe ' + (i + 1) + ' von ' + tasks.length;
+    if (mt) {
+      if (stars(sterne)) mt.appendChild(el('span', {}, sterneMitText()));
+      t._stat = el('span', { class: 'l-task__status', 'aria-live': 'polite' });
+      mt.appendChild(t._stat);
+    }
+    // Eintrag in der Liste
+    var mark = el('span', { class: 'lab__mark', 'aria-hidden': 'true' });
+    setMark(mark, 'open');
+    var sr = el('span', { class: 'k-sr', text: ' (offen)' });
+    var name = el('span', { class: 'lab__name' }, [el('span', { class: 'lab__nm', text: t.getAttribute('data-title') })]);
+    if (stars(sterne)) name.appendChild(el('span', { class: 'lab__meta' }, sterneMitText()));
+    var a = el('a', { class: 'lab__item', href: '#' + t.id }, [mark, name, sr]);
+    ol.appendChild(el('li', null, [a]));
+    items[t.id] = { a: a, mark: mark, sr: sr };
   });
+  $('[data-lab-items]', lab).appendChild(ol);
 
   /* Ist die Programmieraufgabe der Station gelöst, wird „Weiter“ der rote Hauptknopf (Prüfen wird dafür in aufgaben.js zweitrangig) */
   function refreshPager() {
@@ -342,16 +302,9 @@
     tasks.forEach(function (t) {
       var s = statusOf(t), it = items[t.id];
       if (!it) return;
-      if (istKnobel(t) && s !== 'done') {
-        /* Freiwillige Knobelaufgabe, noch nicht gelöst: kein Status in der Liste (nichts soll nach offener Pflicht aussehen) */
-        it.mark.textContent = '';
-        it.a.setAttribute('data-status', 'frei');
-        it.sr.textContent = ' (freiwillig)';
-      } else {
-        setMark(it.mark, s);
-        it.a.setAttribute('data-status', s);
-        it.sr.textContent = ' (' + (istKnobel(t) ? 'freiwillig, ' : '') + (statusNodes(t).length ? MARK_TXT[s] : (s === 'done' ? 'angesehen' : 'offen')) + ')';
-      }
+      setMark(it.mark, s);
+      it.a.setAttribute('data-status', s);
+      it.sr.textContent = ' (' + (statusNodes(t).length ? MARK_TXT[s] : (s === 'done' ? 'angesehen' : 'offen')) + ')';
       if (t._stat) {
         t._stat.textContent = '';
         if (s === 'done' && statusNodes(t).length) { t._stat.appendChild(document.createTextNode(' · gelöst')); t._stat.appendChild(window.KIcon('check')); }
@@ -361,7 +314,7 @@
     refreshPager();
     // Kompakte Fortschrittsangabe für die eingeklappte Leiste („3/11“)
     if (countEl) {
-      var zaehl = countable(lab), geloest = bucket('aufg');
+      var zaehl = statusNodes(lab), geloest = bucket('aufg');
       var fertig = zaehl.filter(function (n) { return geloest[n.getAttribute('data-id')]; }).length;
       countEl.textContent = '';
       countEl.appendChild(el('span', { 'aria-hidden': 'true', text: fertig + '/' + zaehl.length }));
@@ -399,15 +352,6 @@
   /* Blättern und „Nächster Schritt“ rollen mit der Aufgabe: unten in der linken Spalte bzw. am Ende der Station */
   var fuss = el('div', { class: 'l-fuss' });
   anhaengen(fuss, [$('.lab__pager', lab), $('.app-weiter')]);
-  var ersteKnobel = null;
-  tasks.forEach(function (t) { if (!ersteKnobel && istKnobel(t)) ersteKnobel = t; });
-  var knobelHinweis = null;
-  if (ersteKnobel && next && next.parentNode) {
-    var knobelLink = el('a', { href: '#' + ersteKnobel.id, text: ersteKnobel.getAttribute('data-gruppe') === 'roboter' ? 'Zur Roboterwelt' : 'Extra ansehen' });
-    knobelHinweis = el('p', { class: 'lab__knobelhint', id: 'lab-knobelhint' }, ['Das war die letzte Pflichtaufgabe. Wenn du Lust auf mehr hast, gibt es noch ' + (ersteKnobel.getAttribute('data-gruppe') === 'roboter' ? 'Roboteraufträge und ' : '') + 'Extra-Aufgaben (freiwillig). ', knobelLink]);
-    knobelHinweis.hidden = true;
-    next.parentNode.appendChild(knobelHinweis);
-  }
   function show(id, initial) {
     var i = index[id];
     if (i === undefined) i = 0;
@@ -439,10 +383,6 @@
       else { k.removeAttribute('href'); k.setAttribute('aria-disabled', 'true'); }
     });
     refreshPager();
-    // Nach der letzten Pflichtstation führt „Weiter“ nicht stillschweigend in die freiwilligen Knobelaufgaben
-    var vorKnobel = !istKnobel(t) && !!tasks[i + 1] && istKnobel(tasks[i + 1]);
-    if (vorKnobel && next) next.hidden = true;
-    if (knobelHinweis) knobelHinweis.hidden = !vorKnobel;
     document.title = t.getAttribute('data-title') + ' · ' + BASE_TITLE;
     if (!statusNodes(t).length && t.getAttribute('data-seen') !== 'manual' && markSeen(t.id)) refreshStatus();
     messen(t);

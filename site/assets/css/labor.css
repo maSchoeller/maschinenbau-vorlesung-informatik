@@ -235,7 +235,6 @@ html.teiler-zu .l-lese { visibility: hidden; }
 .lab__zu:active { background: var(--canvas); }
 .lab__zu:focus-visible { outline: 3px solid var(--k-focus); outline-offset: -3px; }
 .lab__legend { margin-top: var(--sp-2); }
-.lab__group { font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--k-muted); margin: var(--sp-5) 0 var(--sp-2); }
 .lab__items { list-style: none; padding: 0; display: grid; gap: 2px; }
 .lab__items li { margin: 0; }
 .lab__item { display: grid; grid-template-columns: 1.5em minmax(0, 1fr); gap: 0 var(--sp-2); align-items: start; min-height: 44px; padding: 8px 10px; color: var(--text); text-decoration: none; border-left: 3px solid transparent; border-radius: 0 var(--r-base) var(--r-base) 0; }
@@ -252,16 +251,6 @@ html.teiler-zu .l-lese { visibility: hidden; }
 .lab__item[data-status="done"] .lab__mark { color: var(--k-ok); font-weight: 700; }
 .lab__nm { display: block; font-size: var(--fs-sm); line-height: 1.35; }
 .lab__meta { display: block; font-size: var(--fs-xs); color: var(--k-muted); }
-
-.lab__group--zuhause { margin-top: var(--sp-5); padding-top: var(--sp-4); border-top: 2px solid var(--k-line); }
-
-/* ── Knobelaufgaben (freiwillig): eigene, ruhig abgesetzte Gruppe am Ende; keine Warnfarbe, nichts nach Pflicht ── */
-.lab__group--knobel { margin-top: var(--sp-6); padding-top: var(--sp-4); border-top: 1px dashed var(--border); text-transform: none; letter-spacing: 0; font-size: var(--fs-sm); }
-.l-task__knobel { max-width: var(--k-measure); font-size: var(--fs-sm); color: var(--text); background: var(--canvas); border-left: 3px solid var(--border); border-radius: 0 var(--r-base) var(--r-base) 0; padding: var(--sp-3) var(--sp-4); }
-.l-task--knobel .l-task__kicker { font-weight: 600; }
-.lab__knobelhint { flex: 1 1 100%; margin: 0; order: -1; max-width: var(--k-measure); font-size: var(--fs-sm); color: var(--text); }
-.lab__knobelhint a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
-
 
 /* ── Bildschirmtastatur offen: nur Auftrag, Knöpfe, Feld und Zeichenzeile ── */
 .l-zeichen { position: fixed; left: 0; right: 0; top: calc(var(--vv-oben, 0px) + var(--vv-hoehe, 100vh) - 48px); z-index: 140; height: 48px; display: flex; gap: 4px; justify-content: center; align-items: center; padding: 0 4px; background: var(--flaeche-leise); border-top: 1px solid var(--k-line); box-sizing: border-box; }

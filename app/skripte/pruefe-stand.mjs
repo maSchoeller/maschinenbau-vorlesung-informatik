@@ -1,6 +1,6 @@
 /* =============================================================
    pruefe-stand.mjs – Bearbeitungen der Aufgaben speichern und wiederherstellen
-   Aufruf:  node skripte/pruefe-stand.mjs [http://localhost:4340] [--nur code,klausur,luecken,zeilen,ablauf,schalter,fehler,tipp,quiz,knobel,konto]
+   Aufruf:  node skripte/pruefe-stand.mjs [http://localhost:4340] [--nur code,klausur,luecken,zeilen,ablauf,schalter,fehler,tipp,quiz,konto]
    Voraussetzung: Emulator mit API (wie bei pruefe-zusammenspiel.mjs). Chromium, 1440×900.
    Je Aufgabenart: bearbeiten, neu laden, Stand ist wieder da; Zurücksetzen, neu laden, Vorlage ist da;
    unpassende Stände werden verworfen; „gelöst“ bleibt vom Zurücksetzen unberührt.
@@ -137,45 +137,6 @@ async function code(k) {
   const alle = await p.evaluate(async () => (await window.KursSpeicher.liste('inf-mb/v01/')).map((e) => e.pfad.replace('inf-mb/v01/', '')));
   pruefe(alle.every((s) => /^(aufg|begonnen|done|gesehen|quiz-[\w-]+|pap:[\w-]+|code:[\w-]+|luecken:[\w-]+|zeilen:[\w-]+|ablauf:[\w-]+|fehler:[\w-]+|tipp:[\w-]+|frage:[\w.-]+)$/.test(s)), 'Alle Schlüssel dieser Lektion folgen dem dokumentierten Muster', alle.join(' '));
   sauber(k, 'Code');
-}
-
-/* ─────────────────────────────────────────────────────────── knobel */
-/* Knobelaufgaben (freiwillig): Bearbeitung und Status werden gespeichert wie bei jeder Aufgabe, ändern aber keinen Stand
-   des Termins (Fortschritt, begonnen, Zähler). Ohne Knobelaufgaben im Labor von Termin 01 nichts zu prüfen. */
-async function knobel(k) {
-  const p = k.page;
-  await p.goto(LABOR);
-  await p.waitForSelector('.l-task', { state: 'attached', timeout: 30000 });
-  const kn = await p.evaluate(() => [...document.querySelectorAll('.l-task[data-knobel]')].map((s) => ({ station: s.id, aufgabe: s.querySelector('[data-a][data-id]').getAttribute('data-id'), art: s.querySelector('[data-a][data-id]').getAttribute('data-a') })));
-  if (!kn.length) { console.log('\n== Knobelaufgaben: im Labor von Termin 01 gibt es noch keine (nichts zu prüfen)'); return; }
-  console.log('\n== Knobelaufgaben (' + kn.map((x) => x.aufgabe).join(', ') + '): speichern wie andere Aufgaben, zählen nirgends');
-  const stand = () => p.evaluate(() => window.KursApp.fortschritt.lektion('V01').then((x) => JSON.stringify(x)));
-  const zaehler = () => p.evaluate(() => [(document.querySelector('[data-lab-count]') || {}).textContent, (document.querySelector('.a-progress__text') || {}).textContent]);
-  const vorher = await stand(), zVorher = await zaehler();
-  const ersteCode = kn.find((x) => x.art === 'code' || x.art === 'run' || x.art === 'klausur');
-  if (ersteCode) {
-    await laborOeffnen(p, ersteCode.station, ersteCode.aufgabe);
-    await anhaengen(p, ersteCode.aufgabe, '\n# mein Knobel-Zusatz 7\n');
-    const v = await warteStand(p, 'code:' + ersteCode.aufgabe, (x) => x.code.includes('mein Knobel-Zusatz 7'));
-    pruefe(!!v, 'Tippen speichert code:' + ersteCode.aufgabe + ' wie bei anderen Aufgaben');
-    await p.reload();
-    await p.locator('.a-task[data-id="' + ersteCode.aufgabe + '"] .cm-content').waitFor({ timeout: 30000 });
-    pruefe((await editorText(p, ersteCode.aufgabe)).includes('mein Knobel-Zusatz 7'), 'Nach dem Neuladen steht der Code der Knobelaufgabe wieder im Editor');
-  }
-  const k0 = kn[0];
-  pruefe(await bis(async () => (await lies(p, 'begonnen')) && (await lies(p, 'begonnen'))[k0.aufgabe] === 1, 4000, 100) || !ersteCode, 'Beginn der Knobelaufgabe steht in begonnen');
-  await p.evaluate((i) => window.KursAufgaben.store.setSolved('V01', i), k0.aufgabe);
-  await p.goto(LABOR + '#' + k0.station);
-  await p.reload();
-  await p.waitForSelector('.lab__item', { state: 'attached', timeout: 30000 });
-  const status = await p.locator('.lab__item[href="#' + k0.station + '"]').getAttribute('data-status');
-  pruefe(status === 'done', 'Die Liste zeigt die gelöste Knobelaufgabe als gelöst', status);
-  pruefe((await lies(p, 'aufg'))[k0.aufgabe] === 1, 'aufg enthält die Knobel-Kennung (kein neues Speicherformat)');
-  pruefe(JSON.stringify(await zaehler()) === JSON.stringify(zVorher), 'Zähler im Labor („x/y“, „x von y gelöst“) unverändert', JSON.stringify([zVorher, await zaehler()]));
-  pruefe(await stand() === vorher, 'Fortschritt des Termins (KursApp.fortschritt) unverändert durch gelöste und begonnene Knobelaufgabe');
-  const alle = await schluessel(p, 'code:');
-  pruefe(alle.every((x) => /^code:[\w-]+$/.test(x)), 'Schlüssel folgen dem dokumentierten Muster', alle.join(' '));
-  sauber(k, 'Knobelaufgaben');
 }
 
 /* ─────────────────────────────────────────────────────────── klausur */
@@ -888,7 +849,7 @@ async function konto() {
 }
 
 /* ───────────────────────────────────────────────────────────── */
-const PLAN = [['code', code], ['klausur', klausur], ['luecken', luecken], ['zeilen', zeilen], ['ablauf', ablauf], ['schalter', ablaufSchalter], ['fehler', fehlersuche], ['tipp', vorhersage], ['quiz', quiz], ['knobel', knobel]];
+const PLAN = [['code', code], ['klausur', klausur], ['luecken', luecken], ['zeilen', zeilen], ['ablauf', ablauf], ['schalter', ablaufSchalter], ['fehler', fehlersuche], ['tipp', vorhersage], ['quiz', quiz]];
 async function main() {
   const st = await fetch(BASIS + '/api/status').then((r) => r.json()).catch(() => null);
   if (!st || !st.ok) { console.error('API nicht erreichbar unter ' + BASIS + '/api/status'); process.exit(2); }

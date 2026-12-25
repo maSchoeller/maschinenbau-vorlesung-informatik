@@ -64,15 +64,11 @@
   function kurzHash(t) { return KS && KS.hash ? KS.hash(t) : String(String(t).length); }
 
   /* ── Fortschritt „x von y gelöst“ ────────────────────────── */
-  /* Knobelaufgaben (data-knobel, freiwillig) haben Status und Abzeichen wie jede Aufgabe, zählen aber nicht mit:
-     taskNodes() ist die Menge, die zählt; badgeNodes() die, die „gelöst“ gezeigt bekommt. */
-  function taskNodes() { return $$('[data-a][data-id]:not([data-count="0"]):not([data-knobel]):not([data-freiwillig])'); }
-  function badgeNodes() { return $$('[data-a][data-id]:not([data-count="0"])'); }
+  function taskNodes() { return $$('[data-a][data-id]:not([data-count="0"])'); }
   function updateProgress() {
     var lesson = lessonId(), sv = Store.solved(lesson);
     var nodes = taskNodes(), n = 0;
     nodes.forEach(function (t) { var ok = !!sv[t.getAttribute('data-id')]; if (ok) n++; t.classList.toggle('is-solved', ok); });
-    $$('[data-a][data-id][data-knobel],[data-a][data-id][data-freiwillig]').forEach(function (t) { t.classList.toggle('is-solved', !!sv[t.getAttribute('data-id')]); });
     $$('[data-a-progress]').forEach(function (p) {
       var pct = nodes.length ? Math.round(100 * n / nodes.length) : 0;
       var fill = $('.a-progress__fill', p), txt = $('.a-progress__text', p), bar = $('.a-progress__bar', p);
@@ -2127,7 +2123,7 @@ def _main(kind, src, inputs, tests_src, mode, term=None):
     $$('[data-a="gap"]').forEach(initGap);
     $$('[data-a="code"],[data-a="run"],[data-a="klausur"]').forEach(initCode);
     var sv = Store.solved(lessonId());
-    badgeNodes().forEach(function (t) { if (sv[t.getAttribute('data-id')]) addBadge(t); });
+    taskNodes().forEach(function (t) { if (sv[t.getAttribute('data-id')]) addBadge(t); });
     updateProgress();
     // „begonnen“: erst wenn etwas geändert, ausgeführt oder geprüft wird (nicht beim Antippen, Tipp oder Musterlösung)
     function startedFrom(e) {

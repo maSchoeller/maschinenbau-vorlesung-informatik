@@ -30,7 +30,7 @@ const KURS = [
   { nr: 'V04', freigabe: vorTagen(14), quiz: 'v04', abschnitte: [], stationen: [{ id: 'a-1', teil: 'A', pruefbar: ['alt'] }] },
   {
     nr: 'V05', freigabe: vorTagen(7), abschnitte: [], quizze: [{ id: 'v05-auftakt' }, { id: 'v05' }, { id: 'v05-prog' }],
-    aufgaben: [aufgabe('u-1', 'A', 'theorie'), aufgabe('r-1', 'A'), aufgabe('n-1', 'B'), aufgabe('x-1', 'K')],
+    aufgaben: [aufgabe('u-1', 'A', 'theorie'), aufgabe('r-1', 'A'), aufgabe('n-1', 'B')],
   },
   { nr: 'V06', freigabe: vorTagen(-7), abschnitte: [], stationen: [{ id: 'a-1', teil: 'A', pruefbar: ['neu'] }] },
 ];
@@ -66,7 +66,7 @@ for (const [name, backend] of Object.entries(backends)) {
     });
     afterEach(() => { delete process.env.DOZENT_IDS; _setzeKursstruktur(undefined); dozentFn._setzeAblauf(); });
 
-    it('Kursstruktur: neues Format, Extra und Auftakt zählen nicht', () => {
+    it('Kursstruktur: neues Format, der Auftakt zählt nicht', () => {
       const v05 = kursstruktur()[1];
       assert.deepEqual(v05.stationen.map((s) => s.pruefbar[0]), ['u-1', 'r-1', 'n-1']);
       assert.deepEqual(v05.quizze, ['v05', 'v05-prog']);
@@ -79,7 +79,7 @@ for (const [name, backend] of Object.entries(backends)) {
       await loese('u2', ['r-1']);
       await loese(DOZ, ['u-1', 'r-1', 'n-1']);
       await sende('u3', [['v05/begonnen', { 'n-1': 1 }]]);
-      await sende('u4', [['v05/aufg', { 'x-1': 1 }]]);   // nur Extra: nicht beteiligt
+      await sende('u4', [['v05/aufg', { 'x-1': 1 }]]);   // gestrichene Aufgabe: nicht beteiligt
       assert.deepEqual(await lager(), { termin: 'V05', pakete: 3, ziel: null, marke: null });
       await loese('u4', ['r-1']);
       await loese('u5', ['r-1']);

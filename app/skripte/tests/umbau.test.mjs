@@ -1,5 +1,5 @@
 /* Selbsttest Umbau auf 22 Termine (briefing/umbau-22-termine.md, Abschnitte 1 und 3):
-   - Bausteine <Uebung>, <Extra>, <Station art>, <Dozent> (nicht auf der Seite), Werkzeugkasten freiwillig
+   - Bausteine <Station> und <Kurz> (die eine Liste), <Uebung>, <Dozent> (nicht auf der Seite)
    - index-bauen: Übungen der Theorieseite, Quizze beider Seiten, Ablaufplan für den Dozenten
    - Ein Lernstand aus der Zeit vor dem Umbau (V01 bis V04) ergibt dieselben Zahlen wie vorher */
 import { test } from 'node:test';
@@ -16,53 +16,25 @@ import { stationDaten, quizListe, ablaufHtml, fehlersuchen } from '../index-baue
 import { APP } from '../../src/lib/pfade.mjs';
 
 const aufgabe = (id) => `<Aufgabe art="code" id="${id}">\n\n</Aufgabe>`;
-const station = (id, mehr = '') => `<Station id="${id}" titel="T ${id}" teil="A"${mehr}>\n\n${aufgabe('w-' + id)}\n\n</Station>\n\n`;
-const extra = (n) => `<Extra id="x-${n}" titel="Extra ${n}" sterne="3">\n\n${aufgabe('n-' + n)}\n\n</Extra>\n\n`;
 const seite = (...teile) => parse(mdxZuHtml('<Labor nr="V99" name="Termin 99" lerneinheit="x.html">\n\n' + teile.join('') + '</Labor>\n'));
-
-test('Programmieren-Seite ohne Werkzeugkasten: baut; art steht an der Station', () => {
-  const dom = seite(station('a', ' art="lernen"'), station('b'));
-  assert.equal(stationDaten(dom.querySelector('#a')).a.art, 'lernen');
-  assert.equal(stationDaten(dom.querySelector('#b')).a.art, null);
-  assert.equal(stationDaten(dom.querySelector('#b')).a.seite, 'programmieren');
-  assert.throws(() => seite(station('a', ' art="spielen"'), station('b')), /art ist lernen, ueben, anwenden/);
-});
-
-test('<Extra>: freiwillig wie <Knobel>, Kennung der Aufgabe frei, höchstens 5, am Ende', () => {
-  const dom = seite(station('a'), station('b'), extra(1));
-  const x = stationDaten(dom.querySelector('#x-1'));
-  assert.deepEqual([x.a.teil, x.a.pruefbar, x.a.knobel, x.a.sterne], ['K', [], ['n-1'], 3]);
-  assert.ok(dom.querySelector('#x-1 [data-a]').hasAttribute('data-knobel'));
-  assert.doesNotThrow(() => seite(station('a'), station('b'), ...[1, 2, 3, 4, 5].map(extra)));
-  assert.throws(() => seite(station('a'), station('b'), ...[1, 2, 3, 4, 5, 6].map(extra)), /höchstens 5 <Extra>/);
-  assert.throws(() => seite(station('a'), extra(1), station('b')), /letzte Gruppe/);
-});
-
-test('<Roboterauftrag>: freiwillig, eigene Gruppe, nach den Stationen und vor <Extra>', () => {
-  const auftrag = (n, id = 'rw-' + n, sterne = 3) => `<Roboterauftrag id="roboter-${n}" titel="Auftrag ${n}" sterne="${sterne}">\n\n${aufgabe(id)}\n\n</Roboterauftrag>\n\n`;
-  const dom = seite(station('a'), station('b'), auftrag(1), auftrag(2), ...[1, 2, 3, 4, 5].map(extra));
-  const { a } = stationDaten(dom.querySelector('#roboter-1'));
-  assert.deepEqual([a.teil, a.gruppe, a.pruefbar, a.knobel, a.sterne], ['K', 'roboter', [], ['rw-1'], 3]);
-  assert.match(dom.querySelector('#roboter-1').text, /zählt nicht zu deinem Fortschritt/);
-  assert.throws(() => seite(station('a'), station('b'), extra(1), auftrag(1)), /vor <Extra>/);
-  assert.throws(() => seite(station('a'), station('b'), auftrag(1, 'w-9')), /rw-1/);
-  assert.throws(() => seite(station('a'), station('b'), auftrag(1, 'rw-1', 2)), /sterne ist 3 oder 4/);
-});
 
 const eine = (n, mehr = '', kopf = ' sterne="2"', id = 'w-' + n) => `<Station id="p-${n}" titel="Aufgabe ${n}"${kopf}>\n\n${mehr}${aufgabe(id)}\n\n</Station>\n\n`;
 
-test('Eine Liste: Stationen ohne teil zählen alle, auch rw-1 und k-1; höchstens zehn; nicht mit Gruppen mischen', () => {
+test('Eine Liste: jede Aufgabe zählt, auch rw-1 und k-1; höchstens zehn; keine Gruppen', () => {
   const dom = seite(eine(1), eine(2, '', ' sterne="4"', 'rw-1'), eine(3, '', ' sterne="3"', 'k-1'));
-  assert.deepEqual(['p-1', 'p-2', 'p-3'].map((id) => stationDaten(dom.querySelector('#' + id)).a).map((a) => [a.teil, a.seite, a.sterne, a.pruefbar[0], a.knobel]),
-    [['P', 'programmieren', 2, 'w-1', undefined], ['P', 'programmieren', 4, 'rw-1', undefined], ['P', 'programmieren', 3, 'k-1', undefined]]);
+  assert.deepEqual(['p-1', 'p-2', 'p-3'].map((id) => stationDaten(dom.querySelector('#' + id))), [
+    { id: 'p-1', titel: 'Aufgabe 1', seite: 'programmieren', teil: 'P', sterne: 2, pruefbar: ['w-1'] },
+    { id: 'p-2', titel: 'Aufgabe 2', seite: 'programmieren', teil: 'P', sterne: 4, pruefbar: ['rw-1'] },
+    { id: 'p-3', titel: 'Aufgabe 3', seite: 'programmieren', teil: 'P', sterne: 3, pruefbar: ['k-1'] }]);
   const viele = (n) => Array.from({ length: n }, (_, i) => eine(i + 1));
   assert.doesNotThrow(() => seite(...viele(10)));
   assert.throws(() => seite(...viele(11)), /höchstens 10 Aufgaben/);
-  assert.throws(() => seite(eine(1), station('b')), /nicht mischen/);
-  assert.throws(() => seite(eine(1), eine(2), extra(1)), /nicht mischen/);
+  assert.throws(() => seite(eine(1)), /mindestens zwei/);
+  assert.throws(() => seite(eine(1), eine(1)), /doppelt/);
+  for (const alt of ['teil="A"', 'art="lernen"', 'min="8"', 'extra="x"']) assert.throws(() => seite(eine(1), eine(2, '', ` sterne="2" ${alt}`)), /gibt es nicht mehr/, alt);
   assert.throws(() => seite(eine(1), eine(2, '', '')), /sterne ist 1 bis 4/);
-  assert.throws(() => seite(eine(1), eine(2, '', ' sterne="2" art="lernen"')), /gibt es in der einen Liste nicht/);
   assert.throws(() => seite(eine(1), eine(2, aufgabe('w-9') + '\n\n')), /genau eine <Aufgabe>/);
+  for (const weg of ['Extra', 'Knobel', 'Roboterauftrag', 'Werkzeugkasten']) assert.throws(() => seite(eine(1), eine(2), `<${weg} id="x-1" titel="X">\n\nText.\n\n</${weg}>\n\n`), undefined, weg);
 });
 
 test('Eine Liste: „Kurz erklärt“ ist zugeklappt, höchstens einmal je Aufgabe; Videos klappen zu', () => {
@@ -82,8 +54,7 @@ test('Eine Liste: „Kurz erklärt“ ist zugeklappt, höchstens einmal je Aufga
 test('<Uebung> auf der Theorieseite: gezählt, genau eine Aufgabe, Kennung u-…', () => {
   const uebung = (kopf, inhalt) => `<Lerneinheit nr="V99" name="Termin 99" labor="y.html">\n\n<Abschnitt id="a" nr="1" titel="A">\n\n<Uebung ${kopf}>\n\n${inhalt}\n\n</Uebung>\n\n</Abschnitt>\n\n</Lerneinheit>\n`;
   const dom = parse(mdxZuHtml(uebung('id="u-1" titel="Rechnen" teil="B" sterne="2"', aufgabe('u-rechnen'))));
-  const { a } = stationDaten(dom.querySelector('section.k-uebung'), 'theorie');
-  assert.deepEqual(a, { id: 'u-1', titel: 'Rechnen', seite: 'theorie', teil: 'B', art: null, sterne: 2, minuten: null, extra: null, pruefbar: ['u-rechnen'] });
+  assert.deepEqual(stationDaten(dom.querySelector('section.k-uebung'), 'theorie'), { id: 'u-1', titel: 'Rechnen', seite: 'theorie', teil: 'B', sterne: 2, pruefbar: ['u-rechnen'] });
   assert.throws(() => mdxZuHtml(uebung('id="x" titel="T" teil="A"', aufgabe('u-a'))), /beginnt mit u-/);
   assert.throws(() => mdxZuHtml(uebung('id="u-1" titel="T" teil="K"', aufgabe('u-a'))), /teil ist A oder B/);
   assert.throws(() => mdxZuHtml(uebung('id="u-1" titel="T" teil="A"', 'Nur Text.')), /genau eine <Aufgabe>/);
@@ -136,7 +107,7 @@ function lektion(nr) {
   return {
     nr, lerneinheit: 'lektionen/' + l.lerneinheit, labor: 'lektionen/' + l.labor,
     abschnitte: le.querySelectorAll('.k-section[data-section]').map((s) => ({ id: s.getAttribute('data-section'), titel: s.querySelector('h2').textContent })),
-    aufgaben: [...le.querySelectorAll('section.k-uebung').map((s) => stationDaten(s, 'theorie').a), ...lab.querySelectorAll('section.l-task').map((s) => stationDaten(s).a)],
+    aufgaben: [...le.querySelectorAll('section.k-uebung').map((s) => stationDaten(s, 'theorie')), ...lab.querySelectorAll('section.l-task').map((s) => stationDaten(s))],
     quizze: quizListe(le, lab), fehler: fehlersuchen(lab, 'labor'),
   };
 }
@@ -200,8 +171,7 @@ test('Fortschritt: geschafft ab sechs Aufgaben, egal welche; die Zahl läuft wei
 test('Fortschritt zählt beide Seiten; „Theorie“ und „Programmieren“ getrennt', () => {
   const t = { nr: 'V99', labor: 'y', abschnitte: [{ id: 'a', titel: 'A' }], aufgaben: [
     { id: 'u-1', seite: 'theorie', teil: 'A', pruefbar: ['u-a'] },
-    { id: 'a-1', seite: 'programmieren', teil: 'A', pruefbar: ['w-1'] },
-    { id: 'x-1', seite: 'programmieren', teil: 'K', pruefbar: [], knobel: ['n-1'] },
+    { id: 'p-1', seite: 'programmieren', teil: 'P', pruefbar: ['w-1'] },
   ] };
   const s = fortschritt({ 'inf-mb/v99/done': { a: 1 }, 'inf-mb/v99/aufg': { 'w-1': 1, 'n-1': 1 } }).termin(t);
   assert.deepEqual(j(s.aufgaben), { geloest: 1, gesamt: 2 });
@@ -209,4 +179,13 @@ test('Fortschritt zählt beide Seiten; „Theorie“ und „Programmieren“ get
   assert.equal(s.verstehen.offenAnker, 'u-1');
   assert.equal(s.labor.ganz, true);
   assert.equal(s.status, 'begonnen');
+});
+
+test('Fortschritt: ungezählte Übungen und gestrichene Aufgaben zählen nicht bei „gelöst“', () => {
+  const t = { nr: 'V99', labor: 'y', abschnitte: [], aufgaben: [{ id: 'p-1', seite: 'programmieren', teil: 'P', pruefbar: ['w-1'] }] };
+  const f = fortschritt({ 'inf-mb/v99/aufg': { 'k-1': 1 } });
+  assert.deepEqual(j(f.termin(t).aufgaben), { geloest: 0, gesamt: 1 });
+  assert.deepEqual(j(f.offeneAufgaben(t).map((a) => a.id)), ['p-1']);
+  assert.deepEqual(j(f.nurPruefbare(t, { tabelle: 1, 'k-1': 1, 'w-1': 1 })), { 'w-1': 1 });
+  assert.deepEqual(j(f.nurPruefbare(t, undefined)), {});
 });

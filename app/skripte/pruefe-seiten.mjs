@@ -3,8 +3,7 @@
    Startet nichts selbst. Prüft mit Playwright/Chromium bei 1440×900 und 1024×768:
    keine Konsolenfehler, keine fehlgeschlagenen Anfragen, Hülle vorhanden (Leiste, Kopfzeile, #inhalt),
    kein horizontales Scrollen, in Lerneinheiten ist das Quiz initialisiert, im Labor die Aufgabenliste.
-   Knobelaufgaben (freiwillig, docs/app/INHALTE.md): Stehen in einem Labor <Knobel>-Stationen, gelten die Regeln unten
-   (knobelRegeln); ohne Knobelaufgaben prüft das Skript dazu nichts. kurs.json: Knobel-Stationen ohne prüfbare Teile.
+   Programmieren-Seite: eine Liste mit 9 oder 10 gezählten Aufgaben, davon mindestens zwei Roboteraufträge (listenRegeln).
    Bildschirmfotos nach app/.cache/pruefung/.
    Ausnahme (eng): Liefert GET /api/status 404 (Azure) bzw. 502 (Emulator ohne API), gilt die API als noch nicht
    vorhanden; dann ist genau dieser Status auf /api/* (samt Chromium-Konsolenmeldung) erlaubt. Alles andere bleibt Fehler.
@@ -47,68 +46,24 @@ function seiten() {
   return liste.filter((s) => !nur || s.includes(nur)).sort();
 }
 
-/* Knobelaufgaben im Labor (nur wenn es welche gibt). Läuft in der Seite, danach ist die Seite verändert (Adresse #…). */
-async function knobelRegeln(page) {
-  return page.evaluate(async () => {
-    const r = [];
-    const kn = [...document.querySelectorAll('.l-task[data-knobel]')];
-    if (!kn.length) return r;
-    const warte = (ms) => new Promise((x) => setTimeout(x, ms));
-    const alle = [...document.querySelectorAll('.l-task')];
-    const pflicht = alle.filter((s) => !s.hasAttribute('data-knobel'));
-    const rob = kn.filter((s) => s.getAttribute('data-gruppe') === 'roboter'), ex = kn.filter((s) => !rob.includes(s));
-    if (ex.length > 5) r.push('Extra: mehr als 5 Aufgaben');
-    if (rob.length < 2) r.push('Roboterwelt: weniger als zwei Aufträge');
-    if (alle.slice(pflicht.length).some((s) => !s.hasAttribute('data-knobel'))) r.push('Knobel: nicht die letzte Gruppe');
-    const gruppen = [...document.querySelectorAll('[data-lab-items] .lab__group')];
-    const rg = gruppen.find((g) => g.textContent.trim() === 'Roboterwelt');
-    if (rob.length && (!rg || rg.nextElementSibling.children.length !== rob.length)) r.push('Roboterwelt: Gruppe der Liste fehlt oder ist unvollständig');
-    if (ex.length && gruppen[gruppen.length - 1].textContent.trim() !== 'Extra') r.push('Knobel: letzte Gruppe der Liste heißt nicht „Extra“');
-    if (ex.length && gruppen.filter((g) => /Extra/.test(g.textContent)).length !== 1) r.push('Knobel: Gruppe der Liste fehlt oder doppelt');
-    const kg = gruppen[gruppen.length - 1], kl = kg && kg.nextElementSibling;
-    if (ex.length && (!kg || !kg.classList.contains('lab__group--knobel') || !kl || kl.tagName !== 'OL' || kl.children.length !== ex.length || kl.nextElementSibling)) r.push('Knobel: die Gruppe am Ende der Liste enthält nicht genau die Knobel-Einträge');
-    for (const s of kn) {
-      const nr = s.id;
-      const a = s.querySelectorAll('[data-a][data-id]');
-      if (a.length !== 1 || !a[0].hasAttribute('data-knobel')) r.push('Extra: ' + nr + ' braucht genau eine Aufgabe mit data-knobel');
-      if (s.getAttribute('data-min') || s.getAttribute('data-extra')) r.push('Extra: ' + nr + ' trägt Minuten oder Zusatz');
-      if (!/freiwillig/.test((s.querySelector('.l-task__kicker') || {}).textContent || '')) r.push('Knobel: ' + nr + ' ohne Kennzeichnung „Knobelaufgabe · freiwillig“');
-      const satz = (s.querySelector('.l-task__knobel') || {}).textContent || '';
-      if (!/Zugabe/.test(satz) || !/nicht zu deinem Fortschritt/.test(satz) || (!s.classList.contains('l-task--extra') && !/Klausur/.test(satz)) || /!/.test(satz)) r.push('Knobel: ' + nr + ' ohne den festen Einleitungssatz');
-      if (!document.querySelector('[data-lab-items] a[href="#' + nr + '"]')) r.push('Knobel: ' + nr + ' fehlt in der Liste');
-    }
-    /* Zähler: nur Pflichtaufgaben */
-    const n = document.querySelectorAll('[data-a][data-id]:not([data-count="0"]):not([data-knobel]):not([data-freiwillig])').length;
+/* Programmieren-Seite: eine Liste ohne Gruppen, jede Aufgabe zählt genau einmal. Verändert die Seite nicht. */
+async function listenRegeln(page) {
+  return page.evaluate(() => {
+    const r = [], alle = [...document.querySelectorAll('.l-task')], n = alle.length;
+    const listen = [...document.querySelectorAll('[data-lab-items] ol')];
+    if (n < 9 || n > 10) r.push(`Liste: ${n} Aufgaben, erwartet 9 oder 10`);
+    if (listen.length !== 1 || listen[0].children.length !== n) r.push('Liste: nicht genau eine Liste mit allen Aufgaben');
+    if (alle.filter((s) => /^roboter-/.test(s.id)).length < 2) r.push('Liste: weniger als zwei Roboteraufträge');
+    alle.forEach((s, i) => {
+      if (s.querySelectorAll('[data-a][data-id]:not([data-count="0"])').length !== 1) r.push(`Liste: ${s.id} braucht genau eine gezählte Aufgabe`);
+      if (!/^[1-4]$/.test(s.getAttribute('data-stars') || '')) r.push(`Liste: ${s.id} ohne Sterne`);
+      if ((s.querySelector('.l-task__kicker') || {}).textContent !== `Aufgabe ${i + 1} von ${n}`) r.push(`Liste: ${s.id} ohne „Aufgabe ${i + 1} von ${n}“`);
+      if (!document.querySelector(`[data-lab-items] a[href="#${s.id}"]`)) r.push(`Liste: ${s.id} fehlt`);
+    });
     const zaehler = (document.querySelector('[data-lab-count] [aria-hidden]') || {}).textContent;
-    if (zaehler !== '0/' + n) r.push('Knobel: eingeklappter Zähler ist ' + zaehler + ', erwartet 0/' + n);
+    if (zaehler !== '0/' + n) r.push(`Liste: Zähler ist ${zaehler}, erwartet 0/${n}`);
     const text = (document.querySelector('.a-progress__text') || {}).textContent;
-    if (text !== '0 von ' + n + ' Aufgaben gelöst') r.push('Knobel: Fortschrittstext ist „' + text + '“, erwartet „0 von ' + n + ' Aufgaben gelöst“');
-    /* Weiter: nach der letzten Pflichtstation kein Weiter in die Knobelaufgaben, sondern ein Hinweis */
-    location.hash = '#' + pflicht[pflicht.length - 1].id; await warte(250);
-    const next = document.getElementById('lab-next'), hint = document.getElementById('lab-knobelhint');
-    if (next && next.offsetParent !== null) r.push('Knobel: „Weiter“ steht nach der letzten Pflichtstation');
-    if (!hint || hint.hidden || !/Extra-Aufgaben/.test(hint.textContent)) r.push('Knobel: Hinweis auf die Knobelaufgaben fehlt nach der letzten Pflichtstation');
-    /* gelöst gesetzt: Liste zeigt es, Zähler und Fortschritt bleiben */
-    const KS = window.KursSpeicher, ids = kn.map((s) => s.querySelector('[data-a][data-id]').getAttribute('data-id'));
-    const alt = KS.sofort.lesen(KS.pfad(document.body.getAttribute('data-lesson'), 'aufg'));
-    const lek = document.body.getAttribute('data-lesson');
-    const eintrag = (s) => document.querySelector('[data-lab-items] a[href="#' + s.id + '"]');
-    const sr = (e) => [...e.querySelectorAll('.k-sr')].pop().textContent;   /* der letzte Vorlesetext ist der Status, davor stehen die Sterne */
-    const ohneStatus = (s) => { const e = eintrag(s), m = e.querySelector('.lab__mark'); return !m.querySelector('svg, use, .k-ic') && !m.textContent.trim() && e.getAttribute('data-status') === 'frei' && !/offen|begonnen|gelöst/.test(sr(e)) && /freiwillig/.test(sr(e)); };
-    /* offen und begonnen: kein Status in der Liste (leerer Markenplatz, kein „offen“/„begonnen“ im Vorlesetext) */
-    if (kn.some((s) => !ohneStatus(s))) r.push('Knobel: offene Knobelaufgabe zeigt in der Liste einen Status');
-    const altB = KS.sofort.lesen(KS.pfad(lek, 'begonnen'));
-    const beg = {}; ids.forEach((i) => { beg[i] = 1; });
-    KS.sofort.schreiben(KS.pfad(lek, 'begonnen'), beg);
-    document.dispatchEvent(new CustomEvent('kurs:progress')); await warte(150);
-    if (kn.some((s) => !ohneStatus(s))) r.push('Knobel: begonnene Knobelaufgabe zeigt in der Liste einen Status');
-    if (altB) KS.sofort.schreiben(KS.pfad(lek, 'begonnen'), altB); else KS.sofort.loeschen(KS.pfad(lek, 'begonnen'));
-    const neu = {}; ids.forEach((i) => { neu[i] = 1; });
-    KS.sofort.schreiben(KS.pfad(lek, 'aufg'), neu);
-    document.dispatchEvent(new CustomEvent('kurs:progress')); await warte(150);
-    if (kn.some((s) => eintrag(s).getAttribute('data-status') !== 'done' || !eintrag(s).querySelector('.lab__mark svg, .lab__mark use, .lab__mark .k-ic') || !/gelöst/.test(sr(eintrag(s))))) r.push('Knobel: gelöste Knobelaufgabe wird in der Liste nicht als gelöst (mit Haken) gezeigt');
-    if ((document.querySelector('[data-lab-count] [aria-hidden]') || {}).textContent !== '0/' + n || (document.querySelector('.a-progress__text') || {}).textContent !== '0 von ' + n + ' Aufgaben gelöst') r.push('Knobel: gelöste Knobelaufgaben verändern „x von y gelöst“');
-    if (alt) KS.sofort.schreiben(KS.pfad(lek, 'aufg'), alt); else KS.sofort.loeschen(KS.pfad(lek, 'aufg'));
+    if (text !== `0 von ${n} Aufgaben gelöst`) r.push(`Liste: Fortschrittstext ist „${text}“`);
     return r;
   });
 }
@@ -275,21 +230,16 @@ async function bibliothekKnopf(page, tablet) {
   }, tablet);
 }
 
-/* kurs.json: Knobel-Stationen ohne prüfbare Teile, ohne Zeiten; ihre Kennungen stehen in keiner prüfbaren Liste */
-async function knobelKurs() {
+/* kurs.json: jede Aufgabe der Programmieren-Seite steht dort mit genau einem prüfbaren Teil, keine Kennung doppelt */
+async function kursRegeln() {
   const kurs = await fetch(basis + '/app/daten/kurs.json').then((r) => r.json());
   const r = [];
   let anzahl = 0;
   for (const l of kurs.lektionen || []) {
-    const kn = (l.aufgaben || []).filter((a) => a.teil === 'K' || a.knobel);
-    anzahl += kn.length;
-    const pruefbar = new Set((l.aufgaben || []).flatMap((a) => a.pruefbar));
-    for (const a of kn) {
-      if (a.teil !== 'K' || !Array.isArray(a.knobel) || !a.knobel.length) r.push(`${l.nr} ${a.id}: Knobel-Station ohne Teil K oder ohne knobel-Kennungen`);
-      if (a.pruefbar.length) r.push(`${l.nr} ${a.id}: Knobel-Station hat prüfbare Teile`);
-      if (a.minuten !== null) r.push(`${l.nr} ${a.id}: Extra-Station mit Minuten`);
-      for (const i of a.knobel || []) if (pruefbar.has(i)) r.push(`${l.nr}: ${i} steht auch in einer prüfbaren Liste`);
-    }
+    const a = (l.aufgaben || []).filter((x) => x.seite === 'programmieren'), ids = (l.aufgaben || []).flatMap((x) => x.pruefbar);
+    anzahl += a.length;
+    for (const x of a) if (x.teil !== 'P' || x.pruefbar.length !== 1) r.push(`${l.nr} ${x.id}: erwartet Teil P mit einem prüfbaren Teil`);
+    if (new Set(ids).size !== ids.length) r.push(`${l.nr}: Kennung doppelt`);
   }
   return { r, anzahl };
 }
@@ -392,9 +342,9 @@ async function main() {
   const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'msedge' }));
   const liste = seiten();
   const fehler = [];
-  const kk = await knobelKurs();
-  if (kk.r.length) { fehler.push({ seite: 'app/daten/kurs.json', groesse: '-', eigene: kk.r }); console.log(`FEHLER kurs.json (Knobelaufgaben)\n  - ${kk.r.join('\n  - ')}`); }
-  else console.log(`ok     kurs.json: ${kk.anzahl ? kk.anzahl + ' Knobel-Stationen ohne prüfbare Teile' : 'keine Knobelaufgaben'}`);
+  const kk = await kursRegeln();
+  if (kk.r.length) { fehler.push({ seite: 'app/daten/kurs.json', groesse: '-', eigene: kk.r }); console.log(`FEHLER kurs.json\n  - ${kk.r.join('\n  - ')}`); }
+  else console.log(`ok     kurs.json: ${kk.anzahl} Aufgaben auf den Programmieren-Seiten`);
   const bestandsmaengel = new Set();
   let geprueft = 0;
   for (const g of GROESSEN) {
@@ -531,7 +481,7 @@ async function main() {
         const seitenart = await page.evaluate(() => document.body.getAttribute('data-page') || '');
         eigene.push(...(await bibliothekKnopf(page, g.name === 'tablet')));
         eigene.push(...(await kennungSichtbar(page, s)));
-        if (/\blabor\b/.test(seitenart)) eigene.push(...(await knobelRegeln(page)));
+        if (/\blabor\b/.test(seitenart)) eigene.push(...(await listenRegeln(page)));
         if (/\blabor\b/.test(seitenart)) eigene.push(...(await zeilenOrdnenErsterKlick(page)));
         if (seitenart === 'lerneinheit') eigene.push(...(await vorhersageOhneRunner(page)));
       } catch (e) {

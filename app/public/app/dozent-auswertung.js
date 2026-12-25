@@ -51,10 +51,10 @@
   }
 
   /* ── Aufgaben aus kurs.json ──────────────────────────────── */
-  /* Gezählte Aufgaben beider Seiten mit prüfbaren Teilen, ohne Extra (Teil K, Knobelaufgaben).
+  /* Gezählte Aufgaben beider Seiten mit prüfbaren Teilen.
      seite: nur im neuen Format von kurs.json; ohne sie steht die Aufgabe auf der Seite „Programmieren“. */
   function stationenVon(lektion) {
-    return ((lektion && lektion.aufgaben) || []).filter(function (a) { return !a.knobel && a.teil !== 'K' && a.pruefbar && a.pruefbar.length; })
+    return ((lektion && lektion.aufgaben) || []).filter(function (a) { return a.pruefbar && a.pruefbar.length; })
       .map(function (a) { return { id: a.id, titel: a.titel, teil: a.teil, seite: a.seite || 'programmieren', ids: a.pruefbar.slice() }; });
   }
   /* Geschafft ist ein Termin ab so vielen gelösten Programmieraufgaben (wie GESCHAFFT in app/kern.js) */
@@ -82,7 +82,7 @@
       .map(function (id) { return { id: id, titel: quizTitel(id, titel), teil: 'Q', ids: [id] }; });
   }
 
-  /* Prüfbare Aufgaben außerhalb der Stationen (kurs.json, weitere): die der Lerneinheit immer, Knobel- und nicht gezählte
+  /* Prüfbare Aufgaben außerhalb der Stationen (kurs.json, weitere): die der Lerneinheit immer, nicht gezählte
      Laboraufgaben nur, wenn jemand daran gearbeitet hat */
   function weitereStationen(daten, lektion) {
     var akten = (daten && daten.akten) || {};
@@ -90,7 +90,7 @@
       return a.teil === 'L' || Object.keys(akten).some(function (s) { return !!((akten[s] || {})[lektion.nr] || {})[a.id]; });
     }).map(function (a) { return { id: a.id, titel: a.titel, teil: a.teil, anker: a.anker || null, ids: [a.id] }; });
   }
-  /* alles, was in „Jetzt“ und „Aufgaben“ zählt: Lerneinheit, Labor und Training, Freiwilliges, Selbstcheck */
+  /* alles, was in „Jetzt“ und „Aufgaben“ zählt: Lerneinheit, Labor, Ungezähltes mit Akte, Selbstcheck */
   function alleStationen(daten, lektion) {
     var weitere = weitereStationen(daten, lektion);
     var lerneinheit = weitere.filter(function (a) { return a.teil === 'L'; });
@@ -408,7 +408,7 @@
   function csv(zeilen) {
     return zeilen.map(function (z) { return z.map(csvZelle).join(';'); }).join('\r\n') + '\r\n';
   }
-  var TEIL_NAME = { L: 'Theorie', K: 'Extra', Q: 'Prüf dich' };
+  var TEIL_NAME = { L: 'Theorie', Q: 'Prüf dich' };
   function teilName(station) { return TEIL_NAME[station.teil] || (station.seite === 'theorie' ? 'Theorie' : 'Programmieren'); }
   var STATUS_TEXT = { geloest: 'gelöst', haengt: 'hängt', arbeit: 'in Arbeit', offen: 'offen' };
   var CSV_KOPF = ['Konto', 'Name', 'Kürzel', 'Termin', 'Teil', 'Aufgabe', 'Kennung', 'Stand', 'Prüfläufe', 'Nicht bestanden',

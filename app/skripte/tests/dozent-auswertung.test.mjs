@@ -23,7 +23,6 @@ const kurs = {
       { id: 'a-video', titel: 'Video', teil: 'A', pruefbar: [] },
       { id: 'a-eigene', titel: 'Erste Aufgabe', teil: 'A', pruefbar: ['w-eigene'] },
       { id: 't-1', titel: '=Summe', teil: 'B', pruefbar: ['tr-1a', 'tr-1b'] },
-      { id: 'k-1', titel: 'Knobel', teil: 'B', pruefbar: [], knobel: ['kn-1'] },
     ],
   }],
 };
@@ -42,7 +41,7 @@ const daten = {
 };
 const stationen = R.stationenVon(kurs.lektionen[0]);
 
-test('Stationen: nur mit prüfbaren Teilen, ohne Knobelaufgaben; Quizfragen aus den Akten in Zahlenfolge', () => {
+test('Stationen: nur mit prüfbaren Teilen; Quizfragen aus den Akten in Zahlenfolge', () => {
   assert.deepEqual(stationen.map((s) => s.id), ['a-eigene', 't-1']);
   assert.deepEqual(R.quizStationen(daten, 'V03').map((s) => s.titel), ['Selbstcheck · Frage f2', 'Selbstcheck · Frage f10']);
 });
@@ -134,13 +133,13 @@ test('Startcheck-Fragen: 1 bis 5, Text und Antwort nötig, Längen', () => {
   assert.ok(R.pruefeFragen([{ ...f, code: 'x'.repeat(2001) }]));
 });
 
-test('Weitere Aufgaben: Lerneinheit zählt immer, Freiwilliges nur mit Akte, beides in der Hilfeliste', () => {
+test('Weitere Aufgaben: Lerneinheit zählt immer, Ungezähltes nur mit Akte, beides in der Hilfeliste', () => {
   const lektion = { ...kurs.lektionen[0], weitere: [
-    { id: 'tabelle', titel: 'Tabelle', teil: 'L' }, { id: 'kn-1', titel: 'Knobel', teil: 'K', anker: 'k-1' }, { id: 'kn-2', titel: 'Niemand', teil: 'K' }] };
-  const d = { studierende: daten.studierende, geloest: {}, akten: { aaa: { V03: { 'kn-1': akte({ h: '2026-12-08T09:30:00Z' }) } } } };
+    { id: 'tabelle', titel: 'Tabelle', teil: 'L' }, { id: 'g-1', titel: 'Ausprobiert', teil: 'P', anker: 'p-1' }, { id: 'g-2', titel: 'Niemand', teil: 'P' }] };
+  const d = { studierende: daten.studierende, geloest: {}, akten: { aaa: { V03: { 'g-1': akte({ h: '2026-12-08T09:30:00Z' }) } } } };
   const alle = R.alleStationen(d, lektion);
-  assert.deepEqual(alle.map((s) => s.id), ['tabelle', 'a-eigene', 't-1', 'kn-1']);
-  assert.deepEqual(R.haengt(d, { lektionen: [lektion] }, Date.parse('2026-12-08T10:00:00Z')).map((x) => x.station.titel), ['Knobel']);
+  assert.deepEqual(alle.map((s) => s.id), ['tabelle', 'a-eigene', 't-1', 'g-1']);
+  assert.deepEqual(R.haengt(d, { lektionen: [lektion] }, Date.parse('2026-12-08T10:00:00Z')).map((x) => x.station.titel), ['Ausprobiert']);
 });
 
 test('Selbstcheck mit Fragetext, „Fehler finden“ ohne Titel durchnummeriert, weitere Hänger, Musterlösung', () => {
@@ -177,7 +176,7 @@ const gross = {
     { kennung: '07', lektion: null, freigabe: '2027-01-26' },
     { kennung: '08', lektion: null, freigabe: null },
   ],
-  lektionen: ['V04', 'V05', 'V06'].map((nr) => ({ nr, aufgaben: [station('u-1', 'A', 'theorie'), station('r-1', 'A', 'programmieren'), station('n-1', 'B'), station('x-1', 'K')] })),
+  lektionen: ['V04', 'V05', 'V06'].map((nr) => ({ nr, aufgaben: [station('u-1', 'A', 'theorie'), station('r-1', 'A', 'programmieren'), station('n-1', 'B')] })),
 };
 const stand3 = {
   studierende: [{ id: 'a', nr: 1, name: 'Anton' }, { id: 'b', nr: 2, name: 'Berta' }, { id: 'c', nr: 3, name: 'Cora' }],
@@ -199,12 +198,12 @@ const stand3 = {
 };
 const HEUTE = '2027-01-19';
 
-test('Programmieraufgaben und Übungen der Theorie getrennt, ohne Extra; die eine Liste (P) zählt mit', () => {
+test('Programmieraufgaben und Übungen der Theorie getrennt; die eine Liste (P) zählt mit', () => {
   assert.deepEqual(R.programmierenVon(gross.lektionen[0]).map((s) => s.ids[0]), ['r-1', 'n-1']);
   assert.deepEqual(R.theorieVon(gross.lektionen[0]).map((s) => s.ids[0]), ['u-1']);
   const p = station('p-1', 'P', 'programmieren');
   assert.deepEqual(R.programmierenVon({ aufgaben: [p] }).map((s) => s.ids[0]), ['p-1']);
-  assert.deepEqual([R.teilName(p), R.teilName({ teil: 'A', seite: 'theorie' }), R.teilName({ teil: 'K' })], ['Programmieren', 'Theorie', 'Extra']);
+  assert.deepEqual([R.teilName(p), R.teilName({ teil: 'A', seite: 'theorie' })], ['Programmieren', 'Theorie']);
 });
 
 test('Konto × Termin: gelöste Aufgaben, letzte Aktivität, Zeit, Prüfläufe; wem am meisten fehlt, zuerst', () => {

@@ -78,10 +78,10 @@ Dateizuständigkeit ist strikt. Wer etwas außerhalb seines Bereichs braucht, ä
 3. **`skripte/nach-build.mjs`** (läuft nach Astro, ruft der Reihe nach):
    - `assets-kopieren.mjs`: `site/assets/**` → `dist/assets/**`, `site/notebooks/**` → `dist/notebooks/**`. Mit gesetztem `VIDEO_BASIS` werden `*.mp4` ausgelassen.
    - `index-bauen.mjs`: erzeugt aus `kurs.yaml` und den `site/`-Seiten
-     - `dist/app/daten/kurs.json` (Termine; je Lektion `abschnitte`, `aufgaben` **beider** Seiten in Lesereihenfolge, Theorie zuerst, je `{id, titel, seite: 'theorie'|'programmieren', teil: 'A'|'B'|'K', art: 'lernen'|'ueben'|'anwenden'|null, sterne, minuten, pruefbar: [ids], knobel?}`, `quizze: [{id, seite, titel}]`, `quiz` = erste Kennung),
+     - `dist/app/daten/kurs.json` (Termine; je Lektion `abschnitte`, `aufgaben` **beider** Seiten in Lesereihenfolge, Theorie zuerst, je `{id, titel, seite: 'theorie'|'programmieren', teil: 'A'|'B'|'P', sterne, pruefbar: [ids]}` (`P` = Aufgabe der Programmieren-Seite, `A`/`B` = Übung der Theorie), `quizze: [{id, seite, titel}]`, `quiz` = erste Kennung),
      - `dist/app/daten/suche.json` (Lektionen, Abschnitte, Aufgaben, Bibliothekseinträge, Glossarbegriffe),
      - `dist/app/daten/glossar.json` (aus allen `abbr.k-begriff[data-erklaerung]`, je Begriff die erste Lektion),
-     - `api/daten/aufgaben.json` (je Aufgabe: Lektion, id, Titel, Aufgabentext als Klartext, Musterlösung aus `script[data-role="solution"]`, erlaubte Konstrukte bis zu dieser Lektion) und im Feld `kurs` die Kursstruktur für das Gruppenbild (je Lektion Abschnitte, `quiz`, `quizze`, Stationen mit `seite`, `art` und prüfbaren Teilen; Abschnitt 14). Diese Datei wird nicht nach `dist/` geschrieben,
+     - `api/daten/aufgaben.json` (je Aufgabe: Lektion, id, Titel, Aufgabentext als Klartext, Musterlösung aus `script[data-role="solution"]`, erlaubte Konstrukte bis zu dieser Lektion) und im Feld `kurs` die Kursstruktur für das Gruppenbild (je Lektion Abschnitte, `quiz`, `quizze`, Stationen mit `seite` und prüfbaren Teilen; Abschnitt 14). Diese Datei wird nicht nach `dist/` geschrieben,
      - `api/daten/ablauf.json` (`{"V05": {titel, html}}`: die `<Dozent>`-Ablaufpläne; sie stehen auf keiner Seite, die API gibt sie nur Dozierenden). `api/daten/` steht nicht in Git und wird mit dem API-Paket ausgeliefert.
    - `pyodide-holen.mjs` (PWA): lädt die in `docs/app/recherche/03-pyodide-dateien.json` gelisteten Dateien einmalig nach `app/.cache/pyodide/` und kopiert sie nach `dist/pyodide/`.
    - `sw-bauen.mjs` (PWA): schreibt `dist/sw.js` mit Precache-Liste und Versions-Hash.
@@ -177,7 +177,7 @@ KursApp.melde(text, {art:'info'|'ok'|'fehler', aktion:{text, fn}})   // kurze Me
 KursApp.panel.oeffnen(id) / schliessen() / istOffen()
 KursApp.fortschritt.lektion('V01')   // Promise<{abschnitte:{fertig,gesamt}, aufgaben:{geloest,gesamt}, status, …}>
                          // eine Zählregel für alle Anzeigen: Pflichtabschnitte (Deep Dive „freiwillig“ zählt nicht),
-                         // Aufgaben je prüfbarem Teil, Teil A und B beider Seiten (Extra/Knobel nie); synchron: fortschritt.termin(terminAusKursJson)
+                         // Aufgaben beider Seiten je prüfbarem Teil; synchron: fortschritt.termin(terminAusKursJson)
 KursApp.termin.lang('V01')  // 'Termin 01' (Anzeige); .kurz('V01') → 'T01'; .text(satz) ersetzt Kennungen in einem Satz
 KursApp.icon(id)         // SVG-Element aus dem Sprite
 ```
@@ -208,25 +208,11 @@ Nicht gespeichert: Reglerstellungen der interaktiven Bausteine (Explorables), Be
 
 Prüfung: `app/skripte/pruefe-stand.mjs` (Teil von `pruefe-alles`).
 
-### 4.4b Knobelaufgaben (freiwillig): was wo zählt
+### 4.4b Eine Liste: was wo zählt
 
-Freiwillige Aufgaben am Ende der Programmieren-Seite: `<Extra>` (höchstens 5) und das ältere `<Knobel>` (höchstens 2); technisch gleich (Schreibweise: `docs/app/INHALTE.md`). Sie haben Status und Bearbeitung wie jede Aufgabe, zählen aber nirgends. Der Speichereintrag `aufg` (Kennung → gelöst, ein Eintrag je Lektion) genügt unverändert; es gibt kein neues Format. Entscheidend ist, dass jede Stelle, die zählt, die Knobel-Kennungen (`k-1`, `k-2`) ausschließt:
+Jede Aufgabe der Programmieren-Seite zählt genau einmal (`<Station>` mit genau einer gezählten `<Aufgabe>`, höchstens 10 je Termin; der Build bricht sonst ab). Gruppen, freiwillige Aufgaben und Minutenangaben gibt es nicht. Nicht gezählt wird nur, was `data-count="0"` trägt (kleine Übungen der Lerneinheit).
 
-| Stelle | Datei | Wie ausgeschlossen |
-|---|---|---|
-| Markup | `bausteine.mjs` (`<Knobel>`) | Station `data-part="K"` + `data-knobel`, Aufgabe `data-knobel`; Build bricht bei falscher Schreibweise ab |
-| „x von y gelöst“, Balken, Ereignis `kurs:progress` | `aufgaben.js` (`taskNodes`) | Auswahl `:not([data-knobel])`; `badgeNodes` nur für Abzeichen „gelöst“ und `is-solved` |
-| Liste, „x/11“ eingeklappt, Abschluss | `labor.js` (`countable` / `statusNodes`) | Zähler nur über `countable` (ohne Knobel); der Status in der Liste über `statusNodes` (mit), aber `refreshStatus` zeigt bei Knobel-Einträgen nur „gelöst“ (Haken, `data-status="done"`); offen und begonnen bleiben ohne Symbol (`data-status="frei"`, leerer Markenplatz, Vorlesetext „freiwillig“ statt „offen“/„begonnen“) |
-| „Weiter“ | `labor.js` (`show`) | nach der letzten Pflichtstation „Weiter“ aus, stattdessen Hinweis mit Verweis |
-| Block „Nächster Schritt“ der Hülle | `shell.js` | erscheint auf der letzten Pflichtstation und auf den Knobel-Stationen |
-| kurs.json (Aufgaben je Lektion) | `index-bauen.mjs` (`stationDaten`) | `pruefbar: []`, `sterne`/`minuten: null`, Kennungen in `knobel: [...]`, Teil `K` |
-| Fortschritt, Heute, Lernpfad, Lektionswähler | `kern.js` (`terminStand`, `offeneAufgaben`) | lesen nur `pruefbar`; `gearbeitet`/`begonnen` zählen Knobel-Kennungen nicht (`ohneKnobel`); Heute (`hatLaborBeginn`) ebenso; Warm-up und „Weiter im Labor“ nennen nie eine Knobelaufgabe |
-| Kursübersicht der Dozierenden | `kursstruktur.js` (Filter `!s.knobel`), `gruppenbild.js` | Knobel-Stationen fehlen in der Kursstruktur; fremde Kennungen machen kein Konto „aktiv“ (Abschnitt 14) |
-| Suche | `index-bauen.mjs` | Eintrag „Knobelaufgabe (freiwillig)“, sonst wie andere Aufgaben |
-| Tutor | `aufgaben.json` (`ids`) | bekommt die Aufgabe als Kontext wie jede andere (Station `kn-1` und Kennung `k-1`); das Lösungsverbot gilt auch dort |
-| Musterlösungen | `pruefe-loesungen.mjs` | prüft alle `.a-task[data-a]`, Knobelaufgaben also mit |
-
-Die Zeitangaben („Minuten“) von Labor und Training stehen nur an Pflichtstationen; `<Knobel>` kennt kein `min`. Prüfung: `app/skripte/tests/knobel.test.mjs`, `api/tests/knobel.test.js`; am echten Labor `pruefe-seiten.mjs` (Regeln greifen, sobald Knobel-Stationen da sind), `pruefe-dozent.mjs`, `pruefe-stand.mjs --nur knobel`.
+Gestrichene Aufgaben: Ihr Eintrag in `aufg` und `begonnen` bleibt im Konto liegen, zählt aber nicht, weil alle Stellen nur die Kennungen aus `kurs.json` bzw. der Kursstruktur lesen (`kern.js`, `gruppenbild.js`, `dozent-auswertung.js`). Bekommt eine Aufgabe einen anderen Inhalt, bekommt sie eine neue Kennung. Prüfung: `api/tests/gestrichen.test.js`, `app/skripte/tests/umbau.test.mjs`, am gebauten Stand `pruefe-seiten.mjs` (`listenRegeln`, `kursRegeln`).
 
 ## 5. Seiten der App (neu)
 
@@ -396,8 +382,8 @@ Regeln:
 - **Wer ist Dozent:** Die Einstellung `DOZENT_IDS` nennt pseudonyme Kennungen (benutzerId), getrennt durch Komma, Semikolon oder Leerzeichen. Ohne Wert ist niemand Dozent. `GET /api/ich` meldet `dozent: true|false`. Die eigene Kennung zeigt `dozent.html`, solange das Konto nicht eingetragen ist (Einrichten: `docs/app/BETRIEB.md`, Abschnitt 5).
 - **Was gezählt wird:** nur Konten (Gäste haben keinen Stand auf dem Server). Gelesen werden je Lektion genau die Einträge `aufg`, `begonnen`, `done` und `quiz-<id>`; Code, Programme und alles andere bleiben unberührt.
 - **Mindestgröße:** Unter 5 Konten mit Lernstand liefert die API nur die Zahl der Konten (`genug: false`, `lektionen: []`).
-- **Zählregel wie in der App** (4.4, Fortschritt): Eine Station gilt als gelöst, wenn alle ihre prüfbaren Teile gelöst sind; als begonnen, wenn mindestens ein Teil gelöst oder angefangen ist, aber nicht alle gelöst sind. Stationen ohne prüfbaren Teil (Werkzeugkasten, vorgerechnetes Beispiel) kommen nicht vor.
-- **Knobelaufgaben zählen nicht** (4.4b): Ihre Stationen stehen nicht in der Kursstruktur (`knobel: true` wird beim Einlesen verworfen), weder im Nenner noch im Zähler; ein Konto mit nur Knobelaufgaben ist nicht „aktiv“. Test: `api/tests/knobel.test.js`.
+- **Zählregel wie in der App** (4.4, Fortschritt): Eine Station gilt als gelöst, wenn alle ihre prüfbaren Teile gelöst sind; als begonnen, wenn mindestens ein Teil gelöst oder angefangen ist, aber nicht alle gelöst sind. Übungen ohne prüfbaren Teil kommen nicht vor.
+- **Gestrichene Aufgaben zählen nicht** (4.4b): weder im Nenner noch im Zähler; ein Konto, das nur sie gelöst hat, ist nicht „aktiv“. Test: `api/tests/gestrichen.test.js`.
 - **Nur die Kursstruktur zählt:** Die Eimer schreibt der Browser der Studierenden. Der Server wertet sie gegen `api/daten/aufgaben.json`, Feld `kurs`, aus; unbekannte Schlüssel zählen nirgends mit und machen kein Konto „aktiv“.
 - Die Antwort enthält keine Kennungen. Der Server bewahrt das Bild je Function-Instanz 30 Sekunden auf; die Abfrage ist die einzige partitionsübergreifende auf `eintraege` (feste Pfadliste, höchstens 4 Pfade je Lektion).
 
@@ -455,7 +441,7 @@ Offen: Die verbliebenen Altseiten unter `site/` (Index, Bibliothek, PAP-Editor, 
 
 Regeln für die Seiten eines Termins (Vorgaben des Dozenten, 2026-11-23; Einzelheiten in `docs/app/INHALTE.md`):
 
-- Je Termin vier Blöcke; die Lerneinheit hat je Block einen Abschnitt und einen Selbstcheck, das Labor Teil A (im Termin) und Teil B (Training, 45 Minuten, Pflicht).
+- Je Termin vier Blöcke; die Lerneinheit hat je Block einen Abschnitt und einen Selbstcheck, die Programmieren-Seite eine Liste mit 9 bis 10 Aufgaben (`briefing/aufgaben-konzept.md`).
 - Wenige, einfache interaktive Bausteine zum Ausprobieren, höchstens einer je Kerninhalt.
 - Quizfragen, ihre Antworten und die Antworten von Vorhersagen erscheinen bei jedem Aufruf in zufälliger Reihenfolge (`site/assets/js/kurs.js`, Funktion `mische`; für Prüfskripte abschaltbar mit `window.KURS_NICHT_MISCHEN`).
 - Ein neuer Ablauf wird zuerst als Plan gezeichnet, aber nicht jede Programmieraufgabe beginnt mit einem Plan; „Fehler finden“ ersetzt den KI-Spiegel; die Wissens-Ampel entfällt.

@@ -30,8 +30,8 @@ test('Begriff, Icon, Hinweis, schlichtes code', () => {
 test('Abschnitt und Station', () => {
   gleich('<section class="k-section" id="deepdive" data-section="deepdive" aria-labelledby="h-dd"><h2 class="k-section__title" id="h-dd"><span class="k-section__num" aria-hidden="true">5</span> Deep Dive <span class="k-muted">(freiwillig)</span></h2><p>Text.</p></section>',
     '<Abschnitt id="deepdive" nr="5" titel="Deep Dive" zusatz="(freiwillig)" kopf="h-dd">\n\nText.\n\n</Abschnitt>\n');
-  gleich('<section class="l-task" id="t-3" data-title="Toleranz" data-part="B" data-stars="2" data-min="8" data-extra="" aria-labelledby="h-t-3" hidden><header class="l-task__head"><p class="l-task__kicker"></p><h2 class="l-task__title" id="h-t-3" tabindex="-1">Toleranz</h2><p class="l-task__meta"></p></header><p>Text.</p></section>',
-    '<Station id="t-3" titel="Toleranz" teil="B" sterne="2" min="8">\n\nText.\n\n</Station>\n');
+  gleich('<section class="l-task" id="t-3" data-title="Toleranz" data-part="P" data-stars="2" aria-labelledby="h-t-3" hidden><header class="l-task__head"><p class="l-task__kicker"></p><h2 class="l-task__title" id="h-t-3" tabindex="-1">Toleranz</h2><p class="l-task__meta"></p></header><p>Text.</p><div class="a-task" data-a="trace" data-id="tr-3"></div></section>',
+    '<Station id="t-3" titel="Toleranz" sterne="2">\n\nText.\n\n<Aufgabe art="trace" id="tr-3">\n\n</Aufgabe>\n\n</Station>\n');
 });
 
 test('Vorhersage: Frage, Antworten mit [x], Auflösung', () => {

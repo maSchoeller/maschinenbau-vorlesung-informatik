@@ -98,7 +98,7 @@ browser = await chromium.launch().catch(() => chromium.launch({ channel: 'msedge
 try {
   const kurs = await fetch(BASIS + '/app/daten/kurs.json').then((r) => r.json());
   const v01 = kurs.lektionen[0];
-  const pflicht = v01.aufgaben.filter((a) => a.pruefbar.length > 0 && a.teil !== 'K');
+  const pflicht = v01.aufgaben.filter((a) => a.pruefbar.length > 0);
   const [a1, a2] = pflicht;
   console.log(`Dozenten-Prüfung gegen ${BASIS} (Lauf ${LAUF}; Aufgaben ${a1.id}, ${a2.id})`);
 

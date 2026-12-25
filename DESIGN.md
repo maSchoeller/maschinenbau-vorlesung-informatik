@@ -33,7 +33,7 @@ Layout (Desktop und Tablet): eine Kopfzeile (48 px: Menü ☰, Termin, Theorie |
 - Eingaben für `input()`: Nur wenn der Code `input()` enthält, steht unter der Knopfleiste die Zeile „Eingaben“ mit der Segment-Steuerung (Terminal · Vorab) ; bei „Vorab“ darunter das Feld (eine Eingabe pro Zeile). Im Terminal tippt man direkt hinter der Aufforderung in der Ausgabe.
 - Knopfleiste: Prüfen · Ausführen · Schritt für Schritt · Tipp · Zurücksetzen (nur wenn der Code vom Ausgangsstand abweicht); „Musterlösung ansehen“ bleibt ein ruhiger Link. „Prüfen“ ist der rote Hauptknopf, bis die Aufgabe gelöst ist. Das Kurzergebnis steht in der Leiste (role="status"). Prüfen, Ausführen und Meldungen verschieben nichts.
 Das Tutor-Panel öffnet aus dem Menü und liegt über der Fläche; seine linke Kante ist ziehbar.
-Jede Aufgabe hat einen Anker (`#a-werkzeugkasten`, `#t-3` …) – Deep-Links und Zurück-Taste funktionieren.
+Jede Aufgabe hat einen Anker (`#a-stufe2`, `#t-3` …) – Deep-Links und Zurück-Taste funktionieren.
 
 **Beamer-Modus** (beide Seiten): `?beamer=1` oder „Beamer“ im Menü; ein Abschnitt bzw. eine Station je Ansicht, Schrift 27 px auf 1920 × 1080, Pfeiltasten oder Tippen am Rand, Esc beendet. Keine Namen, kein persönlicher Fortschritt.
 
