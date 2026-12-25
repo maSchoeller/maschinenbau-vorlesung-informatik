@@ -99,7 +99,7 @@ function sauber(k, wo) {
 /* Der Startdialog („Wie heißt du im Kurs?“) fragt jedes neue Konto und läge hier über der Seite.
    Er hat eigene Prüfungen in pruefe-dozent.mjs (t3); hier lehnt das Testkonto ihn gleich ab. */
 async function startdialogAblehnen(page) {
-  const r = await page.context().request.get(BASIS + '/.auth/me');
+  const r = await page.context().request.get(BASIS + '/.auth/me', { maxRetries: 3 });
   if (!(r.ok() && (await r.json()).clientPrincipal)) throw new Error('Anmeldung fehlgeschlagen');
   await page.waitForFunction(() => window.KursApp && window.KursApp.api, null, { timeout: 15000 });
   await page.evaluate(() => window.KursApp.api('ich/zustimmung', { method: 'PUT', body: { ablehnen: true } }));
@@ -125,7 +125,7 @@ const abgleichFertig = (page, ms = 20000) => page.waitForFunction(() => {
   return s && s.aktiv && s.letzter && s.zustand !== 'laeuft' && !s.offen;
 }, null, { timeout: ms }).then(() => true, () => false);
 async function serverStand(k) {
-  const r = await k.ctx.request.get(BASIS + '/api/eintraege');
+  const r = await k.ctx.request.get(BASIS + '/api/eintraege', { maxRetries: 3 });
   const d = r.ok() ? await r.json() : { eintraege: [] };
   const o = {};
   for (const e of d.eintraege || []) if (!e.geloescht) o[e.pfad] = e;
@@ -343,7 +343,7 @@ async function gast() {
   });
   pruefe(/connect-src/.test(csp), 'CSP sperrt fremde Verbindungsziele (connect-src)', csp);
   /* Storage: nur das Konto aus VIDEO_BASIS (hier ohne VIDEO_BASIS gebaut: keines). Geprüft am Kopf der Seite */
-  const kopfCsp = (await (await p.request.get(BASIS + '/index.html')).headers())['content-security-policy'] || '';
+  const kopfCsp = (await (await p.request.get(BASIS + '/index.html', { maxRetries: 3 })).headers())['content-security-policy'] || '';
   const verbinden = (/connect-src([^;]*)/.exec(kopfCsp) || [])[1] || '';
   /* Lokal ohne VIDEO_BASIS: kein Storage-Konto. Gegen die bereitgestellte App: genau das eine Konto aus VIDEO_BASIS. Nie ein Platzhalter. */
   const speicherKonten = verbinden.match(/https:\/\/\S*blob\.core\.windows\.net/g) || [];
@@ -593,7 +593,7 @@ async function tutor() {
   await T.page.click('[data-konto-aktion="abmelden"]');
   const dlg = await T.page.waitForSelector('dialog.ka-dialog[open]', { timeout: 8000 }).then(() => true, () => false);
   if (dlg) await T.page.locator('dialog.ka-dialog[open] button', { hasText: 'entfernen' }).first().click();
-  await bis(async () => { const r = await T.ctx.request.get(BASIS + '/.auth/me').then((x) => x.json()); return !r.clientPrincipal; }, 15000);
+  await bis(async () => { const r = await T.ctx.request.get(BASIS + '/.auth/me', { maxRetries: 3 }).then((x) => x.json()); return !r.clientPrincipal; }, 15000);
   await T.page.goto(BASIS + '/lektionen/v01-labor.html#t-1');
   const reste = await T.page.evaluate(() => Object.keys(sessionStorage).filter((k) => k.startsWith('inf-mb-app:tutor:') && /Anna/.test(sessionStorage.getItem(k))));
   await tutorOeffnen(T.page);

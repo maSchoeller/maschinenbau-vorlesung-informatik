@@ -775,7 +775,7 @@ async function quiz(k) {
 /* Der Startdialog („Wie heißt du im Kurs?“) fragt jedes neue Konto und läge hier über der Seite.
    Er hat eigene Prüfungen in pruefe-dozent.mjs (t3); hier lehnt das Testkonto ihn gleich ab. */
 async function startdialogAblehnen(page) {
-  const r = await page.context().request.get(BASIS + '/.auth/me');
+  const r = await page.context().request.get(BASIS + '/.auth/me', { maxRetries: 3 });
   if (!(r.ok() && (await r.json()).clientPrincipal)) throw new Error('Anmeldung fehlgeschlagen');
   await page.waitForFunction(() => window.KursApp && window.KursApp.api, null, { timeout: 15000 });
   await page.evaluate(() => window.KursApp.api('ich/zustimmung', { method: 'PUT', body: { ablehnen: true } }));
@@ -818,7 +818,7 @@ async function konto() {
   await p.evaluate(() => window.KursAbgleich.jetzt());
   pruefe(await abgleichFertig(p), 'Gerät A: Abgleich abgeschlossen');
   const server = await (async () => {
-    const r = await A.ctx.request.get(BASIS + '/api/eintraege');
+    const r = await A.ctx.request.get(BASIS + '/api/eintraege', { maxRetries: 3 });
     const d = r.ok() ? await r.json() : { eintraege: [] };
     const o = {};
     for (const e of d.eintraege || []) if (!e.geloescht) o[e.pfad] = e;
@@ -856,7 +856,7 @@ async function konto() {
   await warteWeg(q, 'code:w-eigene');
   await q.evaluate(() => window.KursAbgleich.jetzt());
   await abgleichFertig(q);
-  const r = await B.ctx.request.get(BASIS + '/api/eintraege');
+  const r = await B.ctx.request.get(BASIS + '/api/eintraege', { maxRetries: 3 });
   const d = r.ok() ? await r.json() : { eintraege: [] };
   const e = (d.eintraege || []).find((x) => x.pfad === pf('code:w-eigene'));
   pruefe(!e || e.geloescht, 'Zurücksetzen auf Gerät B löscht den Stand auch im Konto', e ? { geloescht: e.geloescht } : 'weg');

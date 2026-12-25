@@ -62,8 +62,17 @@ async function anmelden(page, userId) {
     const f = page.locator(sel); await f.fill(wert); await f.dispatchEvent('keyup');
   }
   await Promise.all([
-    page.waitForURL((u) => !u.pathname.startsWith('/.auth/login'), { timeout: 15000 }),
+    page.waitForURL((u) => !u.pathname.startsWith('/.auth/login'), { waitUntil: 'domcontentloaded', timeout: 30000 }),
     page.locator('#submit').click()
+  ]);
+}
+/* Abmelden führt über /.auth/logout zurück auf die Kontoseite. Erst dort ankommen, sonst bricht die Weiterleitung den nächsten Seitenaufruf ab. */
+async function abmelden(page, knopf) {
+  await page.locator('[data-konto-aktion="abmelden"]').click();
+  await dialog(page);
+  await Promise.all([
+    page.waitForNavigation({ url: /\/konto\.html/, waitUntil: 'domcontentloaded', timeout: 30000 }),
+    page.locator(`dialog.ka-dialog button:has-text("${knopf}")`).click()
   ]);
 }
 async function geraet(userId, { seite = 'lernpfad.html', warteAufAbgleich = true, ctxOpt = {} } = {}) {
@@ -105,7 +114,7 @@ const lies = (g, pfad, page = g.page) => page.evaluate((p) => window.KursSpeiche
 const status = (g, page = g.page) => page.evaluate(() => window.KursAbgleich && window.KursAbgleich.status());
 const fokus = async (g, vorspulen = 15000, page = g.page) => { await page.clock.fastForward(vorspulen); await page.evaluate(() => window.dispatchEvent(new Event('focus'))); };
 async function server(g) {
-  const r = await g.ctx.request.get(BASIS + '/api/eintraege');
+  const r = await g.ctx.request.get(BASIS + '/api/eintraege', { maxRetries: 3 });
   const d = r.ok() ? await r.json() : { eintraege: [] };
   const o = {};
   (d.eintraege || []).forEach((e) => { if (!e.geloescht) o[e.pfad] = e; });
@@ -293,17 +302,15 @@ async function t6() {
   await oeffne(g2, g2.page, 'konto.html', true);
   pruefe('t6 Entscheidung je Benutzer und Gerät gemerkt (kein zweiter Dialog)', (await g2.page.locator('dialog.ka-dialog[open]').count()) === 0);
   /* Abmelden mit „entfernen“ -> Gaststand kommt zurück */
-  await g2.page.locator('[data-konto-aktion="abmelden"]').click();
-  d = await dialog(g2.page);
-  await g2.page.locator('dialog.ka-dialog button:has-text("Stand von diesem Gerät entfernen")').click();
-  /* Abmelden führt über /.auth/logout zurück auf die Kontoseite: warten, bis der Emulator meldet, dass niemand mehr angemeldet ist */
-  const abgemeldet = await bis(async () => { const r = await g2.ctx.request.get(BASIS + '/.auth/me').then((x) => x.json()); return !r || !r.clientPrincipal; }, 15000);
+  await abmelden(g2.page, 'Stand von diesem Gerät entfernen');
+  /* warten, bis der Emulator meldet, dass niemand mehr angemeldet ist */
+  const abgemeldet = await bis(async () => { const r = await g2.ctx.request.get(BASIS + '/.auth/me', { maxRetries: 3 }).then((x) => x.json()); return !r || !r.clientPrincipal; }, 15000);
   pruefe('t6 Abmelden: Sitzung beendet (/.auth/me ohne Benutzer)', !!abgemeldet);
   await g2.page.waitForLoadState('domcontentloaded');
   await g2.page.goto(BASIS + '/lernpfad.html', { waitUntil: 'domcontentloaded' });
   const nachAbmelden = await speicherSchluessel(g2.page);
   pruefe('t6 Abmelden+entfernen: Kontostand weg, Gaststand wieder da', !nachAbmelden.includes('inf-mb/v01/done') && nachAbmelden.includes('inf-mb/v09/done'), nachAbmelden.join(','));
-  const me = await g2.ctx.request.get(BASIS + '/api/ich').then((r) => r.json());
+  const me = await g2.ctx.request.get(BASIS + '/api/ich', { maxRetries: 3 }).then((r) => r.json());
   pruefe('t6 Abmelden: Sitzung beendet', me.angemeldet === false);
   pruefe('t6 keine Konsolenfehler', g1.konsole.length + g2.konsole.length === 0, [...g1.konsole, ...g2.konsole].join(' | '));
   await ende(g1); await ende(g2);
@@ -316,9 +323,7 @@ async function t7() {
   await bis(async () => (await server(g))['inf-mb/v06/done'], 8000);
   /* Abmelden, Stand behalten */
   await oeffne(g, g.page, 'konto.html', true);
-  await g.page.locator('[data-konto-aktion="abmelden"]').click();
-  await dialog(g.page);
-  await g.page.locator('dialog.ka-dialog button:has-text("Stand hier behalten")').click();
+  await abmelden(g.page, 'Stand hier behalten');
   await g.page.waitForLoadState('domcontentloaded');
   await warte(600);
   await g.page.goto(BASIS + '/lernpfad.html', { waitUntil: 'domcontentloaded' });
@@ -388,7 +393,7 @@ async function t14() {
   /* GitHub springt ohne Rückfrage zurück; im Emulator steht dafür das Formular */
   const f = A.page.locator('#userId'); await f.fill(id); await f.dispatchEvent('keyup');
   const d = A.page.locator('#userDetails'); await d.fill('Test ' + id); await d.dispatchEvent('keyup');
-  await Promise.all([A.page.waitForURL((u) => !u.pathname.startsWith('/.auth/login'), { timeout: 15000 }), A.page.locator('#submit').click()]);
+  await Promise.all([A.page.waitForURL((u) => !u.pathname.startsWith('/.auth/login'), { waitUntil: 'domcontentloaded', timeout: 30000 }), A.page.locator('#submit').click()]);
   pruefe('t14 wieder auf der Seite von vorher', new URL(A.page.url()).pathname === '/index.html', A.page.url());
   pruefe('t14 wieder angemeldet, Abgleich läuft', await bereit(A.page));
   const leiste = await A.page.locator('[data-app-konto] .app-rail__text').innerText().catch(() => '');
@@ -532,7 +537,7 @@ async function t12() {
   pruefe('t12 Löschen, Stufe 2: richtige Eingabe schaltet frei', await endgueltig.isEnabled());
   await endgueltig.click();
   await p.waitForLoadState('domcontentloaded');
-  const weg = await bis(async () => { const r = await g.ctx.request.get(BASIS + '/api/ich').then((x) => x.json()); return r.angemeldet === false; }, 10000);
+  const weg = await bis(async () => { const r = await g.ctx.request.get(BASIS + '/api/ich', { maxRetries: 3 }).then((x) => x.json()); return r.angemeldet === false; }, 10000);
   pruefe('t12 danach abgemeldet', !!weg);
   const zweiter = await geraet(id);   /* dieselbe Identität, frisches Gerät */
   const leer = Object.keys(await server(zweiter)).filter((q) => q.indexOf('inf-mb/v03') === 0 || q.indexOf('inf-mb/v14') === 0);
@@ -635,9 +640,7 @@ async function t13() {
   await schreibe(c, 'inf-mb/v01/done', { a: 1 });
   await bis(async () => (await server(c))['inf-mb/v01/done'], 8000);
   await oeffne(c, c.page, 'konto.html', true);
-  await c.page.locator('[data-konto-aktion="abmelden"]').click();
-  await dialog(c.page);
-  await c.page.locator('dialog.ka-dialog button:has-text("Stand hier behalten")').click();
+  await abmelden(c.page, 'Stand hier behalten');
   await c.page.waitForLoadState('domcontentloaded');
   await warte(600);
   await oeffne(c, c.page, 'lernpfad.html', false);
