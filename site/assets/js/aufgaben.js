@@ -277,6 +277,8 @@ def _run_user(src, inputs, capture, echo, term=None):
     builtins.input = fake_input
     if _WELTEN:
         roboter._neu(_WELTEN[_WELT[0]])
+    if "bauteil3d" in sys.modules:
+        sys.modules["bauteil3d"]._neu()
     if term:
         import random
         random.seed(int(term))

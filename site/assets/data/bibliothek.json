@@ -6076,8 +6076,8 @@
    "ampel": "lesen",
    "kurz": "Holt die Befehle für 3D-Bauteile in dein Programm.",
    "syntax": "from bauteil3d import *",
-   "erklaerung": "Diese Zeile steht ganz oben im Programm. Danach kennt Python zylinder(), verschiebe(), vereinige() und zeige(). Ein Bauteil entsteht erst im Speicher. Zu sehen ist es, sobald zeige() es ausgibt. In „Schritt für Schritt“ siehst du es schon vorher. Das Modul bauteil3d gehört zu dieser Lernplattform. Auf deinem eigenen Rechner kennt Python es nicht.",
-   "beispiel": "from bauteil3d import *\nfuss = zylinder(40, 10)\nschaft = verschiebe(zylinder(20, 50), 0, 0, 10)\nbolzen = vereinige(fuss, schaft)\nzeige(bolzen)",
+   "erklaerung": "Diese Zeile steht ganz oben im Programm. Danach kennt Python quader(), zylinder(), setze() und zeige(). Ein Bauteil entsteht erst im Speicher. setze() stellt es in die 3D-Welt, zeige() gibt alles aus, was dort steht. In „Schritt für Schritt“ siehst du die 3D-Welt wachsen. Das Modul bauteil3d gehört zu dieser Lernplattform. Auf deinem eigenen Rechner kennt Python es nicht.",
+   "beispiel": "from bauteil3d import *\nsetze(quader(40, 40, 10), 0, 0, 0)\nsetze(zylinder(20, 50), 0, 0, 10)\nzeige()",
    "wann_nutzen": "In jedem Programm, das ein Bauteil aus Maßen baut.",
    "transfer": [
     {
@@ -6086,9 +6086,9 @@
     }
    ],
    "verwandt": [
+    "kurs-quader",
     "kurs-zylinder",
-    "kurs-verschiebe",
-    "kurs-vereinige",
+    "kurs-setze",
     "kurs-zeige"
    ],
    "bezeichner": [

@@ -676,7 +676,7 @@
         return fetchFile(u).then(function (data) { return { name: decodeURIComponent(u.split('?')[0].split('/').pop()), data: data }; });
       })).then(function (list) {
         list.forEach(function (f) { FS.writeFile(f.name, f.data); });
-        pyodide.runPython('import sys\nsys.modules.pop("roboter", None)');   // jeder Lauf beginnt am Start
+        pyodide.runPython('import sys\nsys.modules.pop("roboter", None)\nsys.modules.pop("bauteil3d", None)');   // jeder Lauf beginnt am Start und mit leerer 3D-Welt
         (m.upload || []).forEach(function (f) { FS.writeFile(f.name, f.data); });
         // ZIP-Dateien entpacken (Ordnerstruktur bleibt erhalten), das ZIP selbst verschwindet
         list.concat(m.upload || []).forEach(function (f) {

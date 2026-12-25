@@ -38,16 +38,21 @@ Reine Standardbibliothek, läuft in Pyodide und normalem Python (`site/assets/py
 
 | Funktion | Ergebnis |
 | --- | --- |
+| `quader(breite, tiefe, hoehe)` | Quader, mittig auf x und y, von z = 0 bis z = hoehe |
 | `zylinder(d, l, segmente=48)` | Vollzylinder |
 | `ring(d_aussen, d_innen, l)` | Hohlzylinder |
 | `welle(absaetze)` | Gestufte Welle aus `[(Durchmesser, Länge), ...]` |
 | `flansch(d_aussen, d_innen, dicke, lochkreis, n_bohrungen, d_bohrung)` | Flansch mit echten Bohrungen (`lochkreis` = Lochkreisdurchmesser) |
+| `setze(teil, x, y, z)` | Stellt eine Kopie in die 3D-Welt (Liste `_welt`). Jeder Lauf beginnt mit leerer Welt: `kurs.js` entlädt das Modul, `_run_user` in `aufgaben.js` ruft vor jedem Testlauf `_neu()` auf |
 | `verschiebe(mesh, dx, dy, dz)` | Kopie, verschoben |
 | `vereinige(mesh1, mesh2, ..., name=)` oder `vereinige(liste, name=)` | Meshes zusammenhängen (keine boolesche Vereinigung); auch eine Liste von Meshes ist erlaubt |
 | `volumen(mesh)`, `abmessungen(mesh)` | Volumen in mm³, Bounding Box (x, y, z) |
+| `zeige()` | Zeigt alles, was mit `setze` hingestellt wurde; bei leerer Welt ein Hinweis |
 | `zeige(mesh, name=None)` | Sendet das Mesh per `kursausgabe.zeige('3d', json)` an die Vorschau; ohne Modul `kursausgabe` nur ein Hinweis mit den Maßen |
 
 Die Netze sind geschlossen (jede Kante in genau zwei Dreiecken) und das Volumen ist positiv und entspricht dem Sollvolumen des facettierten Körpers.
+
+**Aufgaben prüfen:** `_pruefe_szene(soll, fehler, bei="", tipp=None)` vergleicht das zuletzt Gezeigte mit einer Liste `[(teil, x, y, z), ...]`. Es zerlegt das Netz in einzelne Körper, deshalb gelten `setze` und `vereinige`/`verschiebe` gleichermaßen, und die Reihenfolge ist egal. In `tests.py`: `from bauteil3d import _pruefe_szene, quader`, dann `run_program([...])` (Modus `programm`) und `_pruefe_szene(...)`.
 
 ## Beispiel für V20: Klasse `Flansch`
 

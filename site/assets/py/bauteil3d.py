@@ -12,7 +12,7 @@ angeordnet, dass die Flächennormalen nach außen zeigen (Volumen positiv).
 import json
 import math
 
-__all__ = ["zylinder", "ring", "welle", "flansch", "verschiebe", "vereinige", "zeige", "abmessungen", "volumen"]
+__all__ = ["quader", "zylinder", "ring", "welle", "flansch", "setze", "verschiebe", "vereinige", "zeige", "abmessungen", "volumen"]
 
 _NACHKOMMA = 4
 
@@ -108,6 +108,18 @@ def _rotation(name, profil, segmente):
 
 
 # ---------------------------------------------------------------- Bauteile
+
+def quader(breite, tiefe, hoehe):
+    """Quader, mittig auf x und y wie der Zylinder, von z = 0 bis z = hoehe."""
+    if breite <= 0 or tiefe <= 0 or hoehe <= 0:
+        raise ValueError("Breite, Tiefe und Höhe müssen größer als 0 sein")
+    b, t = breite / 2, tiefe / 2
+    ecken = [[x, y, z] for z in (0, hoehe) for x, y in ((-b, -t), (b, -t), (b, t), (-b, t))]
+    flaechen = [[0, 2, 1], [0, 3, 2], [4, 5, 6], [4, 6, 7], [0, 1, 5], [0, 5, 4],
+                [1, 2, 6], [1, 6, 5], [2, 3, 7], [2, 7, 6], [3, 0, 4], [3, 4, 7]]
+    return _mit_plan(_mesh("Quader", ecken, flaechen),
+                     "Quader, %s × %s, Höhe %s" % (_z(breite), _z(tiefe), _z(hoehe)))
+
 
 def zylinder(d, l, segmente=48):
     """Vollzylinder: Durchmesser d, Länge l (Achse z, von 0 bis l)."""
@@ -294,8 +306,32 @@ def vereinige(*meshes, name="Bauteil"):
     return _mit_plan(Bauteil(name=name, vertices=verts, faces=faces), "vereinigt")
 
 
-def zeige(mesh, name=None):
-    """Zeigt das Bauteil in der Kursausgabe (3D-Vorschau); sonst nur ein Hinweis mit den Maßen."""
+# Die 3D-Welt: was setze() hingestellt hat, und was zeige() zuletzt gezeigt hat (für die Prüfungen).
+_welt = []
+_gezeigt = []
+
+
+def _neu():
+    """Leere Welt. kurs.js und aufgaben.js sorgen damit dafür, dass jeder Lauf von vorn beginnt."""
+    del _welt[:]
+    del _gezeigt[:]
+
+
+def setze(teil, x=0, y=0, z=0):
+    """Stellt eine Kopie des Teils in die 3D-Welt, um (x, y, z) mm vom Ursprung verschoben. zeige() zeigt alle."""
+    if not isinstance(teil, dict) or "vertices" not in teil:
+        raise ValueError("setze() braucht zuerst ein Bauteil, zum Beispiel setze(quader(20, 20, 10), 0, 0, 0)")
+    _welt.append(verschiebe(teil, x, y, z))
+
+
+def zeige(mesh=None, name=None):
+    """Zeigt das Bauteil in der Kursausgabe (3D-Vorschau), ohne Angabe alles, was setze() hingestellt hat."""
+    if mesh is None:
+        if not _welt:
+            print("Die 3D-Welt ist noch leer. Stell zuerst mit setze() ein Teil hinein.")
+            return
+        mesh = _welt[0] if len(_welt) == 1 else vereinige(_welt, name="Modell")
+    _gezeigt.append(mesh)
     daten = dict(mesh)
     if name:
         daten["name"] = name
@@ -307,3 +343,63 @@ def zeige(mesh, name=None):
               % (daten.get("name", "Bauteil"), b[0], b[1], b[2], len(daten["faces"])))
         return
     kursausgabe.zeige("3d", json.dumps(daten))
+
+
+# ---------------------------------------------------------------- Prüfungen (tests.py der 3D-Aufgaben)
+
+def _koerper(mesh):
+    """Zerlegt ein Netz in seine einzelnen Körper: (Mitte x, Mitte y, Unterkante z, Breite, Tiefe, Höhe, Volumen).
+    So zählt nur, was zu sehen ist, egal ob mit setze() oder mit vereinige() gebaut."""
+    v = mesh["vertices"]
+    chef = list(range(len(v)))
+
+    def wurzel(i):
+        while chef[i] != i:
+            chef[i] = chef[chef[i]]
+            i = chef[i]
+        return i
+
+    for a, b, c in mesh["faces"]:
+        chef[wurzel(b)] = wurzel(a)
+        chef[wurzel(c)] = wurzel(a)
+    gruppen = {}
+    for f in mesh["faces"]:
+        gruppen.setdefault(wurzel(f[0]), []).append(f)
+    aus = []
+    for faces in gruppen.values():
+        punkte = [v[i] for f in faces for i in f]
+        lo = [min(p[a] for p in punkte) for a in range(3)]
+        hi = [max(p[a] for p in punkte) for a in range(3)]
+        aus.append(((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2], hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2],
+                    volumen({"vertices": v, "faces": faces})))
+    return aus
+
+
+def _pruefe_szene(soll, melde, bei="", tipp=None):
+    """Vergleicht das zuletzt Gezeigte mit soll = [(teil, x, y, z), ...]; Reihenfolge egal. melde: fehler() der Prüfung."""
+    vor = bei + ": " if bei else ""
+    if not _gezeigt:
+        melde(vor + "Es ist nichts in 3D zu sehen", tipp="Am Ende des Programms zeigt zeige() alles, was du hingestellt hast.")
+    ist = _koerper(_gezeigt[-1])
+    ziel = [k for t, x, y, z in soll for k in _koerper(verschiebe(t, x, y, z))]
+    ort = lambda k: "x = %s, y = %s, z = %s" % tuple(_z(round(c, 2) + 0.0) for c in k[:3])
+    masse = lambda k: " × ".join(_z(c) for c in k[3:6]) + " mm"
+    nah = lambda a, b: all(abs(p - q) <= 0.1 for p, q in zip(a, b))
+    rest, fehlt = list(ist), []
+    for k in ziel:
+        treffer = [i for i in rest if nah(i[:6], k[:6]) and abs(i[6] - k[6]) <= 0.01 * k[6]]
+        if treffer:
+            rest.remove(treffer[0])
+        else:
+            fehlt.append(k)
+    if not fehlt and not rest:
+        return
+    if len(ist) != len(ziel):
+        melde(vor + "%d %s statt %d" % (len(ist), "Teil" if len(ist) == 1 else "Teile", len(ziel)), tipp=tipp)
+    k = fehlt[0]
+    dort = [i for i in rest if nah(i[:3], k[:3])]
+    if dort and not nah(dort[0][3:6], k[3:6]):
+        melde(vor + "Das Teil bei %s misst %s statt %s" % (ort(k), masse(dort[0]), masse(k)), tipp=tipp)
+    if dort:
+        melde(vor + "Das Teil bei %s hat die falsche Form" % ort(k), tipp=tipp)
+    melde(vor + "Bei %s fehlt ein Teil (%s)" % (ort(k), masse(k)), tipp=tipp)

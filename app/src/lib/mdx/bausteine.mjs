@@ -55,6 +55,9 @@ function kursleiste(code, termin) {
   const liste = KURS.befehle.filter((b) => b.modul === m[1] && b.name !== 'halle' && !eigene(b.name)
     && (benutzt(b.name) || (m[1] === 'roboter' && termin && b.ab <= termin)));
   if (!liste.length) return null;
+  /* Mit setze() gebaut: zeige() ohne Angabe zeigt alles */
+  const zeige = liste.findIndex((b) => b.name === 'zeige');
+  if (zeige >= 0 && /\bzeige\(\s*\)/.test(code)) liste[zeige] = { ...liste[zeige], aufruf: 'zeige()', setzt: 'zeige()', kurz: 'alles anzeigen', tut: 'zeigt alles, was mit setze() hingestellt wurde' };
   liste.sort((a, b) => (b.ab === termin) - (a.ab === termin));   // Neues zuerst: Je Gruppe gibt es nur eine Zeile, der Rest lässt sich wischen
   const knopf = (b) => h('button', { type: 'button', class: 'k-kurs__b', 'data-setzt': b.setzt, 'data-frage': b.art !== 'tun', title: `${b.aufruf} ${b.tut}. ${b.mehr}` },
     h('code', null, b.aufruf.length > 26 ? b.name + '(…)' : b.aufruf), h('span', null, b.kurz), b.ab === termin ? h('span', { class: 'k-kurs__neu' }, 'neu') : null);
