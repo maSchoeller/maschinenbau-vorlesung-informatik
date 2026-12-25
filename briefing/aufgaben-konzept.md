@@ -385,6 +385,24 @@ Fundstelle ist der letzte Stand vor dem Umbau, Commit `835517f`, Ordner `app/inh
 | 11 | Verschlüsselte Schilder | `g-r2.*` | Zeichen mit dem Roboter einsammeln und entschlüsseln |
 | 11 | Bits mit XOR | `g-7.*` | XOR Bit für Bit über zwei Texte, Stelle mit innerer Schleife suchen |
 | 11 | Schlüsselwort | `g-9.*` | Verschlüsseln mit Schlüsselwort, % zum Wiederholen des Worts |
+| 12 | Auffrischer auf Papier | `w-papier.*` | Umrechnen, Logik und Datentypen von Hand |
+| 12 | Dein Spiel laden | `w-laden.*` | eigenes Spiel aus Termin 10 laden und starten |
+| 12 | Dein Spiel verfolgen | `w-ablauf.*` | Ablauf verfolgen mit Schleife, Zähler und Rückgabe |
+| 12 | Wahrheitstabelle ausfüllen | `l-tr-1.*` | Wahrheitstabelle mit drei Eingängen |
+| 12 | Bestzeit mit for | `l-tr-2.*` | Plan in Code übertragen, kleinsten Wert merken |
+| 12 | Bestand je Gang | `rw-2.*` (alte Fassung) | Zählliste beim Fahren führen, größten Wert suchen |
+| 12 | Einsen zählen | `l-k-1.*` | Binärstellen mit `%` und `int` holen |
+| 12 | Der Schnitt des Computers | `l-k-2.*` | Summe und Anzahl über alle Zahlen von 1 bis 100 |
+| 13 | Ablauf verfolgen: Summe über eine Liste | `l-trace.*` | Summe in der Listenschleife verfolgen |
+| 13 | Sechsen zählen | `l-tr-2.*` | Klausurform Plan in Code: Würfe sammeln, dann in zweiter Schleife zählen |
+| 13 | Nächstes Wort von Hand | `l-tr-3.*` | Folgewörter zählen wie das Mini-Sprachmodell (Kennung gehört zu v13, nicht zu „Liste verfolgen“ in v12) |
+| 13 | Fehler finden: Durchschnitt | `l-tr-4.*` | Fehlender Doppelpunkt und Summe, die in der Schleife neu beginnt |
+| 13 | Der zweitgrößte Wert | `l-k-2.*` | Zwei Merker ohne Sortieren |
+| 14 | Die Liste umdrehen | `k-1.*` | Liste in einer Funktion an Ort und Stelle ändern, Elemente tauschen |
+| 14 | Plan zeichnen: Würfelstatistik | `w-plan.*` | PAP mit Zählliste und zwei Schleifen |
+| 14 | Funktion mit einer Liste: Mittelwert | `w-mittelwert.*` | Funktion mit Liste, Summenschleife, return |
+| 14 | Funktion mit einer Liste von Hand | `tr-1.*` | Ablauf verfolgen: Maximum-Merker in einer Funktion |
+| 14 | Fehler finden: Würfelstatistik | `tr-4.*` | IndexError bei der Zählliste und falsche Augenzahl finden |
 
 ## Was schiefgehen kann
 

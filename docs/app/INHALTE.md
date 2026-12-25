@@ -78,7 +78,7 @@ Text des Hinweises.
 …
 </Abschnitt>
 
-<Uebung id="u-nummer" titel="…" teil="A" sterne="1">     gezählte Übung im Abschnitt (teil A im Termin, B zu Hause), genau eine <Aufgabe>
+<Uebung id="u-nummer" titel="…" teil="A" sterne="1">     gezählte Übung im Abschnitt (teil A oder B, für Studierende ohne Unterschied), genau eine <Aufgabe>
 …
 </Uebung>
 
