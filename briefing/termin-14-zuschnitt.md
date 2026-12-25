@@ -1,5 +1,7 @@
 # Zuschnitt Termin 13 (Entwurf zur Bestätigung)
 
+**Überholt seit 25.12.2026:** Für die Aufgaben auf „Programmieren“ gilt [aufgaben-konzept.md](aufgaben-konzept.md): eine Liste, 9 oder 10 Aufgaben. Die Theorieteile unten gelten weiter.
+
 > Stand vor dem Umbau auf 22 Termine (`umbau-22-termine.md`): Termin 11 bis 13 (V11 bis V13) in diesem Text sind heute Termin 12 bis 14 (V12 bis V14). Die Videonamen `v11-*` bis `v13-*` gelten weiter.
 
 Aufbau und Ton wie `briefing/termin-10-zuschnitt.md`. Grundlage ist `briefing/termin-12-14-konzept.md` mit den Entscheidungen des Dozenten vom 2026-11-28 (Entscheidung 4 bis 6 und die verbindliche Aufteilung der Listen auf die drei Termine). Termin 13 schließt die Listen ab (Teil 4 bis 6) und die KI (Teil 3). Alle Zahlen, Programme, Ausgaben, Fehlermeldungen und Testdaten sind mit Python 3.13.1 nachgerechnet (Pyodide 0.26.4 ist Python 3.12; die genannten Meldungen sind in beiden gleich). Termin 12 steht in `briefing/termin-13-zuschnitt.md`; beide Papiere sind aufeinander abgestimmt (Datensätze, Namen, Muster).

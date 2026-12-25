@@ -1,5 +1,7 @@
 # Zuschnitt Termin 08 (mit den Entscheidungen vom 2026-11-27)
 
+**Überholt seit 25.12.2026:** Für die Aufgaben auf „Programmieren“ gilt [aufgaben-konzept.md](aufgaben-konzept.md): eine Liste, 9 oder 10 Aufgaben. Die Theorieteile unten gelten weiter.
+
 Aufbau und Ton wie `briefing/termin-07-zuschnitt.md`. Grundlage ist `briefing/termin-08-10-konzept.md` mit den Entscheidungen des Dozenten vom 2026-11-27 (Entscheidung 2: `str`, `bool`, Umwandlung, `int(3.7)`, `TypeError` und Text mit `+`; Entscheidung 3: lokale Namen ohne `global`; Entscheidung 4: drei Blöcke Funktionen), dazu die vorgemerkten Punkte aus „Bewusst weggelassen“ von Termin 07. Alle Zahlen, Programme, Ausgaben, Fehlermeldungen und Testdaten sind mit Python 3.13.1 nachgerechnet (Pyodide 0.26.4 ist Python 3.12; die genannten Meldungen sind in beiden gleich). Die 3D-Maße sind mit `site/assets/py/bauteil3d.py` gerechnet. Die fünf Antworten des Dozenten vom 2026-11-27 stehen am Ende („Antwort 1“ bis „Antwort 5“) und sind eingearbeitet, vor allem Antwort 1: `%` ist der Rest beim Teilen und wird in Block 3 eingeführt.
 
 ## Aufteilung

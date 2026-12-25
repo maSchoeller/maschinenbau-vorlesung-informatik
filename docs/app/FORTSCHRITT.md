@@ -4,11 +4,11 @@ Stand 2026-12-13. Ersetzt für die Dozentenseite die Entscheidung vom 2026-11-23
 
 ## 1. Entscheidungen des Dozenten
 
-- Je Person so viel Einblick wie sinnvoll: wer hat was gemacht, wie, wann erstmals richtig, wo hängt es, wann werden die Hausaufgaben (Training, Teil B) gelöst. Statistiken je Aufgabe (Median, Lösungsquote, Fehlerart).
+- Je Person so viel Einblick wie sinnvoll: wer hat was gemacht, wie, wann erstmals richtig, wo hängt es, wann werden die Aufgaben gelöst. Statistiken je Aufgabe (Median, Lösungsquote, Fehlerart).
 - Studierende nennen freiwillig einen Namen oder Fantasienamen. Ohne Zustimmung wird nichts je Person ausgewertet.
 - Abschreiben vom Nachbarn ist hingenommene Unschärfe: keine Einfüge-Erkennung, kein Verdacht-Kennzeichen.
 - Der KI-Tutor wird nicht ausgewertet.
-- Lösungen ALLER Aufgabenarten sind ab dem Tag nach der Vorlesung sichtbar, vorher nicht.
+- Lösungen ALLER Aufgabenarten bleiben bis zu ihrem Freigabetag verborgen. Seit 25.12.2026: ab dem nächsten Termin, spätestens eine Woche nach dem eigenen (Termin 01 bis 04: offen).
 - Das Repository bleibt öffentlich. Die Lösungssperre ist deshalb ein Sichtschutz in der Oberfläche, kein Schutz; Lösungen bleiben im HTML.
 - Alle Werte kommen aus dem Browser und sind fälschbar. Sie sind Hinweise, keine Noten. Das steht auch in der Oberfläche.
 - Lieferung vollständig bis Dienstag 2026-12-15.
@@ -72,7 +72,7 @@ Das Dozentenkonto zählt nirgends mit (Listen, Gruppenbild, Lager). Jede Person 
 
 - `PUT /api/dozent/erledigt {id, termin: 'V05', aufgaben: [id], bis: ISO}` → `{erledigt: true}`. Hakt Hilfewünsche ab: `akte.h` ≤ `bis` kommt danach als null; ein neuer Druck zählt wieder. Dokument `hilfe-erledigt`.
 - `GET /api/dozent/ablauf?termin=V05` → `{termin, titel, html}` aus `api/daten/ablauf.json` (schreibt der App-Build); 404 ohne Plan.
-- `GET /api/kurs/lager` (jedes angemeldete Konto) → `{termin, pakete, ziel, marke}`: gelöste Aufgaben des laufenden Termins über alle Konten; `ziel` = Pflichtaufgaben × beteiligte Konten, `marke` = 70 %; beide null unter fünf Konten. 30 s zwischengespeichert. Laufender Termin: `aktuell`, sonst der jüngste mit erreichtem Datum (`freigabe` in der Kursstruktur, verschoben über `termine`).
+- `GET /api/kurs/lager` (jedes angemeldete Konto) → `{termin, pakete, ziel, marke}`: gelöste Aufgaben des laufenden Termins über alle Konten; `ziel` = Aufgaben × beteiligte Konten, `marke` = 6 Aufgaben × beteiligte Konten; beide null unter fünf Konten. 30 s zwischengespeichert. Laufender Termin: `aktuell`, sonst der jüngste mit erreichtem Datum (`freigabe` in der Kursstruktur, verschoben über `termine`).
 - `PUT /api/kurs/aktuell` nimmt außerdem `kursgroesse` (1 bis 500 oder null).
 
 Alle unter `/api/dozent`: 401 ohne Anmeldung, 403 `kein-dozent`, `gebremst`, ändernde mit `pruefen.body`. Konten ohne `zustimmung` liefern NIE Daten je Person.
@@ -105,11 +105,11 @@ Kurzer Check ohne Hilfen zu Beginn eines Termins.
 
 ## 6. Lösungsfreigabe
 
-- Regel: Lösungen einer Lektion sind sichtbar ab dem Kalendertag NACH dem Vorlesungsdatum (`freigabe` des Termins in `app/kurs.yaml`), Zeitzone Europe/Berlin. Ohne Datum: gesperrt. Ab Termin 05 gilt für alle Aufgaben eine Regel: ab dem Tag des nächsten Termins (verschoben wie unten), spätestens eine Woche nach dem eigenen. „frei“ gibt sofort frei. Termin 01 und 02 bekommen die Daten 2026-11-24 und 2026-12-01.
-- Verschieben zur Laufzeit: `app/kurs.yaml` trägt nur den Plan. Die Dozentin oder der Dozent setzt je Lektion „Vorlesung am“ und bei Bedarf „Lösungen ab“ (Einstellungen → Termine und Lösungen). Ablage im Dokument `kurs-einstellung`, Feld `termine: {V05: {ab?, loesungenAb?}}`. Reihenfolge für die Lösungen: „frei“/„gesperrt“ → `loesungenAb` → Tag nach `ab` → Datum aus `kurs.yaml`. `ab` gilt auch für „ab 14.01.“ im Lernpfad und auf „Heute“ sowie für die Einordnung der Hausaufgaben (`KursApp.termine` in `kern.js`).
+- Regel für Termin 01 bis 04: Lösungen sind sichtbar ab dem Kalendertag NACH dem Vorlesungsdatum (`freigabe` des Termins in `app/kurs.yaml`), Zeitzone Europe/Berlin. Ohne Datum: gesperrt. Ab Termin 05 gilt für alle Aufgaben eine Regel: ab dem Tag des nächsten Termins (verschoben wie unten), spätestens eine Woche nach dem eigenen. „frei“ gibt sofort frei. Termin 01 und 02 bekommen die Daten 2026-11-24 und 2026-12-01.
+- Verschieben zur Laufzeit: `app/kurs.yaml` trägt nur den Plan. Die Dozentin oder der Dozent setzt je Lektion „Vorlesung am“ und bei Bedarf „Lösungen ab“ (Einstellungen → Termine und Lösungen). Ablage im Dokument `kurs-einstellung`, Feld `termine: {V05: {ab?, loesungenAb?}}`. Reihenfolge für die Lösungen: „frei“/„gesperrt“ → `loesungenAb` → Regel oben, gerechnet mit `ab` statt des Datums aus `kurs.yaml`. `ab` gilt auch für „ab 14.01.“ im Lernpfad und auf „Heute“ sowie für „Offene Aufgaben“ (`KursApp.termine` in `kern.js`).
 - Übersteuern: Die Dozentin oder der Dozent kann je Lektion „frei“, „gesperrt“ oder „nach Datum“ wählen. Ablage im Dokument `kurs-einstellung`, Feld `loesungen: {V04:'frei'|'zu'}`.
 - `GET /api/kurs/aktuell` → `{aktuell, loesungen: {…}, termine: {…}, heute: 'JJJJ-MM-TT' (Server, Europe/Berlin)}`. `PUT /api/kurs/aktuell` nimmt `aktuell`, `loesungen: {V04: 'frei'|'zu'|null}` und/oder `termine: {V05: {ab?, loesungenAb?}|null}` (ersetzt den Eintrag der Lektion).
-- Client `window.KursLoesung`: `frei(ort?)` → bool, `abText(ort?)` → „Ab Mittwoch, 16.12. sichtbar.“ (`ort`: ein Element der Aufgabe; nur damit greift das spätere Datum für zu Hause), `an(fn)` bei Änderungen. Lektionsseiten tragen `data-loesungen-ab="JJJJ-MM-TT"` am `body` (fehlt = gesperrt); Seiten ohne `data-lesson` der Form `V04` sind frei (auch die Werkbank mit `PAP`). Ausklappkästen mit Ergebnissen und anderer Überschrift tragen `data-loesung`. Servertag und Übersteuerung werden in localStorage gemerkt; ohne Netz gilt das Gerätedatum. Dozentenkonten sehen immer alles.
+- Client `window.KursLoesung`: `frei()` → bool, `abText()` → „Ab Mittwoch, 16.12. sichtbar.“, `an(fn)` bei Änderungen. Beide gelten für die ganze Seite. Lektionsseiten tragen `data-loesungen-ab="JJJJ-MM-TT"` am `body` (fehlt = gesperrt); Seiten ohne `data-lesson` der Form `V04` sind frei (auch die Werkbank mit `PAP`). Ausklappkästen mit Ergebnissen und anderer Überschrift tragen `data-loesung`. Servertag und Übersteuerung werden in localStorage gemerkt; ohne Netz gilt das Gerätedatum. Dozentenkonten sehen immer alles.
 - Gesperrt werden alle ausdrücklichen Auflösungen: Musterlösung (Code, Klausur, Lücken, PAP), „Lösung dieser Zeile zeigen“ (Ablauf verfolgen), Lösung bei Zeilen ordnen, „Lösung zeigen“ und die Auflösung nach dem zweiten falschen Prüfen (Quiz), die Erklärung und die übersehenen Zeilen bei Fehlersuche. Erlaubt bleiben: Tipps, richtig/falsch, „Prüfen“ bei Fehlersuche (zeigt Treffer und Fehlalarme; ist die Lösung frei, löst erst das zweite falsche Prüfen auf), Testmeldungen, Erklärung nach richtiger Antwort, Vorhersage (der Programmlauf zeigt die Ausgabe ohnehin), Startcode aus einer Vorstufe.
 - Nach der Freigabe ist kein eigener Versuch mehr nötig (auch `data-loesung-nach-tipps` entfällt dann).
 - Vor der Freigabe steht am gesperrten Knopf und in der Statuszeile `abText()`. Kein Layoutsprung.

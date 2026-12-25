@@ -1,5 +1,7 @@
 # Zuschnitt Termin 04 (Entwurf zur Bestätigung)
 
+**Überholt seit 25.12.2026:** Für die Aufgaben auf „Programmieren“ gilt [aufgaben-konzept.md](aufgaben-konzept.md): eine Liste, 9 oder 10 Aufgaben. Die Theorieteile unten gelten weiter.
+
 Aufbau und Ton wie das Termin-03-Kapitel in `briefing/termin-02-03-zuschnitt.md`. Alle Tabellen, Programme, Ausgaben und Fehlermeldungen sind mit Python 3.13 nachgerechnet. Wo dieses Papier „zu bestätigen“ sagt, liegt die Entscheidung beim Dozenten (Liste am Ende).
 
 ## Aufteilung
