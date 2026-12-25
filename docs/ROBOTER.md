@@ -1,6 +1,8 @@
 # Roboter im Lager
 
-Ein Lagerfahrzeug, von oben gesehen, das ein Python-Programm steuert. Modul: `site/assets/py/roboter.py`, Ansicht: `site/assets/js/roboter.js` und `site/assets/css/roboter.css`, Baustein `<Roboter>` in `app/src/lib/mdx/bausteine.mjs`. Demoseite: `werkzeuge/roboter.html`.
+Ein Lagerfahrzeug, von oben gesehen, das ein Python-Programm steuert. Modul: `site/assets/py/roboter.py`, Ansicht: `site/assets/js/roboter.js` und `site/assets/css/roboter.css`, Baustein `<Roboter>` in `app/src/lib/mdx/bausteine.mjs`. Seite zum Selbstbauen: `werkzeuge/roboterwelt.html` („Roboterwelt“ in der Werkbank). Demoseite für die Prüfungen, nicht verlinkt: `werkzeuge/roboter.html`.
+
+Alle Befehle sind **Kursbefehle**: Es gibt sie nur auf dieser Plattform. Beschreibung, Kurzform und Termin stehen an einer Stelle, `site/assets/data/kursbefehle.json`. Daraus entstehen die Leiste über dem Editor, die Einträge der Befehls-Bibliothek, die Farbe im Editor und die Erklärungen in „Schritt für Schritt“. Ein neuer Befehl kommt in `roboter.py` **und** in diese Datei, sonst scheitert `kursbefehle.test.mjs`.
 
 ## Befehle
 
@@ -8,20 +10,24 @@ Erste Zeile jeder Aufgabe: `from roboter import *`.
 
 | Befehl | Wirkung | ab Termin |
 |---|---|---|
-| `vor()` | ein Feld vorwärts | 05 |
-| `links()`, `rechts()` | Vierteldrehung | 05 |
-| `nimm()`, `ablegen()` | Paket aufnehmen, abstellen | 05 |
-| `frei()` | `True`, wenn das Feld vor ihm frei ist | 05 |
-| `paket_da()`, `am_ziel()` | `True` oder `False` für das eigene Feld | 05 |
+| `vor()` | ein Feld vorwärts; schiebt einen Rollcontainer weiter, wenn dahinter frei ist | 01 |
+| `links()`, `rechts()` | Vierteldrehung | 01 |
+| `nimm()`, `ablegen()` | Paket aufnehmen, abstellen | 01 |
+| `frei()` | `True`, wenn das Feld vor ihm frei ist | 02 |
+| `paket_da()` | `True`, wenn auf seinem Feld ein Paket liegt | 02 |
+| `frei_links()`, `frei_rechts()` | wie `frei()`, für das Feld neben ihm | 03 |
+| `am_ziel()` | `True`, wenn er auf einem Ziel steht | 04 |
 | `male("rot")` | färbt das Feld unter ihm (`rot`, `blau`, `gelb`, `gruen`, `grau`, `weiss`) | 06 |
+| `bodenfarbe()` | Farbe seines Felds als Text, `""` ohne Farbe | 06 |
 | `sage(text)` | Sprechblase | 07 |
 | `lies()` | Text auf dem Schild des Feldes, `""` ohne Schild | 08 |
+| `container_da()` | `True`, wenn direkt vor ihm ein Rollcontainer steht | 10 |
 | `halle(spalten, zeilen)` | leere Halle zum freien Spielen (Werkbank); in Aufgaben gesperrt | |
 
 Regeln, die man beim Stellen von Aufgaben kennen muss:
 
 - Der Roboter trägt höchstens **ein** Paket. Auf einem Feld steht höchstens ein Paket.
-- Pakete versperren den Weg nicht, Regale und Wände schon.
+- Pakete versperren den Weg nicht, Regale und Wände schon. Ein Rollcontainer lässt sich schieben, aber nicht auf ein Paket, ein Regal, einen zweiten Container oder aus dem Lager hinaus.
 - Jeder Fehler (anstoßen, ins Leere greifen) hält die Fahrt an. Nach 1000 Schritten oder 5000 Fragen ohne Ende bricht sie mit einer Erklärung ab.
 - Steht ein Befehl ohne `()` da (`vor`, `if frei:`), weist die Ansicht darauf hin.
 - Jeder Lauf beginnt wieder am Start.
@@ -39,6 +45,10 @@ Eine Textdatei, höchstens 12 Spalten und 10 Zeilen, alle Zeilen gleich lang. Ge
 | `P` | Paket |
 | `Z` | Ziel |
 | `*` | Paket auf einem Ziel |
+| `C` | Rollcontainer |
+| `r` `b` `y` `g` `a` `w` | Feld ist schon gefärbt: rot, blau, gelb, grün, grau, weiß |
+
+Jedes Feld hat ein Zeichen. Ein Paket auf einem gefärbten Feld geht darum nicht.
 
 Schilder stehen unter einer Leerzeile, eines je Zeile. In der Zeichnung passen etwa neun Zeichen; beim Überfahren steht der ganze Text unter dem Lager.
 
@@ -73,8 +83,36 @@ Bring das Paket auf das Ziel. Wie weit es ist, steht nicht fest: Lass den Robote
 
 - `<Roboter>` steht **vor** dem `<Editor>`, damit die Ansicht links neben dem Editor landet.
 - Stylesheet, Skript und Modul bindet der Baustein selbst ein. Kein `data-files`, nichts im Kopf der Seite.
-- „Ausführen“ fährt im gerade gewählten Lager, „Prüfen“ in allen und zeigt das, an dem es scheitert. „Schritt für Schritt“ entfällt, die Ansicht hat eigene Schrittknöpfe.
+- „Ausführen“ fährt im gerade gewählten Lager, „Prüfen“ in allen und zeigt das, an dem es scheitert. „Schritt für Schritt“ zeigt das Lager unter dem Code und geht Zeile für Zeile mit, samt Antwort der Fragen.
 - Ab Termin 06 prüft jede Roboteraufgabe mindestens zwei Lager.
+
+## Roboteraufträge je Termin
+
+Jeder Termin hat mindestens zwei freiwillige Aufträge in einer eigenen Gruppe „Roboterwelt“, nach den `<Station>` und vor `<Extra>`:
+
+```mdx
+<Roboterauftrag id="roboter-1" titel="Slalom" sterne="3">
+
+<Aufgabe art="code" id="rw-1" titel="Slalom">
+…
+</Aufgabe>
+
+</Roboterauftrag>
+```
+
+- Kennungen fest: `roboter-1` bis `roboter-3`, darin genau eine Aufgabe `rw-1` bis `rw-3`. Sterne 3 oder 4. Sie zählen nicht im Fortschritt; den Satz dazu schreibt der Baustein.
+- Dateien: `labor/rw-1.{vorlage,solution,tests}.py`, Lager `rw-1.a.welt.txt`, `.b`, … (mindestens zwei, in Termin 01 genügt eines, weil es dort noch keine Verzweigung gibt).
+- Zum Prüfen gehören mindestens zwei falsche Fassungen (`falsch-1.py` …) und eine andere richtige (`variante-1.py`).
+- Erlaubt ist nur der Stoff bis zu diesem Termin. `node --test skripte/tests/roboterauftraege.test.mjs` prüft Aufbau, Stoff und alle Fassungen; mit `ROBOTER_TERMIN=05` davor nur einen Termin.
+
+## Seite „Roboterwelt“
+
+`site/werkzeuge/roboterwelt.html` mit `roboterwelt.js` und `roboterwelt.css`. Links das Lager mit zwei Bedienfeldern, rechts Editor und Ausgabe.
+
+- **Fahren:** Fernsteuerung mit denselben Regeln wie in Python (`KursRoboter.fahre`). Die Antworten aller Fragen stehen live darunter. „Ins Programm“ macht aus der Fahrt Code; nach einer Programmfahrt hängt der Knopf die Befehle an. Tasten auf der Bühne: Pfeil hoch, links, rechts, N, A.
+- **Umbauen:** Baustein wählen, Felder antippen oder überstreichen, noch einmal tippen nimmt weg. Größe, Rückgängig und „Link kopieren“ stehen darunter. Der Link trägt das ganze Lager in `#lager=…`.
+- Das Lager bleibt im Browser gespeichert, nicht auf dem Server.
+- In jeder Roboteraufgabe öffnet „Lager umbauen“ diese Seite in einem neuen Tab mit dem gezeigten Lager und dem eigenen Code. Geprüft wird weiter nur in der Aufgabe.
 
 ## Vollständiges Beispiel
 
@@ -173,9 +211,9 @@ Sie stehen nur bei Roboteraufgaben bereit. Jeder lässt das Programm in **allen*
 | `pruefe_farben(soll)` | genau diese Felder sind so gefärbt: `{(spalte, zeile): "rot"}` |
 | `pruefe_besucht(felder)` | er war auf allen diesen Feldern: `[(spalte, zeile), …]` |
 | `pruefe_gesagt(soll)` | das zuletzt mit `sage` Gesagte (Zahlen zählen als Zahlen) |
-| `pruefe_zeilen(hoechstens)` | höchstens so viele Befehlszeilen; jede Anweisung zählt, `import`, Kommentare und Leerzeilen nicht |
+| `pruefe_zeilen(hoechstens, tipp="…")` | höchstens so viele Befehlszeilen; der Tipp ersetzt den Hinweis auf Schleifen; jede Anweisung zählt, `import`, Kommentare und Leerzeilen nicht |
 
-Wo die Lösung vom Lager abhängt, steht statt eines Werts eine Funktion des Lagers **vor** dem Lauf. Das Lager hat `spalten`, `zeilen`, `regale`, `pakete`, `ziele` (Mengen von `(spalte, zeile)`) und `schilder` (Wörterbuch):
+Wo die Lösung vom Lager abhängt, steht statt eines Werts eine Funktion des Lagers **vor** dem Lauf. Das Lager hat `spalten`, `zeilen`, `regale`, `pakete`, `ziele`, `container` (Mengen von `(spalte, zeile)`) und `schilder` (Wörterbuch):
 
 ```python
 def test_anzahl():
@@ -205,4 +243,4 @@ def test_nicht_zu_oft():
 
 ## Prüfen
 
-`app/skripte/tests/roboter.test.mjs` lässt das Beispiel oben (und die Demoseite) mit System-Python laufen; `node skripte/pruefe-roboter.mjs <Adresse>` spielt die Demoseite im Browser durch.
+`app/skripte/tests/roboter.test.mjs` lässt das Beispiel oben (und die Demoseite) mit System-Python laufen; `node skripte/pruefe-roboter.mjs <Adresse>` spielt die Demoseite und die Roboterwelt im Browser durch. `roboterwelt.test.mjs` prüft die fertigen Lager, `roboterauftraege.test.mjs` die Aufträge der Termine.

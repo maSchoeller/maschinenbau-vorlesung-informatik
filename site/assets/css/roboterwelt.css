@@ -1,0 +1,78 @@
+/* =============================================================
+   Roboterwelt (werkzeuge/roboterwelt.html): links Lager und Bedienfeld, rechts Editor und Ausgabe.
+   Die Bühne ist immer gleich hoch, „Fahren“ und „Umbauen“ belegen dieselbe Fläche: Nichts verschiebt sich.
+   ============================================================= */
+.rw { max-width: 1500px; margin: 0 auto; padding: var(--sp-4) var(--gutter) var(--sp-6); }
+.rw-kopf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--sp-4); margin: 0 0 var(--sp-3); }
+.rw-kopf h1 { margin: 0; font-size: var(--fs-lg); }
+.rw-kopf p { margin: 0; color: var(--k-muted); }
+.rw-task { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; }
+.rw-task > * { min-width: 0; }
+.rw-lager { padding: var(--sp-3); background: var(--karte); border: 1px solid var(--border); border-radius: var(--r-card); }
+.rw .k-roboter { margin: var(--sp-2) 0; }
+.rw .kr-buehne { aspect-ratio: auto; max-height: none; height: clamp(240px, 33vh, 460px); }
+.rw .k-roboter.is-umbau .kr-buehne { cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
+.rw .kr-status { height: 1.6em; margin-top: var(--sp-1); }
+.rw .is-umbau .kr-steuer, .rw .is-umbau .kr-status { visibility: hidden; }
+
+.rw-leiste { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.rw-wahl { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-sm); font-weight: 600; }
+.rw-wahl select { min-height: 44px; min-width: 12em; padding: 4px 10px; font: inherit; font-size: 1rem; font-weight: 400; color: var(--text); background: var(--surface); border: 1px solid var(--linie-feld); border-radius: var(--r-sm); }
+.rw-modus { display: inline-flex; padding: 3px; gap: 3px; background: var(--flaeche-grau); border-radius: var(--r-base); }
+.rw-modus button { min-height: 44px; padding: 4px 18px; font: 600 var(--fs-sm) var(--dhbw-font); color: var(--text); background: none; border: 1px solid transparent; border-radius: var(--r-sm); cursor: pointer; touch-action: manipulation; }
+.rw-modus button:active { transform: scale(.97); }
+.rw-modus button[aria-pressed="true"] { background: var(--surface); border-color: var(--linie-feld); }
+:is(.rw-modus button, .rw-wahl select, .rw-schild, .rw-gefahren code):focus-visible { outline: 3px solid var(--k-focus); outline-offset: 1px; }
+
+/* Beide Bedienfelder liegen übereinander: Das höhere bestimmt den Platz */
+.rw-felder { display: grid; grid-template-columns: minmax(0, 1fr); }
+.rw-feld { grid-area: 1 / 1; display: flex; flex-direction: column; justify-content: space-between; gap: var(--sp-2); min-width: 0; }
+.rw-feld[hidden] { display: flex !important; visibility: hidden; }
+.rw-befehle { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; }
+.rw-befehl { grid-column: span 4; padding: 4px 8px; }
+.rw-befehl:nth-of-type(n+4), .rw-befehle .rw-farbwahl { grid-column: span 3; }
+.rw-befehl code, .rw-gefahren code { padding: 0; background: none; border: 0; }
+.rw-befehl code { font-size: var(--fs-xs); font-weight: 700; color: var(--kurs-text); }
+.rw-pfeil { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.rw-farbwahl { flex: none; min-width: 6.2em; padding: 4px 6px; font-weight: 400; }
+.rw-farbwahl[hidden], .rw-schild[hidden] { display: none; }
+.rw-antworten { display: grid; grid-template-columns: repeat(4, auto); gap: 4px 6px; margin: 0; }
+.rw-antworten > div { min-width: 0; padding: 3px 8px; background: var(--flaeche-grau); border-radius: var(--r-sm); }
+.rw-antworten :is(dt, dd) { margin: 0; overflow: hidden; font: var(--fs-xs)/1.4 var(--dhbw-font-mono); text-overflow: ellipsis; white-space: nowrap; }
+.rw-antworten dt { color: var(--k-muted); }
+.rw-antworten dd { font-weight: 700; }
+.rw-antworten .is-ja { color: var(--k-ok); }
+.rw-antworten .is-nein { color: var(--k-bad); }
+.rw-gefahren { display: flex; align-items: center; gap: 6px; }
+.rw-gefahren > :first-child { flex: 1 1 0; min-width: 0; margin: 0; }
+.rw-gefahren .kr-knopf { flex: none; }
+.rw-gefahren code { overflow-x: auto; padding: 8px 2px; font-size: var(--fs-xs); white-space: pre; scrollbar-width: thin; }
+.rw-gefahren code.is-leer { font-family: var(--dhbw-font); color: var(--k-muted); }
+.rw-gefahren .is-weg { visibility: hidden; }
+#rw-hilfe { font-size: var(--fs-sm); line-height: 1.4; color: var(--k-muted); }
+
+.rw-bausteine { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+.rw-baustein { flex-direction: column; gap: 2px; min-width: 0; padding: 5px 2px 3px; font-size: var(--fs-xs); font-weight: 500; }
+.rw-baustein[aria-pressed="true"] { padding: 4px 1px 2px; font-weight: 700; }
+.rw-baustein .kr-symbol { width: 30px; height: 30px; }
+.rw-masse { display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--sp-3); font-size: var(--fs-sm); }
+.rw-zahl { display: inline-flex; align-items: center; gap: 4px; }
+.rw-zahl output { min-width: 1.6em; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rw-schild { flex: 1 1 7em; min-width: 6em; max-width: 14em; min-height: 44px; padding: 4px 10px; font: 1rem var(--dhbw-font); color: var(--text); background: var(--surface); border: 1px solid var(--linie-feld); border-radius: var(--r-sm); box-sizing: border-box; }
+
+.rw #rw-kurs { min-height: 142px; align-content: start; }
+
+@media (min-width: 1000px) {
+  .rw-task { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: var(--sp-4); }
+  .rw-lager { grid-column: 1; grid-row: 1 / span 4; align-self: start; }
+  .rw-task > :not(.rw-lager) { grid-column: 2; }
+  .rw-task > .a-bar { margin-top: 0; flex-wrap: nowrap; }
+  .rw-task > .a-bar > .k-btn { flex: none; }
+  .rw-task > .a-bar > :not(.k-btn) { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+/* schmale linke Spalte: Die gefahrenen Befehle bekommen eine eigene Zeile über den drei Knöpfen */
+@media (min-width: 1000px) and (max-width: 1199px) {
+  #rw-fahren .rw-gefahren { flex-wrap: wrap; justify-content: flex-end; }
+  #rw-fahren .rw-gefahren code { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .rw-modus button:active { transform: none; } }

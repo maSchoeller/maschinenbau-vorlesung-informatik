@@ -6,9 +6,9 @@
    ============================================================= */
 :root { --teiler: 40%; }
 body[data-page="labor"] .app-flaeche { height: calc(100vh - var(--app-bar-h)); height: calc(100dvh - var(--app-bar-h)); }
-/* Hinweisleiste (app/protokoll.js): Sie bekommt ihren Platz unter der Fläche statt darüber zu liegen */
-body.kp-mit-leiste[data-page="labor"] { padding-bottom: 0; }
-body.kp-mit-leiste[data-page="labor"] .app-flaeche { height: calc(100vh - var(--app-bar-h) - 88px); height: calc(100dvh - var(--app-bar-h) - 88px); }
+/* Hinweisstreifen (app/protokoll.js) über der Fläche: Sie wird um seine Höhe kürzer. Mit offener Tastatur ist er weg, dann gilt deren Höhe. */
+html:not(.kbd-offen) body.kp-mit-leiste[data-page="labor"] .app-flaeche { height: calc(100vh - var(--app-bar-h) - var(--kp-h)); height: calc(100dvh - var(--app-bar-h) - var(--kp-h)); }
+html.beamer body { --kp-h: 0px; }
 body[data-page="labor"] .app-inhalt { height: 100%; overflow: clip; }
 .lab {
   height: 100%; box-sizing: border-box;
@@ -275,3 +275,33 @@ html.kbd-offen .l-feld, html.kbd-offen .l-werk > .ped-task { min-height: 0; }
 /* In der schmalen Spalte braucht der Titel des Videos die ganze Breite */
 .l-lese .k-video > .k-karte__kopf > :is(.k-karte__art, .k-karte__neben) { display: none; }
 @container (max-width: 599px) { .l-werk > .a-bar > .k-btn:not(.k-btn--link) { padding-left: 8px; padding-right: 8px; font-size: var(--fs-sm); } }
+
+/* ── Programmablaufpläne: ganz sichtbar, Beschriftung mindestens 13 px (pap-breite.js wählt die Aufteilung) ── */
+.lab .pap .pap-lab { font-size: 13px; }
+.lab .l-lese svg.pap:not(.ped svg) { min-width: var(--pap-max); }
+html:not(.teiler-zu, .teiler-zieht) .a-task.l-split.l-plan-breit { grid-template-columns: max(var(--teiler), var(--plan-spalte)) 20px minmax(0, 1fr); transition: none; }
+.l-task--flaeche:has(> .a-task.l-plan-unten:not([hidden])) { height: auto; }
+.a-task.l-split.l-plan-unten:not([hidden]) { display: flex; flex-direction: column; flex: none; }
+.a-task.l-split.l-plan-unten > .l-griff { display: none; }
+.a-task.l-split.l-plan-unten > .l-lese { display: contents; visibility: visible; }
+.a-task.l-split.l-plan-unten > .l-lese > * { visibility: visible; }
+.a-task.l-split.l-plan-unten > .l-lese > .l-fuss { order: 2; }
+.a-task.l-split.l-plan-unten > .l-werk { order: 1; flex: none; padding-left: 0; margin-top: var(--sp-4); }
+/* Lücken, Zeilen und Ablauf wie im Hochformat (oben, bis 999 px): Die Übung hat ihre volle Höhe, die Knopfleiste haftet.
+   Ohne diese Regeln fiele sie bei breiterem Fenster auf 0 zusammen, weil die Station keine feste Höhe mehr hat. */
+.a-task.l-plan-unten > .l-werk--frei > .l-unten, .a-task.l-plan-unten > .l-werk--frei .l-rollt { flex: none; overflow: visible; }
+.a-task.l-plan-unten > .l-werk--frei > .a-bar { position: sticky; top: 0; z-index: 4; padding: var(--sp-2) 0; background: var(--surface); }
+.a-task[data-a="trace"].l-plan-unten > .l-werk--frei .l-melde { position: sticky; top: 60px; z-index: 3; margin-bottom: 0; padding-bottom: 11px; background: var(--surface); }
+/* Editor und Zeichenfläche bekommen eine Bildschirmhöhe, sonst fielen sie unter dem Auftrag zusammen */
+.a-task.l-split.l-plan-unten > :is(.l-werk--editor, .l-werk--plan) { height: min(640px, calc(100dvh - var(--app-bar-h) - 32px)); }
+html.kbd-offen .a-task.l-split.l-plan-unten > :is(.l-werk--editor, .l-werk--plan) { height: calc(var(--vv-hoehe) - 48px); }
+/* Falls doch einmal etwas seitlich übersteht: Schatten am Rand. Er liegt still, die Abdeckungen wandern mit dem Inhalt
+   und verbergen ihn, sobald das Ende erreicht ist. */
+.lab .pap-wrap, .lab .ped-pap {
+  background:
+    linear-gradient(to right, var(--surface) 40%, transparent) left / 32px 100% no-repeat local,
+    linear-gradient(to left, var(--surface) 40%, transparent) right / 32px 100% no-repeat local,
+    linear-gradient(to right, color-mix(in srgb, var(--text) 24%, transparent), transparent) left / 16px 100% no-repeat scroll,
+    linear-gradient(to left, color-mix(in srgb, var(--text) 24%, transparent), transparent) right / 16px 100% no-repeat scroll,
+    var(--surface);
+}

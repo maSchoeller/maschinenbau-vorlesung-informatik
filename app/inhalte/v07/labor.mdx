@@ -21,6 +21,7 @@ skripte:
   - ../assets/js/kurs.js
   - ../assets/js/aufgaben.js
   - ../assets/js/labor.js
+  - ../assets/js/pap-breite.js
 ---
 
 <Labor nr="V07" name="Termin 07" lerneinheit="v07-datentypen-und-funktionen.html">
@@ -603,6 +604,78 @@ Zum Nachschauen: hoch lesen, `def`, `return`, `type` und `round` in einem Video.
 </Aufgabe>
 
 </Station>
+
+<Roboterauftrag id="roboter-1" titel="Hindernisse umfahren" sterne="3">
+
+<p class="l-task__intro">Auf dem Weg stehen Regalstapel, und jeder ist anders hoch.</p>
+
+<Aufgabe art="code" id="rw-1" data-mode="programm">
+
+<div class="a-task__text">
+
+Der Roboter steht links unten und schaut nach rechts, das Ziel ist rechts unten. Dazwischen stehen Regalstapel, jeder eine Spalte breit und 1 bis 4 Felder hoch. Anzahl, Höhe und Lage sind in jedem Lager anders. Direkt über einem Stapel ist immer ein Feld frei, darüber können weitere Regale stehen. Zwischen zwei Stapeln ist mindestens eine Spalte frei.
+
+`frei_rechts()` ist `True`, wenn das Feld rechts neben dem Roboter frei ist.
+
+**Auftrag:** Schreib eine Funktion, die ihn über einen Stapel bringt: hoch, drüber und genauso weit wieder herunter. Bring ihn damit auf das Ziel. Dabei soll er jedes freie Feld der untersten Reihe befahren.
+
+</div>
+
+<Roboter welt="labor/rw-1.a.welt.txt labor/rw-1.b.welt.txt labor/rw-1.c.welt.txt" />
+
+<Editor datei="labor/rw-1.vorlage.py" aria-label="Python-Code: Hindernisse umfahren" />
+
+<Python rolle="tests" datei="labor/rw-1.tests.py" />
+
+<Python rolle="solution" datei="labor/rw-1.solution.py" />
+
+<Tipps>
+
+1. Woran merkt er beim Hochfahren, dass er über dem Stapel ist?
+2. Schau beim Hochfahren nach rechts und zähl in einer Variablen mit, wie viele Felder du fährst. Diese Zahl brauchst du beim Herunterfahren.
+3. Gerüst: In der Funktion nach links drehen, fahren, solange rechts nicht frei ist, zwei Felder nach rechts, gleich weit herunter, wieder nach rechts schauen. Darunter eine Schleife bis zum Ziel: Ist vorne frei, ein Feld fahren, sonst die Funktion.
+
+</Tipps>
+
+</Aufgabe>
+
+</Roboterauftrag>
+
+<Roboterauftrag id="roboter-2" titel="Spirale" sterne="4">
+
+<p class="l-task__intro">Der Roboter malt von innen nach außen, bis die Wand ihn stoppt.</p>
+
+<Aufgabe art="code" id="rw-2" data-mode="programm">
+
+<div class="a-task__text">
+
+Der Roboter malt eine blaue Spirale. Ihre Seiten sind 1, 1, 2, 2, 3, 3 und so weiter Felder lang, nach jeder Seite dreht er sich mit `rechts()`. Startplatz und Startrichtung sind in jedem Lager anders.
+
+**Auftrag:** Schreib `seite(laenge)`, die eine Seite malt, und mal damit die Spirale. Das Startfeld gehört dazu. Beim ersten Schritt, der in die Wand führen würde, ist Schluss, auch mitten in einer Seite. Dann sagt er mit `sage(...)`, wie viele Felder bemalt sind.
+
+`sage(text)` zeigt eine Sprechblase, in die Klammern darf auch eine Zahl.
+
+</div>
+
+<Roboter welt="labor/rw-2.a.welt.txt labor/rw-2.b.welt.txt labor/rw-2.c.welt.txt" />
+
+<Editor datei="labor/rw-2.vorlage.py" aria-label="Python-Code: Spirale" />
+
+<Python rolle="tests" datei="labor/rw-2.tests.py" />
+
+<Python rolle="solution" datei="labor/rw-2.solution.py" />
+
+<Tipps>
+
+1. Nach wie vielen Seiten wird die Länge um 1 größer?
+2. Vor jedem Schritt fragt `seite` mit `frei()`. Gibt sie mit `return` zurück, wie viele Felder sie gemalt hat, weißt du, ob die Seite ganz geworden ist.
+3. Gerüst: Zähler auf 1 für das Startfeld. Eine `while`-Schleife, darin zwei Seiten gleicher Länge, danach die Länge um 1 erhöhen. War eine Seite zu kurz, malt er keine weitere.
+
+</Tipps>
+
+</Aufgabe>
+
+</Roboterauftrag>
 
 <Extra id="a-hin-zurueck" titel="Hin und zurück" sterne="3">
 

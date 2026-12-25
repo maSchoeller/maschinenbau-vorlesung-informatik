@@ -4,7 +4,7 @@
    Aufgezeichnet wird nur, wenn angemeldet UND zugestimmt, und nur auf Lektionsseiten (body[data-lesson]).
    Gespeichert über KursSpeicher (kein eigener Schreibweg): inf-mb/<lektion>/akte:<aufgabe>:<geraet>.
    Die Laufzeit-Skripte (aufgaben.js, kurs.js, pap-editor.js) rufen versuch, tipp, loesungGesehen und eingabe.
-   Außerdem: „Ich hänge“ und „Wie war’s?“ an den Aufgaben und die Hinweisleiste unten.
+   Außerdem: „Ich hänge“ und „Wie war’s?“ an den Aufgaben und der Hinweisstreifen oben.
    Fremdtexte nur per textContent. Zeiten werden gespeichert, aber Studierenden nie gezeigt.
    ============================================================= */
 (function () {
@@ -238,25 +238,36 @@
     } else zeilenAktualisieren();
   }
 
-  /* ── Hinweisleiste unten ─────────────────────────────────── */
+  /* ── Hinweisstreifen unter der Kopfleiste ─────────────────
+     Steht im Seitenfluss und verdeckt deshalb nichts. Sein Platz steht nach dem gemerkten Kontostand schon vor dem
+     ersten Zeichnen fest (layouts/App.astro), damit nichts springt; nur beim allerersten Besuch nach dem Anmelden
+     verschwindet er noch einmal. Die Bedingung dort muss zu leisteGewollt() passen. */
   var leiste = null;
   function heute() {
     var d = new Date(Date.now());
     return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
   }
+  /* Den leeren Streifen setzt das Seitengerüst (layouts/App.astro) schon vor dem ersten Zeichnen */
+  function platz() { return doc.querySelector('.kp-hinweis'); }
   function leisteWeg() {
-    if (leiste && leiste.parentNode) leiste.parentNode.removeChild(leiste);
+    var n = leiste || platz();
+    if (n && n.parentNode) n.parentNode.removeChild(n);
     leiste = null;
     if (doc.body && doc.body.classList) doc.body.classList.remove('kp-mit-leiste');
   }
-  function leisteAnpassen(s) {
-    leisteWeg();
-    var ziel = doc.querySelector('[data-app-slot="meldungen"]');
+  function leisteGewollt(s) {
     var seite = doc.body && doc.body.getAttribute('data-page');
-    if (!ziel || !s || ['konto', 'dozent', 'offline', '404'].indexOf(seite) >= 0) return;
-    if (s.angemeldet) return;   /* Angemeldete fragt der Startdialog (app/startdialog.js) */
-    try { if (window.localStorage.getItem(WEG_SCHLUESSEL) === heute()) return; } catch (e) { /* ohne Speicher: zeigen */ }
-    leiste = neu('div', 'kp-hinweis');
+    if (['konto', 'dozent', 'offline', '404'].indexOf(seite) >= 0) return false;
+    if (s && s.angemeldet) return false;   /* Angemeldete fragt der Startdialog (app/startdialog.js) */
+    try { if (window.localStorage.getItem(WEG_SCHLUESSEL) === heute()) return false; } catch (e) { /* ohne Speicher: zeigen */ }
+    return true;
+  }
+  function leisteAnpassen(s) {
+    var flaeche = doc.querySelector('.app-flaeche');
+    if (!flaeche || !leisteGewollt(s)) { leisteWeg(); return; }
+    if (leiste) return;
+    var frei = platz();
+    leiste = frei || neu('div', 'kp-hinweis');
     leiste.setAttribute('role', 'status');
     leiste.appendChild(neu('span', 'kp-hinweis__text', 'Melde dich an, damit dein Dozent dir helfen kann.'));
     var tun = neu('button', 'kp-hinweis__aktion', 'Anmelden');
@@ -272,18 +283,8 @@
       leisteWeg();
     });
     leiste.appendChild(zu);
-    ziel.appendChild(leiste);
+    if (!frei) flaeche.parentNode.insertBefore(leiste, flaeche);
     doc.body.classList.add('kp-mit-leiste');
-    aktivenZeigen();
-  }
-  /* Die Leiste verkürzt die Aufgabenliste im Labor: den aktiven Eintrag darin sichtbar halten (nur die Liste rollt) */
-  function aktivenZeigen() {
-    var liste = doc.querySelector('.lab__list'), a = liste && liste.querySelector('[aria-current="page"]');
-    if (!a) return;
-    var l = liste.getBoundingClientRect(), r = a.getBoundingClientRect();
-    var unten = Math.min(l.bottom, leiste.getBoundingClientRect().top);
-    if (r.bottom > unten) liste.scrollTop += Math.ceil(r.bottom - unten);
-    else if (r.top < l.top) liste.scrollTop -= Math.ceil(l.top - r.top);
   }
 
   /* ── Start ───────────────────────────────────────────────── */
@@ -311,5 +312,7 @@
   }
   /* erst nach den Laufzeit-Skripten: Die Zeile gehört ans Ende der fertig aufgebauten Aufgabe */
   function spaeter() { setTimeout(start, 0); }
+  /* Der Streifen dagegen sofort: vor dem ersten Zeichnen, damit er nichts nachschiebt */
+  if (KA && KA.konto && KA.icon) leisteAnpassen(konto());
   if (doc.readyState === 'complete') spaeter(); else doc.addEventListener('DOMContentLoaded', spaeter);
 })();

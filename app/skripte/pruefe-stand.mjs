@@ -323,6 +323,9 @@ async function ablauf(k) {
   const alle = felderZahl(cfg), letzter = cfg.steps.length - 1;
   pruefe(cfg.steps.length >= 4 && await t.locator('.a-trace__in').count() === alle && await t.locator('.a-trace__in[readonly], .a-trace__in[disabled]').count() === 0, 'Mindestens vier Schritte, alle Felder sind sofort offen', alle);
 
+  const marke = () => t.locator('.a-trace__in').evaluateAll((l) => l.map((f, i) => (f.classList.contains('is-weiter') ? i : -1)).filter((i) => i >= 0).join());
+  pruefe(await marke() === '0', '„Weiter hier“ steht vor dem ersten Eintrag am ersten Feld');
+
   /* Freie Reihenfolge: zuerst der letzte Schritt, dann der erste; ein Eintrag bleibt ungeprüft */
   await ablaufSchritt(p, 'w-trace', cfg.steps[letzter], letzter);
   await ablaufPruefen(t);
@@ -331,6 +334,7 @@ async function ablauf(k) {
   const richtig = felderZahl({ steps: [cfg.steps[0], cfg.steps[letzter]] });
   let z = await ablaufZustand(p, 'w-trace');
   pruefe(z.richtig === richtig && new RegExp(`^${richtig} von ${alle} richtig\\.`).test(z.meldung), 'Freie Reihenfolge: letzter und erster Schritt zuerst gelöst', z);
+  pruefe(await marke() === String(Object.keys(cfg.steps[0].set || {}).length + (cfg.steps[0].out !== undefined ? 1 : 0)), '„Weiter hier“ wandert zum ersten offenen Feld in Lesereihenfolge', await marke());
   const iOffen = cfg.steps.findIndex((s, i) => i > 0 && i < letzter && Object.keys(s.set || {}).length), vOffen = Object.keys(cfg.steps[iOffen].set)[0];
   await ablaufFeld(t, iOffen, vOffen).fill('angefangen');
   const kOffen = iOffen + '/' + vOffen;
@@ -464,7 +468,7 @@ async function ablaufSchalter(k) {
   pruefe(await t.locator('.a-trace__in--out').count() === 0 && await t.locator('tbody tr:first-child td').count() === 4, 'ausgabe: false: kein Ausgabefeld in der Zeile');
   const meldung = () => t.locator('.a-trace__msg').innerText();
   const zeile = (i) => t.locator('tbody tr').nth(i).locator('.a-trace__line').innerText();
-  pruefe(await meldung() === 'Tipp in ein Feld. Hier steht dann, was gefragt ist.', 'Vor dem ersten Klick steht die Aufforderung', await meldung());
+  pruefe(await meldung() === 'Fang oben an, Zeile für Zeile.', 'Vor dem ersten Klick steht die Aufforderung', await meldung());
   await ablaufFeld(t, 0, 'geld').focus();
   pruefe(await meldung() === PROBE.steps[0].frage, 'Im Feld steht die eigene frage des Schritts, ohne „Typen beachten“', await meldung());
   /* Welche Zeile nach dem if läuft, ist selbst gefragt und steht erst da, wenn das if gelöst ist */
@@ -771,7 +775,7 @@ async function quiz(k) {
 /* Der Startdialog („Wie heißt du im Kurs?“) fragt jedes neue Konto und läge hier über der Seite.
    Er hat eigene Prüfungen in pruefe-dozent.mjs (t3); hier lehnt das Testkonto ihn gleich ab. */
 async function startdialogAblehnen(page) {
-  const r = await page.context().request.get(BASIS + '/.auth/me');
+  const r = await page.context().request.get(BASIS + '/.auth/me', { maxRetries: 3 });
   if (!(r.ok() && (await r.json()).clientPrincipal)) throw new Error('Anmeldung fehlgeschlagen');
   await page.waitForFunction(() => window.KursApp && window.KursApp.api, null, { timeout: 15000 });
   await page.evaluate(() => window.KursApp.api('ich/zustimmung', { method: 'PUT', body: { ablehnen: true } }));
@@ -814,7 +818,7 @@ async function konto() {
   await p.evaluate(() => window.KursAbgleich.jetzt());
   pruefe(await abgleichFertig(p), 'Gerät A: Abgleich abgeschlossen');
   const server = await (async () => {
-    const r = await A.ctx.request.get(BASIS + '/api/eintraege');
+    const r = await A.ctx.request.get(BASIS + '/api/eintraege', { maxRetries: 3 });
     const d = r.ok() ? await r.json() : { eintraege: [] };
     const o = {};
     for (const e of d.eintraege || []) if (!e.geloescht) o[e.pfad] = e;
@@ -852,7 +856,7 @@ async function konto() {
   await warteWeg(q, 'code:w-eigene');
   await q.evaluate(() => window.KursAbgleich.jetzt());
   await abgleichFertig(q);
-  const r = await B.ctx.request.get(BASIS + '/api/eintraege');
+  const r = await B.ctx.request.get(BASIS + '/api/eintraege', { maxRetries: 3 });
   const d = r.ok() ? await r.json() : { eintraege: [] };
   const e = (d.eintraege || []).find((x) => x.pfad === pf('code:w-eigene'));
   pruefe(!e || e.geloescht, 'Zurücksetzen auf Gerät B löscht den Stand auch im Konto', e ? { geloescht: e.geloescht } : 'weg');

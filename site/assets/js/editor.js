@@ -19,6 +19,7 @@
   function rel(p) { return new URL(p, SCRIPT_URL).href; }
   var URL_BUNDLE = rel('../vendor/codemirror.bundle.js');
   var URL_DATA = rel('../data/bibliothek.json');
+  var URL_KURS = rel('../data/kursbefehle.json');
   var URL_CSS = rel('../css/editor.css');
   var URL_LIBPAGE = rel('../../bibliothek.html');
 
@@ -83,7 +84,7 @@
   }
 
   /* ── Bibliothek-Daten + Index ────────────────────────────── */
-  var lib = { data: null, entries: [], byId: {}, top: {}, topCompl: {}, methods: {}, members: {}, modules: {}, ops: {} };
+  var lib = { data: null, entries: [], byId: {}, top: {}, topCompl: {}, methods: {}, members: {}, modules: {}, ops: {}, kurs: {}, satz: '' };
   var libPromise = null;
   var MODULE_MEMBERS = {
     math: ['sqrt', 'pi', 'e', 'isclose', 'ceil', 'floor', 'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'atan2', 'radians', 'degrees', 'log', 'log10', 'exp', 'hypot', 'fabs', 'pow', 'inf'],
@@ -98,7 +99,7 @@
   function buildIndex(d) {
     lib.data = d;
     lib.entries = d.eintraege || [];
-    lib.byId = {}; lib.top = {}; lib.topCompl = {}; lib.methods = {}; lib.members = {}; lib.modules = {}; lib.ops = {};
+    lib.byId = {}; lib.top = {}; lib.topCompl = {}; lib.methods = {}; lib.members = {}; lib.modules = {}; lib.ops = {}; lib.kurs = {};
     Object.keys(MODULE_MEMBERS).forEach(function (m) { lib.modules[m] = MODULE_MEMBERS[m].slice(); });
     lib.entries.forEach(function (e) {
       lib.byId[e.id] = e;
@@ -122,12 +123,99 @@
       if (!qualified) lib.topCompl[n] = lib.top[n];
     });
   }
+  /* Kursbefehle (Roboter, 3D-Bauteile): nicht Teil von Python. Einzige Quelle: assets/data/kursbefehle.json. Sie stehen als
+     Einträge in der Bibliothek; im Editor gelten sie nur, wenn das Programm ihr Modul einbindet. */
+  var KURS_KATEGORIE = 'Kursbefehle: ';
+  function kursEintraege(k) {
+    lib.satz = k.satz;
+    return k.befehle.map(function (b) {
+      var m = k.module[b.modul];
+      return {
+        id: 'kurs-' + b.name, name: b.name + '()', kategorie: KURS_KATEGORIE + m.titel, eingefuehrt: 'V' + ('0' + b.ab).slice(-2), ampel: 'lesen',
+        kurz: b.tut.charAt(0).toUpperCase() + b.tut.slice(1) + '.', syntax: b.aufruf, erklaerung: b.mehr, antwort: b.antwort || '',
+        beispiel: m.einbinden + '\n\n' + b.beispiel, bezeichner: [], suchbegriffe: [b.name, b.modul, b.kurz, 'Kursbefehl'], kurs: b, einbinden: m.einbinden,
+        verwandt: k.befehle.filter(function (x) { return x.modul === b.modul && x !== b; }).map(function (x) { return 'kurs-' + x.name; })
+      };
+    });
+  }
+  function istKurs(e) { return String(e.kategorie || '').indexOf(KURS_KATEGORIE) === 0; }
+  /*NAMEN-BEGIN*/
+  /* Namen, die das Programm selbst vergibt: {name: true}. def und seine Parameter, for, Zuweisungen (auch a, b = …), as, class, :=.
+     Kein Parser: Texte und Kommentare fallen weg, Klammern über mehrere Zeilen werden zu einer Zeile. */
+  function eigeneNamen(quelltext) {
+    var erg = Object.create(null), tief = 0;
+    var t = String(quelltext || '').replace(/("""|''')[\s\S]*?(\1|$)|"(\\.|[^"\\\n])*"?|'(\\.|[^'\\\n])*'?|#[^\n]*/g, function (x) { return x.charAt(0) === '#' ? '' : '0'; })
+      .replace(/\\\r?\n/g, ' ').replace(/[()\[\]{}]|\r?\n/g, function (x) {
+        if ('([{'.indexOf(x) >= 0) tief++; else if (')]}'.indexOf(x) >= 0) tief = Math.max(0, tief - 1); else if (tief) return ' ';
+        return x;
+      });
+    function nimm(n) { erg[n] = true; }
+    /* an einem Zeichen trennen, aber nicht innerhalb von Klammern; bei „=“ zählen ==, <=, += und := nicht */
+    function teile(s, z) {
+      var r = [], d = 0, ab = 0;
+      for (var i = 0; i < s.length; i++) {
+        var c = s.charAt(i);
+        if ('([{'.indexOf(c) >= 0) d++;
+        else if (')]}'.indexOf(c) >= 0) d--;
+        else if (c === z && !d && !(z === '=' && (s.charAt(i + 1) === '=' || /[=<>!+\-*\/%&|^@:]/.test(s.charAt(i - 1))))) { r.push(s.slice(ab, i)); ab = i + 1; }
+      }
+      r.push(s.slice(ab));
+      return r;
+    }
+    /* links vom „=“ oder zwischen for und in; a.b und a[i] vergeben keinen Namen */
+    function ziele(s) {
+      teile(s, ',').forEach(function (z) {
+        z = z.trim().replace(/^\*/, '');
+        var k = /^[(\[]([\s\S]*)[)\]]$/.exec(z), n = /^([A-Za-z_]\w*)\s*(:[^=]*)?$/.exec(z);
+        if (k) ziele(k[1]); else if (n) nimm(n[1]);
+      });
+    }
+    var m, re = /\b(?:def|class)[ \t]+([A-Za-z_]\w*)|\bas[ \t]+([A-Za-z_]\w*)|\b([A-Za-z_]\w*)[ \t]*:=/g;
+    while ((m = re.exec(t))) nimm(m[1] || m[2] || m[3]);
+    re = /\bfor\b([^:\n]*?)\bin\b/g;
+    while ((m = re.exec(t))) ziele(m[1]);
+    re = /\bdef[ \t]+\w+[ \t]*\(/g;
+    while ((m = re.exec(t))) {
+      var rest = t.slice(m.index + m[0].length), i = 0, d = 1;
+      for (; i < rest.length; i++) { if ('([{'.indexOf(rest.charAt(i)) >= 0) d++; else if (')]}'.indexOf(rest.charAt(i)) >= 0 && !--d) break; }
+      teile(rest.slice(0, i), ',').forEach(function (p) { var n = /^\s*\**\s*([A-Za-z_]\w*)/.exec(p); if (n) nimm(n[1]); });
+    }
+    t.split('\n').forEach(function (zeile) {
+      teile(zeile, ';').forEach(function (s) {
+        /* „if x: a = 1“: die Anweisung steht hinter dem Doppelpunkt */
+        if (/^\s*(if|elif|else|while|for|try|except|finally|with|def|class)\b/.test(s)) s = teile(s, ':').slice(1).join(':');
+        var seiten = teile(s, '=');
+        for (var k = 0; k < seiten.length - 1; k++) ziele(seiten[k]);
+      });
+    });
+    return erg;
+  }
+  /*NAMEN-END*/
+  /* Welche Kursbefehle kennt dieses Programm? {name: Eintrag}; eigene Funktionen und Variablen gleichen Namens gehören nicht dazu */
+  var kursZuletzt = { text: null, erg: {} };
+  function kursIn(text) {
+    if (kursZuletzt.text === text) return kursZuletzt.erg;
+    var erg = {}, m, re = /^[ \t]*from[ \t]+(roboter|bauteil3d)[ \t]+import[ \t]+([^\n#]+)/gm, eigen = eigeneNamen(text);
+    while ((m = re.exec(text))) {
+      var alle = m[2].indexOf('*') >= 0, namen = m[2].split(/[\s,()]+/);
+      Object.keys(lib.kurs).forEach(function (n) {
+        if (lib.kurs[n].kurs.modul !== m[1] || !(alle || namen.indexOf(n) >= 0)) return;
+        if (eigen[n]) return;
+        erg[n] = lib.kurs[n];
+      });
+    }
+    kursZuletzt = { text: text, erg: erg };
+    return erg;
+  }
   function loadLib() {
     if (!libPromise) {
-      libPromise = fetch(URL_DATA, { cache: 'no-cache' }).then(function (r) {
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        return r.json();
-      }).then(function (d) { buildIndex(d); return lib; }).catch(function (err) {
+      var holen = function (url) { return fetch(url, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); };
+      libPromise = Promise.all([holen(URL_DATA), holen(URL_KURS).catch(function () { return null; })]).then(function (r) {
+        var kurs = r[1] ? kursEintraege(r[1]) : [];
+        buildIndex(Object.assign({}, r[0], { eintraege: (r[0].eintraege || []).concat(kurs) }));
+        kurs.forEach(function (e) { lib.kurs[e.kurs.name] = e; });
+        return lib;
+      }).catch(function (err) {
         if (window.console) console.warn('[KursEditor] Bibliothek nicht geladen:', err.message);
         buildIndex({ eintraege: [] });
         return lib;
@@ -166,7 +254,7 @@
   }
 
   /* ── Bezeichner am Cursor → Bibliothekseintrag ───────────── */
-  function lookupWord(pre, w) {
+  function lookupWord(pre, w, text) {
     var m = /([A-Za-z_]\w*)\s*\.\s*$/.exec(pre);
     if (m) {
       var q = m[1] + '.' + w;
@@ -174,7 +262,7 @@
       return lib.methods[w] || null;
     }
     if (/\.\s*$/.test(pre)) return lib.methods[w] || null;
-    return lib.top[w] || null;
+    return (text && kursIn(text)[w]) || lib.top[w] || null;
   }
   var OP_RE = /\*\*=?|\/\/=?|[+\-*\/%]=|==|!=|<=|>=|[+\-*\/%<>]/g;
   // withOps: auch Operatoren (//, %, **, +=, ==, …) erkennen (für die Kontextzeile, nicht für Hover)
@@ -183,7 +271,7 @@
     if (r && r.to > r.from) {
       var w = state.sliceDoc(r.from, r.to);
       if (/^[A-Za-z_]\w*$/.test(w)) {
-        return { entry: lookupWord(state.sliceDoc(Math.max(0, r.from - 60), r.from), w), from: r.from, to: r.to, word: w };
+        return { entry: lookupWord(state.sliceDoc(Math.max(0, r.from - 60), r.from), w, state.doc.toString()), from: r.from, to: r.to, word: w };
       }
     }
     if (withOps) {
@@ -221,7 +309,9 @@
     if (window.CM && highlighter()) {
       try {
         var tree = CM.pythonLanguage.parser.parse(code);
+        var kurs = kursIn(code);
         CM.highlight.highlightCode(code, tree, highlighter(), function (text, c) {
+          if (kurs[text] && c !== 'tok-str' && c !== 'tok-com') c = 'tok-kurs';
           if (c) { var s = el('span', { class: c }); s.textContent = text; codeEl.appendChild(s); }
           else codeEl.appendChild(document.createTextNode(text));
         }, function () { codeEl.appendChild(document.createTextNode('\n')); });
@@ -298,10 +388,24 @@
     var head = el('div', { class: 'kb-detail__head' });
     head.appendChild(el('h3', { class: 'kb-detail__title', text: e.name }));
     var chips = el('div', { class: 'kb-chips' }, [el('span', { class: 'kb-chip', text: 'ab ' + terminText(e.eingefuehrt) }), el('span', { class: 'kb-chip kb-chip--cat', text: e.kategorie })]);
+    if (istKurs(e)) chips.appendChild(kursChip());
     if (later) chips.appendChild(el('span', { class: 'kb-chip kb-chip--later', text: 'kommt in ' + terminText(e.eingefuehrt) }));
     head.appendChild(chips);
     root.appendChild(head);
     root.appendChild(el('p', { class: 'kb-lead', text: e.kurz }));
+    if (e.kurs) {
+      root.appendChild(el('p', { class: 'kb-note kb-note--kurs' }, [lib.satz + ' Im Programm steht dafür ganz oben ', el('code', { class: 'k-i', text: e.einbinden }), '.']));
+      var zeile = codeBlock(e.syntax); zeile.setAttribute('data-run', 'no');
+      root.appendChild(el('h4', { class: 'kb-h', text: 'Schreibweise' })); root.appendChild(zeile);
+      root.appendChild(el('p', { text: e.erklaerung }));
+      if (e.antwort) root.appendChild(el('p', null, [el('strong', { text: 'Antwort: ' }), e.antwort]));
+      root.appendChild(el('h4', { class: 'kb-h', text: 'Beispiel' }));
+      var bsp = codeBlock(e.beispiel); bsp.setAttribute('data-run', 'no');   // braucht ein Lager oder ein Bauteil, läuft allein nicht
+      root.appendChild(bsp);
+      codeActions(e.kurs.beispiel, opts, false).forEach(function (n) { root.appendChild(n); });
+      verwandte(root, e, opts);
+      return root;
+    }
     root.appendChild(el('h4', { class: 'kb-h', text: 'Schreibweise' }));
     var synPre = codeBlock(e.syntax);
     synPre.setAttribute('data-run', 'no');   // Schreibweise mit Platzhaltern, nicht ausführbar
@@ -344,8 +448,13 @@
         });
       }
     }
+    verwandte(root, e, opts);
+    return root;
+  }
+  function kursChip() { return el('span', { class: 'kb-chip kb-chip--kurs', text: 'nicht in Python' }); }
+  function verwandte(root, e, opts) {
     if (e.verwandt && e.verwandt.length) {
-      root.appendChild(el('h4', { class: 'kb-h', text: 'Verwandt' }));
+      root.appendChild(el('h4', { class: 'kb-h', text: e.kurs ? 'Weitere Kursbefehle' : 'Verwandt' }));
       var rel = el('div', { class: 'kb-related' });
       e.verwandt.forEach(function (id) {
         var o = lib.byId[id]; if (!o) return;
@@ -355,7 +464,6 @@
       });
       root.appendChild(rel);
     }
-    return root;
   }
 
   /* ── Editor-Registry ─────────────────────────────────────── */
@@ -420,6 +528,7 @@
     d.appendChild(el('strong', { class: 'ke-info__t', text: e.name }));
     d.appendChild(el('p', { class: 'ke-info__k', text: e.kurz }));
     d.appendChild(codeBlock(e.syntax, 'ke-info__syn'));
+    if (e.kurs) d.appendChild(el('p', { class: 'ke-info__k ke-info__kurs', text: lib.satz }));
     if (isLater(e, lesson)) d.appendChild(el('p', { class: 'ke-info__later', text: 'Kommt erst in ' + terminText(e.eingefuehrt) + '.' }));
     var more = el('button', { type: 'button', class: 'ke-info__more', text: 'Mehr in der Bibliothek' });
     more.addEventListener('click', function () { openLibrary(e.id); });
@@ -445,7 +554,7 @@
       var later = isLater(e, lessonNow());
       return {
         label: label, type: kind, boost: (boost || 0) + (later ? -3 : 2),
-        detail: later ? 'kommt in ' + terminText(e.eingefuehrt) : (e.kategorie || ''),
+        detail: e.kurs ? 'Kursbefehl' : later ? 'kommt in ' + terminText(e.eingefuehrt) : (e.kategorie || ''),
         info: function () { return infoNode(e, lessonNow()); }
       };
     }
@@ -464,6 +573,8 @@
         METHODS.forEach(function (n) { add({ label: n, type: 'method' }); });
         return opts;
       }
+      var kurs = kursIn(st.doc.toString());
+      Object.keys(kurs).forEach(function (n) { add(Object.assign(libOption(n, kurs[n], 'function', 4), { boost: 6 })); });
       Object.keys(lib.topCompl).forEach(function (n) {
         var e = lib.topCompl[n];
         if (KEYWORDS.indexOf(n) >= 0) add(Object.assign(libOption(n, e, 'keyword', 1), { boost: 1 }));
@@ -511,7 +622,7 @@
         r.items.forEach(function (it) {
           var name = it[0], type = it[1], i = it[2];
           if (seen[name]) return; seen[name] = 1;
-          var e = info.module ? lib.members[info.module + '.' + name] : (dot ? lib.methods[name] : lib.top[name]);
+          var e = info.module ? lib.members[info.module + '.' + name] : (dot ? lib.methods[name] : (kursIn(st.doc.toString())[name] || lib.top[name]));
           if (e) { var o = libOption(name, e, TYPE_MAP[type] || 'variable', 4); opts.push(o); return; }
           opts.push({
             label: name, type: TYPE_MAP[type] || 'variable', boost: 0,
@@ -570,16 +681,16 @@
     if (sig.note) d.appendChild(el('span', { class: 'ke-sig__note', text: sig.note }));
     return d;
   }
-  function librarySig(callee) {
+  function librarySig(callee, text) {
     var e = null, name = callee.split('.').pop();
     if (callee.indexOf('.') >= 0) e = lib.members[callee] || lib.methods[name];
-    else e = lib.top[callee];
+    else e = kursIn(text)[callee] || lib.top[callee];
     if (!e || !e.syntax) return null;
     var first = e.syntax.split('\n')[0];
     var m = /^([\w.]+)\((.*)\)\s*$/.exec(first);
     if (!m) return null;
     var params = m[2] ? m[2].split(/,\s*/) : [];
-    return { name: m[1], params: params, index: -1, note: 'Kurzform aus der Bibliothek' };
+    return { name: m[1], params: params, index: -1, note: e.kurs ? 'Kursbefehl, nicht in Python' : 'Kurzform aus der Bibliothek' };
   }
 
   /* ── Panel (Drawer) ──────────────────────────────────────── */
@@ -667,6 +778,7 @@
         b.appendChild(el('span', { class: 'kb-item__kurz', text: e.kurz }));
         var meta = el('span', { class: 'kb-item__meta' });
         meta.appendChild(el('span', { class: 'kb-chip', text: terminText(e.eingefuehrt, 'kurz') }));
+        if (istKurs(e)) meta.appendChild(kursChip());
         if (later) meta.appendChild(el('span', { class: 'kb-chip kb-chip--later', text: 'kommt in ' + terminText(e.eingefuehrt) }));
         b.appendChild(meta);
         b.addEventListener('click', function () { showEntry(e.id); });
@@ -693,6 +805,7 @@
       else document.documentElement.classList.add('kb-open');
       Promise.all([loadLib(), loadCM().catch(function () { return null; })]).then(function () {
         if (!catSel.options.length) fillSelects();
+        if (opts.kategorie) { P.current = null; P.query = searchIn.value = ''; P.kategorie = catSel.value = opts.kategorie; body.textContent = ''; }
         if (id && lib.byId[id]) showEntry(id, opts.fromContext); else if (!body.firstChild || P.current === null) showList();
         if (!opts.keepFocus) { if (id) body.focus(); else searchIn.focus(); }
       });
@@ -736,7 +849,7 @@
     if (isDocked()) { if (dockMerk()) open(undefined, { keepFocus: true }); else close(false); }
     return P;
   }
-  function openLibrary(id) { Promise.all([loadLib(), loadCM().catch(function () { return null; })]).then(function () { buildPanel().open_(id); }); }
+  function openLibrary(id, opts) { Promise.all([loadLib(), loadCM().catch(function () { return null; })]).then(function () { buildPanel().open_(id, opts); }); }
 
   /* ── Editor aufbauen ─────────────────────────────────────── */
   var DE = {
@@ -852,7 +965,7 @@
     }, { dark: true });
 
     var exts = [
-      V.lineNumbers(), V.highlightActiveLineGutter(), V.highlightSpecialChars(), CMD.history(), V.drawSelection(),
+      V.lineNumbers(), V.highlightActiveLineGutter(), V.highlightSpecialChars(), (c.verlauf = new S.Compartment()).of(CMD.history()), V.drawSelection(),
       L.indentUnit.of('    '), S.EditorState.tabSize.of(4), L.indentOnInput(), L.bracketMatching(), AC.closeBrackets(),
       V.highlightActiveLine(), CMm.python(), L.syntaxHighlighting(highlighter()), theme,
       CMm.search.search({ top: true }), CMm.search.highlightSelectionMatches(),
@@ -889,6 +1002,27 @@
         }
       })
     ];
+    /* Kursbefehle in eigener Farbe: Auf einen Blick ist klar, was nicht zu Python gehört */
+    function kursMarken(view) {
+      var kurs = kursIn(view.state.doc.toString()), b = [], re = /[A-Za-z_]\w*/g, m;
+      if (!Object.keys(kurs).length) return V.Decoration.none;
+      var baum = L.syntaxTree(view.state);
+      view.visibleRanges.forEach(function (r) {
+        var t = view.state.sliceDoc(r.from, r.to); re.lastIndex = 0;
+        while ((m = re.exec(t))) {
+          if (!Object.prototype.hasOwnProperty.call(kurs, m[0])) continue;
+          var ab = r.from + m.index;
+          if (/String|Comment/.test(baum.resolveInner(ab, 1).name)) continue;
+          b.push(V.Decoration.mark({ class: 'tok-kurs' }).range(ab, ab + m[0].length));
+        }
+      });
+      return V.Decoration.set(b, true);
+    }
+    exts.push(V.ViewPlugin.define(function (view) {
+      var p = { decorations: kursMarken(view) };
+      p.update = function (u) { if (u.docChanged || u.viewportChanged) p.decorations = kursMarken(u.view); };
+      return p;
+    }, { decorations: function (p) { return p.decorations; } }));
     if (ta.getAttribute('placeholder')) exts.push(V.placeholder(ta.getAttribute('placeholder')));
 
     if (c.assist) {
@@ -954,7 +1088,7 @@
       var r = entryAt(view.state, view.state.selection.main.head, true);
       if (r && r.entry && view.hasFocus) {
         ctxBtn.hidden = false;
-        ctxBtn.textContent = 'ⓘ ' + r.entry.name + ': ' + r.entry.kurz + ' – Mehr in der Bibliothek';
+        ctxBtn.textContent = 'ⓘ ' + (r.entry.kurs ? 'Kursbefehl ' : '') + r.entry.name + ': ' + r.entry.kurz + ' – Mehr in der Bibliothek';
         ctxBtn.title = ctxBtn.textContent;   /* die Zeile ist einzeilig und kürzt lange Texte */
         ctxBtn.onclick = function () { openLibrary(r.entry.id); };
         if (panel && panel.isOpen()) panel.follow(r.entry.id);
@@ -973,7 +1107,7 @@
       var key = call.callee + '|' + call.index + '|' + call.paren;
       if (key === sigKey) return;
       sigKey = key;
-      var gen = ++sigGen, fallback = librarySig(call.callee);
+      var gen = ++sigGen, fallback = librarySig(call.callee, view.state.doc.toString());
       function show(sig) {
         if (gen !== sigGen) return;
         if (!sig) { if (view.state.field(sigField, false)) view.dispatch({ effects: setSig.of(null) }); return; }
@@ -1034,11 +1168,54 @@
     code = String(code == null ? '' : code);
     if (c && c.view) {
       c.view.dispatch({ changes: { from: 0, to: c.view.state.doc.length, insert: code }, selection: { anchor: 0 } });
+      c.benutzt = false;   // die Schreibmarke ist mit dem alten Text weg
       // updateListener hat Textarea + input-Event bereits bedient; falls der Text gleich blieb, trotzdem melden
     } else {
       ta.value = code;
       ta.dispatchEvent(new Event('input', { bubbles: true }));
     }
+  }
+
+  /* Strg+Z soll nicht hinter diesen Stand zurück, etwa wenn der Editor jetzt ein anderes Programm zeigt */
+  function leereVerlauf(ta) {
+    var c = registry.get(ta);
+    if (!c || !c.view || !c.verlauf) return;
+    c.view.dispatch({ effects: c.verlauf.reconfigure([]) });
+    c.view.dispatch({ effects: c.verlauf.reconfigure(window.CM.commands.history()) });
+  }
+
+  /* Befehlsleiste über dem Editor (<Aufgabe> mit Kursbefehlen, .k-kurs): Antippen setzt den Befehl in den Code.
+     Fragen kommen an den Cursor, Anweisungen in eine eigene Zeile mit passender Einrückung.
+     War noch niemand im Editor, gibt es keinen Cursor: Dann bekommt auch die Frage ihre eigene Zeile. */
+  function setzeEin(c, code, frage) {
+    var v = c.view; if (!v || v.state.readOnly) return;
+    var st = v.state, sel = st.selection.main, zeile = st.doc.lineAt(sel.from), text = code, von = sel.from, bis = sel.to;
+    var ohneMarke = !c.benutzt && !v.hasFocus && sel.empty && sel.from === 0;
+    if (ohneMarke) { zeile = st.doc.line(st.doc.lines); von = bis = zeile.to; }   // noch nie im Editor: ans Ende
+    if ((!frage || ohneMarke) && sel.empty && zeile.text.trim()) {
+      var innen = /^\s*/.exec(zeile.text)[0] + (/:\s*(#.*)?$/.test(zeile.text) ? '    ' : '');
+      von = bis = zeile.to; text = '\n' + innen + code;
+    }
+    c.benutzt = true;
+    v.dispatch({ changes: { from: von, to: bis, insert: text }, selection: { anchor: von + text.length }, scrollIntoView: true, userEvent: 'input' });
+  }
+  function wireKurs() {
+    var finger = false;
+    document.addEventListener('pointerdown', function (e) {
+      if (!e.target.closest || !e.target.closest('.k-kurs')) return;
+      finger = e.pointerType === 'touch';
+    }, true);
+    document.addEventListener('mousedown', function (e) { if (e.target.closest && e.target.closest('[data-setzt]')) e.preventDefault(); });   // der Cursor bleibt im Editor
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.k-kurs button') : null;
+      if (!b) return;
+      var alle = b.getAttribute('data-kurs-alle');
+      if (alle) { openLibrary(undefined, { kategorie: KURS_KATEGORIE + alle }); return; }
+      var ta = b.closest('.a-editor') && $('textarea', b.closest('.a-editor')), c = ta && registry.get(ta);
+      if (!c || !c.view) return;
+      setzeEin(c, b.getAttribute('data-setzt'), b.hasAttribute('data-frage'));
+      if (!finger) c.view.focus();   // am Tablet bleibt die Bildschirmtastatur zu
+    });
   }
 
   function autoAttach(root) {
@@ -1058,6 +1235,7 @@
   function init() {
     ensureCss();
     autoAttach(document);
+    wireKurs();
     initPanelButton();
     if (window.MutationObserver) {
       new MutationObserver(function (muts) {
@@ -1076,7 +1254,9 @@
     attach: attach,
     getValue: getValue,
     setValue: setValue,
+    leereVerlauf: leereVerlauf,
     openLibrary: openLibrary,
+    eigeneNamen: eigeneNamen,
     hasEditor: canTake,
     controller: function (ta) { return registry.get(ta) || null; },
     lib: {

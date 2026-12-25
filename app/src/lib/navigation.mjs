@@ -13,6 +13,7 @@ export const BEREICHE = [
     reiter: [
       { id: 'werkbank', name: 'Programme', ziel: 'werkbank.html' },
       { id: 'pap-editor', name: 'PAP-Editor', ziel: 'pap-editor.html' },
+      { id: 'roboterwelt', name: 'Roboterwelt', ziel: 'werkzeuge/roboterwelt.html' },
       { id: '3d-vorschau', name: '3D-Vorschau', ziel: 'werkzeuge/3d-vorschau.html' },
     ],
   },
@@ -50,6 +51,8 @@ export const SEITEN = {
   'geteilt.html': { bereich: 'werkbank', reiter: null, titel: 'Geteiltes Programm' },
   'pap-editor.html': { bereich: 'werkbank', reiter: 'pap-editor', titel: 'PAP-Editor' },
   'werkzeuge/3d-vorschau.html': { bereich: 'werkbank', reiter: '3d-vorschau', titel: '3D-Vorschau' },
+  'werkzeuge/roboterwelt.html': { bereich: 'werkbank', reiter: 'roboterwelt', titel: 'Roboterwelt' },
+  /* Demoseite für docs/ROBOTER.md und pruefe-roboter.mjs, nicht verlinkt */
   'werkzeuge/roboter.html': { bereich: 'werkbank', reiter: null, titel: 'Roboter im Lager' },
   'bibliothek.html': { bereich: 'nachschlagen', reiter: 'befehle', titel: 'Befehle' },
   'konto.html': { bereich: 'konto', reiter: null, titel: 'Konto' },

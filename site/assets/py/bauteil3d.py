@@ -2,8 +2,9 @@
 
 Läuft im Browser (Pyodide) und in normalem Python; nutzt nur die Standardbibliothek.
 
-Ein Mesh ist ein Dictionary:
+Ein Bauteil ist innen ein Dictionary (Dreiecksnetz):
     {"name": "Flansch", "vertices": [[x, y, z], ...], "faces": [[i, j, k], ...]}
+Nach außen zeigt es sich kurz mit Herkunft und Maßen, siehe Klasse Bauteil.
 Einheiten: Millimeter. Die Bauteilachse ist die z-Achse, das Bauteil beginnt bei z = 0.
 Die Dreiecke sind geschlossen (jede Kante gehört zu genau zwei Dreiecken) und so
 angeordnet, dass die Flächennormalen nach außen zeigen (Volumen positiv).
@@ -11,17 +12,42 @@ angeordnet, dass die Flächennormalen nach außen zeigen (Volumen positiv).
 import json
 import math
 
+__all__ = ["zylinder", "ring", "welle", "flansch", "verschiebe", "vereinige", "zeige", "abmessungen", "volumen"]
+
 _NACHKOMMA = 4
+
+
+def _z(x):
+    """Zahl zum Lesen: 20.0 -> 20, 12.50 -> 12.5"""
+    return ("%.2f" % x).rstrip("0").rstrip(".") if isinstance(x, (int, float)) else str(x)
+
+
+class Bauteil(dict):
+    """Dreiecksnetz mit Herkunft: plan sagt in einem Satz, wie es entstanden ist."""
+
+    plan = ""
+
+    def __repr__(self):
+        try:
+            masse = " × ".join(_z(m) for m in abmessungen(self)) + " mm"
+        except (KeyError, ValueError, TypeError):
+            return "Bauteil"
+        return "Bauteil(%s, %s)" % (self.plan or self.get("name", "Bauteil"), masse)
+
+
+def _mit_plan(teil, plan):
+    teil.plan = plan
+    return teil
 
 
 # ---------------------------------------------------------------- Hilfsfunktionen
 
 def _mesh(name, vertices, faces):
-    return {
-        "name": name,
-        "vertices": [[round(c, _NACHKOMMA) for c in v] for v in vertices],
-        "faces": [list(f) for f in faces],
-    }
+    return Bauteil(
+        name=name,
+        vertices=[[round(c, _NACHKOMMA) for c in v] for v in vertices],
+        faces=[list(f) for f in faces],
+    )
 
 
 def volumen(mesh):
@@ -88,7 +114,8 @@ def zylinder(d, l, segmente=48):
     if d <= 0 or l <= 0:
         raise ValueError("d und l müssen positiv sein")
     r = d / 2
-    return _rotation("Zylinder", [(0, 0), (r, 0), (r, l), (0, l)], segmente)
+    return _mit_plan(_rotation("Zylinder", [(0, 0), (r, 0), (r, l), (0, l)], segmente),
+                     "Zylinder, Durchmesser %s, Länge %s" % (_z(d), _z(l)))
 
 
 def ring(d_aussen, d_innen, l, segmente=48):
@@ -96,7 +123,8 @@ def ring(d_aussen, d_innen, l, segmente=48):
     if not 0 < d_innen < d_aussen or l <= 0:
         raise ValueError("Es muss 0 < d_innen < d_aussen und l > 0 gelten")
     ra, ri = d_aussen / 2, d_innen / 2
-    return _rotation("Ring", [(ri, 0), (ra, 0), (ra, l), (ri, l)], segmente)
+    return _mit_plan(_rotation("Ring", [(ri, 0), (ra, 0), (ra, l), (ri, l)], segmente),
+                     "Ring, außen %s, innen %s, Länge %s" % (_z(d_aussen), _z(d_innen), _z(l)))
 
 
 def welle(absaetze, segmente=48):
@@ -113,7 +141,8 @@ def welle(absaetze, segmente=48):
         z += laenge
         profil.append((r, z))
     profil.append((0, z))
-    return _rotation("Welle", profil, segmente)
+    return _mit_plan(_rotation("Welle", profil, segmente),
+                     "Welle mit %d %s" % (len(absaetze), "Absatz" if len(absaetze) == 1 else "Absätzen"))
 
 
 # --- Flansch: Querschnitt (Kreisring mit Löchern) triangulieren und extrudieren
@@ -236,16 +265,20 @@ def flansch(d_aussen, d_innen, dicke, lochkreis, n_bohrungen, d_bohrung, segment
             a, b = schleife[i], schleife[(i + 1) % m]
             faces.append([a, b, b + n])
             faces.append([a, b + n, a + n])
-    return _mesh("Flansch", verts, faces)
+    return _mit_plan(_mesh("Flansch", verts, faces),
+                     "Flansch, Durchmesser %s, %d Bohrungen" % (_z(d_aussen), n_bohrungen))
 
 
 # ---------------------------------------------------------------- Zusammenbauen und Anzeigen
 
 def verschiebe(mesh, dx=0, dy=0, dz=0):
     """Kopie des Meshes, um (dx, dy, dz) mm verschoben."""
-    return {"name": mesh.get("name", "Bauteil"),
-            "vertices": [[x + dx, y + dy, z + dz] for x, y, z in mesh["vertices"]],
-            "faces": [list(f) for f in mesh["faces"]]}
+    neu = Bauteil(name=mesh.get("name", "Bauteil"),
+                  vertices=[[x + dx, y + dy, z + dz] for x, y, z in mesh["vertices"]],
+                  faces=[list(f) for f in mesh["faces"]])
+    wege = ["%s um %s" % (achse, _z(weg)) for achse, weg in (("x", dx), ("y", dy), ("z", dz)) if weg]
+    herkunft = (getattr(mesh, "plan", "") or neu["name"]).split("; verschoben")[0]
+    return _mit_plan(neu, herkunft + ("; verschoben: " + ", ".join(wege) if wege else ""))
 
 
 def vereinige(*meshes, name="Bauteil"):
@@ -257,7 +290,8 @@ def vereinige(*meshes, name="Bauteil"):
         offset = len(verts)
         verts += [list(v) for v in m["vertices"]]
         faces += [[i + offset for i in f] for f in m["faces"]]
-    return {"name": name, "vertices": verts, "faces": faces}
+    # Ohne Anzahl: ein Teil kann selbst vereinigt sein. Woraus, zeigt „Schritt für Schritt“ („aus #13 und #16“).
+    return _mit_plan(Bauteil(name=name, vertices=verts, faces=faces), "vereinigt")
 
 
 def zeige(mesh, name=None):

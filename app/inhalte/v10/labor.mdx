@@ -21,6 +21,7 @@ skripte:
   - ../assets/js/kurs.js
   - ../assets/js/aufgaben.js
   - ../assets/js/labor.js
+  - ../assets/js/pap-breite.js
 ---
 
 <Labor nr="V10" name="Termin 10" lerneinheit="v10-speicher-und-zahlenraten.html">
@@ -543,6 +544,76 @@ Am Ende steht eine Zeile mit den gelösten Aufgaben und den falschen Antworten, 
 </Aufgabe>
 
 </Station>
+
+<Roboterauftrag id="roboter-1" titel="Immer an der rechten Wand" sterne="3">
+
+<p class="l-task__intro">Mit einer einzigen Regel findet der Roboter aus jedem dieser Labyrinthe zum Ziel.</p>
+
+<Aufgabe art="code" id="rw-1" data-mode="programm">
+
+<div class="a-task__text">
+
+Die Regel: Der Roboter fährt so, als läge seine rechte Hand immer an der Wand. Regale zählen dabei als Wand. In jedem Lager führt das zum Ziel, die Gänge, Sackgassen und der Start sind aber jedes Mal anders. Am Start hat er rechts eine Wand.
+
+**Auftrag:** Fahr mit dieser Regel zum Ziel und bleib dort stehen. `frei_rechts()` ist `True`, wenn das Feld rechts vom Roboter frei ist.
+
+</div>
+
+<Roboter welt="labor/rw-1.a.welt.txt labor/rw-1.b.welt.txt labor/rw-1.c.welt.txt" />
+
+<Editor datei="labor/rw-1.vorlage.py" aria-label="Python-Code: Immer an der rechten Wand" />
+
+<Python rolle="tests" datei="labor/rw-1.tests.py" />
+
+<Python rolle="solution" datei="labor/rw-1.solution.py" />
+
+<Tipps>
+
+1. Die Wand rechts hört plötzlich auf. Wohin musst du, damit die Hand an ihr bleibt?
+2. Die drei Richtungen haben eine Rangfolge: Welche probierst du zuerst, welche danach? Denk auch an das Ende einer Sackgasse.
+3. Gerüst: eine Schleife bis zum Ziel, darin eine Entscheidung mit drei Fällen. Nach dem Abbiegen zur Wand hin muss er auch fahren.
+
+</Tipps>
+
+</Aufgabe>
+
+</Roboterauftrag>
+
+<Roboterauftrag id="roboter-2" titel="Container an den Platz" sterne="4">
+
+<p class="l-task__intro">In manchen Gängen steht ein Rollcontainer, und jeder muss bis ganz nach hinten.</p>
+
+<Aufgabe art="code" id="rw-2" data-mode="programm">
+
+<div class="a-task__text">
+
+Er steht links oben und schaut nach rechts. Die Gänge liegen untereinander und sind am linken Rand verbunden. Alle Gänge eines Lagers sind gleich lang und enden an der rechten Wand. Der oberste Gang ist immer leer. Länge, Zahl der Gänge und Plätze der Container ändern sich von Lager zu Lager.
+
+`container_da()` ist `True`, wenn direkt vor ihm ein Container steht. Mit `vor()` schiebt er ihn ein Feld weiter. Für `frei()` ist ein Container ein Hindernis. Hinter den Container sieht der Roboter nicht. Schiebt er einen Container gegen die Wand, hält die Fahrt mit einem Fehler an.
+
+**Auftrag:** Schieb jeden Container bis an die rechte Wand. Fahr danach zurück und nimm den nächsten Gang, bis alle Gänge erledigt sind.
+
+</div>
+
+<Roboter welt="labor/rw-2.a.welt.txt labor/rw-2.b.welt.txt labor/rw-2.c.welt.txt" />
+
+<Editor datei="labor/rw-2.vorlage.py" aria-label="Python-Code: Container an den Platz" />
+
+<Python rolle="tests" datei="labor/rw-2.tests.py" />
+
+<Python rolle="solution" datei="labor/rw-2.solution.py" />
+
+<Tipps>
+
+1. Am Container vorbei sieht er die Wand nicht. Wo im Lager kann er trotzdem erfahren, wie weit sie weg ist?
+2. Eine `while`-Schleife kann beim Fahren die Schritte mitzählen. Die Zahl brauchst du später noch.
+3. Gerüst: den obersten Gang ausmessen, zurück nach links. Solange es darunter weitergeht: zum nächsten Gang, die passende Zahl Schritte fahren, zurück.
+
+</Tipps>
+
+</Aufgabe>
+
+</Roboterauftrag>
 
 <Extra id="a-raet" titel="Der Rechner rät" sterne="3">
 

@@ -38,6 +38,17 @@ test('<Extra>: freiwillig wie <Knobel>, Kennung der Aufgabe frei, höchstens 5, 
   assert.throws(() => seite(station('a'), extra(1), station('b')), /letzte Gruppe/);
 });
 
+test('<Roboterauftrag>: freiwillig, eigene Gruppe, nach den Stationen und vor <Extra>', () => {
+  const auftrag = (n, id = 'rw-' + n, sterne = 3) => `<Roboterauftrag id="roboter-${n}" titel="Auftrag ${n}" sterne="${sterne}">\n\n${aufgabe(id)}\n\n</Roboterauftrag>\n\n`;
+  const dom = seite(station('a'), station('b'), auftrag(1), auftrag(2), ...[1, 2, 3, 4, 5].map(extra));
+  const { a } = stationDaten(dom.querySelector('#roboter-1'));
+  assert.deepEqual([a.teil, a.gruppe, a.pruefbar, a.knobel, a.sterne], ['K', 'roboter', [], ['rw-1'], 3]);
+  assert.match(dom.querySelector('#roboter-1').text, /zählt nicht zu deinem Fortschritt/);
+  assert.throws(() => seite(station('a'), station('b'), extra(1), auftrag(1)), /vor <Extra>/);
+  assert.throws(() => seite(station('a'), station('b'), auftrag(1, 'w-9')), /rw-1/);
+  assert.throws(() => seite(station('a'), station('b'), auftrag(1, 'rw-1', 2)), /sterne ist 3 oder 4/);
+});
+
 test('<Uebung> auf der Theorieseite: gezählt, genau eine Aufgabe, Kennung u-…', () => {
   const uebung = (kopf, inhalt) => `<Lerneinheit nr="V99" name="Termin 99" labor="y.html">\n\n<Abschnitt id="a" nr="1" titel="A">\n\n<Uebung ${kopf}>\n\n${inhalt}\n\n</Uebung>\n\n</Abschnitt>\n\n</Lerneinheit>\n`;
   const dom = parse(mdxZuHtml(uebung('id="u-1" titel="Rechnen" teil="B" sterne="2"', aufgabe('u-rechnen'))));

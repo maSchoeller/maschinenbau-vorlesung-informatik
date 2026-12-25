@@ -1,0 +1,26 @@
+from roboter import *
+
+vor()
+vor()
+if paket_da():
+    nimm()
+else:
+    links()
+    vor()
+    vor()
+    nimm()
+    links()
+    links()
+    vor()
+    vor()
+    links()
+vor()
+vor()
+links()
+vor()
+vor()
+rechts()
+vor()
+vor()
+vor()
+ablegen()

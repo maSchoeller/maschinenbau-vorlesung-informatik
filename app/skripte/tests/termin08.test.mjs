@@ -24,7 +24,7 @@ test('Termin 08: Stationen in der Reihenfolge des Feinentwurfs, neun gezählte A
   assert.deepEqual(stationen.filter((m) => m[1] === 'Extra').map((m) => m[2]), ['a-pruefziffer', 't-6', 't-7', 'kn-1', 'kn-2']);
   const ids = (text) => [...text.matchAll(/<Aufgabe [^>]*id="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(ids(lerneinheit), ['u-lesarten', 'pruefziffer-dreher']);
-  assert.deepEqual(ids(labor), ['tr-3', 'w-trace', 'r-1', 'w-3d', 'w-bezeichnung', 'tr-5', 'tr-2', 'tr-4', 'w-ist-gueltig', 'tr-6', 'tr-7', 'k-1', 'k-2']);
+  assert.deepEqual(ids(labor).filter((x) => !/^rw-/.test(x)), ['tr-3', 'w-trace', 'r-1', 'w-3d', 'w-bezeichnung', 'tr-5', 'tr-2', 'tr-4', 'w-ist-gueltig', 'tr-6', 'tr-7', 'k-1', 'k-2']);
   assert.match(lerneinheit, /<Uebung id="u-zuordnen"[^>]*teil="A"/);
   assert.match(lerneinheit, /<Uebung id="u-dreher"[^>]*teil="B"/);
   assert.match(labor, /id="w-bezeichnung"[^>]*data-count="0"/);

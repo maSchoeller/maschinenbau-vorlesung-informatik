@@ -149,7 +149,9 @@ print(&quot;Hallo, Welle!&quot;)"></textarea>
       }
       function renderCats() {
         var vorhanden = filtered(true).map(function (e) { return e.kategorie; });
+        var kurs = function (c) { return c.indexOf('Kursbefehle: ') === 0; };
         var liste = cats.filter(function (c) { return vorhanden.indexOf(c) >= 0; });
+        liste = liste.filter(kurs).concat(liste.filter(function (c) { return !kurs(c); }));   // Kursbefehle stehen vorn: Sie sind kein Python
         if (state.kat && liste.indexOf(state.kat) < 0) state.kat = '';
         var zuviele = liste.length > KAT_SICHTBAR;
         var aktivVersteckt = zuviele && liste.indexOf(state.kat) >= KAT_SICHTBAR;
@@ -193,6 +195,7 @@ print(&quot;Hallo, Welle!&quot;)"></textarea>
           b.appendChild(el('span', { class: 'bib-card__name', text: e.name }));
           b.appendChild(el('span', { class: 'bib-card__kurz', text: e.kurz }));
           var meta = el('span', { class: 'bib-card__meta' }, [el('span', { class: 'kb-chip', text: L.terminText(e.eingefuehrt, 'kurz') })]);
+          if (e.kategorie.indexOf('Kursbefehle: ') === 0) meta.appendChild(el('span', { class: 'kb-chip kb-chip--kurs', text: 'nicht in Python' }));
           if (later) meta.appendChild(el('span', { class: 'kb-chip kb-chip--later', text: 'kommt in ' + L.terminText(e.eingefuehrt) }));
           b.appendChild(meta);
           b.addEventListener('click', function () { state.open = e.id; history.replaceState(null, '', '#' + e.id); render(); window.scrollTo(0, 0); });

@@ -12,6 +12,28 @@
 .tok-fn   { color: var(--code-fn); }
 .tok-type { color: var(--code-type); }
 .tok-bad  { color: var(--code-err); }
+/* Kursbefehle (Roboter, 3D-Bauteile): nicht Teil von Python, darum eigene Farbe und gepunktete Linie */
+.tok-kurs, .tok-kurs *, .tok-fn .tok-kurs { color: var(--code-kurs); }
+.tok-kurs { text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+/* ── Kursbefehle über dem Editor (bausteine.mjs, kursleiste) ── */
+.k-kurs { flex: none; display: grid; gap: var(--sp-1); margin: 0 0 var(--sp-2); font-family: var(--k-font, inherit); }
+.k-kurs__kopf { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 0 var(--sp-2); margin: 0; max-width: none; font-size: var(--fs-xs); line-height: 1.4; color: var(--k-muted); }
+.k-kurs__kopf strong { color: var(--k-ink); }
+.k-kurs__kopf .k-btn { min-height: 44px; margin: -12px 0; padding: 0 4px; font-size: var(--fs-xs); }
+.k-kurs__reihe { display: grid; grid-template-columns: 3.6rem minmax(0, 1fr); align-items: center; }
+.k-kurs__art { font-size: var(--fs-xs); font-weight: 700; color: var(--k-muted); }
+.k-kurs__knoepfe { display: flex; gap: 6px; min-width: 0; padding: 2px 28px 4px 2px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+  -webkit-mask-image: linear-gradient(to left, transparent, var(--text) 28px); mask-image: linear-gradient(to left, transparent, var(--text) 28px); }
+.k-kurs__b { flex: none; display: inline-flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 1px; min-height: 44px; margin: 0; padding: 3px 10px; font: inherit; text-align: left; color: var(--k-ink); background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--r-base); cursor: pointer; position: relative; transition: transform .1s ease-out; }
+.k-kurs__b code { padding: 0; font-size: var(--fs-xs); font-weight: 700; line-height: 1.35; color: var(--kurs-text); background: none; border: 0; white-space: nowrap; }
+.k-kurs__b > span { font-size: var(--fs-xs); line-height: 1.25; color: var(--k-muted); white-space: nowrap; }
+.k-kurs__b:hover { border-color: var(--kurs-text); }
+.k-kurs__b:active { transform: scale(.97); background: var(--flaeche-leise); }
+.k-kurs__b:focus-visible { outline: 3px solid var(--k-focus); outline-offset: 1px; }
+.k-kurs__b > .k-kurs__neu { position: absolute; top: 3px; right: 8px; font-weight: 700; color: var(--akzent-text); }
+.k-kurs__b:has(.k-kurs__neu) code { padding-right: 2.4em; }
+@media (prefers-reduced-motion: reduce) { .k-kurs__b { transition: none; } .k-kurs__b:active { transform: none; } }
 
 /* ── Editor-Rahmen ─────────────────────────────────────────── */
 .ke {
@@ -161,6 +183,8 @@ html.kb-open .kb-toggle { display: none; }
 .kb-chip { display: inline; padding: 0; font-size: var(--fs-xs); font-weight: 600; color: var(--k-muted); background: none; border: 0; }
 .kb-chip + .kb-chip::before { content: "·"; margin: 0 .45em; font-weight: 400; }
 .kb-chip--later { font-style: italic; }
+.kb-chip--kurs { color: var(--kurs-text); }
+.kb-note.kb-note--kurs { color: var(--k-ink); background: var(--flaeche-leise); border-left-color: var(--kurs-text); }
 .kb-chip--btn { display: inline-flex; align-items: center; cursor: pointer; font: inherit; font-size: var(--fs-xs); font-weight: 600; min-height: 44px; padding: 3px 12px; background: var(--surface); color: var(--akzent-text); border: 1.5px solid var(--border); border-radius: 999px; }
 .kb-chip--btn + .kb-chip--btn::before { content: none; }
 .kb-chip--btn:hover { background: var(--red-tint); border-color: var(--red); }

@@ -22,6 +22,7 @@ skripte:
   - ../assets/js/aufgaben.js
   - ../assets/js/pap-editor.js
   - ../assets/js/labor.js
+  - ../assets/js/pap-breite.js
 ---
 
 <Labor nr="V04" zuhause="85" name="Termin 04" lerneinheit="v04-formeln-und-schleifen.html">
@@ -588,6 +589,78 @@ Die richtige PIN ist 4711. Das Programm liest die PIN als ganze Zahl ein und fra
 </Aufgabe>
 
 </Station>
+
+<Roboterauftrag id="roboter-1" titel="Ende des Tunnels" sterne="3">
+
+<p class="l-task__intro">Das Paket soll direkt hinter einen Tunnel, der jedes Mal woanders beginnt und endet.</p>
+
+<Aufgabe art="code" id="rw-1" data-mode="programm">
+
+<div class="a-task__text">
+
+Der Roboter schaut nach rechts, direkt vor ihm liegt ein Paket. Weiter vorn kommt ein Tunnel: Auf jedem Feld darin steht links und rechts ein Regal. Davor und dahinter steht höchstens auf einer Seite eines. Wo der Tunnel beginnt und wie lang er ist, ist in jedem Lager anders.
+
+`frei_links()` ist `True`, wenn das Feld links neben dem Roboter frei ist, `frei_rechts()` fragt genauso nach rechts.
+
+**Auftrag:** Der Roboter nimmt das Paket und stellt es auf dem ersten Feld hinter dem Tunnel ab. Ein Ziel ist nicht eingezeichnet.
+
+</div>
+
+<Roboter welt="labor/rw-1.a.welt.txt labor/rw-1.b.welt.txt labor/rw-1.c.welt.txt" />
+
+<Editor datei="labor/rw-1.vorlage.py" aria-label="Python-Code: Ende des Tunnels" />
+
+<Python rolle="tests" datei="labor/rw-1.tests.py" />
+
+<Python rolle="solution" datei="labor/rw-1.solution.py" />
+
+<Tipps>
+
+1. Vor dem Tunnel und hinter ihm sieht es ähnlich aus. Woran merkt der Roboter, dass er schon durch den Tunnel gefahren ist?
+2. Eine `while`-Schleife fährt, solange etwas gilt. Du darfst mehr als eine nacheinander schreiben.
+3. Gerüst: erst fahren, bis er im Tunnel ist, dann fahren, solange er im Tunnel ist, dann abstellen.
+
+</Tipps>
+
+</Aufgabe>
+
+</Roboterauftrag>
+
+<Roboterauftrag id="roboter-2" titel="Der kurvige Gang" sterne="4">
+
+<p class="l-task__intro">Ein Gang mit Kurven, ein Paket unterwegs und ein Programm, das keinen der Wege kennt.</p>
+
+<Aufgabe art="code" id="rw-2" data-mode="programm">
+
+<div class="a-task__text">
+
+Der Roboter steht am Anfang eines Gangs, der nach links und rechts abknickt, aber nirgends abzweigt. Irgendwo darin liegt ein Paket, am Ende ist das Ziel. Jedes Lager hat einen anderen Gang.
+
+`am_ziel()` ist `True`, wenn der Roboter auf dem Ziel steht. `frei_links()` ist `True`, wenn das Feld links neben ihm frei ist, `frei_rechts()` fragt genauso nach rechts.
+
+**Auftrag:** Der Roboter nimmt das Paket unterwegs mit und stellt es am Ziel ab.
+
+</div>
+
+<Roboter welt="labor/rw-2.a.welt.txt labor/rw-2.b.welt.txt labor/rw-2.c.welt.txt" />
+
+<Editor datei="labor/rw-2.vorlage.py" aria-label="Python-Code: Der kurvige Gang" />
+
+<Python rolle="tests" datei="labor/rw-2.tests.py" />
+
+<Python rolle="solution" datei="labor/rw-2.solution.py" />
+
+<Tipps>
+
+1. Was kann der Roboter auf einem einzelnen Feld tun, ohne den restlichen Gang zu kennen?
+2. Ist vorn nicht frei, ist er an einer Kurve. Welche Frage sagt ihm, wohin es weitergeht?
+3. Gerüst: Solange er nicht am Ziel ist, erst nach dem Paket sehen, dann mit `if`, `elif` und `else` entweder fahren oder drehen. Nach der Schleife abstellen.
+
+</Tipps>
+
+</Aufgabe>
+
+</Roboterauftrag>
 
 <Knobel id="kn-1" titel="Streichholzspiel für zwei">
 

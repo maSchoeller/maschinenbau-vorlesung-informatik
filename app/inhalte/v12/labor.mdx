@@ -22,6 +22,7 @@ skripte:
   - ../assets/js/aufgaben.js
   - ../assets/js/pap-editor.js
   - ../assets/js/labor.js
+  - ../assets/js/pap-breite.js
 ---
 
 <Labor nr="V12" zuhause="45" name="Termin 12" lerneinheit="v12-auffrischer-und-listen.html">
@@ -464,6 +465,74 @@ Das Programm soll die erste und die letzte Note zeigen: `Erste Note: 2` und `Let
 </Aufgabe>
 
 </Station>
+
+<Roboterauftrag id="roboter-1" titel="Farbtabelle" sterne="3">
+
+<p class="l-task__intro">Der Roboter liest zuerst eine Farbtabelle vom Boden ab und färbt dann nach Nummern.</p>
+
+<Aufgabe art="code" id="rw-1" data-mode="programm">
+
+<div class="a-task__text">
+
+Der Roboter steht am linken Ende einer Reihe und schaut nach rechts. Auf den ersten vier Feldern stehen Schilder mit Farbnamen, das ist die Farbtabelle. Danach folgt mindestens ein weiteres Feld. Auf manchen dieser Felder steht eine Nummer von 0 bis 3: 0 meint die erste Farbe der Tabelle, 3 die letzte. Farben, Nummern und Länge der Reihe sind in jedem Lager anders.
+
+**Auftrag:** Färbe jedes Feld mit einer Nummer in der Farbe, die laut Tabelle zu ihr gehört. Alle anderen Felder bleiben ohne Farbe, auch die der Tabelle.
+
+</div>
+
+<Roboter welt="labor/rw-1.a.welt.txt labor/rw-1.b.welt.txt labor/rw-1.c.welt.txt" />
+
+<Editor datei="labor/rw-1.vorlage.py" aria-label="Python-Code: Farbtabelle" />
+
+<Python rolle="tests" datei="labor/rw-1.tests.py" />
+
+<Python rolle="solution" datei="labor/rw-1.solution.py" />
+
+<Tipps>
+
+1. An den Nummern ist die Tabelle nicht mehr zu sehen. Was muss der Roboter von ihr mitnehmen?
+2. Eine Liste mit vier Plätzen kann beim Fahren gefüllt werden. `lies()` liefert Text, ein Index muss eine Zahl sein. Ohne Schild ist der Text `""`.
+3. Gerüst: viermal lesen, merken und weiterfahren. Danach auf jedem Feld lesen und, falls dort etwas steht, färben. Denk an das Feld direkt nach der Tabelle und an das letzte.
+
+</Tipps>
+
+</Aufgabe>
+
+</Roboterauftrag>
+
+<Roboterauftrag id="roboter-2" titel="Bestand je Gang" sterne="4">
+
+<p class="l-task__intro">Der Roboter zählt fünf Gänge und markiert danach die vollsten.</p>
+
+<Aufgabe art="code" id="rw-2" data-mode="programm">
+
+<div class="a-task__text">
+
+Fünf Gänge laufen von oben nach unten, in den Spalten 1, 3, 5, 7 und 9. Gang 1 ist links. Oben und unten verbindet sie je eine Querreihe ohne Pakete, jeder Gang ist von Querreihe zu Querreihe 5 Schritte lang. Der Roboter steht oben links und schaut nach unten. Wie viele Pakete in jedem Gang liegen, ist in jedem Lager anders.
+
+**Auftrag:** Zähl die Pakete jedes Gangs in der Liste `bestand` und gib die Liste mit `print` aus, zum Beispiel `[1, 4, 0, 2, 2]`. Färbe danach in der unteren Querreihe das Feld unter jedem Gang rot, der die meisten Pakete hat. Teilen sich mehrere Gänge den ersten Platz, wird unter jedem von ihnen gefärbt. Alle anderen Felder bleiben ohne Farbe.
+
+</div>
+
+<Roboter welt="labor/rw-2.a.welt.txt labor/rw-2.b.welt.txt labor/rw-2.c.welt.txt labor/rw-2.d.welt.txt" />
+
+<Editor datei="labor/rw-2.vorlage.py" aria-label="Python-Code: Bestand je Gang" />
+
+<Python rolle="tests" datei="labor/rw-2.tests.py" />
+
+<Python rolle="solution" datei="labor/rw-2.solution.py" />
+
+<Tipps>
+
+1. Wann weißt du, welcher Gang die meisten Pakete hat? Und wo steht der Roboter dann?
+2. Die Nummer des Gangs ist der Index: `bestand[gang] = bestand[gang] + 1`. Die größte Zahl findest du, indem du die Liste durchgehst und dir die bisher größte merkst.
+3. Gerüst: erst alle Gänge in Schlangenlinien abfahren und zählen, dann die größte Zahl suchen, dann die untere Reihe zurückfahren. Dabei kommt der letzte Gang zuerst.
+
+</Tipps>
+
+</Aufgabe>
+
+</Roboterauftrag>
 
 <Extra id="kn-1" titel="Einsen zählen">
 

@@ -99,7 +99,7 @@
           el('small', { text: x.code === null ? '' : 'Hex ' + x.hex })
         ]) : el('li', { class: 'b-kasten v11-leer', 'aria-hidden': 'true' }));
       }
-      sag.textContent = k.map(function (x) { return (x.zeichen === ' ' ? '␣' : x.zeichen) + ' ist ' + (x.code === null ? 'kein ASCII-Zeichen' : x.code); }).join(', ');
+      sag.textContent = k.map(function (x) { return (x.zeichen === ' ' ? '␣' : x.zeichen) + ' ist ' + (x.code === null ? 'kein ASCII-Zeichen' : x.code); }).join(', ') || 'Tipp oben ein Zeichen ein.';
     }
     f.input.addEventListener('input', zeige);
     zeige();

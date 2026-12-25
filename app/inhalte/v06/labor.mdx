@@ -24,6 +24,7 @@ skripte:
   - ../assets/js/aufgaben.js
   - ../assets/js/pap-editor.js
   - ../assets/js/labor.js
+  - ../assets/js/pap-breite.js
 ---
 
 <Labor nr="V06" name="Termin 06" lerneinheit="v06-hexadezimal-xor-und-schleifen.html">
@@ -523,6 +524,76 @@ Jede Reihe einer Dosenpyramide hat eine Dose weniger als die darunter, oben steh
 </Aufgabe>
 
 </Station>
+
+<Roboterauftrag id="roboter-1" titel="Negativ" sterne="3">
+
+<p class="l-task__intro">Wie beim Negativ eines Fotos soll der Roboter Grau und Nichtgrau vertauschen.</p>
+
+<Aufgabe art="code" id="rw-1" data-mode="programm">
+
+<div class="a-task__text">
+
+Das Lager hat vier Reihen mit je sechs Feldern. Manche Felder sind grau, die anderen haben keine Farbe. Welche grau sind, ist in jedem Lager anders. Der Roboter steht links oben und schaut nach rechts.
+
+`bodenfarbe()` gibt die Farbe des Felds unter ihm als Text zurück, ohne Farbe den leeren Text `""`. Der Vergleich `bodenfarbe() == "grau"` ist also `True`, wenn er auf einem grauen Feld steht. `male("weiss")` und `male("grau")` färben das Feld unter ihm.
+
+**Auftrag:** Am Ende ist jedes Feld, das grau war, weiß, und jedes andere Feld grau.
+
+</div>
+
+<Roboter welt="labor/rw-1.a.welt.txt labor/rw-1.b.welt.txt labor/rw-1.c.welt.txt labor/rw-1.d.welt.txt" />
+
+<Editor datei="labor/rw-1.vorlage.py" aria-label="Python-Code: Negativ" />
+
+<Python rolle="tests" datei="labor/rw-1.tests.py" />
+
+<Python rolle="solution" datei="labor/rw-1.solution.py" />
+
+<Tipps>
+
+1. Was darf mit einem Feld passieren, das du gerade weiß gemalt hast?
+2. Für jedes Feld gibt es genau eine Entscheidung mit zwei Wegen. Eine Schleife läuft über die Reihen, eine darin über die Felder.
+3. Außen vier Reihen, innen sechs Felder mit `if` und `else`, dazwischen nur fünfmal fahren. Am Ende einer Reihe geht es in die nächste, nach der letzten nicht mehr.
+
+</Tipps>
+
+</Aufgabe>
+
+</Roboterauftrag>
+
+<Roboterauftrag id="roboter-2" titel="Treppe aus Farbfeldern" sterne="4">
+
+<p class="l-task__intro">Der Roboter malt eine Treppe, die nach rechts immer höher wird.</p>
+
+<Aufgabe art="code" id="rw-2" data-mode="programm">
+
+<div class="a-task__text">
+
+Der Roboter steht links unten und schaut nach rechts. Wie viele Spalten das Lager hat, ist in jedem Lager anders, manchmal ist es nur eine. Nach oben ist immer genug Platz.
+
+**Auftrag:** Bemale in der ersten Spalte ein Feld, in der zweiten zwei, in der dritten drei und so weiter bis zur Wand rechts. Jede Spalte wird von der untersten Reihe aus nach oben bemalt. Die Farbe wählst du, zum Beispiel mit `male("blau")`.
+
+</div>
+
+<Roboter welt="labor/rw-2.a.welt.txt labor/rw-2.b.welt.txt labor/rw-2.c.welt.txt labor/rw-2.d.welt.txt" />
+
+<Editor datei="labor/rw-2.vorlage.py" aria-label="Python-Code: Treppe aus Farbfeldern" />
+
+<Python rolle="tests" datei="labor/rw-2.tests.py" />
+
+<Python rolle="solution" datei="labor/rw-2.solution.py" />
+
+<Tipps>
+
+1. Woher weiß der Roboter beim Hochfahren, wann er anhalten muss? Die Wand oben hilft ihm dabei nicht.
+2. Eine Variable merkt sich die Höhe der aktuellen Spalte. Sie darf in `range` stehen. Ob es rechts noch eine Spalte gibt, sagt `frei()`, wenn er nach rechts schaut.
+3. Die erste Spalte vor der Schleife. Solange rechts Platz ist: hinüberfahren, Höhe um eins vergrößern, hochfahren und malen, zurück nach unten, wieder nach rechts drehen.
+
+</Tipps>
+
+</Aufgabe>
+
+</Roboterauftrag>
 
 <Extra id="a-aufwand" titel="Durchläufe zählen" sterne="3">
 

@@ -195,11 +195,8 @@ a:hover { color: var(--akzent-text); text-decoration-thickness: 2px; }
   .k-karte--zwei > :is(pre, .k-copy), .k-karte--zwei .k-lauf { grid-column: 1; grid-row: 2; }
   .k-karte--zwei > :is(.k-predict, .a-syntax__text) { grid-column: 2; grid-row: 2; }
   .k-karte--zwei > .k-karte__kopf ~ :is(pre, .k-copy, .k-predict, .a-syntax__text), .k-karte--zwei .k-lauf { margin-top: 18px; }
-  /* Ist die rechte Spalte höher, füllt die Ausgabe den Rest */
-  .k-karte--zwei .k-lauf { align-self: stretch; display: grid; }
-  .k-karte--zwei .k-lauf__raster { grid-template-rows: auto 1fr; }
-  .k-karte--zwei .k-lauf__aus { display: flex; flex-direction: column; }
-  .k-karte--zwei .k-lauf__ausinnen { flex: 1 0 var(--k-aus-hoehe, 10rem); min-height: 0; height: 0; }
+  /* Ist die rechte Spalte höher, bleibt links weißer Grund: Die Ausgabe ist nur so hoch wie Code und reservierte Zeilen es brauchen */
+  .k-karte--zwei .k-lauf { align-self: start; }
 }
 /* Bearbeitungsstand im Kopf: Kreis und Wort */
 .k-status { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--k-muted); }

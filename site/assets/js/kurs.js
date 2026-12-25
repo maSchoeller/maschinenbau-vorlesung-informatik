@@ -912,9 +912,12 @@ finally:
 _result
 `;
 
-  /* „from roboter import *“ genügt: Die Moduldatei kommt ohne data-files ins Arbeitsverzeichnis */
+  /* „from roboter import *“ genügt: Die Moduldateien der Kursbefehle kommen ohne data-files ins Arbeitsverzeichnis */
   function mitModulen(code, files) {
-    if (/^(?:from|import)[ \t]+roboter\b/m.test(code)) files.push(rel('../py/roboter.py'));
+    ['roboter', 'bauteil3d'].forEach(function (m) {
+      var da = files.some(function (f) { return f.slice(-m.length - 4) === '/' + m + '.py'; });
+      if (!da && new RegExp('^(?:from|import)[ \\t]+' + m + '\\b', 'm').test(code)) files.push(rel('../py/' + m + '.py'));
+    });
     return files;
   }
 
@@ -967,38 +970,51 @@ _result
       if (Py.ready) return Py.ready;
       Py.ready = new Promise(function (resolve, reject) {
         var w;
+        Py.ablehnen = reject;   // reset() beendet so auch ein noch offenes Versprechen
         try {
           var blob = new Blob(['(' + workerMain.toString() + ')()'], { type: 'text/javascript' });
           w = new Worker(URL.createObjectURL(blob));
         } catch (e) { reject(new Error('Web Worker nicht verfügbar: ' + e.message)); return; }
         Py.worker = w;
         w.onmessage = function (ev) {
+          if (Py.worker !== w) return;   // Nachzügler eines beendeten Workers
           var m = ev.data;
           if (m.type === 'rpc') {
             var q = Py.rpcs[m.rid];
             if (q) { clearTimeout(q.t); delete Py.rpcs[m.rid]; if (m.ok) q.resolve(m.result); else q.reject(new Error(m.error || 'Fehler')); }
           }
           else if (m.type === 'ready') resolve();
-          else if (m.type === 'initerror') { Py.reset(); reject(new Error(m.message)); }
+          else if (m.type === 'initerror') { reject(new Error(m.message)); Py.reset(); }
           else if (Py.handler) Py.handler(m);
         };
-        w.onerror = function (ev) { Py.reset(); reject(new Error(ev.message || 'Worker-Fehler')); };
+        w.onerror = function (ev) {
+          if (Py.worker !== w) return;
+          var grund = ev.message || 'Worker-Fehler';
+          reject(new Error(grund));
+          if (Py.handler) Py.handler({ type: 'done', id: Py.seq, error: grund });   // der laufende Lauf wartet sonst bis zum Zeitlimit
+          Py.reset();
+        };
         w.postMessage({ type: 'init', base: PYODIDE_BASE, lokal: PYODIDE_LOKAL });
       });
       Py.ready.catch(function () { /* wird beim Aufrufer behandelt */ });
       return Py.ready;
     },
     reset: function () {
-      if (Py.worker) { try { Py.worker.terminate(); } catch (e) {} }
-      Py.worker = null; Py.ready = null; Py.handler = null;
+      var w = Py.worker, ablehnen = Py.ablehnen;
+      if (w) { w.onmessage = w.onerror = null; try { w.terminate(); } catch (e) {} }
+      Py.worker = null; Py.ready = null; Py.handler = null; Py.ablehnen = null;
+      if (ablehnen) ablehnen(new Error('Python neu gestartet'));   // nach dem Laden ohne Wirkung
       Object.keys(Py.rpcs).forEach(function (k) { var q = Py.rpcs[k]; clearTimeout(q.t); q.reject(new Error('Python neu gestartet')); });
       Py.rpcs = {}; Py.jediP = null;
       if (Py.status !== 'error') Py.setStatus('idle');
     },
     run: function (code, opts) {
       // serialisiert: immer nur ein Lauf gleichzeitig
+      var stopp = opts.abbruch || {};   // {weg, jetzt}: verworfene Läufe starten nicht mehr bzw. werden beendet
       var p = Py.chain.then(function () {
+        if (stopp.weg) return { abgebrochen: true };
         return Py.ensure().then(function () {
+          if (stopp.weg) return { abgebrochen: true };
           return new Promise(function (resolve) {
             var id = ++Py.seq, timer = null;
             var loadLimit = Math.max(opts.timeout, 240000);   // Paket-/Dateiladen zählt nicht zur Laufzeitgrenze
@@ -1007,11 +1023,16 @@ _result
               if (m.id !== id) return;
               if (m.type === 'out') opts.onOut(m.text);
               else if (m.type === 'err') opts.onErr(m.text);
-              else if (m.type === 'started') startTimer(opts.timeout);
+              else if (m.type === 'started') {
+                startTimer(opts.timeout);
+                /* Nur ein laufendes Programm kostet den Worker: Ladezeiten werden nicht abgebrochen */
+                stopp.jetzt = function () { stopp.jetzt = null; clearTimeout(timer); Py.reset(); resolve({ abgebrochen: true }); };
+                if (stopp.weg) stopp.jetzt();
+              }
               else if (m.type === 'status') { if (opts.onStatus) opts.onStatus(m.text); }
               else if (m.type === 'rich') { if (opts.onRich) opts.onRich(m.art, m.daten); }
               else if (m.type === 'files') { if (opts.onFiles) opts.onFiles(m.files); }
-              else if (m.type === 'done') { clearTimeout(timer); Py.handler = null; resolve({ error: m.error, result: m.result }); }
+              else if (m.type === 'done') { stopp.jetzt = null; clearTimeout(timer); Py.handler = null; resolve({ error: m.error, result: m.result }); }
             };
             startTimer(loadLimit);
             Py.worker.postMessage({
@@ -1508,13 +1529,18 @@ _result
     var uploader = (box.hasAttribute('data-upload') || ta.hasAttribute('data-upload')) ? Py.uploadUI(ta.id) : null;
     if (uploader) lauf.el.insertAdjacentElement('afterend', uploader.el);
 
-    var warte = box.hasAttribute('data-warte');   // gesperrt, bis die Vorhersage daneben beantwortet ist (initVorhersageOhneRunner)
-    var tryBox = warte ? null : box.closest('.k-try');
+    var warte = box.hasAttribute('data-warte');   // gesperrt, bis die Vorhersage oder Frage daneben beantwortet ist
+    var warteText = box.closest('.k-q') ? 'Erst antworten, dann ausführen.' : 'Tipp deine Vermutung an.';
+    var tryBox = box.closest('.k-try');
     /* Vorhersage: der erste Runner eines .k-try gehört zur Vorhersage darin, auch wenn er aus einem
        Codeblock entstanden ist (MDX-Lektionen schreiben den Code als ```python). */
     predict = tryBox && $('.k-predict', tryBox);
     /* _kOhne: Die Vorhersage ist schon beantwortet, der Runner kam erst danach (data-run="nach-antwort") */
     if (predict && (predict._kOhne || (predict._kRunner && predict._kRunner !== box))) predict = null;
+    /* Auch ein verdeckter Runner neben einer Vorhersage (data-run="nach-antwort") folgt demselben Ablauf:
+       tippen, ausführen, Auflösung. Der Tipp bleibt unter seiner alten Kennung gespeichert (ohne Programmtext). */
+    var kennCode = original;
+    if (warte && predict) { warte = false; box.removeAttribute('data-warte'); kennCode = ''; }
     var stVorhersage = KEIN_STAND, vorhersageLief = false;
     if (predict) {
       predict._kRunner = box;
@@ -1530,7 +1556,7 @@ _result
       platzVorab(result, opts, expl, falschText);
       /* Bearbeitungsstand: tipp:<Kennung des Inhalts> = {v, t (gewählte Antwort), g (Programm lief danach)} */
       var frage = $('.k-predict__q', predict);
-      stVorhersage = stand('tipp:' + kurzHash((frage ? frage.textContent : '') + '\n' + optsOrig.map(function (b) { return b.textContent + (b.hasAttribute('data-correct') ? '+' : ''); }).join('\n') + '\n' + original));
+      stVorhersage = stand('tipp:' + kurzHash((frage ? frage.textContent : '') + '\n' + optsOrig.map(function (b) { return b.textContent + (b.hasAttribute('data-correct') ? '+' : ''); }).join('\n') + '\n' + kennCode));
       var tippStand = function () { return predicted ? { v: 1, t: predicted.textContent, g: vorhersageLief ? 1 : 0 } : null; };
       opts.forEach(function (b) {
         b.setAttribute('aria-pressed', 'false');
@@ -1553,7 +1579,7 @@ _result
         if (ex) { var c = el('span'); c.innerHTML = ex.innerHTML; res.appendChild(c); }
       };
       box._kVorhersage = {
-        zeige: function () { vorhersageLief = true; zeigeTipp(); stVorhersage.aendern(tippStand); },
+        zeige: function () { vorhersageLief = true; zeigeTipp(); stVorhersage.aendern(tippStand); releasePres(tryBox, null); },
         neu: function () {
           predicted = null; vorhersageLief = false;
           opts.forEach(function (o) { o.setAttribute('aria-pressed', 'false'); });
@@ -1584,7 +1610,7 @@ _result
     if (/^\s*(from|import) roboter\b/m.test(original)) box.style.setProperty('--k-aus-hoehe', '25rem');   // Halle samt Bedienleiste
     else if (zeilen) box.style.setProperty('--k-aus-hoehe', 'calc(' + Math.min(14, Math.max(2, zeilen)) + ' * 1lh + 2 * var(--sp-3))');
     syncStdinBox();
-    if (warte) status.textContent = 'Tipp deine Vermutung an.';
+    if (warte) status.textContent = warteText;
     else if (!predict) zeigeVorab();
 
     var running = false, hatteFokus = null;
@@ -1626,15 +1652,23 @@ _result
 
     /* Terminal-Dialog: Eingaben direkt in der Ausgabe tippen (Wiederholungslauf, siehe Py.terminal) */
     var term = null, termCode = '', vizNachLauf = false;
+    /* Jeder Lauf hat eine Marke: Nach abbrechen() (Werkbank wechselt das Programm) zählt von ihm nichts mehr */
+    var marke = { weg: false };
+    function verwerfe() { marke.weg = true; if (marke.jetzt) marke.jetzt(); }
+    function nurGueltig(m, ui) {
+      ['onStatus', 'onRich', 'onFiles'].forEach(function (k) { var f = ui[k]; ui[k] = function () { if (!m.weg) f.apply(null, arguments); }; });
+      return ui;
+    }
     function termMode(code) { return Py.modus() === 'terminal' && INPUT_RE.test(code); }
     function getTerm() {
       if (term) return term;
       term = Py.terminal(out, {
         exec: function (inputs, seed, sink) {
-          var rich = Py.ui(out, { files: dataFiles, upload: uploader ? uploader.get : null, scan: termCode });
+          var m = marke = { weg: false };
+          var rich = nurGueltig(m, Py.ui(out, { files: dataFiles, upload: uploader ? uploader.get : null, scan: termCode }));
           var cap = Py.kappe(sink);
           return Py.console(termCode, '', Py.mix({
-            timeout: timeout, term: true, inputs: inputs, seed: seed,
+            timeout: timeout, term: true, inputs: inputs, seed: seed, abbruch: m,
             onOut: function (t) { cap(t); },
             onErr: function (t) { cap(t, 'err'); }
           }, rich)).then(function (r) { rich.finish(); return r; }, function (e) { rich.finish(); throw e; });
@@ -1673,23 +1707,34 @@ _result
       busyStatus(!Py.worker ? 'Python lädt (einmalig 10 MB) …' : 'läuft …');
       var code = curCode();
       if (termMode(code)) { termCode = code; getTerm().start(); return; }
+      var m = marke = { weg: false };
       var gotOutput = false, cap = Py.kappe(append);
-      var rich = Py.ui(out, { files: dataFiles, upload: uploader ? uploader.get : null, scan: code });
+      var rich = nurGueltig(m, Py.ui(out, { files: dataFiles, upload: uploader ? uploader.get : null, scan: code }));
       Py.console(code, stdinTa.value, Py.mix({
-        timeout: timeout,
-        onOut: function (t) { gotOutput = true; cap(t); },
-        onErr: function (t) { gotOutput = true; cap(t, 'err'); }
+        timeout: timeout, abbruch: m,
+        onOut: function (t) { if (m.weg) return; gotOutput = true; cap(t); },
+        onErr: function (t) { if (m.weg) return; gotOutput = true; cap(t, 'err'); }
       }, rich)).then(function (r) {
         rich.finish();
-        finish(r, gotOutput);
+        if (!m.weg) finish(r, gotOutput);
       }).catch(function (err) {
         rich.finish();
-        loadFail(err);
-      }).then(function () { laeuft(false); });
+        if (!m.weg) loadFail(err);
+      }).then(function () { if (!m.weg) laeuft(false); });
+    }
+    /* Lauf oder Dialog ohne Meldung verwerfen: Ausgabe leer, Knöpfe frei */
+    function abbrechen() {
+      verwerfe();
+      if (term) term.stop();
+      vizNachLauf = false; abortBtn.hidden = true;
+      if (running) laeuft(false);
+      out.textContent = ''; status.textContent = '';
+      out.classList.remove('k-runner__out--rich');
+      if (out._kRich) out._kRich.textContent = '';
     }
     function openViz(code, o) {
       status.textContent = '';
-      window.KursViz.open(code, Py.mix({ opener: stepBtn, timeout: timeout }, o)).catch(function (err) {
+      window.KursViz.open(code, Py.mix({ opener: stepBtn, timeout: timeout, files: dataFiles, upload: uploader ? uploader.get() : null }, o)).catch(function (err) {
         status.textContent = 'Visualisierer nicht ladbar: ' + err.message;
       });
     }
@@ -1717,7 +1762,7 @@ _result
       out.textContent = ''; status.textContent = 'zurückgesetzt';
       if (out._kRich) out._kRich.textContent = '';
       if (predict) { box._kVorhersage.neu(); stVorhersage.loeschen(); status.textContent = 'Tipp deine Vermutung an.'; }
-      else if (warte) status.textContent = 'Tipp deine Vermutung an.';   // die Ausgabe bliebe sonst nicht verborgen
+      else if (warte) status.textContent = warteText;   // die Ausgabe bliebe sonst nicht verborgen
       else zeigeVorab();
       knoepfe(); syncStdinBox(); syncReset();
       /* Mit Vorhersage ist „Ausführen“ jetzt gesperrt: Fokus auf die erste Antwort, sonst auf „Ausführen“ */
@@ -1730,7 +1775,7 @@ _result
       status.textContent = '';
       knoepfe(); syncStdinBox(); zeigeVorab(); syncReset();
     }
-    box._kRunner = { run: run, frei: frei, ta: ta, stdinTa: stdinTa, out: out, terminal: function () { return term; } };
+    box._kRunner = { run: run, frei: frei, abbrechen: abbrechen, ta: ta, stdinTa: stdinTa, out: out, terminal: function () { return term; } };
   }
 
   /* ── Jeder Python-Codeblock (pre > code) wird ein Runner ──── */
@@ -1815,7 +1860,9 @@ _result
     var late = pre.getAttribute('data-run') === 'nach-antwort';
     var text = runnableText(pre, late);
     /* Neben einer Vorhersage steht der Runner gleich da, aber gesperrt: Nach der Antwort kommt nur die Ausgabe dazu, nichts rutscht */
-    var karte = pre.closest('.k-try'), warte = late && text != null && !!(karte && $('.k-predict', karte));
+    /* Dasselbe gilt für eine Frage, deren Programm schon zu sehen ist (nicht in der Erklärung): sonst wüchse die Karte beim Auflösen */
+    var karte = pre.closest('.k-try'), frage = pre.closest('.k-q');
+    var warte = late && !pre._kRelease && text != null && (!!(karte && $('.k-predict', karte)) || !!(frage && !pre.closest('.k-q__expl, .k-q__platz')));
     if (late && !warte && !pre._kRelease) { if (text != null) holdPre(pre); return; }
     if (text == null) return;
     pre._kDone = true;
@@ -2145,6 +2192,22 @@ _result
       zeige(b);
     });
   }
+
+  /* ── Umschalter: Pfeiltasten wechseln (alle Termine gleich) ──
+     Gilt für jede Gruppe aus Knöpfen mit „gedrückt“. Bausteine, die das selbst tun, haben die Taste schon abgefangen. */
+  document.addEventListener('keydown', function (e) {
+    var d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+    var b = d && !e.defaultPrevented && !e.altKey && !e.ctrlKey && !e.metaKey && e.target.closest ? e.target.closest('button[aria-pressed]') : null;
+    var gruppe = b && b.closest('.b-seg, .b-wahl, .k-seg');
+    /* v09-was: Dort sind die Knöpfe Aktionen am Rechner, eine Pfeiltaste darf keine auslösen */
+    if (!gruppe || gruppe.classList.contains('v09-was')) return;
+    var alle = $$('button[aria-pressed]', gruppe).filter(function (x) { return !x.disabled && !x.hidden && x.getAttribute('aria-disabled') !== 'true'; });
+    var i = alle.indexOf(b);
+    if (i < 0 || alle.length < 2) return;
+    e.preventDefault();
+    var z = alle[(i + d + alle.length) % alle.length];
+    z.focus(); z.click();
+  });
 
   /* ── Start ───────────────────────────────────────────────── */
   function init() {

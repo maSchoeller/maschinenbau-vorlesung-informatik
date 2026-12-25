@@ -202,10 +202,10 @@ try {
     await p.locator(`.a-task[data-id="${id}"] > * .cm-editor, .a-task[data-id="${id}"] .cm-editor`).last().waitFor({ timeout: 30000 });
     if (id === 'r-1') pruefe(await aufgabe(id).locator('svg.kr-bild .kr-figur').count() === 1, 'r-1: Lager ist vor dem ersten Lauf gezeichnet');
     const vorher = await pruefen(id);
-    pruefe(!/Alle \d+ Tests bestanden/.test(vorher), id + ': Vorlage besteht nicht');
+    pruefe(!/(?:Alle \d+ Tests|Test) bestanden/.test(vorher), id + ': Vorlage besteht nicht');
     await setze(id, fs.readFileSync(path.join(QUELLE, id + '.solution.py'), 'utf8'));
     const nachher = await pruefen(id);
-    pruefe(/Alle \d+ Tests bestanden/.test(nachher), id + ': Lösung besteht', nachher.slice(0, 250));
+    pruefe(/(?:Alle \d+ Tests|Test) bestanden/.test(nachher), id + ': Lösung besteht', nachher.slice(0, 250));
   }
 
   pruefe(probleme.length === 0, 'keine Skriptfehler', probleme.slice(0, 3));

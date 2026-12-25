@@ -16,6 +16,7 @@
      <Station id titel teil [art] [sterne] [min] [extra]>  Station der Seite „Programmieren“; art = lernen | ueben | anwenden
      <Uebung id="u-…" titel teil [sterne]>        gezählte Übung auf der Theorieseite, genau eine <Aufgabe>
      <Extra id titel [sterne]>                    freiwillige Station am Listenende, höchstens 5 je Termin (zusammen mit <Knobel>)
+     <Roboterauftrag id="roboter-1" titel sterne>  freiwilliger Auftrag in der Roboterwelt (Aufgabe id="rw-1"), zwei je Termin, nach den Stationen, vor <Extra>
      <Knobel id titel>                            ältere Form von <Extra> (V01 bis V04, V12 bis V14)
      <Dozent titel>                               Ablaufplan; steht nicht auf der Seite, sondern in api/daten/ablauf.json
      <Vorhersage>  Frage, Liste der Antworten ([x] = richtig), Auflösung
@@ -39,6 +40,29 @@ let pap = null;
 function papEngine() {
   if (!pap) pap = createRequire(path.join(SITE, 'assets', 'js', 'x.js'))('./pap-engine.js');
   return pap;
+}
+
+/* Kursbefehle: dieselbe Quelle wie Editor, Bibliothek und „Schritt für Schritt“ */
+export const KURS = JSON.parse(fs.readFileSync(path.join(SITE, 'assets', 'data', 'kursbefehle.json'), 'utf8'));
+const KURS_MODUL = new RegExp(`^from (${Object.keys(KURS.module).join('|')}) import`, 'm');
+/* Leiste über dem Editor. Beim Roboter stehen alle Befehle da, die bis zu diesem Termin dran waren (sich die passenden
+   auszusuchen, gehört zur Aufgabe), bei Bauteilen nur die, die Startcode und Musterlösung benutzen. */
+function kursleiste(code, termin) {
+  const m = KURS_MODUL.exec(code);
+  if (!m) return null;
+  const benutzt = (n) => new RegExp(`\\b${n}\\s*\\(`).test(code);
+  const eigene = (n) => new RegExp(`^\\s*def ${n}\\b`, 'm').test(code);
+  const liste = KURS.befehle.filter((b) => b.modul === m[1] && b.name !== 'halle' && !eigene(b.name)
+    && (benutzt(b.name) || (m[1] === 'roboter' && termin && b.ab <= termin)));
+  if (!liste.length) return null;
+  liste.sort((a, b) => (b.ab === termin) - (a.ab === termin));   // Neues zuerst: Je Gruppe gibt es nur eine Zeile, der Rest lässt sich wischen
+  const knopf = (b) => h('button', { type: 'button', class: 'k-kurs__b', 'data-setzt': b.setzt, 'data-frage': b.art !== 'tun', title: `${b.aufruf} ${b.tut}. ${b.mehr}` },
+    h('code', null, b.aufruf.length > 26 ? b.name + '(…)' : b.aufruf), h('span', null, b.kurz), b.ab === termin ? h('span', { class: 'k-kurs__neu' }, 'neu') : null);
+  const reihe = (name, arten) => { const l = liste.filter((b) => arten.includes(b.art)); return l.length ? h('div', { class: 'k-kurs__reihe' }, h('span', { class: 'k-kurs__art' }, name), h('div', { class: 'k-kurs__knoepfe' }, l.map(knopf))) : null; };
+  return h('div', { class: 'k-kurs', role: 'group', 'aria-label': 'Kursbefehle: Antippen setzt den Befehl in den Code' },
+    h('p', { class: 'k-kurs__kopf' }, h('strong', null, 'Kursbefehle'), h('span', null, KURS.satz),
+      h('button', { type: 'button', class: 'k-btn k-btn--link', 'data-kurs-alle': KURS.module[m[1]].titel }, 'Genau erklärt')),
+    m[1] === 'roboter' ? [reihe('Tun', ['tun']), reihe('Fragen', ['fragen'])] : reihe('Bauen', ['antworten', 'tun']));
 }
 
 /* Lagerkarten prüft beim Bauen dieselbe Leseroutine wie im Browser (ohne DOM) */
@@ -159,6 +183,8 @@ export const KNOBEL_MAX = 2;
 export const EXTRA_MAX = 5;
 export const EXTRA_SATZ = 'Eine Zugabe, wenn du Lust auf mehr hast. Sie zählt nicht zu deinem Fortschritt. Wenn du sie auslässt, fehlt dir nichts.';
 export const ARTEN = ['lernen', 'ueben', 'anwenden'];
+export const ROBOTER_MAX = 3;
+export const ROBOTER_SATZ = 'Ein Auftrag zum Tüfteln, als Zugabe. Er zählt nicht zu deinem Fortschritt.';
 const KNOBEL_AUFGABE = /^k-([1-9])$/;
 /* alle Aufgaben-Elemente (data-a + data-id) unterhalb von kinder */
 function aufgabenIn(kinder, ziel = []) {
@@ -370,7 +396,10 @@ export function bausteine({ ordner = null, datei = 'MDX', dozent = null } = {}) 
       const pflicht = stationen.filter((x) => !x.attrs['data-knobel']);
       if (pflicht.length < 2) throw new Error('<Labor>: mindestens zwei <Station> erwartet');
       if (frei.filter((x) => hatKlasse(x, 'l-task--knobel')).length > KNOBEL_MAX) throw new Error(`<Labor>: höchstens ${KNOBEL_MAX} <Knobel> je Termin`);
-      if (frei.length > EXTRA_MAX) throw new Error(`<Labor>: höchstens ${EXTRA_MAX} <Extra> je Termin (mit <Knobel>), gefunden ${frei.length}`);
+      const roboter = frei.filter((x) => x.attrs['data-gruppe'] === 'roboter');
+      if (roboter.length > ROBOTER_MAX) throw new Error(`<Labor>: höchstens ${ROBOTER_MAX} <Roboterauftrag> je Termin, gefunden ${roboter.length}`);
+      if (frei.length - roboter.length > EXTRA_MAX) throw new Error(`<Labor>: höchstens ${EXTRA_MAX} <Extra> je Termin (mit <Knobel>), gefunden ${frei.length - roboter.length}`);
+      if (frei.slice(0, roboter.length).some((x) => x.attrs['data-gruppe'] !== 'roboter')) throw new Error('<Labor>: <Roboterauftrag> steht direkt nach den <Station>, vor <Extra> und <Knobel>');
       if (stationen.slice(pflicht.length).some((x) => !x.attrs['data-knobel'])) throw new Error('<Labor>: <Extra> und <Knobel> stehen als letzte Gruppe, nach allen <Station>');
       const doppelt = stationen.map((x) => x.attrs.id).filter((id, i, l) => l.indexOf(id) !== i);
       if (doppelt.length) throw new Error(`<Labor>: die Station id="${doppelt[0]}" kommt doppelt vor`);
@@ -407,7 +436,10 @@ export function bausteine({ ordner = null, datei = 'MDX', dozent = null } = {}) 
 
     /* Aufgabe im Labor: art = trace | parsons | gap | code | run | klausur | pap-zeichnen; weitere Attribute wie geschrieben */
     Aufgabe({ art, id, titel, kinder, ...rest }) {
-      const k = ohneLeerraum(kinder).map((x) => (istElement(x, 'textarea') ? h('div', { class: 'a-editor' }, x) : x));
+      const alle = ohneLeerraum(kinder);
+      const code = alle.filter((x) => istElement(x, 'textarea') || (istElement(x, 'script') && x.attrs['data-role'] === 'solution')).map(textVon).join('\n');
+      const termin = Number((/[\\/]v(\d+)$/.exec(String(ordner || '')) || [])[1]) || null;
+      const k = alle.map((x) => (istElement(x, 'textarea') ? h('div', { class: 'a-editor' }, art === 'klausur' ? null : kursleiste(code, termin), x) : x));
       return h('div', { class: art === 'pap-zeichnen' ? 'a-task k-pap-aufgabe' : 'a-task', 'data-a': art, 'data-id': id, ...rest },
         titel ? h('div', { class: 'a-task__head' }, h('h3', { class: 'a-task__title' }, titel)) : null, k);
     },
@@ -462,6 +494,18 @@ export function bausteine({ ordner = null, datei = 'MDX', dozent = null } = {}) 
       aufgaben[0].attrs['data-knobel'] = true;
       return h('section', { class: 'l-task l-task--extra', id, 'data-title': titel, 'data-part': 'K', 'data-knobel': true, 'data-stars': sterne, 'aria-labelledby': 'h-' + id, hidden: true },
         stationsKopf(id, titel), h('p', { class: 'l-task__knobel' }, EXTRA_SATZ), ohneLeerraum(kinder));
+    },
+
+    /* Roboterauftrag: freiwillige Programmieraufgabe in der Roboterwelt, eigene Gruppe in der Liste. Zählt nirgends (data-knobel). */
+    Roboterauftrag({ id, titel, sterne, kinder }) {
+      const nr = /^roboter-([1-9])$/.exec(id || '');
+      if (!nr || !titel) throw new Error(`<Roboterauftrag id="${id}">: erwartet id="roboter-1" … und titel`);
+      if (!['3', '4'].includes(String(sterne))) throw new Error(`<Roboterauftrag id="${id}">: sterne ist 3 oder 4`);
+      const aufgaben = aufgabenIn(kinder);
+      if (aufgaben.length !== 1 || aufgaben[0].attrs['data-id'] !== 'rw-' + nr[1] || aufgaben[0].attrs['data-a'] !== 'code') throw new Error(`<Roboterauftrag id="${id}">: erwartet genau eine <Aufgabe art="code" id="rw-${nr[1]}">`);
+      aufgaben[0].attrs['data-knobel'] = true;
+      return h('section', { class: 'l-task l-task--extra', id, 'data-title': titel, 'data-part': 'K', 'data-gruppe': 'roboter', 'data-knobel': true, 'data-stars': sterne, 'aria-labelledby': 'h-' + id, hidden: true },
+        stationsKopf(id, titel), h('p', { class: 'l-task__knobel' }, ROBOTER_SATZ), ohneLeerraum(kinder));
     },
 
     /* Knobelaufgabe: eine freiwillige Station, ganz am Ende des Labors. id="kn-1" oder "kn-2"; darin genau eine

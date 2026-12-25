@@ -28,6 +28,10 @@ Einbinden (Pfade je nach Seitentiefe):
 
 Bedienung: Maus ziehen = drehen, Mausrad = zoomen, rechte Taste = verschieben; Touch: ein Finger dreht, zwei zoomen; Tastatur (Ansicht fokussieren): Pfeile drehen (mit Shift grober), `+` und `-` zoomen, `0` oder Pos1 setzt zurück. Dazu die Knöpfe „Ansicht zurücksetzen“ und „STL herunterladen“ (Dateiname aus `mesh.name`), darunter Abmessungen der Bounding Box und Dreieckszahl. Die Ansicht ist `role="img"` mit Name und Maßen im `aria-label`. Ohne WebGL oder bei nicht ladbarer Bibliothek erscheint ein Hinweis; Maße und STL-Download bleiben nutzbar.
 
+**Farben:** Hintergrund (`--surface`), Gitter (`--k-line`, `--border`, `--linie-stark`) und Kanten (`--code-bg`) kommen aus `dhbw-base.css`. Beim Umschalten hell/dunkel färbt sich die Ansicht um, Blickrichtung und Zoom bleiben. Gedruckt wird immer mit hellen Farben. Die Standbilder aus `Vorschau3D.bild` haben durchsichtigen Grund.
+
+**WebGL-Kontexte:** Browser halten nur rund 16 gleichzeitig. `entsorgen()` gibt den Kontext sofort frei; Ansichten, die nur aus der Seite entfernt wurden (neue Ausgabe), räumt der nächste Aufruf von `zeige`, `buehne` oder `bild` ab. Eine entfernte Ansicht lässt sich deshalb nicht später wieder einhängen.
+
 ## Python: `bauteil3d.py`
 
 Reine Standardbibliothek, läuft in Pyodide und normalem Python (`site/assets/py/bauteil3d.py`). Alle Teile haben ihre Achse in z und beginnen bei z = 0.

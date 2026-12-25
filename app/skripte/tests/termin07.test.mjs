@@ -24,7 +24,7 @@ test('Termin 07: Stationen in der Reihenfolge des Feinentwurfs, neun gezählte A
   assert.deepEqual(stationen.filter((m) => m[1] === 'Extra').map((m) => m[2]), ['a-hin-zurueck', 't-6', 't-7', 'kn-1', 'kn-2']);
   const ids = (text) => [...text.matchAll(/<Aufgabe [^>]*id="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(ids(lerneinheit), ['tr-1', 'u-komma']);
-  assert.deepEqual(ids(labor), ['r-1', 'r-2', 'w-luecken', 'n-1', 'w-trace', 'zeit', 'tr-3', 'w-hin-zurueck', 'tr-6', 'tr-7', 'k-1', 'k-2']);
+  assert.deepEqual(ids(labor).filter((x) => !/^rw-/.test(x)), ['r-1', 'r-2', 'w-luecken', 'n-1', 'w-trace', 'zeit', 'tr-3', 'w-hin-zurueck', 'tr-6', 'tr-7', 'k-1', 'k-2']);
   const teil = (id) => /teil="([AB])"/.exec(new RegExp(`<Station id="${id}"[^>]*>`).exec(labor)[0])[1];
   assert.deepEqual(['a-check', 'a-ablauf', 'h-zeit', 't-3'].map(teil), ['A', 'B', 'B', 'B']);
 });

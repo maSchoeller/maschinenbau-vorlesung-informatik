@@ -21,6 +21,7 @@ skripte:
   - ../assets/js/kurs.js
   - ../assets/js/aufgaben.js
   - ../assets/js/labor.js
+  - ../assets/js/pap-breite.js
 ---
 
 <Labor nr="V08" name="Termin 08" lerneinheit="v08-text-namen-und-funktionen.html">
@@ -746,6 +747,82 @@ Ein Jahr ist ein Schaltjahr, wenn es durch 4 teilbar ist. Durch 100 teilbare Jah
 </Aufgabe>
 
 </Station>
+
+<Roboterauftrag id="roboter-1" titel="Wegweiser" sterne="3">
+
+<p class="l-task__intro">Schilder im Lager sagen dem Roboter, wo es langgeht.</p>
+
+<Aufgabe art="code" id="rw-1" data-mode="programm">
+
+<div class="a-task__text">
+
+Im Lager stehen Schilder mit `links`, `rechts` und `halt`. Unterwegs liegt ein Paket. Weg, Schilder und Startplatz sind in jedem Lager anders, manche Schilder liegen gar nicht auf dem Weg.
+
+**Auftrag:** Der Roboter fährt geradeaus, bis er auf ein Schild kommt, und folgt ihm: `links` und `rechts` drehen ihn, dann geht es weiter. Auch das Startfeld kann ein Schild haben. Unterwegs nimmt er das Paket mit. Bei `halt` bleibt er stehen und stellt es ab.
+
+`lies()` gibt den Text auf dem Schild des Feldes zurück, auf dem er steht, ohne Schild ist er `""`.
+
+</div>
+
+<Roboter welt="labor/rw-1.a.welt.txt labor/rw-1.b.welt.txt labor/rw-1.c.welt.txt" />
+
+<Editor datei="labor/rw-1.vorlage.py" aria-label="Python-Code: Wegweiser" />
+
+<Python rolle="tests" datei="labor/rw-1.tests.py" />
+
+<Python rolle="solution" datei="labor/rw-1.solution.py" />
+
+<Tipps>
+
+1. Was tut er auf jedem Feld, ganz gleich, wo er ist?
+2. Frag auf jedem Feld mit `lies()`, auch auf dem ersten. Zwei Schilder können direkt hintereinander liegen.
+3. Gerüst: Solange das Schild nicht `halt` sagt: je nach Schild drehen, ein Feld fahren, ein Paket nehmen, falls eines da ist. Nach der Schleife abstellen.
+
+</Tipps>
+
+</Aufgabe>
+
+</Roboterauftrag>
+
+<Roboterauftrag id="roboter-2" titel="Kacheln mit Rest" sterne="4">
+
+<p class="l-task__intro">Der Boden bekommt schräge Streifen in drei Farben.</p>
+
+<Aufgabe art="code" id="rw-2" data-mode="programm">
+
+<div class="a-task__text">
+
+Der Roboter steht links oben und schaut nach rechts. Das Lager ist leer und jedes Mal anders groß, es kann auch nur eine Spalte breit sein. Spalte 1 und Reihe 1 sind links oben.
+
+**Auftrag:** Mal jedes Feld an. Die Farbe hängt vom Rest beim Teilen von Spalte + Reihe durch 3 ab:
+
+- Rest 0: `"rot"`
+- Rest 1: `"gelb"`
+- Rest 2: `"blau"`
+
+Schreib dafür eine Funktion, die zu einer Zahl die Farbe zurückgibt. Wo das Lager endet, erkennt er mit `frei()`.
+
+</div>
+
+<Roboter welt="labor/rw-2.a.welt.txt labor/rw-2.b.welt.txt labor/rw-2.c.welt.txt labor/rw-2.d.welt.txt" />
+
+<Editor datei="labor/rw-2.vorlage.py" aria-label="Python-Code: Kacheln mit Rest" />
+
+<Python rolle="tests" datei="labor/rw-2.tests.py" />
+
+<Python rolle="solution" datei="labor/rw-2.solution.py" />
+
+<Tipps>
+
+1. Wie ändert sich Spalte + Reihe, wenn er ein Feld nach rechts, nach links oder nach unten fährt?
+2. Führ diese Summe in einer Variablen mit und gib sie deiner Funktion. `%` liefert den Rest.
+3. Gerüst: Eine Reihe malen, solange vorne frei ist. An der Wand eine Reihe nach unten wechseln und zurückfahren. Geht es nach unten nicht weiter, ist er fertig.
+
+</Tipps>
+
+</Aufgabe>
+
+</Roboterauftrag>
 
 <Extra id="a-pruefziffer" titel="Prüfziffer als Funktion" sterne="2">
 

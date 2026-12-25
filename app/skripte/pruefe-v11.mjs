@@ -78,13 +78,13 @@ try {
   const aufgabe = (id) => p.locator(`.a-task[data-id="${id}"]`);
   const pruefKnopf = (id) => aufgabe(id).getByRole('button', { name: 'Prüfen', exact: true });
   const fertig = (id) => p.waitForFunction((i) => { const b = [...document.querySelectorAll(`.a-task[data-id="${i}"] button`)].find((x) => x.textContent === 'Prüfen'); return b && !b.disabled; }, id, { timeout: 120000 });
-  const bestanden = (id) => p.waitForFunction((i) => /Alle \d+ Tests bestanden/.test(document.querySelector(`.a-task[data-id="${i}"]`).textContent), id, { timeout: 90000 }).then(() => true, () => false);
+  const bestanden = (id) => p.waitForFunction((i) => /(?:Alle \d+ Tests|Test) bestanden/.test(document.querySelector(`.a-task[data-id="${i}"]`).textContent), id, { timeout: 90000 }).then(() => true, () => false);
   const luecken = aufgabe('g-codes').locator('input');
   for (const [i, w] of ['67', '90', 'H', 'B', 'D'].entries()) await luecken.nth(i).fill(w);
   /* in der Theorie liegen die Knöpfe im Fuß der Übungskarte, nicht in der Aufgabe selbst */
   const karte = p.locator('#u-g-codes');
   await karte.getByRole('button', { name: 'Prüfen', exact: true }).click();
-  pruefe(await p.waitForFunction(() => /Alle \d+ Tests bestanden/.test(document.querySelector('#u-g-codes').textContent), null, { timeout: 90000 }).then(() => true, () => false), 'g-codes: richtig ausgefüllt besteht');
+  pruefe(await p.waitForFunction(() => /(?:Alle \d+ Tests|Test) bestanden/.test(document.querySelector('#u-g-codes').textContent), null, { timeout: 90000 }).then(() => true, () => false), 'g-codes: richtig ausgefüllt besteht');
   pruefe(await aufgabe('g-scheibe').count() === 1 && /HAUS verschlüsseln/.test(await aufgabe('g-scheibe').innerText()), 'g-scheibe: Tabelle steht da');
   pruefe(await p.locator('#video-theorie video, video').count() >= 1, 'Video in der Theorie');
 
@@ -113,7 +113,7 @@ try {
     await aufgabe(id).locator('.cm-editor').waitFor({ timeout: 30000 });
     if (lager) pruefe(await aufgabe(id).locator('svg.kr-bild .kr-figur').count() === 1, id + ': Lager ist vor dem ersten Lauf gezeichnet');
     await pruefKnopf(id).click(); await fertig(id);
-    pruefe(!/Alle \d+ Tests bestanden/.test(await aufgabe(id).innerText()), id + ': Vorlage besteht nicht');
+    pruefe(!/(?:Alle \d+ Tests|Test) bestanden/.test(await aufgabe(id).innerText()), id + ': Vorlage besteht nicht');
     await setze(id, lies(`labor/${id}.solution.py`));
     await pruefKnopf(id).click(); await fertig(id);
     pruefe(await bestanden(id), id + ': Lösung besteht');

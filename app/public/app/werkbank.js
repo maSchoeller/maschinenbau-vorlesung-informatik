@@ -55,16 +55,10 @@
     if (window.KursEditor && window.KursEditor.setValue) window.KursEditor.setValue(r.stdinTa, text || '');
     else { r.stdinTa.value = text || ''; r.stdinTa.dispatchEvent(new Event('input', { bubbles: true })); }
   }
+  /* Programmwechsel: ein laufendes Programm (oder wartender Dialog) gehört zum alten und wird verworfen (kurs.js) */
   function ausgabeLeeren() {
     var r = runner();
-    if (!r) return;
-    /* wartet das vorige Programm im Terminal auf eine Eingabe: Dialog still beenden */
-    var t = r.terminal ? r.terminal() : null;
-    if (t) t.abort(null);
-    r.out.textContent = '';   /* die Ausgabe-Spalte bleibt stehen, nur leer */
-    if (r.out._kRich) r.out._kRich.textContent = '';
-    var st = box.querySelector('.k-runner__status');
-    if (st) st.textContent = '';
+    if (r && r.abbrechen) r.abbrechen();
   }
   function editorFokus() {
     var c = window.KursEditor && window.KursEditor.controller ? window.KursEditor.controller(ta) : null;

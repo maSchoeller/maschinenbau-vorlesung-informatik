@@ -86,6 +86,10 @@ Text des Hinweises.
 …
 </Station>
 
+<Roboterauftrag id="roboter-1" titel="…" sterne="3">   freiwilliger Auftrag in der Roboterwelt, nach den <Station>, vor <Extra>; genau eine <Aufgabe art="code" id="rw-1">, mindestens zwei je Termin (docs/ROBOTER.md)
+…
+</Roboterauftrag>
+
 <Extra id="x-1" titel="…" sterne="3">     freiwillig, ganz am Ende, genau eine <Aufgabe>, höchstens 5; zählt nirgends
 …
 </Extra>

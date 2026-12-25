@@ -24,6 +24,7 @@ skripte:
   - ../assets/js/aufgaben.js
   - ../assets/js/pap-editor.js
   - ../assets/js/labor.js
+  - ../assets/js/pap-breite.js
 ---
 
 <Labor nr="V09" name="Termin 09" lerneinheit="v09-rechneraufbau-und-zufall.html">
@@ -645,6 +646,74 @@ Schreib `muenze()` mit `random.randint(1, 2)`: 1 ist Kopf, 2 ist Zahl. Lies ein,
 </Aufgabe>
 
 </Station>
+
+<Roboterauftrag id="roboter-1" titel="Irrfahrt" sterne="3">
+
+<p class="l-task__intro">Der Zufall lenkt, und der Roboter darf trotzdem nirgends anstoßen.</p>
+
+<Aufgabe art="code" id="rw-1" data-mode="programm">
+
+<div class="a-task__text">
+
+Regale und Startplatz sind in jedem Lager anders. Eine Sackgasse gibt es nicht: Geradeaus, links oder rechts ist immer mindestens ein Feld frei.
+
+**Auftrag:** Der Roboter fährt genau 20 Felder. Vor jedem Feld würfelt er, ob er geradeaus, links oder rechts fährt, rückwärts nie. Er stößt nirgends an. Am Ende sagt er mit `sage` nur eine Zahl: wie oft er nach links abgebogen ist. Es zählt auch, wenn er schon vom Startfeld nach links losfährt. Drehungen, nach denen er nicht in die neue Richtung fährt, zählen nicht.
+
+</div>
+
+<Roboter welt="labor/rw-1.a.welt.txt labor/rw-1.b.welt.txt" />
+
+<Editor datei="labor/rw-1.vorlage.py" aria-label="Python-Code: Irrfahrt" />
+
+<Python rolle="tests" datei="labor/rw-1.tests.py" />
+
+<Python rolle="solution" datei="labor/rw-1.solution.py" />
+
+<Tipps>
+
+1. Was soll passieren, wenn in der gewürfelten Richtung ein Regal steht?
+2. `frei_links()` und `frei_rechts()` sehen zur Seite, ohne dass er sich dreht. Eine Schleife kann so lange neu würfeln, bis die Richtung passt.
+3. Gerüst: eine Funktion, die eine freie Richtung würfelt, eine Funktion, die ein Feld dorthin fährt, und eine Schleife mit 20 Runden, die mitzählt.
+
+</Tipps>
+
+</Aufgabe>
+
+</Roboterauftrag>
+
+<Roboterauftrag id="roboter-2" titel="Bunt ohne Nachbarn" sterne="4">
+
+<p class="l-task__intro">Eine Fläche wird zufällig bunt, ohne dass nebeneinander zweimal dieselbe Farbe liegt.</p>
+
+<Aufgabe art="code" id="rw-2" data-mode="programm">
+
+<div class="a-task__text">
+
+Er steht links oben und schaut nach rechts. Jede Reihe der Fläche beginnt ganz links und reicht bis zum ersten Regal oder zur Wand. Wie viele Reihen es gibt und wie lang jede ist, ändert sich von Lager zu Lager.
+
+**Auftrag:** Färbe jedes Feld der Fläche mit `"rot"`, `"blau"`, `"gelb"` oder `"gruen"`. In einer Reihe haben zwei Felder nebeneinander nie dieselbe Farbe. Sonst entscheidet allein der Zufall: Auf jede Farbe kann jede der drei anderen folgen.
+
+</div>
+
+<Roboter welt="labor/rw-2.a.welt.txt labor/rw-2.b.welt.txt labor/rw-2.c.welt.txt" />
+
+<Editor datei="labor/rw-2.vorlage.py" aria-label="Python-Code: Bunt ohne Nachbarn" />
+
+<Python rolle="tests" datei="labor/rw-2.tests.py" />
+
+<Python rolle="solution" datei="labor/rw-2.solution.py" />
+
+<Tipps>
+
+1. Was muss sich der Roboter merken, bevor er das nächste Feld färbt? Und reicht es, ein zweites Mal zu würfeln?
+2. Eine Funktion macht aus einer Zahl von 1 bis 4 einen Farbnamen. Eine zweite würfelt so lange, bis die Farbe nicht die alte ist.
+3. Gerüst: eine Reihe färben, zum Anfang der Reihe zurückfahren, nach unten sehen. Das wiederholt sich, solange darunter ein Feld frei ist.
+
+</Tipps>
+
+</Aufgabe>
+
+</Roboterauftrag>
 
 <Extra id="a-wuerfel" titel="Würfelraten" sterne="2">
 

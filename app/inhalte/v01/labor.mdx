@@ -22,6 +22,7 @@ skripte:
   - ../assets/js/aufgaben.js
   - ../assets/js/pap-editor.js
   - ../assets/js/labor.js
+  - ../assets/js/pap-breite.js
 ---
 
 <Labor nr="V01" zuhause="45" name="Termin 01" lerneinheit="v01-ablauf-und-erste-programme.html">
@@ -477,6 +478,76 @@ Du sparst jede Woche denselben Betrag. Das Programm liest zuerst das Sparziel in
 </Aufgabe>
 
 </Station>
+
+<Roboterauftrag id="roboter-1" titel="Lieferung um die Ecke" sterne="3">
+
+<p class="l-task__intro">Du steuerst zum ersten Mal den Lagerroboter und suchst den Weg, der mit wenigen Befehlen auskommt.</p>
+
+<Aufgabe art="code" id="rw-1" data-mode="programm">
+
+<div class="a-task__text">
+
+Der Roboter steht links unten und schaut nach rechts. Gleich vor ihm liegt ein Paket, das Ziel ist rechts oben.
+
+Er kennt diese Befehle des Roboters: `vor()` fährt ein Feld nach vorn, `links()` und `rechts()` drehen ihn auf der Stelle um eine Vierteldrehung. `nimm()` hebt das Paket auf seinem Feld auf, `ablegen()` stellt es ab. Die Zeile `from roboter import *` holt diese Befehle in dein Programm, lass sie stehen.
+
+**Auftrag:** Bring das Paket auf das Ziel. Dein Programm darf höchstens 23 Befehlszeilen haben. Jeder Befehl ist eine Zeile, auch jede Drehung. Die Zeile mit `import` und Kommentare zählen nicht.
+
+</div>
+
+<Roboter welt="labor/rw-1.a.welt.txt" />
+
+<Editor datei="labor/rw-1.vorlage.py" aria-label="Python-Code: Lieferung um die Ecke" />
+
+<Python rolle="tests" datei="labor/rw-1.tests.py" />
+
+<Python rolle="solution" datei="labor/rw-1.solution.py" />
+
+<Tipps>
+
+1. Wie viele Wege führen vom Paket zum Ziel? Zähl bei jedem nicht nur die Felder, sondern auch die Drehungen.
+2. Eine gerade Strecke kostet je Feld eine Zeile. Eine Treppe kostet je Feld fast zwei.
+3. Paket holen, zurück bis zur linken Wand, ganz nach oben, dann nach rechts bis zum Ziel.
+
+</Tipps>
+
+</Aufgabe>
+
+</Roboterauftrag>
+
+<Roboterauftrag id="roboter-2" titel="Zwei Pakete, ein Greifer" sterne="4">
+
+<p class="l-task__intro">Zwei Pakete sollen auf zwei Ziele, und die Reihenfolge entscheidet über die Länge der Fahrt.</p>
+
+<Aufgabe art="code" id="rw-2" data-mode="programm">
+
+<div class="a-task__text">
+
+Der Roboter steht links unten und schaut nach oben. Im Lager liegen zwei Pakete und es gibt zwei Ziele. Er kann immer nur ein Paket tragen. Die Befehle sind dieselben wie in „Lieferung um die Ecke“.
+
+**Auftrag:** Bring beide Pakete auf die Ziele. Welches Paket auf welches Ziel kommt, ist egal. Dein Programm darf höchstens 25 Befehlszeilen haben. Jeder Befehl ist eine Zeile, auch jede Drehung. Die Zeile mit `import` und Kommentare zählen nicht.
+
+</div>
+
+<Roboter welt="labor/rw-2.a.welt.txt" />
+
+<Editor datei="labor/rw-2.vorlage.py" aria-label="Python-Code: Zwei Pakete, ein Greifer" />
+
+<Python rolle="tests" datei="labor/rw-2.tests.py" />
+
+<Python rolle="solution" datei="labor/rw-2.solution.py" />
+
+<Tipps>
+
+1. Nach dem ersten Abstellen fährst du leer weiter. Von welchem Ziel aus ist das andere Paket am nächsten?
+2. Es gibt zwei Reihenfolgen und je zwei Zuordnungen. Schätz für jede die Fahrt ab, bevor du tippst.
+3. Zuerst das Paket an der rechten Seite holen und auf das Ziel kurz darüber bringen, dann das zweite.
+
+</Tipps>
+
+</Aufgabe>
+
+</Roboterauftrag>
 
 <Knobel id="kn-1" titel="Punkteschnitt">
 

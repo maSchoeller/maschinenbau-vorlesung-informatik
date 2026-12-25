@@ -94,15 +94,17 @@
     werk.appendChild(unten);
     werk.classList.add('l-werk--' + (editor ? 'editor' : (art === 'pap-zeichnen' ? 'plan' : 'frei')));
     /* Neues Ergebnis, neuer Tipp, Lösung: in der unteren Fläche ins Bild rollen. Neben dem Editor rollt nur sie, nie die Seite;
+       steht der Auftrag über dem Editor (pap-breite.js), muss sie selbst erst ins Bild;
        einspaltig (Hochformat) hat sie keine eigene Höhe, dort rollt die Station gerade so weit, dass die Rückmeldung zu sehen ist. */
     function zeige(n) {
       if (!n) return;
       rollt.scrollTop += n.getBoundingClientRect().top - rollt.getBoundingClientRect().top - 4;
-      if (!werk.classList.contains('l-werk--frei')) return;
+      if (!werk.classList.contains('l-werk--frei')) { untenInsBild(); return; }
       /* Nur bis zur Zusammenfassung und dem ersten nicht bestandenen Test: So bleiben die Felder darüber im Bild */
       if (n.classList.contains('a-results')) n = $('.a-tests > .is-bad', n) || n.firstElementChild || n;
       if (n.getBoundingClientRect().bottom > window.innerHeight - 12) n.scrollIntoView({ block: 'nearest' });
     }
+    function untenInsBild() { if (a.classList.contains('l-plan-unten')) unten.scrollIntoView({ block: 'nearest' }); }
     new MutationObserver(function (liste) {
       var ziel = null;
       liste.forEach(function (m) {
@@ -115,9 +117,11 @@
     }).observe(rollt, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] });
     unten.addEventListener('click', ausgabeOben);
     if (leiste) leiste.addEventListener('click', ausgabeOben);
+    if (editor) werk.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) untenInsBild(); });
     function ausgabeOben(e) {
       var b = e.target.closest ? e.target.closest('button') : null;
       if (b && /^(Ausführen|Zurücksetzen|Neu schreiben)$/.test(b.textContent)) rollt.scrollTop = 0;
+      if (b && editor && /^(Ausführen|Prüfen|Abgeben und prüfen)$/.test(b.textContent)) untenInsBild();
     }
     /* Was später an die Aufgabe gehängt wird (z. B. „Ich hänge“ aus app/protokoll.js), gehört in die untere Fläche */
     new MutationObserver(function (liste) {
@@ -269,16 +273,17 @@
   }
 
   /* ── Kopf jeder Station, Liste, Auswahlmenü ──────────────── */
-  var partName = { A: 'Im Termin', B: 'Zu Hause', K: 'Extra' };
-  var partNo = { A: 0, B: 0, K: 0 }, partTotal = { A: 0, B: 0, K: 0 };
-  tasks.forEach(function (t) { if (!t.hasAttribute('data-nonumber')) partTotal[t.getAttribute('data-part')]++; });
+  var partName = { A: 'Im Termin', B: 'Zu Hause', R: 'Roboterwelt', K: 'Extra' };
+  var partNo = { A: 0, B: 0, R: 0, K: 0 }, partTotal = { A: 0, B: 0, R: 0, K: 0 };
+  function teilVon(t) { return t.getAttribute('data-gruppe') === 'roboter' ? 'R' : t.getAttribute('data-part'); }   // Roboteraufträge sind freiwillig wie Teil K, stehen aber in einer eigenen Gruppe
+  tasks.forEach(function (t) { if (!t.hasAttribute('data-nonumber')) partTotal[teilVon(t)]++; });
   var listBox = $('[data-lab-items]', lab);
   var items = {};
 
-  ['A', 'B', 'K'].forEach(function (part) {
-    var inPart = tasks.filter(function (t) { return t.getAttribute('data-part') === part; });
+  ['A', 'B', 'R', 'K'].forEach(function (part) {
+    var inPart = tasks.filter(function (t) { return teilVon(t) === part; });
     if (!inPart.length) return;
-    var kn = part === 'K';
+    var kn = part === 'K' || part === 'R';
     var titel = part === 'B' ? 'Zu Hause weiter' + (lab.getAttribute('data-training') === 'freiwillig' ? ' (freiwillig)' : '') : partName[part];
     var h = el('h2', { class: 'lab__group' + (kn ? ' lab__group--knobel' : '') + (part === 'B' ? ' lab__group--zuhause' : ''), text: titel });
     var ol = el('ol', { class: 'lab__items' + (kn ? ' lab__items--knobel' : '') });
@@ -292,7 +297,7 @@
       var meta = !!(st || metaMin);
       // Kopf der Station
       var kick = $('.l-task__kicker', t);
-      if (kick) kick.textContent = kn ? 'Extra · freiwillig' : partName[part] + ' · ' + (nonum ? 'Zum Schluss' : (part === 'B' ? 'Aufgabe ' : 'Station ') + n + ' von ' + partTotal[part]);
+      if (kick) kick.textContent = kn ? partName[part] + ' · freiwillig' : partName[part] + ' · ' + (nonum ? 'Zum Schluss' : (part === 'B' ? 'Aufgabe ' : 'Station ') + n + ' von ' + partTotal[part]);
       var mt = $('.l-task__meta', t);
       if (mt) {
         var bits = [];
@@ -396,8 +401,8 @@
   tasks.forEach(function (t) { if (!ersteKnobel && istKnobel(t)) ersteKnobel = t; });
   var knobelHinweis = null;
   if (ersteKnobel && next && next.parentNode) {
-    var knobelLink = el('a', { href: '#' + ersteKnobel.id, text: 'Extra ansehen' });
-    knobelHinweis = el('p', { class: 'lab__knobelhint', id: 'lab-knobelhint' }, ['Das war die letzte Pflichtaufgabe. Wenn du Lust auf mehr hast, gibt es noch Extra-Aufgaben (freiwillig). ', knobelLink]);
+    var knobelLink = el('a', { href: '#' + ersteKnobel.id, text: ersteKnobel.getAttribute('data-gruppe') === 'roboter' ? 'Zur Roboterwelt' : 'Extra ansehen' });
+    knobelHinweis = el('p', { class: 'lab__knobelhint', id: 'lab-knobelhint' }, ['Das war die letzte Pflichtaufgabe. Wenn du Lust auf mehr hast, gibt es noch ' + (ersteKnobel.getAttribute('data-gruppe') === 'roboter' ? 'Roboteraufträge und ' : '') + 'Extra-Aufgaben (freiwillig). ', knobelLink]);
     knobelHinweis.hidden = true;
     next.parentNode.appendChild(knobelHinweis);
   }

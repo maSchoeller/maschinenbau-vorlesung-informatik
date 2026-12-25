@@ -119,12 +119,12 @@ try {
     }
     await aufgabe(id).getByRole('button', { name: 'Prüfen', exact: true }).click();
     await fertig(id);
-    pruefe(!/Alle \d+ Tests bestanden/.test(await ergebnis(id)), id + ': Vorlage besteht nicht');
+    pruefe(!/(?:Alle \d+ Tests|Test) bestanden/.test(await ergebnis(id)), id + ': Vorlage besteht nicht');
     await setze(id, loesung(id + '.solution.py'));
     await aufgabe(id).getByRole('button', { name: 'Prüfen', exact: true }).click();
     await fertig(id);
-    await p.waitForFunction((i) => /Alle \d+ Tests bestanden/.test((document.querySelector(`.a-task[data-id="${i}"] .a-results, .a-task[data-id="${i}"] .a-banner`) || {}).textContent || ''), id, { timeout: 60000 }).catch(() => {});
-    pruefe(/Alle \d+ Tests bestanden/.test(await ergebnis(id)), id + ': Lösung besteht', (await ergebnis(id)).slice(0, 300));
+    await p.waitForFunction((i) => /(?:Alle \d+ Tests|Test) bestanden/.test((document.querySelector(`.a-task[data-id="${i}"] .a-results, .a-task[data-id="${i}"] .a-banner`) || {}).textContent || ''), id, { timeout: 60000 }).catch(() => {});
+    pruefe(/(?:Alle \d+ Tests|Test) bestanden/.test(await ergebnis(id)), id + ': Lösung besteht', (await ergebnis(id)).slice(0, 300));
   }
 
   pruefe(probleme.length === 0, 'keine Skriptfehler', probleme.slice(0, 3));

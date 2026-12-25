@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
 import { APP, SITE } from '../../src/lib/pfade.mjs';
 import { mdxZuHtml } from '../../src/lib/mdx/kompilieren.mjs';
@@ -53,7 +54,7 @@ const gruen = (r) => r.tests.length > 0 && r.tests.every((t) => t.ok);
 
 test('__all__: Sternimport bringt nur die Befehle mit', mitPython, () => {
   const namen = JSON.parse(python('import json\nns = {}\nexec("from roboter import *", ns)\nprint(json.dumps(sorted(n for n in ns if n != "__builtins__")))'));
-  assert.deepEqual(namen, ['ablegen', 'am_ziel', 'frei', 'halle', 'lies', 'links', 'male', 'nimm', 'paket_da', 'rechts', 'sage', 'vor']);
+  assert.deepEqual(namen, ['ablegen', 'am_ziel', 'bodenfarbe', 'container_da', 'frei', 'frei_links', 'frei_rechts', 'halle', 'lies', 'links', 'male', 'nimm', 'paket_da', 'rechts', 'sage', 'vor']);
 });
 
 test('Fahren, drehen, nehmen, ablegen, malen, lesen, sagen; jede Aktion trägt ihre Zeile', mitPython, () => {
@@ -63,6 +64,45 @@ test('Fahren, drehen, nehmen, ablegen, malen, lesen, sagen; jede Aktion trägt i
   assert.deepEqual(r.gesagt, ['Tor 3']);
   assert.deepEqual(r.schritte.map((s) => [s.a, s.z]), [['vor', 2], ['sage', 3], ['nimm', 4], ['vor', 6], ['vor', 7], ['ablegen', 9], ['male', 10], ['rechts', 11], ['vor', 13]]);
   assert.equal(r.schritte[6].f, 'gruen');
+});
+
+test('Rollcontainer, Blick zur Seite, gefärbte Felder', mitPython, () => {
+  const r = fahre('>.C.\n#by.', 'sage(str(frei_links()) + str(frei_rechts()) + str(frei()))\nvor()\nsage(str(container_da()) + str(frei()))\nvor()\nrechts()\nvor()\nsage(bodenfarbe())\nlinks()\nvor()\nsage(bodenfarbe() + "-")');
+  assert.equal(r.fehler, null);
+  assert.deepEqual(r.gesagt, ['FalseFalseTrue', 'TrueFalse', 'gelb', '-']);
+  assert.deepEqual(r.schritte.filter((s) => s.c).map((s) => s.c), [[4, 1]], 'nur der geschobene Container trägt seinen neuen Platz');
+  assert.match(fahre('>C', 'vor()').fehler, /nicht weiterschieben, dahinter ist die Wand/);
+  assert.match(fahre('>C#', 'vor()').fehler, /dahinter steht ein Regal/);
+  assert.match(fahre('>CC.', 'vor()').fehler, /dahinter steht noch ein Container/);
+  assert.match(fahre('>CP', 'vor()').fehler, /dahinter liegt ein Paket/);
+});
+
+/* Die Fernsteuerung im Browser rechnet selbst; sie darf nicht von roboter.py abweichen */
+test('Fernsteuerung und Python fahren gleich', mitPython, () => {
+  globalThis.KursRoboter || createRequire(import.meta.url)(path.join(SITE, 'assets', 'js', 'roboter.js'));
+  const K = globalThis.KursRoboter;
+  const welt = '>.C..\n.#P.Z\nrb.C.\n\n2,1 = Tor 3';
+  const fragen = ['frei', 'frei_links', 'frei_rechts', 'container_da', 'paket_da', 'am_ziel', 'bodenfarbe', 'lies'];
+  const faelle = [
+    ['vor', 'vor', 'rechts', 'vor', 'nimm', 'links', 'vor', 'vor', 'ablegen', 'nimm'],
+    ['rechts', 'vor', 'vor', 'links', 'vor', 'vor', 'vor', 'vor'],
+    ['links', 'vor'], ['nimm'], ['ablegen'], ['vor', 'rechts', 'vor'], ['vor', 'vor', 'vor', 'vor'],
+  ];
+  for (const befehle of faelle) {
+    const l = K.lage(K.lies(welt)), antworten = [];
+    const frag = () => fragen.forEach((f) => antworten.push(K.fahre(l, f)));
+    frag();
+    for (const b of befehle) { K.fahre(l, b); if (l.fehler) break; frag(); }
+    const py = JSON.parse(python(['import json, roboter as r', `r._neu(${JSON.stringify(welt)})`, 'a, f = [], None',
+      `def frag(): a.extend(getattr(r, n)() for n in ${JSON.stringify(fragen)})`, 'frag()', 'try:',
+      ...befehle.map((b) => `    r.${b}(); frag()`), 'except r.RoboterFehler as e: f = str(e)',
+      'print(json.dumps([a, f, r._fahrt("")["schritte"]]))'].join('\n')).trim());
+    assert.deepEqual(antworten, py[0], befehle.join(' '));
+    assert.equal(!!l.fehler, !!py[1], befehle.join(' ') + ': ' + py[1]);
+    const wo = (s) => [s.a, s.s, s.y, s.r, s.c || null];
+    assert.deepEqual(l.schritte.map(wo), py[2].map(wo), befehle.join(' '));
+  }
+  assert.equal(K.schreibe(K.lies(welt)), welt, 'Karte lesen und wieder schreiben ergibt dieselbe Karte');
 });
 
 test('Fehler nennen Stelle und Ursache', mitPython, () => {

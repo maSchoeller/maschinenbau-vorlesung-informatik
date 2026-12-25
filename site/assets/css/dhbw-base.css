@@ -62,6 +62,7 @@
   --red-dark:     #B50016;   /* Hauptknopf (Fläche), Text darauf: --auf-farbe */
   --red-druck:    #8F0012;     /* Hauptknopf beim Überfahren */
   --akzent-text:  #B50016;   /* roter Text: aktive Einträge, Termin-Nummern (Links sind Textfarbe mit roter Linie) */
+  --kurs-text:    #0B6B63;   /* Kursbefehle: gehören nicht zu Python */
   --red-tint:     #FAE5E8;   /* aktiver Eintrag, Auswahl */
   --red-hauch:    #FFF7F8;   /* sehr heller Akzent-Hintergrund */
   --red-mid:      #F0B3BB;
@@ -110,6 +111,7 @@
   --warn-flaeche: #B45309;
   --k-blitz:      #FFF1B8;   /* kurzes Aufleuchten geänderter Werte */
   --meldung-bg:   #1F2937;   /* Meldungen unten links, Text: --auf-farbe */
+  --grafik-umkehr: none;   /* img.k-umkehr: Grafiken mit weißem Grund im Dunkeln umkehren */
   --bit-e:        #FFE3B3;   /* Bit-Gruppen: Exponent */
   --bit-m:        #CFE3FA;   /* Bit-Gruppen: Mantisse */
   --lampe-an:     #FFD43B;
@@ -132,6 +134,7 @@
   --code-num:     #A78BFA;
   --code-fn:      #60A5FA;
   --code-type:    #34D399;
+  --code-kurs:    #5EEAD4;   /* Kursbefehle: gehören nicht zu Python */
   --code-bi:      #F9A8D4;
   --code-err:     #FFB3B3;
   --code-mark:    #FF6B7D;   /* aktuelle Zeile */
@@ -179,12 +182,15 @@
    <html data-theme="light|dark"> (app/public/app/darstellung.js, gespeichert je Gerät) und übersteuert das System.
    Die beiden :root-Blöcke unten sind gleich; app/skripte/tests/design.test.mjs prüft das. */
 :root[data-theme="light"] { color-scheme: light; }
+/* Schematische Grafik mit festem weißem Grund, die im Dunkeln mitgehen soll: class="k-ohne-papier k-umkehr" */
+img.k-umkehr { filter: var(--grafik-umkehr); border-radius: var(--r-base); }
 @media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --red:          #E8142E;   /* weiß darauf 4.6:1, auf der Seite 3.9:1 */
     --red-dark:     #C8102E;
     --red-druck:    #A50E24;
     --akzent-text:  #FF7A85;
+    --kurs-text:    #5EEAD4;
     --red-tint:     #3A1A1F;
     --red-hauch:    #241619;
     --red-mid:      #6B2A33;
@@ -230,6 +236,7 @@
     --warn-flaeche: #9A4A08;
     --k-blitz:      #4A3F12;
     --meldung-bg:   #3A3F47;
+    --grafik-umkehr: invert(.89) hue-rotate(180deg);
     --bit-e:        #4A3714;
     --bit-m:        #1E3654;
     --lampe-schein: #5A4A10;
@@ -249,6 +256,7 @@
     --red-dark:     #C8102E;
     --red-druck:    #A50E24;
     --akzent-text:  #FF7A85;
+    --kurs-text:    #5EEAD4;
     --red-tint:     #3A1A1F;
     --red-hauch:    #241619;
     --red-mid:      #6B2A33;
@@ -294,6 +302,7 @@
     --warn-flaeche: #9A4A08;
     --k-blitz:      #4A3F12;
     --meldung-bg:   #3A3F47;
+    --grafik-umkehr: invert(.89) hue-rotate(180deg);
     --bit-e:        #4A3714;
     --bit-m:        #1E3654;
     --lampe-schein: #5A4A10;
@@ -617,7 +626,7 @@ sup, sub { font-size: 0.75em; }
 code, pre, kbd, samp, textarea, input, .pk-formel, .dhbw-code, .cm-editor, .cm-content, .cm-line, .k-line, .k-copy, .k-codelines,
 .a-p-item, .a-gap__code, .a-gap__in, .a-trace__code, .a-trace__in, .a-trace__line, .k-predict__opts button, .v01-eva__zeile, .v01-box__zeile,
 .k-ziffern :is(th, td), .b-wert > strong, .b-stufe__rahmen output, .l-zeichen__knopf, .v03-tabelle th, .v04-tabelle th, .v04-wert, .v06-farbe__tafel td,
-.v06-codegross, .v06-raster :is(th, td, caption), .v07-zahl, .v10-zaehler strong, .v11-ergebnis, .v11-tabelle th, .v13-trainingstext li, .v14-wurf {
+.v06-codegross, .v06-raster :is(th, td, caption), .v07-zahl, .v10-zaehler strong, .v11-ergebnis, .v11-tabelle th, .v13-trainingstext li, .v14-wurf, .rw-antworten :is(dt, dd), .kv * {
   /* !important, weil die Kurzschrift „font: inherit“ vieler Bausteine beides sonst auf „normal“ zurücksetzt */
   font-variant-ligatures: none !important;
   font-feature-settings: "liga" 0, "calt" 0 !important;
