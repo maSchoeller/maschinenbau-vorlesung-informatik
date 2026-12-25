@@ -276,24 +276,25 @@ async function gast() {
   await ersterKlickAusfuehren(p, p.locator('.k-runner.k-runner--auto').nth(1), 'Lerneinheit V01 (automatischer Runner)');
   await ersterKlickAusfuehren(p, p.locator('.k-runner.k-runner--auto').nth(2), 'Lerneinheit V01 (automatischer Runner)', { ohneEditor: true });
 
-  /* Labor: Aufgabe tr-1 in Station t-1 */
-  await p.goto(BASIS + '/lektionen/v01-labor.html#t-1');
-  const aufgabe = p.locator('.a-task[data-id="tr-1"]');
+  /* Labor: Aufgabe w-eigene in Station a-eigene */
+  await p.goto(BASIS + '/lektionen/v01-labor.html#a-eigene');
+  const aufgabe = p.locator('.a-task[data-id="w-eigene"]');
   await aufgabe.locator('.cm-content').waitFor({ timeout: 20000 });
   await p.evaluate(() => {
-    const ta = document.querySelector('.a-task[data-id="tr-1"] textarea');
-    window.KursEditor.setValue(ta, 'karten = 3\npreis = 9.5\ngesamt = karten * preis\nprint("Gesamt:", gesamt)\n');
+    const ta = document.querySelector('.a-task[data-id="w-eigene"] textarea');
+    window.KursEditor.setValue(ta, 'kmh = float(input("km/h: "))\nms = kmh / 3.6\nprint("Meter pro Sekunde:", ms)\n');
   });
   await aufgabe.locator('.cm-content').click();
   await aufgabe.locator('button', { hasText: 'Prüfen' }).first().click();
-  const geloest = await bis(async () => { const a = await lies(p, 'inf-mb/v01/aufg'); return a && a['tr-1']; }, 120000, 400);
-  pruefe(!!geloest, 'Labor: Aufgabe tr-1 gelöst (erster Klick auf „Prüfen“ nach Klick in den Editor)');
+  const geloest = await bis(async () => { const a = await lies(p, 'inf-mb/v01/aufg'); return a && a['w-eigene']; }, 120000, 400);
+  pruefe(!!geloest, 'Labor: Aufgabe w-eigene gelöst (erster Klick auf „Prüfen“ nach Klick in den Editor)');
   await laborTerminal(p);
 
-  /* Labor, Werkzeugkasten: automatischer Runner (Bestandsfehler „erster Klick geht verloren“) */
-  await p.goto(BASIS + '/lektionen/v01-labor.html#a-werkzeugkasten');
-  await p.waitForSelector('#a-werkzeugkasten .k-runner--auto .cm-content', { timeout: 20000 });
-  await ersterKlickAusfuehren(p, p.locator('#a-werkzeugkasten .k-runner--auto').first(), 'Labor V01 (Werkzeugkasten)');
+  /* Labor, „Kurz erklärt“: automatischer Runner (Bestandsfehler „erster Klick geht verloren“) */
+  await p.goto(BASIS + '/lektionen/v01-labor.html#a-plan');
+  await p.locator('#a-plan .k-kurz > summary').click();
+  await p.waitForSelector('#a-plan .k-kurz .k-runner--auto .cm-content', { timeout: 20000 });
+  await ersterKlickAusfuehren(p, p.locator('#a-plan .k-kurz .k-runner--auto').first(), 'Labor V01 (Kurz erklärt)');
   sauber(A, 'Labor');
 
   /* Heute: Stand und „Weiter“ */
@@ -505,19 +506,19 @@ async function tutor() {
   const anfragen = [];
   const hoer = (r) => { if (r.url().endsWith('/api/tutor') && r.method() === 'POST') anfragen.push(r.postDataJSON()); };
   p.on('request', hoer);
-  await p.goto(BASIS + '/lektionen/v01-labor.html#t-1');
-  await p.waitForSelector('.a-task[data-id="tr-1"] .cm-content', { timeout: 20000 });
+  await p.goto(BASIS + '/lektionen/v01-labor.html#a-eigene');
+  await p.waitForSelector('.a-task[data-id="w-eigene"] .cm-content', { timeout: 20000 });
   await tutorOeffnen(p);
   await p.waitForSelector('#tutor-frage');
   pruefe(await p.evaluate(() => document.activeElement && document.activeElement.id === 'tutor-frage'), 'Tutor: Panel offen, Fokus im Eingabefeld');
   const schalter = p.locator('#tutor-code-schalter');
   if (await schalter.count() && !(await schalter.isChecked())) await schalter.check();
-  await p.fill('#tutor-frage', 'Warum brauche ich Anführungszeichen bei Gesamt?');
+  await p.fill('#tutor-frage', 'Warum brauche ich Anführungszeichen bei Meter pro Sekunde?');
   await p.click('.tutor-senden');
   const antwort = await p.waitForSelector('.tutor-verlauf .tutor-beitrag--tutor', { timeout: 20000 }).then(() => true, () => false);
   pruefe(antwort, 'Tutor: Antwort erscheint');
   const gesendet = anfragen[0] || {};
-  pruefe(gesendet.kontext && /Kinoabend|karten/.test(gesendet.kontext.code || '') && gesendet.kontext.lektion === 'V01', 'Tutor: Code der Aufgabe wurde mitgeschickt', gesendet.kontext ? { lektion: gesendet.kontext.lektion, aufgabe: gesendet.kontext.aufgabe, code: (gesendet.kontext.code || '').length + ' Zeichen' } : 'keine Anfrage');
+  pruefe(gesendet.kontext && /kmh/.test(gesendet.kontext.code || '') && gesendet.kontext.lektion === 'V01', 'Tutor: Code der Aufgabe wurde mitgeschickt', gesendet.kontext ? { lektion: gesendet.kontext.lektion, aufgabe: gesendet.kontext.aufgabe, code: (gesendet.kontext.code || '').length + ' Zeichen' } : 'keine Anfrage');
   const rest1 = await p.locator('.tutor-rest').innerText();
   await p.fill('#tutor-frage', 'Und was macht print?');
   await p.click('.tutor-senden');
@@ -528,8 +529,8 @@ async function tutor() {
   await p.keyboard.press('Escape');
   pruefe(await p.evaluate(() => document.querySelector('[data-app-slot="panel"]').hidden && !window.KursApp.panel.istOffen()), 'Tutor: Esc schließt das Panel');
   /* Labor bleibt bedienbar: Ausführen in der Aufgabe */
-  const aufgabe = p.locator('.a-task[data-id="tr-1"]');
-  await p.evaluate(() => window.KursEditor.setValue(document.querySelector('.a-task[data-id="tr-1"] textarea'), 'print("Kinoabend läuft")\n'));
+  const aufgabe = p.locator('.a-task[data-id="w-eigene"]');
+  await p.evaluate(() => window.KursEditor.setValue(document.querySelector('.a-task[data-id="w-eigene"] textarea'), 'print("Kinoabend läuft")\n'));
   await aufgabe.locator('.cm-content').click();
   await aufgabe.locator('button', { hasText: 'Ausführen' }).first().click();
   const lief = await bis(() => aufgabe.evaluate((a) => /Kinoabend läuft/.test(a.textContent.replace(a.querySelector('.a-editor') ? a.querySelector('.a-editor').textContent : '', ''))), 60000, 300);
@@ -554,7 +555,7 @@ async function tutor() {
 
   /* Freischaltung mit Kurscode (Server mit KURS_CODE): Hier antwortet der Server ohne Code mit 403 nur gespielt;
      die Freischaltung selbst läuft gegen die echte API (ohne KURS_CODE immer erfolgreich). */
-  await p.goto(BASIS + '/lektionen/v01-labor.html#t-1');
+  await p.goto(BASIS + '/lektionen/v01-labor.html#a-eigene');
   let einmal = true;
   await p.route('**/api/tutor', (r) => {
     if (einmal && r.request().method() === 'POST') { einmal = false; return r.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ fehler: 'freischaltung', meldung: 'Der Tutor ist für Teilnehmende des Kurses.' }) }); }
@@ -584,7 +585,7 @@ async function tutor() {
   await T.page.goto(BASIS + '/konto.html');
   await T.page.click('[data-konto-aktion="anmelden"]');
   await anmelden(T.page, NUTZER + '-ta');
-  await T.page.goto(BASIS + '/lektionen/v01-labor.html#t-1');
+  await T.page.goto(BASIS + '/lektionen/v01-labor.html#a-eigene');
   await tutorOeffnen(T.page);
   await T.page.fill('#tutor-frage', 'Ich heiße Anna Beispiel');
   await T.page.click('.tutor-senden');
@@ -594,7 +595,7 @@ async function tutor() {
   const dlg = await T.page.waitForSelector('dialog.ka-dialog[open]', { timeout: 8000 }).then(() => true, () => false);
   if (dlg) await T.page.locator('dialog.ka-dialog[open] button', { hasText: 'entfernen' }).first().click();
   await bis(async () => { const r = await T.ctx.request.get(BASIS + '/.auth/me', { maxRetries: 3 }).then((x) => x.json()); return !r.clientPrincipal; }, 15000);
-  await T.page.goto(BASIS + '/lektionen/v01-labor.html#t-1');
+  await T.page.goto(BASIS + '/lektionen/v01-labor.html#a-eigene');
   const reste = await T.page.evaluate(() => Object.keys(sessionStorage).filter((k) => k.startsWith('inf-mb-app:tutor:') && /Anna/.test(sessionStorage.getItem(k))));
   await tutorOeffnen(T.page);
   await T.page.waitForSelector('.tutor-anmelden', { timeout: 8000 }).catch(() => {});
@@ -615,7 +616,7 @@ async function tutor() {
   await T.ctx.close();
 
   const G = await kontext('Gast D');
-  await G.page.goto(BASIS + '/lektionen/v01-labor.html#t-1');
+  await G.page.goto(BASIS + '/lektionen/v01-labor.html#a-eigene');
   await tutorOeffnen(G.page);
   pruefe(await G.page.waitForSelector('.tutor-anmelden', { timeout: 8000 }).then(() => true, () => false), 'Tutor als Gast: Hinweis mit „Mit GitHub anmelden“');
   await G.page.keyboard.press('Escape');

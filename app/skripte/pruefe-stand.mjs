@@ -78,6 +78,22 @@ async function anhaengen(p, aufgabe, text) {
   await p.keyboard.insertText(text);
 }
 
+/* „Zeilen ordnen“ und „Fehlersuche“ kommen im Labor von Termin 01 nicht vor. Die Laufzeit kennt beide weiter (Fehlersuche steht in
+   Termin 04, gespeicherte Stände von Zeilen ordnen liegen in Konten), darum hängt die Prüfung hier eigene Probestationen in die Seite. */
+const PROBE_ZEILEN = '<section id="a-zeilen"><div class="a-task" data-a="parsons" data-id="w-parsons"><script type="application/json">' + JSON.stringify({
+  solution: ['minuten = float(input("Minuten: "))', 'stunden = minuten / 60', 'print("Stunden:", stunden)'],
+  distractors: ['stunden = minuten * 60', 'print("Stunden:", minuten)'], alts: [], ok: 'Genau die drei Symbole des Plans.'
+}) + '</script></div></section>';
+const PROBE_FEHLER = '<section id="a-fehler"><div class="k-mirror k-karte"><ol class="k-codelines" aria-label="Programm, Zeilen anklickbar">' +
+  ['preis = 24', 'personen = 3', 'anteil = preis * personen', 'print("Jeder zahlt:", Anteil)'].map((z, i) => `<li><button type="button" class="k-line"${i > 1 ? ` data-bug="z${i + 1}"` : ''}>${z}</button></li>`).join('') +
+  '</ol><div class="k-mirror__task"><button type="button" class="k-btn" data-mirror-check>Prüfen</button><p class="k-verdict" role="status" hidden></p><div data-mirror-after hidden><p>Aufgelöst.</p></div></div></div></section>';
+const probeAn = (p) => p.route('**/lektionen/v01-labor.html*', async (route) => {
+  const r = await route.fetch();
+  const text = await r.text();
+  await route.fulfill({ response: r, body: text.replace(/(<body\b[^>]*>)/, '$1' + PROBE_ZEILEN + PROBE_FEHLER) });
+});
+const probeAus = (p) => p.unroute('**/lektionen/v01-labor.html*');
+
 /* ─────────────────────────────────────────────────────────── code */
 async function code(k) {
   console.log('\n== Code-Aufgabe (code:<aufgabe>), Eingaben vorab');
@@ -248,6 +264,7 @@ const zeilenZustand = (p) => p.evaluate(() => {
 async function zeilen(k) {
   console.log('\n== Zeilen ordnen (zeilen:<aufgabe>)');
   const p = k.page;
+  await probeAn(p);
   await laborOeffnen(p, 'a-zeilen', 'w-parsons');
   const b = p.locator('.a-task[data-id="w-parsons"]');
   await b.locator('.a-p-pool .a-p-item').nth(1).click();
@@ -286,6 +303,7 @@ async function zeilen(k) {
   await p.reload();
   await b.locator('.a-p-item').first().waitFor({ timeout: 30000 });
   pruefe((await zeilenZustand(p)).ans.length === 0, 'Nach Neuladen ist das Programm leer');
+  await probeAus(p);
   sauber(k, 'Zeilen ordnen');
 }
 
@@ -557,7 +575,8 @@ async function ablaufSchalter(k) {
 async function fehlersuche(k) {
   console.log('\n== Fehlersuche (fehler:<Kennung des Inhalts>)');
   const p = k.page;
-  await laborOeffnen(p, 'a-fehler', 'w-xyz');
+  await probeAn(p);
+  await laborOeffnen(p, 'a-fehler', 'w-parsons');
   const m = p.locator('.k-mirror').first();
   await m.locator('.k-line').nth(2).click();
   await m.locator('.k-line').nth(3).click();
@@ -583,6 +602,7 @@ async function fehlersuche(k) {
   await m.locator('.k-line').first().waitFor({ timeout: 30000 });
   pruefe(await m.locator('.k-line[aria-pressed="true"]').count() === 0 && await m.locator('.k-line[data-locked]').count() === 0, 'Stand mit nicht vorhandener Zeile wird verworfen');
   await setze(p, schl, undefined);
+  await probeAus(p);
   sauber(k, 'Fehlersuche');
 }
 
@@ -799,6 +819,7 @@ async function konto() {
   console.log('\n== Angemeldet: Gerätewechsel (neuer Browser-Kontext, gleiche Testidentität)');
   const A = await kontext('Gerät A');
   const p = A.page;
+  await probeAn(p);
   await anmelden(p, NUTZER);
   await abgleichFertig(p);
   await laborOeffnen(p, 'a-eigene', 'w-eigene');
@@ -828,6 +849,7 @@ async function konto() {
 
   const B = await kontext('Gerät B');
   const q = B.page;
+  await probeAn(q);
   await anmelden(q, NUTZER);
   await abgleichFertig(q);
   await q.goto(LABOR + '#a-eigene');
