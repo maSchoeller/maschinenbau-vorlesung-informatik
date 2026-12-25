@@ -4,27 +4,58 @@ Stand 25.12.2026 · Vorschlag, noch nicht umgesetzt
 
 ## Kurz
 
-Heute stehen auf den 14 Programmierseiten 250 Einträge, je Termin 15 bis 21, verteilt auf vier Gruppen. Künftig sind es 137: je Termin 9 oder 10, eine Liste, Überschrift „Aufgaben“. Die Gruppen „Im Termin“, „Zu Hause weiter“, „Roboterwelt“ und „Extra“ fallen weg.
+Heute stehen auf den 14 Programmierseiten 250 Einträge, je Termin 15 bis 21, verteilt auf vier Gruppen. Künftig sind es 134: je Termin 9 oder 10, eine Liste, Überschrift „Aufgaben“. Die Gruppen fallen weg. Der Schwerpunkt liegt auf der Roboterwelt, der 3D-Welt und echten Python-Programmen.
 
 | Termin | 01 | 02 | 03 | 04 | 05 | 06 | 07 | 08 | 09 | 10 | 11 | 12 | 13 | 14 | Summe |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | heute | 18 | 17 | 21 | 20 | 19 | 17 | 19 | 19 | 18 | 18 | 17 | 17 | 15 | 15 | 250 |
-| künftig | 9 | 9 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 9 | 10 | 10 | 10 | 137 |
+| künftig | 9 | 9 | 10 | 10 | 10 | 9 | 10 | 10 | 10 | 10 | 9 | 9 | 10 | 9 | 134 |
 
 Ein Teil der alten Einträge waren gar keine Aufgaben, sondern Erklärungen („Genau so oft“), Quizseiten („Auftakt“, „Prüf dich“) und Werkzeugkästen. Daher kommt der Eindruck, dass alles zerstückelt ist.
 
-![Aufgabenliste von Termin 05: links heute, rechts der Vorschlag](bilder/aufgabenliste-vorher-nachher.png)
-
 ![Aufgabe 1 mit der Erklärung in der Karte](bilder/aufgabe-mit-erklaerung.png)
 
-## Regeln für jeden Termin
+## Was dieses Konzept ersetzt
 
-1. **9 oder 10 Aufgaben, eine Liste.** Kommt eine dazu, fällt eine andere weg.
-2. **Jeder Eintrag ist eine Aufgabe, an der man etwas tut.** Eine neue Erklärung steht aufklappbar in der Aufgabe, die sie braucht („Kurz erklärt“), höchstens eine je Aufgabe. Videos stehen zugeklappt am Ende der Aufgabe.
-3. **Im Großen und Ganzen von leicht nach schwer.** Die Sterne zeigen die Stufe. Mindestens vier Aufgaben haben ★1 oder ★2, die letzte hat ★4. Man darf springen.
-4. **Mindestens zwei Roboteraufträge**, einer davon als letzte Aufgabe.
-5. **Mindestens eine Klausurform je Termin:** Plan zeichnen, Plan in Code übertragen, Ablauf verfolgen oder Fehler finden. In drei Terminen hintereinander kommt jede Form vor.
-6. **Keine Aufgabe zweimal.** Bringt eine Aufgabe gegenüber den letzten beiden Terminen keinen neuen Gedanken, fällt sie weg.
+Im Bauplan `briefing/umbau-22-termine.md` stehen noch die Trennung „Im Termin / Zu Hause“, rund 8 Pflichtaufgaben, die alte Freigabe der Lösungen und die feste Reihenfolge in 01 bis 04. In diesen vier Punkten gilt künftig dieses Dokument. Der Bauplan wird bei der Umsetzung angepasst.
+
+## So ist ein Termin aufgebaut
+
+| Baustein | Anzahl | Was das ist |
+|---|---|---|
+| **Grundlagen** | 3 bis 4 | Leicht, ★1 oder ★2. Der neue Stoff, dazu Plan zeichnen, Plan in Code, Ablauf verfolgen, Fehler finden. Gern auch im Roboterlager. |
+| **Roboterwelt** | 2 | ★3 und ★4. Eine davon ist die letzte Aufgabe. |
+| **3D-Welt** | 1 bis 2 | Bauen mit dem neuen Stoff. Sobald gerechnet wird, am Bauteil: Volumen, Masse, Tragkraft. |
+| **Programme** | 2 bis 3 | Python ohne Kursbefehle: Eingabe, Verarbeitung, Ausgabe in der Konsole. |
+
+Das sind 9 oder 10 Aufgaben. Der Aufbau ist nur intern. Auf der Seite steht eine einzige Liste, grob von leicht nach schwer.
+
+Dazu fünf Regeln:
+
+1. Kommt eine Aufgabe dazu, fällt eine andere weg.
+2. Jeder Eintrag ist eine Aufgabe, an der man etwas tut. Eine neue Erklärung steht aufklappbar in der Aufgabe, die sie braucht („Kurz erklärt“), höchstens eine je Aufgabe. Videos stehen zugeklappt am Ende der Aufgabe.
+3. Je Termin mindestens eine Klausurform. In drei Terminen hintereinander kommt jede der vier Formen vor.
+4. Jedes Programm liest etwas ein und gibt ein Ergebnis aus. Reine Rechenschnipsel zählen nicht als Programm.
+5. Keine Aufgabe zweimal, und keine Aufgabe, die man in jedem Lehrbuch findet, wenn sie sich genauso gut mit Roboter oder Bauteil stellen lässt.
+
+## Die 3D-Welt wird ausgebaut
+
+Heute gibt es vier 3D-Aufgaben in 14 Terminen, und bauen kann man nur runde Teile. Wer in einer Schleife baut, muss dafür eine Zeile schreiben, die mit dem Stoff nichts zu tun hat:
+
+```python
+reihe = vereinige(reihe, verschiebe(zylinder(10, 30), 25 * i))   # heute
+setze(zylinder(10, 30), 25 * i, 0, 0)                            # künftig
+```
+
+Zwei neue Kursbefehle genügen: `quader(breite, tiefe, höhe)` und `setze(teil, x, y, z)`. Damit stellt man Teile in die Welt, so wie man den Roboter fahren lässt. `zeige()` ohne Angabe zeigt alles, was steht. Die alten Befehle bleiben gültig.
+
+Worauf es beim Einbauen ankommt: Jeder Lauf beginnt mit einer leeren Welt, sonst steht beim zweiten „Ausführen“ alles doppelt. Eine leere Welt gibt einen verständlichen Hinweis statt eines Fehlers. Ein Quader sitzt mittig auf x und y wie der Zylinder; das erklärt die erste Aufgabe, die ihn braucht.
+
+Alle neuen 3D-Aufgaben für 05 bis 14 und eine für 16 habe ich als Lösung geschrieben, laufen lassen und mit der 3D-Ansicht des Kurses gerendert. Als Aufgabe auf der Kursseite liefen sie noch nicht. Die Programme liegen in `briefing/3d-proben/`.
+
+![Ergebnisse der neuen 3D-Aufgaben](bilder/3d-aufgaben.png)
+
+Noch zu bauen: „Schritt für Schritt“ soll zeigen, wie die Szene mit jedem `setze` wächst. Farben für Bauteile fehlen ebenfalls. Sie wären schön, sind aber nicht nötig.
 
 ## Was sich sonst ändert
 
@@ -46,7 +77,9 @@ Ein Teil der alten Einträge waren gar keine Aufgaben, sondern Erklärungen („
 
 ### Termin 01 bis 04 (schon gehalten)
 
-Hier würde ich nur streichen und ordnen. Aufgabenstellungen bleiben, wie sie sind, gelöste Aufgaben bleiben gelöst. Angepasst werden nur Einleitungen und Verweise, die auf gestrichene Stationen zeigen. Das vorgerechnete Beispiel steht künftig aufklappbar in „Plan zeichnen“. Die Karten des Werkzeugkastens verteilen sich auf die Aufgaben, die sie brauchen.
+Hier würde ich nur streichen und ordnen, keine neuen 3D-Aufgaben. Grundlagen, Programme und zwei Roboteraufträge sind schon da. Neue Aufgaben für gehaltene Termine würden kaum noch bearbeitet, und die Arbeit ist in 05 bis 14 besser angelegt. Die 3D-Welt beginnt damit in Termin 05.
+
+Aufgabenstellungen bleiben, gelöste Aufgaben bleiben gelöst. Angepasst werden nur Einleitungen und Verweise auf gestrichene Stationen. Das vorgerechnete Beispiel steht künftig aufklappbar in „Plan zeichnen“.
 
 | | 01 | 02 | 03 | 04 |
 |---|---|---|---|---|
@@ -63,210 +96,213 @@ Hier würde ich nur streichen und ordnen. Aufgabenstellungen bleiben, wie sie si
 
 Weg in allen vieren: Zeilen ordnen, das erste „Fehler finden“, beide Knobelaufgaben. Außerdem in 01 Kinoabend, Ausgabe vorhersagen, Rechteck; in 02 Gutschein, Paketporto; in 03 Paketporto, Blitzer (übt dasselbe wie „Grenzen testen“), Wellendurchmesser, Schraubenbestellung, Bergbahn; in 04 Wahrheitstabelle, Druck prüfen, Kassenzettel, Münzautomat.
 
-### Termin 05: for
+### Termin 05 bis 14
 
-| | Aufgabe | Sterne | Neu darin |
-|---|---|---|---|
-| 1 | Der erste Auftrag (Roboter) | ★1 | Erklärung zu `for i in range` |
-| 2 | Wochenschritte | ★1 | Erklärung zum Aufsummieren |
-| 3 | Treppe in 3D | ★2 | |
-| 4 | Pakete zählen (Roboter) | ★2 | Erklärung zu `if` ohne `else` |
-| 5 | Sparplan (Plan in Code) | ★2 | |
-| 6 | Zähl etwas aus deinem Leben | ★2 | |
-| 7 | Wärmster Tag | ★2 | |
-| 8 | Slalom (Roboterauftrag) | ★3 | |
-| 9 | Bits einlesen | ★3 | |
-| 10 | Die größte Lücke (Roboterauftrag) | ★4 | |
+Auftakt, „Prüf dich“ und die Werkzeugkästen entfallen überall. Unter jeder Liste steht, was sonst noch wegfällt.
 
-Weg: Auftakt, Prüf dich, Papier falten, Klausurauswertung, Bis zur Wand, Reiskörner.
+#### Termin 05: for
 
-### Termin 06: Schleife in Schleife
+| | Art | Aufgabe | Sterne | Neu darin |
+|---|---|---|---|---|
+| 1 | Grundlage | Der erste Auftrag (Roboter) | ★1 | Erklärung zu `for i in range` |
+| 2 | Grundlage | Wochenschritte (Lücken) | ★1 | Erklärung zum Aufsummieren |
+| 3 | Grundlage | Pakete zählen (Roboter) | ★2 | Erklärung zu `if` ohne `else` |
+| 4 | Grundlage | Sparplan (Plan in Code) | ★2 |  |
+| 5 | **3D** | Treppe | ★2 | mit `setze` statt `vereinige(verschiebe(…))` |
+| 6 | Programm | Wärmster Tag | ★2 |  |
+| 7 | **3D** | Stufenpyramide: Was wiegt sie? | ★3 | **neu**, Stufenzahl eingeben (1 bis 7), bauen, Masse aufsummieren |
+| 8 | **Roboter** | Slalom | ★3 |  |
+| 9 | Programm | Bits einlesen | ★3 |  |
+| 10 | **Roboter** | Die größte Lücke | ★4 |  |
 
-| | Aufgabe | Sterne | Neu darin |
-|---|---|---|---|
-| 1 | Countdown reparieren (Fehler finden) | ★1 | Erklärung zur Schrittweite |
-| 2 | Säulenreihe in 3D | ★2 | |
-| 3 | Dosenpyramide | ★2 | |
-| 4 | Sitznummern (Ablauf verfolgen) | ★2 | Erklärung zu Schleife in Schleife |
-| 5 | Einmaleins-Tafel (Plan zeichnen) | ★2 | |
-| 6 | Durchläufe zählen | ★2 | |
-| 7 | Die Halle streichen (Roboter) | ★3 | |
-| 8 | Negativ (Roboterauftrag) | ★3 | |
-| 9 | Ausflugsbudget | ★4 | |
-| 10 | Treppe aus Farbfeldern (Roboterauftrag) | ★4 | |
+Weg: Zähl etwas aus deinem Leben (zu beliebig), Papier falten, Klausurauswertung, Bis zur Wand, Reiskörner.
 
-Weg: Auftakt, Prüf dich, Deine Flagge, Schachbrett, Händedruck-Runde, Pythagoras-Tripel.
+#### Termin 06: Schleife in Schleife
 
-### Termin 07: Funktionen
+| | Art | Aufgabe | Sterne | Neu darin |
+|---|---|---|---|---|
+| 1 | Grundlage | Countdown reparieren (Fehler finden) | ★1 | Erklärung zur Schrittweite |
+| 2 | Grundlage | Sitznummern (Ablauf verfolgen) | ★2 | Erklärung zu Schleife in Schleife |
+| 3 | Grundlage | Einmaleins-Tafel (Plan zeichnen) | ★2 |  |
+| 4 | **3D** | Leiter | ★2 | **neu**, Sprossen mit Schrittweite: `range(30, 271, 40)` |
+| 5 | Programm | Dosenpyramide | ★2 |  |
+| 6 | **3D** | Säulenhalle mit Dach | ★3 | **neu**, Reihen und Spalten eingeben |
+| 7 | **Roboter** | Die Halle streichen | ★3 |  |
+| 8 | Programm | Ausflugsbudget | ★4 |  |
+| 9 | **Roboter** | Treppe aus Farbfeldern | ★4 |  |
 
-| | Aufgabe | Sterne | Neu darin |
-|---|---|---|---|
-| 1 | Dreh dich um (Roboter) | ★1 | Erklärung zu `def` |
-| 2 | Geh so weit (Roboter) | ★2 | Erklärung zum Parameter |
-| 3 | Spielstand | ★1 | Erklärung zu `return` |
-| 4 | Funktionsaufruf verfolgen | ★2 | |
-| 5 | Was kostet der Ausflug? | ★2 | |
-| 6 | Passt die Summe (Fehler finden) | ★2 | |
-| 7 | Hindernisse umfahren (Roboterauftrag) | ★3 | |
-| 8 | Museumskasse (Plan zeichnen) | ★3 | ohne Rabatt, den übt schon Aufgabe 5 |
-| 9 | Primzahlen ohne Rest | ★3 | |
-| 10 | Spirale (Roboterauftrag) | ★4 | |
+Weg: Säulenreihe in 3D (steckt in der Säulenhalle), Durchläufe zählen, Negativ (schwächster Roboterauftrag), Deine Flagge, Schachbrett, Händedruck-Runde, Pythagoras-Tripel.
 
-Weg: Auftakt, Prüf dich, Zeit in Sekunden, Hin und zurück, Stromtarif, Wann läuft der Zähler über?
+#### Termin 07: Funktionen
 
-### Termin 08: Funktionen, Text und Rest
+| | Art | Aufgabe | Sterne | Neu darin |
+|---|---|---|---|---|
+| 1 | Grundlage | Dreh dich um (Roboter) | ★1 | Erklärung zu `def` |
+| 2 | Grundlage | Geh so weit (Roboter) | ★2 | Erklärung zum Parameter |
+| 3 | Grundlage | Spielstand (Lücken) | ★1 | Erklärung zu `return` |
+| 4 | Grundlage | Funktionsaufruf verfolgen (Ablauf) | ★2 |  |
+| 5 | **3D** | Tisch mit vier Beinen | ★2 | **neu**, eine Funktion `bein(x, y)`, vier Aufrufe |
+| 6 | Programm | Angebot für Drehteile | ★2 | **neu**, Stückzahl und Maße eingeben, Masse und Materialkosten ausgeben |
+| 7 | **3D** | Hantel nach Maß: Was wiegt sie? | ★3 | **neu**, eine Funktion baut, die Funktion für die Masse kommt aus Aufgabe 6 |
+| 8 | Programm | Museumskasse (mit Plan) | ★3 | ohne Rabatt |
+| 9 | **Roboter** | Hindernisse umfahren | ★3 |  |
+| 10 | **Roboter** | Spirale | ★4 |  |
 
-| | Aufgabe | Sterne | Neu darin |
-|---|---|---|---|
-| 1 | Bonus zu den Punkten (Fehler finden) | ★1 | Erklärung zu `int` und `str` |
-| 2 | Zwei Plätze für einen Namen (Ablauf verfolgen) | ★2 | Erklärung zu Namen in Funktionen |
-| 3 | Schraube in 3D | ★2 | |
-| 4 | Gerade Zahlen zählen (Plan in Code) | ★2 | Erklärung zum Rest mit `%` |
-| 5 | Prüfziffer als Funktion | ★2 | verbindet Theorie und Programmieren |
-| 6 | Schilder sortieren (Roboter) | ★3 | |
-| 7 | Wegweiser (Roboterauftrag) | ★3 | |
-| 8 | Schaltjahr | ★3 | Erklärung: Funktion ruft Funktion |
-| 9 | Wecker | ★4 | |
-| 10 | Kacheln mit Rest (Roboterauftrag) | ★4 | |
+Weg: Was kostet der Ausflug? (dafür das Angebot), Passt die Summe, Primzahlen ohne Rest, Zeit in Sekunden, Hin und zurück, Stromtarif, Wann läuft der Zähler über?.
 
-Weg: Auftakt, Prüf dich, Gerecht teilen, Bonuskarte, Quersumme, Vollkommene Zahlen.
+#### Termin 08: Funktionen, Text und Rest
 
-### Termin 09: Zufall und Zerlegen
+| | Art | Aufgabe | Sterne | Neu darin |
+|---|---|---|---|---|
+| 1 | Grundlage | Bonus zu den Punkten (Fehler finden) | ★1 | Erklärung zu `int` und `str` |
+| 2 | Grundlage | Zwei Plätze für einen Namen (Ablauf verfolgen) | ★2 | Erklärung zu Namen in Funktionen |
+| 3 | Grundlage | Gerade Zahlen zählen (Plan in Code) | ★2 | Erklärung zum Rest mit `%` |
+| 4 | Grundlage | Schilder sortieren (Roboter) | ★2 |  |
+| 5 | **3D** | Schraube | ★2 | die Funktion gibt weiter ein Teil zurück, `setze` stellt zwei davon auf |
+| 6 | Programm | Artikelnummer prüfen | ★2 | „Prüfziffer als Funktion“ mit Eingabe und Meldung |
+| 7 | **3D** | Mauer im Verband | ★3 | **neu**, jede zweite Reihe versetzt: `nummer % 2` |
+| 8 | **Roboter** | Wegweiser | ★3 |  |
+| 9 | Programm | Wecker | ★4 |  |
+| 10 | **Roboter** | Kacheln mit Rest | ★4 |  |
 
-| | Aufgabe | Sterne | Neu darin |
-|---|---|---|---|
-| 1 | Saugroboter | ★2 | Erklärung zu `random.randint` |
-| 2 | Der Zufall entscheidet | ★2 | |
-| 3 | Einkauf zerlegen | ★2 | Erklärung zum Zerlegen in Funktionen |
-| 4 | Ein Tipp | ★1 | |
-| 5 | Schere, Stein, Papier (Plan zeichnen) | ★2 | |
-| 6 | Münzwurf-Duell | ★2 | |
-| 7 | Der Würfel klemmt (Fehler finden) | ★2 | neue kurze Aufgabe, sonst fehlt „Fehler finden“ von 09 bis 11 |
-| 8 | Irrfahrt (Roboterauftrag) | ★3 | |
-| 9 | Wie oft kommt ein Pasch? | ★3 | |
-| 10 | Bunt ohne Nachbarn (Roboterauftrag) | ★4 | |
+Weg: Schaltjahr, Gerecht teilen, Bonuskarte, Quersumme, Vollkommene Zahlen.
 
-Weg: Auftakt, Prüf dich, Zahlenraten Teil 1, Würfelraten, Tombola, Hoch ohne Mal, Würfelduell mit Pasch.
+#### Termin 09: Zufall und Zerlegen
 
-### Termin 10: Zahlenraten
+| | Art | Aufgabe | Sterne | Neu darin |
+|---|---|---|---|---|
+| 1 | Grundlage | Ein Tipp (Lücken) | ★1 | Erklärung zu `random.randint` |
+| 2 | Grundlage | Saugroboter (Roboter) | ★2 |  |
+| 3 | Grundlage | Schere, Stein, Papier (Plan zeichnen) | ★2 |  |
+| 4 | Grundlage | Der Würfel klemmt (Fehler finden) | ★2 | **neu**, kurz |
+| 5 | Programm | Einkauf zerlegen (Plan in Code) | ★2 | Erklärung zum Zerlegen in Funktionen |
+| 6 | Programm | Münzwurf-Duell | ★2 |  |
+| 7 | **3D** | Zufallsstadt | ★3 | **neu**, 30 Häuser im Maßstab 1:1000, höchstes finden |
+| 8 | Programm | Wie oft kommt ein Pasch? | ★3 |  |
+| 9 | **Roboter** | Irrfahrt | ★3 |  |
+| 10 | **Roboter** | Bunt ohne Nachbarn | ★4 |  |
 
-| | Aufgabe | Sterne | Neu darin |
-|---|---|---|---|
-| 1 | Raten, bis es stimmt | ★1 | Erklärung zu `while` mit Eingabe |
-| 2 | Versuche zählen | ★2 | Erklärung zum Mitzählen |
-| 3 | Dein Spiel verfolgen (Ablauf verfolgen) | ★2 | |
-| 4 | Wärmer, kälter | ★2 | |
-| 5 | Dein Spiel | ★3 | |
-| 6 | Kopfrechentrainer | ★3 | Erklärung „Noch einmal?“ |
-| 7 | Würfeln bis zur Gefahr | ★3 | Vorhersage zu `and` |
-| 8 | Immer an der rechten Wand (Roboterauftrag) | ★3 | |
-| 9 | Der Rechner rät (Plan in Code) | ★3 | |
-| 10 | Container an den Platz (Roboterauftrag) | ★4 | |
+Weg: Der Zufall entscheidet (zu beliebig), Zahlenraten Teil 1, Würfelraten, Tombola, Hoch ohne Mal, Würfelduell mit Pasch.
 
-Weg: Auftakt, Prüf dich, Sieben Versuche, Noch einmal?, Bankautomat.
+#### Termin 10: Zahlenraten
 
-### Termin 11: Geheimbotschaften
+| | Art | Aufgabe | Sterne | Neu darin |
+|---|---|---|---|---|
+| 1 | Grundlage | Raten, bis es stimmt | ★1 | Erklärung zu `while` mit Eingabe |
+| 2 | Grundlage | Versuche zählen | ★2 | Erklärung zum Mitzählen |
+| 3 | Grundlage | Dein Spiel verfolgen (Ablauf verfolgen) | ★2 |  |
+| 4 | Grundlage | Wärmer, kälter (Roboter) | ★2 |  |
+| 5 | **3D** | Palette beladen | ★3 | **neu**, zwei Gründe zum Aufhören: Last und Höhe; Erklärung zu `and` |
+| 6 | Programm | Dein Spiel | ★3 |  |
+| 7 | Programm | Kopfrechentrainer | ★3 | Erklärung „Noch einmal?“ |
+| 8 | Programm | Der Rechner rät (Plan in Code) | ★3 |  |
+| 9 | **Roboter** | Immer an der rechten Wand | ★3 |  |
+| 10 | **Roboter** | Container an den Platz | ★4 |  |
 
-| | Aufgabe | Sterne | Neu darin |
-|---|---|---|---|
-| 1 | Botschaft einsammeln (Roboter) | ★1 | |
-| 2 | Löffelsprache | ★2 | Erklärung zu `for zeichen in text` |
-| 3 | Buchstaben zählen (Plan in Code) | ★2 | |
-| 4 | Ein Buchstabe weiter | ★2 | Erklärung zu `ord` und `chr` |
-| 5 | Verschlüsseln und tauschen | ★3 | `verschiebe` selbst schreiben; Nachricht mit dem Nachbarn tauschen |
-| 6 | Geknackt | ★3 | |
-| 7 | Fahrplan als Text (Roboterauftrag) | ★3 | |
-| 8 | Schlüssel automatisch finden | ★4 | |
-| 9 | Geheimer Fahrplan (Roboterauftrag) | ★4 | |
+Weg: Würfeln bis zur Gefahr (den Gedanken übernimmt die Palette), Sieben Versuche, Noch einmal?, Bankautomat.
 
-Weg: Auftakt, Prüf dich, Deine Botschaft, Verschlüsselte Schilder, Bits mit XOR, Schlüsselwort.
+#### Termin 11: Geheimbotschaften
 
-### Termin 12: Auffrischer und Listen
+| | Art | Aufgabe | Sterne | Neu darin |
+|---|---|---|---|---|
+| 1 | Grundlage | Botschaft einsammeln (Roboter) | ★1 |  |
+| 2 | Grundlage | Buchstaben zählen (Plan in Code) | ★2 | Erklärung zu `for zeichen in text` |
+| 3 | Grundlage | Ein Buchstabe weiter (Lücken) | ★2 | Erklärung zu `ord` und `chr` |
+| 4 | **3D** | Dein Name als Skyline | ★2 | **neu**, A wird 1 hoch, Z wird 26 hoch |
+| 5 | Programm | Verschlüsseln und tauschen | ★3 | `verschiebe` selbst schreiben; mit dem Nachbarn tauschen |
+| 6 | Programm | Geknackt | ★3 | Geheimtext wird eingegeben |
+| 7 | **Roboter** | Fahrplan als Text | ★3 |  |
+| 8 | Programm | Schlüssel automatisch finden | ★4 |  |
+| 9 | **Roboter** | Geheimer Fahrplan | ★4 |  |
 
-| | Aufgabe | Sterne | Neu darin |
-|---|---|---|---|
-| 1 | Auffrischer auf Papier | ★1 | |
-| 2 | Begrenzte Versuche | ★2 | startet mit dem fertigen Spiel aus Termin 10 |
-| 3 | Noch einmal und Bestwert (Plan zeichnen) | ★2 | |
-| 4 | Code zum Plan | ★2 | |
-| 5 | Liste lesen und ändern | ★2 | Erklärung zu Liste und Index |
-| 6 | Liste verfolgen (Ablauf verfolgen) | ★1 | |
-| 7 | Erste und letzte Note (Fehler finden) | ★2 | |
-| 8 | Einsen zählen | ★3 | |
-| 9 | Farbtabelle (Roboterauftrag) | ★3 | |
-| 10 | Bestand je Gang (Roboterauftrag) | ★4 | |
+Weg: Löffelsprache, Deine Botschaft, Verschlüsselte Schilder, Bits mit XOR, Schlüsselwort.
 
-Weg: Werkzeugkasten, Dein Spiel laden, Dein Spiel verfolgen (gab es schon in 10), Wahrheitstabelle, Bestzeit mit for, Der Schnitt des Computers.
+#### Termin 12: Auffrischer und Listen
 
-### Termin 13: Listen durchgehen
+| | Art | Aufgabe | Sterne | Neu darin |
+|---|---|---|---|---|
+| 1 | Programm | Begrenzte Versuche | ★2 | startet mit dem fertigen Spiel aus Termin 10, zum Wiederreinkommen |
+| 2 | Grundlage | Liste verfolgen (Ablauf verfolgen) | ★1 | Erklärung zu Liste und Index |
+| 3 | Grundlage | Liste lesen und ändern | ★2 |  |
+| 4 | Grundlage | Erster und letzter Messwert (Fehler finden) | ★2 | Durchmesser statt Noten |
+| 5 | **3D** | Buchse nach Maßliste | ★2 | **neu**, ein Maß in der Liste ändern, das Teil ändert sich |
+| 6 | Grundlage | Noch einmal und Bestwert (Plan zeichnen) | ★2 |  |
+| 7 | Programm | Noch einmal und Bestwert: Programm zum Plan | ★3 |  |
+| 8 | **Roboter** | Farbtabelle | ★3 |  |
+| 9 | **Roboter** | Bestellung ausliefern | ★4 | **neu**, die Liste steuert, wie viele Pakete in welchen Gang kommen |
 
-| | Aufgabe | Sterne | Neu darin |
-|---|---|---|---|
-| 1 | Liste durchgehen von Hand (Ablauf verfolgen) | ★1 | Erklärung zur Schleife über eine Liste |
-| 2 | Durchschnitt der Noten (Plan zeichnen) | ★2 | |
-| 3 | Code zum Plan: Durchschnitt | ★2 | Erklärung ohne die fertige Lösung |
-| 4 | Würfe sammeln | ★1 | Erklärung zu `append` |
-| 5 | Sechsen zählen (Plan in Code) | ★2 | |
-| 6 | Das größte Element (Fehler finden) | ★2 | Erklärung zum Merker |
-| 7 | Kleinste und größte Temperatur | ★3 | |
-| 8 | Die längste Serie | ★3 | |
-| 9 | Der vollste Gang (Roboterauftrag) | ★3 | Zählfunktion ist vorgegeben |
-| 10 | Denselben Weg zurück (Roboterauftrag) | ★4 | |
+Weg: Bestand je Gang (fast gleich wie der Auftrag in 13), Auffrischer auf Papier (die Theorieseite frischt schon auf), Einsen zählen, Dein Spiel laden, Dein Spiel verfolgen, Wahrheitstabelle, Bestzeit mit for, Der Schnitt des Computers.
 
-Weg: Werkzeugkasten, Summe verfolgen, Nächstes Wort, Fehler im Durchschnitt, Der zweitgrößte Wert.
+#### Termin 13: Listen durchgehen
 
-### Termin 14: Listen und Funktionen
+| | Art | Aufgabe | Sterne | Neu darin |
+|---|---|---|---|---|
+| 1 | Grundlage | Liste durchgehen von Hand (Ablauf verfolgen) | ★1 | Erklärung zur Schleife über eine Liste |
+| 2 | Grundlage | Würfe sammeln (Lücken) | ★1 | Erklärung zu `append` |
+| 3 | Grundlage | Mittlerer Durchmesser (Plan zeichnen) | ★2 | Messreihe statt Noten, Werte werden eingelesen |
+| 4 | Grundlage | Das größte Element (Fehler finden) | ★2 | Erklärung zum Merker |
+| 5 | Programm | Mittlerer Durchmesser: Programm zum Plan | ★2 |  |
+| 6 | **3D** | Bolzen sortieren: Gut oder Ausschuss | ★3 | **neu**, zwei Reihen, gute Maße in eine zweite Liste |
+| 7 | Programm | Kleinste und größte Temperatur | ★3 |  |
+| 8 | Programm | Die längste Serie | ★3 | Werte werden eingegeben |
+| 9 | **Roboter** | Der vollste Gang | ★3 | Zählfunktion ist vorgegeben |
+| 10 | **Roboter** | Denselben Weg zurück | ★4 | Schleife rückwärts über die Liste ist vorgegeben, sie kommt erst in 14 |
 
-| | Aufgabe | Sterne | Neu darin |
-|---|---|---|---|
-| 1 | Zählliste verfolgen (Ablauf verfolgen) | ★1 | Erklärung zur Zählliste |
-| 2 | Würfelstatistik | ★2 | Erklärung zur Schleife über den Index |
-| 3 | Schwankung | ★1 | Erklärung: Funktion mit einer Liste |
-| 4 | Werte über der Grenze (Plan in Code) | ★2 | |
-| 5 | Liste in der Funktion (Ablauf verfolgen) | ★2 | |
-| 6 | Gestufte Welle in 3D | ★2 | |
-| 7 | Balkendiagramm (Roboterauftrag) | ★3 | |
-| 8 | Die Liste umdrehen | ★3 | |
-| 9 | Glätten | ★3 | |
-| 10 | Stapel sortieren (Roboterauftrag) | ★4 | |
+Weg: Sechsen zählen, Summe verfolgen, Nächstes Wort, Fehler im Durchschnitt, Der zweitgrößte Wert.
 
-Weg: Werkzeugkasten, Plan zur Würfelstatistik, Mittelwert (steht fertig in der Theorie), Funktion von Hand, Fehler in der Würfelstatistik.
+#### Termin 14: Listen und Funktionen
+
+| | Art | Aufgabe | Sterne | Neu darin |
+|---|---|---|---|---|
+| 1 | Grundlage | Zählliste verfolgen (Ablauf verfolgen) | ★1 | Erklärung zur Zählliste |
+| 2 | Grundlage | Schwankung | ★1 | Erklärung: Funktion mit einer Liste |
+| 3 | Grundlage | Werte über der Grenze (Plan in Code) | ★2 |  |
+| 4 | Grundlage | Liste in der Funktion (Ablauf verfolgen) | ★2 | Erklärung zur Schleife über den Index |
+| 5 | Programm | Würfelstatistik | ★2 | Anzahl eingeben, der Rechner würfelt, Auszählung ausgeben |
+| 6 | **3D** | Welle bauen und wiegen | ★3 | **erweitert**: Bauen wie bisher, dazu eine Funktion für die Masse mit zwei Listen |
+| 7 | Programm | Messreihe glätten | ★3 | „Glätten“ mit Eingabe und Ausgabe |
+| 8 | **Roboter** | Balkendiagramm | ★3 |  |
+| 9 | **Roboter** | Stapel sortieren | ★4 |  |
+
+Weg: Die Liste umdrehen, Plan zur Würfelstatistik, Mittelwert (steht fertig in der Theorie), Funktion von Hand, Fehler in der Würfelstatistik.
 
 ## Zuschnitt für Termin 15 bis 22
 
 Das ist der Rahmen für den Bau. Titel und Einzelheiten dürfen sich dabei noch ändern, Zahl und Mischung nicht. Der Theorieteil dieser Termine bekommt Fragen, aber keine Programmieraufgaben.
 
+G = Grundlage, R = Roboter, 3D = 3D-Welt, P = Programm.
+
 | | 15 Messwerte | 16 Raster | 17 Automaten | 18 Schiffe 1 |
 |---|---|---|---|---|
-| 1 | ★1 Zeilen einer Datei zählen | ★1 Ergebnis in eine Datei schreiben | ★1 Ampel verfolgen (Ablauf) | ★1 Leeres Meer anlegen |
-| 2 | ★1 Datei in eine Liste lesen | ★2 Wochenbericht mit Diagramm | ★1 Ampel schalten | ★1 Meer anzeigen |
-| 3 | ★2 Mittelwert, Minimum, Maximum | ★1 Raster: ein Feld lesen und ändern | ★2 Drehkreuz (Plan zeichnen) | ★2 Ein Schiff setzen |
-| 4 | ★2 Temperaturkurve nach Vorlage | ★2 Raster ausgeben | ★2 Drehkreuz (Plan in Code) | ★2 Schuss einlesen |
-| 5 | ★2 Text statt Zahl (Fehler finden) | ★2 Zeile und Spalte (Ablauf) | ★2 Zustand ohne Ausgang (Fehler finden) | ★2 Treffer oder Wasser, Schiff bleibt verdeckt |
-| 6 | ★2 Ausreißer überspringen (Plan zeichnen) | ★2 Zeile und Spalte vertauscht (Fehler finden) | ★2 Getränkeautomat: bezahlen | ★2 Ein Schuss (Ablauf) |
-| 7 | ★3 Ausreißer: Code zum Plan | ★3 Volle Reihe finden (Plan in Code) | ★3 Getränkeautomat: Rückgeld, Abbruch | ★2 Schuss neben das Raster (Fehler finden) |
-| 8 | ★3 Roboter: Messfahrt | ★3 Roboter: Lagerplan aufnehmen | ★3 Roboter: suchen, bringen, zurück | ★3 Der Computer schießt, bis er trifft |
-| 9 | ★3 Zwei Maschinen vergleichen | ★3 Nachbarn zählen | ★3 Spielablauf: Start, Spiel, Ende | ★3 Roboter: zwei Schilder, ein Ziel |
-| 10 | ★4 Roboter: Wärmekarte | ★4 Roboter: Fahren nach Plan | ★4 Roboter: Nachtwache | ★4 Roboter: Suchgebiet |
+| 1 | G ★1 Zeilen einer Datei zählen | G ★1 Raster: ein Feld lesen und ändern | G ★1 Ampel verfolgen (Ablauf) | G ★1 Leeres Meer anlegen und anzeigen |
+| 2 | G ★1 Datei in eine Liste lesen | G ★2 Zeile und Spalte (Ablauf) | G ★1 Ampel schalten | G ★2 Ein Schiff setzen |
+| 3 | G ★2 Text statt Zahl (Fehler finden) | G ★2 Zeile und Spalte vertauscht (Fehler finden) | G ★2 Drehkreuz (Plan zeichnen) | G ★2 Ein Schuss (Ablauf) |
+| 4 | G ★2 Ausreißer überspringen (Plan zeichnen) | G ★2 Raster ausgeben | G ★2 Zustand ohne Ausgang (Fehler finden) | G ★2 Schuss neben das Raster (Fehler finden) |
+| 5 | P ★2 Messprotokoll: Mittelwert, Minimum, Maximum | 3D ★2 Höhenkarte | P ★2 Drehkreuz (Plan in Code) | P ★2 Schuss einlesen |
+| 6 | 3D ★2 Drehteil aus einer Maßdatei | P ★2 Wochenbericht in eine Datei schreiben | P ★3 Getränkeautomat mit Rückgeld und Abbruch | P ★2 Treffer oder Wasser |
+| 7 | P ★3 Ausreißer melden: Programm zum Plan | P ★3 Volle Reihe finden (Plan in Code) | 3D ★3 Baukran: greifen, heben, absetzen | 3D ★3 Das Meer in 3D |
+| 8 | P ★3 Zwei Maschinen vergleichen, mit Diagramm | 3D ★3 Hochregal: belegte und freie Plätze | P ★3 Spielablauf: Start, Spiel, Ende | P ★3 Der Computer versteckt ein Schiff, du suchst |
+| 9 | R ★3 Messfahrt | R ★3 Lagerplan aufnehmen | R ★3 Suchen, bringen, zurück | R ★3 Zwei Schilder, ein Ziel |
+| 10 | R ★4 Wärmekarte | R ★4 Fahren nach Plan | R ★4 Nachtwache | R ★4 Suchgebiet |
 
 | | 19 Schiffe 2 | 20 Schiffe 3 | 21 Schiffe 4 | 22 Klausurtraining |
 |---|---|---|---|---|
-| 1 | ★2 Fünf Schiffe ohne Doppelte | ★1 Wer macht was? (Code lesen) | ★1 Testplan für dein Spiel | ★1 Code lesen: Verzweigung |
-| 2 | ★2 Spielablauf (Plan zeichnen) | ★2 Hauptprogramm mit Zuständen | ★2 Spiel des Nachbarn testen | ★2 Ablauf verfolgen: Schleife |
-| 3 | ★1 Treffer mitzählen | ★2 Begrenzte Munition | ★2 Eine Funktion erklären | ★2 Ablauf verfolgen: Raster |
-| 4 | ★2 Spielen, bis alles versenkt ist | ★2 Restliche Schiffe (Plan in Code) | ★2 Spielzug (Ablauf) | ★2 Plan zeichnen |
-| 5 | ★2 Eingabe prüfen | ★2 Munition falsch gezählt (Fehler finden) | ★2 Spiel fertigstellen | ★2 Plan in Code: Zähler |
-| 6 | ★2 Schon beschossen | ★3 Hinweis „nah dran“ | ★3 Bestenliste mit mehreren Werten | ★2 Fehler finden: Schleife |
-| 7 | ★2 Spiel endet zu früh (Fehler finden) | ★3 Schiff der Länge 2 | ★3 Zehn Spiele auswerten | ★3 Fehler finden: Liste |
-| 8 | ★3 Bestwert in einer Datei merken | ★3 Roboter: Bergung nach Plan | ★3 Roboter: Zielscheibe malen | ★3 Plan in Code: Liste und Funktion |
-| 9 | ★3 Roboter: Meer abfahren | ★4 Länge 2 in beide Richtungen | ★4 Eigener Ausbau | ★3 Roboter: gemischter Auftrag |
-| 10 | ★4 Roboter: klug suchen | ★4 Roboter: ausweichen und bergen | ★4 Roboter: Großauftrag | ★4 Roboter: Abschlussfahrt |
+| 1 | G ★1 Treffer mitzählen | G ★1 Wer macht was? (Code lesen) | G ★1 Testplan für dein Spiel | G ★1 Code lesen: Verzweigung |
+| 2 | G ★2 Spielablauf (Plan zeichnen) | G ★2 Restliche Schiffe (Plan in Code) | G ★2 Spielzug (Ablauf) | G ★2 Ablauf verfolgen: Schleife und Raster |
+| 3 | G ★2 Spiel endet zu früh (Fehler finden) | G ★2 Munition falsch gezählt (Fehler finden) | G ★2 Spiel des Nachbarn testen | G ★2 Plan zeichnen |
+| 4 | G ★2 Fünf Schiffe ohne Doppelte | P ★2 Hauptprogramm mit Zuständen | G ★2 Eine Funktion erklären | G ★2 Fehler finden: Liste |
+| 5 | P ★2 Spielen, bis alles versenkt ist | G ★2 Begrenzte Munition | P ★2 Spiel fertigstellen | P ★2 Plan in Code: Zähler |
+| 6 | P ★2 Eingabe prüfen, auch schon beschossene Felder | 3D ★3 Ein Schiff aus Bauteilen, längs und quer | P ★3 Bestenliste mit mehreren Werten | P ★3 Plan in Code: Liste und Funktion |
+| 7 | 3D ★3 Trefferbild: versenkte Schiffe liegen tiefer | P ★3 Hinweis „nah dran“ | 3D ★3 Siegertreppchen aus der Bestenliste | P ★3 Ein ganzes Programm ohne Hilfe |
+| 8 | P ★3 Bestwert in einer Datei merken | R ★3 Bergung nach Plan | R ★3 Zielscheibe malen | 3D ★3 Baugruppe aus einer Stückliste |
+| 9 | R ★3 Meer abfahren | P ★4 Schiff der Länge 2 | P ★4 Eigener Ausbau | R ★3 Gemischter Auftrag |
+| 10 | R ★4 Klug suchen | R ★4 Ausweichen und bergen | R ★4 Großauftrag | R ★4 Abschlussfahrt |
 
 Zu beachten:
 
 - **Schiffe versenken ist eine Kette.** Wer Termin 18 verpasst, kommt in 19 nicht weiter. Darum startet jeder Termin auf Wunsch mit einem fertigen Zwischenstand. Ab 20 gibt es nur noch die Aufgabe, keine Anleitung Zeile für Zeile.
-- **Termin 21 ist auch Puffer.** Fehlt Zeit, entfallen zuerst Aufgabe 7 bis 9. Testen, Erklären und der eigene Ausbau lassen sich nicht automatisch prüfen. Diese Aufgaben hakt man selbst ab, und der Haken zählt.
-- **Termin 22** nimmt Klausurformen aus dem Vorrat der gestrichenen Aufgaben. Die Roboter kommen in der Klausur nicht vor.
+- **Termin 21 ist auch Puffer.** Fehlt Zeit, entfallen zuerst Bestenliste, Siegertreppchen und eigener Ausbau. Testen, Erklären und der eigene Ausbau lassen sich nicht automatisch prüfen. Diese Aufgaben hakt man selbst ab, und der Haken zählt.
+- **Termin 22** nimmt Klausurformen aus dem Vorrat der gestrichenen Aufgaben. Roboter und 3D kommen in der Klausur nicht vor.
 - **Neue Roboterbefehle** nur, wo der Stoff sie braucht: in 15 einer zum Messen (Temperatur des Feldes), in 16 zwei für die eigene Position (`zeile()` und `spalte()`). Sie werden wie bisher als Kursbefehle gekennzeichnet.
 - **Aufwand dämpfen:** Bei zwei Roboteraufträgen je Termin sind das 16 neue. Ab Termin 18 dürfen sie dasselbe Lager wiederverwenden.
 
@@ -276,17 +312,21 @@ Gestrichene Aufgaben verschwinden von den Seiten und werden nicht weiter gepfleg
 
 ## Was schiefgehen kann
 
+- **Roboter und 3D sind Übungsfelder, die Klausur ist es nicht.** Wer nur baut und fährt, hat Eingabe, Rechnung und Ausgabe zu wenig geübt. Darum bleiben die Klausurformen und die zwei bis drei Programme fest eingeplant.
+- **3D kann vom Stoff ablenken.** Koordinaten sind eine eigene Hürde. Jede 3D-Aufgabe zeigt deshalb vorab das fertige Bild, und nur eine Richtung ändert sich je Schleife.
+- **Mehr Neubau als gedacht.** Für 05 bis 14 entstehen 14 Aufgaben neu, einige weitere bekommen andere Werte oder eine Eingabe, dazu je Termin 15 bis 22 eine bis zwei in 3D.
 - **Weniger Karten, aber vollere Karten.** Das wäre keine Verbesserung. Dagegen steht Regel 2. Beim Umbau wird jede Aufgabe mit Erklärung im Browser bei 1180, 820 und 768 Pixeln angesehen.
-- **Die Schnellen sind früher fertig.** Für sie bleiben je Termin 3 bis 6 Aufgaben mit ★3 oder ★4. Mehr Vorrat auf der Seite würde wieder alle erschlagen.
+- **Die Schnellen sind früher fertig.** Für sie bleiben je Termin mindestens drei Aufgaben mit ★3 oder ★4. Mehr Vorrat auf der Seite würde wieder alle erschlagen.
 - **Manches wird nicht mehr geübt:** Überlauf und XOR als Programm, die Wahrheitstabelle mit 16 Zeilen aus 04 und ihre Wiederholung in 12. Die Tabelle mit acht Zeilen bleibt in 03. Für die Klausur kommt sie in Termin 22 noch einmal auf die Theorieseite.
 - **Termin 12** wird am stärksten umgebaut, „Liste lesen“ und „Liste ändern“ werden eine Aufgabe mit neuen Tests.
 
 ## Umsetzung
 
-1. Eine Liste statt vier Gruppen: Seitenaufbau, Zählung, Heute-Seite, Lösungsfreigabe, Auswertung, Tests.
-2. Termin 05 als Muster umbauen und ansehen.
-3. Termine 06 bis 14, danach 01 bis 04 (nur streichen und ordnen).
-4. Ablaufpläne für dich, Verweise und Dokumentation nachziehen, Gesamtprüfung.
-5. Termine 15 bis 22 entstehen gleich nach diesen Regeln.
+1. `quader` und `setze` einbauen, auch in „Schritt für Schritt“ und in den Hilfekarten.
+2. Eine Liste statt vier Gruppen: Seitenaufbau, Zählung, Heute-Seite, Lösungsfreigabe, Auswertung, Tests.
+3. Termin 05 als Muster umbauen und ansehen.
+4. Termine 06 bis 14, danach 01 bis 04 (nur streichen und ordnen).
+5. Ablaufpläne für dich, Verweise und Dokumentation nachziehen, Gesamtprüfung.
+6. Termine 15 bis 22 entstehen gleich nach diesen Regeln.
 
 Termin 05 wird frühestens am 12.01.2027 freigegeben. Die Heute-Seite lädt aber schon vorher zum Hineinschauen ein. Vor dem Umbau prüfe ich deshalb, ob es in 05 bis 14 gespeicherte Lösungen gibt. Aufgaben, deren Inhalt sich ändert, bekommen eine neue Kennung, damit keine alte Lösung in einer neuen Aufgabe auftaucht.
