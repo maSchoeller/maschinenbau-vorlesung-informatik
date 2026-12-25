@@ -68,6 +68,17 @@ html.teiler-zu .l-lese { visibility: hidden; }
 .l-lese > * + * { margin-top: var(--k-block-gap); }
 .l-lese > .l-task__head { margin-bottom: var(--sp-3); }
 .l-lese .l-task__title { font-size: var(--fs-md); }
+/* Zielbild einer 3D-Aufgabe: klein genug, dass Auftrag und Bild zusammen sichtbar bleiben */
+.l-ziel { margin-inline: 0; margin-bottom: 0; }
+.l-ziel figcaption { font-size: var(--fs-sm); color: var(--k-muted); }
+.l-ziel img { display: block; width: 260px; margin-top: var(--sp-2); }
+/* „Kurz erklärt“ ist eine Karte zum Nachschlagen; der Baustein darin ist ihr unterer Teil, keine Karte in der Karte */
+.l-task details.k-kurz { margin: 0; padding: 0 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--karte); }
+.l-task details.k-kurz > summary { border-bottom: 0; }
+.l-task .k-kurz > .k-deep__body { padding: 0 0 16px; }
+.k-kurz .k-karte { --kr: 16px; margin: 16px -16px -16px; border-width: 1px 0 0; border-radius: 0 0 11px 11px; box-shadow: none; max-width: none; }
+/* In der schmalen Textspalte passt „Stopp“ nicht unter die Zahl; der gestrichelte Rahmen bleibt */
+.l-lese .b-kasten.is-stopp small { visibility: hidden; }
 .l-lese pre:not(:has(code)) { white-space: pre-wrap; }   /* Beispielausgaben und Plan in Worten brechen um, Code nicht */
 /* „gelöst“ steht schon im Kopf der Station; ein zweites Mal bricht der Titel um und schiebt den Text nach unten */
 .l-lese:has(> .l-task__head) .a-task__head > .a-badge { display: none; }
@@ -110,7 +121,7 @@ html.teiler-zu .l-lese { visibility: hidden; }
 .l-werk--editor > .l-unten { flex: 0 0 clamp(150px, 30%, 280px); }
 .l-werk--plan > .l-unten { flex: 0 0 clamp(120px, 26%, 260px); }
 /* 3D-Vorschau: Das Bauteil soll ohne Rollen zu sehen sein */
-.a-task[data-files*="bauteil3d"] .l-werk--editor > .l-unten { flex-basis: clamp(300px, 56%, 440px); }
+.a-task[data-files*="bauteil3d"] .l-werk--editor > .l-unten { flex-basis: clamp(270px, 48%, 440px); }
 /* Die Bühne richtet sich nach dem Fenster statt nach der Spaltenbreite, das Ausgabefeld wächst mit: Das Bauteil steht ganz da */
 .a-task[data-files*="bauteil3d"] .l-rollt .k-lauf__ausinnen { height: auto; max-height: none; overflow: visible; }
 .a-task[data-files*="bauteil3d"] .l-rollt .v3d__stage { aspect-ratio: auto; min-height: 0; height: clamp(165px, min(24vh, 40vh - 133px), 360px); }

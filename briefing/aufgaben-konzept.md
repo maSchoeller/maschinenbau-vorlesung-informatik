@@ -310,6 +310,17 @@ Zu beachten:
 
 Gestrichene Aufgaben verschwinden von den Seiten und werden nicht weiter gepflegt. Sie bleiben in der Versionsgeschichte. Eine Liste mit Titel und Fundstelle kommt in dieses Dokument, damit Termin 22 daraus schöpfen kann. Videos, deren Erklärung in eine Aufgabe wandert, wandern mit. Neu vertont wird nichts. Wo ein Begleittext auf einen alten Stationsnamen verweist, wird er angepasst.
 
+Fundstelle ist der letzte Stand vor dem Umbau, Commit `835517f`, Ordner `app/inhalte/vNN/labor/`:
+
+| Termin | Aufgabe | Dateien | Übt |
+|---|---|---|---|
+| 05 | Zähl etwas aus deinem Leben | `n-2.*` | `for`, zählen mit `if` |
+| 05 | Papier falten | `n-3.*` | `while`, verdoppeln und zählen |
+| 05 | Klausurauswertung | `tr-7.*` | zählen, Durchschnitt, Sonderfall 0 |
+| 05 | Bis zur Wand (Roboter) | `r-3.*` | `while frei()` |
+| 05 | Reiskörner auf dem Schachbrett | `k-2.*` | `while`, drei Werte zugleich |
+| 05 | Auftakt, Prüf dich | in `labor.mdx` | sieben Quizfragen |
+
 ## Was schiefgehen kann
 
 - **Roboter und 3D sind Übungsfelder, die Klausur ist es nicht.** Wer nur baut und fährt, hat Eingabe, Rechnung und Ausgabe zu wenig geübt. Darum bleiben die Klausurformen und die zwei bis drei Programme fest eingeplant.

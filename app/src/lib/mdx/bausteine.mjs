@@ -211,7 +211,7 @@ function videoZu(x) {
   const [kopf, ...rest] = ohneLeerraum(x.kinder);
   const titel = kopf.kinder.find((n) => istElement(n, 'h3'));
   const id = x.attrs.id;
-  x.attrs.id = undefined;
+  delete x.attrs.id;
   x.kinder = rest;
   return klappe(['Video: ', titel.kinder], x, { id });
 }
@@ -512,6 +512,13 @@ export function bausteine({ ordner = null, datei = 'MDX', dozent = null } = {}) 
     Kurz({ titel, kinder }) {
       if (!titel) throw new Error('<Kurz>: titel fehlt');
       return klappe('Kurz erklärt: ' + titel, alsKarten(kinder, false), { class: 'k-kurz' });
+    },
+
+    /* Zielbild einer 3D-Aufgabe: so sieht das Ergebnis aus. Datei: site/assets/img/3d/<datei>.webp (skripte/zielbilder.mjs) */
+    Zielbild({ datei: name, titel = 'So soll es aussehen', alt }) {
+      if (!alt) throw new Error(`<Zielbild datei="${name}">: alt fehlt`);
+      if (!/^v\d\d-[a-z0-9-]+$/.test(String(name)) || !fs.existsSync(path.join(SITE, 'assets', 'img', '3d', `${name}.webp`))) throw new Error(`<Zielbild datei="${name}">: Bild fehlt (node skripte/zielbilder.mjs ${name})`);
+      return h('figure', { class: 'l-ziel' }, h('figcaption', null, titel), h('img', { src: `../assets/img/3d/${name}.webp`, width: '520', height: '320', alt }));
     },
 
     /* Übung auf der Theorieseite: zählt zum Fortschritt, enthält genau eine <Aufgabe> */

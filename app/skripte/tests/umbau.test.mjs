@@ -72,6 +72,9 @@ test('Eine Liste: „Kurz erklärt“ ist zugeklappt, höchstens einmal je Aufga
   assert.equal(d.querySelector('summary').text, 'Kurz erklärt: for');
   assert.ok(!d.hasAttribute('open'));
   assert.match(d.querySelector('.k-deep__body').text, /Zählt von selbst/);
+  const film = seite(eine(1, '<Video name="v05-python" titel="for">\n\nText.\n\n</Video>\n\n'), eine(2)).querySelector('#p-1 details.k-deep');
+  assert.equal(film.querySelector('summary').text, 'Video: for');
+  assert.ok(film.querySelector('figure.k-video') && !film.querySelector('h3'));
   assert.throws(() => seite(eine(1, kurz + kurz), eine(2)), /höchstens eine Erklärung/);
   assert.throws(() => seite(eine(1, '<Kurz>\n\nX\n\n</Kurz>\n\n'), eine(2)), /titel fehlt/);
 });

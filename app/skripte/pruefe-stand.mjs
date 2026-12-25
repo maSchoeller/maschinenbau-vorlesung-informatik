@@ -627,9 +627,9 @@ async function vorhersage(k) {
   await setze(p, schl, undefined);
 
   /* Programmieren: Hier steht die Vorhersage neben dem Programm. „Zurücksetzen“ darf die Ausgabe nicht vorab zeigen. */
-  await p.goto(BASIS + '/lektionen/v05-labor.html#a-for');
+  await p.goto(BASIS + '/lektionen/v10-labor.html#a-raten');
   await p.reload();
-  const karte = p.locator('#a-for .k-karte--lauf', { has: p.locator('.k-predict') }).first();
+  const karte = p.locator('#a-raten .k-karte--lauf', { has: p.locator('.k-predict') }).first();
   await karte.locator('.cm-content').waitFor({ timeout: 30000 });
   const verdeckt = () => karte.locator('.k-runner__out').evaluate((o) => !o.textContent.trim() && o.getAttribute('data-leer') === 'Ausgabe nach deiner Antwort');
   const hoehe = () => karte.evaluate((e) => Math.round(e.getBoundingClientRect().height));

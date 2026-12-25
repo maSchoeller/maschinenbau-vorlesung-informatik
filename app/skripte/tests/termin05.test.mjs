@@ -14,30 +14,43 @@ const lerneinheit = lies(path.join(ordner, 'lerneinheit.mdx'));
 const labor = lies(path.join(ordner, 'labor.mdx'));
 const daten = (name) => JSON.parse(lies(path.join(ordner, 'lerneinheit', name)));
 
-test('Termin 05: Stationen in der Reihenfolge des Feinentwurfs, neun gezählte Aufgaben, fünf Extra', () => {
-  const stationen = [...labor.matchAll(/<(Station|Extra) id="([^"]+)"[^>]*?>/g)];
-  assert.deepEqual(stationen.map((m) => m[2]), ['a-auftakt', 'a-for', 'a-roboter', 'a-treppe', 'a-summe', 'a-luecken', 'a-wenn', 'a-pakete', 'a-eigene', 'a-check', 't-2', 'h-falten', 't-5', 't-7', 'x-wand', 'kn-1', 'kn-2']);
-  assert.deepEqual(stationen.filter((m) => m[1] === 'Extra').map((m) => m[2]), ['t-5', 't-7', 'x-wand', 'kn-1', 'kn-2']);
+test('Termin 05: zehn Aufgaben in einer Liste, von leicht nach schwer', () => {
+  const stationen = [...labor.matchAll(/<Station id="([^"]+)" titel="[^"]+" sterne="(\d)">([\s\S]*?)<\/Station>/g)];
   const ids = (text) => [...text.matchAll(/<Aufgabe [^>]*id="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(stationen.map((m) => [m[1], ids(m[3]).join(), Number(m[2])]), [
+    ['a-roboter', 'r-1', 1], ['a-luecken', 'w-luecken', 1], ['a-pakete', 'r-2', 2], ['t-2', 'tr-2', 2], ['a-treppe', 'd-1', 2],
+    ['t-5', 'tr-5', 2], ['a-pyramide', 'd-2', 3], ['roboter-1', 'rw-1', 3], ['kn-1', 'k-1', 3], ['roboter-2', 'rw-2', 4]]);
+  assert.equal((labor.match(/<Station /g) || []).length, 10);
+  assert.doesNotMatch(labor, /<(Extra|Knobel|Roboterauftrag|Quiz)\b/);
   assert.deepEqual(ids(lerneinheit), ['tr-1', 'bildzeilen']);
-  assert.deepEqual(ids(labor).filter((x) => !/^rw-/.test(x)), ['r-1', 'n-1', 'w-luecken', 'r-2', 'n-2', 'tr-2', 'n-3', 'tr-5', 'tr-7', 'r-3', 'k-1', 'k-2']);
   assert.match(lerneinheit, /<Uebung id="u-umrechnen"[^>]*teil="A"/);
   assert.match(lerneinheit, /<Uebung id="u-pixelzeilen"[^>]*teil="B"/);
 });
 
-test('Termin 05, Lernstationen: Beispiel mit Vorhersage, Baustein, Syntaxkarte', () => {
-  for (const [id, baustein] of [['a-for', 'range'], ['a-summe', 'summe'], ['a-wenn', 'summe']]) {
-    const s = new RegExp(`<Station id="${id}"[^>]*art="lernen"[\\s\\S]*?</Station>`).exec(labor)[0];
-    const stellen = ['<Vorhersage>', `<Explorable name="${baustein}"`, '<Syntaxkarte'].map((t) => s.indexOf(t));
-    assert.ok(stellen.every((x) => x > 0) && stellen[0] < stellen[1] && stellen[1] < stellen[2], id + ': ' + stellen);
-    assert.match(s, /```python data-run="nach-antwort"/, id);
+test('Termin 05: der neue Stoff steht als „Kurz erklärt“ in der Aufgabe, die ihn braucht', () => {
+  for (const [id, titel, baustein] of [['a-roboter', 'for i in range', 'range'], ['a-luecken', 'Aufsummieren', 'summe'], ['a-pakete', 'if ohne else', 'summe']]) {
+    const s = new RegExp(`<Station id="${id}"[\\s\\S]*?</Station>`).exec(labor)[0];
+    const kurz = new RegExp(`<Kurz titel="${titel}">([\\s\\S]*?)</Kurz>`).exec(s);
+    assert.ok(kurz, id);
+    assert.ok(kurz.index < s.indexOf('<Aufgabe'), id + ': Erklärung vor der Aufgabe');
+    assert.ok(kurz[1].indexOf('```python') < kurz[1].indexOf(`<Explorable name="${baustein}"`), id);
   }
+  assert.equal((labor.match(/<Kurz /g) || []).length, 3);
   assert.match(labor, /<Explorable name="summe" titel="Mitzählen" data-zaehlen="1">/);
+});
+
+test('Termin 05: beide 3D-Aufgaben zeigen vorab das Ergebnis', () => {
+  for (const id of ['d-1', 'd-2']) {
+    assert.match(labor, new RegExp(`id="${id}"[^>]*data-files="\\.\\./assets/py/bauteil3d\\.py"[^>]*>[\\s\\S]*?<Zielbild datei="v05-${id}"`));
+    assert.ok(fs.existsSync(path.join(SITE, 'assets', 'img', '3d', `v05-${id}.webp`)), id);
+  }
 });
 
 test('Termin 05, Übungen der Theorie: Zahlen stimmen mit der Rechnung überein', () => {
   const bin = (z) => z.toString(2).padStart(8, '0');
   const u = daten('tr-1.daten.json');
+  assert.deepEqual([u.code.length, u.steps.length], [5, 5]);
+  u.steps.forEach((s, i) => { assert.equal(s.line, i + 1); assert.match(s.frage, new RegExp(`^Zeile ${i + 1}: `)); });
   u.code.forEach((zeile, i) => {
     const wert = zeile.replace('Zahl = ', ''), set = u.steps[i].set;
     if (wert.includes(' ')) assert.equal(set.dezimal, String(parseInt(wert.replace(' ', ''), 2)), zeile);
@@ -57,12 +70,12 @@ test('Termin 05, Übungen der Theorie: Zahlen stimmen mit der Rechnung überein'
   }
 });
 
-test('Termin 05, Quiz: je vier, vier und drei Fragen, Antworten nachgerechnet', () => {
+test('Termin 05, Quiz der Theorie: vier Fragen, Antworten nachgerechnet', () => {
   const fragen = (text, id) => [...new RegExp(`<Quiz id="${id}">([\\s\\S]*?)</Quiz>`).exec(text)[1].matchAll(/<Frage ([^>]*)>([\s\S]*?)<\/Frage>/g)];
   const antwort = (liste, id) => /antwort="([^"]+)"/.exec(liste.find((f) => f[1].includes(`id="${id}"`))[1])[1];
-  const theorie = fragen(lerneinheit, 'v05'), auftakt = fragen(labor, 'v05-auftakt'), p = fragen(labor, 'v05-p');
-  assert.deepEqual([theorie.length, auftakt.length, p.length], [4, 4, 3]);
-  for (const f of [...theorie, ...auftakt, ...p]) {
+  const theorie = fragen(lerneinheit, 'v05');
+  assert.equal(theorie.length, 4);
+  for (const f of theorie) {
     assert.match(f[2], /<Erklaerung>/, f[1]);
     if (/typ="mc"/.test(f[1])) assert.equal((f[2].match(/^- \[x\]/gm) || []).length, 1, f[1]);
     assert.ok(!/\d/.test(/titel="([^"]+)"/.exec(f[1])[1]), 'keine Zahl im Titel: ' + f[1]);
@@ -71,9 +84,6 @@ test('Termin 05, Quiz: je vier, vier und drei Fragen, Antworten nachgerechnet', 
   assert.equal(antwort(theorie, 'wie-viele-werte'), String(2 ** 10));
   assert.equal(antwort(theorie, 'bildspeicher'), String((10 * 10 * 2) / 8));
   assert.equal(parseInt('01001101', 2), 77);
-  assert.equal(antwort(auftakt, 'wert-neu'), '10');
-  assert.equal(antwort(p, 'durchlaeufe'), String(9 - 2));
-  assert.equal(antwort(p, 'schleife'), '9');
 });
 
 test('Termin 05, Ablaufplan: vier Zeilen je höchstens 30 Wörter, höchstens zwei Streichungen', () => {
@@ -100,7 +110,7 @@ test('Termin 05, Schreibregeln: keine Pausen, alten Wörter, Gedankenstriche ode
 });
 
 test('Termin 05: die Lager lassen sich bauen', () => {
-  for (const welt of ['r-1.welt.txt', 'r-2.a.welt.txt r-2.b.welt.txt', 'r-3.a.welt.txt r-3.b.welt.txt']) {
+  for (const welt of ['r-1.welt.txt', 'r-2.a.welt.txt r-2.b.welt.txt']) {
     assert.match(mdxZuHtml(`<Roboter welt="${welt}" />\n`, { ordner: path.join(ordner, 'labor') }), /k-roboter/);
   }
 });
