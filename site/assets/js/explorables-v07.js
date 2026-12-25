@@ -134,7 +134,7 @@
     var F = FUNKTIONEN[f], z = [];
     if (f === 'begruessen') {
       z.push({ ein: 0, text: 'def begruessen(name):' });
-      z.push({ ein: 1, text: 'print(f"Hallo {name}, viel Spaß!")' });
+      z.push({ ein: 1, text: 'print("Hallo", name)' });
       z.push({ ein: 0, text: '' });
       z.push({ ein: 0, text: 'begruessen("Lea")' });
       z.push({ ein: 0, text: 'begruessen("' + wert + '")' });
@@ -161,7 +161,7 @@
         var nm = a[0], zl = a[1];
         s.push({ aktiv: [zl], satz: (k === 0 ? 'Erster' : 'Zweiter') + ' Aufruf in Zeile ' + (zl + 1) + ': begruessen("' + nm + '") startet die Funktion.', setzt: {}, eingang: nm });
         s.push({ aktiv: [0], satz: 'Der Parameter name bekommt den Wert "' + nm + '".', setzt: { param: '"' + nm + '"' }, eingang: nm });
-        s.push({ aktiv: [1], satz: 'Der Rumpf läuft: print zeigt den Gruß.', setzt: {}, ausgabe: 'Hallo ' + nm + ', viel Spaß!', eingang: nm, ausgang: 'Gruß angezeigt' });
+        s.push({ aktiv: [1], satz: 'Der Rumpf läuft: print zeigt den Gruß in der Ausgabe.', setzt: {}, ausgabe: 'Hallo ' + nm, eingang: nm, ausgang: 'nichts' });
       });
       return s;
     }
@@ -474,7 +474,9 @@
       if (document.activeElement !== feld) feld.value = eing[f];
       codeEl.textContent = '';
       prog.forEach(function (zl, k) { codeEl.appendChild(codeZeile(k, zl.ein, zl.text, s.aktiv.indexOf(k) >= 0)); });
-      kName.textContent = FUNKTIONEN[f].kopf;
+      var teile = FUNKTIONEN[f].kopf.split('('); /* in schmalen Karten darf der Name nur vor der Klammer umbrechen */
+      kName.textContent = '';
+      kName.appendChild(el('span', {}, [teile[0], el('wbr'), '(' + teile[1]]));
       kEin.textContent = s.eingang || '';
       kAus.textContent = s.ausgang || '';
       kEin.classList.toggle('is-leer', !s.eingang); kAus.classList.toggle('is-leer', !s.ausgang);

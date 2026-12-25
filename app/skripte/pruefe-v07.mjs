@@ -2,8 +2,8 @@
    pruefe-v07.mjs – Termin 07 im Browser: Bausteine kreis, maschine und lupe, Roboteraufgaben und Aufgaben
    Aufruf:  node skripte/pruefe-v07.mjs [Ausgabeordner, Standard: dist] [--port 4507]   (erst bauen)
    Startet einen kleinen statischen Server, kein Emulator nötig. Chromium, 1440×900.
-   Geprüft: Zahlenkreis und Kommazahl-Lupe (Theorie), Funktionsmaschine in beiden Zuschnitten (Programmieren),
-   Vorhersage mit Roboter im Codeblock, je Aufgabe Vorlage (scheitert) und Lösung (besteht), Fehlerbilder der
+   Geprüft: Zahlenkreis und Kommazahl-Lupe (Theorie), Funktionsmaschine in beiden Zuschnitten (in „Kurz erklärt“),
+   beide 3D-Aufgaben, je Aufgabe Vorlage (scheitert) und Lösung (besteht), Fehlerbilder der
    neuen Aufgaben, der Lückentext mit print statt return, die Verfolge-Übung u-komma und keine Skriptfehler.
    ============================================================= */
 import http from 'node:http';
@@ -151,15 +151,17 @@ try {
   pruefe(!/[–—]/.test(await l.innerText()), 'kein Gedankenstrich im Baustein');
 
   console.log('\n== maschine');
-  await p.goto(BASIS + '/lektionen/v07-labor.html#a-param');
-  const g = p.locator('#a-param [data-explorable="maschine"]');
+  await p.goto(BASIS + '/lektionen/v07-labor.html#a-gehe');
+  await p.locator('#a-gehe .k-kurz > summary').click();
+  const g = p.locator('#a-gehe [data-explorable="maschine"]');
   const einerG = g.getByRole('button', { name: 'Ein Schritt' });
   await einerG.waitFor({ timeout: 30000 });
   pruefe(await g.getByRole('group', { name: 'Funktion' }).count() === 0 && await g.getByRole('switch').count() === 0, 'Parameter: nur begruessen, ohne Auswahl und Schalter');
   for (let i = 0; i < 6; i++) await einerG.click();
-  pruefe(/Hallo Lea, viel Spaß!\s+Hallo Tom, viel Spaß!/.test(await g.locator('.v07-ausgabe').innerText()), 'nach sechs Schritten stehen beide Grüße da');
-  await p.goto(BASIS + '/lektionen/v07-labor.html#a-return');
-  const m = p.locator('#a-return [data-explorable="maschine"]');
+  pruefe(/Hallo Lea\s+Hallo Tom/.test(await g.locator('.v07-ausgabe').innerText()), 'nach sechs Schritten stehen beide Grüße da');
+  await p.goto(BASIS + '/lektionen/v07-labor.html#a-luecken');
+  await p.locator('#a-luecken .k-kurz > summary').click();
+  const m = p.locator('#a-luecken [data-explorable="maschine"]');
   const einer = m.getByRole('button', { name: 'Ein Schritt' });
   await einer.waitFor({ timeout: 30000 });
   pruefe(await m.getByRole('group', { name: 'Funktion' }).getByRole('button').count() === 2 && /def quadrat\(x\):/.test(await m.innerText()), 'return: quadrat und doppelt zur Wahl');
@@ -180,7 +182,7 @@ try {
   const pruefen = async (id) => { await aufgabe(id).getByRole('button', { name: 'Prüfen', exact: true }).click(); await p.waitForTimeout(200); await fertig(id); await p.waitForTimeout(300); return ergebnis(id); };
   const besteht = (t) => /(?:Alle \d+ Tests|Test) bestanden/.test(t);
   const loesung = (name) => fs.readFileSync(path.join(QUELLE, name), 'utf8');
-  for (const [id, station, lager, falsch] of [['r-1', 'a-dreh', true, [1, 2, 3]], ['r-2', 'a-gehe', true, [1, 2, 3]], ['n-1', 'a-eigene', false, [1, 2, 3]], ['zeit', 'h-zeit', false, [1]], ['tr-3', 't-3', false, [2]]]) {
+  for (const [id, station, lager, falsch] of [['r-1', 'a-dreh', true, [1, 2, 3]], ['r-2', 'a-gehe', true, [1, 2, 3]], ['d-1', 'a-tisch', false, [4]], ['p-1', 'a-angebot', false, [2, 5]], ['d-2', 'a-hantel', false, [1, 5]], ['tr-8', 't-7', false, [2, 5]]]) {
     await p.goto(BASIS + '/lektionen/v07-labor.html#' + station);
     await aufgabe(id).locator('.cm-editor').waitFor({ timeout: 30000 });
     if (lager) pruefe(await aufgabe(id).locator('svg.kr-bild .kr-figur').count() === 1, id + ': Lager ist vor dem ersten Lauf gezeichnet');
@@ -199,7 +201,7 @@ try {
   console.log('\n== Lückentext');
   for (const [zweite, soll] of [['return', true], ['print', false]]) {
     await p.goto(BASIS + '/lektionen/v07-labor.html#a-luecken');
-    await aufgabe('w-luecken').locator('input').first().waitFor({ timeout: 30000 });
+    await aufgabe('w-luecken').locator('input.a-gap__in, .a-gap input').first().waitFor({ timeout: 30000 });
     const felder = aufgabe('w-luecken').locator('input.a-gap__in, .a-gap input');
     const werte = ['def', zweite, 'addiere', 'stand'];
     pruefe(await felder.count() === 4, 'vier Lücken', await felder.count());
@@ -208,18 +210,19 @@ try {
     pruefe(besteht(t) === soll, `Lückentext mit „${zweite}“ ${soll ? 'besteht' : 'fällt durch'}`, t.replace(/\s+/g, ' ').slice(0, 200));
   }
 
-  console.log('\n== Vorhersage mit Roboter');
-  await p.goto(BASIS + '/lektionen/v07-labor.html#a-def');
-  const kasten = p.locator('#a-def .k-try');
-  const lauf = kasten.getByRole('button', { name: 'Ausführen' });
-  await lauf.waitFor({ timeout: 30000 });
-  pruefe(await lauf.isDisabled(), 'vor dem Tipp ist „Ausführen“ gesperrt');
-  await kasten.getByRole('button', { name: 'Ein Feld weiter und eins tiefer, Blick nach Westen' }).click();
-  await lauf.click();
-  await kasten.locator('.k-rich__roboter svg').first().waitFor({ timeout: 60000 }).catch(() => {});
-  await p.waitForTimeout(1500);
-  pruefe(await kasten.locator('.k-rich__roboter svg').count() > 0, 'der Codeblock zeichnet den Roboter');
-  pruefe(/stimmt/.test(await kasten.locator('.k-predict__result').innerText()), 'nach dem Lauf steht die Auflösung da');
+  console.log('\n== 3D');
+  for (const [id, station] of [['d-1', 'a-tisch'], ['d-2', 'a-hantel']]) {
+    await p.goto(BASIS + '/lektionen/v07-labor.html#' + station);
+    await aufgabe(id).locator('.cm-editor').waitFor({ timeout: 30000 });
+    await setze(id, loesung(id + '.solution.py'));
+    await aufgabe(id).getByRole('button', { name: 'Ausführen', exact: true }).click();
+    if (id === 'd-2') { await aufgabe(id).locator('input:visible').first().waitFor({ timeout: 60000 }); await p.keyboard.type('60'); await p.keyboard.press('Enter'); }
+    await fertig(id);
+    await aufgabe(id).locator('.v3d__info').waitFor({ timeout: 60000 });
+    await aufgabe(id).locator('canvas:visible').first().waitFor({ timeout: 30000 }).catch(() => {});
+    const flaechen = await aufgabe(id).locator('canvas:visible').count();
+    pruefe(flaechen === 1, id + ': die Lösung zeigt ein Bauteil', [flaechen, await aufgabe(id).locator('.v3d__info').innerText()]);
+  }
 
   pruefe(probleme.length === 0, 'keine Skriptfehler', probleme.slice(0, 3));
 } finally { await browser.close(); server.close(); }

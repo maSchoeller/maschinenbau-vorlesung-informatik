@@ -1,6 +1,6 @@
 ---
 titel: "Termin 07 · Ganze Zahlen, Kommazahlen, Funktionen · Programmieren · Informatik Maschinenbau"
-beschreibung: "Eigene Befehle mit def, Parameter und return: dem Lagerroboter Wörter beibringen, einen Ausflug ausrechnen und den Unterschied zu print erleben."
+beschreibung: "Eigene Befehle mit def, Parameter und return: dem Lagerroboter Wörter beibringen, ein Angebot für Drehteile rechnen und den Unterschied zu print erleben."
 body:
   data-lesson: V07
   data-page: labor
@@ -26,129 +26,11 @@ skripte:
 
 <Labor nr="V07" name="Termin 07" lerneinheit="v07-datentypen-und-funktionen.html">
 
-<Station id="a-auftakt" titel="Auftakt" teil="A" art="ueben">
+<Station id="a-dreh" titel="Dreh dich um" sterne="1">
 
-<p class="l-task__intro">Vier kurze Fragen zu dem, was du schon kannst.</p>
+<Kurz titel="def">
 
-<Quiz id="v07-auftakt">
-
-<Frage id="schleife-in-schleife" typ="output" punkte="1" antwort="12" titel="Schleife in Schleife">
-
-Was gibt das Programm aus?
-
-```python class="k-code" data-run="nach-antwort"
-anzahl = 0
-for i in range(3):
-    for j in range(4):
-        anzahl = anzahl + 1
-print(anzahl)
-```
-
-<Erklaerung>
-
-Der innere Rumpf läuft bei jedem der 3 äußeren Durchläufe 4-mal: 3 · 4 = 12.
-
-</Erklaerung>
-
-</Frage>
-
-<Frage id="range-rueckwaerts" typ="mc" punkte="1" titel="Rückwärts zählen">
-
-Welche Zahlen durchläuft `range(5, 1, -1)`?
-
-- [x] 5, 4, 3, 2
-- 5, 4, 3, 2, 1
-- 4, 3, 2, 1
-- 5, 4, 3
-
-<Erklaerung>
-
-Es beginnt bei 5 und geht in Einerschritten abwärts. Der Stoppwert 1 gehört nie dazu.
-
-</Erklaerung>
-
-</Frage>
-
-<Frage id="while-zaehler" typ="output" punkte="1" antwort="3" titel="Wie oft gezählt?">
-
-Was gibt das Programm aus?
-
-```python class="k-code" data-run="nach-antwort"
-zahl = 20
-mal = 0
-while zahl > 5:
-    zahl = zahl - 6
-    mal = mal + 1
-print(mal)
-```
-
-<Erklaerung>
-
-`zahl` wird 14, 8, 2. Danach ist `zahl > 5` falsch. Die Schleife lief 3-mal.
-
-</Erklaerung>
-
-</Frage>
-
-<Frage id="xor-bits" typ="mc" punkte="1" titel="XOR Bit für Bit">
-
-Was ergibt `1100` XOR `1010`?
-
-- [x] `0110`
-- `1000`
-- `1110`
-- `1001`
-
-<Erklaerung>
-
-XOR gibt 1, wenn sich die beiden Bits unterscheiden: nur an den zwei mittleren Stellen.
-
-</Erklaerung>
-
-</Frage>
-
-</Quiz>
-
-</Station>
-
-<Station id="a-def" titel="Eigene Befehle" teil="A" art="lernen">
-
-<p class="l-task__intro">Du kennst Befehle wie <code class="k-i">print</code> oder <code class="k-i">vor()</code>. Mit <code class="k-i">def</code> baust du eigene. Du gibst ein paar Zeilen einen Namen und rufst sie damit auf.</p>
-
-<div class="k-try">
-
-### Vorhersage: Wo steht er?
-
-<Vorhersage>
-
-Er startet links oben, Blick nach Osten. Wo steht er am Ende?
-
-- [x] Ein Feld weiter und eins tiefer, Blick nach Westen
-- Zwei Felder weiter, Blick nach Westen
-- Ein Feld weiter, Blick nach Süden
-- Am Start, Blick nach Osten
-
-`ecke()` läuft zweimal. Er fährt ein Feld nach Osten und dreht nach Süden, dann ein Feld nach Süden und dreht nach Westen.
-
-</Vorhersage>
-
-```python
-from roboter import *
-halle(5, 3)
-
-def ecke():
-    vor()
-    rechts()
-
-ecke()
-ecke()
-```
-
-</div>
-
-<Syntaxkarte id="sk-def" nr="1" titel="def: eigener Befehl">
-
-```python
+```python data-run="no"
 def linie():
     print("----------")
 
@@ -162,13 +44,9 @@ linie()
 - Aufrufen mit Klammern. `linie` ohne `()` tut nichts.
 - Erst `def`, dann der Aufruf.
 
-</Syntaxkarte>
+</Kurz>
 
-</Station>
-
-<Station id="a-dreh" titel="Dreh dich um" teil="A" art="ueben" sterne="1">
-
-<p class="l-task__intro">Umdrehen kann der Roboter noch nicht. Bring es ihm bei.</p>
+<p class="l-task__intro">Umdrehen kann der Roboter noch nicht. Mit <code class="k-i">def</code> bringst du ihm einen eigenen Befehl bei.</p>
 
 <Aufgabe art="code" id="r-1" data-mode="programm">
 
@@ -196,39 +74,29 @@ linie()
 
 </Aufgabe>
 
+<Video name="v07-python" titel="Zum Nachschauen: def, return, type und round" fehlt="Video folgt.">
+
+Die „Karten“ aus dem Film heißen hier „Kurz erklärt“: `def` steht oben in dieser Aufgabe, `return` in [Spielstand](#a-luecken). Die zwei Sterne für „hoch“, `type` und `round` liest du auf der [Theorieseite](v07-datentypen-und-funktionen.html#kommazahlen). Untertitel sind eingeschaltet (Deutsch).
+
+</Video>
+
 </Station>
 
-<Station id="a-param" titel="Werte mitgeben" teil="A" art="lernen">
+<Station id="a-gehe" titel="Geh so weit" sterne="2">
 
-<p class="l-task__intro">Oft soll sich bei jedem Aufruf etwas ändern. Dafür gibt es <Begriff e="Ein Platz für einen Wert, den du beim Aufruf mitgibst. Er steht in der Klammer hinter dem Namen.">Parameter</Begriff>: Der Wert aus der Klammer landet in der Funktion.</p>
+<Kurz titel="Parameter">
 
-<div class="k-try">
+```python data-run="no"
+def melde(runde, punkte):
+    print(runde, punkte)
 
-### Vorhersage: Wie viele Zeilen?
-
-<Vorhersage>
-
-Wie viele Zeilen gibt das Programm aus?
-
-- [x] 3
-- 2
-- 4
-- 1
-
-Beim ersten Aufruf ist `mal` 2, also zwei Zeilen. Beim zweiten ist `mal` 1.
-
-</Vorhersage>
-
-```python
-def gruss(name, mal):
-    for i in range(mal):
-        print("Hallo", name)
-
-gruss("Mia", 2)
-gruss("Ben", 1)
+melde(1, 12)
+melde(2, 9)
 ```
 
-</div>
+- Ein <Begriff e="Ein Platz für einen Wert, den du beim Aufruf mitgibst. Er steht in der Klammer hinter dem Namen.">Parameter</Begriff> ist ein Platz für einen Wert. Er steht in der Klammer hinter dem Namen.
+- Beim Aufruf landen die Werte in derselben Reihenfolge darin.
+- Mehrere Parameter trennst du mit Komma.
 
 <Explorable name="maschine" titel="Funktionsmaschine" id="funktionsmaschine" data-funktionen="begruessen">
 
@@ -242,24 +110,7 @@ Für den Baustein wird JavaScript benötigt. Nach dem Aufruf springt das Program
 
 </Explorable>
 
-<Syntaxkarte id="sk-parameter" nr="2" titel="Parameter">
-
-```python
-def zeige(runde, punkte):
-    print("Runde", runde, punkte)
-
-zeige(1, 12)
-zeige(2, 9)
-```
-
-- Beim Aufruf stehen die Werte in derselben Reihenfolge.
-- Mehrere Parameter trennst du mit Komma.
-
-</Syntaxkarte>
-
-</Station>
-
-<Station id="a-gehe" titel="Geh so weit" teil="A" art="ueben" sterne="2">
+</Kurz>
 
 <p class="l-task__intro">Drei Pakete, jedes hat sein Ziel direkt dahinter.</p>
 
@@ -291,40 +142,23 @@ zeige(2, 9)
 
 </Station>
 
-<Station id="a-return" titel="Etwas zurückgeben" teil="A" art="lernen">
+<Station id="a-luecken" titel="Spielstand" sterne="1">
 
-<p class="l-task__intro">Mit <code class="k-i">return</code> gibt eine Funktion einen Wert zurück, mit dem du weiterrechnest. <code class="k-i">print</code> zeigt ihn nur an.</p>
+<Kurz titel="return">
 
-<div class="k-try">
+```python data-stdin="20"
+def fahrenheit(c):
+    grad = c * 9 / 5 + 32
+    return grad
 
-### Vorhersage: print oder return
-
-<Vorhersage>
-
-Was gibt das Programm aus?
-
-- [x] `10`, dann `8 None`
-- `8`, dann `10 None`
-- `8 10`
-- `10`, dann `8 10`
-
-`mit_print(5)` zeigt 10 an und gibt nichts zurück, also steht in `b` der Wert `None` (nichts). `mit_return(4)` zeigt nichts an, gibt aber 8 zurück.
-
-</Vorhersage>
-
-```python
-def mit_return(x):
-    return x * 2
-
-def mit_print(x):
-    print(x * 2)
-
-a = mit_return(4)
-b = mit_print(5)
-print(a, b)
+celsius = float(input("°C: "))
+fahr = fahrenheit(celsius)
+print(f"Fahrenheit: {fahr:.2f}")
 ```
 
-</div>
+- `return` gibt einen Wert an die Stelle des Aufrufs zurück. Dort rechnest du mit ihm weiter.
+- `print` zeigt einen Wert nur an.
+- Ohne `return` kommt `None` zurück, das heißt nichts.
 
 <Explorable name="maschine" titel="Zurückgeben oder anzeigen" data-funktionen="quadrat,doppelt">
 
@@ -338,63 +172,7 @@ Für den Baustein wird JavaScript benötigt. Mit `return` steht in `ergebnis` di
 
 </Explorable>
 
-<Syntaxkarte id="sk-return" nr="3" titel="return: einen Wert zurückgeben">
-
-```python
-def fahrenheit(c):
-    return c * 9 / 5 + 32
-
-grad = fahrenheit(20)
-print(grad)
-```
-
-- Ausgabe: `68.0`.
-- Der Aufruf wird durch den zurückgegebenen Wert ersetzt.
-- Ohne `return` kommt `None` zurück.
-
-</Syntaxkarte>
-
-Im Plan ist der Aufruf deiner Funktion ein Rechteck mit doppelten Seitenlinien:
-
-<Plan titel="Fahrenheit, Hauptprogramm">
-
-```text
-Eingabe: celsius
-Unterprogramm: fahr = fahrenheit(celsius)
-Ausgabe: celsius, fahr
-```
-
-</Plan>
-
-<Plan titel="Fahrenheit, Funktion">
-
-```text
-Funktion: fahrenheit(c)
-grad = c * 9 / 5 + 32
-Rückgabe: grad
-```
-
-</Plan>
-
-<Video name="v07-beispiel" titel="Vorgerechnet: Fahrenheit" fehlt="Video folgt.">
-
-Vorgerechnet: Fahrenheit. Die Frage am Ende probierst du mit dem Programm darunter aus. Untertitel sind eingeschaltet (Deutsch).
-
-</Video>
-
-```python data-stdin="20"
-def fahrenheit(c):
-    grad = c * 9 / 5 + 32
-    return grad
-
-celsius = float(input("°C: "))
-fahr = fahrenheit(celsius)
-print(f"Fahrenheit: {fahr:.2f}")
-```
-
-</Station>
-
-<Station id="a-luecken" titel="Spielstand" teil="A" art="ueben" sterne="1">
+</Kurz>
 
 <p class="l-task__intro">Nach jeder Runde rechnet eine Funktion den neuen Stand aus. Mit 12, 9 und 15 Punkten sind es am Ende 36. Ergänze die Lücken.</p>
 
@@ -423,117 +201,15 @@ for runde in range(1, 4):
 
 </Aufgabe>
 
-</Station>
+<Video name="v07-beispiel" titel="Vorgerechnet: Fahrenheit" fehlt="Video folgt.">
 
-<Station id="a-eigene" titel="Was kostet der Ausflug?" teil="A" art="anwenden" sterne="2">
-
-<p class="l-task__intro">Dein eigenes Programm, ohne Plan. Such dir eins aus.</p>
-
-<Aufgabe art="code" id="n-1" data-mode="programm" data-inputs="5|4|3">
-
-<div class="a-task__text">
-
-- **Bowling:** Schuhe, Preis je Spiel, Zahl der Spiele
-- **Kletterhalle:** Gurt, Eintritt je Person, Zahl der Personen
-- **Fahrradverleih:** Helm, Preis je Stunde, Zahl der Stunden
-
-**Auftrag:** Schreib `preis(grund, stueck, anzahl)`, die den Betrag zurückgibt. Ist die Anzahl 10 oder mehr, wird der ganze Betrag um ein Zehntel billiger. Lies die drei Werte in dieser Reihenfolge ein und gib den Betrag aus. Die Preise dürfen Kommazahlen sein.
-
-Beispiel: 5, 4, 3 ergibt `Zu zahlen: 17.00 Euro`.
-
-</div>
-
-<Editor datei="labor/n-1.vorlage.py" aria-label="Python-Code: Was kostet der Ausflug?" />
-
-<Python rolle="tests" datei="labor/n-1.tests.py" />
-
-<Python rolle="solution" datei="labor/n-1.solution.py" />
-
-<Tipps>
-
-1. Was geht in die Funktion hinein, was kommt heraus?
-2. Die Preise liest du mit `float` ein, die Anzahl mit `int`. Die Funktion rechnet, das Ausgeben steht außerhalb.
-3. Gerüst: `def preis(…):` mit Summe, `if` und `return`. Darunter dreimal einlesen, `betrag = preis(…)`, ausgeben.
-
-</Tipps>
-
-</Aufgabe>
-
-</Station>
-
-<Station id="a-check" titel="Prüf dich: Programmieren" teil="A" art="ueben">
-
-<Quiz id="v07-p">
-
-<Frage id="print-oder-return" typ="mc" punkte="3" titel="print oder return">
-
-Die Funktion `doppelt` endet mit `print(x * 2)` und hat kein `return`. Was steht in `b`, nachdem `b = doppelt(3)` gelaufen ist?
-
-- [x] `None`
-- `6`
-- `3`
-- `x * 2`
-
-<Erklaerung>
-
-Die Funktion zeigt die 6 an, gibt aber nichts zurück. Ohne `return` ist das Ergebnis `None`.
-
-</Erklaerung>
-
-</Frage>
-
-<Frage id="datentyp-bestimmen" typ="output" punkte="4" antwort="3.0" titel="Datentyp bestimmen">
-
-Was gibt das Programm aus?
-
-```python class="k-code" data-run="nach-antwort"
-def halbe(x):
-    return x / 2
-
-print(halbe(6))
-```
-
-<Erklaerung>
-
-`/` ergibt immer eine Kommazahl (`float`), auch wenn die Division aufgeht. Die Ausgabe ist `3.0`, nicht `3`.
-
-</Erklaerung>
-
-</Frage>
-
-<Frage id="hin-und-zurueck" typ="output" punkte="4" antwort="True" titel="Hin und zurück">
-
-Was gibt das Programm aus?
-
-```python class="k-code" data-run="nach-antwort"
-def fahrenheit(c):
-    return c * 9 / 5 + 32
-
-def celsius(f):
-    return (f - 32) * 5 / 9
-
-print(round(celsius(fahrenheit(18.4)), 2) == 18.4)
-```
-
-<Erklaerung>
-
-`celsius(fahrenheit(18.4))` ist `18.400000000000002`. Nach `round(…, 2)` ist es genau `18.4`, der Vergleich ergibt `True`.
-
-</Erklaerung>
-
-</Frage>
-
-</Quiz>
-
-<Video name="v07-python" titel="Zum Nachschauen: hoch lesen, def, return, type und round" fehlt="Video folgt.">
-
-Zum Nachschauen: hoch lesen, `def`, `return`, `type` und `round` in einem Video. Untertitel sind eingeschaltet (Deutsch).
+Vorgerechnet: Fahrenheit. Die Frage am Ende probierst du mit dem Programm unter „Kurz erklärt“ aus. Die Pläne aus dem Film stehen auch in der [Museumskasse](#t-7). Untertitel sind eingeschaltet (Deutsch).
 
 </Video>
 
 </Station>
 
-<Station id="a-ablauf" titel="Funktionsaufruf verfolgen" teil="B" art="ueben" sterne="2">
+<Station id="a-ablauf" titel="Funktionsaufruf verfolgen" sterne="2">
 
 <p class="l-task__intro">Lies das Programm wie ein Rechner. Trag in jeder Zeile ein, was sich ändert. Zeile 5 kommt zweimal dran.</p>
 
@@ -545,29 +221,33 @@ Zum Nachschauen: hoch lesen, `def`, `return`, `type` und `round` in einem Video.
 
 </Station>
 
-<Station id="h-zeit" titel="Zeit in Sekunden" teil="B" art="anwenden" sterne="2">
+<Station id="a-tisch" titel="Tisch mit vier Beinen" sterne="2">
 
-<p class="l-task__intro">Eine Uhr zählt in Zehntelsekunden. Die Vorlage addiert 0.1 und liegt daneben, wie bei den <a href="v07-datentypen-und-funktionen.html#kommazahlen">Kommazahlen</a>.</p>
+<p class="l-task__intro">Vier gleiche Beine, aber nur ein Stück Programm dafür. Ein Bein ist <code class="k-i">zylinder(8, 70)</code>, also 8 mm dick und 70 mm hoch. Bei <code class="k-i">setze(teil, x, y, z)</code> sind x und y die Mitte des Teils, z ist seine Unterseite.</p>
 
-<Aufgabe art="code" id="zeit" data-mode="code">
+<Aufgabe art="code" id="d-1" data-mode="programm" data-files="../assets/py/bauteil3d.py" data-timeout="10000">
 
 <div class="a-task__text">
 
-**Auftrag:** `zeit(36000)` soll genau `3600.0` zurückgeben, `zeit(25)` genau `2.5`. Führ die Vorlage zuerst aus.
+**Auftrag:** Schreib eine Funktion `bein(x, y)`, die ein Bein an die Stelle x, y auf den Boden stellt, also mit z = 0. Ruf sie viermal auf. Die Tischplatte steht schon in der Vorlage.
+
+<Zielbild datei="v07-d-1" titel="So soll es aussehen" alt="Ein Tisch: eine flache Platte auf vier dünnen runden Beinen an den Ecken" />
+
+Die Beine stehen an diesen Stellen (x, y): (0, 0), (120, 0), (0, 60) und (120, 60).
 
 </div>
 
-<Editor datei="labor/zeit.vorlage.py" aria-label="Python-Code: Zeit in Sekunden" />
+<Editor datei="labor/d-1.vorlage.py" aria-label="Python-Code: Tisch mit vier Beinen" />
 
-<Python rolle="tests" datei="labor/zeit.tests.py" />
+<Python rolle="tests" datei="labor/d-1.tests.py" />
 
-<Python rolle="solution" datei="labor/zeit.solution.py" />
+<Python rolle="solution" datei="labor/d-1.solution.py" />
 
 <Tipps>
 
-1. Wie viele Sekunden sind 25 Zehntel? Wie rechnest du das im Kopf?
-2. Du brauchst keine Schleife.
-3. `zehntel * 0.1` bringt auch einen Rest mit, zum Beispiel bei 7. Teile durch 10.
+1. Was ist bei allen vier Beinen gleich, und was ändert sich?
+2. Was sich ändert, kommt in die Klammer hinter `bein`. In der Funktion steht nur das Stellen eines einzigen Beins.
+3. Gerüst: `def bein(x, y):`, darunter eingerückt `setze(zylinder(8, 70), x, y, 0)`. Danach vier Aufrufe, der erste ist `bein(0, 0)`.
 
 </Tipps>
 
@@ -575,29 +255,33 @@ Zum Nachschauen: hoch lesen, `def`, `return`, `type` und `round` in einem Video.
 
 </Station>
 
-<Station id="t-3" titel="Passt die Summe" teil="B" art="ueben" sterne="2">
+<Station id="a-angebot" titel="Angebot für Drehteile" sterne="2">
 
-<p class="l-task__intro">Hier stecken zwei Fehler: einer, den Python meldet, und einer, den du nur mit einer Probe findest.</p>
+<p class="l-task__intro">Eine Werkstatt dreht runde Stangenstücke aus Stahl. Für ein Angebot braucht sie die Masse und die Materialkosten.</p>
 
-<Aufgabe art="code" id="tr-3" data-mode="programm" data-inputs="0.1|0.2">
+<Aufgabe art="code" id="p-1" data-mode="programm" data-inputs="100|20|100">
 
 <div class="a-task__text">
 
-**Auftrag:** Das Programm soll bei 0.1 und 0.2 `Passt` ausgeben, denn zusammen sind das 0.30 Euro. Sonst `Passt nicht`. Behebe beide Fehler.
+**Auftrag:** Lies nacheinander die Stückzahl (ganze Zahl), den Durchmesser und die Länge eines Teils in mm ein. Die beiden Maße dürfen Kommazahlen sein. Schreib eine Funktion `masse(d, l)`, die die Masse eines Teils in kg zurückgibt. Gib danach die Masse aller Teile in kg aus und dann die Materialkosten in Euro, zum Beispiel `Stahl: 24.66 kg, Material: 59.19 Euro` bei 100 Stück mit 20 mm Durchmesser und 100 mm Länge.
+
+- Jedes Teil ist ein Zylinder. Als Kreiszahl nimmst du 3.1416.
+- 1 cm³ Stahl wiegt 7.85 g, und 1 cm³ sind 1000 mm³.
+- 1 kg Stahl kostet 2.40 Euro.
 
 </div>
 
-<Editor datei="labor/tr-3.vorlage.py" aria-label="Python-Code: Passt die Summe" />
+<Editor datei="labor/p-1.vorlage.py" aria-label="Python-Code: Angebot für Drehteile" />
 
-<Python rolle="tests" datei="labor/tr-3.tests.py" />
+<Python rolle="tests" datei="labor/p-1.tests.py" />
 
-<Python rolle="solution" datei="labor/tr-3.solution.py" />
+<Python rolle="solution" datei="labor/p-1.solution.py" />
 
 <Tipps>
 
-1. Führ das Programm aus und lies die Meldung von unten. Welcher Name ist noch unbekannt?
-2. Läuft es, probier 0.1 und 0.2: Was erwartest du, was kommt heraus?
-3. Runde vor dem Vergleich, siehe <a href="v07-datentypen-und-funktionen.html#kommazahlen">Kommazahlen</a>.
+1. Was geht in die Funktion hinein, und was kommt heraus? Die Stückzahl braucht sie nicht.
+2. Rechne ein einzelnes Teil zuerst auf Papier: erst der Rauminhalt, dann das Gewicht. Achte bei jedem Schritt auf die Einheit.
+3. Gerüst: In `masse` das Volumen als Kreisfläche `3.1416 * d * d / 4` mal Länge, durch 1000 für cm³, mal 7.85 für Gramm, durch 1000 für kg, dann `return`. Darunter einlesen, `stueck * masse(d, l)`, Kosten, ausgeben.
 
 </Tipps>
 
@@ -605,7 +289,100 @@ Zum Nachschauen: hoch lesen, `def`, `return`, `type` und `round` in einem Video.
 
 </Station>
 
-<Roboterauftrag id="roboter-1" titel="Hindernisse umfahren" sterne="3">
+<Station id="a-hantel" titel="Hantel nach Maß: Was wiegt sie?" sterne="3">
+
+<p class="l-task__intro">Eine Hantel aus Stahl besteht aus zwei Scheiben und einem Griff. Sie steht aufrecht: unten eine Scheibe, darauf der Griff, obendrauf die zweite Scheibe.</p>
+
+<Aufgabe art="code" id="d-2" data-mode="programm" data-files="../assets/py/bauteil3d.py" data-timeout="10000" data-inputs="60">
+
+<div class="a-task__text">
+
+**Auftrag:** Lies den Durchmesser der Scheiben in mm ein. Schreib eine Funktion `hantel(d_scheibe, l_griff)`, die die drei Teile übereinander stellt. Sie soll für beliebige Maße stimmen. Ruf sie mit dem eingelesenen Durchmesser und der Grifflänge 120 auf. Gib dann aus, was die Hantel wiegt, zum Beispiel `Die Hantel wiegt 1.47 kg` bei 60 mm.
+
+<Zielbild datei="v07-d-2" titel="So sieht sie mit 60 mm aus" alt="Aufrechte Hantel: unten eine flache Scheibe, darauf ein langer dünner Griff, oben eine zweite Scheibe" />
+
+- Jede Scheibe ist 20 mm hoch. Der Griff hat 28 mm Durchmesser. Alle Teile stehen mittig bei x = 0 und y = 0.
+- `masse(d, l)` aus dem [Angebot für Drehteile](#a-angebot) steht schon in der Vorlage. Sie gibt die Masse eines Zylinders aus Stahl in kg zurück.
+
+</div>
+
+<Editor datei="labor/d-2.vorlage.py" aria-label="Python-Code: Hantel nach Maß" />
+
+<Python rolle="tests" datei="labor/d-2.tests.py" />
+
+<Python rolle="solution" datei="labor/d-2.solution.py" />
+
+<Tipps>
+
+1. Bau zuerst nur und rechne später. Wie hoch liegt die Unterseite jedes Teils?
+2. Der Griff beginnt, wo die untere Scheibe endet. Die obere Scheibe beginnt, wo der Griff endet. Für die Masse rufst du `masse` für jedes Teil auf.
+3. Gerüst: In `hantel` drei Zeilen `setze(zylinder(…), 0, 0, …)` mit den Unterseiten 0, 20 und `20 + l_griff`. Die Masse ist zweimal `masse(d, 20)` und einmal `masse(28, 120)`.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="t-7" titel="Museumskasse" sterne="3">
+
+<Kurz titel="Funktionen im Plan">
+
+Der Aufruf einer eigenen Funktion ist ein Rechteck mit doppelten Seitenlinien. Die Funktion bekommt einen eigenen kleinen Plan.
+
+<Plan titel="Fahrenheit, Hauptprogramm">
+
+```text
+Eingabe: celsius
+Unterprogramm: fahr = fahrenheit(celsius)
+Ausgabe: celsius, fahr
+```
+
+</Plan>
+
+<Plan titel="Fahrenheit, Funktion">
+
+```text
+Funktion: fahrenheit(c)
+grad = c * 9 / 5 + 32
+Rückgabe: grad
+```
+
+</Plan>
+
+</Kurz>
+
+<p class="l-task__intro">Zeichne zuerst auf Papier: den Plan für die Funktion und den für das Hauptprogramm mit der Schleife.</p>
+
+<Aufgabe art="code" id="tr-8" data-mode="programm" data-inputs="4|5|6|17|18">
+
+<div class="a-task__text">
+
+Kinder unter 6 zahlen nichts, unter 18 Jahren kostet es 3 Euro, sonst 8 Euro.
+
+**Auftrag:** Schreib eine Funktion `eintritt(alter)`, die den Preis einer Person zurückgibt. Lies die Zahl der Personen und dann jedes Alter ein. Gib erst nach der letzten Eingabe das Ergebnis aus, zuerst die Personenzahl und dann den Betrag, zum Beispiel `Personen: 4, zu zahlen: 14 Euro` bei den Altern 5, 6, 17 und 18.
+
+</div>
+
+<Editor datei="labor/tr-8.vorlage.py" aria-label="Python-Code: Museumskasse" />
+
+<Python rolle="tests" datei="labor/tr-8.tests.py" />
+
+<Python rolle="solution" datei="labor/tr-8.solution.py" />
+
+<Tipps>
+
+1. Welche Arbeit macht die Funktion für eine Person, und welche bleibt im Hauptprogramm?
+2. Die Funktion unterscheidet drei Fälle. Mit 6 kostet es schon etwas, mit 18 den vollen Preis. Die Summe braucht vor der Schleife einen Startwert.
+3. Gerüst: `def eintritt(alter):` mit `if`, `elif`, `else` und `return`. Darunter Personenzahl einlesen, `summe = 0`, in der Schleife Alter einlesen und `summe = summe + eintritt(alter)`, danach ausgeben.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="roboter-1" titel="Hindernisse umfahren" sterne="3">
 
 <p class="l-task__intro">Auf dem Weg stehen Regalstapel, und jeder ist anders hoch.</p>
 
@@ -639,9 +416,9 @@ Der Roboter steht links unten und schaut nach rechts, das Ziel ist rechts unten.
 
 </Aufgabe>
 
-</Roboterauftrag>
+</Station>
 
-<Roboterauftrag id="roboter-2" titel="Spirale" sterne="4">
+<Station id="roboter-2" titel="Spirale" sterne="4">
 
 <p class="l-task__intro">Der Roboter malt von innen nach außen, bis die Wand ihn stoppt.</p>
 
@@ -675,152 +452,6 @@ Der Roboter malt eine blaue Spirale. Ihre Seiten sind 1, 1, 2, 2, 3, 3 und so we
 
 </Aufgabe>
 
-</Roboterauftrag>
-
-<Extra id="a-hin-zurueck" titel="Hin und zurück" sterne="3">
-
-<p class="l-task__intro">Zu <code class="k-i">fahrenheit(c)</code> gehört eine Umkehrung. Rechnest du hin und zurück, musst du wieder bei deinem Wert landen.</p>
-
-<Aufgabe art="code" id="w-hin-zurueck" data-mode="programm" data-inputs="18.4">
-
-<div class="a-task__text">
-
-**Auftrag:** Schreib `celsius(f)`, die Fahrenheit zurückrechnet. Schreib dann die Probe: Ist `zurueck` nach dem Runden auf 2 Stellen gleich `x`, erscheint `Probe: stimmt`, sonst `Probe: stimmt nicht`.
-
-</div>
-
-<Editor datei="labor/w-hin-zurueck.vorlage.py" aria-label="Python-Code: Hin und zurück" />
-
-<Python rolle="tests" datei="labor/w-hin-zurueck.tests.py" />
-
-<Python rolle="solution" datei="labor/w-hin-zurueck.solution.py" />
-
-<Tipps>
-
-1. Die Umkehrung macht die Schritte von `fahrenheit` rückwärts.
-2. Erst 32 abziehen, dann mal 5 durch 9. Die Klammer gehört um `f - 32`.
-3. Die Probe ist ein `if` mit `round(zurueck, 2) == round(x, 2)`.
-
-</Tipps>
-
-</Aufgabe>
-
-</Extra>
-
-<Extra id="t-6" titel="Stromtarif-Vergleich" sterne="3">
-
-<p class="l-task__intro">Eine Funktion, zweimal aufgerufen. Achte beim Vergleich auf Kommazahlen.</p>
-
-<Aufgabe art="code" id="tr-6" data-mode="programm" data-inputs="3000|0.3|120|0.35|60">
-
-<div class="a-task__text">
-
-Schreib `jahreskosten(kwh, preis, grundgebuehr)`, die die Kosten zurückgibt. Lies nacheinander den Verbrauch in kWh (ganze Zahl), Preis und Grundgebühr von Tarif A, dann von Tarif B ein. Gib beide Beträge mit zwei Nachkommastellen aus, etwa `Tarif A: 1020.00 Euro`, und in der letzten Zeile `A ist günstiger`, `B ist günstiger` oder `Gleich teuer`.
-
-</div>
-
-<Editor datei="labor/tr-6.vorlage.py" aria-label="Python-Code: Stromtarif-Vergleich" />
-
-<Python rolle="tests" datei="labor/tr-6.tests.py" />
-
-<Python rolle="solution" datei="labor/tr-6.solution.py" />
-
-<Tipps>
-
-1. Die Funktion rechnet `kwh * preis + grundgebuehr`. Du rufst sie für A und für B auf.
-2. Zwei Beträge, die auf dem Papier gleich sind, können sich in der letzten Stelle unterscheiden. Runde beide mit `round(…, 2)`.
-3. Drei Fälle: `a < b`, `b < a`, sonst gleich teuer. Probier 1500, 0.28, 60, 0.31, 15.
-
-</Tipps>
-
-</Aufgabe>
-
-</Extra>
-
-<Extra id="t-7" titel="Museumskasse" sterne="4">
-
-<p class="l-task__intro">Zeichne zuerst auf Papier: die Funktion, die Schleife und die Frage nach dem Rabatt.</p>
-
-<Aufgabe art="code" id="tr-7" data-mode="programm" data-inputs="4|5|6|17|18">
-
-<div class="a-task__text">
-
-Kinder unter 6 zahlen nichts, unter 18 Jahren 3 Euro, sonst 8 Euro. Schreib `eintritt(alter)`, die den Preis zurückgibt. Lies die Zahl der Personen und dann jedes Alter ein. Ab 10 Personen gibt es 10 % Rabatt auf die Summe. Gib Personenzahl und Betrag mit zwei Nachkommastellen aus, etwa `Personen: 4, zu zahlen: 14.00 Euro`.
-
-</div>
-
-<Editor datei="labor/tr-7.vorlage.py" aria-label="Python-Code: Museumskasse" />
-
-<Python rolle="tests" datei="labor/tr-7.tests.py" />
-
-<Python rolle="solution" datei="labor/tr-7.solution.py" />
-
-<Tipps>
-
-1. Die Funktion hat drei Fälle. Mit 6 kostet es schon 3 Euro, mit 18 schon 8 Euro.
-2. In der Schleife addierst du `eintritt(alter)`. Der Rabatt kommt erst nach der Schleife.
-3. 10 Personen bekommen den Rabatt schon: Summe mal 0.9. Ausgeben mit `:.2f`.
-
-</Tipps>
-
-</Aufgabe>
-
-</Extra>
-
-<Extra id="kn-1" titel="Primzahlen ohne Rest" sterne="3">
-
-<Aufgabe art="code" id="k-1" data-mode="programm" data-inputs="30">
-
-<div class="a-task__text">
-
-Eine Primzahl lässt sich nicht als Produkt zweier kleinerer ganzer Zahlen (ab 2) schreiben. Lies eine Grenze ein (1 bis 50) und gib alle Primzahlen bis zur Grenze aus, je eine pro Zeile. Schreib dafür `zerlegungen(n)`, die zählt, wie viele Paare `a * b == n` es gibt (a und b ab 2, kleiner als n). Beispiel: Grenze 10 ergibt 2, 3, 5, 7.
-
-</div>
-
-<Editor datei="labor/k-1.vorlage.py" aria-label="Python-Code: Primzahlen ohne Rest" />
-
-<Python rolle="tests" datei="labor/k-1.tests.py" />
-
-<Python rolle="solution" datei="labor/k-1.solution.py" />
-
-<Tipps>
-
-1. Teste zuerst von Hand: 6 hat die Paare 2 mal 3 und 3 mal 2, 7 hat keines.
-2. Für jedes `a` probierst du alle `b` durch: zwei Schleifen ineinander.
-3. Die Funktion zählt nur, die Hauptschleife fragt `== 0`. Beide Schleifen laufen von 2 bis n minus 1.
-
-</Tipps>
-
-</Aufgabe>
-
-</Extra>
-
-<Extra id="kn-2" titel="Wann läuft der Zähler über?" sterne="3">
-
-<Aufgabe art="code" id="k-2" data-mode="programm" data-inputs="16">
-
-<div class="a-task__text">
-
-Ein Zähler ohne Vorzeichen zählt jede Sekunde 1 weiter. Lies die Zahl seiner Bit ein und gib aus, nach wie vielen Stunden er auf 0 springt. Eine Funktion `stunden_bis_ueberlauf(n)` gibt die Stunden zurück. Beispiel mit 16 Bit: `Der Zähler springt auf 0 nach 18.2 Stunden`. Die Stundenzahl steht als letzte Zahl der Zeile.
-
-</div>
-
-<Editor datei="labor/k-2.vorlage.py" aria-label="Python-Code: Wann läuft der Zähler über?" />
-
-<Python rolle="tests" datei="labor/k-2.tests.py" />
-
-<Python rolle="solution" datei="labor/k-2.solution.py" />
-
-<Tipps>
-
-1. Wie viele Werte hat der Zähler? Fang mit 1 an und verdopple so oft, wie er Bit hat.
-2. Ein Wert pro Sekunde, also so viele Sekunden. Eine Stunde hat 3600 Sekunden.
-3. Die Funktion rechnet und gibt zurück, `print` steht im Hauptprogramm.
-
-</Tipps>
-
-</Aufgabe>
-
-</Extra>
+</Station>
 
 </Labor>

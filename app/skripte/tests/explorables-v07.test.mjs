@@ -318,15 +318,15 @@ test('maschine: doppelt(x) mit zahl und b, sieben Schritte', () => {
 });
 
 test('maschine: begruessen läuft zweimal, name ist zuerst "Lea" und dann der Eingabewert', () => {
-  assert.deepEqual(V7.programm('begruessen', 'Tom', false).map((z) => z.text), ['def begruessen(name):', 'print(f"Hallo {name}, viel Spaß!")', '', 'begruessen("Lea")', 'begruessen("Tom")']);
+  assert.deepEqual(V7.programm('begruessen', 'Tom', false).map((z) => z.text), ['def begruessen(name):', 'print("Hallo", name)', '', 'begruessen("Lea")', 'begruessen("Tom")']);
   const s = V7.schritte('begruessen', 'Tom', false);
   assert.equal(s.length, 6);
   assert.equal(V7.stand('begruessen', 'Tom', false, 0).tabelle.param, null, 'vor dem Start ist name leer');
   assert.equal(V7.stand('begruessen', 'Tom', false, 2).tabelle.param, '"Lea"');
   assert.equal(V7.stand('begruessen', 'Tom', false, 4).tabelle.param, '"Lea"');
   assert.equal(V7.stand('begruessen', 'Tom', false, 5).tabelle.param, '"Tom"');
-  assert.deepEqual(V7.stand('begruessen', 'Tom', false, 6).ausgabe, ['Hallo Lea, viel Spaß!', 'Hallo Tom, viel Spaß!']);
-  assert.equal(V7.stand('begruessen', 'Mia', false, 6).ausgabe[1], 'Hallo Mia, viel Spaß!');
+  assert.deepEqual(V7.stand('begruessen', 'Tom', false, 6).ausgabe, ['Hallo Lea', 'Hallo Tom']);
+  assert.equal(V7.stand('begruessen', 'Mia', false, 6).ausgabe[1], 'Hallo Mia');
 });
 
 test('maschine: Zahlen von −99 bis 99, Quadrate und Doppelte stimmen mit Python überein', () => {
