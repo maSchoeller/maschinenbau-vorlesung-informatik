@@ -100,7 +100,7 @@ Jeder Termin hat zwei Roboteraufträge in der einen Aufgabenliste, einer davon s
 </Station>
 ```
 
-- Kennungen fest: `roboter-1` bis `roboter-3`, darin genau eine Aufgabe `rw-1` bis `rw-3`. Sterne 3 oder 4. Sie zählen wie jede andere Aufgabe. Noch nicht umgestellte Termine nutzen `<Roboterauftrag>`.
+- Kennungen fest: `roboter-1` bis `roboter-3`, darin genau eine Aufgabe `rw-1` bis `rw-3`. Sterne 3 oder 4. Sie zählen wie jede andere Aufgabe.
 - Dateien: `labor/rw-1.{vorlage,solution,tests}.py`, Lager `rw-1.a.welt.txt`, `.b`, … (mindestens zwei, in Termin 01 genügt eines, weil es dort noch keine Verzweigung gibt).
 - Zum Prüfen gehören mindestens zwei falsche Fassungen (`falsch-1.py` …) und eine andere richtige (`variante-1.py`).
 - Erlaubt ist nur der Stoff bis zu diesem Termin. `node --test skripte/tests/roboterauftraege.test.mjs` prüft Aufbau, Stoff und alle Fassungen; mit `ROBOTER_TERMIN=05` davor nur einen Termin.

@@ -1,6 +1,6 @@
 # Aufgaben je Termin: rund 10, eine Liste
 
-Stand 25.12.2026 · Vorschlag, noch nicht umgesetzt
+Stand 26.12.2026 · freigegeben und für Termin 01 bis 14 umgesetzt, 15 bis 22 folgen diesen Regeln
 
 ## Kurz
 
@@ -17,7 +17,7 @@ Ein Teil der alten Einträge waren gar keine Aufgaben, sondern Erklärungen („
 
 ## Was dieses Konzept ersetzt
 
-Im Bauplan `briefing/umbau-22-termine.md` stehen noch die Trennung „Im Termin / Zu Hause“, rund 8 Pflichtaufgaben, die alte Freigabe der Lösungen und die feste Reihenfolge in 01 bis 04. In diesen vier Punkten gilt künftig dieses Dokument. Der Bauplan wird bei der Umsetzung angepasst.
+Im Bauplan `briefing/umbau-22-termine.md` standen bis zum 25.12.2026 die Trennung „Im Termin / Zu Hause“, rund 8 Pflichtaufgaben, die alte Freigabe der Lösungen und die feste Reihenfolge in 01 bis 04. In diesen vier Punkten gilt dieses Dokument. Der Bauplan ist angepasst.
 
 ## So ist ein Termin aufgebaut
 
@@ -308,18 +308,83 @@ Zu beachten:
 
 ## Vorrat statt Papierkorb
 
-Gestrichene Aufgaben verschwinden von den Seiten und werden nicht weiter gepflegt. Sie bleiben in der Versionsgeschichte. Eine Liste mit Titel und Fundstelle kommt in dieses Dokument, damit Termin 22 daraus schöpfen kann. Videos, deren Erklärung in eine Aufgabe wandert, wandern mit. Neu vertont wird nichts. Wo ein Begleittext auf einen alten Stationsnamen verweist, wird er angepasst.
+Gestrichene Aufgaben verschwinden von den Seiten und werden nicht weiter gepflegt. Sie bleiben in der Versionsgeschichte. Die Liste unten nennt Titel und Fundstelle, damit Termin 22 daraus schöpfen kann. Videos, deren Erklärung in eine Aufgabe wandert, wandern mit. Neu vertont wird nichts. Wo ein Begleittext auf einen alten Stationsnamen verweist, wird er angepasst.
 
 Fundstelle ist der letzte Stand vor dem Umbau, Commit `835517f`, Ordner `app/inhalte/vNN/labor/`:
 
 | Termin | Aufgabe | Dateien | Übt |
 |---|---|---|---|
+| 01 | Minuten in Stunden | `w-parsons.*` | Zeilen ordnen: Eingabe, Rechnung, Ausgabe |
+| 01 | Pizza teilen | in `labor.mdx` | Fehler finden, zwei Fehler |
+| 01 | Kinoabend | `tr-1.*` | Variablen anlegen, rechnen, ausgeben |
+| 01 | Ausgabe vorhersagen | `tr-2.*` | Ablauf verfolgen |
+| 01 | Rechteck | `tr-3.*` | Plan zeichnen |
+| 01 | Punkteschnitt | `k-1.*` | rückwärts rechnen |
+| 01 | Treffpunkt | `k-2.*` | Bewegung aufeinander zu |
+| 02 | Gewonnen mit der 6 | `w-parsons.*` | Zeilen ordnen, Einrückung bei `if` und `else` |
+| 02 | Eiskugeln | in `labor.mdx` | Fehler finden, zwei Nachkommastellen |
+| 02 | Gutschein | `tr-1.*` | Ablauf verfolgen |
+| 02 | Paketporto | `tr-2.*` | Plan zeichnen |
+| 02 | Wettlauf mit Vorsprung | `k-1.*` | zwei Zeiten vergleichen |
+| 02 | Eine große oder mehrere kleine Pizzen | `k-2.*` | Flächen vergleichen |
+| 03 | Automat mit Flaschen | `w-parsons.*` | `elif`, Zeilen ordnen |
+| 03 | Freibad-Kasse | in `labor.mdx` | Fehler finden, `or` und `elif` |
+| 03 | Paketporto mit drei Stufen | `tr-2.*` | Plan zeichnen, `elif` |
+| 03 | Blitzer | `tr-4.*` | Fehler finden und beheben |
+| 03 | Wellendurchmesser prüfen | `tr-6.*` | `and`, Toleranz |
+| 03 | Schraubenbestellung mit Mengenrabatt | `tr-7.*` | Fälle, Prozentrechnung, f-String |
+| 03 | Bergbahn bei Wind und Gewitter | `tr-8.*` | Fälle und ihre Reihenfolge |
+| 03 | Drei Stäbe, ein Dreieck? | `k-1.*` | drei Vergleiche mit `and` |
+| 03 | Die mittlere Wertung | `k-2.*` | mittlerer von drei Werten |
+| 04 | Countdown | `w-parsons.*` | `while`, Zeilen ordnen |
+| 04 | Becken füllen | in `labor.mdx` | Fehler finden, Zähler in der Schleife |
+| 04 | Wahrheitstabelle ausfüllen | `tr-1.*` | `and`, `or`, `not`, 16 Zeilen |
+| 04 | Druck prüfen | `tr-4.*` | `while` mit `or`, Eingabe wiederholen und zählen |
+| 04 | Kassenzettel | `tr-5.*` | Summe und größter Wert in der Schleife |
+| 04 | Münzautomat | `tr-6.*` | `while`, zählen und summieren, Rückgeld |
+| 04 | Streichholzspiel für zwei | `k-1.*` | Spielablauf mit `while` |
+| 04 | Genau zwei von drei Tastern | `k-2.*` | Logik mit drei Eingängen |
 | 05 | Zähl etwas aus deinem Leben | `n-2.*` | `for`, zählen mit `if` |
 | 05 | Papier falten | `n-3.*` | `while`, verdoppeln und zählen |
 | 05 | Klausurauswertung | `tr-7.*` | zählen, Durchschnitt, Sonderfall 0 |
 | 05 | Bis zur Wand (Roboter) | `r-3.*` | `while frei()` |
 | 05 | Reiskörner auf dem Schachbrett | `k-2.*` | `while`, drei Werte zugleich |
 | 05 | Auftakt, Prüf dich | in `labor.mdx` | sieben Quizfragen |
+| 06 | Säulenreihe in 3D | `w-3d.*` | range mit Schrittweite, 3D mit vereinige und verschiebe |
+| 06 | Durchläufe zählen | `w-aufwand.*` | Doppelschleife mit abhängigem Start schreiben und Durchläufe zählen |
+| 06 | Negativ | `rw-1.*` (alte Fassung, nur noch in git; die Kennung trägt jetzt Die Halle streichen) | for in for mit Entscheidung je Feld im Roboterlager |
+| 06 | Deine Flagge | `r-2.*` | Fläche in Streifen abfahren, Farbe je Reihe in einer Variable |
+| 06 | Schachbrett malen | `r-3.*` | Doppelte Fahrt mit wechselnder Farbe |
+| 06 | Händedruck-Runde | `k-1.*` | Innere Schleife beginnt beim äußeren Zähler |
+| 06 | Pythagoras-Tripel | `k-2.*` | Drei Schleifen ineinander mit Bedingung |
+| 07 | Was kostet der Ausflug? | `n-1.*` | einlesen, Funktion mit `if` und `return`, ausgeben |
+| 07 | Passt die Summe (Fehler finden) | `tr-3.*` | `def` vor dem Aufruf, Kommazahlen runden |
+| 07 | Primzahlen ohne Rest | `k-1.*` | Schleife in Schleife in einer Funktion |
+| 07 | Zeit in Sekunden | `zeit.*` | Rundungsfehler vermeiden |
+| 07 | Hin und zurück | `w-hin-zurueck.*` | Umkehrfunktion, Probe mit `round` |
+| 07 | Stromtarif-Vergleich | `tr-6.*` | Funktion zweimal aufrufen, gerundet vergleichen |
+| 07 | Wann läuft der Zähler über? | `k-2.*` | Wertebereich aus der Bitzahl, Funktion mit `return` |
+| 07 | Auftakt, Prüf dich | in `labor.mdx` | sieben Quizfragen |
+| 08 | Schaltjahr | `tr-4.*` | Funktion ruft Funktion, Fälle in richtiger Reihenfolge |
+| 08 | Gerecht teilen | `tr-5.*` | Rest mit %, Funktion mit True oder False |
+| 08 | Bonuskarte im Café | `tr-6.*` | ist_teilbar in der Schleife, strengere Frage zuerst |
+| 08 | Quersumme Ziffer für Ziffer | `k-1.*` | % und int(n / 10), while |
+| 08 | Vollkommene Zahlen | `k-2.*` | Teiler zählen, Funktion ruft Funktion, verschachtelte Schleifen |
+| 08 | Schraubenbezeichnung | `w-bezeichnung.*` | str() und Text mit +, Rückgabewert |
+| 09 | Der Zufall entscheidet | `n-1.*` | Eigene Funktion mit drei Rückgaben, in einer Schleife mit randint aufgerufen |
+| 09 | Würfelraten | `w-wuerfel.*` | Plan in Code: Funktion bewerte mit Tipp und Wurf |
+| 09 | Tombola | `tr-6.*` | Funktion gewinn mit drei Fällen, in der Schleife summieren |
+| 09 | Würfelduell mit Pasch | `tr-7.*` | Punktefunktion, vier Würfe je Runde, Sieger bestimmen |
+| 09 | Hoch ohne Mal | `k-1.*` | Verschachtelte Schleifen, Potenz nur mit Addition |
+| 10 | Würfeln bis zur Gefahr | `tr-6.*` | Zwei Gründe zum Aufhören mit and, Funktion mit Zufall |
+| 10 | Sieben Versuche | `w-ausbau-a.*` | begrenzte Versuche im eigenen Spiel, and in der while-Bedingung |
+| 10 | Noch einmal? | `w-ausbau-b.*` | äußere Schleife um das Spiel |
+| 10 | Bankautomat | `tr-7.*` | Befehlsschleife, Funktion mit Rückgabe, Buchungen zählen |
+| 11 | Löffelsprache | `g-6.*` | Neuen Text mit Fallunterscheidung aufbauen (for über Text, or) |
+| 11 | Deine Botschaft | `g-4.*` | Ver- und Entschlüsseln in einem Programm mit Wahl v oder e |
+| 11 | Verschlüsselte Schilder | `g-r2.*` | Zeichen mit dem Roboter einsammeln und entschlüsseln |
+| 11 | Bits mit XOR | `g-7.*` | XOR Bit für Bit über zwei Texte, Stelle mit innerer Schleife suchen |
+| 11 | Schlüsselwort | `g-9.*` | Verschlüsseln mit Schlüsselwort, % zum Wiederholen des Worts |
 
 ## Was schiefgehen kann
 

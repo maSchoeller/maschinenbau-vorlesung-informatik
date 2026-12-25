@@ -88,16 +88,6 @@ Text des Hinweises.
 …
 </Station>
 
-Bis alle Termine umgestellt sind, gelten daneben die alten Gruppen: <Station … teil="A|B" art="lernen|ueben|anwenden">, <Roboterauftrag> und <Extra>. Beide Formen auf einer Seite brechen den Build ab. Vorbild für die eine Liste: app/inhalte/v05/labor.mdx.
-
-<Roboterauftrag id="roboter-1" titel="…" sterne="3">   freiwilliger Auftrag in der Roboterwelt, nach den <Station>, vor <Extra>; genau eine <Aufgabe art="code" id="rw-1">, mindestens zwei je Termin (docs/ROBOTER.md)
-…
-</Roboterauftrag>
-
-<Extra id="x-1" titel="…" sterne="3">     freiwillig, ganz am Ende, genau eine <Aufgabe>, höchstens 5; zählt nirgends
-…
-</Extra>
-
 <Vorhersage>
 
 Welchen Wert hat `y` in der letzten Zeile?
@@ -171,13 +161,12 @@ Ausgabe: woche
 
 </Plan>
 
-<Labor nr="V01" name="Termin 01" lerneinheit="v01-….html">          Programmieren-Seite: Aufgabenliste, Auswahl, Blättern (zuhause="45" nur noch als Daten)
-<Syntaxkarte id="sk-print" nr="1" titel="…"> … </Syntaxkarte>       in jeder Station; <Werkzeugkasten> darum ist freiwillig (dann gibt es den Kasten-Knopf)
+<Labor nr="V01" name="Termin 01" lerneinheit="v01-….html">          Programmieren-Seite: Aufgabenliste, Auswahl, Blättern (die Zahl `zuhause` ist nur noch ein Datum)
+<Syntaxkarte id="sk-print" nr="1" titel="…"> … </Syntaxkarte>       Syntax auf einen Blick, auf der Theorieseite oder in einem <Kurz>
 <Aufgabe art="code" id="tr-1" titel="…" data-mode="code"> … </Aufgabe>   art: trace, parsons, gap, code, run, klausur, pap-zeichnen
 <Tipps>      nummerierte Liste der gestuften Hinweise
 <Schritte>   nummerierte Liste, die ein vorgerechnetes Beispiel erklärt
 <Fehlersuche titel="Pizza teilen" fehler="3 4">   Beschreibung, Programm als ```text, danach die Auflösung
-<Knobel id="kn-1" titel="…">   ältere Form von <Extra> mit festen Kennungen (siehe „Knobelaufgaben“ unten); neue Termine nehmen <Extra>
 ```
 
 Eine Zeile je Symbol im `<Plan>`: „Eingabe: …“ und „Ausgabe: …“ werden Parallelogramme, alles andere ein Rechteck; Start und Ende kommen von selbst. Eine Verzweigung schreibst du als `Entscheidung: bedingung?` und darunter eingerückt (zwei Leerzeichen je Ebene) die Zweige `ja:` und `nein:` mit ihren Schritten; ein Zweig darf fehlen, und in einem Zweig darf wieder eine Entscheidung stehen. Eine kopfgesteuerte Schleife schreibst du als `Schleife: bedingung?` (zum Beispiel `Schleife: preis != 0?`); der Rumpf steht darunter eingerückt, danach geht es auf der Ebene der Schleife weiter. Rücksprung und „nein“ zeichnet die Engine. Die Bedingung darf in Python-Schreibweise stehen und erscheint wie im PAP-Editor als ≠, ≤, ≥, „und“, „oder“, „nicht“. Beispiel Entscheidung:
@@ -200,12 +189,12 @@ Entscheidung: punkte >= 50?
 
 Regeln für neue Terminseiten (Vorgaben vom 2026-11-23):
 
-- **Keine Zeitangaben für Studierende (2026-12-01):** Die Oberfläche zeigt keine Minuten (Stationszeile, Überschrift des Trainings, Startseite), und Texte für Studierende nennen keine Bearbeitungsdauer, auch keine Videolänge (Entscheidung vom 2026-12-01). `min` an `<Station>` und `zuhause` an `<Labor>` dürfen als Daten stehen bleiben. Nur der Fortschritt zählt; Maßstab ist eine vergleichbare Stoffmenge je Termin. Der Dozentenplan darf Minuten als grobe Orientierung nennen.
-- **Sterne 1 bis 4:** `sterne` geht bis 4 und darf ausgeschöpft werden; Vertiefungen (`extra="Vertiefung"`) tragen in der Regel 3, die anspruchsvollsten 4.
+- **Keine Zeitangaben für Studierende (2026-12-01):** Die Oberfläche zeigt keine Minuten, und Texte für Studierende nennen keine Bearbeitungsdauer, auch keine Videolänge (Entscheidung vom 2026-12-01). An `<Station>` gibt es kein `min` mehr. Nur der Fortschritt zählt; Maßstab ist eine vergleichbare Stoffmenge je Termin. Der Dozentenplan darf Minuten als grobe Orientierung nennen.
+- **Sterne 1 bis 4:** 1 und 2 für die Grundlagen, 3 für die meisten Programme, Roboter- und 3D-Aufgaben, 4 für die anspruchsvollsten. Je Termin mindestens drei Aufgaben mit 3 oder 4.
 
 - **Interaktive Bausteine:** Jeder Termin bekommt wenige, einfache Bausteine zum Ausprobieren (Regler, Schritt-Knopf, Schalter), je Kerninhalt höchstens einen. Sie liegen als `site/assets/js/explorables-vNN.js` mit `site/assets/css/vNN.css` und werden mit `<Explorable name="…">` eingebunden. Der Rechenkern steht oben in der Datei und wird ohne Browser getestet (`app/skripte/tests/termin01.test.mjs` als Muster).
 - **Fragen werden gemischt:** `kurs.js` ordnet Quizfragen, ihre Antworten und die Antworten einer `<Vorhersage>` bei jedem Aufruf zufällig an. Deshalb keine Nummern im Titel einer Frage und keine Formulierungen wie „die erste Antwort“ oder „keine der oben genannten“.
-- **Plan zuerst, wenn der Ablauf neu ist:** Ein neuer Ablauf wird zuerst als Plan gezeichnet oder gezeigt, dann programmiert. Nicht jede Programmieraufgabe muss mit einem Plan beginnen (Festlegung des Dozenten, 2026-11-24). Die drei Klausurformen (Plan zeichnen, Plan in Code übertragen, Code lesen) kommen mindestens einmal in drei aufeinanderfolgenden Terminen vor.
+- **Plan zuerst, wenn der Ablauf neu ist:** Ein neuer Ablauf wird zuerst als Plan gezeichnet oder gezeigt, dann programmiert. Nicht jede Programmieraufgabe muss mit einem Plan beginnen (Festlegung des Dozenten, 2026-11-24). Je Termin kommt mindestens eine Klausurform vor, in drei Terminen hintereinander jede der vier (Plan zeichnen, Plan in Code übertragen, Ablauf verfolgen, Fehler finden).
 - **Jede Musterlösung besteht ihre Tests:** `node skripte/pruefe-loesungen.mjs <Ausgabeordner>` lässt die Lösungen aller Aufgaben der neuen Terminseiten im Browser gegen ihre Tests laufen (auch Lückentexte und gezeichnete Pläne) und ist Teil von `npm run pruefen:alles`.
 
 `<Html>{`…`}</Html>` gibt HTML unverändert aus. Das braucht man nur im Ausnahmefall; neu schreibt man so nichts.
@@ -244,53 +233,27 @@ Wahrheitstabelle als Ablauf: eine Zeile der Tabelle je Schritt, `vars` sind die 
 
 Im Plan-Zeichner (`art="pap-zeichnen"`) darf in der Raute ein Fragezeichen stehen („alter >= 16?“); der erzeugte Code lässt es weg (Test: `app/skripte/tests/pap-engine.test.mjs`).
 
-### Knobelaufgaben (freiwillig)
+### Eine Liste: 9 oder 10 Aufgaben je Termin
 
-Wunsch des Dozenten (2026-11-24): Je Termin gibt es 1 bis 2 sehr anspruchsvolle, freiwillige Aufgaben für alle, die mit dem Labor schneller fertig sind. Sie dürfen für die Schwächeren kein Nachteil sein und nichts nach Pflicht aussehen lassen; die Zielgruppe hat Angst vor dem Fach.
+Vorgabe des Dozenten vom 25.12.2026, ausführlich in `briefing/aufgaben-konzept.md`. Auf der Programmieren-Seite steht eine einzige Liste „Aufgaben“, ohne „Im Termin“, „Zu Hause“, „Extra“ oder „Knobel“. Alle zählen gleich, die Reihenfolge ist frei. Geschafft ist ein Termin mit fertiger Theorie und 6 gelösten Aufgaben.
 
-**Schreibweise:** ein `<Knobel>` je Aufgabe, ganz am Ende von `<Labor>` (nach allen `<Station>`). Darin genau eine `<Aufgabe>`. Station `kn-1`, Aufgabe `k-1`; die zweite `kn-2` und `k-2`. Der Baustein schreibt Kennzeichnung, Einleitungssatz und alle Merkmale selbst; du setzt nichts davon von Hand.
+So verteilen sie sich (nur intern, auf der Seite steht davon nichts):
 
-````mdx
-<Knobel id="kn-1" titel="Münzen wechseln">
+| Baustein | Anzahl | Inhalt |
+|---|---|---|
+| Grundlagen | 3 bis 4 | ★1 oder ★2: neuer Stoff, Plan zeichnen, Plan in Code, Ablauf, Fehler finden |
+| Roboterwelt | 2 | ★3 und ★4, eine davon als letzte Aufgabe (`docs/ROBOTER.md`) |
+| 3D-Welt | 1 bis 2 | bauen mit dem neuen Stoff, mit Zielbild (`docs/3D-VORSCHAU.md`) |
+| Programme | 2 bis 3 | Python ohne Kursbefehle: Eingabe, Verarbeitung, Ausgabe |
 
-<Aufgabe art="code" id="k-1" data-mode="programm" data-inputs="87">
+Regeln für Autorinnen und Autoren:
 
-<div class="a-task__text">
-
-Ein Automat zahlt Wechselgeld nur in Münzen zu 50, 20, 10, 5, 2 und 1 Cent aus. Das Programm liest einen Betrag in Cent ein und gibt aus, wie viele Münzen mindestens nötig sind. Beispiel: 87 Cent sind 50 + 20 + 10 + 5 + 2, also 5 Münzen.
-
-</div>
-
-<Editor datei="labor/k-1.vorlage.py" aria-label="Python-Code: Münzen wechseln" />
-
-<Python rolle="tests" datei="labor/k-1.tests.py" />
-
-<Python rolle="solution" datei="labor/k-1.solution.py" />
-
-<Tipps>
-
-1. Fang bei der größten Münze an: Wie oft passt sie in den Betrag?
-2. Mit `//` und `%` bekommst du Anzahl und Rest.
-
-</Tipps>
-
-</Aufgabe>
-
-</Knobel>
-````
-
-**Dateien** (neben `labor.mdx`, im Ordner `labor/`): `k-1.vorlage.py`, `k-1.tests.py`, `k-1.solution.py`, bei Bedarf `k-1.daten.json`; für die zweite `k-2.…`. Aufbau wie bei jeder Code-Aufgabe (Vorbild `w-eigene`). Die Aufgabe bekommt kein `titel`: Die Station zeigt ihn schon, sonst steht er zweimal untereinander.
-
-**Regeln für Autorinnen und Autoren:**
-
-- **Nur bekannter Stoff:** nur Sprachmittel, die bis einschließlich dieses Termins eingeführt sind (`python:` in `kurs.yaml`, Termine davor mitgezählt). Keine Bibliotheken, nichts aus späteren Terminen. Wer vorgreifen muss, nimmt eine andere Aufgabe.
-- **Nichts baut darauf auf:** Keine Pflichtaufgabe, Lerneinheit, kein Quiz, keine Probeklausur und kein späterer Termin setzt eine Knobelaufgabe voraus oder verweist darauf. Sie ist nie klausurrelevant.
-- **Ton:** Du-Form, ruhig, ohne Ausrufezeichen. Keine Wertung („für Profis“, „für die Besten“, „schwer“), keine Sterne, keine Minutenangabe (`<Knobel>` lässt sie bewusst nicht zu). Der feste Satz oben auf der Aufgabe („Diese Aufgaben sind eine Zugabe …“) kommt vom Baustein; wiederhole ihn nicht.
-- **Anspruchsvoll, aber fair:** Der Aufgabentext sagt klar, was herauskommen soll, mit einem Beispiel. Tipps dürfen stufenweise helfen. Die Tests nennen bei einem Fehler, was erwartet wurde (wie bei den anderen Aufgaben). Die Musterlösung besteht alle Tests, die Vorlage besteht sie noch nicht (`pruefe-loesungen.mjs` prüft beides).
-- **Höchstens 2 je Termin**, Kennungen nur `kn-1`/`kn-2` und `k-1`/`k-2`. Die Kennungen `k-1`, `k-2` sind für Knobelaufgaben reserviert; in einer `<Station>` brechen sie den Build ab. Bleibt eine Kennung stabil, bleibt auch der gespeicherte Stand erhalten.
-- Der Build bricht mit Meldung ab, wenn `<Knobel>` nicht ganz am Ende steht, mehr als 2 sind, die Kennungen nicht passen, `teil`, `sterne`, `min` oder `extra` gesetzt sind oder `data-count` an der Aufgabe steht.
-
-**Was die Plattform daraus macht** (alles vom Baustein und den Skripten, nichts davon schreibst du): eigene Gruppe „Knobelaufgaben (freiwillig)“ am Ende der Aufgabenliste, auf der Station die Kennzeichnung „Knobelaufgabe · freiwillig“ und der feste Einleitungssatz. Bearbeitung (`code:k-1` …) und Lernstand werden gespeichert wie bei jeder Aufgabe (`aufg`, `begonnen`, kein neues Format); in der Aufgabenliste zeigt eine Knobelaufgabe aber **keinen Status**, solange sie nicht gelöst ist (kein „offen“, kein „begonnen“, Symbolplatz leer, Vorlesetext „freiwillig“), erst die gelöste bekommt den Haken. Gezählt werden sie **nirgends**: nicht in „x von y gelöst“ und „x/11“, nicht im Abschluss von Labor und Termin, nicht in Fortschritt, Heute und Lernpfad, nicht in der Kursübersicht der Dozierenden, nicht in der Zeitangabe des Labors. „Weiter“ nach der letzten Pflichtaufgabe führt nicht in die Knobelaufgaben, sondern nennt sie in einem Satz mit Verweis. Technik: `docs/app/ARCHITEKTUR.md`, 4.4b.
+- Kommt eine Aufgabe dazu, fällt eine andere weg. Gestrichene stehen mit Fundstelle in der Vorratsliste des Konzepts.
+- Jede `<Station>` hat genau eine `<Aufgabe>`. Erklärungen stehen in höchstens einem `<Kurz>`, Videos zugeklappt am Ende der Aufgabe.
+- Nur Stoff, der bis zu diesem Termin eingeführt ist (`python:` in `kurs.yaml`).
+- Die Aufgabe bekommt kein `titel`, die Station zeigt ihn schon.
+- Ändert sich der Inhalt einer Aufgabe, bekommt sie eine neue Kennung. Sonst taucht eine alte Lösung in der neuen Aufgabe auf.
+- Der Build bricht mit einer Meldung ab, wenn eine Station keine oder mehrere Aufgaben, mehr als ein `<Kurz>` oder eines der alten Merkmale `teil`, `art`, `min`, `extra` trägt.
 
 ### Tests für Programmausgaben: Ergebnis und Aussage, nicht Wortlaut
 
@@ -346,7 +309,7 @@ Alle Aufgaben mit Kennung (`<Aufgabe id="…">`, `<Frage id="…">` in einem `<Q
 
 ## Muster: ein neuer Termin
 
-Zwei Dateien unter `app/inhalte/v11/`, dazu je Aufgabe die Code-Dateien, und ein Eintrag in `app/kurs.yaml` (`lektionen:` mit `nr`, `titel`, `kurz`, `hook`, `python`, `semester`, `lerneinheit`, `labor`; beim Termin `lektion: V11`). Gekürztes Gerüst; ein echter Termin hat ab Termin 05 rund 8 Pflichtaufgaben (7 bis 9, beide Seiten zusammen).
+Zwei Dateien unter `app/inhalte/v11/`, dazu je Aufgabe die Code-Dateien, und ein Eintrag in `app/kurs.yaml` (`lektionen:` mit `nr`, `titel`, `kurz`, `hook`, `python`, `semester`, `lerneinheit`, `labor`; beim Termin `lektion: V11`). Gekürztes Gerüst; ein echter Termin hat 9 oder 10 Aufgaben.
 
 `lerneinheit.mdx` (Theorie). `aufgaben.js` und `editor.js` nicht vergessen, sonst laufen die Übungen nicht.
 
@@ -427,7 +390,7 @@ B folgt auf A.
 
 <Dozent titel="Ablauf Termin 11">
 
-Erst [das Beispiel](v11-labor.html#g-lernen), dann üben lassen.
+Erst [das Beispiel](v11-labor.html#g-zaehlen), dann üben lassen.
 
 </Dozent>
 
@@ -461,43 +424,9 @@ skripte:
 
 <Labor nr="V11" name="Termin 11" lerneinheit="v11-geheimbotschaften.html">
 
-<Station id="g-auftakt" titel="Auftakt" teil="A" art="ueben">
+<Station id="g-zaehlen" titel="Nummern ausgeben" sterne="2">
 
-<Quiz id="v11-auftakt">
-
-<Frage id="rest" typ="mc" punkte="1" titel="Rest">
-
-Was ist `7 % 3`?
-
-- 2
-- [x] 1
-
-<Erklaerung>
-
-7 ist 2 mal 3, Rest 1.
-
-</Erklaerung>
-
-</Frage>
-
-</Quiz>
-
-</Station>
-
-<Station id="g-lernen" titel="Zeichen für Zeichen" teil="A" art="lernen" sterne="1">
-
-<Vorhersage>
-
-Wie oft läuft die Schleife bei `"ABC"`?
-
-- einmal
-- [x] dreimal
-
-Einmal je Zeichen.
-
-</Vorhersage>
-
-<Syntaxkarte id="sk-ord" nr="1" titel="for über einen Text">
+<Kurz titel="for über einen Text">
 
 ```python
 for zeichen in "ABC":
@@ -506,11 +435,7 @@ for zeichen in "ABC":
 
 - `ord` nennt die Nummer eines Zeichens.
 
-</Syntaxkarte>
-
-</Station>
-
-<Station id="g-zuhause" titel="Nummern ausgeben" teil="B" art="anwenden" sterne="2">
+</Kurz>
 
 <Aufgabe art="code" id="g-nummer" data-mode="programm">
 
@@ -536,7 +461,7 @@ Gib die Nummer von `"Z"` aus.
 
 </Station>
 
-<Extra id="g-extra" titel="Rückwärts" sterne="3">
+<Station id="g-rueckwaerts" titel="Rückwärts" sterne="3">
 
 <Aufgabe art="code" id="g-zeichen" data-mode="programm">
 
@@ -554,7 +479,7 @@ Gib das Zeichen mit der Nummer 90 aus.
 
 </Aufgabe>
 
-</Extra>
+</Station>
 
 </Labor>
 ````

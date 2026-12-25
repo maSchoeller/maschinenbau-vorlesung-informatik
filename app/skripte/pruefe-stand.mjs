@@ -11,7 +11,7 @@ import { chromium } from 'playwright';
 
 const args = process.argv.slice(2);
 const BASIS = (args.find((a) => /^https?:\/\//.test(a)) || 'http://localhost:4340').replace(/\/+$/, '');
-const NUR = (() => { const i = args.indexOf('--nur'); return i >= 0 ? args[i + 1].split(',') : null; })();
+const NUR = (() => { const i = args.indexOf('--nur'), n = i >= 0 ? args[i + 1] : process.env.STAND_NUR; return n ? n.split(',') : null; })();   /* STAND_NUR: wie --nur, für den Aufruf über pruefe-alles.mjs */
 const LAUF = Date.now().toString(36);
 const NUTZER = 'st-' + LAUF;
 const LABOR = BASIS + (process.env.STAND_LABOR || '/lektionen/v01-labor.html');   /* STAND_LABOR: eine Probe-Seite statt des echten Labors */
@@ -647,9 +647,10 @@ async function vorhersage(k) {
   await setze(p, schl, undefined);
 
   /* Programmieren: Hier steht die Vorhersage neben dem Programm. „Zurücksetzen“ darf die Ausgabe nicht vorab zeigen. */
-  await p.goto(BASIS + '/lektionen/v10-labor.html#a-raten');
+  await p.goto(BASIS + '/lektionen/v11-labor.html#g-zaehlen');
   await p.reload();
-  const karte = p.locator('#a-raten .k-karte--lauf', { has: p.locator('.k-predict') }).first();
+  await p.locator('#g-zaehlen .k-kurz > summary').click();
+  const karte = p.locator('#g-zaehlen .k-karte--lauf', { has: p.locator('.k-predict') }).first();
   await karte.locator('.cm-content').waitFor({ timeout: 30000 });
   const verdeckt = () => karte.locator('.k-runner__out').evaluate((o) => !o.textContent.trim() && o.getAttribute('data-leer') === 'Ausgabe nach deiner Antwort');
   const hoehe = () => karte.evaluate((e) => Math.round(e.getBoundingClientRect().height));
