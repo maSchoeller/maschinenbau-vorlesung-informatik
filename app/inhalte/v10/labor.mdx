@@ -1,6 +1,6 @@
 ---
 titel: "Termin 10 · Speicher und dein fertiges Spiel · Programmieren · Informatik Maschinenbau"
-beschreibung: "Zahlenraten fertig bauen: raten bis es stimmt, Versuche zählen, einen Roboter nach Schildern steuern und dein eigenes Spiel."
+beschreibung: "Zahlenraten fertig bauen: raten bis es stimmt, Versuche zählen, eine Palette in 3D beladen und dein eigenes Spiel."
 body:
   data-lesson: V10
   data-page: labor
@@ -26,147 +26,23 @@ skripte:
 
 <Labor nr="V10" name="Termin 10" lerneinheit="v10-speicher-und-zahlenraten.html">
 
-<Station id="a-auftakt" titel="Auftakt" teil="A" art="ueben">
+<Station id="a-stufe2" titel="Raten, bis es stimmt" sterne="1">
 
-<p class="l-task__intro">Vier kurze Fragen zu dem, was du schon kannst.</p>
+<Kurz titel="while mit Eingabe">
 
-<Quiz id="v10-auftakt">
-
-<Frage id="zufall-bereich" typ="mc" punkte="1" titel="Zufallszahl">
-
-Welche Zahlen kann `random.randint(3, 6)` liefern?
-
-- [x] 3, 4, 5, 6
-- 3, 4, 5
-- 4, 5, 6
-- 4, 5
-
-<Erklaerung>
-
-Bei `randint` gehören beide Grenzen dazu. Bei `range(3, 6)` wäre die 6 nicht dabei.
-
-</Erklaerung>
-
-</Frage>
-
-<Frage id="rueckgabe" typ="output" punkte="1" antwort="3" titel="Funktion mit Rückgabe">
-
-Was gibt das Programm aus?
-
-```python class="k-code" data-run="nach-antwort"
-def rest(a, b):
-    return a % b
-
-print(rest(17, 5) + 1)
-```
-
-<Erklaerung>
-
-`rest(17, 5)` gibt 2 zurück. Damit wird weitergerechnet: 2 + 1 ist 3.
-
-</Erklaerung>
-
-</Frage>
-
-<Frage id="abbruch" typ="output" punkte="1" antwort="2" titel="Wann ist Schluss?">
-
-Was gibt das Programm aus?
-
-```python class="k-code" data-run="nach-antwort"
-zahl = 20
-while zahl > 5:
-    zahl = zahl - 6
-print(zahl)
-```
-
-<Erklaerung>
-
-`zahl` ist 20, 14, 8 und dann 2. Bei 2 ist `zahl > 5` falsch.
-
-</Erklaerung>
-
-</Frage>
-
-<Frage id="rest" typ="mc" punkte="1" titel="Rest">
-
-Was ergibt `23 % 4`?
-
-- [x] 3
-- 4
-- 5
-- 19
-
-<Erklaerung>
-
-4 passt fünfmal in 23, das sind 20. Übrig bleiben 3.
-
-</Erklaerung>
-
-</Frage>
-
-</Quiz>
-
-</Station>
-
-<Station id="a-raten" titel="Wiederholen, bis es passt" teil="A" art="lernen">
-
-<p class="l-task__intro">Wie oft jemand raten muss, weiß vorher keiner. Darum nimmst du <code class="k-i">while</code>: Die Schleife läuft, bis die Eingabe stimmt. Führ das Zahlenschloss aus.</p>
-
-```python
-code = 7
-eingabe = 0
-while eingabe != code:
-    eingabe = int(input("Zahl: "))
-print("Offen")
-```
-
-<div class="k-try">
-
-### Vorhersage: Zufall in der Schleife
-
-<Vorhersage>
-
-Jetzt ist der Code zufällig. Du tippst immer wieder die 7. Was passiert?
-
-- [x] Es öffnet sich irgendwann, durch Glück
-- Es öffnet sich nach höchstens 10 Versuchen
-- Es öffnet sich gleich beim ersten Mal
-- Es kann sich niemals öffnen
-
-In jeder Runde wird neu gewürfelt, das Ziel springt. Die Zeile mit `randint` gehört vor die Schleife.
-
-</Vorhersage>
-
-```python data-run="nach-antwort"
-import random
-code = random.randint(1, 10)
-eingabe = 0
-while eingabe != code:
-    code = random.randint(1, 10)
-    eingabe = int(input("Zahl: "))
-print("Offen")
-```
-
-</div>
-
-<Syntaxkarte id="sk-raten" nr="1" titel="Raten, bis es stimmt">
-
-```python
+```python data-run="no"
 wort = ""
 while wort != "sesam":
-    wort = input("Passwort: ")
+    wort = input("? ")
 print("Offen")
 ```
 
-- **Vor** der Schleife: ein Startwert, der noch nicht stimmt. Auch eine Zufallszahl ziehst du hier, genau einmal.
+- Wie oft jemand raten muss, weiß vorher keiner. Darum nimmst du `while`.
+- **Vor** der Schleife: ein Startwert, der noch nicht stimmt.
 - **Im** Rumpf: neu einlesen.
-- **Nach** der Schleife: Hier stimmt die Eingabe.
+- Soll eine Zufallszahl gleich bleiben, ziehst du sie **vor** der Schleife, genau einmal.
 
-</Syntaxkarte>
-
-</Station>
-
-<Station id="a-stufe2" titel="Raten, bis es stimmt" teil="A" art="anwenden" sterne="2">
+</Kurz>
 
 <p class="l-task__intro">Jetzt beginnt dein Spiel. Die Funktion <code class="k-i">hinweis</code> steht schon da.</p>
 
@@ -187,7 +63,7 @@ print("Offen")
 <Tipps>
 
 1. Was passiert einmal vor der Schleife, was in jeder Runde?
-2. Die Bedingung heißt `geraten != geheim`.
+2. Die Schleife läuft, solange der Tipp nicht stimmt. Welches Zeichen in Python heißt „ungleich“?
 3. Gerüst: `geheim` ziehen, `geraten = 0`, dann `while` mit `input` und `print(hinweis(…))`.
 
 </Tipps>
@@ -196,71 +72,25 @@ print("Offen")
 
 </Station>
 
-<Station id="a-zaehlen" titel="Mitzählen" teil="A" art="lernen">
+<Station id="a-stufe3" titel="Versuche zählen" sterne="2">
 
-<p class="l-task__intro">Ein Zähler steht vor der Schleife auf 0 und wächst in jedem Durchlauf um 1.</p>
+<Kurz titel="Mitzählen">
 
-<div class="k-try">
-
-### Vorhersage: Welche Zahl steht da?
-
-<Vorhersage>
-
-Du tippst 3, dann 9, dann 7. Welche Zahl gibt das Programm aus?
-
-- [x] 3
-- 2
-- 4
-- 7
-
-Die Schleife läuft für 3, 9 und 7. Auch der Treffer zählt mit.
-
-</Vorhersage>
-
-```python data-run="nach-antwort"
-code = 7
-eingabe = 0
-versuche = 0
-while eingabe != code:
-    eingabe = int(input("Zahl: "))
-    versuche = versuche + 1
-print(versuche)
-```
-
-</div>
-
-<Explorable name="halbieren" titel="Immer die Mitte">
-
-Rate die Zahl, oder tipp immer die Mitte des Bereichs. Vermute zuerst: Wie viele Versuche braucht die Mitte höchstens?
-
-<Ohne>
-
-Für den Baustein wird JavaScript benötigt. Er denkt sich eine Zahl von 1 bis 100, zeigt nach jedem Tipp den Bereich, der noch möglich ist, und zählt die Versuche.
-
-</Ohne>
-
-</Explorable>
-
-<Syntaxkarte id="sk-zaehlen" nr="2" titel="Zählen in der while-Schleife">
-
-```python
-versuche = 0
+```python data-run="no"
+runden = 0
 zahl = 1
 while zahl < 50:
     zahl = zahl * 2
-    versuche = versuche + 1
-print(versuche)
+    runden = runden + 1
+print(runden)
 ```
 
-- **Vor** der Schleife: `versuche = 0`.
-- **Im** Rumpf: `versuche = versuche + 1`.
+- Ein Zähler merkt sich, wie oft die Schleife gelaufen ist.
+- **Vor** der Schleife: `runden = 0`.
+- **Im** Rumpf: `runden = runden + 1`.
 - **Nach** der Schleife: ausgeben.
 
-</Syntaxkarte>
-
-</Station>
-
-<Station id="a-stufe3" titel="Versuche zählen" teil="A" art="anwenden" sterne="2">
+</Kurz>
 
 <p class="l-task__intro">Mit „Meinen Code laden“ holst du dein Spiel.</p>
 
@@ -281,7 +111,7 @@ print(versuche)
 <Tipps>
 
 1. Wo fängt der Zähler an, und wann zählt er?
-2. `versuche = 0` vor der Schleife, im Rumpf `versuche = versuche + 1`.
+2. Der Zähler startet vor der Schleife bei 0. Im Rumpf wächst er in jeder Runde um 1.
 3. Die Zeile mit `Versuche:` steht nach der Schleife, ohne Einrückung.
 
 </Tipps>
@@ -290,7 +120,32 @@ print(versuche)
 
 </Station>
 
-<Station id="a-waermer" titel="Wärmer, kälter" teil="A" art="anwenden" sterne="3">
+<Station id="t-3" titel="Dein Spiel verfolgen" sterne="2">
+
+<p class="l-task__intro">Klausurform „Code lesen“. Das Programm bekommt die Tipps 80, 50, 70 und 64. <code class="k-i">hinweis</code> kennst du aus deinem Spiel.</p>
+
+```python data-run="no"
+geheim = 64
+geraten = 0
+versuche = 0
+while geraten != geheim:
+    geraten = int(input("Tipp: "))
+    versuche = versuche + 1
+    print(hinweis(geraten, geheim))
+print(f"Versuche: {versuche}")
+```
+
+<p class="l-task__intro">Trag nach jeder Runde <code class="k-i">geraten</code>, <code class="k-i">versuche</code> und die Ausgabe ein.</p>
+
+<Aufgabe art="trace" id="tr-3">
+
+<Daten datei="labor/tr-3.daten.json" />
+
+</Aufgabe>
+
+</Station>
+
+<Station id="a-waermer" titel="Wärmer, kälter" sterne="2">
 
 <p class="l-task__intro">Auf jedem Feld sagt ein Schild, wie weit das Paket weg ist. Ob vorn oder hinten, sagt es nicht.</p>
 
@@ -322,69 +177,62 @@ print(versuche)
 
 </Station>
 
-<Station id="a-gruende" titel="Zwei Gründe zum Aufhören" teil="A" art="lernen">
+<Station id="a-palette" titel="Palette beladen" sterne="3">
 
-<p class="l-task__intro">Mit <code class="k-i">and</code> läuft die Schleife nur weiter, wenn beide Bedingungen stimmen. Ist eine falsch, ist Schluss.</p>
+<Kurz titel="and in der while-Bedingung">
 
-<div class="k-try">
-
-### Vorhersage: Wann ist Schluss?
-
-<Vorhersage>
-
-Du tippst 1, 2 und 3. Welche Zahl gibt das Programm am Ende aus?
-
-- [x] 3
-- 4
-- 2
-- 5
-
-Nach dem dritten Tipp ist `versuche < 3` falsch. Ein vierter wird nicht mehr verlangt.
-
-</Vorhersage>
-
-```python data-run="nach-antwort"
-versuche = 0
-tipp = 0
-while tipp != 5 and versuche < 3:
-    tipp = int(input("Tipp: "))
-    versuche = versuche + 1
-print(versuche)
+```python data-run="no"
+n = 0
+x = 0
+while x != 5 and n < 3:
+    x = int(input())
+    n = n + 1
+print(n)
 ```
+
+- `and` kennst du schon. In der Bedingung von `while` heißt es: Weiter geht es nur, wenn beide Teile wahr sind.
+- Ist ein Teil falsch, ist Schluss. Hier also, wenn du 5 eingibst, oder nach der dritten Eingabe.
+- Was in der Bedingung steht, braucht schon **vor** der Schleife einen Wert.
+- Welcher Grund es war, fragst du danach mit `if`.
+
+</Kurz>
+
+<p class="l-task__intro">Eine Palette trägt nur eine bestimmte Last, und der Stapel darf nicht zu hoch werden.</p>
+
+<Aufgabe art="code" id="d-1" data-mode="programm" data-files="../assets/py/bauteil3d.py" data-timeout="10000" data-inputs="19">
+
+<div class="a-task__text">
+
+**Auftrag:** Lies ein, wie viel kg die Palette trägt. Stapel runde Stahlscheiben darauf, solange die nächste Scheibe noch erlaubt ist. Gib danach die Höhe in mm und die Last in kg mit einer Nachkommastelle aus, zum Beispiel `Höhe 100 mm, Last 16.9 kg`. Sonst gibt das Programm keine Zahlen aus.
+
+<Zielbild datei="v10-d-1" titel="So sieht der Stapel bei 19 kg aus" alt="Turm aus sechs runden Scheiben, jede etwas kleiner als die darunter" />
+
+- Die unterste Scheibe hat 200 mm Durchmesser. Jede weitere ist im Durchmesser 0.9-mal so groß wie die darunter. Alle sind 20 mm hoch.
+- Erlaubt ist eine Scheibe, wenn die Last danach höchstens so groß ist wie eingegeben und der Stapel höchstens 300 mm hoch bleibt.
+- Volumen einer Scheibe: 3.14 · d · d / 4 · Höhe. 1 cm³ Stahl wiegt 7.85 g, und 1 cm³ sind 1000 mm³.
+- Trägt die Palette nicht einmal die erste Scheibe, bleibt sie leer. Höhe und Last sind dann 0.
 
 </div>
 
-So fragst du auch „Noch einmal?“. Bei `ja` kommt eine neue Runde, sonst ist Schluss.
+<Editor datei="labor/d-1.vorlage.py" aria-label="Python-Code: Palette beladen" />
 
-```python
-weiter = "ja"
-while weiter == "ja":
-    print("Eine Runde")
-    weiter = input("Noch einmal? ")
-```
+<Python rolle="tests" datei="labor/d-1.tests.py" />
 
-<Syntaxkarte id="sk-while-and" nr="3" titel="and und Noch einmal">
+<Python rolle="solution" datei="labor/d-1.solution.py" />
 
-```python data-run="no"
-while tipp != geheim and versuche < 3:
-while weiter == "ja":
-```
+<Tipps>
 
-- `and`: Beide Bedingungen müssen wahr sein, damit es weitergeht.
-- `input` liefert Text, darum steht `"ja"` in Anführungszeichen.
-- `weiter` braucht vor der Schleife den Wert `"ja"`.
+1. Schreib als Satz auf, wann noch eine Scheibe drauf darf. Er hat zwei Teile.
+2. Ob die Scheibe noch erlaubt ist, musst du wissen, bevor du sie hinstellst. Rechne ihre Masse also vorher aus.
+3. Gerüst: Eingabe, Startwerte für `d`, Höhe und Last, Masse der ersten Scheibe. `while` mit zwei Bedingungen und `and`. Im Rumpf: hinstellen, Last und Höhe erhöhen, `d` verkleinern, Masse der nächsten Scheibe rechnen. Danach ausgeben und `zeige()`.
 
-</Syntaxkarte>
+</Tipps>
 
-<Video name="v10-python" titel="Mehr als ein Grund zum Aufhören" fehlt="Video folgt.">
-
-Mehr als ein Grund zum Aufhören: `and` und „Noch einmal?“. Die Mitte, die das Video am Anfang ankündigt, brauchst du nur für das Extra [Der Rechner rät](#a-raet). Untertitel sind eingeschaltet (Deutsch).
-
-</Video>
+</Aufgabe>
 
 </Station>
 
-<Station id="a-stufe4" titel="Dein Spiel" teil="A" art="anwenden" sterne="3">
+<Station id="a-stufe4" titel="Dein Spiel" sterne="3">
 
 <p class="l-task__intro">Gib dem Spiel deine Geschichte, zum Beispiel: Welche Zahl öffnet den Tresor? Wie alt ist die Person? Was kostet das Rad?</p>
 
@@ -396,7 +244,7 @@ Mehr als ein Grund zum Aufhören: `and` und „Noch einmal?“. Die Mitte, die d
 
 Deine Hinweise enthalten „zu klein“, „zu groß“ und „richtig“. Beispiel bei der Zahl 30: Tipps 50, 20, 30 ergeben Zu groß, Zu klein, Richtig!, `Versuche: 3`.
 
-Wenn du willst: Frag `Noch einmal? (ja/nein)`, bei `nein` ist Schluss. Oder erlaub höchstens 10 Versuche.
+Wenn du willst: Erlaub höchstens 10 Versuche. Wie zwei Bedingungen in eine Schleife kommen, steht bei [Palette beladen](#a-palette).
 
 </div>
 
@@ -420,108 +268,39 @@ Wenn du willst: Frag `Noch einmal? (ja/nein)`, bei `nein` ist Schluss. Oder erla
 
 <p class="k-small k-muted">Heb dein Spiel auf: Kopier den Code am Editor und speicher ihn in einer eigenen Datei.</p>
 
-</Station>
-
-<Station id="a-check" titel="Prüf dich: Programmieren" teil="A" art="ueben">
-
-<Quiz id="v10-p">
-
-<Frage id="zufallszahl-im-spiel" typ="mc" punkte="4" titel="Zufallszahl im Spiel">
-
-Wo muss `geheim = random.randint(1, 100)` stehen, damit die Hinweise helfen?
-
-- [x] Vor der Schleife
-- Im Rumpf der Schleife
-- Nach der Schleife
-- In der Funktion `hinweis`
-
-<Erklaerung>
-
-Die Zahl muss das ganze Spiel gleich bleiben. An den anderen Stellen ändert sie sich oder fehlt beim ersten Vergleich.
-
-</Erklaerung>
-
-</Frage>
-
-<Frage id="halbieren" typ="num" punkte="3" antwort="7" tol="0" titel="Immer die Mitte">
-
-Du rätst eine Zahl von 1 bis 100 und tippst immer die Mitte des Rests. Wie viele Versuche brauchst du höchstens?
-
-<Erklaerung>
-
-Die Möglichkeiten halbieren sich: 100, 50, 25, 12, 6, 3, 1. Das sind 7 Tipps.
-
-</Erklaerung>
-
-</Frage>
-
-<Frage id="zweiter-tipp" typ="output" punkte="3" antwort="25" titel="Zweiter Tipp">
-
-Was gibt das Programm aus?
-
-```python class="k-code" data-run="nach-antwort"
-unten = 1
-oben = 100
-tipp = int((unten + oben) / 2)
-oben = tipp - 1
-tipp = int((unten + oben) / 2)
-print(tipp)
-```
-
-<Erklaerung>
-
-Der erste Tipp ist `int(101 / 2)`, also 50. Dann wird `oben` zu 49, und der zweite Tipp ist `int(50 / 2)`, also 25.
-
-</Erklaerung>
-
-</Frage>
-
-</Quiz>
-
 <Video name="v10-beispiel" titel="Zum Nachschauen: ein Spiel Schritt für Schritt" fehlt="Video folgt.">
 
 Ein Spiel Schritt für Schritt. Schau es erst an, wenn dein eigenes Spiel läuft. Untertitel sind eingeschaltet (Deutsch).
 
 </Video>
 
-<p>Beim nächsten Mal geht es um Geheimbotschaften.</p>
-
 </Station>
 
-<Station id="t-3" titel="Dein Spiel verfolgen" teil="B" art="ueben" sterne="2">
+<Station id="t-5" titel="Kopfrechentrainer" sterne="3">
 
-<p class="l-task__intro">Klausurform „Code lesen“. Das Programm bekommt die Tipps 80, 50, 70 und 64. <code class="k-i">hinweis</code> kennst du aus deinem Spiel.</p>
+<Kurz titel="Noch einmal?">
 
 ```python data-run="no"
-geheim = 64
-geraten = 0
-versuche = 0
-while geraten != geheim:
-    geraten = int(input("Tipp: "))
-    versuche = versuche + 1
-    print(hinweis(geraten, geheim))
-print(f"Versuche: {versuche}")
+weiter = "ja"
+while weiter == "ja":
+    print("Eine Runde")
+    print("Nochmal?")
+    weiter = input()
 ```
 
-<p class="l-task__intro">Trag nach jeder Runde <code class="k-i">geraten</code>, <code class="k-i">versuche</code> und die Ausgabe ein.</p>
+- Bei `ja` kommt eine neue Runde, sonst ist Schluss.
+- `input` liefert Text, darum steht `"ja"` in Anführungszeichen.
+- `weiter` braucht vor der Schleife den Wert `"ja"`.
 
-<Aufgabe art="trace" id="tr-3">
+</Kurz>
 
-<Daten datei="labor/tr-3.daten.json" />
-
-</Aufgabe>
-
-</Station>
-
-<Station id="t-5" titel="Kopfrechentrainer" teil="B" art="anwenden" sterne="2">
-
-<p class="l-task__intro">Zwei Schleifen ineinander: außen „Noch einmal?“, innen „bis die Antwort stimmt“.</p>
+<p class="l-task__intro">Zwei Schleifen ineinander: außen „Noch einmal?“, innen „bis die Antwort stimmt“. Läuft der Trainer, kannst du auch [Dein Spiel](#a-stufe4) um „Noch einmal?“ erweitern.</p>
 
 <Aufgabe art="code" id="tr-5" data-mode="programm" data-inputs="7|nein">
 
 <div class="a-task__text">
 
-Der Rechner zieht zwei Zahlen mit `random.randint(1, 10)` und fragt nach ihrer Summe, bis die Antwort stimmt. Dann fragt er `Noch einmal? (ja/nein)`, bei `ja` mit neuen Zahlen.
+**Auftrag:** Der Rechner zieht zwei Zahlen mit `random.randint(1, 10)` und fragt nach ihrer Summe, bis die Antwort stimmt. Dann fragt er `Noch einmal? (ja/nein)`, bei `ja` mit neuen Zahlen.
 
 Am Ende steht eine Zeile mit den gelösten Aufgaben und den falschen Antworten, zum Beispiel `Aufgaben: 2, Fehler: 1`.
 
@@ -543,79 +322,42 @@ Am Ende steht eine Zeile mit den gelösten Aufgaben und den falschen Antworten, 
 
 </Aufgabe>
 
+<Video name="v10-python" titel="Mehr als ein Grund zum Aufhören" fehlt="Video folgt.">
+
+Mehr als ein Grund zum Aufhören: `and`, wie bei [Palette beladen](#a-palette), und „Noch einmal?“. Die „Karten“ aus dem Film heißen hier „Kurz erklärt“. Die Mitte, die das Video am Anfang ankündigt, brauchst du bei [Der Rechner rät](#a-raet). Untertitel sind eingeschaltet (Deutsch).
+
+</Video>
+
 </Station>
 
-<Roboterauftrag id="roboter-1" titel="Immer an der rechten Wand" sterne="3">
+<Station id="a-raet" titel="Der Rechner rät" sterne="3">
 
-<p class="l-task__intro">Mit einer einzigen Regel findet der Roboter aus jedem dieser Labyrinthe zum Ziel.</p>
+<Kurz titel="Immer die Mitte">
 
-<Aufgabe art="code" id="rw-1" data-mode="programm">
+```python data-run="no"
+unten = 51
+oben = 100
+tipp = int((unten + oben) / 2)
+print(tipp)
+```
 
-<div class="a-task__text">
+- Wer immer die Mitte tippt, halbiert mit jedem Versuch den Bereich, der noch möglich ist.
+- `unten` und `oben` sind die Grenzen dieses Bereichs.
+- `int` schneidet die Nachkommastellen ab.
 
-Die Regel: Der Roboter fährt so, als läge seine rechte Hand immer an der Wand. Regale zählen dabei als Wand. In jedem Lager führt das zum Ziel, die Gänge, Sackgassen und der Start sind aber jedes Mal anders. Am Start hat er rechts eine Wand.
+<Explorable name="halbieren" titel="Immer die Mitte">
 
-**Auftrag:** Fahr mit dieser Regel zum Ziel und bleib dort stehen. `frei_rechts()` ist `True`, wenn das Feld rechts vom Roboter frei ist.
+Rate die Zahl, oder tipp immer die Mitte des Bereichs. Vermute zuerst: Wie viele Versuche braucht die Mitte höchstens?
 
-</div>
+<Ohne>
 
-<Roboter welt="labor/rw-1.a.welt.txt labor/rw-1.b.welt.txt labor/rw-1.c.welt.txt" />
+Für den Baustein wird JavaScript benötigt. Er denkt sich eine Zahl von 1 bis 100, zeigt nach jedem Tipp den Bereich, der noch möglich ist, und zählt die Versuche.
 
-<Editor datei="labor/rw-1.vorlage.py" aria-label="Python-Code: Immer an der rechten Wand" />
+</Ohne>
 
-<Python rolle="tests" datei="labor/rw-1.tests.py" />
+</Explorable>
 
-<Python rolle="solution" datei="labor/rw-1.solution.py" />
-
-<Tipps>
-
-1. Die Wand rechts hört plötzlich auf. Wohin musst du, damit die Hand an ihr bleibt?
-2. Die drei Richtungen haben eine Rangfolge: Welche probierst du zuerst, welche danach? Denk auch an das Ende einer Sackgasse.
-3. Gerüst: eine Schleife bis zum Ziel, darin eine Entscheidung mit drei Fällen. Nach dem Abbiegen zur Wand hin muss er auch fahren.
-
-</Tipps>
-
-</Aufgabe>
-
-</Roboterauftrag>
-
-<Roboterauftrag id="roboter-2" titel="Container an den Platz" sterne="4">
-
-<p class="l-task__intro">In manchen Gängen steht ein Rollcontainer, und jeder muss bis ganz nach hinten.</p>
-
-<Aufgabe art="code" id="rw-2" data-mode="programm">
-
-<div class="a-task__text">
-
-Er steht links oben und schaut nach rechts. Die Gänge liegen untereinander und sind am linken Rand verbunden. Alle Gänge eines Lagers sind gleich lang und enden an der rechten Wand. Der oberste Gang ist immer leer. Länge, Zahl der Gänge und Plätze der Container ändern sich von Lager zu Lager.
-
-`container_da()` ist `True`, wenn direkt vor ihm ein Container steht. Mit `vor()` schiebt er ihn ein Feld weiter. Für `frei()` ist ein Container ein Hindernis. Hinter den Container sieht der Roboter nicht. Schiebt er einen Container gegen die Wand, hält die Fahrt mit einem Fehler an.
-
-**Auftrag:** Schieb jeden Container bis an die rechte Wand. Fahr danach zurück und nimm den nächsten Gang, bis alle Gänge erledigt sind.
-
-</div>
-
-<Roboter welt="labor/rw-2.a.welt.txt labor/rw-2.b.welt.txt labor/rw-2.c.welt.txt" />
-
-<Editor datei="labor/rw-2.vorlage.py" aria-label="Python-Code: Container an den Platz" />
-
-<Python rolle="tests" datei="labor/rw-2.tests.py" />
-
-<Python rolle="solution" datei="labor/rw-2.solution.py" />
-
-<Tipps>
-
-1. Am Container vorbei sieht er die Wand nicht. Wo im Lager kann er trotzdem erfahren, wie weit sie weg ist?
-2. Eine `while`-Schleife kann beim Fahren die Schritte mitzählen. Die Zahl brauchst du später noch.
-3. Gerüst: den obersten Gang ausmessen, zurück nach links. Solange es darunter weitergeht: zum nächsten Gang, die passende Zahl Schritte fahren, zurück.
-
-</Tipps>
-
-</Aufgabe>
-
-</Roboterauftrag>
-
-<Extra id="a-raet" titel="Der Rechner rät" sterne="3">
+</Kurz>
 
 <p class="l-task__intro">Rollen tauschen: Du denkst dir eine Zahl von 1 bis 100, der Rechner tippt immer die Mitte. <code class="k-i">größer</code> heißt, deine Zahl ist größer als der Tipp.</p>
 
@@ -666,130 +408,76 @@ Ausgabe: "Gefunden nach", versuche, "Versuchen"
 
 </Aufgabe>
 
-</Extra>
+</Station>
 
-<Extra id="a-ausbau-a" titel="Sieben Versuche" sterne="3">
+<Station id="roboter-1" titel="Immer an der rechten Wand" sterne="3">
 
-<p class="l-task__intro">Mit „Meinen Code laden“ holst du dein Spiel. Eine Frage „Noch einmal?“ nimmst du hier heraus.</p>
+<p class="l-task__intro">Mit einer einzigen Regel findet der Roboter aus jedem dieser Labyrinthe zum Ziel.</p>
 
-<Aufgabe art="code" id="w-ausbau-a" data-mode="programm" data-start-aus="w-stufe4">
+<Aufgabe art="code" id="rw-1" data-mode="programm">
 
 <div class="a-task__text">
 
-**Auftrag:** Nach 7 Versuchen ist Schluss. `spiel()` zeigt am Ende selbst `Gewonnen! Versuche: 4` oder `Verloren, die Zahl war 57`. Das Hauptprogramm ruft sie nur auf.
+Die Regel: Der Roboter fährt so, als läge seine rechte Hand immer an der Wand. Regale zählen dabei als Wand. In jedem Lager führt das zum Ziel, die Gänge, Sackgassen und der Start sind aber jedes Mal anders. Am Start hat er rechts eine Wand.
+
+**Auftrag:** Fahr mit dieser Regel zum Ziel und bleib dort stehen. `frei_rechts()` ist `True`, wenn das Feld rechts vom Roboter frei ist.
 
 </div>
 
-<Editor datei="labor/w-ausbau-a.vorlage.py" aria-label="Python-Code: Sieben Versuche" />
+<Roboter welt="labor/rw-1.a.welt.txt labor/rw-1.b.welt.txt labor/rw-1.c.welt.txt" />
 
-<Python rolle="tests" datei="labor/w-ausbau-a.tests.py" />
+<Editor datei="labor/rw-1.vorlage.py" aria-label="Python-Code: Immer an der rechten Wand" />
 
-<Python rolle="solution" datei="labor/w-ausbau-a.solution.py" />
+<Python rolle="tests" datei="labor/rw-1.tests.py" />
+
+<Python rolle="solution" datei="labor/rw-1.solution.py" />
 
 <Tipps>
 
-1. Die Schleife soll in zwei Fällen enden. Welche sind das?
-2. Verbinde beide Bedingungen mit `and`.
-3. Nach der Schleife entscheidet ein `if`, ob der letzte Tipp stimmte.
+1. Die Wand rechts hört plötzlich auf. Wohin musst du, damit die Hand an ihr bleibt?
+2. Die drei Richtungen haben eine Rangfolge: Welche probierst du zuerst, welche danach? Denk auch an das Ende einer Sackgasse.
+3. Gerüst: eine Schleife bis zum Ziel, darin eine Entscheidung mit drei Fällen. Nach dem Abbiegen zur Wand hin muss er auch fahren.
 
 </Tipps>
 
 </Aufgabe>
 
-</Extra>
+</Station>
 
-<Extra id="a-ausbau-b" titel="Noch einmal?" sterne="3">
+<Station id="roboter-2" titel="Container an den Platz" sterne="4">
 
-<p class="l-task__intro">Du baust auf „Sieben Versuche“ auf.</p>
+<p class="l-task__intro">In manchen Gängen steht ein Rollcontainer, und jeder muss bis ganz nach hinten.</p>
 
-<Aufgabe art="code" id="w-ausbau-b" data-mode="programm" data-start-aus="w-ausbau-a">
+<Aufgabe art="code" id="rw-2" data-mode="programm">
 
 <div class="a-task__text">
 
-**Auftrag:** Nach jedem Spiel fragt das Programm `Noch einmal? (ja/nein)`. Bei `ja` gibt es eine neue Zahl, bei `nein` ist Schluss.
+Er steht links oben und schaut nach rechts. Die Gänge liegen untereinander und sind am linken Rand verbunden. Alle Gänge eines Lagers sind gleich lang und enden an der rechten Wand. Der oberste Gang ist immer leer. Länge, Zahl der Gänge und Plätze der Container ändern sich von Lager zu Lager.
+
+`container_da()` ist `True`, wenn direkt vor ihm ein Container steht. Mit `vor()` schiebt er ihn ein Feld weiter. Für `frei()` ist ein Container ein Hindernis. Hinter den Container sieht der Roboter nicht. Schiebt er einen Container gegen die Wand, hält die Fahrt mit einem Fehler an.
+
+**Auftrag:** Schieb jeden Container bis an die rechte Wand. Fahr danach zurück und nimm den nächsten Gang, bis alle Gänge erledigt sind.
 
 </div>
 
-<Editor datei="labor/w-ausbau-b.vorlage.py" aria-label="Python-Code: Noch einmal?" />
+<Roboter welt="labor/rw-2.a.welt.txt labor/rw-2.b.welt.txt labor/rw-2.c.welt.txt" />
 
-<Python rolle="tests" datei="labor/w-ausbau-b.tests.py" />
+<Editor datei="labor/rw-2.vorlage.py" aria-label="Python-Code: Container an den Platz" />
 
-<Python rolle="solution" datei="labor/w-ausbau-b.solution.py" />
+<Python rolle="tests" datei="labor/rw-2.tests.py" />
+
+<Python rolle="solution" datei="labor/rw-2.solution.py" />
 
 <Tipps>
 
-1. Das ganze Spiel steckt in `spiel()`. Du brauchst nur eine äußere Schleife.
-2. Eine Variable wie `weiter` steuert die Schleife.
-3. `weiter` braucht vor der Schleife den Wert `"ja"`.
+1. Am Container vorbei sieht er die Wand nicht. Wo im Lager kann er trotzdem erfahren, wie weit sie weg ist?
+2. Eine `while`-Schleife kann beim Fahren die Schritte mitzählen. Die Zahl brauchst du später noch.
+3. Gerüst: den obersten Gang ausmessen, zurück nach links. Solange es darunter weitergeht: zum nächsten Gang, die passende Zahl Schritte fahren, zurück.
 
 </Tipps>
 
 </Aufgabe>
 
-</Extra>
-
-<Extra id="t-6" titel="Würfeln bis zur Gefahr" sterne="3">
-
-<p class="l-task__intro">Ein Würfelspiel mit zwei Gründen aufzuhören.</p>
-
-<Aufgabe art="code" id="tr-6" data-mode="programm" data-inputs="ja|nein">
-
-<div class="a-task__text">
-
-Die Funktion `wuerfeln()` gibt `random.randint(1, 6)` zurück. Du sammelst Punkte. Nach jedem Wurf ohne 1 fragt das Programm `Weiter? (ja/nein)`. Eine 1 löscht alle Punkte und beendet das Spiel ohne Frage.
-
-Am Ende steht zum Beispiel `Ergebnis: 9 Punkte`.
-
-</div>
-
-<Editor datei="labor/tr-6.vorlage.py" aria-label="Python-Code: Würfeln bis zur Gefahr" />
-
-<Python rolle="tests" datei="labor/tr-6.tests.py" />
-
-<Python rolle="solution" datei="labor/tr-6.solution.py" />
-
-<Tipps>
-
-1. Die Schleife läuft, solange du weiter willst und der letzte Wurf keine 1 war.
-2. Bei einer 1 werden die Punkte 0, sonst kommt der Wurf dazu.
-3. Gefragt wird nur, wenn keine 1 gewürfelt wurde. Beide Variablen brauchen einen Startwert.
-
-</Tipps>
-
-</Aufgabe>
-
-</Extra>
-
-<Extra id="t-7" titel="Bankautomat" sterne="4">
-
-<p class="l-task__intro">Zeichne zuerst auf Papier: die Schleife, die Befehle und die Funktion fürs Abheben.</p>
-
-<Aufgabe art="code" id="tr-7" data-mode="programm" data-inputs="einzahlen|100|abheben|30|ende">
-
-<div class="a-task__text">
-
-Ein Konto beginnt bei 0 Euro. Befehle sind `einzahlen`, `abheben` und `ende`, nach den ersten zwei folgt der Betrag in ganzen Euro. Die Funktion `abheben(kontostand, betrag)` gibt den neuen Stand zurück. Reicht das Geld nicht, bleibt er gleich und es erscheint `Nicht genug Geld`.
-
-Am Ende steht zum Beispiel `Kontostand: 70 Euro, Buchungen: 2`. Abgelehntes zählt nicht.
-
-</div>
-
-<Editor datei="labor/tr-7.vorlage.py" aria-label="Python-Code: Bankautomat" />
-
-<Python rolle="tests" datei="labor/tr-7.tests.py" />
-
-<Python rolle="solution" datei="labor/tr-7.solution.py" />
-
-<Tipps>
-
-1. Lies den ersten Befehl vor der Schleife, den nächsten am Ende des Rumpfs.
-2. Alles abzuheben ist erlaubt.
-3. Ist der neue Stand gleich dem alten, wurde abgelehnt. Dann zählt keine Buchung.
-
-</Tipps>
-
-</Aufgabe>
-
-</Extra>
+</Station>
 
 </Labor>

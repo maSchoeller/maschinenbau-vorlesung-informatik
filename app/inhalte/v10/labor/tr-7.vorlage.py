@@ -1,1 +1,0 @@
-# Befehle: einzahlen, abheben, ende.

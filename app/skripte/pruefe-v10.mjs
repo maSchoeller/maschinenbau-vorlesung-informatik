@@ -4,7 +4,7 @@
    Startet einen kleinen statischen Server, kein Emulator nötig. Chromium, 1440×900.
    Der Zufall der Seite ist festgelegt (Math.random gibt 0.63): Die geheime Zahl ist dann 64.
    Geprüft: Speicher-Treppe, Immer die Mitte, für jede Programmieraufgabe „Vorlage besteht nicht, Lösung besteht“,
-   das Lager von „Wärmer, kälter“, keine Skriptfehler.
+   die Lager der Roboteraufgaben, die 3D-Aufgabe, keine Skriptfehler.
    ============================================================= */
 import http from 'node:http';
 import fs from 'node:fs';
@@ -101,7 +101,8 @@ try {
   await karte.getByRole('button', { name: 'Prüfen', exact: true }).click();
   pruefe(/^Alle 4 richtig/.test(await karte.locator('.a-trace__msg').innerText()), 'alle vier Antworten werden angenommen', await karte.locator('.a-trace__msg').innerText());
 
-  await p.goto(BASIS + '/lektionen/v10-labor.html#a-zaehlen');
+  await p.goto(BASIS + '/lektionen/v10-labor.html#a-raet');
+  await p.locator('#a-raet .k-kurz > summary').click();
   await p.locator('[data-explorable="halbieren"] .v10-zaehler').waitFor({ timeout: 30000 });
 
   console.log('\n== halbieren');
@@ -157,12 +158,12 @@ try {
   const datei = (name) => fs.readFileSync(path.join(QUELLE, name), 'utf8');
   /* „Dein Spiel“ hat einen eigenen Erfolgssatz (data-erfolg) */
   const BESTANDEN = /(?:Alle \d+ Tests|Test) bestanden|Dein Spiel läuft\./;
-  const laeufe = [['w-stufe2', 'a-stufe2'], ['w-stufe3', 'a-stufe3'], ['r-1', 'a-waermer'], ['w-stufe4', 'a-stufe4'], ['tr-5', 't-5'],
-    ['w-raet', 'a-raet'], ['w-ausbau-a', 'a-ausbau-a'], ['w-ausbau-b', 'a-ausbau-b'], ['tr-6', 't-6'], ['tr-7', 't-7']];
+  const laeufe = [['w-stufe2', 'a-stufe2'], ['w-stufe3', 'a-stufe3'], ['r-1', 'a-waermer'], ['d-1', 'a-palette'], ['w-stufe4', 'a-stufe4'],
+    ['tr-5', 't-5'], ['w-raet', 'a-raet'], ['rw-1', 'roboter-1'], ['rw-2', 'roboter-2']];
   for (const [id, station] of laeufe) {
     await p.goto(BASIS + '/lektionen/v10-labor.html#' + station);
     await aufgabe(id).locator('.cm-editor').waitFor({ timeout: 30000 });
-    if (id === 'r-1') pruefe(await aufgabe(id).locator('svg.kr-bild .kr-figur').count() === 1, id + ': Lager ist vor dem ersten Lauf gezeichnet');
+    if (id === 'r-1' || id.startsWith('rw-')) pruefe(await aufgabe(id).locator('svg.kr-bild .kr-figur').count() === 1, id + ': Lager ist vor dem ersten Lauf gezeichnet');
     await aufgabe(id).getByRole('button', { name: 'Prüfen', exact: true }).click();
     await fertig(id);
     pruefe(!BESTANDEN.test(await ergebnis(id)), id + ': Vorlage besteht nicht');
