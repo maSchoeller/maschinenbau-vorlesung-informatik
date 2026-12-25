@@ -127,6 +127,7 @@ html.teiler-zu .l-lese { visibility: hidden; }
 .a-task[data-files*="bauteil3d"] .l-rollt .k-lauf__ausinnen { height: auto; max-height: none; overflow: visible; }
 .a-task[data-files*="bauteil3d"] .l-rollt .v3d__stage { aspect-ratio: auto; min-height: 0; height: clamp(165px, min(24vh, 40vh - 133px), 360px); }
 .a-task[data-files*="bauteil3d"] .l-rollt .k-runner__out--rich:empty { display: none; }
+.a-task[data-files*="bauteil3d"] .l-rollt .k-runner__out--rich { flex-grow: 0; padding-bottom: 0; }
 .a-task[data-files*="bauteil3d"] .l-rollt .k-rich__3d { margin-top: var(--sp-2); }
 .k-lauf__ausinnen .v3d__hint, .k-lauf__ausinnen .v3d__info { color: var(--code-dim); }
 .k-lauf__ausinnen .v3d__btn { color: var(--code-text); border-color: var(--code-rand-knopf); }

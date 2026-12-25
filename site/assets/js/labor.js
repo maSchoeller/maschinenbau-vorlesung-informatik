@@ -104,16 +104,26 @@
       if (n.classList.contains('a-results')) n = $('.a-tests > .is-bad', n) || n.firstElementChild || n;
       if (n.getBoundingClientRect().bottom > window.innerHeight - 12) n.scrollIntoView({ block: 'nearest' });
     }
+    /* Steht Text über dem Bauteil, reicht die Fläche nicht für beides: gerade so weit rollen, dass die 3D-Bühne ganz zu sehen ist.
+       Wartet das Programm noch auf eine Eingabe, bleibt die Eingabezeile im Bild. */
+    function buehneInsBild() {
+      var b = rollt.querySelectorAll('.v3d__stage'), s = b[b.length - 1];
+      if (!s || !editor || rollt.querySelector('.k-runner__out input')) return;
+      var d = s.getBoundingClientRect().bottom + 4 - rollt.getBoundingClientRect().bottom;
+      if (d > 0) rollt.scrollTop += d;
+    }
     function untenInsBild() { if (a.classList.contains('l-plan-unten')) unten.scrollIntoView({ block: 'nearest' }); }
     new MutationObserver(function (liste) {
-      var ziel = null;
+      var ziel = null, bauteil = false;
       liste.forEach(function (m) {
         var t = m.target;
         if (m.type === 'attributes') { if (!t.hidden && t.matches('.a-solution, .a-scheme')) ziel = t; }
         else if (t.classList.contains('a-results') && m.addedNodes.length) ziel = t;
         else if (t.classList.contains('a-hintbox') && m.addedNodes.length) ziel = m.addedNodes[0];
+        else if (m.addedNodes.length && t.closest('.k-runner__out, .k-rich__3d')) bauteil = true;
       });
       if (ziel) zeige(ziel);
+      else if (bauteil) buehneInsBild();
     }).observe(rollt, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] });
     unten.addEventListener('click', ausgabeOben);
     if (leiste) leiste.addEventListener('click', ausgabeOben);

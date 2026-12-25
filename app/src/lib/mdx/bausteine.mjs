@@ -188,6 +188,15 @@ function aufgabenIn(kinder, ziel = []) {
   }
   return ziel;
 }
+/* Texte aller Überschriften (h3 bis h5) darin */
+function ueberschriften(kinder, ziel = []) {
+  for (const x of kinder) {
+    if (!istElement(x)) continue;
+    if (/^h[3-5]$/.test(x.tag)) ziel.push(textVon(x.kinder).trim());
+    else ueberschriften(x.kinder, ziel);
+  }
+  return ziel;
+}
 const TEIL = (name) => ({ kinder }) => ({ tag: 'x-' + name, attrs: {}, kinder });
 const istTeil = (k, name) => istElement(k, 'x-' + name);
 
@@ -466,6 +475,7 @@ export function bausteine({ ordner = null, datei = 'MDX', dozent = null } = {}) 
       if (!['1', '2', '3', '4'].includes(String(sterne))) throw new Error(`${wo}: sterne ist 1 bis 4`);
       const aufgaben = aufgabenIn(kinder).filter(zaehlt);
       if (aufgaben.length !== 1) throw new Error(`${wo}: erwartet genau eine <Aufgabe>, gefunden ${aufgaben.length}`);
+      if (ueberschriften(kinder).includes(String(titel).trim())) throw new Error(`${wo}: Der Titel „${titel}“ steht schon über der Aufgabe, <Aufgabe> braucht ihn nicht noch einmal`);
       const k = ohneLeerraum(kinder);
       if (k.filter((x) => hatKlasse(x, 'k-kurz')).length > 1) throw new Error(`${wo}: höchstens eine Erklärung (<Kurz>) je Aufgabe`);
       return h('section', { class: 'l-task', id, 'data-title': titel, 'data-part': 'P', 'data-stars': sterne, 'aria-labelledby': 'h-' + id, hidden: true, ...rest },

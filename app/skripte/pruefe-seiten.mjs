@@ -296,6 +296,15 @@ async function bauteilSichtbar(page, termin, id) {
   const werk = page.locator(`#${aid} > .l-werk`);
   await werk.locator('textarea').first().evaluate((ta, text) => { ta.value = text; ta.dispatchEvent(new Event('input', { bubbles: true })); }, fs.readFileSync(datei, 'utf8'));
   await werk.getByRole('button', { name: 'Ausführen', exact: true }).click();
+  /* Programme mit input(): die Eingaben aus data-inputs der Reihe nach eintippen */
+  const eingaben = await page.locator(`#${aid}`).getAttribute('data-inputs');
+  for (const e of eingaben === null ? [] : eingaben.split('|')) {
+    await werk.locator('.k-runner__out input').waitFor({ timeout: 90000 });
+    await page.waitForTimeout(200);
+    await werk.locator('.k-runner__out input').fill(e);
+    await werk.locator('.k-runner__out input').press('Enter');
+    await page.waitForTimeout(300);
+  }
   await werk.locator('.v3d__stage canvas').waitFor({ timeout: 90000 });
   await page.waitForTimeout(500);
   const m = await werk.evaluate((w) => {
