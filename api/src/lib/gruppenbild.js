@@ -17,6 +17,7 @@
 // Kursstruktur (lib/kursstruktur.js): [{nr:'V01', freigabe, quizze:['v01'], abschnitte:[id], stationen:[{id, teil, pruefbar:[id]}]}]
 
 const MINDEST = 5;
+const GESCHAFFT = 6;   // ein Termin ist geschafft ab so vielen Programmieraufgaben (wie app/public/app/kern.js)
 const MAX_SCHLUESSEL = 500;   // je Eimer; mehr ist kein echter Lernstand
 
 const klein = (nr) => String(nr).toLowerCase();
@@ -132,14 +133,15 @@ function berechne(kurs, docs, mindest = MINDEST) {
 }
 
 /**
- * Gemeinsames Lager eines Termins: Pakete = gelöste Pflichtaufgaben (Teil A und B) aller Konten; Ziel =
- * Pflichtaufgaben mal beteiligte Konten, Marke bei 70 %. Unter `mindest` Konten ohne Ziel, damit nur die Summe sichtbar ist.
+ * Gemeinsames Lager eines Termins: Pakete = gelöste Programmieraufgaben aller Konten; Ziel = Programmieraufgaben mal
+ * beteiligte Konten, Marke = so viele, dass alle Beteiligten den Termin geschafft haben könnten. Unter `mindest` Konten
+ * ohne Ziel, damit nur die Summe sichtbar ist.
  * @param {object} t      ein Termin der Kursstruktur
  * @param {Array} docs    Eimer aufg und begonnen
  */
 function lager(t, docs, mindest = MINDEST) {
-  const pflicht = t.stationen.filter((s) => (s.teil === 'A' || s.teil === 'B') && s.pruefbar.length > 0);
-  const gueltig = new Set(pflicht.flatMap((s) => s.pruefbar));
+  const aufgaben = t.stationen.filter((s) => s.seite !== 'theorie' && s.pruefbar.length > 0);
+  const gueltig = new Set(aufgaben.flatMap((s) => s.pruefbar));
   const ziele = pfade([t]);
   const konten = new Map();   // benutzerId → {aufg, begonnen}
   for (const d of docs) {
@@ -153,10 +155,10 @@ function lager(t, docs, mindest = MINDEST) {
   for (const k of konten.values()) {
     if (![...k.aufg, ...k.begonnen].some((id) => gueltig.has(id))) continue;
     beteiligt++;
-    pakete += pflicht.filter((s) => s.pruefbar.every((id) => k.aufg.has(id))).length;
+    pakete += aufgaben.filter((s) => s.pruefbar.every((id) => k.aufg.has(id))).length;
   }
-  const ziel = beteiligt >= mindest && pflicht.length ? pflicht.length * beteiligt : null;
-  return { pakete, ziel, marke: ziel === null ? null : Math.ceil((ziel * 7) / 10) };
+  const ziel = beteiligt >= mindest && aufgaben.length ? aufgaben.length * beteiligt : null;
+  return { pakete, ziel, marke: ziel === null ? null : Math.min(GESCHAFFT, aufgaben.length) * beteiligt };
 }
 
 module.exports = { berechne, pfade, lager, MINDEST };

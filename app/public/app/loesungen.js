@@ -1,16 +1,14 @@
 /* =============================================================
    app/loesungen.js – window.KursLoesung: Sind die Lösungen dieser Seite schon sichtbar?
    Vertrag: docs/app/FORTSCHRITT.md, Abschnitt 6. Läuft nach kern.js, vor dem Bestand.
-     .frei(ort)   -> true, wenn Lösungen gezeigt werden dürfen
-     .abText(ort) -> „Ab Mittwoch, 16.12. sichtbar.“ (Satz am gesperrten Knopf)
-                   ort (freiwillig): ein Element der Aufgabe. Liegt es in [data-part="B"] (zu Hause), gilt das
-                   spätere Datum; ohne ort gilt die Regel für die Aufgaben im Termin.
+     .frei()    -> true, wenn Lösungen gezeigt werden dürfen
+     .abText()  -> „Ab Mittwoch, 16.12. sichtbar.“ (Satz am gesperrten Knopf)
      .an(fn)    -> fn(), sobald sich daran etwas ändert (Antwort des Servers, Anmeldung, neuer Tag)
-   Regel: Lektionsseiten tragen data-loesungen-ab (Tag nach der Vorlesung laut kurs.yaml) am body. Zur Laufzeit
-   verschoben (/api/kurs/aktuell, Feld termine) gilt: loesungenAb, sonst der Tag nach ab, sonst das Attribut.
-   Ohne jedes Datum ist gesperrt.
-   Zu Hause (Teil B) ab Termin 05: erst ab dem Tag des nächsten Termins (Plan aus kurs.json, verschoben wie oben),
-   nie früher als die übrigen. Termin 01 bis 04 bleiben beim Folgetag. „frei“ und „zu“ gelten für beides.
+   Regel, ein Datum für alle Lösungen eines Termins: ab dem Tag des nächsten Termins, spätestens eine Woche nach dem
+   eigenen und nie vor dem Folgetag. Termin 01 bis 04: ab dem Folgetag. Der Folgetag steht als data-loesungen-ab am body
+   (kurs.yaml), der nächste Termin in kurs.json. Zur Laufzeit verschobene Termine (/api/kurs/aktuell, Feld termine)
+   gehen vor; steht dort loesungenAb, gilt genau dieses Datum. Ohne jedes Datum ist gesperrt.
+   Dieselbe Regel: loesungsDatum() in app/dozent-auswertung.js.
    Seiten ohne data-lesson der Form V04 sind frei (auch die Werkbank mit „PAP“). Die Dozentin oder der Dozent kann je Lektion 'frei' oder 'zu' wählen
    und sieht selbst immer alles.
    Nur ein Sichtschutz in der Oberfläche, kein Schutz: Die Lösungen bleiben im HTML.
@@ -47,43 +45,42 @@
     var t = geraetTag();
     return gemerkt.heute && gemerkt.geraet === t ? gemerkt.heute : t;
   }
-  function tagDanach(iso) {
+  function tagPlus(iso, tage) {
     var d = new Date(iso + 'T00:00:00Z');
-    d.setUTCDate(d.getUTCDate() + 1);
+    d.setUTCDate(d.getUTCDate() + tage);
     return d.toISOString().slice(0, 10);
   }
   var nummer = String(lektion).toUpperCase();
-  var spaeter = !!lektion && !/^V0[1-4]$/.test(nummer);   /* Zuhause hat ein eigenes, späteres Datum */
+  var spaeter = !!lektion && !/^V0[1-4]$/.test(nummer);   /* wartet auf den nächsten Termin */
   /* der nächste Termin laut Plan: {nr, ab}; je Gerät gemerkt */
   var FOLGE = SCHLUESSEL + ':folge', folgen = {};
   try { folgen = JSON.parse(window.localStorage.getItem(FOLGE) || '{}') || {}; } catch (e) { /* kommt mit kurs.json */ }
-  function datum(zuhause) {
+  function datum() {
     var t = (gemerkt.termine || {})[nummer] || {};
-    var d = t.loesungenAb || (t.ab ? tagDanach(t.ab) : ab);
-    if (!zuhause || !d) return d;
-    var f = folgen[nummer];
-    var n = f && (((gemerkt.termine || {})[f.nr] || {}).ab || f.ab);
-    return n ? (n > d ? n : d) : null;
+    if (t.loesungenAb) return t.loesungenAb;
+    var folgetag = t.ab ? tagPlus(t.ab, 1) : ab;
+    if (!spaeter || !folgetag) return folgetag;
+    var woche = tagPlus(folgetag, 6), f = folgen[nummer];
+    var naechster = f && (((gemerkt.termine || {})[f.nr] || {}).ab || f.ab);
+    if (!naechster || naechster > woche) return woche;
+    return naechster > folgetag ? naechster : folgetag;
   }
-  function zuhause(ort) { return spaeter && !!(ort && ort.closest && ort.closest('[data-part="B"]')); }
   function wahl() {
     var w = gemerkt.loesungen[nummer];
     return w === 'frei' || w === 'zu' ? w : null;
   }
-  function frei(ort) { return offen(zuhause(ort)); }
-  function offen(b) {
+  function frei() {
     var k = KA && KA.konto && KA.konto.stand ? KA.konto.stand() : null;
     if (k && k.angemeldet && k.dozent) return true;
     if (!lektion) return true;
     var w = wahl();
     if (w) return w === 'frei';
-    var d = datum(b);
+    var d = datum();
     return !!d && heute() >= d;
   }
-  function abText(ort) { return satz(zuhause(ort)); }
-  function satz(b) {
+  function abText() {
     if (wahl() === 'zu') return 'Zurzeit gesperrt.';
-    var d = datum(b);
+    var d = datum();
     if (!d) return 'Noch nicht freigegeben.';
     var t = d.split('-').map(Number);
     var tag = TAGE[new Date(Date.UTC(t[0], t[1] - 1, t[2])).getUTCDay()];
@@ -91,7 +88,7 @@
   }
 
   var hoerer = [], zuletzt = lage();
-  function lage() { return [false, spaeter].map(function (b) { return offen(b) ? 'frei' : satz(b); }).join('|'); }
+  function lage() { return frei() ? 'frei' : abText(); }
   function pruefen() {
     var jetzt = lage();
     if (jetzt === zuletzt) return;
@@ -124,7 +121,7 @@
         pruefen();
         return;
       }
-    }, function () { /* ohne Netz: gemerkter Stand, sonst bleibt Zuhause gesperrt */ });
+    }, function () { /* ohne Netz: gemerkter Stand, sonst gilt die Woche */ });
   }
 
   window.KursLoesung = { frei: frei, abText: abText, an: an };
@@ -136,13 +133,13 @@
     var hinweis = doc.createElement('span');
     hinweis.className = 'loes-sperre';
     function stelle() {
-      var sichtbar = frei(kasten);
+      var sichtbar = frei();
       if (sichtbar) kopf.removeAttribute('aria-disabled'); else { kopf.setAttribute('aria-disabled', 'true'); kasten.open = false; }
-      hinweis.textContent = sichtbar ? '' : abText(kasten);
+      hinweis.textContent = sichtbar ? '' : abText();
     }
-    kopf.addEventListener('click', function (e) { if (!frei(kasten)) e.preventDefault(); });
+    kopf.addEventListener('click', function (e) { if (!frei()) e.preventDefault(); });
     /* auch Aufklappen ohne Klick (Seitensuche des Browsers) bleibt gesperrt */
-    kasten.addEventListener('toggle', function () { if (kasten.open && !frei(kasten)) kasten.open = false; });
+    kasten.addEventListener('toggle', function () { if (kasten.open && !frei()) kasten.open = false; });
     stelle();
     kopf.appendChild(hinweis);
     an(stelle);

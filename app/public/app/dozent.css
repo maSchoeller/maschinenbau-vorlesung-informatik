@@ -89,7 +89,7 @@
 .dz-konten__rollen { overflow-x: auto; }
 .dz-konten { border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; width: max-content; min-width: 0; }
 .dz-col--konto { width: 92px; }
-.dz-col--pflicht { width: 68px; }
+.dz-col--programmieren { width: 68px; }
 .dz-col--zuletzt { width: 84px; }
 .dz-col--zeit { width: 66px; }
 .dz-col--laeufe { width: 40px; }

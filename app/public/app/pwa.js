@@ -369,7 +369,11 @@
     if (abschnitt) {
       var einfuegen = abschnitt.querySelector('.k-video-list');
       if (einfuegen && einfuegen.parentNode) einfuegen.parentNode.insertBefore(box, einfuegen); else abschnitt.appendChild(box);
-    } else anker.parentNode.insertBefore(box, anker.nextSibling);
+    } else {
+      /* zugeklapptes Video einer Aufgabe: der Kasten steht hinter dem Aufklapper, nicht darin */
+      anker = anker.closest('details') || anker;
+      anker.parentNode.insertBefore(box, anker.nextSibling);
+    }
 
     var groessen = null;
     function schluessel(u) { var x = new URL(u); x.search = ''; x.hash = ''; return x.href; }

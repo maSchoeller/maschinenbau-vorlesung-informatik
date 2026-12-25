@@ -362,12 +362,14 @@
      Die eine Regel für alle Anzeigen (Lektionswähler, Heute, Lernpfad; stand.js baut darauf auf):
      - Abschnitte: Pflichtabschnitte der Theorieseite; „Deep Dive (freiwillig)“ zählt nirgends mit.
      - Aufgaben: je prüfbarem Teil (data-id) beider Seiten (Übungen der Theorie, Stationen von „Programmieren“),
-       Teil A (Im Termin) und B (Zu Hause).
-     - fertig: alle Pflichtabschnitte und alle prüfbaren Teile; begonnen: irgendein Eintrag in
+       alle gleich.
+     - fertig: die Theorieseite ganz und GESCHAFFT Aufgaben von „Programmieren“ (egal welche; gibt es weniger, alle).
+       Die Anzeige „7 von 10 gelöst“ läuft weiter. Begonnen: irgendein Eintrag in
        done, aufg, begonnen oder gesehen; sonst offen.
      - Extra (freiwillig; in kurs.json a.knobel = ihre Kennungen, pruefbar leer) zählt nirgends: weder bei
        „gelöst“ noch bei „begonnen“. Ihr Status liegt trotzdem in aufg und begonnen (Anzeige auf der Seite). */
   function lesen(lektion, k) { try { return (KS && KS.sofort.lesen(KS.pfad(lektion, k))) || {}; } catch (e) { return {}; } }
+  var GESCHAFFT = 6;
   function istFreiwillig(a) { return /freiwillig/i.test((a && a.titel) || ''); }
   function anzahl(o) { return Object.keys(o || {}).length; }
   /* Kennungen der Knobelaufgaben eines Termins (aus kurs.json) */
@@ -421,7 +423,7 @@
     var prog = zaehle(pruefbareIds((t.aufgaben || []).filter(function (a) { return seiteVon(a) === 'programmieren'; })));
     var hatProg = !!t.labor && prog.gesamt > 0;
     var verstehenFertig = fertigA === pflicht.length && theorie.geloest === theorie.gesamt;
-    var progFertig = prog.geloest === prog.gesamt;
+    var progFertig = prog.geloest >= Math.min(GESCHAFFT, prog.gesamt);
     var gearbeitet = anzahl(done) + anzahl(ohneKnobel(t, aufg)) + anzahl(ohneKnobel(t, beg)) > 0;
     var begonnen = gearbeitet || anzahl(ges) > 0;
     var status = (verstehenFertig && progFertig && (pflicht.length || alle.gesamt)) ? 'fertig' : (begonnen ? 'begonnen' : 'offen');

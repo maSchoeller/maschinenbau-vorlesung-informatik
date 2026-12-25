@@ -1,5 +1,5 @@
 'use strict';
-// „Unser Lager“: das gemeinsame Kursziel. Jede gelöste Pflichtaufgabe des laufenden Termins ist ein Paket.
+// „Unser Lager“: das gemeinsame Kursziel. Jede gelöste Programmieraufgabe des laufenden Termins ist ein Paket.
 // Es verlassen nur Summen den Server, nie Namen, nie Einzelne; das Dozentenkonto zählt nicht mit.
 const { app } = require('@azure/functions');
 const { ok, sicher, wirf } = require('../lib/antwort');

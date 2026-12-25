@@ -67,7 +67,7 @@
     if (!zeilen.length) { D.leer(ort, 'Heute hat noch niemand an diesem Termin gearbeitet.'); return; }
     var tab = D.tabelle(['Aufgabe', 'Teil', 'Gelöst', 'In Arbeit', 'Hängen', 'Häufigster Fehler']);
     zeilen.forEach(function (z) {
-      D.zeile(tab.tbody, [z.station.titel, R.teilName(z.station.teil), z.geloest, z.arbeit, z.haengt, z.fehlerart]);
+      D.zeile(tab.tbody, [z.station.titel, R.teilName(z.station), z.geloest, z.arbeit, z.haengt, z.fehlerart]);
     });
     ort.appendChild(tab.wrap);
   }

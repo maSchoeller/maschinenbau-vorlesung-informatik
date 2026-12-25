@@ -126,7 +126,7 @@ export function fehlersuchen(dom, ort) {
     const kopf = m.querySelector('h3'), zeilen = m.querySelectorAll('.k-line');
     const text = (kopf ? kopf.textContent : '') + '\n' + zeilen.map((l) => l.textContent).join('\n') + '\n' + zeilen.map((l) => l.getAttribute('data-bug') || '').join(',');
     const s = ort === 'labor' ? m.closest('section.l-task') : null;
-    const teil = ort === 'lerneinheit' ? 'L' : (s && s.getAttribute('data-part')) || 'A';
+    const teil = ort === 'lerneinheit' ? 'L' : (s && s.getAttribute('data-part')) || 'P';
     return { id: 'fehler.' + kurzHash(text), titel: 'Fehler finden: ' + leer(kopf?.textContent), teil, ...(s ? { anker: s.getAttribute('id') } : {}) };
   });
 }
@@ -176,7 +176,7 @@ export function weitereAufgaben(le, lab, stationen) {
     if (!PRUEFARTEN.includes(n.getAttribute('data-a')) || gezaehlt.has(id)) return;
     const s = ort === 'labor' ? n.closest('section.l-task') : null;
     const titel = leer(n.querySelector('.a-task__title')?.textContent) || leer(n.getAttribute('data-title')) || (s && leer(s.getAttribute('data-title'))) || id;
-    const teil = ort === 'lerneinheit' ? 'L' : s && s.hasAttribute('data-knobel') ? 'K' : (s && s.getAttribute('data-part')) || 'A';
+    const teil = ort === 'lerneinheit' ? 'L' : s && s.hasAttribute('data-knobel') ? 'K' : (s && s.getAttribute('data-part')) || 'P';
     gezaehlt.add(id);
     liste.push({ id, titel, teil, ...(s ? { anker: s.getAttribute('id') } : {}) });
   });
@@ -220,7 +220,7 @@ export default function indexBauen() {
     });
 
     /* Aufgaben beider Seiten in Lesereihenfolge, Theorie zuerst */
-    const suchOrt = (a) => `${t.terminLang} ${SEITENNAME[a.seite]}${a.gruppe === 'roboter' ? ' · Roboterwelt' : a.knobel ? ' · Extra' : a.teil === 'B' ? ' · Zu Hause' : ''}`;
+    const suchOrt = (a) => `${t.terminLang} ${SEITENNAME[a.seite]}${a.gruppe === 'roboter' ? ' · Roboterwelt' : a.knobel ? ' · Extra' : ''}`;
     const sucheAufgabe = (a, url) => { if (t.aktiv) suche.push({ typ: 'aufgabe', titel: a.titel, text: suchOrt(a), url: `${url}#${a.id}`, lektion: t.nr }); };
     const aufgaben = le.querySelectorAll('section.k-uebung').map((s) => {
       const { a } = stationDaten(s, 'theorie');

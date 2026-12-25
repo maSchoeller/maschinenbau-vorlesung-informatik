@@ -80,10 +80,10 @@ for (const [name, backend] of Object.entries(backends)) {
       await loese(DOZ, ['u-1', 'r-1', 'n-1']);
       await sende('u3', [['v05/begonnen', { 'n-1': 1 }]]);
       await sende('u4', [['v05/aufg', { 'x-1': 1 }]]);   // nur Extra: nicht beteiligt
-      assert.deepEqual(await lager(), { termin: 'V05', pakete: 4, ziel: null, marke: null });
-      await loese('u4', ['u-1']);
-      await loese('u5', ['u-1']);
-      assert.deepEqual(await lager(), { termin: 'V05', pakete: 6, ziel: 15, marke: 11 });
+      assert.deepEqual(await lager(), { termin: 'V05', pakete: 3, ziel: null, marke: null });
+      await loese('u4', ['r-1']);
+      await loese('u5', ['r-1']);
+      assert.deepEqual(await lager(), { termin: 'V05', pakete: 5, ziel: 10, marke: 10 });
       const text = JSON.stringify(await lager());
       for (const u of ['u1', 'u2']) assert.ok(!text.includes(id(u)));
     });

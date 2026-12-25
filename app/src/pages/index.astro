@@ -6,7 +6,7 @@ import Icon from '../components/Icon.astro';
 import { ladeKurs } from '../lib/kurs.mjs';
 const erste = ladeKurs().lektionen.find((l) => l.aktiv);
 ---
-<App pfad="index.html" art="heute" titel="Heute" beschreibung="Dein nächster Schritt im Kurs Informatik für Maschinenbau: weitermachen, aktueller Termin, was zu Hause offen ist." css={['seiten', 'startcheck']} skripte={['stand']}>
+<App pfad="index.html" art="heute" titel="Heute" beschreibung="Dein nächster Schritt im Kurs Informatik für Maschinenbau: weitermachen, aktueller Termin, was noch offen ist." css={['seiten', 'startcheck']} skripte={['stand']}>
   <noscript><style>.np-wurzel[data-laedt] { opacity: 1 !important; }</style></noscript>
   <main id="inhalt" class="app-seite np-seite">
     <h1 class="np-sr">Heute</h1>

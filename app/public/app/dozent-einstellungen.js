@@ -25,9 +25,8 @@
     var wahl = D.einstellung.loesungen[nr];
     if (wahl === 'frei') return 'sichtbar';
     if (wahl === 'zu') return 'gesperrt';
-    var d = R.loesungsDaten(D.kurs, D.einstellung.termine, nr);
-    var satz = function (tag, wo) { return !tag ? wo + ' gesperrt' : D.heute() >= tag ? wo + ' sichtbar' : wo + ' ab ' + R.kurzDatum(tag); };
-    return satz(d.ab, 'im Termin') + ', ' + satz(d.zuhause, 'zu Hause');
+    var tag = R.loesungsDatum(D.kurs, D.einstellung.termine, nr);
+    return !tag ? 'gesperrt' : D.heute() >= tag ? 'sichtbar' : 'ab ' + R.kurzDatum(tag);
   }
   /* Nur Werte nachziehen, nie die Tabelle neu bauen: der Fokus bleibt im Feld */
   function stelleZeilen() {
@@ -39,7 +38,7 @@
         if (feld && feld !== document.activeElement && feld.value !== wert) feld.value = wert;
       }
       setze('data-dz-ab', R.terminDaten(D.kurs, nr).vorlesung || '');
-      setze('data-dz-loes-ab', eintrag.loesungenAb || R.loesungsDaten(D.kurs, D.einstellung.termine, nr).ab || '');
+      setze('data-dz-loes-ab', R.loesungsDatum(D.kurs, D.einstellung.termine, nr) || '');
       setze('data-dz-frei', D.einstellung.loesungen[nr] || '');
       ort.querySelector('[data-dz-lage="' + nr + '"]').textContent = lage(nr);
       ort.querySelector('[data-dz-standard="' + nr + '"]').disabled = !D.einstellung.termine[nr];
@@ -120,8 +119,8 @@
       var eintrag = {}, t = {};
       var ab = (D.einstellung.termine[nr] || {}).ab;
       if (ab) t.ab = ab;
-      /* was dem Plan entspricht (Folgetag), wird nicht festgehalten */
-      var standard = R.loesungsDaten(D.kurs, {}, nr).ab;
+      /* was der Regel entspricht, wird nicht festgehalten */
+      var standard = R.loesungsDatum(D.kurs, {}, nr);
       if (wert && wert !== standard) t.loesungenAb = wert;
       eintrag[nr] = t.ab || t.loesungenAb ? t : null;
       speichere({ termine: eintrag }, KA.termin.lang(nr) + ': gespeichert.');

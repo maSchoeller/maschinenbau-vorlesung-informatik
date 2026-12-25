@@ -1,5 +1,5 @@
 /* Selbsttest Rechenlogik der Dozentenansicht (app/public/app/dozent-auswertung.js, docs/app/FORTSCHRITT.md):
-   Stand je Aufgabe, Zusammenfassen für „Unterricht“ und „Kurs“, Median, Einordnung der Hausaufgaben, CSV. */
+   Stand je Aufgabe, Zusammenfassen für „Unterricht“ und „Kurs“, Median, CSV. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -99,20 +99,8 @@ test('Aufgaben: Quote, Mediane, „wo hakt es“ zuerst, Unbegonnenes zuletzt', 
   assert.equal(z[2].quote, null);
 });
 
-test('Hausaufgaben: Einordnung zum Vorlesungstag und Folgetermin (Europe/Berlin)', () => {
-  const t = R.terminDaten(kurs, 'V03');
-  assert.deepEqual(t, { vorlesung: '2026-12-08', folge: '2026-12-15' });
-  const art = (l) => R.einordnung({ status: 'geloest', l }, t).art;
-  assert.equal(art('2026-12-08T10:00:00Z'), 'vorlesung');
-  assert.equal(art('2026-12-07T23:30:00Z'), 'vorlesung');      /* in Berlin schon der 8. */
-  assert.equal(art('2026-12-07T10:00:00Z'), 'vorher');
-  assert.equal(art('2026-12-08T23:30:00Z'), 'zwischen');       /* in Berlin schon der 9. */
-  assert.equal(art('2026-12-15T12:00:00Z'), 'zwischen');
-  assert.equal(art('2026-12-16T12:00:00Z'), 'nach');
-  assert.equal(art(null), 'ohne-zeit');
-  assert.equal(R.einordnung({ status: 'arbeit' }, t).art, 'offen');
-  assert.equal(R.einordnung({ status: 'geloest', l: '2026-12-20T10:00:00Z' }, R.terminDaten(kurs, 'V05')).art, 'ohne-datum');
-  assert.equal(R.einordnungText(R.einordnung({ status: 'geloest', l: '2026-12-10T10:00:00Z' }, t)), 'zwischen den Terminen (10.12.)');
+test('Vorlesungstag und Folgetermin aus dem Plan', () => {
+  assert.deepEqual(R.terminDaten(kurs, 'V03'), { vorlesung: '2026-12-08', folge: '2026-12-15' });
 });
 
 test('CSV: Formelzeichen mit Hochkomma, Trennzeichen und Anführungszeichen geschützt', () => {
@@ -124,13 +112,12 @@ test('CSV: Formelzeichen mit Hochkomma, Trennzeichen und Anführungszeichen gesc
   assert.equal(R.csv([['a', '=b'], [1, 2]]), "a;'=b\r\n1;2\r\n");
 });
 
-test('CSV-Zeilen: bearbeitete Aufgaben und das ganze Training, mit Einordnung', () => {
+test('CSV-Zeilen: nur Aufgaben, an denen gearbeitet wurde', () => {
   const z = R.csvZeilen(daten, kurs);
   const kopf = z[0];
   const von = (name, kennung) => z.find((r) => r[kopf.indexOf('Kürzel')] === name && r[kopf.indexOf('Kennung')] === kennung);
-  assert.equal(von('bbbb', 't-1')[0], 'Konto 02');
-  assert.equal(von('bbbb', 't-1')[kopf.indexOf('Stand')], 'offen');
-  assert.equal(von('bbbb', 't-1')[kopf.indexOf('Zuhause')], 'offen');
+  assert.equal(von('bbbb', 'a-eigene')[0], 'Konto 02');
+  assert.equal(von('bbbb', 't-1'), undefined, 'offen: keine Zeile');
   assert.equal(von('aaaa', 'a-eigene')[kopf.indexOf('Erstmals gelöst')], '2026-12-08 11:00');
   assert.ok(z.every((r) => r.length === kopf.length));
   assert.ok(R.csv(z).includes(";'=Summe;"));
@@ -212,19 +199,31 @@ const stand3 = {
 };
 const HEUTE = '2027-01-19';
 
-test('Pflicht: A und B beider Seiten, ohne Extra', () => {
-  assert.deepEqual(R.pflichtVon(gross.lektionen[0]).map((s) => [s.ids[0], s.seite]), [['u-1', 'theorie'], ['r-1', 'programmieren'], ['n-1', 'programmieren']]);
+test('Programmieraufgaben und Übungen der Theorie getrennt, ohne Extra; die eine Liste (P) zählt mit', () => {
+  assert.deepEqual(R.programmierenVon(gross.lektionen[0]).map((s) => s.ids[0]), ['r-1', 'n-1']);
+  assert.deepEqual(R.theorieVon(gross.lektionen[0]).map((s) => s.ids[0]), ['u-1']);
+  const p = station('p-1', 'P', 'programmieren');
+  assert.deepEqual(R.programmierenVon({ aufgaben: [p] }).map((s) => s.ids[0]), ['p-1']);
+  assert.deepEqual([R.teilName(p), R.teilName({ teil: 'A', seite: 'theorie' }), R.teilName({ teil: 'K' })], ['Programmieren', 'Theorie', 'Extra']);
 });
 
-test('Konto × Termin: Pflicht x von y, letzte Aktivität, Zeit, Prüfläufe; Handlungsbedarf zuerst', () => {
+test('Konto × Termin: gelöste Aufgaben, letzte Aktivität, Zeit, Prüfläufe; wem am meisten fehlt, zuerst', () => {
   const t = R.kontoTabelle(stand3, gross, HEUTE);
   assert.deepEqual(t.spalten, ['V04', 'V05', 'V06']);
-  /* b: seit zwei Terminen nichts gelöst; c: kleiner Anteil; a: am weitesten */
-  assert.deepEqual(t.zeilen.map((z) => [z.person.nr, z.still, z.x, z.y]), [[2, true, 1, 9], [3, false, 1, 9], [1, false, 3, 9]]);
+  assert.deepEqual(t.zeilen.map((z) => [z.person.nr, z.fehlt, z.still, z.x, z.y, z.tx, z.ty]),
+    [[3, 6, false, 0, 6, 1, 3], [2, 5, true, 1, 6, 0, 3], [1, 4, false, 2, 6, 1, 3]]);
   const a = t.zeilen[2].termine;
-  assert.deepEqual(a.V05, { x: 3, y: 3, zuletzt: '2027-01-15T10:00:00Z', aktiv: 90, laeufe: 4 });
+  assert.deepEqual(a.V05, { x: 2, y: 2, tx: 1, ty: 1, ziel: 2, zuletzt: '2027-01-15T10:00:00Z', aktiv: 90, laeufe: 4 });
   assert.deepEqual([a.V06.x, a.V06.aktiv, a.V06.laeufe], [0, 500, 4]);
   assert.equal(t.zeilen[2].zuletzt, '2027-01-19T09:00:00Z');
+});
+
+test('Rückstand: höchstens bis sechs je Termin; mehr in einem Termin gleicht einen anderen nicht aus', () => {
+  const ids = Array.from({ length: 10 }, (_, i) => 'p-' + i);
+  const plan = { termine: gross.termine, lektionen: ['V05', 'V06'].map((nr) => ({ nr, aufgaben: ids.map((id) => station(id, 'P', 'programmieren')) })) };
+  const d = { studierende: [{ id: 'a', nr: 1 }, { id: 'b', nr: 2 }], akten: {}, geloest: { a: { V05: ids, V06: ids.slice(0, 2) }, b: { V05: ids.slice(0, 6), V06: ids.slice(0, 5) } } };
+  assert.deepEqual(R.kontoTabelle(d, plan, HEUTE).zeilen.map((z) => [z.person.nr, z.fehlt, z.x]), [[1, 4, 12], [2, 1, 11]]);
+  assert.equal(R.kopfzahlen(d, plan, HEUTE, 25).geschafft, 2, 'geschafft ab sechs, nicht erst bei zehn');
 });
 
 test('Konto aufgeklappt: je Aufgabe, Musterlösung neutral benannt', () => {
@@ -248,9 +247,9 @@ test('Aufgaben-Kennzahlen, schwierigste und Stand des Tages', () => {
   assert.deepEqual(R.standAmTag(stand3, 'V05', R.stationenVon(gross.lektionen[1]), '2027-01-15').map((x) => x.geloest), [0, 0, 1]);
 });
 
-test('Kopfzahlen: aktiv seit dem letzten Termin, Zuhause, still, noch nicht dabei', () => {
-  assert.deepEqual(R.kopfzahlen(stand3, gross, HEUTE, 25), { aktiv: 2, kursgroesse: 25, zuhause: 1, zuhauseTermin: 'V05', still: 1, nichtDabei: 22 });
-  assert.deepEqual(R.kopfzahlen(stand3, gross, '2026-12-01', null), { aktiv: 0, kursgroesse: null, zuhause: null, zuhauseTermin: null, still: 0, nichtDabei: null });
+test('Kopfzahlen: aktiv seit dem letzten Termin, geschafft, still, noch nicht dabei', () => {
+  assert.deepEqual(R.kopfzahlen(stand3, gross, HEUTE, 25), { aktiv: 2, kursgroesse: 25, geschafft: 1, geschafftTermin: 'V05', still: 1, nichtDabei: 22 });
+  assert.deepEqual(R.kopfzahlen(stand3, gross, '2026-12-01', null), { aktiv: 0, kursgroesse: null, geschafft: null, geschafftTermin: null, still: 0, nichtDabei: null });
 });
 
 test('Verschieben: allein oder mit allen folgenden, die ein Datum haben', () => {
@@ -265,10 +264,13 @@ test('Verschieben: allein oder mit allen folgenden, die ein Datum haben', () => 
   assert.deepEqual(R.verschieben(gross, gross, {}, 'V05', '', true), { V05: null });
 });
 
-test('Lösungsdaten: im Termin ab Folgetag, Zuhause ab dem nächsten Termin, 01 bis 04 wie bisher', () => {
-  assert.deepEqual(R.loesungsDaten(gross, {}, 'V04'), { ab: '2026-12-16', zuhause: '2026-12-16' });
-  assert.deepEqual(R.loesungsDaten(gross, {}, 'V05'), { ab: '2027-01-13', zuhause: '2027-01-19' });
-  assert.deepEqual(R.loesungsDaten(gross, { V05: { loesungenAb: '2027-01-25' } }, 'V05'), { ab: '2027-01-25', zuhause: '2027-01-25' });
-  const ohneFolge = { termine: [{ lektion: 'V11', freigabe: '2027-03-02' }, { lektion: 'V12', freigabe: null }], lektionen: [] };
-  assert.deepEqual(R.loesungsDaten(ohneFolge, {}, 'V11'), { ab: '2027-03-03', zuhause: null });
+test('Lösungsdatum: nächster Termin, spätestens nach einer Woche, nie vor dem Folgetag; 01 bis 04 ab dem Folgetag', () => {
+  const plan = (eigen, folge) => ({ termine: [{ lektion: 'V11', freigabe: eigen }, { lektion: 'V12', freigabe: folge }], lektionen: [] });
+  assert.equal(R.loesungsDatum(gross, {}, 'V04'), '2026-12-16');
+  assert.equal(R.loesungsDatum(gross, {}, 'V05'), '2027-01-19');
+  assert.equal(R.loesungsDatum(gross, { V05: { loesungenAb: '2027-01-14' } }, 'V05'), '2027-01-14');
+  assert.equal(R.loesungsDatum(plan('2027-03-02', null), {}, 'V11'), '2027-03-09', 'ohne Folgetermin');
+  assert.equal(R.loesungsDatum(plan('2027-03-02', '2027-05-04'), {}, 'V11'), '2027-03-09', 'nach der Praxisphase');
+  assert.equal(R.loesungsDatum(plan('2027-03-02', '2027-03-02'), {}, 'V11'), '2027-03-03', 'zwei Termine am selben Tag');
+  assert.equal(R.loesungsDatum(plan(null, null), {}, 'V11'), null);
 });

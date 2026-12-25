@@ -1,7 +1,7 @@
 /* =============================================================
    labor.js – die Seite „Programmieren“ als Arbeitsfläche
    - zeigt immer genau eine Aufgabe (.l-task), Navigation über Hash-Anker und ‹ › in der Kopfzeile
-   - Aufgabenliste („5/8“) als Überlagerung: Im Termin · Zu Hause weiter · Extra
+   - Aufgabenliste („5/8“) als Überlagerung
    - Stationen mit Arbeitsfeld: zwei Spalten mit ziehbarem Teiler (links Auftrag, rechts Knöpfe, Feld, Ergebnis),
      feste Höhe, jede Spalte rollt für sich; alle anderen eine Spalte in Lesebreite
    - Tastaturmodus samt Zeichenleiste, solange die Bildschirmtastatur offen ist
@@ -273,14 +273,15 @@
   }
 
   /* ── Kopf jeder Station, Liste, Auswahlmenü ──────────────── */
-  var partName = { A: 'Im Termin', B: 'Zu Hause', R: 'Roboterwelt', K: 'Extra' };
-  var partNo = { A: 0, B: 0, R: 0, K: 0 }, partTotal = { A: 0, B: 0, R: 0, K: 0 };
+  /* P: die eine Liste. A, B, R und K: ältere Form mit Gruppen */
+  var partName = { P: 'Aufgaben', A: 'Im Termin', B: 'Zu Hause', R: 'Roboterwelt', K: 'Extra' };
+  var partNo = { P: 0, A: 0, B: 0, R: 0, K: 0 }, partTotal = { P: 0, A: 0, B: 0, R: 0, K: 0 };
   function teilVon(t) { return t.getAttribute('data-gruppe') === 'roboter' ? 'R' : t.getAttribute('data-part'); }   // Roboteraufträge sind freiwillig wie Teil K, stehen aber in einer eigenen Gruppe
   tasks.forEach(function (t) { if (!t.hasAttribute('data-nonumber')) partTotal[teilVon(t)]++; });
   var listBox = $('[data-lab-items]', lab);
   var items = {};
 
-  ['A', 'B', 'R', 'K'].forEach(function (part) {
+  ['P', 'A', 'B', 'R', 'K'].forEach(function (part) {
     var inPart = tasks.filter(function (t) { return teilVon(t) === part; });
     if (!inPart.length) return;
     var kn = part === 'K' || part === 'R';
@@ -297,7 +298,7 @@
       var meta = !!(st || metaMin);
       // Kopf der Station
       var kick = $('.l-task__kicker', t);
-      if (kick) kick.textContent = kn ? partName[part] + ' · freiwillig' : partName[part] + ' · ' + (nonum ? 'Zum Schluss' : (part === 'B' ? 'Aufgabe ' : 'Station ') + n + ' von ' + partTotal[part]);
+      if (kick) kick.textContent = part === 'P' ? 'Aufgabe ' + n + ' von ' + partTotal.P : kn ? partName[part] + ' · freiwillig' : partName[part] + ' · ' + (nonum ? 'Zum Schluss' : (part === 'B' ? 'Aufgabe ' : 'Station ') + n + ' von ' + partTotal[part]);
       var mt = $('.l-task__meta', t);
       if (mt) {
         var bits = [];
@@ -324,7 +325,8 @@
       ol.appendChild(el('li', null, [a]));
       items[t.id] = { a: a, mark: mark, sr: sr };
     });
-    listBox.appendChild(h); listBox.appendChild(ol);
+    if (part !== 'P') listBox.appendChild(h);   /* „Aufgaben“ steht schon im Kopf der Liste */
+    listBox.appendChild(ol);
   });
 
   /* Ist die Programmieraufgabe der Station gelöst, wird „Weiter“ der rote Hauptknopf (Prüfen wird dafür in aufgaben.js zweitrangig) */

@@ -13,7 +13,9 @@
      <Hinweis art="merke|achtung|warum">          die drei Hinweis-Typen
      <Abschnitt id nr titel [zusatz] [kopf]>      Abschnitt einer Lerneinheit
      <Labor nr name lerneinheit [zuhause] [training]>  Seite „Programmieren“; [zuhause] = Minuten zu Hause (wird nicht angezeigt); training="freiwillig" macht „Zu Hause“ freiwillig (zählt nicht im Fortschritt)
-     <Station id titel teil [art] [sterne] [min] [extra]>  Station der Seite „Programmieren“; art = lernen | ueben | anwenden
+     <Station id titel sterne>                    Aufgabe der Liste auf der Seite „Programmieren“ (9 bis 10 je Termin, genau eine <Aufgabe>); Videos darin klappen sich zu
+     <Kurz titel>                                 „Kurz erklärt“, aufklappbar, in einer <Station>; höchstens einmal je Aufgabe
+     <Station id titel teil [art] [sterne] …>     ältere Form mit Gruppen (teil A oder B); nicht mit der neuen mischen
      <Uebung id="u-…" titel teil [sterne]>        gezählte Übung auf der Theorieseite, genau eine <Aufgabe>
      <Extra id titel [sterne]>                    freiwillige Station am Listenende, höchstens 5 je Termin (zusammen mit <Knobel>)
      <Roboterauftrag id="roboter-1" titel sterne>  freiwilliger Auftrag in der Roboterwelt (Aufgabe id="rw-1"), zwei je Termin, nach den Stationen, vor <Extra>
@@ -185,6 +187,7 @@ export const KNOBEL_SATZ = 'Diese Aufgaben sind eine Zugabe für alle, die mit d
 export const KNOBEL_MAX = 2;
 export const EXTRA_MAX = 5;
 export const EXTRA_SATZ = 'Eine Zugabe, wenn du Lust auf mehr hast. Sie zählt nicht zu deinem Fortschritt. Wenn du sie auslässt, fehlt dir nichts.';
+export const AUFGABEN_MAX = 10;
 export const ARTEN = ['lernen', 'ueben', 'anwenden'];
 export const ROBOTER_MAX = 3;
 export const ROBOTER_SATZ = 'Ein Auftrag zum Tüfteln, als Zugabe. Er zählt nicht zu deinem Fortschritt.';
@@ -200,6 +203,18 @@ function aufgabenIn(kinder, ziel = []) {
 }
 const TEIL = (name) => ({ kinder }) => ({ tag: 'x-' + name, attrs: {}, kinder });
 const istTeil = (k, name) => istElement(k, 'x-' + name);
+
+/* Aufklappbares in einer Aufgabe: „Kurz erklärt“ und Videos */
+const klappe = (titel, kinder, attrs = {}) => h('details', { ...attrs, class: ('k-deep ' + (attrs.class || '')).trim() },
+  h('summary', null, titel), h('div', { class: 'k-deep__body' }, kinder));
+function videoZu(x) {
+  const [kopf, ...rest] = ohneLeerraum(x.kinder);
+  const titel = kopf.kinder.find((n) => istElement(n, 'h3'));
+  const id = x.attrs.id;
+  x.attrs.id = undefined;
+  x.kinder = rest;
+  return klappe(['Video: ', titel.kinder], x, { id });
+}
 
 /* Kopf einer Station (Art, Titel, Angaben); labor.js füllt Kicker und Angaben */
 const stationsKopf = (id, titel) => h('header', { class: 'l-task__head' },
@@ -395,6 +410,10 @@ export function bausteine({ ordner = null, datei = 'MDX', dozent = null } = {}) 
       if (training !== undefined && training !== 'freiwillig') throw new Error(`<Labor>: training ist "freiwillig" oder fehlt, nicht "${training}"`);
       const k = ohneLeerraum(kinder);
       const stationen = k.filter((x) => hatKlasse(x, 'l-task'));
+      /* Eine Liste: alle Stationen ohne teil; die ältere Form mit Gruppen gilt nur für ganze Termine */
+      const liste = stationen.filter((x) => x.attrs['data-part'] === 'P');
+      if (liste.length && liste.length !== stationen.length) throw new Error('<Labor>: Stationen ohne teil (eine Liste) und mit teil, <Extra>, <Knobel> oder <Roboterauftrag> nicht mischen');
+      if (liste.length > AUFGABEN_MAX) throw new Error(`<Labor>: höchstens ${AUFGABEN_MAX} Aufgaben je Termin, gefunden ${liste.length}`);
       const frei = stationen.filter((x) => x.attrs['data-knobel']);
       const pflicht = stationen.filter((x) => !x.attrs['data-knobel']);
       if (pflicht.length < 2) throw new Error('<Labor>: mindestens zwei <Station> erwartet');
@@ -469,6 +488,17 @@ export function bausteine({ ordner = null, datei = 'MDX', dozent = null } = {}) 
     },
 
     Station({ id, titel, teil, art, sterne = '', min = '', extra = '', kinder, ...rest }) {
+      if (teil === undefined) {
+        const wo = `<Station id="${id}">`;
+        if (art !== undefined || min !== '' || extra !== '') throw new Error(`${wo}: art, min und extra gibt es in der einen Liste nicht`);
+        if (!['1', '2', '3', '4'].includes(String(sterne))) throw new Error(`${wo}: sterne ist 1 bis 4`);
+        const aufgaben = aufgabenIn(kinder).filter(zaehlt);
+        if (aufgaben.length !== 1) throw new Error(`${wo}: erwartet genau eine <Aufgabe>, gefunden ${aufgaben.length}`);
+        const k = ohneLeerraum(kinder);
+        if (k.filter((x) => hatKlasse(x, 'k-kurz')).length > 1) throw new Error(`${wo}: höchstens eine Erklärung (<Kurz>) je Aufgabe`);
+        return h('section', { class: 'l-task', id, 'data-title': titel, 'data-part': 'P', 'data-stars': sterne, 'aria-labelledby': 'h-' + id, hidden: true, ...rest },
+          stationsKopf(id, titel), alsKarten(k.map((x) => (hatKlasse(x, 'k-video') ? videoZu(x) : x)), false));
+      }
       if (!['A', 'B'].includes(teil)) throw new Error(`<Station id="${id}">: teil ist A oder B (Freiwilliges steht in <Extra>), nicht "${teil}"`);
       if (art !== undefined && !ARTEN.includes(art)) throw new Error(`<Station id="${id}">: art ist ${ARTEN.join(', ')} oder fehlt, nicht "${art}"`);
       const falsch = aufgabenIn(kinder).find((a) => KNOBEL_AUFGABE.test(a.attrs['data-id']));
@@ -476,6 +506,12 @@ export function bausteine({ ordner = null, datei = 'MDX', dozent = null } = {}) 
       /* „Vertiefung“ erscheint in der Oberfläche nicht mehr (ältere Seiten behalten die Angabe in der Quelle) */
       return h('section', { class: 'l-task', id, 'data-title': titel, 'data-part': teil, 'data-art': art, 'data-stars': sterne, 'data-min': min, 'data-extra': extra === 'Vertiefung' ? '' : extra, 'aria-labelledby': 'h-' + id, hidden: true, ...rest },
         stationsKopf(id, titel), alsKarten(kinder, art === 'lernen'));
+    },
+
+    /* „Kurz erklärt“: der neue Stoff einer Aufgabe, zugeklappt. Syntaxkarten und Beispiele darin werden zu Karten. */
+    Kurz({ titel, kinder }) {
+      if (!titel) throw new Error('<Kurz>: titel fehlt');
+      return klappe('Kurz erklärt: ' + titel, alsKarten(kinder, false), { class: 'k-kurz' });
     },
 
     /* Übung auf der Theorieseite: zählt zum Fortschritt, enthält genau eine <Aufgabe> */

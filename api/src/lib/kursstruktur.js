@@ -9,6 +9,7 @@ const path = require('node:path');
 const DATEI = path.join(__dirname, '..', '..', 'daten', 'aufgaben.json');
 const NR_RE = /^V\d{2}$/;
 const ID_RE = /^[A-Za-z0-9:._-]{1,80}$/;
+const TEILE = ['P', 'A', 'B'];   // P: die eine Liste; A und B: ältere Form und Übungen der Theorie
 const SEITEN = ['theorie', 'programmieren'];
 const ARTEN = ['lernen', 'ueben', 'anwenden'];
 const TAG_RE = /^\d{4}-\d\d-\d\d$/;
@@ -35,7 +36,7 @@ function normal(roh) {
       abschnitte: ids(t.abschnitte),
       stationen: (Array.isArray(t.stationen) ? t.stationen : Array.isArray(t.aufgaben) ? t.aufgaben : [])
         .filter((s) => s && typeof s.id === 'string' && ID_RE.test(s.id) && !s.knobel && s.teil !== 'K')   // Extra zählt nirgends
-        .map((s) => ({ id: s.id, seite: SEITEN.includes(s.seite) ? s.seite : null, teil: s.teil === 'A' || s.teil === 'B' ? s.teil : null, art: ARTEN.includes(s.art) ? s.art : null, pruefbar: ids(s.pruefbar) })),
+        .map((s) => ({ id: s.id, seite: SEITEN.includes(s.seite) ? s.seite : null, teil: TEILE.includes(s.teil) ? s.teil : null, art: ARTEN.includes(s.art) ? s.art : null, pruefbar: ids(s.pruefbar) })),
     });
   }
   return kurs.length ? kurs : null;
