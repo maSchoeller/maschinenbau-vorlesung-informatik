@@ -10,12 +10,12 @@ Aus der statischen Vorlesungs-Website wird eine installierbare Lern-App (PWA) f�
 Grundsätze:
 
 1. **`site/` bleibt die Quelle der Inhalte.** Die Werkzeugseiten und Altseiten werden weiter dort gepflegt (Lektions-Sessions und Videoproduktion arbeiten unverändert; `site/` bleibt auch für sich allein über einen einfachen Dateiserver lauffähig). Die App ist eine Build-Schicht darüber: Sie nimmt den Inhalt jeder Seite unverändert und setzt ihn in die gemeinsame Hülle. **Nachtrag 2026-11-23:** Lektionen sind MDX (`app/inhalte/`, Abschnitt 15); `site/lektionen/` ist leer, die Lektionen des alten Kurses sind entfernt. Bisher gibt es nur Termin 01 (V01).
-2. **Ohne Login bleibt alles nutzbar** (Lernen, Python, Fortschritt lokal, Werkbank lokal). Konto braucht nur: Abgleich, Teilen, Tutor.
+2. **Ohne Login bleibt alles nutzbar** (Lernen, Python, Fortschritt lokal, Werkbank lokal). Konto braucht nur: Abgleich, Teilen, Tutor und im Wettbewerb antreten (dafür zusätzlich der Kurscode).
 3. **Offline zuerst.** Lesen und Schreiben gehen immer zuerst lokal; das Netz gleicht im Hintergrund ab.
-4. **Weniger ist mehr.** Keine Funktion, die nicht in diesem Dokument steht. Keine Punkte, Ranglisten, Abzeichen. Details gehören hinter „Mehr“.
+4. **Weniger ist mehr.** Keine Funktion, die nicht in diesem Dokument steht. Keine Punkte, Ranglisten, Abzeichen. Einzige Ausnahme sind die Challenges (`docs/LICHTSPUR.md`): Abgegebene Fassungen und Ergebnisse werden je Challenge gespeichert und spätestens am 30.09.2027 gelöscht; beim Turnier stehen die ersten drei Plätze am Beamer. Weiterhin keine Gesamtwertung, keine Punkte, keine Abzeichen. Details gehören hinter „Mehr“.
 5. **Nur Desktop (ab 1100 px) und Tablet (768 bis 1099 px, quer und hoch).** Nicht für Handys optimieren oder testen. DESIGN.md Regel 11 („Mobil zuerst“) ist überholt; Regeln 1 bis 10 und 12 bis 15 gelten.
 6. **Kein Framework im Browser.** Client-Code ist klassisches JavaScript (IIFE, globale Objekte), wie der Bestand. Astro erzeugt nur statisches HTML.
-7. **Datensparsam.** Server speichert nur pseudonyme IDs, Lernstand, Programme, Anzeigenamen. Keine Namen, E-Mails, Matrikelnummern. Keine fremden Dienste im Browser (Schriften und Pyodide werden selbst gehostet).
+7. **Datensparsam.** Server speichert nur pseudonyme IDs, Lernstand, Programme, Anzeigenamen und, mit eigener Zustimmung, Abgaben zum Wettbewerb samt Fantasiename und Ergebnis. Keine Namen, E-Mails, Matrikelnummern. Keine fremden Dienste im Browser (Schriften und Pyodide werden selbst gehostet).
 8. Sprache der Oberfläche: Deutsch, Du-Ansprache, ohne Emojis. Icons nur als SVG aus dem Sprite `site/assets/img/icons.svg`.
 9. Kosten: Azure höchstens 30 USD im Monat (Ziel: unter 5). Free-Tarif von Static Web Apps, Cosmos DB Serverless, ein kleines Storage-Konto.
 
@@ -58,6 +58,7 @@ Dateizuständigkeit ist strikt. Wer etwas außerhalb seines Bereichs braucht, ä
 | Werkbank | `src/pages/werkbank.astro`, `geteilt.astro`, `public/app/werkbank.js`, `geteilt.js`, `werkbank.css` |
 | Tutor | `api/src/functions/tutor.js`, `api/src/lib/tutor/`, `api/tests/tutor*.js` (Tests, Angriffs- und Oberflächenlauf), `api/tests/tutor-angriffe.json`, `public/app/tutor.js`, `tutor.css` |
 | Dozent | `api/src/functions/dozent.js`, `api/src/lib/dozent.js`, `gruppenbild.js`, `kursstruktur.js`, `api/tests/dozent.test.js`, `src/pages/dozent.astro`, `public/app/dozent*.js`, `dozent.css`, `lager.js`, `startdialog.js`, `skripte/pruefe-dozent.mjs` (`FORTSCHRITT.md`, Abschnitt 7) |
+| Wettbewerb | Wettbewerbs-Routen unter `api/src/`, `site/werkzeuge/wettbewerb.html`, `site/assets/js/wettbewerb.js`, `site/assets/js/lichtspur-motor.js` (Rechenteil, den auch die Lichtspur-Seite benutzt), `site/assets/css/wettbewerb.css`, `app/src/pages/werkzeuge/wettbewerb.astro` |
 | Inhalte (MDX) | `app/inhalte/`, `app/src/lib/mdx/`, `app/skripte/tests/mdx.test.mjs`, `docs/app/INHALTE.md` (Abschnitt 15) |
 | Integration | Zusammenspiel über alle Bereiche: `app/skripte/pruefe-alles.mjs`, `pruefe-zusammenspiel.mjs`, `skripte/tests/kern.test.mjs`, `docs/app/uebergaben/integration.md`; darf für das Zusammenspiel in `app/`, `api/`, `infra/`, `docs/app/` ändern |
 | Tests | `tests/e2e/`, `playwright.config.*`, Wurzel-`package.json` (nur Test-Skripte) |
@@ -112,7 +113,7 @@ Dateizuständigkeit ist strikt. Wer etwas außerhalb seines Bereichs braucht, ä
 | Heute | keine | `index.html` |
 | Kurs | Lernpfad · Glossar · Über den Kurs | `lernpfad.html`, `glossar.html`, `kurs.html` |
 | Kurs, in einer Lektion | Lektionswähler „V01 · Erst der Ablauf, dann der Code“ (öffnet Liste aller Lektionen mit Fortschritt, nach Semester) · Umschalter Theorie / Programmieren · „Notebook“ als Link | `lektionen/vXX-*.html` |
-| Werkbank | Programme · PAP-Editor · 3D-Vorschau | `werkbank.html`, `pap-editor.html`, `werkzeuge/3d-vorschau.html` |
+| Werkbank | Programme · PAP-Editor · Roboterwelt · Lichtspur · Wettbewerb · 3D-Vorschau | `werkbank.html`, `pap-editor.html`, `werkzeuge/roboterwelt.html`, `werkzeuge/lichtspur.html`, `werkzeuge/wettbewerb.html`, `werkzeuge/3d-vorschau.html` |
 | Bibliothek | keine | `bibliothek.html` |
 | Klausur | entfernt (2026-11-25): Klausurtrainer und Probeklausur des alten Kurses | Stand im Tag `altbestand-alter-kurs` |
 | Konto | keine | `konto.html`, `dozent.html` (Eintrag „Dozent“ in der Leiste und Verweis auf der Kontoseite, nur für Dozierende) |
@@ -223,6 +224,7 @@ Gestrichene Aufgaben: Ihr Eintrag in `aufg` und `begonnen` bleibt im Konto liege
 - **Suche** (Dialog, Strg+K): durchsucht `suche.json`; Gruppen Lektionen, Aufgaben, Bibliothek, Glossar; Pfeiltasten und Enter.
 - **Werkbank**, **Geteilt**, **Konto**, **Offline**: siehe Abschnitte 7 bis 9.
 - **Kursübersicht** (`dozent.html`, nur für Dozierende): siehe Abschnitt 14.
+- **Wettbewerb** (`werkzeuge/wettbewerb.html`): das eigene Lichtspur-Programm abgeben (Zustimmung, Fantasiename, Kurscode), Fassungen gegen die Hausprogramme vergleichen, eine ältere zurückholen oder antreten lassen, das eigene Ergebnis sehen, aufhören. Geschrieben wird das Programm auf der Lichtspur-Seite. Dozierende sehen dort zusätzlich die Abgaben, öffnen und schließen die Abgabe, sperren Namen und gehen zum Turnier (`werkzeuge/lichtspur.html?abgaben#turnier`, rechnet im Browser des Dozenten).
 
 ## 6. API (`/api/*`, Azure Functions)
 
@@ -256,6 +258,11 @@ Allgemein:
 | `GET /api/dozent/kurs`, `GET /api/dozent/student` | ja, Dozent | Auswertung je Person, nur mit Zustimmung (`FORTSCHRITT.md`, Abschnitt 4) |
 | `GET`, `PUT /api/dozent/startcheck`, `GET /api/dozent/startcheck/ergebnis` | ja, Dozent | Startcheck bearbeiten, öffnen, auswerten (`FORTSCHRITT.md`, Abschnitt 5) |
 | `GET`, `POST /api/startcheck` | ja | offenen Startcheck lesen und einmal abgeben; nie mit Antworten oder Bewertung |
+| `GET /api/wettbewerb` | ja | eigener Stand: `{spiel, offen, name, nameGesperrt, zustimmung, freigeschaltet, restHeute, gewaehlt, fassungen, ergebnis}`; nie Namen, Kennungen oder Ergebnisse anderer |
+| `POST /api/wettbewerb` | ja, Kurscode | `{code, satz, name?, zustimmung?}` → 201 Stand; die neue Fassung tritt an. Code höchstens 8 KB, Satz höchstens 80 Zeichen, 5 Abgaben je Tag und Konto, 500 im Kurs; erste Abgabe nur mit `zustimmung: true`; Name aus lateinischen Buchstaben (auch Umlaute), Ziffern, Leerzeichen, Punkt und Strichen. 409 `zurueckgezogen`, wenn die Teilnahme oder das Konto während der Abgabe gelöscht wurde |
+| `PUT /api/wettbewerb` | ja | `{gewaehlt}` oder `{name}` → Stand; bei geschlossener Abgabe 409 (außer neuer Name nach einer Sperre) |
+| `DELETE /api/wettbewerb` | ja | zieht die Zustimmung zurück, löscht Fassungen, Name und Ergebniszeile; ein gesperrter Name bleibt gesperrt |
+| `GET`, `PUT /api/dozent/wettbewerb` | ja, Dozent | Abgaben (gewählte Fassung je Konto, Kursname nur bei Konten, die mitmachen) und Ergebnis lesen; Abgabe öffnen oder schließen, Name sperren (`{sperren: id, name}`: gesperrt wird der gesehene Name, auch wenn das Konto inzwischen anders heißt) oder entsperren, Ergebnis speichern (nur bei geschlossener Abgabe; `raus: true` heißt im Turnier hängengeblieben) |
 
 **Nachtrag 2026-11-23 (nach der Sicherheitsprüfung der API; maßgeblich sind die Details in `docs/app/uebergaben/api.md`, Abschnitte 2, 3 und 7):**
 - `POST /api/abgleich` liefert zusätzlich `abgelehnt: [{pfad, fehler, meldung}]`; ungültige Einträge werden einzeln abgelehnt, der Rest wird angewendet.
@@ -278,9 +285,10 @@ Ablage (`api/src/lib/ablage.js`), eine Schnittstelle, zwei Umsetzungen:
   - `benutzer` (Partition `/id`; `anzeigename, angelegt, letzterZugriff`; Tutor-Zähler je Tag als eigene Dokumente `tutor:<datum>` in derselben Partition wie der Benutzer oder in `zaehler`)
   - `geteilt` (Partition `/id`; `benutzerId, titel, code, lektion, autor, erstellt`)
   - `zaehler` (Partition `/id`; kursweite Tageszähler für den Tutor)
+- **Wettbewerb** (keine neuen Container): je Konto ein Eintrag `inf-mb/wettbewerb/lichtspur` in `eintraege`, `{zustimmung: {version, am}, gewaehlt, naechste, fassungen: [{nr, satz, am, code}]}`, höchstens 20 Fassungen. Nur der Server schreibt ihn, er geht weder über den Abgleich noch über `/api/eintraege` an den Browser, verfällt wie die Startcheck-Antworten am 30.09.2027 und bleibt beim Ende des Mitmachens bestehen (eigene Zustimmung). Kursweit das Dokument `wettbewerb-lichtspur` in `benutzer`: `{offen, seit, namen: {<benutzerId>: {name, gesperrt?}}, gesperrt: [normalisierte Namen], ergebnis}` (verfällt ebenfalls am 30.09.2027); fehlt es, ist die Abgabe offen. „Konto löschen“ entfernt Eintrag, Name und Ergebniszeile; der Export enthält den Eintrag, den Namen und das eigene Ergebnis.
 - **Datei** (lokal und Tests; `ABLAGE=datei`, JSON-Datei unter `api/.daten/`, bzw. `ABLAGE=speicher` rein im Arbeitsspeicher). Fehlt in Produktion `COSMOS_VERBINDUNG`, antwortet die API mit 503 statt still in den Arbeitsspeicher zu schreiben.
 
-App-Einstellungen: `COSMOS_VERBINDUNG`, `BENUTZER_SALT`, `ANTHROPIC_API_KEY` (vom Besitzer gesetzt), `TUTOR_MODELL`, `TUTOR_LIMIT_NUTZER_TAG` (Standard 40), `TUTOR_LIMIT_KURS_TAG` (Standard 1500), `TUTOR_PRUEFER` (`an`/`aus`, Standard `an`), `KURS_CODE` (optional, Tutor-Freischaltung, vom Besitzer gesetzt), `DOZENT_IDS` (Kennungen der Dozierenden, vom Besitzer gesetzt; Abschnitt 14).
+App-Einstellungen: `COSMOS_VERBINDUNG`, `BENUTZER_SALT`, `ANTHROPIC_API_KEY` (vom Besitzer gesetzt), `TUTOR_MODELL`, `TUTOR_LIMIT_NUTZER_TAG` (Standard 40), `TUTOR_LIMIT_KURS_TAG` (Standard 1500), `TUTOR_PRUEFER` (`an`/`aus`, Standard `an`), `KURS_CODE` (optional, Freischaltung für Tutor und Wettbewerb, vom Besitzer gesetzt), `DOZENT_IDS` (Kennungen der Dozierenden, vom Besitzer gesetzt; Abschnitt 14).
 
 ## 7. Konto und Abgleich (Client)
 

@@ -238,7 +238,7 @@
   function loeschen() {
     AB.frage({
       titel: 'Konto und Daten löschen?',
-      absaetze: ['Gelöscht werden auf dem Server: dein Lernstand, deine Programme, deine geteilten Links (sie funktionieren danach nicht mehr), dein Anzeigename, dein Kursname und die Aufzeichnungen für den Dozenten. Das lässt sich nicht rückgängig machen.',
+      absaetze: ['Gelöscht werden auf dem Server: dein Lernstand, deine Programme, deine geteilten Links (sie funktionieren danach nicht mehr), dein Anzeigename, dein Kursname, die Aufzeichnungen für den Dozenten und deine Abgaben im Wettbewerb. Das lässt sich nicht rückgängig machen.',
         'Der Stand in diesem Browser bleibt, wenn du das nicht ausdrücklich anders willst. Auf deinen anderen Geräten meldest du dich danach bitte ebenfalls ab und entfernst den Stand.'],
       fokus: 1,
       knoepfe: [{ text: 'Weiter', wert: 'weiter', art: 'primaer' }, { text: 'Abbrechen', wert: null, art: 'leise' }]

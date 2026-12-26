@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wettbewerb · Informatik Maschinenbau · DHBW Stuttgart Campus Horb</title>
+  <meta name="description" content="Dein Lichtspur-Programm im Turnier des Kurses: abgeben, vergleichen, antreten.">
+  <link rel="stylesheet" href="../assets/css/dhbw-base.css">
+  <link rel="stylesheet" href="../assets/css/kurs.css">
+  <link rel="stylesheet" href="../assets/css/lichtspur.css">
+  <link rel="stylesheet" href="../assets/css/wettbewerb.css">
+</head>
+<body data-lesson="demo" data-page="werkzeug-wettbewerb">
+  <a class="k-skip" href="#inhalt">Zum Inhalt springen</a>
+
+  <header class="dhbw-header k-header">
+    <div class="dhbw-header__inner">
+      <a class="k-logo" href="../index.html" aria-label="Startseite Informatik Maschinenbau">
+        <span class="k-logo__mark" aria-hidden="true">DHBW</span>
+        <span class="k-logo__text">Informatik Maschinenbau<small>Campus Horb · 2026/27</small></span>
+      </a>
+    </div>
+  </header>
+
+  <main id="inhalt">
+    <div class="ls w">
+      <div class="ls-kopf">
+        <div>
+          <h1>Wettbewerb: Lichtspur</h1>
+          <p>Freiwillig, zählt nicht im Fortschritt. <strong id="w-zustand" role="status"></strong></p>
+        </div>
+        <div class="ls-schalter" id="w-schalter" role="group" aria-label="Ansicht" hidden>
+          <button type="button" data-v="ich" aria-pressed="true">Mein Programm</button>
+          <button type="button" data-v="kurs" aria-pressed="false">Turnier (Dozent)</button>
+        </div>
+      </div>
+
+      <p class="k-muted w-laedt" id="w-laedt" role="status">Wird geladen …</p>
+
+      <section class="ls-karte w-schmal" id="w-fehler" hidden>
+        <h2>Gerade nicht erreichbar</h2>
+        <p id="w-fehlertext" role="alert"></p>
+        <div class="w-reihe w-oben"><button type="button" class="k-btn" id="w-nochmal">Erneut versuchen</button><a class="k-btn k-btn--link" href="lichtspur.html">Zu Lichtspur</a></div>
+      </section>
+
+      <div class="ls-raster" id="w-ich" hidden>
+        <div class="ls-spalte">
+          <section class="ls-karte" aria-labelledby="w-h-prog">
+            <div class="ls-titel"><h2 id="w-h-prog">Dein Programm</h2><a class="k-btn k-btn--link" href="lichtspur.html">Weiterschreiben</a></div>
+            <pre class="k-code w-code" id="w-code" data-run="no" data-sprache="Python" tabindex="0" aria-label="Dein Programm, nur zum Lesen"></pre>
+            <p class="w-klein w-seit" id="w-seit"></p>
+          </section>
+
+          <section class="ls-karte" id="w-gast" aria-labelledby="w-h-gast" hidden>
+            <h2 id="w-h-gast">Mitmachen</h2>
+            <p>Zum Abgeben brauchst du ein Konto und den Kurscode.</p>
+            <div class="w-reihe w-oben"><button type="button" class="k-btn" id="w-anmelden">Mit GitHub anmelden</button></div>
+            <p class="w-klein w-oben">Ohne Konto trittst du mit jemandem zusammen an.</p>
+          </section>
+
+          <section class="ls-karte" id="w-abgabe" aria-labelledby="w-h-abgabe" hidden>
+            <h2 id="w-h-abgabe">Neue Fassung abgeben</h2>
+            <form id="w-form" novalidate>
+              <label class="w-feld"><span>Was hast du geändert?</span><input type="text" id="w-satz" maxlength="80" autocomplete="off"></label>
+              <div class="ls-stapel" id="w-erststapel" hidden>
+                <div id="w-erst">
+                  <div class="w-paar">
+                    <label class="w-feld"><span>Fantasiename</span><input type="text" id="w-name" maxlength="24" autocomplete="off" aria-describedby="w-namehinweis"></label>
+                    <label class="w-feld" id="w-kursfeld" hidden><span>Kurscode aus der Vorlesung</span><input type="text" id="w-kurscode" maxlength="100" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+                  </div>
+                  <label class="w-haken"><input type="checkbox" id="w-ok"><span>Ich bin einverstanden: Der Kurs sieht im Turnier meinen Fantasienamen und, wenn ich unter den ersten drei bin, meine Fahrten. Mein Dozent sieht mein Programm, mein Ergebnis und, falls ich mitmache, meinen Kursnamen. Gelöscht wird alles spätestens am 30.09.2027 oder wenn ich aufhöre.</span></label>
+                  <p class="w-klein" id="w-namehinweis">Zu zweit gibt eine Person ab. Wähl einen Namen, an dem dich niemand erkennt, wenn du das nicht willst.</p>
+                </div>
+                <div id="w-danke" class="w-weg">
+                  <p>Du bist dabei. Jede weitere Fassung gibst du genauso ab.</p>
+                  <p class="w-klein w-oben">Der Kurs sieht im Turnier deinen Fantasienamen und, wenn du unter den ersten drei bist, deine Fahrten. Dein Dozent sieht dein Programm, dein Ergebnis und, falls du mitmachst, deinen Kursnamen. Gelöscht wird alles spätestens am 30.09.2027 oder wenn du aufhörst.</p>
+                </div>
+              </div>
+              <div class="w-reihe w-oben"><button type="submit" class="k-btn" id="w-abgeben">Abgeben</button><span class="w-klein" id="w-als"></span></div>
+              <p class="w-meldung" id="w-meldung" role="status"></p>
+              <div class="w-reihe" id="w-verwalten"><button type="button" class="k-btn k-btn--link" id="w-umbenennen">Namen ändern</button><button type="button" class="k-btn k-btn--link" id="w-aufhoeren">Nicht mehr teilnehmen</button></div>
+            </form>
+          </section>
+
+          <section class="ls-karte" id="w-ergebnis" aria-labelledby="w-h-erg" hidden>
+            <h2 id="w-h-erg">Dein Ergebnis</h2>
+            <p class="w-gross" id="w-platz"></p>
+            <p id="w-anteil"></p>
+            <p class="w-klein" id="w-erg-zusatz"></p>
+          </section>
+        </div>
+
+        <div class="ls-spalte">
+          <section class="ls-karte" aria-labelledby="w-h-vgl">
+            <div class="ls-titel"><h2 id="w-h-vgl">Hat es geholfen?</h2><button type="button" class="k-btn k-btn--ghost" id="w-vergleichen">Vergleichen</button></div>
+            <p class="w-klein w-vergleichsstand" id="w-vstand" role="status"></p>
+            <table class="w-tab">
+              <thead><tr><th scope="col">Gewonnen gegen</th><th scope="col" id="w-th-alt"></th><th scope="col">Jetzt</th><th scope="col">Unterschied</th></tr></thead>
+              <tbody id="w-werte"></tbody>
+            </table>
+            <p class="w-klein w-oben">Je 100 Fahrten in denselben Hallen. Weniger als zehn Unterschied kann Zufall sein.</p>
+            <div class="w-reihe w-oben" id="w-zurueckreihe"><button type="button" class="k-btn k-btn--ghost" id="w-holen">Ins Programm zurückholen</button><button type="button" class="k-btn k-btn--ghost" id="w-antreten">Diese antreten lassen</button></div>
+          </section>
+
+          <section class="ls-karte" id="w-fassungen" aria-labelledby="w-h-fass" hidden>
+            <h2 id="w-h-fass">Meine Fassungen</h2>
+            <ul class="w-liste w-fass" id="w-fassliste" tabindex="0" aria-label="Meine Fassungen"></ul>
+          </section>
+        </div>
+      </div>
+
+      <div class="ls-raster" id="w-kurs" hidden>
+        <section class="ls-karte" aria-labelledby="w-h-abgaben">
+          <h2 id="w-h-abgaben">Abgaben</h2>
+          <p class="w-reihe"><span class="w-gross" id="w-zahl"></span><span id="w-zahlwort"></span></p>
+          <div class="w-reihe w-oben"><button type="button" class="k-btn k-btn--ghost" id="w-offen" disabled>Abgabe schließen</button><button type="button" class="k-btn k-btn--link" id="w-kursnamen" aria-pressed="false">Kursnamen zeigen</button></div>
+          <ul class="w-liste w-abgaben" id="w-abgaben" tabindex="0" aria-label="Abgegebene Programme"></ul>
+          <p class="w-meldung" id="w-dmeldung" role="status"></p>
+        </section>
+        <section class="ls-karte" aria-labelledby="w-h-turnier">
+          <h2 id="w-h-turnier">Turnier</h2>
+          <p>Schließ zuerst die Abgabe. Dann lädt die Lichtspur-Seite alle Programme und lässt jedes gegen jedes fahren. Hast du selbst abgegeben, fährt dein Programm mit.</p>
+          <div class="w-reihe w-oben"><a class="k-btn k-btn--ghost" id="w-zum" href="lichtspur.html?abgaben#turnier">Zum Turnier</a></div>
+          <p class="w-klein w-oben" id="w-letztes"></p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="dhbw-footer k-footer">
+    <div class="dhbw-footer__inner">
+      <span><span class="dhbw-footer__brand">DHBW Stuttgart</span> · Campus Horb</span>
+      <span><a href="../index.html">Zurück zum Lernpfad</a> · Wettbewerb</span>
+    </div>
+  </footer>
+
+  <script src="../assets/js/speicher.js"></script>
+  <script src="../assets/js/icons.js"></script>
+  <script src="../assets/js/kurs.js"></script>
+  <script src="../assets/js/lichtspur-motor.js" defer></script>
+  <script src="../assets/js/wettbewerb.js" defer></script>
+</body>
+</html>

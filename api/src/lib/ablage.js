@@ -14,12 +14,17 @@
 // Dokumente:
 //   eintraege  (Partition /benutzerId)  {id: pfad mit '/'→'|', benutzerId, pfad, wert?, groesse, geaendert,
 //                                        geschrieben, geloescht, ttl?}   Löschmarken verfallen nach 180 Tagen (ttl),
-//                                        Akten und Startcheck-Antworten am 30.09.2027 (ttl)
+//                                        Akten, Startcheck-Antworten und Wettbewerbsabgaben am 30.09.2027 (ttl)
+//                                        Wettbewerb je Konto unter 'inf-mb/wettbewerb/lichtspur', nur vom Server
+//                                        geschrieben, nie an den Browser abgeglichen:
+//                                        wert {zustimmung:{version, am}, gewaehlt, naechste, fassungen:[{nr, satz, am, code}]}
 //   benutzer   (Partition /id)          {id: benutzerId, anzeigename, angelegt, letzterZugriff,
 //                                        kursname?, zustimmung?: {version, am}, widerrufen?, loeschenOffen?}
 //                                       dazu 'kurs-einstellung' {aktuell, loesungen, termine, kursgroesse?},
 //                                       'startcheck' {offen, termin, fragen, gestellt, durchgang, seit},
 //                                       'konto-nummern' {nummern, hoechste} und 'hilfe-erledigt' {eintraege}
+//                                       'wettbewerb-lichtspur' {offen, seit, namen:{<benutzerId>:{name, gesperrt?}},
+//                                       gesperrt:[Vergleichsform], ergebnis: null|{am, fahrten, von, feld}, ttl} (verfällt am 30.09.2027)
 //   geteilt    (Partition /id)          {id, benutzerId, titel, code, lektion, autor, erstellt}
 //   zaehler    (Partition /id)          Tageszähler {id, benutzerId|null, n}  (verfallen über die Container-TTL, 8 Tage)
 //                                       Kontozähler {id: 'konto:<benutzerId>', n, b, g, geprueft, ttl: -1, geloeschtAm?}
@@ -42,6 +47,7 @@ const path = require('node:path');
 const { wirf, cosmosStatus } = require('./antwort');
 const { istLokal, ablageWunsch } = require('./umgebung');
 const { GRENZEN, bytes } = require('./pruefen');
+const wettbewerb = require('./wettbewerb');
 
 const MAX_EINTRAEGE = 5000;
 const MAX_GETEILT = 50;
@@ -50,7 +56,7 @@ const PARALLEL = 10;                         // gleichzeitige Schreibvorgänge j
 const LOESCHMARKE_TTL_S = 180 * 24 * 3600;   // Löschmarken verfallen nach 180 Tagen
 const KONTO_VERMERK_TTL_S = 30 * 24 * 3600;  // Löschvermerk eines gelöschten Kontos
 const NACHZAEHLEN_MS = 10 * 60 * 1000;
-const AUFZEICHNUNG_ENDE_MS = Date.parse('2027-09-30T00:00:00Z');   // dann verfallen Akten und Startcheck-Antworten
+const AUFZEICHNUNG_ENDE_MS = Date.parse('2027-09-30T00:00:00Z');   // dann verfallen Akten, Startcheck-Antworten und Wettbewerbsabgaben
 const ZUSTIMMUNG_VERSION = 1;
 const FEHLT = Symbol('fehlt');
 
@@ -70,6 +76,8 @@ function idAusPfad(p) { return p.replace(/\//g, '|'); }
 const istAkte = (p) => String(p).split('/')[2]?.startsWith('akte:') === true;
 /** Startcheck-Antworten: schreibt und liest nur der Server, sie gehen nie an den Browser der Studierenden. */
 const istStartcheck = (p) => String(p).startsWith('inf-mb/startcheck/');
+/** Pfade, die nur der Server führt: Sie gehen nie in den Abgleich mit dem Browser. */
+const istServerpfad = (p) => istStartcheck(p) || String(p).startsWith('inf-mb/wettbewerb/');
 const restTtlSekunden = () => Math.max(1, Math.floor((AUFZEICHNUNG_ENDE_MS - Date.now()) / 1000));
 function kontoId(bid) { return `konto:${bid}`; }
 
@@ -677,7 +685,7 @@ function fachlich(be) {
     async eintraegeSeit(bid, seit) {
       const serverzeit = serverzeitJetzt();
       const docs = await be.eSeit(bid, seitMs(seit));
-      return { eintraege: docs.filter((d) => !istStartcheck(d.pfad)).map(eintragAusgabe), serverzeit };
+      return { eintraege: docs.filter((d) => !istServerpfad(d.pfad)).map(eintragAusgabe), serverzeit };
     },
 
     /**
@@ -732,7 +740,7 @@ function fachlich(be) {
 
       const serverzeit = serverzeitJetzt();
       for (const d of await be.eSeit(bid, seitMs(seit))) {
-        if (istStartcheck(d.pfad)) continue;
+        if (istServerpfad(d.pfad)) continue;
         if (erledigt.has(d.pfad)) {
           // nur zurückgeben, wenn inzwischen jemand anderes Neueres geschrieben hat
           const gesendet = proPfad.get(d.pfad);
@@ -833,8 +841,8 @@ function fachlich(be) {
     },
 
     /** Ein Dokument im Container benutzer konfliktsicher ändern: bauen(alt|null) → neue Felder. */
-    async dokumentAendern(id, bauen) {
-      for (let versuch = 0; versuch < 5; versuch++) {
+    async dokumentAendern(id, bauen, versuche = 5) {
+      for (let versuch = 0; versuch < versuche; versuch++) {
         const cur = await be.bLesen(id);
         const doc = { ...bauen(cur ? cur.doc : null), id, geaendert: new Date().toISOString() };
         try {
@@ -1010,6 +1018,100 @@ function fachlich(be) {
       }
     },
 
+    // ---- Wettbewerb (Formen und Regeln: lib/wettbewerb.js)
+
+    async wettbewerbDokument() {
+      const cur = await be.bLesen(wettbewerb.DOKUMENT);
+      return cur ? cur.doc : null;
+    },
+
+    /** bauen(dok mit allen Feldern) → dok. Bis 30 Versuche: Der ganze Kurs kann gleichzeitig zum ersten Mal abgeben. */
+    async wettbewerbDokumentAendern(bauen) {
+      return this.dokumentAendern(wettbewerb.DOKUMENT, (alt) => ({ ...bauen(wettbewerb.dokument(alt)), ttl: restTtlSekunden() }), 30);
+    },
+
+    /** Reserviert den Namen; wirft, wenn er gesperrt oder vergeben ist. fehlt(): wirft beim Umbenennen, wenn die Teilnahme inzwischen beendet ist. */
+    async wettbewerbNameSetzen(bid, name, fehlt) {
+      await this.wettbewerbDokumentAendern((dok) => {
+        if (fehlt && !dok.namen[bid]) fehlt();
+        wettbewerb.nameFrei(dok, bid, name);
+        dok.namen[bid] = { name };
+        return dok;
+      });
+    },
+
+    /** Nimmt eine Reservierung zurück: davor stand 'vorher' (oder nichts). */
+    async wettbewerbNameFreigeben(bid, name, vorher) {
+      await this.wettbewerbDokumentAendern((dok) => {
+        if (dok.namen[bid]?.name !== name) return dok;
+        if (vorher) dok.namen[bid] = vorher; else delete dok.namen[bid];
+        return dok;
+      });
+    },
+
+    /** Nimmt Name und Ergebniszeile eines Kontos aus dem Dokument. */
+    async wettbewerbEntfernen(bid) {
+      const dok = wettbewerb.dokument(await this.wettbewerbDokument());
+      if (!dok.namen[bid] && !dok.ergebnis?.feld.some((x) => x.id === bid)) return;
+      await this.wettbewerbDokumentAendern((d) => wettbewerb.ohneKonto(d, bid));
+    },
+
+    /** Wert des eigenen Eintrags oder null. */
+    async wettbewerbEintrag(bid) {
+      const d = (await be.eLesenViele(bid, [wettbewerb.PFAD])).get(wettbewerb.PFAD);
+      return d && !d.doc.geloescht ? d.doc.wert : null;
+    },
+
+    /** Zieht alles zurück. Erst der Name, dann die Fassungen: Eine gleichzeitige Abgabe merkt so immer, dass sie überholt ist. */
+    async wettbewerbZurueckziehen(bid) {
+      await this.wettbewerbEntfernen(bid);
+      await this.wettbewerbAendern(bid, () => null);
+    },
+
+    /** Gilt eine eben gespeicherte Abgabe noch? Nein, wenn seit 'beginn' zurückgezogen oder das Konto gelöscht wurde. */
+    async wettbewerbGilt(bid, beginn) {
+      const [dok, konto] = await Promise.all([this.wettbewerbDokument(), this.kontoStand(bid)]);
+      return Boolean(wettbewerb.dokument(dok).namen[bid]) && !(konto?.geloeschtAm > beginn);
+    },
+
+    /**
+     * Ändert den Eintrag konfliktsicher: bauen(wert|null) → neuer Wert, null = löschen; wirft zum Abbrechen.
+     * Die Größe zählt gegen das Kontingent des Kontos. → 'gespeichert' | 'grenze' | 'geloescht' (Konto seit 'beginn' gelöscht: nichts geschrieben,
+     * sonst verfiele der Löschvermerk nicht mehr)
+     */
+    async wettbewerbAendern(bid, bauen, beginn) {
+      const pfad = wettbewerb.PFAD;
+      const k = kontingent(bid);
+      try {
+        for (let versuch = 0; versuch < 6; versuch++) {
+          const cur = (await be.eLesenViele(bid, [pfad])).get(pfad) || null;
+          const alt = cur && !cur.doc.geloescht ? cur.doc.wert : null;
+          const wert = bauen(kopie(alt));
+          if (!wert && !alt) return 'gespeichert';
+          const bed = bedarf(cur, { geloescht: !wert, wert });
+          const noetig = positiv(bed);
+          if ((noetig.n || noetig.b) && !(await k.nehmen(noetig))) return 'grenze';
+          if (beginn && k.geloeschtAm > beginn) { k.zurueck(noetig); return 'geloescht'; }
+          const jetzt = new Date().toISOString();
+          const doc = { id: idAusPfad(pfad), benutzerId: bid, pfad, geaendert: jetzt, geschrieben: jetzt, geloescht: !wert };
+          if (wert) Object.assign(doc, { wert, groesse: wertGroesse(wert), ttl: restTtlSekunden() });
+          else Object.assign(doc, { groesse: 0, ttl: LOESCHMARKE_TTL_S });
+          try {
+            await be.eSchreiben(bid, doc, cur ? cur.etag : null);
+            k.freigeben(negativ(bed));
+            if (noetig.n || noetig.b) k.geschrieben();
+            return 'gespeichert';
+          } catch (err) {
+            k.zurueck(noetig);
+            if (!(err instanceof Konflikt)) throw err;
+          }
+        }
+        wirf(503, 'konflikt', 'Deine Abgabe wird gerade gleichzeitig geändert. Bitte versuche es noch einmal.');
+      } finally {
+        await k.abschliessen();
+      }
+    },
+
     // ---- Geteilt
 
     /** Legt einen unveränderlichen Schnappschuss an (Grenze 50 atomar). → {id, erstellt} oder null (Grenze) */
@@ -1057,6 +1159,7 @@ function fachlich(be) {
           benutzerId: bid, anzeigename: profil.anzeigename, kursname: profil.kursname || '', zustimmung: profil.zustimmung || null,
           angelegt: profil.angelegt, letzterZugriff: profil.letzterZugriff,
         } : { benutzerId: bid },
+        wettbewerb: wettbewerb.eigenes(wettbewerb.dokument(await this.wettbewerbDokument()), bid),
         // Startcheck: die eigenen Antworten ja, die Bewertung nicht (Studierende sehen kein Ergebnis)
         eintraege: docs.map((d) => (istStartcheck(d.pfad) && !d.geloescht
           ? eintragAusgabe({ ...d, wert: { termin: d.wert.termin, antworten: d.wert.antworten, am: d.wert.am } })
@@ -1076,8 +1179,12 @@ function fachlich(be) {
       await parallel(geteilt, 10, (g) => be.gLoeschen(g.id));
       await be.bLoeschen(bid);
       await this.dozentenDatenEntfernen(bid);
+      await this.wettbewerbEntfernen(bid);
       const jetzt = new Date().toISOString();
       await be.kUeberschreiben({ id: kontoId(bid), n: 0, b: 0, g: 0, geprueft: jetzt, geloeschtAm: jetzt, ttl: KONTO_VERMERK_TTL_S });
+      // was eine gleichzeitige Abgabe inzwischen geschrieben hat; spätere sehen den Vermerk (wettbewerbGilt)
+      await this.wettbewerbEntfernen(bid);
+      await be.eAlleLoeschen(bid);
       return { eintraege: anzahl, geteilt: geteilt.length };
     },
   };

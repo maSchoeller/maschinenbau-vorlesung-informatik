@@ -1,0 +1,56 @@
+/* =============================================================
+   Wettbewerb (werkzeuge/wettbewerb.html): Ergänzung zu lichtspur.css (.ls-karte, .ls-kopf, .ls-schalter, .ls-raster).
+   Nichts verschiebt sich beim Bedienen: Meldungen haben festen Platz, Listen und Programm feste Höhe,
+   was gerade nicht gilt, wird unsichtbar statt entfernt.
+   ============================================================= */
+.w { max-width: 1240px; }
+.w .w-laedt { min-height: 60vh; }
+.w-schmal { max-width: 40rem; }
+.w .w-oben { margin-top: var(--sp-3); }
+.w-reihe { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
+.w .w-klein { font-size: var(--fs-sm); line-height: 1.5; color: var(--k-muted); }
+.w-gross { font-size: var(--fs-2xl); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.w .w-weg { visibility: hidden; }
+
+/* ── Programm (nur lesbar) ── */
+.w .k-copy { margin: 0; }
+.w .w-code { height: 16rem; margin: 0; padding: var(--sp-3); overflow: auto; font: var(--fs-sm)/1.5 var(--dhbw-font-mono); color: var(--code-text); background: var(--code-bg); border-radius: var(--r-base); box-sizing: border-box; white-space: pre; tab-size: 4; }
+.w .w-seit { min-height: 1.5em; margin-top: var(--sp-2); }
+.w .w-vergleichsstand { min-height: 3em; margin-top: var(--sp-2); }
+
+/* ── Abgabe ── */
+.w-feld { display: grid; gap: 4px; margin: 0 0 var(--sp-3); font-size: var(--fs-sm); font-weight: 600; }
+.w-feld input { width: 100%; min-width: 0; min-height: 44px; padding: 4px 10px; font: 400 1rem var(--dhbw-font); color: var(--text); background: var(--surface); border: 1px solid var(--linie-feld); border-radius: var(--r-sm); box-sizing: border-box; }
+.w-paar { display: flex; flex-wrap: wrap; gap: 0 var(--sp-3); }
+.w-paar > .w-feld { flex: 1 1 12em; }
+.w-haken { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: start; margin: 0 0 var(--sp-2); font-size: var(--fs-sm); line-height: 1.5; cursor: pointer; }
+.w-haken input { width: 22px; height: 22px; margin: 0; accent-color: var(--k-info); }
+/* kurs.css blendet [hidden] mit !important aus; was seinen Platz behalten soll, bekommt .w-weg */
+.w .w-meldung { height: 3.2em; margin: var(--sp-2) 0 0; overflow-y: auto; font-size: var(--fs-sm); line-height: 1.6; font-weight: 600; }
+/* Schmale Spalten auf dem Tablet: Fehlertexte brauchen drei Zeilen */
+@media (min-width: 1000px) and (max-width: 1250px) { .w .w-meldung { height: 4.8em; } .w .w-vergleichsstand { min-height: 4.5em; } }
+.w .w-meldung.is-fehler, .w .w-vergleichsstand.is-fehler { color: var(--k-bad); font-weight: 600; }
+
+/* ── Vergleich ── */
+.w-tab { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.w-tab :is(th, td) { height: 40px; padding: 0 6px; text-align: right; font-weight: 400; border-bottom: 1px solid var(--k-line); white-space: nowrap; overflow: hidden; }
+.w-tab :is(th, td):first-child { width: 34%; text-align: left; }
+.w-tab :is(th, td):last-child { width: 30%; }
+.w-tab thead th { font-weight: 600; white-space: normal; line-height: 1.2; }
+.w-tab td:nth-child(3) { font-weight: 700; }
+.w-tab .w-besser { color: var(--k-ok); font-weight: 600; }
+.w-tab .w-schlechter { color: var(--k-bad); font-weight: 600; }
+
+/* ── Listen: feste Höhe, rollen ── */
+.w-liste { margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.w-liste:focus-visible, .w-code:focus-visible, .w :is(input, .ls-schalter button):focus-visible { outline: 3px solid var(--k-focus); outline-offset: 1px; }
+.w-liste li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--sp-2); height: 60px; margin: 0; border-top: 1px solid var(--k-line); font-size: var(--fs-sm); line-height: 1.35; box-sizing: border-box; }
+.w-liste li:first-child { border-top: 0; }
+.w-liste li span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.w-liste li > .k-btn { margin-right: 2px; }
+.w-fass { height: 240px; }
+.w-fass li.is-wahl b { text-decoration: underline; text-decoration-color: var(--k-info); text-decoration-thickness: 3px; text-underline-offset: 4px; }
+.w-abgaben { height: 360px; margin-top: var(--sp-3); }
+.w-abgaben .k-btn { min-width: 7.5em; }
+#w-offen { min-width: 12em; }
+#w-kursnamen { min-width: 11em; }
