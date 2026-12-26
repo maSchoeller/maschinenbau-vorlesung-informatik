@@ -372,8 +372,9 @@ async function main() {
       page.on('pageerror', (e) => eigene.push('Skriptfehler: ' + String(e.message || e).slice(0, 200)));
       page.on('requestfailed', (r) => {
         const f = r.failure() ? r.failure().errorText : '';
-        /* Video- und Untertitel-Vorladen bricht der Browser selbst ab; fehlende Bestandsdateien zählen dort mit */
-        if (f === 'net::ERR_ABORTED' && (['media', 'texttrack'].includes(r.resourceType()) || bestandFehlt(r.url()))) return;
+        /* Video- und Untertitel-Vorladen bricht der Browser selbst ab (über den Service Worker heißt die Art „fetch“);
+           fehlende Bestandsdateien zählen dort mit. Ein fehlendes Video meldet sich mit HTTP 404. */
+        if (f === 'net::ERR_ABORTED' && (['media', 'texttrack'].includes(r.resourceType()) || /\/assets\/video\//.test(r.url()) || bestandFehlt(r.url()))) return;
         eigene.push(`Anfrage fehlgeschlagen: ${r.url()} ${f}`);
       });
       page.on('response', (r) => {
