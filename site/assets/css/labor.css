@@ -154,6 +154,11 @@ html.teiler-zu .l-lese { visibility: hidden; }
   .a-task .l-melde:has(> .l-neben) { height: 88px; align-content: space-between; }   /* Kurzergebnis (44 px) über den Knöpfen */
   .a-task .l-melde > .l-neben { flex: 1 0 100%; justify-content: flex-end; }
 }
+/* Plan zeichnen: Der Status ist kurz und passt neben die Knöpfe, die Zeile gehört den Ergebnissen */
+@container (min-width: 540px) and (max-width: 759px) {
+  .a-task .l-werk--plan .l-melde:has(> .l-neben) { height: 48px; align-content: flex-start; }
+  .a-task .l-werk--plan .l-melde > .l-neben { flex: 0 0 auto; }
+}
 @container (max-width: 560px) {
   .a-task .l-melde:has(> .l-neben) { height: 92px; }
   .l-neben { column-gap: 8px; }
@@ -165,9 +170,17 @@ html.teiler-zu .l-lese { visibility: hidden; }
 /* Plan zeichnen: die Zeichenfläche füllt die Spalte, das Eingabefeld steht links */
 .l-werk > .ped-task { flex: 1 1 0; min-height: 200px; display: flex; flex-direction: column; margin: 0; }
 .l-werk .ped { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
-.l-werk .ped-pap { flex: 1 1 0; min-height: 0; max-height: none; }
-.l-lese .ped-panel { border-top: 1px dashed var(--k-line); }
-.l-lese .ped-fields { grid-template-columns: minmax(0, 1fr); }
+.l-werk .ped-pap { flex: 1 1 0; height: auto; min-height: 0; }
+.l-werk :is(.ped-bar, .ped-palette, .ped-fuss) { flex: none; }
+html.kbd-offen .l-werk :is(.ped-bar, .ped-palette, .ped-fuss) { display: none; }
+/* Das Bedienfeld haftet unten in der Spalte: Es ist nach jeder Wahl zu sehen, der Auftrag rollt dahinter weiter */
+.l-lese .ped-panel { position: sticky; bottom: calc(-1 * var(--sp-4)); z-index: 2; min-height: 0; margin-bottom: calc(-1 * var(--sp-4)); padding-bottom: var(--sp-3); background: var(--surface); border-top: 1px solid var(--k-line); }
+.l-lese .ped-ptitle { margin: 0 0 var(--sp-2); }
+.l-lese .ped-actions { gap: 6px; }
+.l-lese .ped-actions .k-btn { padding-inline: 10px; }
+.l-lese .ped-fields { grid-template-columns: minmax(0, 1fr); gap: var(--sp-1); }
+.l-lese .ped-field { display: grid; grid-template-columns: minmax(6.5rem, 1fr) minmax(0, 2fr); gap: var(--sp-2); align-items: center; margin: 0; }
+.l-lese .ped-field > span { margin: 0; font-size: var(--fs-sm); line-height: 1.25; }
 
 /* Mehrere Aufgaben in einer Station */
 .l-wahl { display: inline-flex; gap: var(--sp-1); margin-left: auto; }
@@ -178,6 +191,7 @@ html.teiler-zu .l-lese { visibility: hidden; }
 @container labmain (max-width: 699px) {
   .a-task.l-split { display: flex; flex-direction: column; }
   .l-lese { flex: 0 1 40%; border-bottom: 1px solid var(--k-line); }
+  .l-lese .ped-panel.ped-panel { position: static; }   /* zu niedrig für ein haftendes Bedienfeld */
   .l-griff { display: none; }
   .l-werk { flex: 1 1 0; padding-left: 0; }
   html.teiler-zu .l-lese { visibility: visible; }
