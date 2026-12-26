@@ -29,8 +29,8 @@
 /* Was sich abwechselt, liegt übereinander: Das Höhere bestimmt den Platz */
 .ls-stapel { display: grid; grid-template-columns: minmax(0, 1fr); }
 .ls-stapel > * { grid-area: 1 / 1; min-width: 0; }
-.ls .ls-stapel > [hidden] { display: flex; visibility: hidden; }
-.ls .ls-stapel > .ls-tafel[hidden] { display: block; }
+.ls .ls-stapel > [hidden] { display: flex !important; visibility: hidden; }   /* Platz bleibt, auch gegen [hidden] aus kurs.css */
+.ls .ls-stapel > .ls-tafel[hidden] { display: block !important; }
 
 /* ── Halle ── */
 .ls-stand { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--sp-3); min-height: 2.2rem; margin-bottom: var(--sp-2); font-weight: 600; }
@@ -56,7 +56,7 @@
 .ls-feld--breit { flex-basis: 100%; }
 .ls-feld :is(select, input, textarea), .ls-linkfeld { width: 100%; min-height: 44px; padding: 4px 10px; font: 400 1rem var(--dhbw-font); color: var(--text); background: var(--surface); border: 1px solid var(--linie-feld); border-radius: var(--r-sm); box-sizing: border-box; }
 .ls-feld textarea { padding: 8px 10px; font: var(--fs-sm)/1.45 var(--dhbw-font-mono); resize: none; }
-.ls :is(select, input, textarea, .ls-schalter button, .ls-ausgabe, #ls-halle):focus-visible { outline: 3px solid var(--k-focus); outline-offset: 1px; }
+.ls :is(select, input, textarea, .ls-schalter button, .ls-ausgabe, #ls-halle, .ls-liste, .ls-ohne summary):focus-visible { outline: 3px solid var(--k-focus); outline-offset: 1px; }
 
 /* ── Tabelle „Gegen alle testen“ ── */
 .ls .ls-teststand { min-height: 3em; font-size: var(--fs-sm); line-height: 1.5; }
@@ -82,20 +82,25 @@
 .ls-befehle :is(dt, dd) { margin: 0; }
 .ls-befehle h3 + .k-muted { font-size: var(--fs-sm); }
 .ls .ls-teilstand { min-height: 3em; margin-top: var(--sp-2); font-size: var(--fs-sm); line-height: 1.5; }
-.ls .ls-linkfeld[hidden] { display: block; visibility: hidden; }
+.ls .ls-linkfeld[hidden] { display: block !important; visibility: hidden; }
+.ls-ohne { margin-top: var(--sp-3); }
+.ls-ohne summary { min-height: 44px; line-height: 44px; font-weight: 600; cursor: pointer; }
 
 /* ── Turnier ── */
 #ls-finale { min-width: 9.5em; }
 .ls-feld--hoch { margin: 0; }
 .ls .ls-aufstand { height: 4.5em; margin-top: var(--sp-2); overflow-y: auto; white-space: pre-line; font-size: var(--fs-sm); line-height: 1.5; color: var(--k-muted); }
 .ls-aufstand.is-fehler, .ls-lauf.is-fehler { color: var(--k-bad); font-weight: 600; }
-.ls-liste { height: calc(8 * 45px); margin: var(--sp-2) 0 0; padding: 0; list-style: none; }
-.ls-liste li { display: grid; grid-template-columns: 1.6em minmax(0, 1fr) auto; align-items: center; height: 45px; margin: 0; border-top: 1px solid var(--k-line); box-sizing: border-box; }
+.ls-liste { height: calc(8 * 45px); margin: var(--sp-2) 0 0; padding: 0; overflow-y: auto; list-style: none; }
+.ls-liste li { display: grid; grid-template-columns: 2em minmax(0, 1fr) auto; align-items: center; height: 45px; margin: 0; border-top: 1px solid var(--k-line); box-sizing: border-box; }
 .ls-liste li > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ls-liste li > span:first-child { color: var(--k-muted); font-variant-numeric: tabular-nums; }
 .ls-liste .is-frei { color: var(--k-muted); }
 #ls-balken { flex: 1 1 0; min-width: 0; height: 12px; align-self: center; accent-color: var(--k-info); }
 .ls .ls-lauf { min-height: 3em; margin-top: var(--sp-2); font-size: var(--fs-sm); line-height: 1.5; }
+.ls-speicher { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); margin: var(--sp-2) 0; }
+.ls .ls-speicher p { flex: 1 1 14em; min-height: 3em; font-size: var(--fs-sm); line-height: 1.5; font-weight: 600; }
+.ls .ls-speicher .k-btn[hidden] { display: inline-flex !important; visibility: hidden; }
 .ls-podium { margin: 0 0 var(--sp-3); padding: 0; list-style: none; }
 .ls-podium li { display: grid; grid-template-columns: 1.8em minmax(0, 1fr) auto; align-items: baseline; gap: 2px var(--sp-2); margin: 0; padding: var(--sp-3) 0; font-size: var(--fs-xl); line-height: 1.2; font-weight: 700; border-top: 1px solid var(--k-line); font-variant-numeric: tabular-nums; }
 .ls-podium li > span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

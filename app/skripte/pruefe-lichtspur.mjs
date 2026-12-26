@@ -1,7 +1,7 @@
 /* =============================================================
-   pruefe-lichtspur.mjs – Seite „Lichtspur“ im Browser durchspielen: Üben, selbst fahren, testen, abschicken, Turnier, Finale.
+   pruefe-lichtspur.mjs – Seite „Lichtspur“ im Browser durchspielen: Üben, selbst fahren, testen, weitergeben, Turnier, Finale, Abgaben.
    Aufruf:  node skripte/pruefe-lichtspur.mjs [http://localhost:4431] [--bilder <Ordner>]
-   Voraussetzung: gebauter Stand läuft unter der Basis-URL. Eine API braucht es nicht, Teilen und Konto sind nachgestellt.
+   Voraussetzung: gebauter Stand läuft unter der Basis-URL. Eine API braucht es nicht, Teilen, Konto und Abgaben sind nachgestellt.
    Die Teile laufen gleichzeitig, jeder in einem eigenen Browserkontext.
    ============================================================= */
 import fs from 'node:fs';
@@ -38,7 +38,8 @@ async function seite(opt = {}, hash = '', vorher = null) {
   await page.locator('.ls .cm-editor').waitFor({ state: 'attached', timeout: 60000 });
   page.setze = (c) => page.evaluate((x) => { const t = document.querySelector('#ls-code'); window.KursEditor.setValue(t, x); }, c);
   page.text = (id) => page.locator('#ls-' + id).innerText();
-  page.bis = (id, muster, ms = 25000) => page.waitForFunction(([i, m]) => new RegExp(m).test(document.getElementById('ls-' + i).textContent), [id, muster], { timeout: ms });
+  page.bis = (id, muster, ms = 90000) => page.waitForFunction(([i, m]) => new RegExp(m).test(document.getElementById('ls-' + i).textContent), [id, muster], { timeout: ms })
+    .catch(async (e) => { throw new Error(`#ls-${id} wurde nicht zu /${muster}/, sondern: ${await page.locator('#ls-' + id).textContent()} (${page.konsole.slice(0, 2).join(' | ')} ${e.message.split('\n')[0]})`); });
   /* Lage der festen Teile: Nach Meldungen, Tests und Fahrten muss alles stehen, wo es stand */
   page.lage = () => page.evaluate(() => ['halle', 'meldung', 'fahren', 'h-test', 'werte', 'ausgabe', 'h-weiss', 'kopieren', 'linkfeld', 'finale', 'liste', 'turnier'].map((i) => { const r = document.getElementById('ls-' + i).getBoundingClientRect(); if (!r.height) return i; return i + ':' + Math.round(r.top + scrollY) + '/' + Math.round(r.height); }).join(' '));
   page.pixel = () => page.evaluate(() => document.getElementById('ls-halle').toDataURL());
@@ -108,6 +109,9 @@ async function selbst() {
 
 async function abschicken() {
   const p = await seite();
+  pruefe('Karte „Im Wettbewerb antreten“ verweist auf die Wettbewerbsseite', await p.getByRole('heading', { name: 'Im Wettbewerb antreten' }).isVisible() && await p.getByRole('link', { name: 'Zum Wettbewerb' }).getAttribute('href') === 'wettbewerb.html');
+  pruefe('Weitergeben ohne Konto ist zugeklappt', !(await p.locator('#ls-kopieren').isVisible()));
+  await p.getByText('Ohne Konto weitergeben').click();
   await p.setze(NACHSEHER);
   await p.locator('#ls-kopieren').click();
   pruefe('ohne Gruppenname gibt es einen Hinweis', /Namen/.test(await p.text('teilstand')));
@@ -141,9 +145,9 @@ async function turnier() {
   const liste = await p.text('liste');
   pruefe('Link und Programme aufgenommen, kaputtes gemeldet', /Per Link/.test(liste) && /Turbodiesel/.test(liste) && /Bolzen <b>8<\/b>/.test(liste) && !/Kaputt/.test(liste), liste);
   const drehen = (n) => Z + `    if vorn > ${n}:\n        return "vor"\n    elif rechts > links:\n        return "rechts"\n    else:\n        return "links"\n`;
-  await p.locator('#ls-einwurf').fill([0, 1, 2, 3, 4, 5].map((n) => mal('Langer Gruppenname Nr ' + n, drehen(n))).join(''));
-  await p.locator('#ls-aufnehmen').click(); await p.bis('aufstand', 'schon acht');
-  pruefe('höchstens acht', await p.locator('#ls-liste li:not(.is-frei)').count() === 8);
+  await p.locator('#ls-einwurf').fill([0, 1, 2, 3, 4].map((n) => mal('Langer Gruppenname Nr ' + n, drehen(n))).join(''));
+  await p.locator('#ls-aufnehmen').click(); await p.bis('aufstand', '5 Programme aufgenommen');
+  pruefe('acht in der Liste', await p.locator('#ls-liste li:not(.is-frei)').count() === 8);
   await p.locator('#ls-einwurf').fill(mal('Turbodiesel', WEIT)); await p.locator('#ls-aufnehmen').click(); await p.bis('aufstand', 'Neue Fassung von Turbodiesel');
   await p.locator('#ls-liste button').nth(2).click(); await p.getByRole('button', { name: 'Rückgängig' }).click();
   pruefe('Entfernen lässt sich zurücknehmen', await p.locator('#ls-liste li:not(.is-frei)').count() === 8);
@@ -239,11 +243,113 @@ async function eingriffe() {
 async function ohnePython() {
   const p = await seite({}, '', (page) => page.route(/lichtspur\.py|pyodide/, (r) => r.abort()));
   await p.locator('#ls-test').click(); await p.bis('teststand', 'nicht laden', 60000);
+  await p.getByText('Ohne Konto weitergeben').click();
   await p.locator('#ls-gruppe').fill('Turbo'); await p.locator('#ls-kopieren').click(); await p.bis('teilstand', 'nicht laden', 60000);
   pruefe('ohne Verbindung bekommt nicht das Programm die Schuld', !/bricht ab/.test(await p.text('teststand')) && !/nicht antreten/.test(await p.text('teilstand')), await p.text('teststand') + ' ' + await p.text('teilstand'));
 }
 
-for (const r of await Promise.allSettled([ueben(), selbst(), abschicken(), turnier(), ansichten(), eingriffe(), ohnePython()])) {
+/* 25 Programme: Die Liste behält ihre Höhe und rollt, ein weiteres passt nicht mehr */
+async function voll() {
+  const viele = Array.from({ length: 25 }, (_, i) => ({ name: 'Gruppe ' + (i + 1), code: NACHSEHER }));
+  const p = await seite({}, '#turnier', (page) => page.addInitScript((l) => localStorage.setItem('kurs-lichtspur-turnier', l), JSON.stringify(viele)));
+  const l = await p.evaluate(() => { const o = document.getElementById('ls-liste'); return [o.children.length, o.offsetHeight, o.scrollHeight > o.clientHeight, o.tabIndex, o.getAttribute('aria-label')]; });
+  pruefe('25 Programme, Liste acht Zeilen hoch und rollbar', l[0] === 25 && l[1] === 360 && l[2] && l[3] === 0 && !!l[4], JSON.stringify(l));
+  await p.locator('#ls-einwurf').fill('# Gruppe: Zu viel\n' + WEIT); await p.locator('#ls-aufnehmen').click(); await p.bis('aufstand', 'schon 25');
+  pruefe('das 26. wird nicht aufgenommen', await p.locator('#ls-liste li').count() === 25);
+  pruefe('25 Programme: keine Skriptfehler', p.konsole.length === 0, p.konsole.slice(0, 3).join(' | '));
+}
+
+/* Ein Programm hängt erst im Turnier: Es scheidet aus, das Turnier läuft zu Ende */
+async function haengt() {
+  const feld = [{ name: 'Hänger', code: Z + '    x = 10 ** 10 ** 9\n    return "vor"\n' }, { name: 'Nachseher', code: NACHSEHER }, { name: 'Weit', code: WEIT }];
+  const p = await seite({}, '#turnier', (page) => page.addInitScript((l) => localStorage.setItem('kurs-lichtspur-turnier', l), JSON.stringify(feld)));
+  await p.locator('#ls-turnier').click(); await p.bis('wie', 'Jeder gegen jeden', 240000);
+  pruefe('hängendes Programm bricht das Turnier nicht ab', /Ausgeschieden.*Hänger/.test(await p.locator('#ls-lauf').textContent()), await p.locator('#ls-lauf').textContent());
+  await p.locator('#ls-alle').isVisible() && await p.locator('#ls-alle').click();
+  const zeile = (await p.locator('.ls-podium li', { hasText: 'Hänger' }).innerText()).replace(/\s+/g, ' ');
+  pruefe('Ausgeschiedenes hat alle Fahrten verloren', / 0 %/.test(zeile), zeile);
+}
+
+/* „Abgaben laden“ mit nachgestellter API */
+async function abgaben() {
+  const feste = (w) => Z + `    return "${w}"\n`;
+  const programme = [['Geheim Eins', NACHSEHER], ['Geheim Zwei', WEIT], ['Geheim Drei', Z + '    if vorn >= links and vorn >= rechts:\n        return "vor"\n    elif rechts > links:\n        return "rechts"\n    else:\n        return "links"\n'],
+    ['Geheim Vier', Z + '    if vorn > 1:\n        return "vor"\n    elif rechts > links:\n        return "rechts"\n    else:\n        return "links"\n'], ['Geheim Links', feste('links')], ['Geheim Vor', feste('vor')], ['Geheim Kaputt', Z + '    return vorne\n']];
+  const liste = programme.map(([name, code], i) => ({ id: 'konto' + i, name, nameGesperrt: false, kursname: 'Klarname' + i, fassung: i + 1, satz: '', am: '2027-02-02T10:00:00Z', code: '# abgabe-kennzeichen\n' + code }));
+  let offen = true, scheitern = 0, ergebnis = null, fassung0 = 1;
+  const gespeichert = [];
+  const api = (dozent) => async (page) => {
+    await page.route('**/api/ich', (r) => r.fulfill({ json: { angemeldet: true, anzeigename: 'x', benutzerId: 'b', dozent, kursname: 'x', zustimmung: { am: '2027-01-01' } } }));
+    await page.route('**/api/dozent/wettbewerb', async (r) => {
+      if (r.request().method() === 'PUT') {
+        if (scheitern-- > 0) { await r.fulfill({ status: 500, json: { fehler: 'intern', meldung: 'Serverfehler.' } }); return; }
+        gespeichert.push(r.request().postDataJSON());
+        ergebnis = { am: '2027-02-09T10:00:00Z', ...gespeichert.at(-1).ergebnis };
+      }
+      await r.fulfill({ json: { offen, seit: null, abgaben: liste.map((x, i) => (i ? x : { ...x, fassung: fassung0 })), ergebnis } });
+    });
+  };
+  const gast = await seite({}, '?abgaben#turnier', api(false));
+  await gast.bis('aufstand', 'Dozentenkonto');
+  pruefe('ohne Dozentenkonto kein Knopf „Abgaben laden“', !(await gast.locator('#ls-abgaben').isVisible()));
+
+  const p = await seite({}, '#turnier', api(true)), l0 = await p.lage();
+  const geladen = async () => { await p.locator('#ls-abgaben').click(); await p.bis('aufstand', 'Abgaben geladen', 60000); };
+  const turnierFahren = async () => {
+    await p.evaluate(() => { window.staende = []; new MutationObserver(() => window.staende.push(document.getElementById('ls-lauf').textContent)).observe(document.getElementById('ls-lauf'), { childList: true }); });
+    await p.locator('#ls-turnier').click(); await p.locator('#ls-h-ergebnis').waitFor({ timeout: 240000 });
+  };
+  await p.locator('#ls-abgaben').waitFor();
+  await geladen();
+  pruefe('Abgaben geladen, nicht Angetretene nur gezählt', /^6 Abgaben geladen\. 1 Programm kann nicht antreten\. Die Abgabe ist noch offen: Das wird ein Probelauf\.$/.test(await p.text('aufstand')), await p.text('aufstand'));
+  pruefe('vor dem Turnier gibt es kein Finale', await p.locator('#ls-fa option').count() === 0 && await p.locator('#ls-finale').isDisabled());
+  await turnierFahren();
+  const staende = await p.evaluate(() => window.staende);
+  pruefe('Fortschritt ohne Namen', staende.some((t) => /^Paar \d+ von 15$/.test(t)) && !staende.some((t) => /Geheim/.test(t)), staende.slice(0, 3).join(' | '));
+  await p.bis('gespeichert', 'Probelauf');
+  pruefe('offene Abgabe: Probelauf, nichts gespeichert', /Probelauf, nicht gespeichert/.test(await p.text('gespeichert')) && gespeichert.length === 0, await p.text('gespeichert'));
+  const sieger = await p.locator('#ls-podium li > span:nth-child(2)').allInnerTexts();
+  const platz = await p.locator('#ls-podium li > span:first-child').allInnerTexts();
+  pruefe('kein „Alle Plätze“, nur Platz 1 bis 3', !(await p.locator('#ls-alle').isVisible()) && await p.locator('#ls-rest li').count() === 0 && platz.every((x) => parseInt(x, 10) <= 3) && sieger.length < 6, platz.join());
+  const wahl = await p.locator('#ls-fa option').allTextContents();
+  pruefe('Finale nur unter Platz 1 bis 3', wahl.join() === sieger.join(), wahl.join() + ' | ' + sieger.join());
+
+  /* Inzwischen geschlossen: derselbe Lauf lässt sich speichern, außer jemand hat noch abgegeben */
+  offen = false;
+  await p.getByRole('button', { name: 'Ergebnis speichern' }).click(); await p.bis('gespeichert', 'Ergebnis gespeichert');
+  pruefe('nach dem Schließen zählt der Lauf', gespeichert.length === 1);
+  gespeichert.length = 0; offen = true;
+  await p.locator('#ls-zurueck').click();
+  await geladen(); await turnierFahren(); await p.bis('gespeichert', 'Probelauf');
+  offen = false; fassung0 = 9;
+  await p.getByRole('button', { name: 'Ergebnis speichern' }).click(); await p.bis('gespeichert', 'neue Abgaben');
+  pruefe('neue Fassung seit dem Laden: nicht gespeichert', gespeichert.length === 0);
+  fassung0 = 1;
+  await p.locator('#ls-zurueck').click();
+  scheitern = 1;
+  await geladen(); await turnierFahren();
+  await p.bis('gespeichert', 'nicht geklappt');
+  const vor = await p.lage();
+  await p.getByRole('button', { name: 'Ergebnis speichern' }).click(); await p.bis('gespeichert', 'Ergebnis gespeichert');
+  pruefe('Speichern lässt sich wiederholen, nichts verrutscht', await p.lage() === vor, vor + ' | ' + await p.lage());
+  const e = (gespeichert[0] || {}).ergebnis || { feld: [] };
+  pruefe('PUT ergebnis mit richtigem Inhalt', gespeichert.length === 1 && e.fahrten === 100 && e.von === 6 && e.feld.length === 7
+    && e.feld.every((z, i) => z.id === 'konto' + i && z.fassung === i + 1 && (i === 6 ? z.fehler === true && z.platz === undefined : z.platz >= 1 && z.platz <= 6 && z.prozent >= 0 && z.prozent <= 100))
+    && !/Geheim|Klarname|abgabe-kennzeichen/.test(JSON.stringify(e)), JSON.stringify(gespeichert));
+  const rest = await p.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }]));
+  pruefe('nichts von den Abgaben bleibt im Browser', !/Geheim|Klarname|abgabe-kennzeichen|konto\d/.test(rest), rest.slice(0, 200));
+  await p.locator('#ls-zurueck').click();
+  pruefe('mit Abgaben: Lage unverändert', await p.lage() === l0, l0 + ' | ' + await p.lage());
+  await bild(p, '09-abgaben');
+  const gemerkte = await p.locator('#ls-podium li').allTextContents();
+  const q = await seite({}, '?abgaben#turnier', api(true));
+  await q.bis('lauf', 'Gespeichertes Ergebnis', 60000); await q.locator('#ls-zur-tafel').click();
+  pruefe('nach dem Neuladen steht dasselbe Ergebnis da, das Finale geht', (await q.locator('#ls-podium li').allTextContents()).sort().join() === gemerkte.sort().join() && await q.locator('#ls-finale').isEnabled(), (await q.locator('#ls-podium li').allInnerTexts()).join().replace(/\s+/g, ' '));
+  pruefe('Neuladen speichert nichts', gespeichert.length === 1);
+  pruefe('Abgaben: keine Skriptfehler', p.konsole.filter((t) => !/500/.test(t)).length === 0, p.konsole.slice(0, 3).join(' | '));
+}
+
+for (const r of await Promise.allSettled([ueben(), selbst(), abschicken(), turnier(), voll(), haengt(), abgaben(), ansichten(), eingriffe(), ohnePython()])) {
   if (r.status === 'rejected') pruefe('Lauf ohne Ausnahme', false, String((r.reason && r.reason.stack) || r.reason).split('\n').slice(0, 6).join(' | '));
 }
 await browser.close();

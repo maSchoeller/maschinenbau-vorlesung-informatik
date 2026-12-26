@@ -35,7 +35,8 @@ function pfad(p) {
     wirf(400, 'pfad-ungueltig', 'Der Pfad des Eintrags ist ungültig.');
   }
   // Startcheck-Antworten schreibt nur der Server (sonst ließe sich „nur einmal“ umgehen)
-  if (p.startsWith('inf-mb/startcheck/')) wirf(403, 'pfad-gesperrt', 'Dieser Pfad ist dem Server vorbehalten.');
+  // ebenso die Wettbewerbsabgaben (Zustimmung, Namen, Tageslimit)
+  if (p.startsWith('inf-mb/startcheck/') || p.startsWith('inf-mb/wettbewerb/')) wirf(403, 'pfad-gesperrt', 'Dieser Pfad ist dem Server vorbehalten.');
   return p;
 }
 

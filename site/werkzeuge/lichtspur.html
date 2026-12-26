@@ -103,15 +103,20 @@
           </section>
 
           <section class="ls-karte" aria-labelledby="ls-h-teilen">
-            <h2 id="ls-h-teilen">Fürs Turnier abschicken</h2>
-            <p class="k-muted">Je Tischgruppe tritt ein Programm an. Schickt es auf dem Weg, den ihr im Kurs ausgemacht habt. Antreten darf, was ihr selbst erklären könnt.</p>
-            <div class="ls-knoepfe">
-              <label class="ls-feld ls-feld--breit"><span>Name eurer Gruppe</span><input type="text" id="ls-gruppe" maxlength="24" autocomplete="off" placeholder="zum Beispiel Turbodiesel"></label>
-              <button type="button" class="k-btn k-btn--ghost" id="ls-kopieren">Programm kopieren</button>
-              <button type="button" class="k-btn k-btn--ghost" id="ls-link">Link erstellen</button>
-            </div>
-            <p class="ls-teilstand" id="ls-teilstand" role="status"></p>
-            <input type="text" class="ls-linkfeld" id="ls-linkfeld" readonly aria-label="Dein Link" hidden>
+            <h2 id="ls-h-teilen">Im Wettbewerb antreten</h2>
+            <p class="k-muted">Auf der Wettbewerbsseite gibst du dein Programm für das Turnier ab.</p>
+            <div class="ls-knoepfe"><a class="k-btn k-btn--ghost" href="wettbewerb.html">Zum Wettbewerb</a></div>
+            <details class="ls-ohne">
+              <summary>Ohne Konto weitergeben</summary>
+              <p class="k-muted">Je Tischgruppe tritt ein Programm an. Schickt es auf dem Weg, den ihr im Kurs ausgemacht habt. Antreten darf, was ihr selbst erklären könnt.</p>
+              <div class="ls-knoepfe">
+                <label class="ls-feld ls-feld--breit"><span>Name eurer Gruppe</span><input type="text" id="ls-gruppe" maxlength="24" autocomplete="off" placeholder="zum Beispiel Turbodiesel"></label>
+                <button type="button" class="k-btn k-btn--ghost" id="ls-kopieren">Programm kopieren</button>
+                <button type="button" class="k-btn k-btn--ghost" id="ls-link">Link erstellen</button>
+              </div>
+              <p class="ls-teilstand" id="ls-teilstand" role="status"></p>
+              <input type="text" class="ls-linkfeld" id="ls-linkfeld" readonly aria-label="Dein Link" hidden>
+            </details>
           </section>
         </div>
 
@@ -120,9 +125,9 @@
             <div class="ls-tafel" id="ls-teilnehmer">
               <h2>Teilnehmer</h2>
               <label class="ls-feld ls-feld--hoch"><span>Links oder kopierte Programme, gern mehrere auf einmal</span><textarea id="ls-einwurf" rows="3" spellcheck="false" data-no-editor></textarea></label>
-              <div class="ls-knoepfe"><button type="button" class="k-btn k-btn--ghost" id="ls-aufnehmen">Aufnehmen</button></div>
-              <p class="ls-aufstand" id="ls-aufstand" role="status">Höchstens acht Programme. Die Liste bleibt auf diesem Gerät.</p>
-              <ol class="ls-liste" id="ls-liste"></ol>
+              <div class="ls-knoepfe"><button type="button" class="k-btn k-btn--ghost" id="ls-aufnehmen">Aufnehmen</button><button type="button" class="k-btn k-btn--ghost" id="ls-abgaben" hidden>Abgaben laden</button></div>
+              <p class="ls-aufstand" id="ls-aufstand" role="status">Höchstens 25 Programme. Die Liste bleibt auf diesem Gerät.</p>
+              <ol class="ls-liste" id="ls-liste" tabindex="0" aria-label="Liste der Teilnehmer"></ol>
               <div class="ls-knoepfe"><button type="button" class="k-btn" id="ls-turnier" disabled>Turnier starten</button><button type="button" class="k-btn k-btn--link" id="ls-zur-tafel" hidden>Ergebnis zeigen</button><progress id="ls-balken" max="1" value="0" aria-label="Fortschritt des Turniers" hidden></progress></div>
               <p class="ls-lauf" id="ls-lauf" role="status"></p>
             </div>
@@ -130,6 +135,7 @@
               <h2 tabindex="-1" id="ls-h-ergebnis">Die besten drei</h2>
               <ol class="ls-podium" id="ls-podium"></ol>
               <p class="k-muted" id="ls-wie"></p>
+              <div class="ls-speicher" id="ls-speicher" hidden><p id="ls-gespeichert" role="status"></p><button type="button" class="k-btn k-btn--ghost" id="ls-speichern" hidden>Ergebnis speichern</button></div>
               <div class="ls-knoepfe"><button type="button" class="k-btn k-btn--ghost" id="ls-alle" aria-expanded="false">Alle Plätze zeigen</button><button type="button" class="k-btn k-btn--link" id="ls-zurueck">Zurück zu den Teilnehmern</button></div>
               <ol class="ls-podium ls-podium--rest" id="ls-rest" hidden></ol>
             </div>
@@ -150,6 +156,7 @@
   <script src="../assets/js/icons.js"></script>
   <script src="../assets/js/editor.js" defer></script>
   <script src="../assets/js/kurs.js"></script>
+  <script src="../assets/js/lichtspur-motor.js" defer></script>
   <script src="../assets/js/lichtspur.js" defer></script>
 </body>
 </html>

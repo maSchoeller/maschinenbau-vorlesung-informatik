@@ -1,18 +1,14 @@
 /* =============================================================
    lichtspur.js – Seite „Lichtspur“ (werkzeuge/lichtspur.html): Üben und Turnier.
-   Gerechnet wird nur in assets/py/lichtspur.py (Regeln, Hausprogramme, Prüfung auf Kursstoff), hier wird gezeichnet und bedient.
-   Der erste Lauf lädt das Modul und meldet es im Worker als _kc_lichtspur an. Danach gehen alle Aufträge direkt dorthin
-   (KursPy.rpcRaw): Ein Schritt beim Selbstfahren braucht so wenige Millisekunden statt einer Viertelsekunde.
+   Gerechnet wird über lichtspur-motor.js (vorher geladen), hier wird gezeichnet und bedient.
    Turnierliste und Gruppenname bleiben auf dem Gerät, das eigene Programm folgt dem Konto wie jeder Bearbeitungsstand.
-   Reine Funktionen für die Tests: window.KursLichtspur = {zerlege, plaetze, ERSTE_HALLE, HAUS}.
+   Ergänzt window.KursLichtspur um zerlege (für die Tests). Abgaben aus dem Wettbewerb bleiben nur im Speicher der Seite.
    ============================================================= */
 (function (global) {
   'use strict';
 
-  /* Damit die Seite sofort etwas zeigt: Halle 4 und die Hausprogramme (Namen und Stil), wie lichtspur.py sie liefert */
-  var ERSTE_HALLE = { nr: 4, bild: { kisten: [[3, 11], [16, 2], [12, 7], [7, 6], [4, 1], [15, 12], [2, 0], [17, 13], [12, 8], [7, 5], [9, 12], [10, 1], [1, 3], [18, 10]], wege: [[[2, 6]], [[17, 7]]], aus: [null, null], ende: null, schritte: 0 } };
-  var HAUS = [['Geradeaus', 'fährt bis zur Wand, dann nach rechts'], ['Nachseher', 'schaut nach, ob rechts überhaupt frei ist'], ['Kreisel', 'bleibt dicht an der eigenen Spur und spart Platz'], ['Abschneider', 'fährt auf den Gegner zu und nimmt ihm den Weg'], ['Wandwender', 'biegt an der Wand dorthin ab, wo mehr Platz ist'], ['Weitblick', 'fährt bei jedem Schritt in die längste freie Richtung'], ['Zweitblick', 'schaut auch hinter die nächste Ecke']];
-  var STARTPROGRAMM = 'def zug(vorn, links, rechts):\n    if vorn > 0:\n        return "vor"\n    else:\n        return "rechts"\n';
+  var L = global.KursLichtspur, HAUS = L.HAUS, STARTPROGRAMM = L.STARTPROGRAMM, ERSTE_HALLE = L.ERSTE_HALLE;
+  var plaetze = L.plaetze, fehlerText = L.fehlerText, auftrag = L.auftrag, direkt = L.direkt;
   var KOPF = '# Gruppe: ';
 
   /* Eingeworfener Text -> [{id}] für Links und [{name, code}] für kopierte Programme. „# Gruppe: …“ trennt mehrere Programme. */
@@ -34,20 +30,11 @@
     return aus;
   }
 
-  /* Plätze: Wer weniger als drei Prozentpunkte hinter dem Ersten seines Platzes liegt, teilt sich den Platz */
-  function plaetze(werte) {
-    var liste = werte.slice().sort(function (a, b) { return b.p - a.p; }), platz = 1, kopf = liste.length ? liste[0].p : 0;
-    return liste.map(function (w, i) {
-      if (kopf - w.p >= 3) { platz = i + 1; kopf = w.p; }
-      return { name: w.name, code: w.code, p: w.p, platz: platz };
-    });
-  }
-
-  global.KursLichtspur = { zerlege: zerlege, plaetze: plaetze, ERSTE_HALLE: ERSTE_HALLE, HAUS: HAUS, STARTPROGRAMM: STARTPROGRAMM };
+  L.zerlege = zerlege;
   var wurzel = typeof document !== 'undefined' ? document.querySelector('.ls') : null;
   if (!wurzel) return;
 
-  var Py = global.KursPy, App = global.KursApp, KS = global.KursSpeicher;
+  var App = global.KursApp, KS = global.KursSpeicher;
   function $(id) { return document.getElementById('ls-' + id); }
   function el(art, klasse, text) { var n = document.createElement(art); if (klasse) n.className = klasse; if (text != null) n.textContent = text; return n; }
   function warte(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -56,44 +43,6 @@
   function gemerkt(schluessel) { try { return JSON.parse(localStorage.getItem(schluessel)); } catch (e) { return null; } }
   function gedrueckt(b) { return b.getAttribute('aria-pressed') === 'true'; }
   function schalte(b, an) { b.setAttribute('aria-pressed', an ? 'true' : 'false'); }
-
-  /* ── Python: einmal laden, dann direkte Aufträge ── */
-  var laedt = null, worker = null;
-  function lade() {
-    if (laedt && (!worker || worker === Py.worker)) return laedt;
-    worker = null;
-    laedt = Py.run('', {
-      harness: 'import __main__, lichtspur as _l\n__main__._kc_lichtspur = lambda text, *_: _l.auftrag(text)',
-      files: [new URL('../assets/py/lichtspur.py', location.href).href], timeout: 60000, onOut: function () {}, onErr: function () {}
-    }).then(function (r) {
-      if (r.error || r.timedOut || r.abgebrochen) throw new Error(r.error || 'Zeitüberschreitung');
-      worker = Py.worker;
-    });
-    laedt.catch(function () { laedt = null; });
-    return laedt;
-  }
-  function direkt(w, ms) { return Py.rpcRaw({ type: 'rpc', fn: 'lichtspur', code: JSON.stringify(w) }, ms).then(JSON.parse); }
-  /* -> Antwort von lichtspur.py oder {fehler}, immer ein Auftrag nach dem anderen. Erst ein leerer Auftrag: Lädt der Editor nebenher noch etwas in den Worker,
-     zählt das Warten darauf nicht zur Rechenzeit des Programms. */
-  var schlange = Promise.resolve();
-  /* gilt(): Ist der Auftrag überholt, wenn er drankommt, wird er übersprungen. Wer ungeduldig fünfmal klickt, wartet sonst fünfmal. */
-  function auftrag(w, ms, gilt) { return (schlange = schlange.then(function () { return gilt && !gilt() ? {} : versuche(w, ms || 20000, true); })); }
-  /* Startet jemand anderes Python neu (etwa „Ausprobieren“ in der Bibliothek), läuft der Auftrag einmal von vorn */
-  function versuche(w, ms, nochmal) {
-    var dort = null;
-    function neustart() { return nochmal && dort && dort !== Py.worker; }
-    return lade().then(function () { dort = Py.worker; return direkt({ art: 'liste' }, 240000); }).then(function () {
-      return direkt(w, ms).catch(function () {
-        if (neustart()) return versuche(w, ms, false);
-        if (Py.handler) Py.handler({ type: 'done', id: Py.seq, error: 'Python neu gestartet' });   // wer nebenher auf einen Lauf wartet, wartet sonst Minuten und hält die nächsten auf
-        Py.reset();
-        return { fehler: { zeile: null, text: 'Das Programm rechnet zu lange oder braucht zu viel Speicher.', python: '' }, haengt: true };
-      });
-    }, function () {
-      if (neustart()) return versuche(w, ms, false);
-      return { fehler: { zeile: null, text: 'Python lässt sich gerade nicht laden. Prüfe die Verbindung und versuch es noch einmal.', python: '' }, netz: true };
-    });
-  }
 
   /* ── Halle zeichnen ── */
   var leinwand = $('halle'), C = leinwand.getContext('2d'), Q = 50;
@@ -185,7 +134,6 @@
     if (ablage) ablage.aendern(function () { var c = hole(); return c === STARTPROGRAMM ? null : { code: c }; });
     if (App) App.melde('Startprogramm geladen.', { aktion: { text: 'Rückgängig', fn: function () { setze(alt); if (ablage) ablage.aendern(function () { return { code: hole() }; }); } } });
   });
-  function fehlerText(f) { return (f.zeile ? 'Zeile ' + f.zeile + ': ' : '') + f.text; }
   function hinweis(r) {
     var z = $('hinweis');
     z.textContent = '';
@@ -208,7 +156,7 @@
   function fahre() {
     var meins = halt(), wer = gegner.value;
     if (hand) { fahreSelbst(meins, wer); return; }
-    melde(worker ? 'Die Fahrt läuft.' : 'Python wird geladen …');
+    melde(L.bereit() ? 'Die Fahrt läuft.' : 'Python wird geladen …');
     auftrag({ art: 'fahrt', a: { code: hole() }, b: { haus: wer }, halle: nr }, 0, aktuell(meins)).then(function (r) {
       if (meins !== lauf) return;
       hinweis(r);
@@ -224,7 +172,7 @@
   gegner.addEventListener('change', function () { bereit(); leere(); });
   $('neu').addEventListener('click', function () {
     var meins = halt(), neu = Math.floor(Math.random() * 1e6);
-    if (!worker) melde('Python wird geladen …');
+    if (!L.bereit()) melde('Python wird geladen …');
     auftrag({ art: 'halle', halle: neu }, 0, aktuell(meins)).then(function (r) {
       if (meins !== lauf) return;
       if (!r.kisten) { melde(r.fehler.text); return; }
@@ -240,7 +188,7 @@
   function lenke(d) { if (wunsch.length < 3) wunsch.push(d); }
   function fahreSelbst(meins, wer) {
     wunsch = []; blickt = 1; faehrt = false;
-    melde(worker ? 'Achtung …' : 'Python wird geladen …');
+    melde(L.bereit() ? 'Achtung …' : 'Python wird geladen …');
     auftrag({ art: 'handstart', halle: nr, b: { haus: wer } }, 0, aktuell(meins)).then(function (r) {
       if (meins !== lauf) return;
       if (!r.kisten) { melde(r.fehler.text); return; }
@@ -287,25 +235,19 @@
   var zeilen = HAUS.map(function (h) { return zeile(h[0]); }), mittel = zeile('Im Mittel');
   function schnitt(l) { return l && l.reduce(function (a, b) { return a + b; }, 0) / l.length; }
   $('test').addEventListener('click', function () {
-    var knopf = this, stand = $('teststand'), davor = werte, neu = [], meins = ++testet, code = hole();
-    if (knopf.textContent === 'Abbrechen') { ende('Abgebrochen.'); zeilen.forEach(function (z, i) { z(davor && davor[i], null); }); mittel(schnitt(davor), null); return; }
+    var knopf = this, stand = $('teststand'), davor = werte, meins = ++testet, code = hole();
+    if (knopf.textContent === 'Abbrechen') { L.abbrechen(); ende('Abgebrochen.'); zeilen.forEach(function (z, i) { z(davor && davor[i], null); }); mittel(schnitt(davor), null); return; }
     function gilt() { return meins === testet; }
     function ende(text) { testet++; knopf.textContent = 'Testen'; stand.textContent = text; }
-    hinweis(null); knopf.textContent = 'Abbrechen'; stand.textContent = worker ? 'Der Test läuft …' : 'Python wird geladen …';
+    hinweis(null); knopf.textContent = 'Abbrechen'; stand.textContent = L.bereit() ? 'Der Test läuft …' : 'Python wird geladen …';
     zeilen.forEach(function (z, i) { z(null, davor && davor[i]); }); mittel(null, schnitt(davor));
-    auftrag({ art: 'pruefe', code: code }, 0, gilt).then(function los(r) {
-      if (meins !== testet) return;
+    L.test(code, function (i, punkte) { stand.textContent = 'Der Test läuft …'; zeilen[i](punkte, davor && davor[i]); }, gilt).then(function (r) {
+      if (!gilt()) return;
       if (r.netz) { ende(r.fehler.text); return; }
       if (r.fehler) { hinweis(r); ende('Dein Programm bricht ab. Die Meldung steht unter dem Programm.'); return; }
-      if (r.punkte != null) { neu.push(r.punkte); zeilen[neu.length - 1](r.punkte, davor && davor[neu.length - 1]); }
-      if (neu.length === HAUS.length) {
-        werte = neu; mittel(schnitt(neu), schnitt(davor));
-        var n = neu.filter(function (p) { return p > 50; }).length;
-        ende('Du schlägst ' + n + ' von ' + HAUS.length + ' Hausprogrammen.' + (hole() === code ? '' : ' Das gilt für die Fassung vor deiner letzten Änderung.'));
-        return;
-      }
-      stand.textContent = 'Der Test läuft …';
-      return auftrag({ art: 'serie', a: { code: code }, b: { haus: HAUS[neu.length][0] }, ab: 5000, anzahl: 100 }, 60000, gilt).then(function (s) { return los(s.abbruchgrund ? { fehler: s.abbruchgrund } : s); });
+      werte = r.werte; mittel(schnitt(werte), schnitt(davor));
+      var n = werte.filter(function (p) { return p > 50; }).length;
+      ende('Du schlägst ' + n + ' von ' + HAUS.length + ' Hausprogrammen.' + (hole() === code ? '' : ' Das gilt für die Fassung vor deiner letzten Änderung.'));
     });
   });
 
@@ -351,38 +293,43 @@
   $('linkfeld').addEventListener('focus', function () { this.select(); });
 
   /* ── Turnier: Teilnehmer ── */
-  var MAX = 8, LISTE = 'kurs-lichtspur-turnier', FAHRTEN = [25, 75], ZEIT = 90000;
+  var MAX = 25, ZEILEN = 8, LISTE = 'kurs-lichtspur-turnier';
   var dabei = (gemerkt(LISTE) || []), tafel = null, rechnet = 0, nimmtAuf = false;
+  var geladen = null;   // Antwort von dozent/wettbewerb: Ab dann wird nichts mehr auf dem Gerät gemerkt
+  /* Am Beamer sieht der Kurs diese Seite: Bei Abgaben stehen Namen nur in der Teilnehmerliste und auf den ersten drei Plätzen */
+  function mitAbgaben(liste) { return liste.some(function (t) { return t.id; }); }
   dabei = Array.isArray(dabei) ? dabei.filter(function (t) { return t && typeof t.name === 'string' && typeof t.code === 'string'; }).slice(0, MAX) : [];
   function aufstand(text, schlecht) { var z = $('aufstand'); z.textContent = text; z.classList.toggle('is-fehler', !!schlecht); }
   function laufstand(text, schlecht) { var z = $('lauf'); z.textContent = text; z.classList.toggle('is-fehler', !!schlecht); }
   function zeigeListe() {
     var ol = $('liste');
     ol.textContent = '';
-    for (var i = 0; i < MAX; i++) (function (t, i) {
+    for (var i = 0; i < Math.max(ZEILEN, dabei.length); i++) (function (t, i) {
       var li = el('li', t ? '' : 'is-frei');
       li.appendChild(el('span', '', i + 1 + '.')); li.appendChild(el('span', '', t ? t.name : 'frei'));
       if (t) {
         var b = el('button', 'k-btn k-btn--link', 'Entfernen');
         b.type = 'button'; b.disabled = !!rechnet || nimmtAuf; b.setAttribute('aria-label', t.name + ' entfernen');
         b.addEventListener('click', function () {
+          var stand = geladen;
           dabei.splice(i, 1); geaendert();
-          App && App.melde(t.name + ' ist nicht mehr dabei.', { aktion: { text: 'Rückgängig', fn: function () { zurueck(t, i); } } });
+          App && App.melde(t.name + ' ist nicht mehr dabei.', { aktion: { text: 'Rückgängig', fn: function () { zurueck(t, i, stand); } } });
         });
         li.appendChild(b);
       }
       ol.appendChild(li);
     })(dabei[i], i);
     $('turnier').disabled = nimmtAuf || (!rechnet && dabei.length < 2);
-    $('aufnehmen').disabled = !!rechnet || nimmtAuf;
+    $('aufnehmen').disabled = $('abgaben').disabled = !!rechnet || nimmtAuf;
   }
-  /* Nur dieses eine Programm zurückholen, was inzwischen dazukam, bleibt */
-  function zurueck(t, i) {
-    if (rechnet || nimmtAuf || dabei.length >= MAX) { App.melde(t.name + ' lässt sich gerade nicht zurückholen: ' + (rechnet || nimmtAuf ? 'Es wird noch gerechnet.' : 'Es sind schon acht dabei.'), { aktion: { text: 'Rückgängig', fn: function () { zurueck(t, i); } } }); return; }
-    dabei.splice(Math.min(i, dabei.length), 0, { name: einzig(t.name), code: t.code }); geaendert();
+  /* Nur dieses eine Programm zurückholen, was inzwischen dazukam, bleibt. Neu geladene Abgaben ersetzen die alten. */
+  function zurueck(t, i, stand) {
+    if (t.id && (stand !== geladen || dabei.some(function (x) { return x.id === t.id; }))) return;
+    if (rechnet || nimmtAuf || dabei.length >= MAX) { App.melde(t.name + ' lässt sich gerade nicht zurückholen: ' + (rechnet || nimmtAuf ? 'Es wird noch gerechnet.' : 'Es sind schon ' + MAX + ' dabei.'), { aktion: { text: 'Rückgängig', fn: function () { zurueck(t, i, stand); } } }); return; }
+    dabei.splice(Math.min(i, dabei.length), 0, Object.assign({}, t, { name: einzig(t.name) })); geaendert();
   }
   /* Ein altes Ergebnis gilt nur für die Programme, mit denen es entstanden ist */
-  function geaendert() { merke(LISTE, dabei); tafel = null; $('zur-tafel').hidden = true; laufstand(dabei.length < 2 ? 'Ab zwei Programmen geht es los.' : ''); zeigeListe(); finaleWahl(); }
+  function geaendert() { if (!geladen) merke(LISTE, dabei); tafel = null; $('zur-tafel').hidden = true; laufstand(dabei.length < 2 ? 'Ab zwei Programmen geht es los.' : ''); zeigeListe(); finaleWahl(); }
   function einzig(name) { var n = name, i = 2; while (dabei.some(function (t) { return t.name === n; })) n = name.slice(0, 21) + ' ' + i++; return n; }
   $('aufnehmen').addEventListener('click', function () {
     var feld = $('einwurf'), stuecke = zerlege(feld.value), neu = 0, erneuert = [], schlecht = [], rest = [];
@@ -396,8 +343,8 @@
         if (!App) throw new Error('Links gehen hier gerade nicht.');
         return App.api('geteilt/' + encodeURIComponent(s.id)).then(function (g) { return { name: String(g.titel || '').trim().slice(0, 24).trim(), code: String(g.code || '') }; });
       }).then(function (t) {
-        var name = t.name || 'Gruppe ' + (dabei.length + 1), da = dabei.filter(function (x) { return x.name === t.name; })[0];
-        if (!da && dabei.length >= MAX) { klemmt(s, name + ': Es sind schon acht dabei.'); return; }
+        var name = t.name || 'Gruppe ' + (dabei.length + 1), da = dabei.filter(function (x) { return !x.id && x.name === t.name; })[0];
+        if (!da && dabei.length >= MAX) { klemmt(s, name + ': Es sind schon ' + MAX + ' dabei.'); return; }
         return auftrag({ art: 'pruefe', code: t.code, streng: true }).then(function (r) {
           if (r.fehler) { klemmt(s, name + ': ' + fehlerText(r.fehler)); return; }
           if (da) { da.code = t.code; erneuert.push(da.name); } else { dabei.push({ name: einzig(name), code: t.code }); neu++; }
@@ -410,75 +357,163 @@
     });
   });
 
-  /* Jeder gegen jeden in denselben neuen Hallen. Erst 25 Fahrten je Paar, dann so viele weitere, wie in die Zeit passen. */
-  $('turnier').addEventListener('click', function () {
-    if (rechnet) { rechnet = 0; fertig(); laufstand('Abgebrochen.'); return; }
-    var meins = rechnet = Date.now(), feld = dabei.map(function (t) { return { name: t.name, code: t.code, punkte: 0, abbruch: 0 }; }), paare = [], ab = Math.floor(Math.random() * 1e8), fahrten = 0, getan = 0;
-    feld.forEach(function (a, i) { feld.slice(i + 1).forEach(function (b) { paare.push([a, b]); }); });
-    $('turnier').textContent = 'Abbrechen'; $('balken').hidden = false; $('balken').value = 0; $('zur-tafel').hidden = true;
-    zeigeListe(); laufstand('Python wird geladen …');
-    function fertig() { $('turnier').textContent = 'Turnier starten'; $('balken').hidden = true; $('zur-tafel').hidden = !tafel; zeigeListe(); }
-    function runde(anzahl, von, bis) {
-      return paare.reduce(function (kette, p, i) {
-        return kette.then(function () {
-          if (meins !== rechnet) throw new Error('weg');
-          laufstand(p[0].name + ' gegen ' + p[1].name);
-          return auftrag({ art: 'serie', a: { code: p[0].code }, b: { code: p[1].code }, ab: ab + fahrten, anzahl: anzahl, streng: true }, 60000, function () { return meins === rechnet; });
-        }).then(function (r) {
-          if (meins !== rechnet) throw new Error('weg');
-          if (r.fehler) throw new Error(r.netz ? r.fehler.text : p[0].name + ' gegen ' + p[1].name + ' rechnet zu lange. Nimm eines der beiden heraus und starte noch einmal.');
-          p[0].punkte += r.punkte; p[1].punkte += anzahl - r.punkte;
-          p[0].abbruch += r.abbruch[0]; p[1].abbruch += r.abbruch[1];
-          $('balken').value = von + (bis - von) * (i + 1) / paare.length;
-        });
-      }, Promise.resolve()).then(function () { fahrten += anzahl; });
-    }
-    lade().then(function () { getan = Date.now(); return runde(FAHRTEN[0], 0, FAHRTEN[0] / 100); }, function () { throw new Error('Python lässt sich gerade nicht laden.'); }).then(function () {
-      var jeFahrt = (Date.now() - getan) / FAHRTEN[0], mehr = Math.min(FAHRTEN[1], Math.floor((ZEIT - (Date.now() - getan)) / jeFahrt));
-      if (mehr > 0) return runde(mehr, FAHRTEN[0] / 100, 1);
-    }).then(function () {
-      tafel = plaetze(feld.map(function (f) { return { name: f.name, code: f.code, p: 100 * f.punkte / (fahrten * (feld.length - 1)) }; }));
-      var kaputt = feld.filter(function (f) { return f.abbruch; }).map(function (f) { return f.name + ' ' + f.abbruch + '-mal'; });
-      rechnet = 0; fertig(); laufstand('Fertig: ' + paare.length * fahrten + ' Fahrten.' + (kaputt.length ? ' Abgebrochen und verloren: ' + kaputt.join(', ') + '.' : ''));
-      zeigeTafel(fahrten); finaleWahl(); wechsle(true);
-      $('h-ergebnis').focus({ preventScroll: true });
-    }).catch(function (e) { if (meins !== rechnet) return; rechnet = 0; fertig(); laufstand(e.message, true); });
+  /* Abgaben aus dem Wettbewerb ersetzen die Liste. Nur der Dozent sieht den Knopf. */
+  function ladeAbgaben() {
+    if (rechnet || nimmtAuf) return;
+    var feld = $('einwurf');
+    nimmtAuf = feld.readOnly = true; zeigeListe(); aufstand('Abgaben werden geladen …');
+    App.api('dozent/wettbewerb').then(async function (d) {
+      var neu = [], nicht = 0, zuviel = false;
+      for (var i = 0; i < d.abgaben.length; i++) {
+        var a = d.abgaben[i];
+        if (neu.length === MAX) { zuviel = true; break; }
+        aufstand('Programm ' + (i + 1) + ' von ' + d.abgaben.length + ' wird geprüft …');
+        var r = await auftrag({ art: 'pruefe', code: a.code, streng: true });
+        if (r.netz) throw new Error(r.fehler.text);
+        if (r.fehler) nicht++; else neu.push({ id: a.id, fassung: a.fassung, name: a.name, code: a.code });
+      }
+      nimmtAuf = feld.readOnly = false;
+      if (!d.abgaben.length) { zeigeListe(); aufstand('Noch keine Abgaben.'); return; }
+      geladen = d; dabei = neu; geaendert();
+      var da = zeigeGespeichert(d);
+      aufstand([neu.length + (neu.length === 1 ? ' Abgabe' : ' Abgaben') + ' geladen.',
+        nicht ? nicht + (nicht === 1 ? ' Programm kann' : ' Programme können') + ' nicht antreten.' : '',
+        zuviel ? 'Mehr als ' + MAX + ' Programme: Nur die ersten ' + MAX + ' nach Zeit der Abgabe treten an.' : '',
+        d.offen ? 'Die Abgabe ist noch offen: Das wird ein Probelauf.' : ''].filter(Boolean).join(' '), zuviel);
+      var fehlen = da ? d.ergebnis.von - tafel.length : 0;   // ohne Konto aufgenommen oder inzwischen ausgestiegen
+      if (da) laufstand('Gespeichertes Ergebnis vom ' + new Date(d.ergebnis.am).toLocaleDateString('de-DE') + '. ' +
+        (fehlen > 0 ? (fehlen === 1 ? 'Ein Programm' : fehlen + ' Programme') + ' von damals ' + (fehlen === 1 ? 'fehlt' : 'fehlen') + ' hier. ' : '') + 'Ein neues Turnier ersetzt es.');
+    }).catch(function (e) {
+      nimmtAuf = feld.readOnly = false; zeigeListe();
+      aufstand(e.status === 401 || e.status === 403 ? 'Abgaben laden geht nur mit dem Dozentenkonto.' : e.message || 'Die Abgaben lassen sich nicht laden.', true);
+    });
+  }
+  /* Nach einem Neuladen das gespeicherte Ergebnis wieder anbieten, wenn es zu genau diesen Fassungen gehört */
+  function zeigeGespeichert(d) {
+    var zeilen = d.ergebnis && !d.offen ? d.ergebnis.feld : [];
+    function zu(a) { return zeilen.filter(function (z) { return z.id === a.id && z.fassung === a.fassung; })[0]; }
+    if (!zeilen.length || !d.abgaben.slice(0, 100).every(zu)) return false;
+    var liste = dabei.filter(function (t) { return !zu(t).fehler; }).map(function (t) { var z = zu(t); return Object.assign({}, t, { p: z.raus ? 0 : z.prozent, platz: z.raus ? dabei.length : z.platz, raus: !!z.raus }); });
+    if (liste.length < 2) return false;
+    tafel = liste.sort(function (a, b) { return a.platz - b.platz || b.p - a.p; });
+    zeigeTafel(d.ergebnis.fahrten); finaleWahl(); $('zur-tafel').hidden = false;
+    ungespeichert = null; $('speicher').hidden = false; speicherstand('Ergebnis gespeichert.');
+    return true;
+  }
+  $('abgaben').addEventListener('click', ladeAbgaben);
+  var direktLaden = typeof location !== 'undefined' && new URLSearchParams(location.search).has('abgaben');
+  if (App && App.konto) App.konto.status().then(function (k) {
+    if (k && k.dozent) { $('abgaben').hidden = false; if (direktLaden) ladeAbgaben(); }
+    else if (direktLaden) aufstand('Abgaben laden geht nur mit dem Dozentenkonto.', true);
   });
 
+  var stockt = null;   // Uhr: Kommt lange kein neues Paar, soll das nicht wie ein Absturz aussehen
+  $('turnier').addEventListener('click', function () {
+    if (rechnet) { rechnet = 0; L.abbrechen(); fertig(); laufstand('Abgebrochen.'); return; }
+    var meins = rechnet = Date.now(), verdeckt = mitAbgaben(dabei);
+    $('turnier').textContent = 'Abbrechen'; $('balken').hidden = false; $('balken').value = 0; $('zur-tafel').hidden = true;
+    zeigeListe(); laufstand('Python wird geladen …');
+    function gilt() { return meins === rechnet; }
+    function fertig() { clearTimeout(stockt); $('turnier').textContent = 'Turnier starten'; $('balken').hidden = true; $('zur-tafel').hidden = !tafel; zeigeListe(); }
+    L.turnier(dabei, {
+      gilt: gilt,
+      fortschritt: function (anteil, a, b, nr, von) {
+        $('balken').value = anteil; laufstand(verdeckt ? 'Paar ' + nr + ' von ' + von : a.name + ' gegen ' + b.name);
+        clearTimeout(stockt); stockt = setTimeout(function () { if (gilt()) laufstand('Ein Programm rechnet gerade sehr lange. Das Turnier geht gleich weiter.'); }, 5000);
+      }
+    }).then(function (e) {
+      if (!gilt()) return;
+      var n = e.feld.length, raus = e.feld.filter(function (f) { return f.raus; });
+      var kaputt = e.feld.filter(function (f) { return f.abbruch; }).map(function (f) { return f.name + ' ' + f.abbruch + '-mal'; });
+      tafel = plaetze(e.feld);
+      rechnet = 0; fertig();
+      var text = 'Fertig: ' + n * (n - 1) / 2 * e.fahrten + ' Fahrten.';
+      if (raus.length) text += verdeckt ? ' Ausgeschieden, weil zu lange gerechnet: ' + raus.length + (raus.length === 1 ? ' Programm.' : ' Programme.')
+        : ' Ausgeschieden, weil zu lange gerechnet: ' + raus.map(function (f) { return f.name; }).join(', ') + '.';
+      if (kaputt.length && !verdeckt) text += ' Abgebrochen und verloren: ' + kaputt.join(', ') + '.';
+      laufstand(text);
+      zeigeTafel(e.fahrten); finaleWahl(); wechsle(true);
+      nachTurnier(verdeckt, e.fahrten);
+      $('h-ergebnis').focus({ preventScroll: true });
+    }).catch(function (e) { if (!gilt()) return; rechnet = 0; fertig(); laufstand(e.message, true); });
+  });
+
+  /* ── Ergebnis für den Wettbewerb speichern: nur bei geschlossener Abgabe ── */
+  var ungespeichert = null, PROBE = 'Probelauf, nicht gespeichert: Die Abgabe ist noch offen.';
+  var VERALTET = 'Nicht gespeichert: Seit dem Laden gab es neue Abgaben. Lade sie neu und starte das Turnier noch einmal.';
+  function speicherstand(text, nochmal) { $('gespeichert').textContent = text; $('speichern').hidden = !nochmal; }
+  function nachTurnier(verdeckt, fahrten) {
+    ungespeichert = null; $('speicher').hidden = !verdeckt;
+    if (!verdeckt) return;
+    /* Jede geladene Abgabe bekommt eine Zeile, wer nicht angetreten ist mit fehler. Der Server nimmt höchstens 100. */
+    var feld = geladen.abgaben.slice(0, 100).map(function (a) {
+      var t = tafel.filter(function (x) { return x.id === a.id; })[0];
+      return t && t.raus ? { id: a.id, fassung: a.fassung, raus: true } : t ? { id: a.id, fassung: a.fassung, platz: t.platz, prozent: Math.round(t.p) } : { id: a.id, fassung: a.fassung, fehler: true };
+    });
+    ungespeichert = { ergebnis: { fahrten: fahrten, von: tafel.length, feld: feld } };
+    speichere();
+  }
+  function speichere() {
+    var was = ungespeichert;
+    if (!was) return;
+    speicherstand('Ergebnis wird gespeichert …');
+    /* Es zählt der Stand von jetzt, nicht der beim Laden: Die Abgabe kann inzwischen zu sein, oder jemand hat noch abgegeben */
+    App.api('dozent/wettbewerb').then(function (d) {
+      if (was !== ungespeichert) return;
+      if (d.offen) { speicherstand(PROBE, true); return; }
+      if (d.abgaben.slice(0, 100).some(function (a) { return !was.ergebnis.feld.some(function (z) { return z.id === a.id && z.fassung === a.fassung; }); })) { ungespeichert = null; speicherstand(VERALTET); return; }
+      return App.api('dozent/wettbewerb', { method: 'PUT', body: was }).then(function () { if (was === ungespeichert) speicherstand('Ergebnis gespeichert.'); });
+    }).catch(function (e) {
+      if (was !== ungespeichert) return;
+      if (e.daten && e.daten.fehler === 'offen') speicherstand(PROBE, true);
+      else speicherstand('Speichern hat nicht geklappt. ' + (e.message || ''), true);
+    });
+  }
+  $('speichern').addEventListener('click', speichere);
+
   /* ── Turnier: Ergebnis. Von selbst stehen nur die ersten drei Plätze da, die übrigen erst auf Knopfdruck. ── */
-  function wechsle(ergebnis) { $('teilnehmer').hidden = ergebnis; $('ergebnis').hidden = !ergebnis; }
+  function wechsle(ergebnis) { if (!ergebnis) alle(false);   /* sonst hält die aufgeklappte Liste unsichtbar ihren Platz */
+    $('teilnehmer').hidden = ergebnis; $('ergebnis').hidden = !ergebnis; }
   function zeigeTafel(fahrten) {
+    var verdeckt = mitAbgaben(tafel);
     [$('podium'), $('rest')].forEach(function (ol) { ol.textContent = ''; });
     tafel.forEach(function (t) {
+      if (verdeckt && (t.platz > 3 || t.raus)) return;
       var li = el('li'), oben = t.platz <= 3;
       li.appendChild(el('span', '', t.platz + '.')); li.appendChild(el('span', '', t.name)); li.appendChild(el('span', '', prozent(t.p)));
       if (oben) { var s = el('span', 'ls-strich'), i = el('i'); i.style.width = t.p + '%'; s.appendChild(i); li.appendChild(s); }
       $(oben ? 'podium' : 'rest').appendChild(li);
     });
-    $('wie').textContent = 'Jeder gegen jeden, ' + fahrten + ' Fahrten je Paar in neuen Hallen. Ein Unentschieden zählt halb. Wer weniger als drei Prozentpunkte hinter dem Ersten eines Platzes liegt, teilt sich diesen Platz.';
-    $('alle').hidden = !$('rest').children.length; alle(false);
+    $('wie').textContent = 'Jeder gegen jeden, ' + fahrten + ' Fahrten je Paar in neuen Hallen.' + (fahrten < 25 ? ' So wenige Fahrten geben nur eine grobe Reihenfolge.' : '') + ' Ein Unentschieden zählt halb. Wer weniger als drei Prozentpunkte hinter dem Ersten eines Platzes liegt, teilt sich diesen Platz.';
+    alle(false);
+    $('alle').hidden = !$('rest').children.length;   // bei Abgaben bleibt der Rest leer
   }
   function alle(auf) { $('rest').hidden = !auf; $('alle').setAttribute('aria-expanded', auf ? 'true' : 'false'); $('alle').textContent = auf ? 'Nur die besten zeigen' : 'Alle Plätze zeigen'; }
   $('alle').addEventListener('click', function () { alle($('rest').hidden); });
-  $('zurueck').addEventListener('click', function () { wechsle(false); });
-  $('zur-tafel').addEventListener('click', function () { wechsle(true); });
+  $('zurueck').addEventListener('click', function () { wechsle(false); $('zur-tafel').focus({ preventScroll: true }); });
+  $('zur-tafel').addEventListener('click', function () { wechsle(true); $('h-ergebnis').focus({ preventScroll: true }); });
 
   /* ── Finale: Fahrt für Fahrt, bis jemand drei Punkte hat, höchstens fünf ── */
   var fa = $('fa'), fb = $('fb'), finale = null;
+  /* Bei Abgaben gibt es Fahrten nur von Platz 1 bis 3, also erst nach dem Turnier */
+  function finalListe() {
+    var liste = (tafel || dabei).filter(function (t) { return !t.raus; });
+    return !mitAbgaben(liste) ? liste : tafel ? liste.filter(function (t) { return t.platz <= 3; }) : [];
+  }
   function finaleWahl() {
-    var liste = tafel || dabei;
+    var liste = finalListe();
     [fa, fb].forEach(function (s, i) { s.textContent = ''; liste.forEach(function (t, j) { s.appendChild(new Option(t.name, j)); }); s.disabled = liste.length < 2; s.selectedIndex = Math.min(i, liste.length - 1); });
     neuesFinale();
   }
   function halb(p) { return (p % 1 ? (p > 1 ? Math.floor(p) : '') + '½' : String(p)); }
   function punkte() { $('punkte').textContent = turnier && finale ? halb(finale.p[0]) + ' : ' + halb(finale.p[1]) : ''; }
   function neuesFinale() {
-    var liste = tafel || dabei, a = liste[fa.selectedIndex], b = liste[fb.selectedIndex];
+    var liste = finalListe(), a = liste[fa.selectedIndex], b = liste[fb.selectedIndex];
     finale = a && b && a !== b ? { a: a, b: b, p: [0, 0], n: 0 } : null;
     $('finale').disabled = !finale; $('finale').textContent = 'Erste Fahrt';
     if (!turnier) return;
     halt(); leere(); punkte(); namen(a ? a.name : '', b ? b.name : '');
-    melde(finale ? 'Wer gewinnt? Drei Punkte reichen, höchstens fünf Fahrten.' : liste.length < 2 ? 'Fürs Finale braucht es zwei Programme.' : 'Wähl zwei verschiedene Programme.');
+    melde(finale ? 'Wer gewinnt? Drei Punkte reichen, höchstens fünf Fahrten.' : !tafel && mitAbgaben(dabei) ? 'Das Finale gibt es nach dem Turnier.' : liste.length < 2 ? 'Fürs Finale braucht es zwei Programme.' : 'Wähl zwei verschiedene Programme.');
   }
   [fa, fb].forEach(function (s) { s.addEventListener('change', neuesFinale); });
   $('finale').addEventListener('click', function () {
@@ -486,7 +521,7 @@
     var f = finale, knopf = this, meins = halt();
     if (!f) return;
     knopf.disabled = fa.disabled = fb.disabled = true;
-    melde(worker ? 'Fahrt ' + (f.n + 1) + ' läuft.' : 'Python wird geladen …');
+    melde(L.bereit() ? 'Fahrt ' + (f.n + 1) + ' läuft.' : 'Python wird geladen …');
     auftrag({ art: 'fahrt', a: { code: f.a.code }, b: { code: f.b.code }, halle: Math.floor(Math.random() * 1e8), streng: true }, 0, aktuell(meins)).then(function (r) {
       if (meins !== lauf) return;
       if (!r.kisten) { frei(); melde(r.fehler.text); return; }
@@ -517,5 +552,5 @@
   zeigeListe(); laufstand(dabei.length < 2 ? 'Ab zwei Programmen geht es los.' : '');
   zeige(0); modus(location.hash === '#turnier');
   /* Schon jetzt laden: Die erste Fahrt soll nicht warten müssen */
-  if (Py) setTimeout(function () { lade().catch(function () { /* meldet sich beim ersten Auftrag */ }); }, 300);
+  if (global.KursPy) setTimeout(function () { L.lade().catch(function () { /* meldet sich beim ersten Auftrag */ }); }, 300);
 })(typeof window !== 'undefined' ? window : globalThis);

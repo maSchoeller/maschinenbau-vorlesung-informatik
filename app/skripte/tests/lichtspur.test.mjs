@@ -8,7 +8,8 @@ import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
 import { SITE } from '../../src/lib/pfade.mjs';
 
-createRequire(import.meta.url)(path.join(SITE, 'assets', 'js', 'lichtspur.js'));
+const lade = createRequire(import.meta.url);
+for (const f of ['lichtspur-motor.js', 'lichtspur.js']) lade(path.join(SITE, 'assets', 'js', f));
 const L = globalThis.KursLichtspur;
 const py = ['python', 'python3'].find((c) => spawnSync(c, ['--version']).status === 0);
 const mitPython = { skip: py ? false : 'kein Python im PATH' };
@@ -152,4 +153,120 @@ test('Lichtspur, Plätze: weniger als drei Prozentpunkte zum Ersten des Platzes 
   assert.deepEqual(platz(60, 57), [1, 2]);
   assert.deepEqual(platz(60, 60, 60), [1, 1, 1]);
   assert.deepEqual(L.plaetze([]), []);
+});
+
+/* ── Turnier ohne Python: auftrag ist nachgestellt. Ein „Programm“ ist nur sein Name, stärker gewinnt jede Fahrt. ── */
+const feld = (...namen) => namen.map((n) => ({ id: 'id-' + n, name: n, code: n }));
+function attrappe({ haengt = [], paar = null, netz = false, dauer = null } = {}) {
+  const rufe = [];
+  const auftrag = async (w, ms) => {
+    const a = w.a.code, b = w.b.code || w.b.haus;
+    rufe.push({ a, b, ab: w.ab, anzahl: w.anzahl, ms, streng: w.streng });
+    if (dauer) dauer(w.anzahl);
+    if (netz) return { fehler: { text: 'Python lässt sich gerade nicht laden.' }, netz: true };
+    if (haengt.includes(a) || haengt.includes(b) || String(paar) === String([a, b])) return { fehler: { text: 'zu lange' }, haengt: true };
+    return { punkte: a < b ? w.anzahl : 0, abbruch: [0, 0], abbruchgrund: null };
+  };
+  return { rufe, auftrag };
+}
+const turnier = (f, m, o = {}) => L.turnier(f, { gilt: () => true, ab: 100, auftrag: m.auftrag, ...o });
+const stand = (e) => e.feld.map((t) => [t.name, Math.round(t.p), t.raus]);
+
+test('Lichtspur, Turnier: Stufen in Blöcken, eigene Hallen je Paar, Zeitgrenze je Block, Eingabe bleibt erhalten', async () => {
+  const m = attrappe(), teile = [], e = await turnier(feld('A', 'B', 'C'), m, { fortschritt: (x, a, b, nr, von) => teile.push([x, a.name + b.name, nr, von]) });
+  assert.equal(e.fahrten, 100);
+  assert.deepEqual(stand(e), [['A', 100, false], ['B', 50, false], ['C', 0, false]]);
+  assert.equal(e.feld[0].id, 'id-A');
+  const bloecke = [5, 10, 10, 10, 10, 5, 10, 10, 10, 10, 10];
+  for (const [paar, ab] of [['AB', 100], ['AC', 1100], ['BC', 2100]]) {
+    const seine = m.rufe.filter((r) => r.a + r.b === paar);
+    assert.deepEqual(seine.map((r) => r.anzahl), bloecke);
+    assert.deepEqual(seine.map((r) => r.ab), bloecke.map((_, i) => ab + bloecke.slice(0, i).reduce((x, y) => x + y, 0)), 'lückenlos und ohne fremde Hallen');
+  }
+  assert.ok(m.rufe.every((r) => r.streng && r.ms === 5000 + 2000 * r.anzahl));
+  assert.deepEqual(teile[1].slice(1), ['AC', 2, 3]);
+  assert.ok(teile.every((t, i) => t[0] >= (i ? teile[i - 1][0] : 0) && t[0] < 1));
+});
+
+test('Lichtspur, Turnier: Nach jeder Stufe wird geschätzt, ob die nächste ins Budget passt', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'] });
+  const m = attrappe({ dauer: (n) => t.mock.timers.tick(n * 100) });   // drei Paare: Stufen brauchen 1,5 s, 6 s, 7,5 s, 15 s
+  for (const [budget, fahrten] of [[1000, 5], [7500, 25], [15000, 50], [30000, 100]]) assert.equal((await turnier(feld('A', 'B', 'C'), m, { budget })).fahrten, fahrten, 'Budget ' + budget);
+});
+
+test('Lichtspur, Turnier: Das Budget gilt auch mitten in einer Stufe, die angefangene zählt nicht', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'] });
+  let nr = 0;
+  const m = attrappe({ dauer: () => t.mock.timers.tick(++nr <= 6 ? 100 : 20000) });   // nach der ersten Stufe wird alles plötzlich langsam
+  const e = await turnier(feld('A', 'B', 'C', 'D'), m, { budget: 30000 });
+  assert.equal(e.fahrten, 5);
+  assert.deepEqual(stand(e).map((x) => x[1]), [100, 67, 33, 0]);
+  assert.equal(nr, 8);
+});
+
+test('Lichtspur, Turnier: Reicht die Zeit nicht für die erste Stufe, nennt die Meldung die Nummer des langsamsten', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'] });
+  const m = attrappe(), langsam = async (w, ms) => { t.mock.timers.tick([w.a.code, w.b.code].includes('C') ? 9000 : 10); return m.auftrag(w, ms); };
+  await assert.rejects(turnier(feld('A', 'B', 'C', 'D'), { auftrag: langsam }, { budget: 5000 }), /zu lange.*Nummer 3 der Liste/);
+});
+
+test('Lichtspur, Turnier: Wer mit drei Gegnern hängt, scheidet aus, auch wenn er es allein nicht tut', async () => {
+  const m = attrappe(), launisch = async (w, ms) => (w.a.code === 'A' && w.b.code ? { fehler: {}, haengt: true } : m.auftrag(w, ms));
+  assert.deepEqual(stand(await turnier(feld('A', 'B', 'C', 'D'), { auftrag: launisch })), [['A', 0, true], ['B', 100, false], ['C', 67, false], ['D', 33, false]]);
+});
+
+test('Lichtspur, Turnier: Drei, die nur paarweise hängen, reißen keinen Unbeteiligten mit', async (t) => {
+  /* X und Y sind harmlos. In langen Fahrten hängen die drei H mit jedem, allein nie. */
+  const gemein = (langsam) => { const m = attrappe(); return { auftrag: async (w, ms) => {
+    if (w.b.code && [w.a.code, w.b.code].some((c) => c[0] === 'H')) return { fehler: {}, haengt: true };
+    if (w.b.haus) langsam(w.a.code);
+    return m.auftrag(w, ms);
+  } }; };
+  const raus = (e) => e.feld.filter((x) => x.raus).map((x) => x.name).join();
+  assert.equal(raus(await turnier(feld('H1', 'H2', 'H3', 'X', 'Y', 'Z', 'P'), gemein(() => {}))).includes('X'), false);
+  t.mock.timers.enable({ apis: ['Date'] });
+  const e = await turnier(feld('P1', 'P2', 'P3', 'P4', 'H1', 'H2', 'H3', 'X'), gemein((c) => t.mock.timers.tick(c[0] === 'H' ? 900 : 100)));
+  assert.equal(raus(e), 'H1,H2,H3', 'der langsamere trägt die Schuld, egal in welcher Reihenfolge abgegeben wurde');
+});
+
+test('Lichtspur, Turnier: „am meisten Zeit“ meint je Fahrt, nicht wer schon mehr Paare gefahren ist', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'] });
+  const namen = Array.from({ length: 25 }, (_, i) => 'P' + String(i + 1).padStart(2, '0')), m = attrappe();
+  const auftrag = async (w, ms) => { t.mock.timers.tick([w.a.code, w.b.code].some((c) => c > 'P15') ? 4000 : 60); return m.auftrag(w, ms); };
+  await assert.rejects(turnier(feld(...namen), { auftrag }), (e) => +/Nummer (\d+)/.exec(e.message)[1] > 15);
+});
+
+test('Lichtspur, Turnier: Ein hängendes Programm scheidet aus, die Gegner bekommen alle seine Fahrten', async () => {
+  const m = attrappe({ haengt: ['A'] }), e = await turnier(feld('A', 'B', 'C'), m);
+  assert.deepEqual(stand(e), [['A', 0, true], ['B', 100, false], ['C', 50, false]]);
+  assert.equal(e.fahrten, 100);
+  assert.deepEqual(m.rufe.slice(0, 3).map((r) => r.a + r.b), ['AB', 'AWeitblick', 'BWeitblick']);
+  assert.ok(m.rufe.slice(3).every((r) => r.a === 'B' && r.b === 'C'));
+});
+
+test('Lichtspur, Turnier: Hängt ein Programm erst später, zählen auch die schon gefahrenen Paare für die Gegner', async () => {
+  const m = attrappe(), spaet = async (w, ms) => (w.anzahl > 5 && (w.a.code === 'A') ? { fehler: {} } : m.auftrag(w, ms));
+  assert.deepEqual(stand(await turnier(feld('A', 'B', 'C'), { auftrag: spaet })), [['A', 0, true], ['B', 100, false], ['C', 50, false]]);
+});
+
+test('Lichtspur, Turnier: zwei hängende teilen ihr Paar, ein Paar, das nur zusammen hängt, zählt halb', async () => {
+  const zwei = await turnier(feld('A', 'B', 'C'), attrappe({ haengt: ['A', 'B'] }));
+  assert.deepEqual(stand(zwei), [['A', 25, true], ['B', 25, true], ['C', 100, false]]);
+  const m = attrappe({ paar: ['A', 'B'] }), e = await turnier(feld('A', 'B', 'C'), m);
+  assert.deepEqual(stand(e), [['A', 75, false], ['B', 75, false], ['C', 0, false]]);
+  assert.equal(m.rufe.filter((r) => r.a === 'A' && r.b === 'B').length, 1);
+});
+
+test('Lichtspur, Turnier: ohne Python bricht es mit Meldung ab, gilt() bricht sofort ab', async () => {
+  await assert.rejects(turnier(feld('A', 'B'), attrappe({ netz: true })), /nicht laden/);
+  const m = attrappe();
+  await assert.rejects(turnier(feld('A', 'B', 'C'), m, { gilt: () => m.rufe.length < 2 }), /Abgebrochen/);
+  assert.equal(m.rufe.length, 2);
+});
+
+test('Lichtspur, Turnier: 25 Programme sind 300 Paare je Stufe', async () => {
+  const m = attrappe(), e = await turnier(feld(...Array.from({ length: 25 }, (_, i) => 'P' + String(i).padStart(2, '0'))), m);
+  assert.equal(m.rufe.length, 11 * 300);
+  assert.equal(e.fahrten, 100);
+  assert.deepEqual(L.plaetze(e.feld).map((t) => t.id).slice(0, 2), ['id-P00', 'id-P01']);
 });

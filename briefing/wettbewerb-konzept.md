@@ -1,6 +1,6 @@
 # Challenges im Kurs: Konzept, zweite Fassung
 
-Stand 26.12.2026. Gebaut ist nur Lichtspur, ohne eigene Abgabefunktion (`docs/LICHTSPUR.md`). Die übrigen Spiele sind Entwurf und kommen erst, wenn sich Lichtspur bewährt hat.
+Stand 26.12.2026. Gebaut ist nur Lichtspur (`docs/LICHTSPUR.md`), seit dem 26.12.2026 auch mit eigener Abgabe (Etappe A aus `briefing/wettbewerb-hosting.md`), im Kurs noch nicht erprobt. Die übrigen Spiele sind Entwurf und kommen erst, wenn sich Lichtspur bewährt hat.
 
 Das Repo ist öffentlich. Lösungswege, Vergleichsprogramme und Messwerte stehen deshalb nur im Spielheft (`.werkzeuge/wettbewerb/spielheft.md`, von Git ignoriert).
 
