@@ -4,7 +4,7 @@ Verbindlich für alle, die an diesem Umbau arbeiten. Für die Programmieraufgabe
 
 ## 1. Was der Dozent will
 
-1. **Spaß am Programmieren zuerst.** Sichtbare Ergebnisse, ein Spielfaden („Roboter im Lager“), ein gemeinsames Kursziel. Keine Ranglisten, keine Abzeichen, keine Serien.
+1. **Spaß am Programmieren zuerst.** Sichtbare Ergebnisse, ein Spielfaden („Roboter im Lager“), ein gemeinsames Kursziel. Keine Ranglisten, keine Abzeichen, keine Serien. Ausnahme seit 26.12.2026: Beim Turnier einer Challenge stehen die ersten drei Plätze am Beamer (`briefing/wettbewerb-konzept.md`).
 2. **Erst Theorie, dann Programmieren.** Theorie ist nur theoretische Informatik (Zahlen, Logik, Rechner, Verschlüsselung). Danach kommt nur noch Programmieren, samt Programmiertheorie (Schleife, Funktion, Plan). Kein Springen zurück.
 3. **Eine Liste „Aufgaben“ ohne Gruppen** (seit 25.12.2026, `briefing/aufgaben-konzept.md`).
 4. **9 bis 10 Programmieraufgaben je Termin**, Schwerpunkt Roboterwelt, 3D und echte Programme.

@@ -12,7 +12,7 @@ Grundsätze:
 1. **`site/` bleibt die Quelle der Inhalte.** Die Werkzeugseiten und Altseiten werden weiter dort gepflegt (Lektions-Sessions und Videoproduktion arbeiten unverändert; `site/` bleibt auch für sich allein über einen einfachen Dateiserver lauffähig). Die App ist eine Build-Schicht darüber: Sie nimmt den Inhalt jeder Seite unverändert und setzt ihn in die gemeinsame Hülle. **Nachtrag 2026-11-23:** Lektionen sind MDX (`app/inhalte/`, Abschnitt 15); `site/lektionen/` ist leer, die Lektionen des alten Kurses sind entfernt. Bisher gibt es nur Termin 01 (V01).
 2. **Ohne Login bleibt alles nutzbar** (Lernen, Python, Fortschritt lokal, Werkbank lokal). Konto braucht nur: Abgleich, Teilen, Tutor.
 3. **Offline zuerst.** Lesen und Schreiben gehen immer zuerst lokal; das Netz gleicht im Hintergrund ab.
-4. **Weniger ist mehr.** Keine Funktion, die nicht in diesem Dokument steht. Keine Punkte, Ranglisten, Abzeichen. Details gehören hinter „Mehr“.
+4. **Weniger ist mehr.** Keine Funktion, die nicht in diesem Dokument steht. Keine Punkte, Ranglisten, Abzeichen. Einzige Ausnahme: Beim Turnier einer Challenge stehen die ersten drei Plätze am Beamer, ohne Gesamtwertung und ohne Speicherung (`docs/LICHTSPUR.md`). Details gehören hinter „Mehr“.
 5. **Nur Desktop (ab 1100 px) und Tablet (768 bis 1099 px, quer und hoch).** Nicht für Handys optimieren oder testen. DESIGN.md Regel 11 („Mobil zuerst“) ist überholt; Regeln 1 bis 10 und 12 bis 15 gelten.
 6. **Kein Framework im Browser.** Client-Code ist klassisches JavaScript (IIFE, globale Objekte), wie der Bestand. Astro erzeugt nur statisches HTML.
 7. **Datensparsam.** Server speichert nur pseudonyme IDs, Lernstand, Programme, Anzeigenamen. Keine Namen, E-Mails, Matrikelnummern. Keine fremden Dienste im Browser (Schriften und Pyodide werden selbst gehostet).
@@ -112,7 +112,7 @@ Dateizuständigkeit ist strikt. Wer etwas außerhalb seines Bereichs braucht, ä
 | Heute | keine | `index.html` |
 | Kurs | Lernpfad · Glossar · Über den Kurs | `lernpfad.html`, `glossar.html`, `kurs.html` |
 | Kurs, in einer Lektion | Lektionswähler „V01 · Erst der Ablauf, dann der Code“ (öffnet Liste aller Lektionen mit Fortschritt, nach Semester) · Umschalter Theorie / Programmieren · „Notebook“ als Link | `lektionen/vXX-*.html` |
-| Werkbank | Programme · PAP-Editor · 3D-Vorschau | `werkbank.html`, `pap-editor.html`, `werkzeuge/3d-vorschau.html` |
+| Werkbank | Programme · PAP-Editor · Roboterwelt · Lichtspur · 3D-Vorschau | `werkbank.html`, `pap-editor.html`, `werkzeuge/roboterwelt.html`, `werkzeuge/lichtspur.html`, `werkzeuge/3d-vorschau.html` |
 | Bibliothek | keine | `bibliothek.html` |
 | Klausur | entfernt (2026-11-25): Klausurtrainer und Probeklausur des alten Kurses | Stand im Tag `altbestand-alter-kurs` |
 | Konto | keine | `konto.html`, `dozent.html` (Eintrag „Dozent“ in der Leiste und Verweis auf der Kontoseite, nur für Dozierende) |
