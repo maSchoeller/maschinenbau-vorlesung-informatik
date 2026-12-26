@@ -1,6 +1,6 @@
 ---
 titel: "Termin 05 · Zweiersystem, Bilder, Zählschleife · Programmieren · Informatik Maschinenbau"
-beschreibung: "Zählschleifen mit for und range: einen Lagerroboter steuern, eine Treppe in 3D bauen, Werte aufsummieren und mit if im Rumpf zählen."
+beschreibung: "Zählschleifen mit for und range: einen Lagerroboter steuern, in 3D bauen, Werte aufsummieren und mit if im Rumpf zählen."
 body:
   data-lesson: V05
   data-page: labor
@@ -25,132 +25,19 @@ skripte:
 
 <Labor nr="V05" name="Termin 05" lerneinheit="v05-zweiersystem-und-zaehlschleifen.html">
 
-<Station id="a-auftakt" titel="Auftakt" teil="A" art="ueben">
+<Station id="a-roboter" titel="Kürzer mit for" sterne="1">
 
-<p class="l-task__intro">Vier kurze Fragen zu dem, was du schon kannst.</p>
+<Kurz titel="for i in range">
 
-<Quiz id="v05-auftakt">
-
-<Frage id="wert-neu" typ="output" punkte="1" antwort="10" titel="Neuer Wert">
-
-Was gibt das Programm aus?
-
-```python class="k-code" data-run="nach-antwort"
-a = 5
-b = a * 2
-a = 1
-print(b)
-```
-
-<Erklaerung>
-
-`b` bekommt 10, während `a` noch 5 ist. Dass `a` danach 1 wird, ändert `b` nicht.
-
-</Erklaerung>
-
-</Frage>
-
-<Frage id="ab-sechzehn" typ="mc" punkte="1" titel="Eintritt ab sechzehn">
-
-Welche Bedingung ist für 16 und alle Älteren wahr, für Jüngere falsch?
-
-- [x] `alter >= 16`
-- `alter > 16`
-- `alter == 16`
-- `alter <= 16`
-
-<Erklaerung>
-
-`>=` heißt größer oder gleich. Bei `>` fehlt die 16 selbst.
-
-</Erklaerung>
-
-</Frage>
-
-<Frage id="zehn-minus-vier" typ="mc" punkte="1" titel="Endet die Schleife?">
-
-```python class="k-code" data-run="no"
-zahl = 10
-while zahl != 0:
-    zahl = zahl - 4
-```
-
-Endet diese Schleife?
-
-- [x] Nein, `zahl` springt an der 0 vorbei.
-- Ja, nach dem zweiten Durchlauf.
-- Ja, sobald `zahl` unter 0 sinkt.
-- Nein, `zahl` bleibt immer bei 10.
-
-<Erklaerung>
-
-`zahl` ist 10, 6, 2, −2, −6 und so weiter. Die 0 kommt nie vor, also bleibt die Bedingung wahr.
-
-</Erklaerung>
-
-</Frage>
-
-<Frage id="elif-zeile" typ="mc" punkte="1" titel="Welcher Zweig?">
-
-```python class="k-code" data-run="nach-antwort"
-punkte = 7
-if punkte >= 9:
-    print("A")
-elif punkte >= 5:
-    print("B")
-elif punkte >= 1:
-    print("C")
-else:
-    print("D")
-```
-
-Was wird ausgegeben?
-
-- [x] B
-- C
-- B und C
-- D
-
-<Erklaerung>
-
-Python nimmt den ersten Zweig, dessen Bedingung wahr ist, und überspringt den Rest.
-
-</Erklaerung>
-
-</Frage>
-
-</Quiz>
-
-</Station>
-
-<Station id="a-for" titel="Genau so oft" teil="A" art="lernen">
-
-<p class="l-task__intro">Steht vorher fest, wie oft etwas laufen soll, nimmst du <code class="k-i">for</code>. Bei <code class="k-i">while</code> brauchst du dafür einen Startwert, eine Bedingung und das Weiterzählen. <code class="k-i">for</code> erledigt alles in einer Zeile.</p>
-
-<div class="k-try">
-
-### Vorhersage: Bis wohin?
-
-<Vorhersage>
-
-Welche Zahl steht in der letzten Zeile mit „Runde“?
-
-- [x] 3
-- 4
-- 1
-- 2
-
-`range(1, 4)` liefert 1, 2 und 3. Die 4 ist der Stoppwert und gehört nicht dazu.
-
-</Vorhersage>
-
-```python data-run="nach-antwort"
+```python data-run="no"
 for i in range(1, 4):
-    print("Runde", i)
-print("Fertig")
+    print(i)
 ```
 
-</div>
+- `range(1, 4)` ergibt 1, 2, 3. Der Stoppwert gehört nicht dazu, für 1 bis n schreibst du also `range(1, n + 1)`.
+- `i` wächst von selbst. Im Rumpf steht kein `i = i + 1`.
+- `range(4)` mit nur einer Zahl beginnt bei 0: 0, 1, 2, 3.
+- Steht vorher fest, wie oft, nimm `for`. Sonst nimm `while`.
 
 <Explorable name="range" titel="range von Hand">
 
@@ -164,49 +51,21 @@ Für den Baustein wird JavaScript benötigt. `range(3, 8)` ergibt 3, 4, 5, 6, 7,
 
 </Explorable>
 
-<Syntaxkarte id="sk-for-range" nr="1" titel="for i in range: genau so oft">
+</Kurz>
 
-```python
-for i in range(1, 4):
-    print(i)
-print("fertig")
-```
-
-- `range(1, 4)` ergibt 1, 2, 3. Der Stoppwert gehört nie dazu.
-- Für 1 bis n schreibst du `range(1, n + 1)`.
-- `range(4)` mit nur einer Zahl beginnt bei 0: 0, 1, 2, 3.
-- `i` wächst von selbst. Im Rumpf steht kein `i = i + 1`.
-- Steht vorher fest, wie oft, nimm `for`. Sonst nimm `while`.
-
-</Syntaxkarte>
-
-<Video name="v05-python" titel="for, range und if ohne else" fehlt="Video folgt.">
-
-for und range. Der zweite Teil über if ohne else kommt weiter unten bei [Nur wenn](#a-wenn) dran. Untertitel sind eingeschaltet (Deutsch).
-
-</Video>
-
-</Station>
-
-<Station id="a-roboter" titel="Der erste Auftrag" teil="A" art="ueben" sterne="1">
-
-<p class="l-task__intro">Das ist dein Roboter. Drück auf <strong>Ausführen</strong> und sieh zu.</p>
+<p class="l-task__intro">Drück auf <strong>Ausführen</strong> und sieh dem Roboter zu. Das Programm stimmt, ist aber unnötig lang.</p>
 
 <Aufgabe art="code" id="r-1" data-mode="programm">
 
 <div class="a-task__text">
 
-Er kann `vor()`, `links()`, `rechts()`, `nimm()` und `ablegen()`. Unter dem Lager spielst du die Fahrt ab.
-
-Die erste Zeile `from roboter import *` holt die Befehle des Roboters ins Programm. Lass sie stehen.
-
-**Auftrag:** Dasselbe mit zwei Zählschleifen und höchstens 7 Befehlszeilen (ohne `from`).
+**Auftrag:** Schreib dieselbe Fahrt mit zwei Zählschleifen und höchstens 7 Befehlszeilen. Die Zeile mit `import` zählt nicht mit und bleibt stehen.
 
 </div>
 
 <Roboter welt="labor/r-1.welt.txt" />
 
-<Editor datei="labor/r-1.vorlage.py" aria-label="Python-Code: Der erste Auftrag" />
+<Editor datei="labor/r-1.vorlage.py" aria-label="Python-Code: Kürzer mit for" />
 
 <Python rolle="tests" datei="labor/r-1.tests.py" />
 
@@ -228,80 +87,29 @@ Dein Roboter im Lager: die fünf Befehle, eine Zählschleife und was beim Ansto�
 
 </Video>
 
-</Station>
+<Video name="v05-python" titel="for, range und if ohne else" fehlt="Video folgt.">
 
-<Station id="a-treppe" titel="Treppe in 3D" teil="A" art="ueben" sterne="2">
+for und range, danach if ohne else für [Pakete zählen](#a-pakete). Die beiden „Karten“ aus dem Film heißen hier „Kurz erklärt“. Untertitel sind eingeschaltet (Deutsch).
 
-<p class="l-task__intro">Eine Schleife kann Körper bauen. <code class="k-i">zylinder(20, 10)</code> ist eine Säule mit 20 mm Durchmesser und 10 mm Höhe. <code class="k-i">verschiebe</code> setzt sie nach rechts, <code class="k-i">vereinige</code> hängt sie an, <code class="k-i">zeige</code> zeigt das Ergebnis.</p>
-
-<Vorhersage>
-
-Lies das Programm. Wie viele Säulen baut es, und wie hoch ist die höchste?
-
-- [x] 6 Säulen, die höchste 60 mm
-- 5 Säulen, die höchste 50 mm
-- 5 Säulen, die höchste 60 mm
-- 6 Säulen, die höchste 50 mm
-
-Eine Säule steht schon vor der Schleife, fünf kommen dazu. Die letzte ist 10 + 10 · 5 = 60 mm hoch. Führ das Programm aus und dreh die Ansicht.
-
-</Vorhersage>
-
-<Aufgabe art="code" id="n-1" data-mode="code" data-files="../assets/py/bauteil3d.py" data-timeout="10000">
-
-<div class="a-task__text">
-
-**Auftrag:** Dreh die Treppe um. Links bei x = 0 steht die höchste Säule mit 60 mm, nach rechts geht es in 10er-Schritten hinunter bis 10 mm.
-
-</div>
-
-<Editor datei="labor/n-1.vorlage.py" aria-label="Python-Code: Treppe in 3D" />
-
-<Python rolle="tests" datei="labor/n-1.tests.py" />
-
-<Python rolle="solution" datei="labor/n-1.solution.py" />
-
-<Tipps>
-
-1. Schreib dir für jede Säule auf: Welches `i`, welche Höhe soll sie haben?
-2. Bei `i = 1` soll die Höhe 50 sein, bei `i = 2` 40. Was musst du von 60 abziehen?
-3. Vor der Schleife steht die Säule mit 60, im Rumpf ist die Höhe `60 - 10 * i`.
-
-</Tipps>
-
-</Aufgabe>
+</Video>
 
 </Station>
 
-<Station id="a-summe" titel="Aufsummieren" teil="A" art="lernen">
+<Station id="a-luecken" titel="Wochenschritte" sterne="1">
 
-<p class="l-task__intro">Viele Werte zählst du mit einer Zahl zusammen, die vor der Schleife bei 0 beginnt und in jedem Durchlauf wächst. Vom Einkauf mit <code class="k-i">while</code> kennst du das schon.</p>
+<Kurz titel="Aufsummieren">
 
-<div class="k-try">
-
-### Vorhersage: Was steht am Ende da?
-
-<Vorhersage>
-
-Was gibt das Programm aus?
-
-- [x] 10
-- 4
-- 15
-- 0
-
-`summe` wächst von 0 auf 1, 3, 6 und 10. Die 5 gehört nicht zu `range(1, 5)`.
-
-</Vorhersage>
-
-```python data-run="nach-antwort"
+```python data-run="no"
 summe = 0
-for i in range(1, 5):
-    summe = summe + i
-print(summe)
+for i in range(1, 4):
+    minuten = int(input(f"Tag {i}: "))
+    summe = summe + minuten
+print("Im Schnitt:", summe / 3)
 ```
 
-</div>
+- **Vor** der Schleife: der Startwert `summe = 0`.
+- **Im** Rumpf: einlesen und dazuzählen.
+- **Nach** der Schleife: ausrechnen und ausgeben.
 
 <Explorable name="summe" titel="Summe Schritt für Schritt">
 
@@ -315,32 +123,7 @@ Für den Baustein wird JavaScript benötigt. Mit 8, 10, 4, 8 wächst die Summe a
 
 </Explorable>
 
-<Syntaxkarte id="sk-summe" nr="2" titel="Aufsummieren und Mittelwert">
-
-```python data-stdin="3\n25\n31\n22"
-n = int(input("Wie viele Tage? "))
-summe = 0
-for i in range(1, n + 1):
-    minuten = int(input(f"Tag {i}: "))
-    summe = summe + minuten
-print("Im Schnitt:", summe / n)
-```
-
-- **Vor** der Schleife: der Startwert `summe = 0`.
-- **Im** Rumpf: einlesen und dazuzählen.
-- **Nach** der Schleife: den Mittelwert bilden und ausgeben.
-
-</Syntaxkarte>
-
-<Video name="v05-beispiel" titel="Vorgerechnet: Pendelzeit" fehlt="Video folgt.">
-
-Vorgerechnet: Pendelzeit. Untertitel sind eingeschaltet (Deutsch).
-
-</Video>
-
-</Station>
-
-<Station id="a-luecken" titel="Wochenschritte" teil="A" art="ueben" sterne="1">
+</Kurz>
 
 <p class="l-task__intro">Eingelesen werden die Schritte an 7 Tagen. Ausgegeben werden die Summe und der Durchschnitt am Tag. Ergänze die vier Lücken. <code class="k-i">:.1f</code> zeigt eine Nachkommastelle, so wie <code class="k-i">:.2f</code> zwei zeigt.</p>
 
@@ -381,38 +164,27 @@ print(f"{mittel:.1f} am Tag")
 
 </Aufgabe>
 
+<Video name="v05-beispiel" titel="Vorgerechnet: Pendelzeit" fehlt="Video folgt.">
+
+Vorgerechnet: Pendelzeit. Untertitel sind eingeschaltet (Deutsch).
+
+</Video>
+
 </Station>
 
-<Station id="a-wenn" titel="Nur wenn" teil="A" art="lernen">
+<Station id="a-pakete" titel="Pakete zählen" sterne="2">
 
-<p class="l-task__intro">Ein <code class="k-i">if</code> im Rumpf prüft jeden Wert einzeln. Ohne <code class="k-i">else</code> passiert bei „nein“ nichts, und die Schleife läuft weiter. So zählst du, wie viele Werte eine Grenze erreichen.</p>
+<Kurz titel="if ohne else">
 
-<div class="k-try">
-
-### Vorhersage: Wie oft gezählt?
-
-<Vorhersage>
-
-Was gibt das Programm aus?
-
-- [x] 2
-- 3
-- 6
-- 4
-
-`i` läuft von 1 bis 6. Nur bei 5 und 6 stimmt `i > 4`, also wächst `anzahl` zweimal.
-
-</Vorhersage>
-
-```python data-run="nach-antwort"
-anzahl = 0
-for i in range(1, 7):
-    if i > 4:
-        anzahl = anzahl + 1
-print(anzahl)
+```python data-run="no"
+for i in range(1, 5):
+    grad = int(input("Grad: "))
+    if grad < 0:
+        print("Frost")
 ```
 
-</div>
+- Bei „nein“ passiert nichts, und die Schleife läuft weiter.
+- Das `if` ist 4 Leerzeichen eingerückt, sein Inhalt 8.
 
 <Explorable name="summe" titel="Mitzählen" data-zaehlen="1">
 
@@ -426,26 +198,9 @@ Für den Baustein wird JavaScript benötigt. Mit 8, 10, 4, 8 zählt `>=` drei Bl
 
 </Explorable>
 
-<Syntaxkarte id="sk-if-ohne-else" nr="3" titel="if ohne else: nur wenn">
+</Kurz>
 
-```python
-punkte = 9
-if punkte >= 8:
-    print("gut")
-print("weiter")
-```
-
-- Ausgabe: `gut`, `weiter`. Mit `punkte = 5` erscheint nur `weiter`.
-- Ohne `else` geht es bei „falsch“ unter dem `if` weiter.
-- In einer Schleife ist das `if` doppelt eingerückt: 4 Leerzeichen für die Schleife, 8 für seinen Inhalt.
-
-</Syntaxkarte>
-
-</Station>
-
-<Station id="a-pakete" titel="Pakete zählen" teil="A" art="anwenden" sterne="2">
-
-<p class="l-task__intro">Im Gang liegen Pakete, mal hier, mal dort. Er ist in beiden Lagern 9 Schritte lang.</p>
+<p class="l-task__intro">Im Gang liegen Pakete, mal hier, mal dort. Der Gang ist in beiden Lagern 9 Schritte lang.</p>
 
 <Aufgabe art="code" id="r-2" data-mode="programm">
 
@@ -475,100 +230,7 @@ print("weiter")
 
 </Station>
 
-<Station id="a-eigene" titel="Zähl etwas aus deinem Leben" teil="A" art="anwenden" sterne="2">
-
-<p class="l-task__intro">Dein eigenes Programm, ohne Plan. Such dir eins aus.</p>
-
-<Aufgabe art="code" id="n-2" data-mode="programm" data-inputs="4|3|2|3|3.5|6">
-
-<div class="a-task__text">
-
-- **Bildschirmzeit:** An wie vielen Tagen waren es mehr als 3 Stunden?
-- **Laufen:** Wie viele Läufe waren länger als 5 Kilometer?
-- **Spielen:** In wie vielen Spielen hattest du mehr als 7 Punkte?
-
-**Auftrag:** Lies zuerst die Anzahl der Werte ein, dann die Grenze, dann jeden Wert. Gib aus, wie viele Werte **über** der Grenze liegen.
-
-Beispiel: Die Eingaben 4, 3, 2, 3, 3.5, 6 führen zu `Darüber: 2`.
-
-</div>
-
-<Editor datei="labor/n-2.vorlage.py" aria-label="Python-Code: Zähl etwas aus deinem Leben" />
-
-<Python rolle="tests" datei="labor/n-2.tests.py" />
-
-<Python rolle="solution" datei="labor/n-2.solution.py" />
-
-<Tipps>
-
-1. Welche Zahlen kommen einmal am Anfang, welche in jeder Runde neu? Werte wie 3.5 brauchen `float`.
-2. Die Form kennst du aus [Nur wenn](#a-wenn): Zähler vor der Schleife, `if` ohne `else` im Rumpf.
-3. Gerüst: `n` und `grenze` einlesen, `anzahl = 0`, dann `for` mit n Durchläufen mit `input` und `if`, danach `print`.
-
-</Tipps>
-
-</Aufgabe>
-
-</Station>
-
-<Station id="a-check" titel="Prüf dich: Programmieren" teil="A" art="ueben">
-
-<Quiz id="v05-p">
-
-<Frage id="durchlaeufe" typ="num" punkte="3" antwort="7" tol="0" titel="Durchläufe zählen">
-
-Wie oft läuft der Rumpf von `for i in range(2, 9):`?
-
-<Erklaerung>
-
-`i` ist 2, 3, 4, 5, 6, 7, 8. Der Stoppwert 9 gehört nicht dazu: 9 − 2 = 7.
-
-</Erklaerung>
-
-</Frage>
-
-<Frage id="schleife" typ="output" punkte="4" antwort="9" titel="Ausgabe bestimmen: Zählschleife">
-
-Was gibt das Programm aus?
-
-```python class="k-code" data-run="nach-antwort"
-summe = 0
-for i in range(1, 6):
-    if i >= 4:
-        summe = summe + i
-print(summe)
-```
-
-<Erklaerung>
-
-`i` läuft von 1 bis 5. Nur bei 4 und 5 stimmt `i >= 4`: 4 + 5 = 9. `print` steht nach der Schleife und läuft einmal.
-
-</Erklaerung>
-
-</Frage>
-
-<Frage id="for-oder-while" typ="mc" punkte="4" titel="for oder while">
-
-Für welche Aufgabe passt eine Zählschleife mit `for` am besten?
-
-- [x] Die Höchsttemperaturen von sieben Tagen einlesen.
-- Preise an der Kasse einlesen, bis eine 0 kommt.
-- Einen Zahlencode abfragen, bis er richtig ist.
-- Mit einem Würfel würfeln, bis eine Sechs fällt.
-
-<Erklaerung>
-
-Bei den sieben Tagen steht vor der Schleife fest, wie oft sie läuft. Bei den anderen entscheidet erst die Eingabe oder der Zufall, wann Schluss ist: `while`.
-
-</Erklaerung>
-
-</Frage>
-
-</Quiz>
-
-</Station>
-
-<Station id="t-2" titel="Sparplan" teil="B" art="ueben" sterne="2">
+<Station id="t-2" titel="Sparplan" sterne="2">
 
 <p class="l-task__intro">Klausurform „Plan in Code übertragen“: Schreib das Programm wie auf Papier, ohne Ausführen und ohne Vorschläge des Editors. Dann gib ab und vergleiche. Hier steht die Ausgabe absichtlich im Rumpf, denn jeder Zwischenstand ist gefragt.</p>
 
@@ -576,7 +238,7 @@ Bei den sieben Tagen steht vor der Schleife fest, wie oft sie läuft. Bei den an
 
 <div class="a-task__text">
 
-Eingelesen werden der Betrag, den du jeden Monat zurücklegst, und die Zahl der Monate (ganze Zahlen). Ausgegeben wird nach jedem Monat eine Zeile mit der Nummer des Monats und dem Stand, zum Beispiel `Monat 2: 100 Euro`. Geprüft werden die beiden Zahlen jeder Zeile, der Satz darf anders lauten.
+Eingelesen werden der Betrag, den du jeden Monat zurücklegst, und die Zahl der Monate (ganze Zahlen). Ausgegeben wird nach jedem Monat eine Zeile mit der Nummer des Monats und dem Stand, zum Beispiel `Monat 2: 100 Euro`. Sonst gibt das Programm nichts aus. Geprüft werden die beiden Zahlen jeder Zeile, der Satz darf anders lauten.
 
 <Plan titel="Sparplan">
 
@@ -605,31 +267,33 @@ Schleife: i von 1 bis monate?
 
 </Station>
 
-<Station id="h-falten" titel="Papier falten" teil="B" art="anwenden" sterne="2">
+<Station id="a-treppe" titel="Treppe in 3D" sterne="2">
 
-<p class="l-task__intro">Hier weißt du vorher nicht, wie oft die Schleife läuft. Du brauchst <code class="k-i">while</code>.</p>
+<p class="l-task__intro">Eine Schleife kann Körper bauen. <code class="k-i">zylinder(20, 10)</code> ist eine Säule mit 20 mm Durchmesser und 10 mm Höhe. <code class="k-i">setze(teil, x, y, z)</code> stellt sie an die Stelle x, y, z. <code class="k-i">zeige()</code> zeigt alles, was steht.</p>
 
-<Aufgabe art="code" id="n-3" data-mode="programm" data-inputs="100">
+<Aufgabe art="code" id="d-1" data-mode="programm" data-files="../assets/py/bauteil3d.py" data-timeout="10000">
 
 <div class="a-task__text">
 
-Ein Blatt ist 0.1 mm dick. Jedes Falten verdoppelt die Dicke. **Schätz zuerst:** Wie oft musst du falten, bis der Stapel 100 m hoch ist?
+Führ das Programm aus und dreh die Ansicht. Die Treppe steigt nach rechts an.
 
-**Auftrag:** Lies die Höhe in Metern ein und gib aus, wie oft gefaltet werden muss, bis der Stapel mindestens so hoch ist.
+**Auftrag:** Dreh sie um. Links bei x = 0 steht die höchste Säule mit 60 mm, nach rechts geht es in 10er-Schritten hinunter bis 10 mm. Durchmesser und Abstand bleiben gleich.
+
+<Zielbild datei="v05-d-1" titel="So soll es aussehen" alt="Sechs Säulen nebeneinander, von links nach rechts immer niedriger" />
 
 </div>
 
-<Editor datei="labor/n-3.vorlage.py" aria-label="Python-Code: Papier falten" />
+<Editor datei="labor/d-1.vorlage.py" aria-label="Python-Code: Treppe in 3D" />
 
-<Python rolle="tests" datei="labor/n-3.tests.py" />
+<Python rolle="tests" datei="labor/d-1.tests.py" />
 
-<Python rolle="solution" datei="labor/n-3.solution.py" />
+<Python rolle="solution" datei="labor/d-1.solution.py" />
 
 <Tipps>
 
-1. Zwei Werte ändern sich in jeder Runde. Welche sind das, und womit fangen sie an?
-2. Die Dicke zählt in Millimetern, die Eingabe in Metern. 1 m sind 1000 mm.
-3. Gerüst: Dicke 0.1 und Zähler 0 vor der Schleife. `while`, solange die Dicke kleiner als das Ziel ist. Darin verdoppeln und zählen.
+1. `range(6)` ergibt 0, 1, 2, 3, 4, 5. Schreib dir für jedes `i` auf, wie hoch die Säule sein soll.
+2. Bei `i = 0` soll die Höhe 60 sein, bei `i = 1` 50, bei `i = 2` 40. Was ziehst du jedes Mal von 60 ab?
+3. Nur die Höhe im Rumpf ändert sich: `60 - 10 * i`.
 
 </Tipps>
 
@@ -637,7 +301,90 @@ Ein Blatt ist 0.1 mm dick. Jedes Falten verdoppelt die Dicke. **Schätz zuerst:*
 
 </Station>
 
-<Roboterauftrag id="roboter-1" titel="Slalom" sterne="3">
+<Station id="a-pyramide" titel="Stufenpyramide: Was wiegt sie?" sterne="3">
+
+<p class="l-task__intro"><code class="k-i">quader(100, 100, 10)</code> ist eine Platte: 100 mm breit, 100 mm tief, 10 mm hoch. Beim Hinstellen mit <code class="k-i">setze</code> sind x und y ihre Mitte, z ist ihre Unterseite.</p>
+
+<Aufgabe art="code" id="d-2" data-mode="programm" data-files="../assets/py/bauteil3d.py" data-timeout="10000" data-inputs="5">
+
+<div class="a-task__text">
+
+**Auftrag:** Lies ein, wie viele Stufen es werden, bau die Pyramide und gib aus, was sie wiegt, zum Beispiel `Die Pyramide wiegt 722 g`.
+
+<Zielbild datei="v05-d-2" titel="So sieht sie mit 5 Stufen aus" alt="Pyramide aus fünf quadratischen Platten, jede kleiner als die darunter" />
+
+- Die unterste Stufe hat 100 mm Kantenlänge, jede weitere 15 mm weniger. Alle sind 10 mm hoch.
+- Mehr als 7 Stufen passen nicht. Wer mehr eingibt, bekommt 7.
+- 1 cm³ Aluminium wiegt 2.7 g, und 1 cm³ sind 1000 mm³.
+
+</div>
+
+<Editor datei="labor/d-2.vorlage.py" aria-label="Python-Code: Stufenpyramide" />
+
+<Python rolle="tests" datei="labor/d-2.tests.py" />
+
+<Python rolle="solution" datei="labor/d-2.solution.py" />
+
+<Tipps>
+
+1. Bau zuerst nur und rechne später. Beides wird einzeln geprüft. Welche zwei Werte ändern sich von Stufe zu Stufe?
+2. Mit `for i in range(stufen):` ist die Kante `100 - 15 * i` und die Unterseite `10 * i`.
+3. Gerüst: Eingabe, mit `if` auf 7 begrenzen, `summe = 0`. Im Rumpf `setze(…)` und das Volumen `kante * kante * 10` dazuzählen. Danach durch 1000 teilen, mal 2.7, ausgeben und `zeige()`.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="t-5" titel="Wärmster Tag" sterne="3">
+
+<Kurz titel="Den größten Wert merken">
+
+```python data-run="no"
+rekord = 0
+for i in range(1, 4):
+    punkte = int(input("Punkte: "))
+    if punkte > rekord:
+        rekord = punkte
+print("Rekord:", rekord)
+```
+
+- `rekord` hält den größten Wert bisher.
+- Er wird nur ersetzt, wenn ein größerer kommt.
+- Der Startwert 0 passt hier nur, weil Punkte nie negativ sind.
+
+</Kurz>
+
+<p class="l-task__intro">Eine Zählschleife, dazu ein <code class="k-i">if</code>, das sich den größten Wert merkt.</p>
+
+<Aufgabe art="code" id="tr-5" data-mode="programm" data-inputs="4|12|18|27|9">
+
+<div class="a-task__text">
+
+Eingelesen werden zuerst die Zahl der Tage (mindestens 1), dann die Temperatur jedes Tages in ganzen Grad. Auch Minusgrade kommen vor. Ausgegeben werden die Nummer des wärmsten Tages und seine Temperatur, in dieser Reihenfolge, zum Beispiel `Wärmster Tag: 3 mit 27 Grad`. Sind mehrere Tage gleich warm, zählt der erste.
+
+</div>
+
+<Editor datei="labor/tr-5.vorlage.py" aria-label="Python-Code: Wärmster Tag" />
+
+<Python rolle="tests" datei="labor/tr-5.tests.py" />
+
+<Python rolle="solution" datei="labor/tr-5.solution.py" />
+
+<Tipps>
+
+1. Merk dir die höchste Temperatur bisher und die Nummer ihres Tages. Beides ändert sich nur, wenn ein Tag wärmer ist.
+2. Womit startest du? Mit 0 liegst du falsch, sobald alle Tage unter null sind.
+3. Lies den ersten Tag vor der Schleife ein. Die Schleife läuft dann von Tag 2 bis n: `range(2, n + 1)`.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="roboter-1" titel="Slalom" sterne="3">
 
 <p class="l-task__intro">Vier Regale stehen in einer Reihe, und der Roboter soll sich zwischen ihnen hindurchschlängeln.</p>
 
@@ -645,7 +392,7 @@ Ein Blatt ist 0.1 mm dick. Jedes Falten verdoppelt die Dicke. **Schätz zuerst:*
 
 <div class="a-task__text">
 
-Der Roboter steht links oben und schaut nach rechts. Die Regale stehen in jedem Lager gleich. Auf manchen Feldern seines Wegs liegt ein Paket, in jedem Lager auf anderen.
+Der Roboter steht links oben und schaut nach rechts. Die Regale stehen in jedem Lager gleich. Auf seinem Weg können Pakete liegen, in jedem Lager auf anderen Feldern und manchmal gar keine.
 
 `paket_da()` ist `True`, wenn auf dem Feld des Roboters ein Paket liegt.
 
@@ -673,9 +420,39 @@ Erlaubt sind höchstens 20 Befehlszeilen. Jede Anweisung ist eine Zeile, auch je
 
 </Aufgabe>
 
-</Roboterauftrag>
+</Station>
 
-<Roboterauftrag id="roboter-2" titel="Die größte Lücke" sterne="4">
+<Station id="kn-1" titel="Bits einlesen" sterne="3">
+
+<p class="l-task__intro">Vom Zweiersystem zurück ins Zehnersystem, Bit für Bit.</p>
+
+<Aufgabe art="code" id="k-1" data-mode="programm" data-inputs="0|0|1|0|1|1|0|1">
+
+<div class="a-task__text">
+
+Eingelesen werden die 8 Bits eines Bytes, jedes als 0 oder 1, das linke zuerst. Ausgegeben wird die Dezimalzahl, zum Beispiel `Dezimal: 45` für 0, 0, 1, 0, 1, 1, 0, 1. Es geht ohne die Stellenwerte 128, 64, 32 und so weiter im Programm. Findest du den Weg?
+
+</div>
+
+<Editor datei="labor/k-1.vorlage.py" aria-label="Python-Code: Bits einlesen" />
+
+<Python rolle="tests" datei="labor/k-1.tests.py" />
+
+<Python rolle="solution" datei="labor/k-1.solution.py" />
+
+<Tipps>
+
+1. Rechne auf Papier mit den Bits 1, 0, 1, 1 und schreib nach jedem Bit auf, welche Zahl bisher dasteht.
+2. Kommt rechts ein Bit dazu, rücken alle bisherigen eine Stelle nach links. Ihr Wert verdoppelt sich.
+3. Vor der Schleife `zahl = 0`. Im Rumpf: Bit einlesen, dann aus der alten Zahl und dem Bit die neue machen.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="roboter-2" titel="Die größte Lücke" sterne="4">
 
 <p class="l-task__intro">Wo ist am meisten Platz? Das weiß der Roboter erst, wenn er schon vorbeigefahren ist.</p>
 
@@ -709,154 +486,6 @@ Der Roboter steht links und schaut nach rechts. Vor ihm liegen 9 Felder in einer
 
 </Aufgabe>
 
-</Roboterauftrag>
-
-<Extra id="t-5" titel="Wärmster Tag" sterne="2">
-
-<p class="l-task__intro">Eine Zählschleife wie in <a href="#a-summe">Aufsummieren</a>, dazu ein <code class="k-i">if</code>, das sich den größten Wert merkt.</p>
-
-<Aufgabe art="code" id="tr-5" data-mode="programm" data-inputs="4|12|18|27|9">
-
-<div class="a-task__text">
-
-Eingelesen werden zuerst die Zahl der Tage (mindestens 1), dann die Temperatur jedes Tages in ganzen Grad. Auch Minusgrade kommen vor. Ausgegeben werden die Nummer des wärmsten Tages und seine Temperatur, in dieser Reihenfolge, zum Beispiel `Wärmster Tag: 3 mit 27 Grad`. Sind mehrere Tage gleich warm, zählt der erste.
-
-</div>
-
-<Editor datei="labor/tr-5.vorlage.py" aria-label="Python-Code: Wärmster Tag" />
-
-<Python rolle="tests" datei="labor/tr-5.tests.py" />
-
-<Python rolle="solution" datei="labor/tr-5.solution.py" />
-
-<Tipps>
-
-1. Merk dir die höchste Temperatur bisher und die Nummer ihres Tages. Beides ändert sich nur, wenn ein Tag wärmer ist.
-2. Womit startest du? Mit 0 liegst du falsch, sobald alle Tage unter null sind.
-3. Lies den ersten Tag vor der Schleife ein. Die Schleife läuft dann von Tag 2 bis n: `range(2, n + 1)`.
-
-</Tipps>
-
-</Aufgabe>
-
-</Extra>
-
-<Extra id="t-7" titel="Klausurauswertung" sterne="3">
-
-<p class="l-task__intro">Zeichne zuerst auf Papier: Zähler und Summe vor der Schleife, im Rumpf die Frage, danach die Ausgabe mit ihrer Entscheidung.</p>
-
-<Aufgabe art="code" id="tr-7" data-mode="programm" data-inputs="3|40|60|70">
-
-<div class="a-task__text">
-
-Eingelesen werden die Zahl der Personen, dann die Punkte jeder Person (ganze Zahlen). Ab 50 Punkten ist die Klausur bestanden. Ausgegeben werden die Zahl der Bestandenen und deren Durchschnitt mit zwei Nachkommastellen, in dieser Reihenfolge, zum Beispiel `Bestanden: 2, Durchschnitt: 65.00`. Hat niemand bestanden, wird stattdessen `Niemand hat bestanden` ausgegeben.
-
-</div>
-
-<Editor datei="labor/tr-7.vorlage.py" aria-label="Python-Code: Klausurauswertung" />
-
-<Python rolle="tests" datei="labor/tr-7.tests.py" />
-
-<Python rolle="solution" datei="labor/tr-7.solution.py" />
-
-<Tipps>
-
-1. Du brauchst zwei Werte: wie viele bestanden haben und wie viele Punkte diese zusammen haben.
-2. Geteilt wird durch die Zahl der Bestandenen, nicht durch die Zahl aller Personen.
-3. Was passiert, wenn niemand besteht? Prüf das nach der Schleife zuerst.
-
-</Tipps>
-
-</Aufgabe>
-
-</Extra>
-
-<Extra id="x-wand" titel="Bis zur Wand" sterne="2">
-
-<p class="l-task__intro">Wie lang der Gang ist, verrät dir niemand.</p>
-
-<Aufgabe art="code" id="r-3" data-mode="programm">
-
-<div class="a-task__text">
-
-**Auftrag:** Der Roboter fährt bis ans Ende des Gangs und gibt aus, wie viele Felder er gefahren ist, zum Beispiel `Felder: 6`. `frei()` sagt dir, ob das Feld vor ihm frei ist.
-
-</div>
-
-<Roboter welt="labor/r-3.a.welt.txt labor/r-3.b.welt.txt" />
-
-<Editor datei="labor/r-3.vorlage.py" aria-label="Python-Code: Bis zur Wand" />
-
-<Python rolle="tests" datei="labor/r-3.tests.py" />
-
-<Python rolle="solution" datei="labor/r-3.solution.py" />
-
-<Tipps>
-
-1. Du weißt vorher nicht, wie oft. Welche Schleife passt?
-2. Wiederhole, solange das Feld vor dem Roboter frei ist, und zähl mit.
-3. Gerüst: Zähler auf 0, `while frei():` mit `vor()` und dem Weiterzählen, danach `print`.
-
-</Tipps>
-
-</Aufgabe>
-
-</Extra>
-
-<Extra id="kn-1" titel="Bits einlesen" sterne="3">
-
-<Aufgabe art="code" id="k-1" data-mode="programm" data-inputs="0|0|1|0|1|1|0|1">
-
-<div class="a-task__text">
-
-Eingelesen werden die 8 Bits eines Bytes, jedes als 0 oder 1, das linke zuerst. Ausgegeben wird die Dezimalzahl, zum Beispiel `Dezimal: 45` für 0, 0, 1, 0, 1, 1, 0, 1. Es geht ohne die Stellenwerte 128, 64, 32 und so weiter im Programm. Findest du den Weg?
-
-</div>
-
-<Editor datei="labor/k-1.vorlage.py" aria-label="Python-Code: Bits einlesen" />
-
-<Python rolle="tests" datei="labor/k-1.tests.py" />
-
-<Python rolle="solution" datei="labor/k-1.solution.py" />
-
-<Tipps>
-
-1. Rechne auf Papier mit den Bits 1, 0, 1, 1 und schreib nach jedem Bit auf, welche Zahl bisher dasteht.
-2. Kommt rechts ein Bit dazu, rücken alle bisherigen eine Stelle nach links. Ihr Wert verdoppelt sich.
-3. Vor der Schleife `zahl = 0`. Im Rumpf: Bit einlesen, dann aus der alten Zahl und dem Bit die neue machen.
-
-</Tipps>
-
-</Aufgabe>
-
-</Extra>
-
-<Extra id="kn-2" titel="Reiskörner auf dem Schachbrett" sterne="3">
-
-<Aufgabe art="code" id="k-2" data-mode="programm" data-inputs="100">
-
-<div class="a-task__text">
-
-Auf dem ersten Feld eines Schachbretts liegt 1 Reiskorn, auf jedem weiteren doppelt so viele wie auf dem davor. Eingelesen wird eine Grenze (ganze Zahl). Gesucht sind das erste Feld, auf dem mehr Körner liegen als die Grenze, wie viele dort liegen und wie viele auf allen Feldern bis dahin zusammen. Beispiel: Grenze 100 ergibt `Feld 8: 128 Körner, zusammen 255`.
-
-</div>
-
-<Editor datei="labor/k-2.vorlage.py" aria-label="Python-Code: Reiskörner auf dem Schachbrett" />
-
-<Python rolle="tests" datei="labor/k-2.tests.py" />
-
-<Python rolle="solution" datei="labor/k-2.solution.py" />
-
-<Tipps>
-
-1. Drei Werte ändern sich. Schreib die ersten vier Felder als Tabelle auf.
-2. Wie viele Felder es werden, steht vorher nicht fest.
-3. Start: Feld 1, 1 Korn, Summe 1. Im Rumpf zuerst das nächste Feld, dann verdoppeln, dann zur Summe addieren.
-
-</Tipps>
-
-</Aufgabe>
-
-</Extra>
+</Station>
 
 </Labor>

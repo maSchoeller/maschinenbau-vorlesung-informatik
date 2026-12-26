@@ -26,9 +26,9 @@ Rund 25 Studierende in einem Raum, Konstruktion und Entwicklung und Produktionst
 
 Daraus folgen die Regeln für alle Inhalte:
 
-1. **Geübt wird im Termin, gefestigt zu Hause.** Alles Klausurrelevante wird im Hörsaal mindestens einmal selbst gemacht. Zu Hause geht es in derselben Aufgabenliste weiter. Studierende sehen keine Zeitangaben.
+1. **Geübt wird im Termin, gefestigt zu Hause.** Alles Klausurrelevante wird im Hörsaal mindestens einmal selbst gemacht. Was im Termin nicht fertig wird, geht zu Hause in derselben Liste weiter. Studierende sehen keine Zeitangaben.
 2. **PAP zuerst**, wenn ein neuer Ablauf eingeführt wird. Nicht jede Programmieraufgabe muss mit einem PAP beginnen (Festlegung des Dozenten, 2026-11-24).
-3. **Tempo nach der Mitte der Gruppe.** Schnelle bekommen freiwillige Aufgaben (Extra).
+3. **Tempo nach der Mitte der Gruppe.** Schnelle gehen in derselben Liste weiter, die Aufgaben mit drei und vier Sternen sind vor allem für sie.
 4. **Beispiele ohne Fachwissen.** Spiele und Rätsel, Alltag der Studierenden, Bauteile in 3D, dazu Vorgriffe auf spätere Module in einer Form, die ohne Vorwissen auskommt. Keine Auslegungsrechnungen, Passungen, Sicherheitsschaltungen oder Prozessfähigkeit.
 5. **In jedem Termin läuft etwas.** Kleine Schritte, ein lauffähiges Ergebnis, Fehlermeldungen lesen als Inhalt.
 6. **Aufgaben, bei denen Kopieren nichts bringt.** PAP zeichnen, Ablauf verfolgen, Ausgabe vorhersagen, Fehler finden.
@@ -135,8 +135,7 @@ Erst die ganze Theorie, dann nur noch Programmieren (samt Programmiertheorie: Sc
 ## Aufgabenumfang
 
 - 3 bis 4 Kerninhalte je Termin.
-- Ab Termin 05 rund 8 Pflichtaufgaben je Termin (7 bis 9, Theorie und Programmieren zusammen), abwechslungsreich.
-- Eine Liste je Termin: „Im Termin“, darunter „Zu Hause weiter“, am Ende „Extra“ (freiwillig).
+- 9 bis 10 Programmieraufgaben je Termin in einer Liste ohne Gruppen. Schwerpunkt: Roboterwelt, 3D und echte Programme (`briefing/aufgaben-konzept.md`).
 - Alter Stoff kommt ständig wieder.
 
 ## Klausur

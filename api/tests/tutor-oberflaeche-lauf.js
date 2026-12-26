@@ -348,7 +348,7 @@ async function lauf(browser, breite, hoehe) {
 (async () => {
   if (!URL_ARG) await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
   const { chromium } = ladePlaywright();
-  const browser = await chromium.launch();
+  const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'msedge' }));
   try {
     await lauf(browser, 1440, 900);
     await lauf(browser, 1024, 768);

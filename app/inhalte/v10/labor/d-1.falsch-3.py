@@ -1,0 +1,15 @@
+from bauteil3d import *
+
+# Fehler: die Masse der nächsten Scheibe wird nicht neu gerechnet
+grenze = float(input("Wie viel kg trägt die Palette? "))
+d = 200
+hoehe = 0
+last = 0
+scheibe = 3.14 * d * d / 4 * 20 / 1000 * 7.85 / 1000
+while last + scheibe <= grenze and hoehe < 300:
+    setze(zylinder(d, 20), 0, 0, hoehe)
+    last = last + scheibe
+    hoehe = hoehe + 20
+    d = d * 0.9
+print(f"Höhe {hoehe} mm, Last {last:.1f} kg")
+zeige()

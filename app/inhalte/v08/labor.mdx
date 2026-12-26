@@ -1,6 +1,6 @@
 ---
 titel: "Termin 08 · Zahl oder Text, Namen, Rest · Programmieren · Informatik Maschinenbau"
-beschreibung: "Text in Zahlen umwandeln, Namen in Funktionen, der Rest beim Teilen: ein Roboter sortiert Pakete nach Schildern, dazu eine Schraube in 3D und eigene Programme."
+beschreibung: "Text in Zahlen umwandeln, Namen in Funktionen, der Rest beim Teilen: ein Roboter sortiert Pakete nach Schildern, dazu Schraube und Mauer in 3D und eigene Programme."
 body:
   data-lesson: V08
   data-page: labor
@@ -26,126 +26,20 @@ skripte:
 
 <Labor nr="V08" name="Termin 08" lerneinheit="v08-text-namen-und-funktionen.html">
 
-<Station id="a-auftakt" titel="Auftakt" teil="A" art="ueben">
+<Station id="t-3" titel="Bonus zu den Punkten" sterne="1">
 
-<p class="l-task__intro">Vier kurze Fragen zu dem, was du schon kannst.</p>
+<Kurz titel="int und str">
 
-<Quiz id="v08-auftakt">
-
-<Frage id="aufruf-parameter" typ="output" punkte="1" antwort="8" titel="Aufruf mit Wert">
-
-Was gibt das Programm aus?
-
-```python class="k-code" data-run="nach-antwort"
-def doppelt(n):
-    return n * 2
-
-x = 3
-print(doppelt(x + 1))
+```python data-run="no"
+print(int("5") + 3)
+print("5" + "3")
+print("Nr. " + str(12))
 ```
 
-<Erklaerung>
-
-Erst wird `x + 1` gerechnet, das ist 4. Die Funktion gibt 4 mal 2 zurück.
-
-</Erklaerung>
-
-</Frage>
-
-<Frage id="print-statt-return" typ="mc" punkte="1" titel="Anzeigen oder zurückgeben">
-
-Was gibt das Programm aus?
-
-```python class="k-code" data-run="no"
-def plus(a, b):
-    print(a + b)
-
-x = plus(2, 3)
-print(x)
-```
-
-- [x] `5`, darunter `None`
-- `5`, darunter `5`
-- `None`, darunter `5`
-- `5`, darunter `x`
-
-<Erklaerung>
-
-Die Funktion zeigt 5 an, gibt aber nichts zurück. Darum steht in `x` der Wert `None`.
-
-</Erklaerung>
-
-</Frage>
-
-<Frage id="beide-bedingungen" typ="mc" punkte="1" titel="Zwei Bedingungen">
-
-Bei welchem Wert von `x` ist `x > 5 and x < 10` wahr?
-
-- [x] 7
-- 5
-- 10
-- 12
-
-<Erklaerung>
-
-Bei `and` müssen beide Vergleiche stimmen. 5 ist nicht größer als 5, 10 nicht kleiner als 10.
-
-</Erklaerung>
-
-</Frage>
-
-<Frage id="while-zaehlen" typ="num" punkte="1" antwort="5" tol="0" titel="Wie oft verdoppelt?">
-
-```python class="k-code" data-run="nach-antwort"
-x = 1
-n = 0
-while x < 20:
-    x = x * 2
-    n = n + 1
-print(n)
-```
-
-Was gibt das Programm aus?
-
-<Erklaerung>
-
-`x` wird 2, 4, 8, 16, 32. Erst bei 32 ist Schluss, das waren fünf Durchläufe.
-
-</Erklaerung>
-
-</Frage>
-
-</Quiz>
-
-</Station>
-
-<Station id="a-zahltext" titel="Zahl oder Text" teil="A" art="lernen">
-
-<p class="l-task__intro">Text steht in Anführungszeichen und heißt in Python <code class="k-i">str</code>. Und <code class="k-i">input</code> liefert immer Text, auch wenn du Ziffern tippst.</p>
-
-<div class="k-try">
-
-### Vorhersage: input und plus
-
-<Vorhersage>
-
-Du tippst 17 ein. Was passiert?
-
-- 18 erscheint.
-- 171 erscheint.
-- [x] Python meldet `TypeError`.
-- `17 + 1` erscheint.
-
-`alter` ist der Text `"17"`. Text plus Zahl geht nicht. Richtig wäre `int(input("Alter: "))`.
-
-</Vorhersage>
-
-```python data-run="nach-antwort" data-stdin="17"
-alter = input("Alter: ")
-print(alter + 1)
-```
-
-</div>
+- Ausgabe: `8`, `53`, `Nr. 12`.
+- `input` liefert immer Text (`str`), auch wenn du Ziffern tippst. Mit `==` vergleichst du Texte.
+- `int` macht daraus eine ganze Zahl, `float` eine Kommazahl, `str` aus einer Zahl Text. `int(3.7)` ergibt 3, es schneidet ab.
+- `+` hängt Texte aneinander. Text plus Zahl ist ein `TypeError`.
 
 <Explorable name="umwandler" titel="Umwandler">
 
@@ -159,46 +53,7 @@ Für den Baustein wird JavaScript benötigt. `int(3.7)` ergibt 3, `"5" + "3"` er
 
 </Explorable>
 
-<Syntaxkarte id="sk-text" nr="1" titel="Text mit + und ==">
-
-```python
-name = "Lea"
-print("Hallo " + name)
-print(name == "Lea")
-print(type(name))
-print(type(5 > 3))
-```
-
-- Ausgabe: `Hallo Lea`, `True`, `<class 'str'>`, `<class 'bool'>`.
-- `+` hängt Text aneinander, das Leerzeichen gehört in den Text.
-- Ein Vergleich ergibt `True` oder `False`. Der Typ heißt `bool`.
-
-</Syntaxkarte>
-
-<Syntaxkarte id="sk-umwandeln" nr="2" titel="Umwandeln: int, float, str">
-
-```python
-print(int("5") + 3)
-print(float("2.5") * 2)
-print("Punkte: " + str(12))
-print(int(3.7))
-```
-
-- Ausgabe: `8`, `5.0`, `Punkte: 12`, `3`.
-- `int` schneidet ab, es rundet nicht.
-- Text plus Zahl ist ein `TypeError`.
-
-</Syntaxkarte>
-
-<Video name="v08-theorie" id="video-theorie" titel="Erklärvideo: Zahl oder Text?" fehlt="Video folgt.">
-
-Erklärvideo: Zahl oder Text? Untertitel sind eingeschaltet (Deutsch).
-
-</Video>
-
-</Station>
-
-<Station id="t-3" titel="Bonus zu den Punkten" teil="A" art="ueben" sterne="1">
+</Kurz>
 
 <p class="l-task__intro">Hier steckt der Fehler gleich zweimal drin. Probier 25.</p>
 
@@ -220,46 +75,38 @@ Erklärvideo: Zahl oder Text? Untertitel sind eingeschaltet (Deutsch).
 
 1. Führ das Programm aus und lies die Meldung von unten: Welche zwei Typen passen nicht zusammen?
 2. Die Eingabe ist Text. Wo muss daraus eine Zahl werden, und wo aus einer Zahl wieder Text?
-3. Sieh dir [Zahl oder Text](#a-zahltext) an: `int(...)` beim Einlesen, `str(...)` beim Ausgeben.
+3. Gerüst: `int(...)` um das `input` beim Einlesen, `str(...)` um die Zahl beim Ausgeben.
 
 </Tipps>
 
 </Aufgabe>
 
+<Video name="v08-theorie" id="video-theorie" titel="Erklärvideo: Zahl oder Text?" fehlt="Video folgt.">
+
+Erklärvideo: Zahl oder Text? Untertitel sind eingeschaltet (Deutsch).
+
+</Video>
+
 </Station>
 
-<Station id="a-namen" titel="Namen in der Funktion" teil="A" art="lernen">
+<Station id="a-ablauf" titel="Zwei Plätze für einen Namen" sterne="2">
 
-<p class="l-task__intro">Parameter und Variablen im Rumpf gibt es nur in der Funktion. Was du draußen brauchst, gibst du mit <code class="k-i">return</code> heraus und speicherst es.</p>
+<Kurz titel="Namen in Funktionen">
 
-<div class="k-try">
+```python data-run="no"
+def quadrat(x):
+    ergebnis = x * x
+    return ergebnis
 
-### Vorhersage: Aufruf ohne Speichern
-
-<Vorhersage>
-
-Was gibt das Programm aus?
-
-- 10
-- [x] 0
-- 20
-- `NameError`
-
-Die Funktion gibt 10 zurück, aber niemand speichert den Wert. `punkte` bleibt 0. Richtig wäre `punkte = treffer(punkte)`.
-
-</Vorhersage>
-
-```python data-run="nach-antwort"
-punkte = 0
-
-def treffer(stand):
-    return stand + 10
-
-treffer(punkte)
-print(punkte)
+zahl = quadrat(4)
+print(zahl)
+print(ergebnis)
 ```
 
-</div>
+- Ausgabe: `16`, dann `NameError: name 'ergebnis' is not defined`.
+- `x` und `ergebnis` sind **lokal**: Es gibt sie nur in der Funktion.
+- Hinein geht ein Wert per Parameter, heraus per `return`.
+- Den zurückgegebenen Wert speicherst du, sonst ist er verloren.
 
 <Explorable name="raeume" titel="Zwei Räume">
 
@@ -273,27 +120,7 @@ Für die zwei Räume wird JavaScript benötigt. Programm A endet mit `NameError`
 
 </Explorable>
 
-<Syntaxkarte id="sk-lokal" nr="3" titel="Lokale Namen">
-
-```python
-def quadrat(x):
-    ergebnis = x * x
-    return ergebnis
-
-zahl = quadrat(4)
-print(zahl)
-print(ergebnis)
-```
-
-- Ausgabe: `16`, dann `NameError: name 'ergebnis' is not defined`.
-- `x` und `ergebnis` sind **lokal**: Es gibt sie nur in der Funktion.
-- Hinein per Parameter, heraus per `return`.
-
-</Syntaxkarte>
-
-</Station>
-
-<Station id="a-ablauf" titel="Zwei Plätze für einen Namen" teil="A" art="ueben" sterne="2">
+</Kurz>
 
 <p class="l-task__intro">Der Name <code class="k-i">preis</code> kommt zweimal vor. Trag in jeder Zeile ein, was sich ändert. Gibt es einen Namen nicht mehr, schreib <code class="k-i">weg</code>.</p>
 
@@ -305,357 +132,23 @@ print(ergebnis)
 
 </Station>
 
-<Station id="a-rest" titel="Rest, True und False" teil="A" art="lernen">
+<Station id="t-2" titel="Gerade Zahlen zählen" sterne="2">
 
-<p class="l-task__intro"><code class="k-i">7 % 2</code> ist der Rest beim Teilen, also 1. Gerade heißt: Der Rest beim Teilen durch 2 ist 0.</p>
+<Kurz titel="Der Rest mit %">
 
-<div class="k-try">
-
-### Vorhersage: Und bei 7?
-
-<Vorhersage>
-
-Was gibt das Programm aus?
-
-- `True`
-- `False`
-- [x] `None`
-- `1`
-
-Für 7 läuft der `if`-Zweig nicht. Die Funktion endet ohne `return` und gibt `None` zurück. Darum braucht jeder Zweig ein `return`.
-
-</Vorhersage>
-
-```python data-run="nach-antwort"
-def ist_gerade(n):
-    if n % 2 == 0:
-        return True
-
-print(ist_gerade(7))
+```python data-run="no"
+print(17 % 5)
+print(12 % 4)
+if 12 % 4 == 0:
+    print("Geht auf")
 ```
 
-</div>
-
-<Explorable name="kette" titel="Aufrufkette">
-
-Fingerspiel: Ist die Summe gerade, gewinnt Anna, sonst Ben. Vermute zuerst: Wie viele Kästen liegen höchstens übereinander?
-
-<Ohne>
-
-Für die Aufrufkette wird JavaScript benötigt. `sieger` ruft `ist_gerade` auf, höchstens drei Kästen liegen übereinander.
-
-</Ohne>
-
-</Explorable>
-
-<Syntaxkarte id="sk-rest" nr="4" titel="Rest und Antwort mit True oder False">
-
-```python
-def passt(breite):
-    if breite <= 80:
-        return True
-    else:
-        return False
-
-print(7 % 2)
-if passt(60):
-    print("Passt durch die Tür")
-```
-
-- Ausgabe: `1`, `Passt durch die Tür`.
-- `%` ist der Rest beim Teilen.
-- In jedem Zweig steht ein `return`.
-- Der Aufruf darf direkt in der Bedingung stehen, auch in einer anderen Funktion.
-
-</Syntaxkarte>
-
-<Video name="v08-beispiel" titel="Vorgerechnet: Fingerspiel" fehlt="Video folgt.">
-
-Vorgerechnet: Fingerspiel. Den Plan von `sieger` musst du nicht zeichnen. Die Frage am Ende probierst du mit dem Programm darunter aus. Untertitel sind eingeschaltet (Deutsch).
-
-</Video>
-
-```python data-stdin="2\n3"
-def ist_gerade(n):
-    if n % 2 == 0:
-        return True
-    else:
-        return False
-
-def sieger(summe):
-    if ist_gerade(summe):
-        return "Anna"
-    else:
-        return "Ben"
-
-anna = int(input("Finger von Anna: "))
-ben = int(input("Finger von Ben: "))
-wer = sieger(anna + ben)
-print("Sieger:", wer)
-```
-
-</Station>
-
-<Station id="a-schilder" titel="Schilder sortieren" teil="A" art="anwenden" sterne="3">
-
-<p class="l-task__intro">Unter jedem Paket klebt ein Schild mit einer Zahl. <code class="k-i">lies()</code> liest sie, aber als Text.</p>
-
-<Aufgabe art="code" id="r-1" data-mode="programm">
-
-<div class="a-task__text">
-
-**Auftrag:** Schreib `ist_gerade(zahl)` und bring jedes Paket mit gerader Zahl mit `hochlegen()` eine Reihe nach oben. Die anderen bleiben liegen.
-
-</div>
-
-<Roboter welt="labor/r-1.a.welt.txt labor/r-1.b.welt.txt" />
-
-<Editor datei="labor/r-1.vorlage.py" aria-label="Python-Code: Schilder sortieren" />
-
-<Python rolle="tests" datei="labor/r-1.tests.py" />
-
-<Python rolle="solution" datei="labor/r-1.solution.py" />
-
-<Tipps>
-
-1. Lies nur dort, wo ein Paket liegt. Ohne Schild liefert `lies()` leeren Text.
-2. Was `lies()` liefert, musst du erst in eine Zahl umwandeln.
-3. Gerüst: `ist_gerade` mit `if`, `else` und zwei `return`. In der Schleife nach `vor()` erst `if paket_da():`, darin eingerückt ein zweites `if` mit deiner Funktion.
-
-</Tipps>
-
-</Aufgabe>
-
-</Station>
-
-<Station id="t-5" titel="Gerecht teilen" teil="A" art="anwenden" sterne="2">
-
-<p class="l-task__intro">Dein eigenes Programm, ohne Plan.</p>
-
-<Aufgabe art="code" id="tr-5" data-mode="programm" data-inputs="14|4">
-
-<div class="a-task__text">
-
-**Auftrag:** Lies die Zahl der Kekse und der Personen ein und gib aus, wie viele ganze Kekse jede Person bekommt und wie viele übrig bleiben. In der letzten Zeile steht `Es geht auf` oder `Es geht nicht auf`. Das entscheidet deine Funktion `geht_auf(kekse, personen)` mit `True` oder `False`.
-
-Beispiel: Aus 14 und 4 wird `Jede Person bekommt 3, übrig bleiben 2` und darunter `Es geht nicht auf`.
-
-</div>
-
-<Editor datei="labor/tr-5.vorlage.py" aria-label="Python-Code: Gerecht teilen" />
-
-<Python rolle="tests" datei="labor/tr-5.tests.py" />
-
-<Python rolle="solution" datei="labor/tr-5.solution.py" />
-
-<Tipps>
-
-1. Ganze Kekse je Person: `int(kekse / personen)`. Was übrig bleibt, sagt dir der Rest.
-2. Es geht auf, wenn der Rest 0 ist. Deine Funktion rufst du direkt hinter `if` auf.
-3. Gerüst: oben `def geht_auf(kekse, personen):` mit `if`, `else` und zwei `return`. Darunter zweimal einlesen, rechnen, ausgeben, dann `if geht_auf(...)`.
-
-</Tipps>
-
-</Aufgabe>
-
-</Station>
-
-<Station id="a-check" titel="Prüf dich: Programmieren" teil="A" art="ueben">
-
-<Quiz id="v08-p">
-
-<Frage id="typ-vergleich" typ="mc" punkte="3" titel="Typ eines Vergleichs">
-
-Welchen Datentyp hat der Ausdruck `5 > 3`?
-
-- [x] `bool`
-- `int`
-- `str`
-- `float`
-
-<Erklaerung>
-
-Jeder Vergleich ergibt `True` oder `False`, und das ist ein `bool`.
-
-</Erklaerung>
-
-</Frage>
-
-<Frage id="eingabe-ist-text" typ="output" punkte="3" antwort="44" titel="Eingabe ist Text">
-
-Die Eingabe ist 4. Was gibt das Programm aus?
-
-```python class="k-code" data-run="nach-antwort" data-stdin="4"
-x = input()
-print(x + x)
-```
-
-<Erklaerung>
-
-`input` liefert den Text `"4"`. Text plus Text wird aneinandergehängt: `44`. Mit `int(input())` wäre es 8.
-
-</Erklaerung>
-
-</Frage>
-
-<Frage id="gleicher-name" typ="output" punkte="4" antwort="10" titel="Gleicher Name, zwei Plätze">
-
-Was gibt das Programm aus?
-
-```python class="k-code" data-run="nach-antwort"
-def f(x):
-    x = x + 1
-    return x
-
-x = 10
-y = f(x)
-print(x)
-```
-
-<Erklaerung>
-
-Das `x` in der Funktion ist ein eigener Platz. Draußen bleibt `x` bei 10, in `y` steht 11.
-
-</Erklaerung>
-
-</Frage>
-
-<Frage id="funktion-ruft-funktion" typ="output" punkte="4" antwort="ungerade" titel="Funktion ruft Funktion">
-
-Was gibt das Programm aus?
-
-```python class="k-code" data-run="nach-antwort"
-def ist_gerade(n):
-    if n % 2 == 0:
-        return True
-    else:
-        return False
-
-def meldung(n):
-    if ist_gerade(n):
-        return "gerade"
-    else:
-        return "ungerade"
-
-print(meldung(9))
-```
-
-<Erklaerung>
-
-`ist_gerade(9)` rechnet `9 % 2`: Der Rest ist 1, nicht 0, also `False`. Also gibt `meldung` den Text `ungerade` zurück.
-
-</Erklaerung>
-
-</Frage>
-
-</Quiz>
-
-<Video name="v08-python" titel="Zum Nachschauen: Text, umwandeln, Namen, Rest" fehlt="Video folgt.">
-
-Zum Nachschauen: die vier Karten von heute in einem Video. Untertitel sind eingeschaltet (Deutsch).
-
-</Video>
-
-**Und jetzt gegeneinander:** Bei [Lichtspur](../werkzeuge/lichtspur.html) fährt deine Funktion gegen andere Programme. Freiwillig, allein oder zu zweit.
-
-</Station>
-
-<Station id="a-schraube" titel="Schraube in 3D" teil="B" art="anwenden" sterne="2">
-
-<p class="l-task__intro">Deine Funktion gibt diesmal einen Körper zurück.</p>
-
-<Aufgabe art="code" id="w-3d" data-mode="code" data-files="../assets/py/bauteil3d.py" data-timeout="10000">
-
-<div class="a-task__text">
-
-Eine Schraube hat unten einen Kopf, darauf steht der Schaft. Der Kopf ist doppelt so breit wie der Schaft und so hoch, wie der Schaft breit ist.
-
-**Auftrag:** Schreib `schraube(d, l)` nach dem Plan, `d` ist der Durchmesser des Schafts, `l` seine Länge.
-
-- `zylinder(durchmesser, laenge)` baut einen Zylinder.
-- `verschiebe(körper, dx, dy, dz)` gibt den verschobenen Körper zurück, `dz` geht nach oben.
-- `vereinige(a, b)` fügt zwei Körper zusammen.
-
-<Plan titel="Schraube, Funktion">
-
-```text
-Funktion: schraube(d, l)
-kopf = Zylinder, Durchmesser 2 * d, Länge d
-schaft = Zylinder, Durchmesser d, Länge l, um d nach oben gesetzt
-Rückgabe: Kopf und Schaft vereinigt
-```
-
-</Plan>
-
-</div>
-
-<Editor datei="labor/w-3d.vorlage.py" aria-label="Python-Code: Schraube" />
-
-<Python rolle="tests" datei="labor/w-3d.tests.py" />
-
-<Python rolle="solution" datei="labor/w-3d.solution.py" />
-
-<Tipps>
-
-1. Jede Zeile des Plans wird eine Zeile in der Funktion, eingerückt. Zwei Zylinder: ein dicker flacher für den Kopf, ein dünner langer für den Schaft. Wie breit und wie hoch ist der Kopf, ausgedrückt in `d`?
-2. Der Schaft würde im Kopf stecken. Setz ihn mit `verschiebe(…, 0, 0, d)` um die Kopfhöhe nach oben.
-3. Die Funktion endet mit `return vereinige(kopf, schaft)`. Nicht `zeige` in der Funktion: Das Hauptprogramm zeigt.
-
-</Tipps>
-
-</Aufgabe>
-
-<details class="k-deep">
-<summary>Läuft die 3D-Vorschau nicht? Dieselbe Übung ohne 3D</summary>
-
-<Aufgabe art="code" id="w-bezeichnung" titel="Schraubenbezeichnung" data-count="0" data-mode="programm" data-inputs="10|40">
-
-<div class="a-task__text">
-
-Eingelesen werden Durchmesser und Länge einer Schraube in mm (ganze Zahlen). Eine Funktion `bezeichnung(d, l)` gibt die Bezeichnung zurück, zum Beispiel `M10 x 40`. Ausgegeben wird sie. Leerzeichen und Groß/klein sind egal.
-
-<Plan titel="Bezeichnung, Hauptprogramm">
-
-```text
-Eingabe: durchmesser
-Eingabe: laenge
-Ausgabe: bezeichnung(durchmesser, laenge)
-```
-
-</Plan>
-
-<Plan titel="Bezeichnung, Funktion">
-
-```text
-Funktion: bezeichnung(d, l)
-Rückgabe: "M" + str(d) + " x " + str(l)
-```
-
-</Plan>
-
-</div>
-
-<Editor datei="labor/w-bezeichnung.vorlage.py" aria-label="Python-Code: Schraubenbezeichnung" />
-
-<Python rolle="tests" datei="labor/w-bezeichnung.tests.py" />
-
-<Python rolle="solution" datei="labor/w-bezeichnung.solution.py" />
-
-<Tipps>
-
-1. Was geht in die Funktion hinein, was kommt heraus? Das sind die Parameter und der Rückgabewert.
-2. Die Bezeichnung ist Text mit `+` zusammengesetzt. Die Zahlen müssen zuerst Text werden.
-3. Die Funktion gibt mit `return` zurück, `print` steht im Hauptprogramm. Meldet Python `TypeError`, hängt ein `+` Text und Zahl zusammen.
-
-</Tipps>
-
-</Aufgabe>
-
-</details>
-
-</Station>
-
-<Station id="t-2" titel="Gerade Zahlen zählen" teil="B" art="ueben" sterne="2">
+- Ausgabe: `2`, `0`, `Geht auf`.
+- `a % b` ist der Rest, der beim Teilen von `a` durch `b` übrig bleibt.
+- Ist der Rest 0, geht die Teilung auf.
+- Eine Funktion kann eine Frage mit `True` oder `False` beantworten. Dann muss jeder Weg durch die Funktion etwas zurückgeben.
+
+</Kurz>
 
 <p class="l-task__intro">Klausurform „Plan in Code übertragen“: Schreib das Programm wie auf Papier, ohne Ausführen. Dann gib ab und vergleiche.</p>
 
@@ -715,34 +208,85 @@ Rückgabe: antwort
 
 </Station>
 
-<Station id="t-4" titel="Schaltjahr" teil="B" art="anwenden" sterne="3">
+<Station id="a-schilder" titel="Schilder sortieren" sterne="2">
 
-<p class="l-task__intro">Ohne Plan. Hier helfen dir <code class="k-i">and</code>, <code class="k-i">or</code> oder mehrere Fragen nacheinander. Zeichne zuerst auf Papier.</p>
+<p class="l-task__intro">Unter jedem Paket klebt ein Schild mit einer Zahl. Der Kursbefehl <code class="k-i">lies()</code> liest sie, aber als Text.</p>
 
-<Aufgabe art="code" id="tr-4" data-mode="programm" data-inputs="2024">
+<Aufgabe art="code" id="r-1" data-mode="programm">
 
 <div class="a-task__text">
 
-Ein Jahr ist ein Schaltjahr, wenn es durch 4 teilbar ist. Durch 100 teilbare Jahre sind aber keine, durch 400 teilbare dann doch wieder.
+`ist_gerade(zahl)` kennst du aus [Gerade Zahlen zählen](#t-2). In der Vorlage steht die Funktion fertig, nur kürzer geschrieben: Der Vergleich `zahl % 2 == 0` ergibt selbst schon `True` oder `False`. Auch `hochlegen()` ist fertig.
 
-**Auftrag:** Lies ein Jahr ein und gib aus, zum Beispiel `2024 ist ein Schaltjahr` oder `2023 ist kein Schaltjahr`. Schreib dafür zwei Funktionen, die mit `True` oder `False` antworten:
-
-- `ist_teilbar(zahl, teiler)`: Geht die Zahl ohne Rest durch den Teiler?
-- `ist_schaltjahr(jahr)`: benutzt `ist_teilbar`.
+**Auftrag:** Bring jedes Paket mit gerader Zahl mit `hochlegen()` eine Reihe nach oben. Die anderen bleiben liegen.
 
 </div>
 
-<Editor datei="labor/tr-4.vorlage.py" aria-label="Python-Code: Schaltjahr" />
+<Roboter welt="labor/r-1.a.welt.txt labor/r-1.b.welt.txt" />
 
-<Python rolle="tests" datei="labor/tr-4.tests.py" />
+<Editor datei="labor/r-1.vorlage.py" aria-label="Python-Code: Schilder sortieren" />
 
-<Python rolle="solution" datei="labor/tr-4.solution.py" />
+<Python rolle="tests" datei="labor/r-1.tests.py" />
+
+<Python rolle="solution" datei="labor/r-1.solution.py" />
 
 <Tipps>
 
-1. `ist_gerade` aus [Rest, True und False](#a-rest) ist `ist_teilbar` mit dem Teiler 2: Der Rest beim Teilen durch den Teiler muss 0 sein.
-2. Die Regel in dieser Reihenfolge: durch 400, dann durch 100, dann durch 4.
-3. Zeichne drei Rauten untereinander: durch 400? durch 100? durch 4? Jeder Ausgang setzt `antwort` auf `True` oder `False`, am Ende steht die Rückgabe `antwort`. Im Code darfst du in jedem Zweig gleich `return` schreiben.
+1. Lies nur dort, wo ein Paket liegt. Ohne Schild liefert `lies()` leeren Text.
+2. Was `lies()` liefert, musst du erst in eine Zahl umwandeln.
+3. Gerüst: In der Schleife nach `vor()` erst `if paket_da():`, darin eingerückt ein zweites `if` mit `ist_gerade` und darin `hochlegen()`.
+
+</Tipps>
+
+</Aufgabe>
+
+**Und jetzt gegeneinander:** Bei [Lichtspur](../werkzeuge/lichtspur.html) fährt deine Funktion gegen andere Programme. Freiwillig, allein oder zu zweit.
+
+</Station>
+
+<Station id="a-schraube" titel="Schraube" sterne="2">
+
+<Aufgabe art="code" id="d-1" data-mode="code" data-files="../assets/py/bauteil3d.py" data-timeout="10000">
+
+<div class="a-task__text">
+
+Eine Schraube hat unten einen Kopf, darauf steht der Schaft. Der Kopf ist doppelt so breit wie der Schaft und so hoch, wie der Schaft breit ist.
+
+**Auftrag:** Schreib `schraube(d, l)` nach dem Plan: `d` ist der Durchmesser des Schafts, `l` seine Länge, in mm. Die Funktion gibt die Schraube als ein Teil zurück. Die zwei `setze`-Zeilen in der Vorlage stellen damit zwei Schrauben auf.
+
+<Zielbild datei="v08-d-1" titel="So soll es aussehen" alt="Zwei Schrauben nebeneinander, die linke größer, beide mit dem Kopf unten" />
+
+Das sind Kursbefehle, kein normales Python:
+
+- `zylinder(durchmesser, laenge)` ist ein Zylinder.
+- `verschiebe(teil, dx, dy, dz)` gibt das verschobene Teil zurück, `dz` geht nach oben.
+- `vereinige(a, b)` macht aus zwei Teilen eines.
+- `setze(teil, x, y, z)` stellt ein Teil an die Stelle x, y, z. `zeige()` zeigt alles, was steht.
+
+<Plan titel="Schraube, Funktion">
+
+```text
+Funktion: schraube(d, l)
+kopf = Zylinder, Durchmesser 2 * d, Länge d
+schaft = Zylinder, Durchmesser d, Länge l, um d nach oben gesetzt
+Rückgabe: Kopf und Schaft vereinigt
+```
+
+</Plan>
+
+</div>
+
+<Editor datei="labor/d-1.vorlage.py" aria-label="Python-Code: Schraube" />
+
+<Python rolle="tests" datei="labor/d-1.tests.py" />
+
+<Python rolle="solution" datei="labor/d-1.solution.py" />
+
+<Tipps>
+
+1. Jede Zeile des Plans wird eine Zeile in der Funktion, eingerückt. Welche zwei Zylinder brauchst du?
+2. Ohne Verschieben steckt der Schaft im Kopf. `verschiebe` gibt ein neues Teil zurück, das du speichern musst. Meldet Python, `setze()` brauche zuerst ein Bauteil? Dann gibt deine Funktion noch nichts zurück.
+3. Gerüst: `def schraube(d, l):`, darin `kopf = zylinder(…)`, `schaft = verschiebe(zylinder(…), 0, 0, …)` und zum Schluss `return vereinige(kopf, schaft)`.
 
 </Tipps>
 
@@ -750,7 +294,102 @@ Ein Jahr ist ein Schaltjahr, wenn es durch 4 teilbar ist. Durch 100 teilbare Jah
 
 </Station>
 
-<Roboterauftrag id="roboter-1" titel="Wegweiser" sterne="3">
+<Station id="a-pruefziffer" titel="Artikelnummer prüfen" sterne="2">
+
+<p class="l-task__intro">Die Prüfziffer aus der Theorie, verkleinert: Die vier Ziffern zählen abwechselnd mal 1 und mal 3.</p>
+
+<Aufgabe art="code" id="p-1" data-mode="programm" data-inputs="1|2|3|4|8">
+
+<div class="a-task__text">
+
+Eine Artikelnummer hat vier Ziffern und eine Prüfziffer. Die Funktion `pruefziffer(a, b, c, d)` steht schon da. Sie rechnet aus den vier Ziffern, welche Prüfziffer dazugehört. Deine Funktion ruft sie auf, denn eine Funktion darf eine andere aufrufen.
+
+**Auftrag:**
+
+- Schreib die Funktion `ist_gueltig(a, b, c, d, p)` nach dem Plan.
+- Lies darunter die vier Ziffern und dann die Prüfziffer `p` ein, jede einzeln.
+- Gib eine Meldung mit dem Wort `gültig` oder `ungültig` aus, zum Beispiel `Die Artikelnummer ist gültig`. Die Antwort dazu kommt von `ist_gueltig`.
+
+Probe: 1, 2, 3, 4 mit Prüfziffer 8 ist gültig. 2, 1, 3, 4 mit Prüfziffer 8 ist ungültig, der Dreher fällt auf.
+
+<Plan titel="ist_gueltig, Funktion">
+
+```text
+Funktion: ist_gueltig(a, b, c, d, p)
+Entscheidung: pruefziffer(a, b, c, d) == p?
+  ja:
+    antwort = True
+  nein:
+    antwort = False
+Rückgabe: antwort
+```
+
+</Plan>
+
+</div>
+
+<Editor datei="labor/p-1.vorlage.py" aria-label="Python-Code: Artikelnummer prüfen" />
+
+<Python rolle="tests" datei="labor/p-1.tests.py" />
+
+<Python rolle="solution" datei="labor/p-1.solution.py" />
+
+<Tipps>
+
+1. Der Plan ist gebaut wie der von `ist_gerade` in [Gerade Zahlen zählen](#t-2): eine Raute, in jedem Zweig eine Antwort, am Ende die Rückgabe.
+2. In der Raute steht ein Aufruf der anderen Funktion. Was sie zurückgibt, vergleichst du mit `p`.
+3. Gerüst: unter `pruefziffer` erst `def ist_gueltig(a, b, c, d, p):`, darunter ohne Einrückung fünfmal `int(input(...))`, dann `if ist_gueltig(a, b, c, d, p):` mit `else` und je einer Meldung.
+
+</Tipps>
+
+</Aufgabe>
+
+<Video name="v08-beispiel" titel="Vorgerechnet: Fingerspiel" fehlt="Video folgt.">
+
+Vorgerechnet: Fingerspiel. Auch dort ruft eine Funktion eine andere auf. Den Plan von `sieger` und die Aufgabe am Ende des Films brauchst du auf dieser Seite nicht. Untertitel sind eingeschaltet (Deutsch).
+
+</Video>
+
+</Station>
+
+<Station id="a-mauer" titel="Mauer im Verband" sterne="3">
+
+<p class="l-task__intro">Bei einer Mauer im Verband liegen die Fugen nicht übereinander. Darum ist jede zweite Reihe um einen halben Stein versetzt.</p>
+
+<Aufgabe art="code" id="d-2" data-mode="programm" data-files="../assets/py/bauteil3d.py" data-timeout="10000" data-inputs="5">
+
+<div class="a-task__text">
+
+**Auftrag:** Lies ein, wie viele Reihen die Mauer bekommt, und bau sie.
+
+<Zielbild datei="v08-d-2" titel="So sieht sie mit 5 Reihen aus" alt="Mauer aus Steinen in fünf Reihen, jede zweite Reihe um einen halben Stein nach rechts versetzt" />
+
+- `quader(38, 18, 13)` ist ein Stein: 38 mm breit, 18 mm tief, 13 mm hoch. Beim Hinstellen mit `setze` sind x und y seine Mitte, z ist seine Unterseite.
+- Jede Reihe hat 6 Steine. Von Mitte zu Mitte sind es 40 mm, y bleibt 0.
+- Jede Reihe liegt 15 mm höher als die darunter: 13 mm Stein und 2 mm Fuge.
+- In der untersten Reihe steht der erste Stein bei x = 0. Die zweite, vierte, sechste Reihe und so weiter sind um 20 mm nach rechts versetzt.
+
+</div>
+
+<Editor datei="labor/d-2.vorlage.py" aria-label="Python-Code: Mauer im Verband" />
+
+<Python rolle="tests" datei="labor/d-2.tests.py" />
+
+<Python rolle="solution" datei="labor/d-2.solution.py" />
+
+<Tipps>
+
+1. Bau zuerst nur eine Reihe, dann mehrere übereinander. Welche Reihen sind versetzt, wenn du unten mit 0 zu zählen beginnst?
+2. Die versetzten Reihen haben die Nummern 1, 3, 5. Was haben diese Zahlen gemeinsam, und wie erkennt dein Programm das?
+3. Gerüst: Eine Funktion `reihe(nummer)` setzt zuerst `versatz` auf 0 oder, bei ungerader Nummer, auf 20. Dann stellt sie in einer Schleife die 6 Steine auf. Darunter ruft eine zweite Schleife `reihe` für jede Nummer auf, am Ende `zeige()`.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="roboter-1" titel="Wegweiser" sterne="3">
 
 <p class="l-task__intro">Schilder im Lager sagen dem Roboter, wo es langgeht.</p>
 
@@ -784,9 +423,45 @@ Im Lager stehen Schilder mit `links`, `rechts` und `halt`. Unterwegs liegt ein P
 
 </Aufgabe>
 
-</Roboterauftrag>
+</Station>
 
-<Roboterauftrag id="roboter-2" titel="Kacheln mit Rest" sterne="4">
+<Station id="t-7" titel="Wecker" sterne="4">
+
+<p class="l-task__intro">Rechne alles in Minuten, dann zurück in Stunden und Minuten.</p>
+
+<Aufgabe art="code" id="tr-7" data-mode="programm" data-inputs="6|30|35">
+
+<div class="a-task__text">
+
+Eine Uhr soll nach einer Dauer wecken. Eingelesen werden die Startstunde (0 bis 23), die Startminute (0 bis 59) und die Dauer in Minuten (ganze Zahlen). Ausgegeben wird die Weckzeit in der letzten Zeile in der Form `Wecker: 07:05`, mit zwei Stellen für Stunde und Minute. Die Zeit läuft über Mitternacht weiter: Nach 23:59 kommt 00:00. Schreib dafür eine Funktion `zweistellig(zahl)`, die die Zahl als Text mit zwei Stellen zurückgibt: aus 7 wird `07`, aus 35 wird `35`. Beispiel: 6, 30 und 35 ergeben `Wecker: 07:05`.
+
+</div>
+
+<Editor datei="labor/tr-7.vorlage.py" aria-label="Python-Code: Wecker" />
+
+<Python rolle="tests" datei="labor/tr-7.tests.py" />
+
+<Python rolle="solution" datei="labor/tr-7.solution.py" />
+
+<Tipps>
+
+1. Rechne zuerst alles in Minuten: Stunde mal 60 plus Minute plus Dauer.
+2. Die Minuten der Weckzeit sind der Rest beim Teilen durch 60. Die Stunden sind `int(gesamt / 60)`, und davon der Rest beim Teilen durch 24.
+3. Ist eine Zahl kleiner als 10, gibt die Funktion `"0" + str(zahl)` zurück, sonst `str(zahl)`. Den Text setzt du mit `+` zusammen.
+
+</Tipps>
+
+</Aufgabe>
+
+<Video name="v08-python" titel="Zum Nachschauen: Text, umwandeln, Namen, Rest" fehlt="Video folgt.">
+
+Zum Nachschauen: Text, Umwandeln, Namen und der Rest in einem Video. Die vier „Karten“ aus dem Film heißen hier „Kurz erklärt“. Untertitel sind eingeschaltet (Deutsch).
+
+</Video>
+
+</Station>
+
+<Station id="roboter-2" titel="Kacheln mit Rest" sterne="4">
 
 <p class="l-task__intro">Der Boden bekommt schräge Streifen in drei Farben.</p>
 
@@ -824,166 +499,6 @@ Schreib dafür eine Funktion, die zu einer Zahl die Farbe zurückgibt. Wo das La
 
 </Aufgabe>
 
-</Roboterauftrag>
-
-<Extra id="a-pruefziffer" titel="Prüfziffer als Funktion" sterne="2">
-
-<p class="l-task__intro">Der Strichcode, verkleinert: vier Ziffern mit den Faktoren 1, 3, 1, 3 und eine Prüfziffer. Die Funktion <code class="k-i">pruefziffer</code> steht schon da.</p>
-
-<Aufgabe art="code" id="w-ist-gueltig" data-mode="code">
-
-<div class="a-task__text">
-
-**Auftrag:** Schreib die Funktion `ist_gueltig(a, b, c, d, p)` nach dem Plan. Sie ruft `pruefziffer` auf und gibt `True` zurück, wenn das Ergebnis gleich `p` ist, sonst `False`. Beispiele: `ist_gueltig(1, 2, 3, 4, 8)` ist `True`, und `ist_gueltig(2, 1, 3, 4, 8)` ist `False`: Der Dreher der ersten zwei Ziffern fällt auf.
-
-<Plan titel="ist_gueltig, Funktion">
-
-```text
-Funktion: ist_gueltig(a, b, c, d, p)
-Entscheidung: Prüfziffer == p?
-  ja:
-    antwort = True
-  nein:
-    antwort = False
-Rückgabe: antwort
-```
-
-</Plan>
-
-</div>
-
-<Editor datei="labor/w-ist-gueltig.vorlage.py" aria-label="Python-Code: Code gültig?" />
-
-<Python rolle="tests" datei="labor/w-ist-gueltig.tests.py" />
-
-<Python rolle="solution" datei="labor/w-ist-gueltig.solution.py" />
-
-<Tipps>
-
-1. Der Plan ist wie bei `ist_gerade`: eine Raute, in jedem Zweig wird `antwort` gesetzt, am Ende steht die Rückgabe.
-2. Die Bedingung der Raute ist ein Aufruf der anderen Funktion, verglichen mit `p`: `pruefziffer(a, b, c, d) == p`.
-3. Schreib die Funktion unter `pruefziffer` und probier sie in der Vorlage mit zwei `print`-Zeilen aus.
-
-</Tipps>
-
-</Aufgabe>
-
-</Extra>
-
-<Extra id="t-6" titel="Bonuskarte im Café" sterne="3">
-
-<p class="l-task__intro">In der Schleife stehen mehrere Fragen. Überleg, welche zuerst kommt.</p>
-
-<Aufgabe art="code" id="tr-6" data-mode="programm" data-inputs="10">
-
-<div class="a-task__text">
-
-In einem Café kostet ein Kaffee 2.50 Euro. Jeder fünfte Kaffee ist gratis, und bei jedem zehnten gibt es zum Gratiskaffee noch ein Stück Kuchen. Schreib eine Funktion `ist_teilbar(zahl, teiler)`, die `True` oder `False` zurückgibt. Eingelesen wird die Zahl der Kaffees. Ausgegeben werden in einer Zeile die Kosten mit zwei Nachkommastellen, die Zahl der Gratiskaffees und die Zahl der Kuchenstücke, in dieser Reihenfolge, etwa `Kosten: 20.00 Euro, gratis: 2, Kuchen: 1`. Den Satz darfst du anders formulieren. Beispiel: 10 führt zu dieser Zeile.
-
-</div>
-
-<Editor datei="labor/tr-6.vorlage.py" aria-label="Python-Code: Bonuskarte im Café" />
-
-<Python rolle="tests" datei="labor/tr-6.tests.py" />
-
-<Python rolle="solution" datei="labor/tr-6.solution.py" />
-
-<Tipps>
-
-1. Geh die Kaffees mit `for` von 1 bis n durch. Jeder Kaffee ist entweder gratis oder bezahlt.
-2. Der zehnte ist auch ein fünfter. Die Frage nach der 10 muss deshalb vor der Frage nach der 5 stehen.
-3. Drei Fälle: durch 10 teilbar (gratis und Kuchen), sonst durch 5 teilbar (gratis), sonst bezahlt. Die Kosten gibst du mit `:.2f` aus.
-
-</Tipps>
-
-</Aufgabe>
-
-</Extra>
-
-<Extra id="t-7" titel="Wecker" sterne="4">
-
-<p class="l-task__intro">Rechne alles in Minuten, dann zurück in Stunden und Minuten.</p>
-
-<Aufgabe art="code" id="tr-7" data-mode="programm" data-inputs="6|30|35">
-
-<div class="a-task__text">
-
-Eine Uhr soll nach einer Dauer wecken. Eingelesen werden die Startstunde (0 bis 23), die Startminute (0 bis 59) und die Dauer in Minuten (ganze Zahlen). Ausgegeben wird die Weckzeit in der letzten Zeile in der Form `Wecker: 07:05`, mit zwei Stellen für Stunde und Minute. Die Zeit läuft über Mitternacht weiter: Nach 23:59 kommt 00:00. Schreib dafür eine Funktion `zweistellig(zahl)`, die die Zahl als Text mit führender Null zurückgibt. Beispiel: 6, 30 und 35 ergeben `Wecker: 07:05`.
-
-</div>
-
-<Editor datei="labor/tr-7.vorlage.py" aria-label="Python-Code: Wecker" />
-
-<Python rolle="tests" datei="labor/tr-7.tests.py" />
-
-<Python rolle="solution" datei="labor/tr-7.solution.py" />
-
-<Tipps>
-
-1. Rechne zuerst alles in Minuten: Stunde mal 60 plus Minute plus Dauer.
-2. Die Minuten der Weckzeit sind der Rest beim Teilen durch 60. Die Stunden sind `int(gesamt / 60)`, und davon der Rest beim Teilen durch 24.
-3. Ist eine Zahl kleiner als 10, gibt die Funktion `"0" + str(zahl)` zurück, sonst `str(zahl)`. Den Text setzt du mit `+` zusammen.
-
-</Tipps>
-
-</Aufgabe>
-
-</Extra>
-
-<Extra id="kn-1" titel="Quersumme Ziffer für Ziffer" sterne="3">
-
-<Aufgabe art="code" id="k-1" data-mode="programm" data-inputs="1234">
-
-<div class="a-task__text">
-
-Die Quersumme einer Zahl ist die Summe ihrer Ziffern, 1234 ergibt 1 + 2 + 3 + 4 = 10. Eingelesen wird eine ganze Zahl von 0 bis 99999. Eine Funktion `quersumme(n)` gibt die Quersumme zurück. Ausgegeben wird zum Beispiel `Quersumme: 10`. Geprüft wird die Zahl in einer Zeile mit dem Wort Quersumme, der Satz darf anders lauten. Die letzte Ziffer einer Zahl bekommst du mit `n % 10`, die Zahl ohne ihre letzte Ziffer mit `int(n / 10)`.
-
-</div>
-
-<Editor datei="labor/k-1.vorlage.py" aria-label="Python-Code: Quersumme Ziffer für Ziffer" />
-
-<Python rolle="tests" datei="labor/k-1.tests.py" />
-
-<Python rolle="solution" datei="labor/k-1.solution.py" />
-
-<Tipps>
-
-1. Zeichne 1234 auf: Welche Ziffer fällt zuerst heraus, und was bleibt übrig?
-2. `n % 10` ist die letzte Ziffer, der Rest beim Teilen durch 10. Probier es mit 1234 von Hand.
-3. Die Schleife läuft, solange noch eine Ziffer da ist (`n > 0`). `summe` steht vor der Schleife.
-
-</Tipps>
-
-</Aufgabe>
-
-</Extra>
-
-<Extra id="kn-2" titel="Vollkommene Zahlen" sterne="3">
-
-<Aufgabe art="code" id="k-2" data-mode="programm" data-inputs="30">
-
-<div class="a-task__text">
-
-Eine Zahl ist vollkommen, wenn die Summe ihrer Teiler (ohne sie selbst) die Zahl ergibt. 6 hat die Teiler 1, 2 und 3: 1 + 2 + 3 ist 6. Eingelesen wird eine Grenze (höchstens 100). Ausgegeben werden alle vollkommenen Zahlen von 2 bis zur Grenze, je eine in einer Zeile. Dafür schreibst du `ist_teilbar(zahl, teiler)` und `teilersumme(n)`, die `ist_teilbar` aufruft. Beispiel: Die Grenze 30 ergibt 6 und 28.
-
-</div>
-
-<Editor datei="labor/k-2.vorlage.py" aria-label="Python-Code: Vollkommene Zahlen" />
-
-<Python rolle="tests" datei="labor/k-2.tests.py" />
-
-<Python rolle="solution" datei="labor/k-2.solution.py" />
-
-<Tipps>
-
-1. Teste von Hand: Die Teiler von 28 sind 1, 2, 4, 7 und 14.
-2. Die Funktion `teilersumme` summiert alle Teiler von 1 bis zur Hälfte von `n`. Kein Teiler ist größer als die Hälfte.
-3. Die Hauptschleife fragt `teilersumme(kandidat) == kandidat`.
-
-</Tipps>
-
-</Aufgabe>
-
-</Extra>
+</Station>
 
 </Labor>

@@ -246,7 +246,7 @@ async function anmelden(context, userId, name) {
 }
 
 async function main() {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'msedge' }));
   const zeigeStand = {};
   try {
     for (const g of GERAETE) {
@@ -575,7 +575,7 @@ async function main() {
       pruefe(antwort && antwort.anzeigename === 'Mia Muster', 'Anzeigename gesetzt');
       await page.click('[data-wb="teilen"]');
       await page.waitForFunction(() => /Link erstellen/.test(document.getElementById('wb-teilen-koerper').textContent));
-      pruefe(/Lösungen von Aufgaben für zu Hause/.test(await page.locator('#wb-teilen-koerper').innerText()), 'Hinweis zu den Lösungen für zu Hause steht im Dialog');
+      pruefe(/keine Lösungen von Kursaufgaben/.test(await page.locator('#wb-teilen-koerper').innerText()), 'Hinweis zu den Lösungen steht im Dialog');
       await page.click('#wb-teilen-koerper button:has-text("Link erstellen")');
       await page.waitForSelector('#wb-linkfeld');
       const link = await page.inputValue('#wb-linkfeld');

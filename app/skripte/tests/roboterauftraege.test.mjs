@@ -1,4 +1,4 @@
-/* Roboteraufträge (<Roboterauftrag>, freiwillig, Gruppe „Roboterwelt“): je Termin mindestens zwei, richtig aufgebaut,
+/* Roboteraufträge (<Station id="roboter-N">): je Termin mindestens zwei, richtig aufgebaut,
    nur mit dem Stoff und den Kursbefehlen bis zu diesem Termin, Lösung besteht, Vorlage und falsche Fassungen nicht.
    Beim Schreiben:  ROBOTER_TERMIN=05 node --test skripte/tests/roboterauftraege.test.mjs  (nur ein Termin). */
 import { test } from 'node:test';
@@ -83,7 +83,7 @@ for (const v of lehrTermine.filter((x) => !NUR || x === 'v' + NUR)) {
   const termin = Number(v.slice(1));
   const ordner = path.join(INHALTE, v);
   const text = lies(path.join(ordner, 'labor.mdx'));
-  const auftraege = [...text.matchAll(/<Roboterauftrag\b([^>]*)>([\s\S]*?)<\/Roboterauftrag>/g)].map((m) => ({ kopf: m[1], rumpf: m[2], nr: (/id="roboter-(\d)"/.exec(m[1]) || [])[1] }));
+  const auftraege = [...text.matchAll(/<Station(?= id="roboter-)([^>]*)>([\s\S]*?)<\/Station>/g)].map((m) => ({ kopf: m[1], rumpf: m[2], nr: (/id="roboter-(\d)"/.exec(m[1]) || [])[1] }));
 
   test(`Roboterwelt Termin ${v.slice(1)}: mindestens zwei Aufträge, vollständig aufgebaut`, () => {
     assert.ok(auftraege.length >= 2, `${auftraege.length} Aufträge`);

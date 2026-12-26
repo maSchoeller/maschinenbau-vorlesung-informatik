@@ -219,7 +219,7 @@ lektionen:
   - nr: V14
     titel: "Wem glaubst du? KI prüfen, Listen zählen, eine Welle bauen"
     kurz: "KI prüfen, Listen, Welle"
-    hook: "Eine Welle aus einer Liste"
+    hook: "Eine Welle aus zwei Listen"
     python: ["for i in range(len(liste)):", "Zählliste", "Liste als Parameter einer Funktion", "sum, min, max"]
     semester: 2
     lerneinheit: v14-ki-pruefen-und-listen.html

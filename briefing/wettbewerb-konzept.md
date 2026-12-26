@@ -172,7 +172,7 @@ Jede Challenge braucht rund 30 Minuten. Das 1. Semester hat keinen Puffer, bei d
 | Termin | Was nach Hause wandert | Noch offen |
 |---|---|---|
 | 06 | „Säulenreihe“ | etwa 10 Minuten |
-| 08 | „Schraube in 3D“ | etwa 10 Minuten |
+| 08 | „Mauer“ am Beamer, „Schraube“ macht jeder im eigenen Tempo | etwa 10 Minuten |
 | 10 | „Wärmer, kälter“, Komprimieren nur erzählen | bis 20 Minuten |
 | 07, 09, 11 | nichts, das Turnier ersetzt den Auftakt | je etwa 3 Minuten |
 

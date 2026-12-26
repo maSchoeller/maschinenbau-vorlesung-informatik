@@ -2,13 +2,13 @@
    pruefe-v09.mjs – Bedienung der Bausteine von Termin 09 im Browser
    Aufruf:  node skripte/pruefe-v09.mjs [Ausgabeordner, Standard: dist] [--port 4509]   (erst bauen)
    Startet einen kleinen statischen Server, kein Emulator nötig. Chromium, 1440×900.
-   bauteile und spielzeug stehen auf der Theorieseite, zerlegen, zufall und tipp auf der Seite Programmieren.
+   bauteile und spielzeug stehen auf der Theorieseite, zerlegen und zufall in „Kurz erklärt“ auf der Seite Programmieren.
    Geprüft: Rechner-Baukasten (Ausgangszustand ohne Lösung und ohne leuchtende Bauteile, Taste drücken, Strom aus leert nur den
    Arbeitsspeicher, nach Strom aus ohne Speichern Level 3, mit Speichern Level 5, bei ausgeschaltetem Rechner nur eine Meldung),
    Programm zerlegen (Ausgangszustand nur das lange Programm ohne Zahl der Zeilen und ohne Ausgabe, Laufenlassen erst nach dem Zerlegen,
    beide Ausgaben gleich, Ablauf mit Sprung in die Funktion, neue Eingabe räumt die Ausgabe weg), Spielzeug-Rechner (Ausgangszustand ohne
    Zwischenergebnis, Takt für Takt, Beispiel C gleich 8 nach 12 Takten, Vermutungsprogramm D gleich 16 nach 18 Takten, Tastatur an der Auswahl),
-   Würfelbecher und Zahlenraten, kein Baustein rollt in sich, keine Skriptfehler.
+   Würfelbecher, kein Baustein rollt in sich, das Lager beim Saugroboter, die Zufallsstadt mit der Musterlösung (30 Häuser, Prüfen besteht), keine Skriptfehler.
    ============================================================= */
 import http from 'node:http';
 import fs from 'node:fs';
@@ -24,7 +24,7 @@ if (!fs.existsSync(WURZEL)) { console.error('Ausgabeordner fehlt: ' + WURZEL); p
 const SEITEN = path.join(WURZEL, 'lektionen');
 const seite = fs.existsSync(SEITEN) ? fs.readdirSync(SEITEN).find((n) => /^v09-.*\.html$/.test(n) && !/labor/.test(n)) : null;
 if (!seite) { console.error('Lerneinheit von Termin 09 nicht gefunden in ' + SEITEN); process.exit(2); }
-const TYPEN = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' };
+const TYPEN = { '.py': 'text/plain; charset=utf-8', '.wasm': 'application/wasm', '.mjs': 'text/javascript', '.webp': 'image/webp', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' };
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]);
   if (p.endsWith('/')) p += 'index.html';
@@ -84,7 +84,7 @@ async function spielzeugPruefung(p, s, text, kein) {
   pruefe(await kein(s), 'kein Gedankenstrich im Baustein');
 
 }
-const browser = await chromium.launch();
+const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'msedge' }));
 try {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'de-DE', serviceWorkers: 'block' });
   const p = await ctx.newPage();
@@ -145,7 +145,12 @@ try {
   await spielzeugPruefung(p, s, text, kein);
   pruefe((await rollt()).length === 0, 'Theorie: kein Baustein rollt in sich', await rollt());
 
-  await p.goto(BASIS + '/lektionen/v09-labor.html#a-zerlegen');
+  /* die Bausteine stehen in „Kurz erklärt“: erst aufklappen */
+  const aufklappen = async (station) => {
+    await p.goto(BASIS + '/lektionen/v09-labor.html#' + station);
+    await p.locator('#' + station + ' .k-kurz > summary').click();
+  };
+  await aufklappen('t-4');
   await p.locator('[data-explorable="zerlegen"] .v09-prog').first().waitFor({ timeout: 30000 });
   console.log('\n== zerlegen');
   const z = p.locator('[data-explorable="zerlegen"]');
@@ -193,7 +198,7 @@ try {
   pruefe((await rollt()).length === 0, 'Zerlegen: kein Baustein rollt in sich', await rollt());
 
   console.log('\n== zufall');
-  await p.goto(BASIS + '/lektionen/v09-labor.html#a-zufall');
+  await aufklappen('a-luecken');
   const w = p.locator('[data-explorable="zufall"]');
   await w.locator('.v09-wurf').waitFor({ timeout: 30000 });
   const augen = async () => (await w.locator('.v09-zelle__wert').allInnerTexts()).map(Number);
@@ -209,30 +214,25 @@ try {
   await w.getByRole('button', { name: 'Von vorn' }).click();
   pruefe((await augen()).every((n) => n === 0), 'Von vorn leert die Zähler');
 
-  console.log('\n== tipp');
-  await p.goto(BASIS + '/lektionen/v09-labor.html#a-raten');
-  const r = p.locator('[data-explorable="tipp"]');
-  await r.locator('input').waitFor({ timeout: 30000 });
-  const vorR = await hoehe(r);
-  let unten = 1, oben = 100, richtig = false;
-  for (let i = 0; i < 8 && !richtig; i++) {
-    const t = Math.floor((unten + oben) / 2);
-    await r.locator('input').fill(String(t));
-    await r.locator('input').press('Enter');
-    const satz = await text(r.locator('[role="status"]'));
-    if (/Zu klein/.test(satz)) unten = t + 1; else if (/Zu groß/.test(satz)) oben = t - 1; else richtig = /Richtig!/.test(satz);
-  }
-  pruefe(richtig, 'mit Halbieren ist die Zahl in höchstens 7 Tipps gefunden');
-  await r.locator('input').fill('200');
-  await r.getByRole('button', { name: 'Tippen' }).click();
-  pruefe(/von 1 bis 100/.test(await r.innerText()), 'eine Eingabe außerhalb meldet den Bereich');
-  pruefe(await hoehe(r) === vorR, 'nichts springt', [vorR, await hoehe(r)]);
-  pruefe((await r.locator('button, input').evaluateAll((n) => n.map((x) => x.getBoundingClientRect().height))).every((h) => h >= 44), 'Felder mindestens 44 px');
-
   console.log('\n== Saugroboter');
   await p.goto(BASIS + '/lektionen/v09-labor.html#a-saugroboter');
   await p.locator('.k-roboter svg').first().waitFor({ timeout: 30000 });
   pruefe(await p.locator('.k-roboter:visible').count() === 1, 'das Lager steht in der Aufgabe');
+  console.log('\n== Zufallsstadt');
+  await p.goto(BASIS + '/lektionen/v09-labor.html#a-stadt');
+  const stadt = p.locator('.a-task[data-id="d-1"]');
+  await stadt.locator('.cm-editor').waitFor({ timeout: 30000 });
+  const bild = stadt.locator('img[src*="v09-d-1"]');
+  pruefe(await bild.count() === 1 && await bild.evaluate((i) => i.complete && i.naturalWidth > 0), 'das Zielbild ist da');
+  const loesung = fs.readFileSync(path.join(HIER, '..', 'inhalte', 'v09', 'labor', 'd-1.solution.py'), 'utf8');
+  await p.evaluate((code) => window.KursEditor.setValue(document.querySelector('.a-task[data-id="d-1"] textarea'), code), loesung);
+  await stadt.getByRole('button', { name: 'Ausführen', exact: true }).click();
+  await stadt.locator('.v3d__info').waitFor({ timeout: 90000 });
+  pruefe(/Höchstes Haus: \d+ m/.test(await stadt.innerText()), 'die Musterlösung nennt das höchste Haus');
+  await stadt.getByRole('button', { name: 'Prüfen', exact: true }).click();
+  await stadt.getByText(/bestanden|gelöst|geschafft/i).first().waitFor({ timeout: 90000 }).catch(() => {});
+  const nachPruefen = await stadt.innerText();
+  pruefe(/bestanden|gelöst|geschafft/i.test(nachPruefen) && !/Fehler:/.test(nachPruefen), 'Prüfen besteht mit der Musterlösung', nachPruefen.slice(-200));
   pruefe(probleme.length === 0, 'keine Skriptfehler', probleme.slice(0, 3));
 } finally { await browser.close(); server.close(); }
 console.log(fehler.length ? `\n${fehler.length} von ${ok.length + fehler.length} Prüfungen fehlgeschlagen.` : `\n${ok.length} von ${ok.length} Prüfungen bestanden.`);

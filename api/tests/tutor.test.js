@@ -649,10 +649,10 @@ describe('echte Aufgaben aus dem Build (falls vorhanden)', () => {
     kontext._setzeAufgaben(null);
     const d = kontext.ladeAufgaben();
     if (!d.vorhanden) { t.skip('aufgaben.json fehlt (erst app bauen)'); return; }
-    // Termin 01: Station t-1 (Aufgabe tr-1, Kinoabend); erlaubt sind die fünf Konstrukte, die Termin 01 einführt
-    const a = kontext.findeAufgabe('V01', 'labor', 't-1');
+    // Termin 01: Station a-eigene (Aufgabe w-eigene, Vom Plan zum Programm); erlaubt sind die fünf Konstrukte, die Termin 01 einführt
+    const a = kontext.findeAufgabe('V01', 'labor', 'a-eigene');
     assert.ok(a && a.text && a.loesung && a.erlaubt.length >= 5);
-    assert.equal(kontext.findeAufgabe('V01', 'labor', 'tr-1'), a, 'Station und Aufgabe führen zur selben Aufgabe');
+    assert.equal(kontext.findeAufgabe('V01', 'labor', 'w-eigene'), a, 'Station und Aufgabe führen zur selben Aufgabe');
     assert.match(a.loesung, /print\(/);
     assert.ok(a.erlaubt.some((e) => /^print/.test(e)) && a.erlaubt.some((e) => /input/.test(e)));
   });

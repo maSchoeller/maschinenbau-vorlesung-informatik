@@ -71,7 +71,7 @@
 .v05-pixel > i:nth-child(5) { margin-left: 14px; }
 .v05-forzeile { margin-left: auto; font-family: var(--dhbw-font-mono); font-weight: 500; }
 .v05-while { margin-top: 4px; }
-.v05-punkte { gap: 8px; }
+.v05-punkte { gap: 8px; flex-wrap: wrap; }
 .v05-punkte > .b-feld--zahl { width: 52px; }
 .v05-aus { height: 88px; }
 /* Die Mitschrift ist so hoch wie Programm und Ausgabe daneben und scrollt in sich. */

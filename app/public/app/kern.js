@@ -362,27 +362,16 @@
      Die eine Regel für alle Anzeigen (Lektionswähler, Heute, Lernpfad; stand.js baut darauf auf):
      - Abschnitte: Pflichtabschnitte der Theorieseite; „Deep Dive (freiwillig)“ zählt nirgends mit.
      - Aufgaben: je prüfbarem Teil (data-id) beider Seiten (Übungen der Theorie, Stationen von „Programmieren“),
-       Teil A (Im Termin) und B (Zu Hause).
-     - fertig: alle Pflichtabschnitte und alle prüfbaren Teile; begonnen: irgendein Eintrag in
+       alle gleich.
+     - fertig: die Theorieseite ganz und GESCHAFFT Aufgaben von „Programmieren“ (egal welche; gibt es weniger, alle).
+       Die Anzeige „7 von 10 gelöst“ läuft weiter. Begonnen: irgendein Eintrag in
        done, aufg, begonnen oder gesehen; sonst offen.
-     - Extra (freiwillig; in kurs.json a.knobel = ihre Kennungen, pruefbar leer) zählt nirgends: weder bei
-       „gelöst“ noch bei „begonnen“. Ihr Status liegt trotzdem in aufg und begonnen (Anzeige auf der Seite). */
+     - Kennungen, die es im Termin nicht (mehr) gibt, bleiben gespeichert, zählen aber nicht bei „gelöst“. */
   function lesen(lektion, k) { try { return (KS && KS.sofort.lesen(KS.pfad(lektion, k))) || {}; } catch (e) { return {}; } }
+  var GESCHAFFT = 6;
   function istFreiwillig(a) { return /freiwillig/i.test((a && a.titel) || ''); }
   function anzahl(o) { return Object.keys(o || {}).length; }
-  /* Kennungen der Knobelaufgaben eines Termins (aus kurs.json) */
-  function knobelIds(t) {
-    var ids = [];
-    (t.aufgaben || []).forEach(function (a) { (a.knobel || []).forEach(function (i) { ids.push(i); }); });
-    return ids;
-  }
-  /* Eimer ohne die Knobelaufgaben (Kopie) */
-  function ohneKnobel(t, eimer) {
-    var k = knobelIds(t), r = {};
-    Object.keys(eimer || {}).forEach(function (i) { if (k.indexOf(i) < 0) r[i] = eimer[i]; });
-    return r;
-  }
-  /* Eimer nur mit den prüfbaren Teilen (Kopie). Ungezählte Aufgaben im Lesetext (nicht in kurs.json) und Extra gehören
+  /* Eimer nur mit den prüfbaren Teilen (Kopie). Ungezählte Aufgaben im Lesetext (nicht in kurs.json) gehören
      nicht dazu. */
   function nurPruefbare(t, eimer) {
     var ids = [], r = {};
@@ -401,10 +390,10 @@
   function offeneAufgaben(t, aufg, beg) {
     aufg = aufg || lesen(t.nr, 'aufg'); beg = beg || lesen(t.nr, 'begonnen');
     return (t.aufgaben || []).filter(function (a) {
-      return !a.knobel && (a.pruefbar || []).length && !a.pruefbar.every(function (i) { return !!aufg[i]; });
+      return (a.pruefbar || []).length && !a.pruefbar.every(function (i) { return !!aufg[i]; });
     }).map(function (a) {
       var angefangen = a.pruefbar.some(function (i) { return !!aufg[i] || !!beg[i]; });
-      return { id: a.id, titel: a.titel, seite: seiteVon(a), teil: a.teil, sterne: a.sterne, minuten: a.minuten, angefangen: angefangen };
+      return { id: a.id, titel: a.titel, seite: seiteVon(a), teil: a.teil, sterne: a.sterne, angefangen: angefangen };
     });
   }
   /* Termin aus kurs.json -> Stand (synchron) */
@@ -421,8 +410,8 @@
     var prog = zaehle(pruefbareIds((t.aufgaben || []).filter(function (a) { return seiteVon(a) === 'programmieren'; })));
     var hatProg = !!t.labor && prog.gesamt > 0;
     var verstehenFertig = fertigA === pflicht.length && theorie.geloest === theorie.gesamt;
-    var progFertig = prog.geloest === prog.gesamt;
-    var gearbeitet = anzahl(done) + anzahl(ohneKnobel(t, aufg)) + anzahl(ohneKnobel(t, beg)) > 0;
+    var progFertig = prog.geloest >= Math.min(GESCHAFFT, prog.gesamt);
+    var gearbeitet = anzahl(done) + anzahl(aufg) + anzahl(beg) > 0;
     var begonnen = gearbeitet || anzahl(ges) > 0;
     var status = (verstehenFertig && progFertig && (pflicht.length || alle.gesamt)) ? 'fertig' : (begonnen ? 'begonnen' : 'offen');
     var erste = offen('theorie');
@@ -451,8 +440,6 @@
     },
     termin: terminStand,
     offeneAufgaben: offeneAufgaben,
-    knobelIds: knobelIds,
-    ohneKnobel: ohneKnobel,
     nurPruefbare: nurPruefbare,
     freiwillig: istFreiwillig
   };

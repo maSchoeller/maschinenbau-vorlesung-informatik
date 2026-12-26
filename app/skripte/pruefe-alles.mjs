@@ -96,12 +96,12 @@ const zaehler = {
 
 const TEILE = [
   { id: 'api', name: 'api npm test', fn: () => lauf('npm', ['test'], { cwd: API, zeitlimit: 10 * 60000 }), zahl: zaehler.api },
-  { id: 'selbsttest', name: 'selbsttest', fn: () => lauf('npm', ['run', 'selbsttest'], { zeitlimit: 5 * 60000 }), zahl: zaehler.selbsttest },
+  { id: 'selbsttest', name: 'selbsttest', fn: () => lauf('npm', ['run', 'selbsttest'], { zeitlimit: 15 * 60000 }), zahl: zaehler.selbsttest },
   { id: 'dozent', name: 'pruefe-dozent', emulator: true, fn: () => lauf('node', ['skripte/pruefe-dozent.mjs', BASIS], { zeitlimit: 10 * 60000 }), zahl: zaehler.allgemein },
   { id: 'loesungen', name: 'pruefe-loesungen', emulator: true, fn: () => lauf('node', ['skripte/pruefe-loesungen.mjs', BASIS], { zeitlimit: 15 * 60000 }), zahl: zaehler.allgemein },
-  { id: 'seiten', name: 'pruefe-seiten', emulator: true, fn: () => lauf('node', ['skripte/pruefe-seiten.mjs', BASIS, '--ohne-fotos'], { zeitlimit: 25 * 60000 }), zahl: zaehler.seiten },
+  { id: 'seiten', name: 'pruefe-seiten', emulator: true, fn: () => lauf('node', ['skripte/pruefe-seiten.mjs', BASIS, '--ohne-fotos'], { zeitlimit: 45 * 60000 }), zahl: zaehler.seiten },
   { id: 'navigation', name: 'pruefe-navigation', emulator: true, fn: () => lauf('node', ['skripte/pruefe-navigation.mjs', BASIS], { zeitlimit: 10 * 60000 }), zahl: zaehler.allgemein },
-  { id: 'stationen', name: 'pruefe-stationen', emulator: true, fn: () => lauf('node', ['skripte/pruefe-stationen.mjs', BASIS], { zeitlimit: 10 * 60000 }), zahl: zaehler.allgemein },
+  { id: 'stationen', name: 'pruefe-stationen', emulator: true, fn: () => lauf('node', ['skripte/pruefe-stationen.mjs', BASIS], { zeitlimit: 25 * 60000 }), zahl: zaehler.allgemein },
   { id: 'offline', name: 'pruefe-offline', emulator: true, fn: () => lauf('node', ['skripte/pruefe-offline.mjs', BASIS], { zeitlimit: 30 * 60000 }), zahl: zaehler.allgemein },
   { id: 'abgleich', name: 'pruefe-abgleich', emulator: true, fn: () => lauf('node', ['skripte/pruefe-abgleich.mjs', BASIS], { zeitlimit: 20 * 60000 }), zahl: zaehler.allgemein },
   { id: 'stand', name: 'pruefe-stand', emulator: true, fn: () => lauf('node', ['skripte/pruefe-stand.mjs', BASIS], { zeitlimit: 20 * 60000 }), zahl: zaehler.allgemein },

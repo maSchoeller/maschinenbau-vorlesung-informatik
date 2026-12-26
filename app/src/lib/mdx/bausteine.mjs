@@ -12,12 +12,11 @@
      <Icon n="head" />                            Symbol aus dem Sprite
      <Hinweis art="merke|achtung|warum">          die drei Hinweis-Typen
      <Abschnitt id nr titel [zusatz] [kopf]>      Abschnitt einer Lerneinheit
-     <Labor nr name lerneinheit [zuhause] [training]>  Seite „Programmieren“; [zuhause] = Minuten zu Hause (wird nicht angezeigt); training="freiwillig" macht „Zu Hause“ freiwillig (zählt nicht im Fortschritt)
-     <Station id titel teil [art] [sterne] [min] [extra]>  Station der Seite „Programmieren“; art = lernen | ueben | anwenden
+     <Labor nr name lerneinheit>                  Seite „Programmieren“: die eine Aufgabenliste, höchstens 10 Aufgaben
+     <Station id titel sterne>                    Aufgabe der Liste (9 bis 10 je Termin, genau eine <Aufgabe>, sterne 1 bis 4); Videos darin klappen sich zu
+     <Kurz titel>                                 „Kurz erklärt“, aufklappbar, in einer <Station>; höchstens einmal je Aufgabe
+     <Zielbild datei alt>                         Bild des fertigen Bauteils, in einer 3D-Aufgabe
      <Uebung id="u-…" titel teil [sterne]>        gezählte Übung auf der Theorieseite, genau eine <Aufgabe>
-     <Extra id titel [sterne]>                    freiwillige Station am Listenende, höchstens 5 je Termin (zusammen mit <Knobel>)
-     <Roboterauftrag id="roboter-1" titel sterne>  freiwilliger Auftrag in der Roboterwelt (Aufgabe id="rw-1"), zwei je Termin, nach den Stationen, vor <Extra>
-     <Knobel id titel>                            ältere Form von <Extra> (V01 bis V04, V12 bis V14)
      <Dozent titel>                               Ablaufplan; steht nicht auf der Seite, sondern in api/daten/ablauf.json
      <Vorhersage>  Frage, Liste der Antworten ([x] = richtig), Auflösung
      <Quiz id [titel]> mit <Frage id typ punkte titel [antwort] [tol]> … <Erklaerung>
@@ -55,6 +54,9 @@ function kursleiste(code, termin) {
   const liste = KURS.befehle.filter((b) => b.modul === m[1] && b.name !== 'halle' && !eigene(b.name)
     && (benutzt(b.name) || (m[1] === 'roboter' && termin && b.ab <= termin)));
   if (!liste.length) return null;
+  /* Mit setze() gebaut: zeige() ohne Angabe zeigt alles */
+  const zeige = liste.findIndex((b) => b.name === 'zeige');
+  if (zeige >= 0 && /\bzeige\(\s*\)/.test(code)) liste[zeige] = { ...liste[zeige], aufruf: 'zeige()', setzt: 'zeige()', kurz: 'alles anzeigen', tut: 'zeigt alles, was mit setze() hingestellt wurde' };
   liste.sort((a, b) => (b.ab === termin) - (a.ab === termin));   // Neues zuerst: Je Gruppe gibt es nur eine Zeile, der Rest lässt sich wischen
   const knopf = (b) => h('button', { type: 'button', class: 'k-kurs__b', 'data-setzt': b.setzt, 'data-frage': b.art !== 'tun', title: `${b.aufruf} ${b.tut}. ${b.mehr}` },
     h('code', null, b.aufruf.length > 26 ? b.name + '(…)' : b.aufruf), h('span', null, b.kurz), b.ab === termin ? h('span', { class: 'k-kurs__neu' }, 'neu') : null);
@@ -176,16 +178,7 @@ function auswahl(li) {
   else if (typeof kinder[0] === 'string') kinder[0] = kinder[0].replace(/^\s+/, '');
   return { richtig, kinder };
 }
-/* Knobelaufgaben: freiwillige Zugabe am Ende des Labors (docs/app/INHALTE.md, Abschnitt „Knobelaufgaben“).
-   Sie zählen nirgends als Fortschritt; der feste Satz steht auf jeder Knobel-Station. */
-export const KNOBEL_SATZ = 'Diese Aufgaben sind eine Zugabe für alle, die mit dem Rest durch sind und Lust auf mehr haben. Sie zählen nicht zu deinem Fortschritt, und in der Klausur kommen sie nicht vor. Wenn du sie auslässt, fehlt dir nichts.';
-export const KNOBEL_MAX = 2;
-export const EXTRA_MAX = 5;
-export const EXTRA_SATZ = 'Eine Zugabe, wenn du Lust auf mehr hast. Sie zählt nicht zu deinem Fortschritt. Wenn du sie auslässt, fehlt dir nichts.';
-export const ARTEN = ['lernen', 'ueben', 'anwenden'];
-export const ROBOTER_MAX = 3;
-export const ROBOTER_SATZ = 'Ein Auftrag zum Tüfteln, als Zugabe. Er zählt nicht zu deinem Fortschritt.';
-const KNOBEL_AUFGABE = /^k-([1-9])$/;
+export const AUFGABEN_MAX = 10;
 /* alle Aufgaben-Elemente (data-a + data-id) unterhalb von kinder */
 function aufgabenIn(kinder, ziel = []) {
   for (const x of kinder) {
@@ -195,8 +188,30 @@ function aufgabenIn(kinder, ziel = []) {
   }
   return ziel;
 }
+/* Texte aller Überschriften (h3 bis h5) darin */
+function ueberschriften(kinder, ziel = []) {
+  for (const x of kinder) {
+    if (!istElement(x)) continue;
+    if (/^h[3-5]$/.test(x.tag)) ziel.push(textVon(x.kinder).trim());
+    else ueberschriften(x.kinder, ziel);
+  }
+  return ziel;
+}
 const TEIL = (name) => ({ kinder }) => ({ tag: 'x-' + name, attrs: {}, kinder });
 const istTeil = (k, name) => istElement(k, 'x-' + name);
+
+/* Aufklappbares in einer Aufgabe: „Kurz erklärt“ und Videos */
+const klappe = (titel, kinder, attrs = {}) => h('details', { ...attrs, class: ('k-deep ' + (attrs.class || '')).trim() },
+  h('summary', null, titel), h('div', { class: 'k-deep__body' }, kinder));
+function videoZu(x) {
+  const [kopf, ...rest] = ohneLeerraum(x.kinder);
+  const titel = kopf.kinder.find((n) => istElement(n, 'h3'));
+  const id = x.attrs.id;
+  delete x.attrs.id;
+  x.attrs.class = 'k-video';   // zugeklappt steht der Titel in der Zeile, der Film braucht keine Karte
+  x.kinder = rest;
+  return klappe(['Video: ', titel.kinder], x, { id });
+}
 
 /* Kopf einer Station (Art, Titel, Angaben); labor.js füllt Kicker und Angaben */
 const stationsKopf = (id, titel) => h('header', { class: 'l-task__head' },
@@ -388,25 +403,15 @@ export function bausteine({ ordner = null, datei = 'MDX', dozent = null } = {}) 
     },
 
     /* Seite „Programmieren“: Aufgabenliste (Überlagerung, ihr Knopf steht in der Kopfzeile), Stationen, Blättern */
-    Labor({ name, zuhause, training, kinder }) {
-      if (training !== undefined && training !== 'freiwillig') throw new Error(`<Labor>: training ist "freiwillig" oder fehlt, nicht "${training}"`);
+    Labor({ name, kinder }) {
       const k = ohneLeerraum(kinder);
       const stationen = k.filter((x) => hatKlasse(x, 'l-task'));
-      const frei = stationen.filter((x) => x.attrs['data-knobel']);
-      const pflicht = stationen.filter((x) => !x.attrs['data-knobel']);
-      if (pflicht.length < 2) throw new Error('<Labor>: mindestens zwei <Station> erwartet');
-      if (frei.filter((x) => hatKlasse(x, 'l-task--knobel')).length > KNOBEL_MAX) throw new Error(`<Labor>: höchstens ${KNOBEL_MAX} <Knobel> je Termin`);
-      const roboter = frei.filter((x) => x.attrs['data-gruppe'] === 'roboter');
-      if (roboter.length > ROBOTER_MAX) throw new Error(`<Labor>: höchstens ${ROBOTER_MAX} <Roboterauftrag> je Termin, gefunden ${roboter.length}`);
-      if (frei.length - roboter.length > EXTRA_MAX) throw new Error(`<Labor>: höchstens ${EXTRA_MAX} <Extra> je Termin (mit <Knobel>), gefunden ${frei.length - roboter.length}`);
-      if (frei.slice(0, roboter.length).some((x) => x.attrs['data-gruppe'] !== 'roboter')) throw new Error('<Labor>: <Roboterauftrag> steht direkt nach den <Station>, vor <Extra> und <Knobel>');
-      if (stationen.slice(pflicht.length).some((x) => !x.attrs['data-knobel'])) throw new Error('<Labor>: <Extra> und <Knobel> stehen als letzte Gruppe, nach allen <Station>');
+      if (stationen.length < 2) throw new Error('<Labor>: mindestens zwei <Station> erwartet');
+      if (stationen.length > AUFGABEN_MAX) throw new Error(`<Labor>: höchstens ${AUFGABEN_MAX} Aufgaben je Termin, gefunden ${stationen.length}`);
       const doppelt = stationen.map((x) => x.attrs.id).filter((id, i, l) => l.indexOf(id) !== i);
       if (doppelt.length) throw new Error(`<Labor>: die Station id="${doppelt[0]}" kommt doppelt vor`);
-      /* training="freiwillig": die Aufgaben in Teil B zählen nirgends mit (data-freiwillig an der Aufgabe) */
-      if (training === 'freiwillig') stationen.filter((x) => x.attrs['data-part'] === 'B').forEach((x) => aufgabenIn(x.kinder).forEach((a) => { a.attrs['data-freiwillig'] = true; }));
       const zeichen = (n, text) => h('span', null, symbol(n), ' ' + text);
-      return h('div', { class: 'lab', 'data-lab': true, 'data-zuhause': zuhause, 'data-training': training },
+      return h('div', { class: 'lab', 'data-lab': true },
         h('nav', { class: 'lab__list', id: 'lab-liste', 'aria-label': 'Aufgabenliste' },
           h('div', { class: 'lab__listhead' },
             h('p', { class: 'lab__title' }, 'Aufgaben · ' + name),
@@ -422,7 +427,6 @@ export function bausteine({ ordner = null, datei = 'MDX', dozent = null } = {}) 
             h('a', { class: 'k-btn k-btn--ghost', id: 'lab-prev', href: '#' + stationen[0].attrs.id }, '← Zurück'),
             h('a', { class: 'k-btn k-btn--ghost', id: 'lab-next', href: '#' + stationen[1].attrs.id }, 'Weiter →'))));
     },
-    Werkzeugkasten: ({ kinder }) => h('div', { class: 'lab__toolbox', id: 'lab-toolbox' }, h('div', { class: 'a-syntax-list' }, ohneLeerraum(kinder))),
     Syntaxkarte({ id, nr, titel, kinder }) {
       const k = ohneLeerraum(kinder);
       k.forEach((x) => mitAusgabe(x, true));
@@ -465,14 +469,30 @@ export function bausteine({ ordner = null, datei = 'MDX', dozent = null } = {}) 
           h('div', { 'data-mirror-after': true, hidden: true }, k.slice(i + 1))));
     },
 
-    Station({ id, titel, teil, art, sterne = '', min = '', extra = '', kinder, ...rest }) {
-      if (!['A', 'B'].includes(teil)) throw new Error(`<Station id="${id}">: teil ist A oder B (Freiwilliges steht in <Extra>), nicht "${teil}"`);
-      if (art !== undefined && !ARTEN.includes(art)) throw new Error(`<Station id="${id}">: art ist ${ARTEN.join(', ')} oder fehlt, nicht "${art}"`);
-      const falsch = aufgabenIn(kinder).find((a) => KNOBEL_AUFGABE.test(a.attrs['data-id']));
-      if (falsch) throw new Error(`<Station id="${id}">: die Aufgabenkennung "${falsch.attrs['data-id']}" ist für Knobelaufgaben reserviert (<Knobel>)`);
-      /* „Vertiefung“ erscheint in der Oberfläche nicht mehr (ältere Seiten behalten die Angabe in der Quelle) */
-      return h('section', { class: 'l-task', id, 'data-title': titel, 'data-part': teil, 'data-art': art, 'data-stars': sterne, 'data-min': min, 'data-extra': extra === 'Vertiefung' ? '' : extra, 'aria-labelledby': 'h-' + id, hidden: true, ...rest },
-        stationsKopf(id, titel), alsKarten(kinder, art === 'lernen'));
+    Station({ id, titel, sterne = '', teil, art, min, extra, kinder, ...rest }) {
+      const wo = `<Station id="${id}">`;
+      if ([teil, art, min, extra].some((x) => x !== undefined)) throw new Error(`${wo}: teil, art, min und extra gibt es nicht mehr, alle Aufgaben stehen in einer Liste`);
+      if (!['1', '2', '3', '4'].includes(String(sterne))) throw new Error(`${wo}: sterne ist 1 bis 4`);
+      const aufgaben = aufgabenIn(kinder).filter(zaehlt);
+      if (aufgaben.length !== 1) throw new Error(`${wo}: erwartet genau eine <Aufgabe>, gefunden ${aufgaben.length}`);
+      if (ueberschriften(kinder).includes(String(titel).trim())) throw new Error(`${wo}: Der Titel „${titel}“ steht schon über der Aufgabe, <Aufgabe> braucht ihn nicht noch einmal`);
+      const k = ohneLeerraum(kinder);
+      if (k.filter((x) => hatKlasse(x, 'k-kurz')).length > 1) throw new Error(`${wo}: höchstens eine Erklärung (<Kurz>) je Aufgabe`);
+      return h('section', { class: 'l-task', id, 'data-title': titel, 'data-part': 'P', 'data-stars': sterne, 'aria-labelledby': 'h-' + id, hidden: true, ...rest },
+        stationsKopf(id, titel), alsKarten(k.map((x) => (hatKlasse(x, 'k-video') ? videoZu(x) : x)), false));
+    },
+
+    /* „Kurz erklärt“: der neue Stoff einer Aufgabe, zugeklappt. Syntaxkarten und Beispiele darin werden zu Karten. */
+    Kurz({ titel, kinder }) {
+      if (!titel) throw new Error('<Kurz>: titel fehlt');
+      return klappe('Kurz erklärt: ' + titel, alsKarten(kinder, false), { class: 'k-kurz' });
+    },
+
+    /* Zielbild einer 3D-Aufgabe: so sieht das Ergebnis aus. Datei: site/assets/img/3d/<datei>.webp (skripte/zielbilder.mjs) */
+    Zielbild({ datei: name, titel = 'So soll es aussehen', alt }) {
+      if (!alt) throw new Error(`<Zielbild datei="${name}">: alt fehlt`);
+      if (!/^v\d\d-[a-z0-9-]+$/.test(String(name)) || !fs.existsSync(path.join(SITE, 'assets', 'img', '3d', `${name}.webp`))) throw new Error(`<Zielbild datei="${name}">: Bild fehlt (node skripte/zielbilder.mjs ${name})`);
+      return h('figure', { class: 'l-ziel' }, h('figcaption', null, titel), h('img', { src: `../assets/img/3d/${name}.webp`, width: '520', height: '320', alt }));
     },
 
     /* Übung auf der Theorieseite: zählt zum Fortschritt, enthält genau eine <Aufgabe> */
@@ -484,45 +504,6 @@ export function bausteine({ ordner = null, datei = 'MDX', dozent = null } = {}) 
       if (aufgaben.length !== 1) throw new Error(`<Uebung id="${id}">: erwartet genau eine <Aufgabe>, gefunden ${aufgaben.length}`);
       return h('section', { class: karte('uebung', 'k-uebung'), id, 'data-title': titel, 'data-part': teil, 'data-stars': sterne, 'aria-labelledby': 'h-' + id },
         kartenKopf('uebung', h('h3', { class: 'k-uebung__title', id: 'h-' + id }, titel), [sterneBild(sterne), offen()]), ohneLeerraum(kinder));
-    },
-
-    /* Freiwillige Station am Ende der Liste; technisch wie <Knobel> (data-knobel: zählt nirgends), Kennung der Aufgabe frei */
-    Extra({ id, titel, sterne = '', kinder }) {
-      if (!id || !titel) throw new Error(`<Extra id="${id}">: id und titel sind Pflicht`);
-      const aufgaben = aufgabenIn(kinder);
-      if (aufgaben.length !== 1) throw new Error(`<Extra id="${id}">: erwartet genau eine <Aufgabe>, gefunden ${aufgaben.length}`);
-      aufgaben[0].attrs['data-knobel'] = true;
-      return h('section', { class: 'l-task l-task--extra', id, 'data-title': titel, 'data-part': 'K', 'data-knobel': true, 'data-stars': sterne, 'aria-labelledby': 'h-' + id, hidden: true },
-        stationsKopf(id, titel), h('p', { class: 'l-task__knobel' }, EXTRA_SATZ), ohneLeerraum(kinder));
-    },
-
-    /* Roboterauftrag: freiwillige Programmieraufgabe in der Roboterwelt, eigene Gruppe in der Liste. Zählt nirgends (data-knobel). */
-    Roboterauftrag({ id, titel, sterne, kinder }) {
-      const nr = /^roboter-([1-9])$/.exec(id || '');
-      if (!nr || !titel) throw new Error(`<Roboterauftrag id="${id}">: erwartet id="roboter-1" … und titel`);
-      if (!['3', '4'].includes(String(sterne))) throw new Error(`<Roboterauftrag id="${id}">: sterne ist 3 oder 4`);
-      const aufgaben = aufgabenIn(kinder);
-      if (aufgaben.length !== 1 || aufgaben[0].attrs['data-id'] !== 'rw-' + nr[1] || aufgaben[0].attrs['data-a'] !== 'code') throw new Error(`<Roboterauftrag id="${id}">: erwartet genau eine <Aufgabe art="code" id="rw-${nr[1]}">`);
-      aufgaben[0].attrs['data-knobel'] = true;
-      return h('section', { class: 'l-task l-task--extra', id, 'data-title': titel, 'data-part': 'K', 'data-gruppe': 'roboter', 'data-knobel': true, 'data-stars': sterne, 'aria-labelledby': 'h-' + id, hidden: true },
-        stationsKopf(id, titel), h('p', { class: 'l-task__knobel' }, ROBOTER_SATZ), ohneLeerraum(kinder));
-    },
-
-    /* Knobelaufgabe: eine freiwillige Station, ganz am Ende des Labors. id="kn-1" oder "kn-2"; darin genau eine
-       <Aufgabe id="k-1" bzw. "k-2" …>. Der Baustein setzt data-knobel an Station und Aufgabe (damit zählt sie nirgends
-       mit), schreibt die Kennzeichnung und den festen Einleitungssatz und lässt Sterne und Minuten weg. */
-    Knobel({ id, titel, kinder, ...rest }) {
-      const nr = /^kn-([1-9])$/.exec(String(id || ''));
-      if (!nr) throw new Error(`<Knobel id="${id}">: erwartet id="kn-1" oder "kn-2"`);
-      if (!titel) throw new Error(`<Knobel id="${id}">: titel fehlt`);
-      if ('teil' in rest || 'sterne' in rest || 'min' in rest || 'extra' in rest) throw new Error(`<Knobel id="${id}">: teil, sterne, min und extra gibt es bei Knobelaufgaben nicht`);
-      const aufgaben = aufgabenIn(kinder);
-      if (aufgaben.length !== 1) throw new Error(`<Knobel id="${id}">: erwartet genau eine <Aufgabe id="k-${nr[1]}">, gefunden ${aufgaben.length}`);
-      if (aufgaben[0].attrs['data-id'] !== 'k-' + nr[1]) throw new Error(`<Knobel id="${id}">: die Aufgabe heißt "${aufgaben[0].attrs['data-id']}", erwartet "k-${nr[1]}"`);
-      if (aufgaben[0].attrs['data-count'] !== undefined) throw new Error(`<Knobel id="${id}">: data-count ist hier nicht nötig (Knobelaufgaben zählen ohnehin nicht)`);
-      aufgaben[0].attrs['data-knobel'] = true;
-      return h('section', { class: 'l-task l-task--knobel', id, 'data-title': titel, 'data-part': 'K', 'data-knobel': true, 'aria-labelledby': 'h-' + id, hidden: true, ...rest },
-        stationsKopf(id, titel), h('p', { class: 'l-task__knobel' }, KNOBEL_SATZ), ohneLeerraum(kinder));
     },
 
     /* Frage, Liste der Antworten ([x] = richtig), danach die Auflösung */

@@ -8,7 +8,7 @@ Jeder Termin hat zwei Seiten:
 
 **Erklärvideos:** 2–3 pro Termin (je ca. 3 Min, mit Untertiteln): eines auf der Theorieseite, Python-Werkzeug und vorgerechnetes Beispiel auf der Programmieren-Seite (an der jeweiligen Station). Fehlt eine Datei, erscheint „Video folgt“.
 
-**Namen (Umbau 2026-12, `briefing/umbau-22-termine.md`):** Die zwei Seiten heißen **Theorie** und **Programmieren**. Aufgaben sind **Im Termin**, **Zu Hause** oder **Extra** (freiwillig, am Ende). „Teil A“, „Teil B“, „Training“, „Knobelaufgabe“, „Labor“, „Lerneinheit“ und „Vertiefung“ stehen nicht in der Oberfläche (im Fließtext von Termin 01 bis 04 bleiben sie). Intern bleiben Dateinamen (`vXX-labor.html`), Bausteinnamen (`<Lerneinheit>`, `<Labor>`) und die Buchstaben A, B, K.
+**Namen (Umbau 2026-12, `briefing/umbau-22-termine.md`):** Die zwei Seiten heißen **Theorie** und **Programmieren**. Es gibt nur **Aufgaben**: eine Liste mit 9 bis 10 je Termin, ohne Gruppen, mit Sternen (`briefing/aufgaben-konzept.md`). „Teil A“, „Teil B“, „Training“, „Knobelaufgabe“, „Labor“, „Lerneinheit“ und „Vertiefung“ stehen nicht in der Oberfläche (im Fließtext von Termin 01 bis 04 bleiben sie). Intern bleiben Dateinamen (`vXX-labor.html`), Bausteinnamen (`<Lerneinheit>`, `<Labor>`) und die Buchstaben A, B, K.
 
 ### 1. Theorie `lektionen/vXX-<thema>.html` – verstehen
 Lineares Lesestück wie ein gutes Lehrbuchkapitel.
@@ -22,19 +22,18 @@ Am Ende ein kurzer Abschnitt mit allen Videos des Termins, dann „Weiter zum Pr
 
 ### 2. Programmieren `lektionen/vXX-labor.html` – selbst programmieren
 Arbeitsumgebung wie eine IDE: immer **eine Aufgabe** im Blick statt einer langen Seite.
-- Im Termin: Auftakt, Syntax-Karten, vorgerechnetes Beispiel, Lernen, Üben, Anwenden (`art` an der Station)
-- Zu Hause: gestufte Aufgaben (1 bis 4 Sterne), alter Stoff, eine Klausur-Aufgabe
-- Extra: freiwillig, zählt nirgends
+- 9 bis 10 Aufgaben mit 1 bis 4 Sternen in einer Liste: 3 bis 4 Grundlagen, 2 in der Roboterwelt (eine davon zuletzt), 1 bis 2 in 3D, 2 bis 3 echte Programme mit Ein- und Ausgabe. Diese Einteilung steht nicht in der Oberfläche.
+- Neues steht aufklappbar als „Kurz erklärt“ in der Aufgabe, die es braucht: eine Karte, darin höchstens ein Baustein. Keine eigenen Lernstationen, keine Quizfragen.
+- 3D-Aufgaben zeigen vorab das fertige Teil.
 
 Layout (Desktop und Tablet): eine Kopfzeile (48 px: Menü ☰, Termin, Theorie | Programmieren, „5/8“ Aufgabenliste, Pfeile, „Befehle“), darunter eine Arbeitsfläche in fester Höhe. Die Seite selbst rollt nicht.
 - Stationen mit Arbeitsfeld (Code, Klausur, Plan, Ordnen, Lücken, Verfolgen): zwei Spalten mit ziehbarem Teiler (0, 40, 60 %, je Gerät gemerkt), links Auftrag, rechts Knopfleiste (Prüfen zuerst), Editor und Ausgabe; jede Spalte rollt für sich. Unter 700 px nutzbarer Breite untereinander.
-- Lernstationen, Videos, Merken-Karten: eine Spalte von 48rem auf hellgrauem Grund, wie auf der Theorieseite.
-- Aufgabenliste, App-Leiste und Befehls-Bibliothek öffnen als Überlagerung. Gruppen der Liste: Im Termin · Zu Hause weiter · Extra, mit Status (Symbole) und Sternen, ohne Minutenangaben.
+- Aufgabenliste, App-Leiste und Befehls-Bibliothek öffnen als Überlagerung. Die Liste hat keine Gruppen, nur Titel mit Status (Symbole) und Sternen, ohne Minutenangaben.
 - Offene Bildschirmtastatur: Kopf, Titel und Ausgabe weichen, über der Tastatur eine Zeichenzeile.
 - Eingaben für `input()`: Nur wenn der Code `input()` enthält, steht unter der Knopfleiste die Zeile „Eingaben“ mit der Segment-Steuerung (Terminal · Vorab) ; bei „Vorab“ darunter das Feld (eine Eingabe pro Zeile). Im Terminal tippt man direkt hinter der Aufforderung in der Ausgabe.
 - Knopfleiste: Prüfen · Ausführen · Schritt für Schritt · Tipp · Zurücksetzen (nur wenn der Code vom Ausgangsstand abweicht); „Musterlösung ansehen“ bleibt ein ruhiger Link. „Prüfen“ ist der rote Hauptknopf, bis die Aufgabe gelöst ist. Das Kurzergebnis steht in der Leiste (role="status"). Prüfen, Ausführen und Meldungen verschieben nichts.
 Das Tutor-Panel öffnet aus dem Menü und liegt über der Fläche; seine linke Kante ist ziehbar.
-Jede Aufgabe hat einen Anker (`#a-werkzeugkasten`, `#t-3` …) – Deep-Links und Zurück-Taste funktionieren.
+Jede Aufgabe hat einen Anker (`#a-stufe2`, `#t-3` …) – Deep-Links und Zurück-Taste funktionieren.
 
 **Beamer-Modus** (beide Seiten): `?beamer=1` oder „Beamer“ im Menü; ein Abschnitt bzw. eine Station je Ansicht, Schrift 27 px auf 1920 × 1080, Pfeiltasten oder Tippen am Rand, Esc beendet. Keine Namen, kein persönlicher Fortschritt.
 

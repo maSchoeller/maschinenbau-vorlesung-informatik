@@ -111,13 +111,10 @@ test('Termin 14, Programme der Lerneinheit: Index-Schleife, Zählliste, Funktion
   const q = [7, 3, 9, 4];
   assert.deepEqual([q.reduce((s, x) => s + x, 0), Math.min(...q), Math.max(...q), q.reduce((s, x) => s + x, 0) / q.length], [23, 3, 9, 5.75]);
   for (const z of ['print(sum(punkte))', 'print(min(punkte))', 'print(max(punkte))', 'print(sum(punkte) / len(punkte))', '23, 3, 9 und 5.75']) assert.ok(lerneinheit.includes(z), z);
-  // Welle: vier Stufen von je 20 mm, gerundet das Volumen der Zylinder (facettiert in bauteil3d: 30 449,2 mm³)
-  const hoehe = 4 * 20;
-  assert.equal(hoehe, 80);
-  const kreis = [30, 24, 18, 12].reduce((s, d) => s + Math.PI * (d / 2) ** 2 * 20, 0);
-  assert.ok(Math.abs(kreis - 30449) / 30449 < 0.01, 'Volumen ' + kreis);
-  assert.match(lerneinheit, /misst 30 mal 30 mal 80 mm/);
-  for (const z of ['durchmesser = [30, 24, 18, 12]', 'teile = []', 'laenge = 20', 'i * laenge', 'vereinige(teile)', '`meine_welle`']) assert.ok(lerneinheit.includes(z), z);
+  // Welle aus zwei Listen: Unterseiten und Höhe
+  const laengen = [30, 10, 50];
+  assert.deepEqual([laengen[0], laengen[0] + laengen[1], laengen.reduce((x, y) => x + y, 0)], [30, 40, 90]);
+  for (const z of ['durchmesser = [20, 40, 30]', 'laengen = [30, 10, 50]', 'in 40 mm Höhe', '90 mm hoch und 40 mm dick']) assert.ok(lerneinheit.includes(z), z);
   // nur eingeführte Konstrukte
   for (const m of lerneinheit.matchAll(/```python[^\n]*\n([\s\S]*?)```/g)) {
     const code = m[1].replace(/f"[^"]*"/g, '').replace(/"[^"]*"/g, '');
@@ -225,48 +222,17 @@ test('Termin 14, Selbstcheck: sechs Fragen mit zusammen 20 Punkten, jede mit Erk
   assert.match(quiz[1], /^- \[x\] Passwörter und persönliche Daten$/m);
 });
 
-test('Termin 14, Ablaufplan: vier Blöcke mit höchstens 28 verplanten Minuten, 47 Minuten Pflicht zu Hause, keine Pause in der App', () => {
-  const dozent = /<Dozent[\s\S]*<\/Dozent>/.exec(lerneinheit)[0];
-  assert.match(dozent, /Ablauf des Termins \(125 Minuten\)/);
-  for (const z of ['0–10', '10–40', '40–70', '70–100', '100–125']) assert.ok(dozent.includes(`<td>${z}</td>`), z);
-  assert.ok(!dozent.includes('<td>80–110</td>') && !dozent.includes('<td>110–135</td>'), 'in der App laufen die Minuten ohne Pause durch');
-  const verplant = [...dozent.matchAll(/Verplant: (\d+)/g)].map((m) => Number(m[1]));
-  assert.deepEqual(verplant, [26, 27, 27, 24]);
-  assert.ok(verplant.slice(0, 3).every((v) => v <= 28) && verplant[3] <= 24, 'verplant: ' + verplant);
-  const zeilen = [...dozent.matchAll(/<tr><td>(\d+–\d+)<\/td>[\s\S]*?<\/tr>/g)];
-  assert.equal(zeilen.length, 5);
-  const text = (z) => z[0].replace(/<[^>]+>/g, '');
-  const summe = (s) => [...s.replace(/Verplant: \d+/, '').matchAll(/\((\d+)\)/g)].map((m) => Number(m[1])).reduce((x, y) => x + y, 0);
-  assert.equal(summe(text(zeilen[0])), 10, 'Warm-up: 5 + 2 + 3');
-  assert.equal(summe(text(zeilen[1])), 26, 'Block 1: 2 + 10 + 3 + 6 + 5');
-  assert.equal(summe(text(zeilen[2])), 27, 'Block 2: 3 + 3 + 6 + 7 + 8');
-  assert.equal(summe(text(zeilen[3])), 27, 'Block 3: 4 + 7 + 3 + 9 + 4');
-  // letzter Block: Einzelminuten (4 + 3 + 12 + 2 + 1), Auftrag (2); die Pflichtteile stehen in einer Klammerreihe des Auftrags
-  const letzter = text(zeilen[4]);
-  const [vorAuftrag, auftrag] = letzter.split('Auftrag für zu Hause');
-  assert.equal(summe(vorAuftrag), 22);
-  assert.match(auftrag, /Pflicht, zusammen 47 Minuten: Ablauf verfolgen \(5\), Abkürzung \(5\), Selbstcheck \(7\), Zu Hause weiter \(30\) \(2\)\. Termin 15 beginnt mit „Funktion mit einer Liste von Hand“ auf Papier\./);
-  assert.equal(5 + 5 + 7 + 30, 47);
-  assert.equal(22 + 2, 24);
-  assert.equal(47 + 12, 59, 'Pflicht wächst auf 59 Minuten, wenn Station 7 nach Hause geht');
-  assert.equal(59 - 5, 54, 'ohne Station 6 als Pflicht bleiben rund 54 Minuten');
-  assert.match(dozent, /Die Pflicht wächst dann von 47 auf 59 Minuten/);
-  assert.match(dozent, /es bleiben rund 54 Minuten/);
-  assert.ok(!/Pause|Pausen/.test(lerneinheit), 'Pausen stehen nicht in der App');
-});
-
-test('Termin 14, Warm-up: Auflösung „Liste durchgehen von Hand“ ist nachgerechnet', () => {
-  const werte = [5, 8, 2, 6];
-  let summe = 0; const lauf = [];
-  for (const w of werte) { summe += w; lauf.push(summe); }
-  assert.equal(werte[2], 2, '3. Durchlauf');
-  assert.equal(lauf[1], 13, 'nach dem 2. Durchlauf');
-  assert.equal(summe, 21);
-  assert.equal(werte.length, 4);
-  assert.equal(summe / werte.length, 5.25);
-  assert.equal(werte[3], 6);
-  const dozent = /<Dozent[\s\S]*<\/Dozent>/.exec(lerneinheit)[0];
-  assert.match(dozent, /Der Wert von <code>w<\/code> im 3\. Durchlauf ist 2, die Summe nach dem 2\. Durchlauf ist 13, am Ende 21, der Rumpf läuft 4-mal, der Mittelwert ist 5\.25, und <code>werte\[3\]<\/code> ist 6/);
+test('Termin 14, Ablaufplan: vier Zeilen je höchstens 30 Wörter, höchstens zwei Streichungen', () => {
+  const dozent = /<Dozent[^>]*>([\s\S]*?)<\/Dozent>/.exec(lerneinheit)[1];
+  const [plan, knapp] = dozent.split('**Wird es knapp**');
+  const zeilen = plan.split('\n').filter((z) => /^\d\. /.test(z));
+  assert.equal(zeilen.length, 4);
+  for (const z of zeilen) {
+    const woerter = z.replace(/^\d\. /, '').replace(/\]\([^)]*\)/g, '').replace(/[*`[\]]/g, '').split(/\s+/).filter(Boolean);
+    assert.ok(woerter.length <= 30, woerter.length + ' Wörter: ' + z);
+  }
+  assert.ok(knapp.split('\n').filter((z) => z.startsWith('- ')).length <= 2);
+  assert.ok(!/Pause|Pausen|Minuten|Station \d|Verplant/.test(dozent), 'keine Zeiten, Nummern oder Pausen');
 });
 
 test('Termin 14, Tutor: der Text beschreibt ihn so, wie die Kontoseite es tut', () => {
@@ -311,7 +277,6 @@ test('Termin 14, Einbindung: drei Bausteine mit Text ohne JavaScript, Video, Adr
   assert.match(lerneinheit, /<Weiter ziel="v14-labor\.html">/);
   assert.match(lerneinheit, /<Lerneinheit nr="V14" name="Termin 14" labor="v14-labor\.html">/);
   assert.match(lerneinheit, /data-lesson: V14/);
-  assert.match(lerneinheit, /Pflicht zu Hause: Ablauf verfolgen, Abkürzung, Selbstcheck und die Aufgaben unter „Zu Hause weiter“\./);
   // Die Abschnitte folgen dem Zuschnitt: KI, Index-Schleife, Funktionen, Welle, Selbstcheck
   assert.deepEqual([...lerneinheit.matchAll(/<Abschnitt id="([a-z]+)" nr="(\d)"/g)].map((m) => `${m[2]}:${m[1]}`), ['1:pruefen', '2:index', '3:funktionen', '4:welle', '5:selbstcheck']);
   // Wörter der Theorie und der Listen stehen als Begriffe da
@@ -326,13 +291,58 @@ test('Termin 14, kurs.yaml: Eintrag V14, sobald der Integrations-Schritt ihn ges
   assert.match(yaml, /lerneinheit: v14-ki-pruefen-und-listen\.html/);
   assert.match(yaml, /labor: v14-labor\.html/);
   const v14 = yaml.split('nr: V14')[1];
-  assert.match(v14, /hook: "Eine Welle aus einer Liste"/);
+  assert.match(v14, /hook: "Eine Welle aus zwei Listen"/);
   assert.match(v14, /kurz: "KI prüfen, Listen, Welle"/);
 });
 
-test('Termin 14, Labor: die Pflichtminuten von Teil B (47) stehen in labor.mdx, sobald es da ist', (t) => {
-  const f = path.join(ordner, 'labor.mdx');
-  if (!fs.existsSync(f)) return t.skip('labor.mdx fehlt noch');
-  const mdx = fs.readFileSync(f, 'utf8');
-  assert.match(mdx, /<Labor [^>]*zuhause="47"/);
+const labor = fs.readFileSync(path.join(ordner, 'labor.mdx'), 'utf8').replace(/\r\n/g, '\n');
+const laborDaten = (n) => JSON.parse(fs.readFileSync(path.join(ordner, 'labor', n), 'utf8'));
+const station = (id) => new RegExp(`<Station id="${id}"[\\s\\S]*?</Station>`).exec(labor)[0];
+
+test('Termin 14: neun Aufgaben in einer Liste, von leicht nach schwer', () => {
+  const stationen = [...labor.matchAll(/<Station id="([^"]+)" titel="[^"]+" sterne="(\d)">([\s\S]*?)<\/Station>/g)];
+  assert.deepEqual(stationen.map((m) => [m[1], [...m[3].matchAll(/<Aufgabe [^>]*id="([^"]+)"/g)].map((a) => a[1]).join(), Number(m[2])]), [
+    ['t-3', 'tr-3', 1], ['a-schwankung', 'w-schwankung', 1], ['t-2', 'tr-2', 2], ['a-trace', 'w-trace', 2], ['a-wuerfel', 'w-wuerfeln', 2],
+    ['a-welle', 'd-1', 3], ['a-glaetten', 'w-glaetten', 3], ['roboter-1', 'rw-1', 3], ['roboter-2', 'rw-2', 4]]);
+  assert.equal((labor.match(/<Station /g) || []).length, 9);
+  assert.doesNotMatch(labor, /<(Extra|Knobel|Roboterauftrag|Quiz|Werkzeugkasten)\b|zuhause=|data-minutes/);
+});
+
+test('Termin 14: drei Karten „Kurz erklärt“ in den Aufgaben, die sie brauchen, Codezeilen höchstens 38 Zeichen', () => {
+  for (const [id, titel] of [['t-3', 'Zählliste'], ['a-schwankung', 'Funktion mit einer Liste'], ['a-trace', 'Schleife über den Index']]) {
+    const s = station(id), kurz = new RegExp(`<Kurz titel="${titel}">([\\s\\S]*?)</Kurz>`).exec(s);
+    assert.ok(kurz && kurz.index < s.indexOf('<Aufgabe'), id);
+    assert.ok((kurz[1].match(/^- /gm) || []).length <= 4, id);
+    for (const z of /```python[^\n]*\n([\s\S]*?)```/.exec(kurz[1])[1].split('\n')) assert.ok(z.length <= 38, id + ': ' + z);
+  }
+  assert.equal((labor.match(/<Kurz /g) || []).length, 3);
+});
+
+test('Termin 14, Ablauf verfolgen: die Daten stimmen mit der Rechnung überein', () => {
+  const z = [0, 0, 0];
+  [3, 1, 3, 3].forEach((w, i) => {
+    z[w - 1] += 1;
+    assert.deepEqual(Object.values(laborDaten('tr-3.daten.json').steps[i].set), z.map(String));
+  });
+  const p = [2, 5, 3];
+  laborDaten('w-trace.daten.json').steps.forEach((s, i) => { p[i] *= 2; assert.deepEqual(Object.values(s.set), p.map(String)); });
+});
+
+test('Termin 14, 3D-Aufgabe: Zielbild, Kursbefehle und die Masse der Welle', () => {
+  assert.match(labor, /id="d-1"[^>]*data-files="\.\.\/assets\/py\/bauteil3d\.py"[^>]*>[\s\S]*?<Zielbild datei="v14-d-1"/);
+  assert.ok(fs.existsSync(path.join(WURZEL, 'site', 'assets', 'img', '3d', 'v14-d-1.webp')));
+  const d = [30, 45, 60, 40, 25], l = [40, 25, 60, 50, 30];
+  const kg = d.reduce((s, x, i) => s + 3.1416 * x * x / 4 * l[i], 0) / 1000 * 7.85 / 1000;
+  assert.equal(kg.toFixed(2), '2.47');
+  assert.ok(station('a-welle').includes('Die Welle wiegt 2.47 kg'));
+});
+
+test('Termin 14, Glätten: das Beispiel im Auftrag stimmt', () => {
+  assert.equal(((10 + 14 + 10) / 3).toFixed(2), '11.33');
+  assert.ok(station('a-glaetten').includes('`10.00, 11.33, 10.00`'));
+});
+
+test('Termin 14, Programmieren: keine alten Wörter, Gedankenstriche oder Nummern', () => {
+  assert.doesNotMatch(labor, / — | – |Teil [AB]\b|Training|Knobelaufgabe|zu Hause|Station \d|Karte \d/);
+  assert.doesNotMatch(lerneinheit, /Station \d|Karte \d|Zu Hause/);
 });

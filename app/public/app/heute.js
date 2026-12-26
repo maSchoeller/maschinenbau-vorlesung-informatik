@@ -1,6 +1,6 @@
 /* =============================================================
    app/heute.js – Seite „Heute“ (Rolle Navigation)
-   Rangfolge: 1 Dein nächster Schritt (ein Block, ein Hauptknopf) · 2 Zu Hause offen · 3 ein dezenter Hinweis.
+   Rangfolge: 1 Dein nächster Schritt (ein Block, ein Hauptknopf) · 2 Offene Aufgaben · 3 ein dezenter Hinweis.
    Der Platz für die Kurs-Challenge (data-app-slot="lager", index.astro) gehört app/lager.js.
    Ohne Stand bleibt der statisch gerenderte Einstieg („Starte mit Termin 01“) stehen. Kennungen („V01“) bleiben Schlüssel;
    angezeigt wird immer KursApp.termin.lang/kurz (kern.js).
@@ -13,7 +13,7 @@
   var wurzel = document.querySelector('[data-heute]');
   if (!A || !wurzel) return;
 
-  var ZUHAUSE_HOECHSTENS = 5;
+  var OFFEN_AUFGABEN = 3, OFFEN_HOECHSTENS = 5;
   var HINWEIS_SCHLUESSEL = 'inf-mb-app:heute-hinweise';
   var termine = null, hinweis = null, kontoStatus, planOffen = false;
 
@@ -120,7 +120,7 @@
     ]);
   }
   function hatLaborBeginn(t) {
-    /* Nur prüfbare Teile der Seite „Programmieren“ zählen als ihr Beginn: nicht Extra, nicht Übungen der Theorie */
+    /* Nur prüfbare Teile der Seite „Programmieren“ zählen als ihr Beginn, nicht die Übungen der Theorie */
     var seite = { aufgaben: (t.aufgaben || []).filter(function (a) { return a.seite !== 'theorie'; }) };
     try { var b = window.KursApp.fortschritt.nurPruefbare(seite, KS.sofort.lesen(KS.pfad(t.nr, 'begonnen')) || {}); return Object.keys(b).length > 0; } catch (e) { return false; }
   }
@@ -143,34 +143,40 @@
     ]);
   }
 
-  /* Zu Hause offen: ungelöste Aufgaben aus Teil B („Zu Hause“) der Termine bis zum aktuellen, neueste zuerst, in der
-     Reihenfolge der Seiten. Ein Termin zählt, sobald du dort etwas getan hast oder sein Datum erreicht ist. */
-  function zuHauseOffen(aktIndex, st) {
-    var liste = [], S = window.KursStand;
-    for (var i = Math.min(aktIndex, termine.length - 1); i >= 0; i--) {
-      var t = termine[i];
-      if (!st[i].begonnen && !(t.freigabe && S.freigegeben(t.freigabe))) continue;
-      S.offeneAufgaben(t).forEach(function (a) { if (a.teil === 'B') liste.push({ a: a, t: t }); });
+  /* Offene Aufgaben (Seite „Programmieren“): die nächsten ungelösten aus dem zuletzt gehaltenen Termin, auch wenn er
+     geschafft ist; danach je älterem, noch nicht geschafftem Termin eine Zeile. Ohne gehaltenen Termin zählt der letzte
+     begonnene. Einträge: {t, a} (Aufgabe) oder {t, l} (Termin). */
+  function offenes(st) {
+    var S = window.KursStand, letzter = -1;
+    termine.forEach(function (t, i) { if (t.freigabe && S.freigegeben(t.freigabe)) letzter = i; });
+    if (letzter < 0) st.forEach(function (s, i) { if (s.begonnen) letzter = i; });
+    if (letzter < 0) return { aufgaben: [], aeltere: [] };
+    var programm = function (t) { return S.offeneAufgaben(t).filter(function (a) { return a.seite !== 'theorie'; }); };
+    var aeltere = [];
+    for (var i = letzter - 1; i >= 0; i--) {
+      if (st[i].labor.vorhanden && !st[i].labor.ganz) aeltere.push({ t: termine[i], l: st[i].labor });
     }
-    return liste;
+    return { aufgaben: programm(termine[letzter]).slice(0, OFFEN_AUFGABEN).map(function (a) { return { t: termine[letzter], a: a }; }), aeltere: aeltere };
   }
-  function zuHauseBlock(liste) {
+  function offenesBlock(o) {
+    var liste = o.aufgaben.concat(o.aeltere).slice(0, OFFEN_HOECHSTENS);
     if (!liste.length) return null;
-    var rest = liste.length - ZUHAUSE_HOECHSTENS;
-    return el('section', { class: 'np-block', 'aria-labelledby': 'h-zuhause' }, [
-      el('h2', { id: 'h-zuhause', text: 'Zu Hause offen' }),
-      el('ul', { class: 'np-zuhause' }, liste.slice(0, ZUHAUSE_HOECHSTENS).map(function (w) {
-        var theorie = w.a.seite === 'theorie';
-        var meta = [theorie ? 'Theorie' : 'Programmieren', w.a.sterne ? 'Stufe ' + w.a.sterne + ' von 4' : ''].filter(Boolean).join(' · ');
+    var rest = o.aufgaben.length + o.aeltere.length - liste.length;
+    return el('section', { class: 'np-block', 'aria-labelledby': 'h-offen' }, [
+      el('h2', { id: 'h-offen', text: 'Offene Aufgaben' }),
+      el('ul', { class: 'np-offen' }, liste.map(function (w) {
+        var titel = w.a ? w.a.titel : w.t.kurz;
+        var meta = w.a ? (w.a.sterne ? 'Stufe ' + w.a.sterne + ' von 4' : '') : w.l.geloest + ' von ' + plural(w.l.gesamt, 'Aufgabe', 'Aufgaben') + ' gelöst';
+        var anker = w.a ? w.a.id : w.l.offenAnker;
         return el('li', {}, [
-          el('a', { class: 'np-aufgabe', href: A.url((theorie ? w.t.lerneinheit : w.t.labor) + '#' + w.a.id) }, [
-            el('span', { class: 'np-aufgabe__lektion', text: window.KursApp.termin.kurz(w.t.nr) }),
-            el('span', { class: 'np-aufgabe__text' }, [el('strong', { text: w.a.titel }), el('span', { class: 'k-small k-muted', text: meta })]),
+          el('a', { class: 'np-aufgabe', href: A.url(w.t.labor + (anker ? '#' + anker : '')) }, [
+            el('span', { class: 'np-aufgabe__lektion', text: A.termin.kurz(w.t.nr) }),
+            el('span', { class: 'np-aufgabe__text' }, [el('strong', { text: titel }), meta ? el('span', { class: 'k-small k-muted', text: meta }) : null]),
             ic('chevron-right')
           ])
         ]);
       })),
-      rest > 0 ? el('p', { class: 'k-small k-muted', text: 'Und ' + plural(rest, 'weitere Aufgabe', 'weitere Aufgaben') + '.' }) : null
+      rest > 0 ? el('p', { class: 'k-small k-muted', text: 'Und ' + plural(rest, 'weiterer Termin', 'weitere Termine') + ' mit offenen Aufgaben.' }) : null
     ]);
   }
 
@@ -236,7 +242,7 @@
     } else {
       teile.push(fertigBlock(z));
     }
-    teile.push(zuHauseBlock(zuHauseOffen(akt ? akt.index : termine.length - 1, st)));
+    teile.push(offenesBlock(offenes(st)));
     teile.push(hinweisBlock(hinweis));
     wurzel.textContent = '';
     teile.forEach(function (t) { if (t) wurzel.appendChild(t); });

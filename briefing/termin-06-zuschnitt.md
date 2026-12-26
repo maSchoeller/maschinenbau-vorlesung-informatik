@@ -1,5 +1,7 @@
 # Zuschnitt Termin 06 (Entwurf zur Bestätigung)
 
+**Überholt seit 25.12.2026:** Für die Aufgaben auf „Programmieren“ gilt [aufgaben-konzept.md](aufgaben-konzept.md): eine Liste, 9 oder 10 Aufgaben. Die Theorieteile unten gelten weiter.
+
 Aufbau und Ton wie `briefing/termin-05-zuschnitt.md`. Grundlage sind `KONZEPT.md`, `app/kurs.yaml` und der Konzeptvorschlag `briefing/termin-06-07-konzept.md` mit den Entscheidungen des Dozenten vom 2026-11-27: Hexadezimal mit Vierergruppen als Kern (hex → dezimal nur zweistellig, dezimal → hex nur über den Umweg binär), `0x`, `0b`, `hex()`, `bin()`, `int("E2", 16)` und `&`, `|`, `^` nur in einer Karte zum Nachprüfen, kein `end=""` und keine Zeichenmuster. Alle Umrechnungen, Tabellen, Programme, Ausgaben, Fehlermeldungen und Testdaten sind mit Python 3.13 nachgerechnet (die Seite läuft mit Pyodide 0.26.4, also Python 3.12; die genannten Meldungen sind nach den Python-Quellen gleich, nur mit 3.13 ausgeführt). Wo dieses Papier „zu bestätigen“ sagt, liegt die Entscheidung beim Dozenten (Liste am Ende).
 
 ## Aufteilung

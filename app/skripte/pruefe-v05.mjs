@@ -1,5 +1,5 @@
 /* =============================================================
-   pruefe-v05.mjs – Termin 05 im Browser: Bausteine byte, range und summe, Roboteraufgaben und Treppe in 3D
+   pruefe-v05.mjs – Termin 05 im Browser: Bausteine byte, range und summe, Roboteraufgaben, Treppe und Stufenpyramide in 3D
    Aufruf:  node skripte/pruefe-v05.mjs [Ausgabeordner, Standard: dist] [--port 4505]   (erst bauen)
    Startet einen kleinen statischen Server, kein Emulator nötig. Chromium, 1440×900.
    Geprüft: Tastatur und aria-checked an den Bit-Schaltern, „Nächste Stelle“ achtmal, Stepper-Grenzen,
@@ -35,7 +35,7 @@ function pruefe(b, text, info) {
   (b ? ok : fehler).push(z);
   console.log((b ? '  ok      ' : '  FEHLER  ') + z);
 }
-const browser = await chromium.launch();
+const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'msedge' }));
 try {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'de-DE', serviceWorkers: 'block' });
   const p = await ctx.newPage();
@@ -69,8 +69,9 @@ try {
   pruefe(await byte.locator('input[type="number"]').getAttribute('aria-invalid') === 'true', '300 ist ungültig (aria-invalid)');
 
   console.log('\n== range');
-  await p.goto(BASIS + '/lektionen/v05-labor.html#a-for');
-  await p.locator('#a-for [data-explorable="range"] .b-stufe button').first().waitFor({ timeout: 30000 });
+  await p.goto(BASIS + '/lektionen/v05-labor.html#a-roboter');
+  await p.locator('#a-roboter .k-kurz > summary').click();
+  await p.locator('#a-roboter [data-explorable="range"] .b-stufe button').first().waitFor({ timeout: 30000 });
   const range = p.locator('[data-explorable="range"]');
   const druecke = async (name, mal) => { const b = range.getByRole('button', { name }); for (let i = 0; i < mal; i++) await b.click({ force: true }); return b; };
   const startMinus = await druecke('Start verkleinern', 6);
@@ -83,8 +84,9 @@ try {
   pruefe(/gleich beim ersten Mal nein/.test(text), 'Raute ohne unsinnige Zahlen');
 
   console.log('\n== summe');
-  await p.goto(BASIS + '/lektionen/v05-labor.html#a-summe');
-  const a = p.locator('#a-summe [data-explorable="summe"]'), b = p.locator('#a-wenn [data-explorable="summe"]');
+  await p.goto(BASIS + '/lektionen/v05-labor.html#a-luecken');
+  await p.locator('#a-luecken .k-kurz > summary').click();
+  const a = p.locator('#a-luecken [data-explorable="summe"]'), b = p.locator('#a-pakete [data-explorable="summe"]');
   await a.locator('select').waitFor({ timeout: 30000 });
   await a.locator('select').selectOption('startfehlt');
   await a.getByRole('button', { name: 'Bis zum Ende' }).click();
@@ -94,20 +96,21 @@ try {
   pruefe(await feld.getAttribute('aria-invalid') === 'true' && /0 bis 10, ganze Zahl/.test(await a.innerText()), '11 ist ungültig, die erlaubte Eingabe steht sichtbar da');
   await feld.blur();
   pruefe(await feld.inputValue() === '8', 'nach dem Verlassen steht der letzte gültige Wert wieder da', await feld.inputValue());
-  await p.goto(BASIS + '/lektionen/v05-labor.html#a-wenn');
+  await p.goto(BASIS + '/lektionen/v05-labor.html#a-pakete');
+  await p.locator('#a-pakete .k-kurz > summary').click();
   await b.locator('select').waitFor({ timeout: 30000 });
   pruefe(await b.getByRole('switch').getAttribute('aria-checked') === 'true', '„Mitzählen“ ist im zweiten Baustein an');
   pruefe(!/NameError/.test(await b.innerText()), 'der zweite Baustein läuft unabhängig (kein NameError)');
   await b.getByRole('button', { name: 'Bis zum Ende' }).click();
   pruefe(/mindestens 8 Punkten: 3/.test(await b.innerText()), 'mit >= zählen drei Blätter', '');
 
-  console.log('\n== Roboter und Treppe');
+  console.log('\n== Roboter und 3D');
   const aufgabe = (id) => p.locator(`.a-task[data-id="${id}"]`);
   const setze = (id, code) => p.evaluate(([i, c]) => window.KursEditor.setValue(document.querySelector(`.a-task[data-id="${i}"] textarea`), c), [id, code]);
   const fertig = (id) => p.waitForFunction((i) => { const b = [...document.querySelectorAll(`.a-task[data-id="${i}"] button`)].find((x) => x.textContent === 'Prüfen'); return b && !b.disabled; }, id, { timeout: 120000 });
   const ergebnis = (id) => aufgabe(id).locator('.a-results, .a-banner').first().innerText();
   const loesung = (name) => fs.readFileSync(path.join(QUELLE, name), 'utf8');
-  for (const [id, station, lager] of [['r-1', 'a-roboter', 1], ['r-2', 'a-pakete', 2], ['r-3', 'x-wand', 2], ['n-1', 'a-treppe', 0]]) {
+  for (const [id, station, lager] of [['r-1', 'a-roboter', 1], ['r-2', 'a-pakete', 2], ['d-1', 'a-treppe', 0], ['d-2', 'a-pyramide', 0]]) {
     await p.goto(BASIS + '/lektionen/v05-labor.html#' + station);
     await aufgabe(id).locator('.cm-editor').waitFor({ timeout: 30000 });
     if (lager) pruefe(await aufgabe(id).locator('svg.kr-bild .kr-figur').count() === 1, id + ': Lager ist vor dem ersten Lauf gezeichnet');
@@ -116,6 +119,19 @@ try {
       await fertig(id);
       await p.waitForFunction(() => document.querySelector('.a-task[data-id="r-1"] .kr-status').textContent.includes('Schritt '), null, { timeout: 30000 });
       pruefe(true, 'r-1: die Vorlage fährt sofort');
+    }
+    if (id === 'd-1') {
+      /* Zweimal ausführen: Die Teile aus dem ersten Lauf dürfen nicht stehen bleiben */
+      const angabe = async () => { await aufgabe(id).getByRole('button', { name: 'Ausführen', exact: true }).click(); await fertig(id); await aufgabe(id).locator('.v3d__info').waitFor({ timeout: 30000 }); return aufgabe(id).locator('.v3d__info').innerText(); };
+      const erst = await angabe(), dann = await angabe();
+      pruefe(/145/.test(erst) && erst === dann && await aufgabe(id).locator('canvas:visible').count() === 1, 'd-1: zweimal Ausführen zeigt dieselbe Treppe', [erst, dann]);
+      await aufgabe(id).getByRole('button', { name: 'Schritt für Schritt', exact: true }).click();
+      const fenster = p.locator('dialog[open], [role="dialog"]').filter({ hasText: '3D-Welt' }).first();
+      await fenster.waitFor({ timeout: 60000 });
+      pruefe(/Noch gibt es kein Bauteil/.test(await fenster.innerText()), 'd-1: „Schritt für Schritt“ beginnt mit leerer 3D-Welt');
+      await fenster.locator('input[type="range"]').evaluate((r) => { r.value = r.max; r.dispatchEvent(new Event('input', { bubbles: true })); });
+      pruefe(await p.waitForFunction(() => ![...document.querySelectorAll('dialog[open], [role="dialog"]')].some((x) => /Noch gibt es kein Bauteil/.test(x.innerText)), null, { timeout: 10000 }).then(() => true, () => false), 'd-1: am Ende steht die Treppe in der 3D-Welt');
+      await fenster.getByRole('button', { name: /Schließen/ }).click();
     }
     await aufgabe(id).getByRole('button', { name: 'Prüfen', exact: true }).click();
     await fertig(id);

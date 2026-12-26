@@ -1,6 +1,6 @@
 /* =============================================================
    app/lager.js – „Unser Lager“, das gemeinsame Kursziel (GET /api/kurs/lager): ein Regal, das sich füllt.
-   Jede gelöste Pflichtaufgabe des laufenden Termins ist ein Paket. Nur Summen, nie Namen.
+   Jede gelöste Programmieraufgabe des laufenden Termins ist ein Paket. Nur Summen, nie Namen.
    Füllt [data-app-slot="lager"] (Heute); KursLager.zeige(ort) und KursLager.beamer() für die Dozentenseite.
    Die Zeichnung hat immer dieselbe Form (3:1): beim Füllen verschiebt sich nichts.
    ============================================================= */
@@ -59,7 +59,7 @@
   function saetze(d) {
     if (!d.termin) return { zahl: '', ziel: '', satz: 'Noch läuft kein Termin.' };
     var zahl = d.pakete + (d.pakete === 1 ? ' Paket' : ' Pakete');
-    var satz = 'Jede gelöste Pflichtaufgabe aus ' + KA.termin.lang(d.termin) + ' stellt ein Paket ins Regal.';
+    var satz = 'Jede gelöste Programmieraufgabe aus ' + KA.termin.lang(d.termin) + ' stellt ein Paket ins Regal.';
     if (!d.ziel) return { zahl: zahl, ziel: 'Das Ziel erscheint, sobald fünf mitarbeiten.', satz: satz };
     var ziel = d.pakete >= d.ziel ? 'Das Regal ist voll.' : d.pakete >= d.marke ? 'Marke erreicht. Voll ist es bei ' + d.ziel + '.' : 'Marke bei ' + d.marke + ', voll bei ' + d.ziel + '.';
     return { zahl: zahl, ziel: ziel, satz: satz };
