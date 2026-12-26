@@ -178,3 +178,11 @@ test('range(...) wird nur beim Betreten der Schleife ausgewertet: nur dann heiß
   const d = lauf('for a in range(2):\n    n = 2\n    for i in range(n):\n        n = n - 1\n');
   assert.deepEqual(schleifenRunden(d).filter((r) => r && r.zeile === 3).map((r) => [r.nr, r.erst]), [[1, true], [2, false], [0, false], [1, true], [2, false], [0, false]]);
 });
+
+test('Datei: In der Ansicht steht „offene Datei …“, nach dem Block „geschlossene Datei …“, nie der Name aus Python', () => {
+  const pfad = 'app/inhalte/v15/labor/w-plan.start.json';
+  const d = lauf(`with open("${pfad}") as datei:\n    for zeile in datei:\n        n = 1\nprint(n)\n`);
+  const text = JSON.stringify(d.steps);
+  assert.ok(!text.includes('TextIOWrapper'));
+  assert.ok(text.includes(`"offene Datei ${pfad}","Datei"`) && text.includes(`"geschlossene Datei ${pfad}","Datei"`));
+});

@@ -17,19 +17,20 @@ const alle = fs.readdirSync(INHALTE).filter((v) => /^v\d+$/.test(v)).flatMap((v)
   const text = fs.readFileSync(path.join(INHALTE, v, 'labor.mdx'), 'utf8');
   return [...text.matchAll(/<Aufgabe ([^>]*)>([\s\S]*?)<\/Aufgabe>/g)].flatMap(([, kopf, rumpf]) => {
     const bild = /<Zielbild datei="([^"]+)"/.exec(rumpf);
-    return bild ? [{ name: bild[1], ordner: path.join(INHALTE, v), loesung: /rolle="solution" datei="([^"]+)"/.exec(rumpf)[1], eingaben: (/data-inputs="([^"]*)"/.exec(kopf) || [, ''])[1].split('|') }] : [];
+    return bild ? [{ name: bild[1], ordner: path.join(INHALTE, v), loesung: /rolle="solution" datei="([^"]+)"/.exec(rumpf)[1], eingaben: (/data-inputs="([^"]*)"/.exec(kopf) || [, ''])[1].split('|'),
+      daten: (/data-files="([^"]*)"/.exec(kopf) || [, ''])[1].split(' ').filter((d) => /\.txt$/.test(d)) }] : [];
   });
 });
 const gewollt = process.argv.slice(2);
 const liste = alle.filter((x) => !gewollt.length || gewollt.includes(x.name));
 if (!liste.length) { console.error('Kein <Zielbild> gefunden: ' + gewollt.join(', ')); process.exit(1); }
 
-/* Die Lösung läuft mit dem System-Python; kursausgabe fängt das Netz ab */
-function netz({ ordner, loesung, eingaben }) {
+/* Die Lösung läuft mit dem System-Python im Ordner ihrer Messdateien; kursausgabe fängt das Netz ab */
+function netz({ ordner, loesung, eingaben, daten }) {
   const programm = `import sys, types, io, random\nrandom.seed(5)\nsys.dont_write_bytecode = True\nsys.path.insert(0, ${JSON.stringify(path.join(SITE, 'assets', 'py'))})\n`
     + `k = types.ModuleType("kursausgabe"); k.zeige = lambda art, daten: sys.stderr.write("\\n@@" + daten)\nsys.modules["kursausgabe"] = k\n`
     + `sys.stdin = io.StringIO(${JSON.stringify(eingaben.join('\n') + '\n')})\nexec(compile(${JSON.stringify(fs.readFileSync(path.join(ordner, loesung), 'utf8'))}, "loesung", "exec"), {"__name__": "__main__"})\n`;
-  const r = spawnSync('python', ['-I', '-X', 'utf8', '-'], { input: programm, encoding: 'utf8', timeout: 60000, maxBuffer: 1e8 });
+  const r = spawnSync('python', ['-I', '-X', 'utf8', '-'], { input: programm, encoding: 'utf8', timeout: 60000, maxBuffer: 1e8, cwd: daten.length ? path.dirname(path.join(INHALTE, daten[0].replace('../', '../../site/'))) : undefined });
   if (r.status !== 0 || !r.stderr.includes('@@')) throw new Error(loesung + ': ' + (r.stderr || 'zeige() fehlt'));
   return JSON.parse(r.stderr.slice(r.stderr.lastIndexOf('@@') + 2));
 }
