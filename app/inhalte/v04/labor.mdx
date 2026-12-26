@@ -1,6 +1,6 @@
 ---
 titel: "Termin 04 · Programmieren · Informatik Maschinenbau"
-beschreibung: "Programmieren zu Termin 04: while-Schleifen mit Zähler und mit Eingabe als Ende, Plan mit Rücksprung zeichnen, eine Eingabe wiederholen, bis sie gültig ist, mit != und not. Dazu: Endet die Schleife sicher? Mit Aufgaben für zu Hause."
+beschreibung: "Programmieren zu Termin 04: while-Schleifen mit Zähler und mit Eingabe als Ende, Plan mit Rücksprung zeichnen, eine Eingabe wiederholen, bis sie gültig ist, mit != und not. Dazu zwei Aufträge für den Lagerroboter."
 body:
   data-lesson: V04
   data-page: labor
@@ -25,23 +25,13 @@ skripte:
   - ../assets/js/pap-breite.js
 ---
 
-<Labor nr="V04" zuhause="85" name="Termin 04" lerneinheit="v04-formeln-und-schleifen.html">
+<Labor nr="V04" name="Termin 04" lerneinheit="v04-formeln-und-schleifen.html">
 
-<Station id="a-werkzeugkasten" titel="Werkzeugkasten" teil="A" min="3">
+<Station id="a-ablauf" titel="Ablauf verfolgen: eine Schleife" sterne="1">
 
-<p class="l-task__intro">Zwei neue Karten. Alles aus Termin 02 und 03 gilt weiter: Vergleiche, `if`, `elif`, `and` und `or`. Jeder Codeblock läuft: Ändere etwas und führ ihn aus. Den Werkzeugkasten erreichst du von jeder Aufgabe aus in der Befehls-Bibliothek oben rechts.</p>
+<Kurz titel="while">
 
-<Video name="v04-python" titel="Python-Werkzeugkasten: while, !=, not" fehlt="Video folgt. Bis dahin: Lies die beiden Karten und probier jeden Codeblock aus.">
-
-Python-Werkzeugkasten: while, !=, not. Untertitel sind eingeschaltet (Deutsch).
-
-</Video>
-
-<Werkzeugkasten>
-
-<Syntaxkarte id="sk-while" nr="1" titel="while: wiederholen, solange">
-
-```python
+```python data-run="no"
 zaehler = 3
 while zaehler > 0:
     print(zaehler)
@@ -53,35 +43,23 @@ print("Start")
 - `while` fragt vor jedem Durchlauf. Der Rumpf ist alles, was unter `while` eingerückt steht.
 - Was in der Bedingung steht, muss sich im Rumpf ändern. Sonst läuft die Schleife ewig.
 
-</Syntaxkarte>
+</Kurz>
 
-<Syntaxkarte id="sk-ungleich-not" nr="2" titel="!= und not: das Gegenteil">
+<p class="l-task__intro">Führ das Programm im Kopf aus, Zeile für Zeile, und trag ein, was sich ändert. Die Zeile mit `while` kommt mehrmals dran, nämlich jedes Mal, wenn Python die Bedingung prüft, auch beim letzten Mal. In dieser Zeile trägst du in die Spalte Bedingung True oder False ein, ohne Anführungszeichen.</p>
 
-```python
-preis = 0
-print(preis != 0)
-print(not (preis >= 1 and preis <= 6))
-```
+<Aufgabe art="trace" id="w-trace">
 
-- Ausgabe: `False`, dann `True`.
-- `!=` heißt ungleich.
-- `not` dreht wahr und falsch um. Die Klammer sagt, was umgedreht wird.
+<Daten datei="labor/w-trace.daten.json" />
 
-</Syntaxkarte>
-
-</Werkzeugkasten>
+</Aufgabe>
 
 </Station>
 
-<Station id="a-vorgemacht" titel="Vorgerechnetes Beispiel: Einkauf zusammenrechnen" teil="A" min="5">
+<Station id="a-plan" titel="Plan zeichnen: Sparziel" sterne="2">
 
-<p class="l-task__intro">Aufgabe: Eingelesen werden Preise in ganzen Euro, so lange, bis die Eingabe 0 kommt. Ausgegeben wird die Summe. Wieder gilt: **erst der Plan, dann der Code.** Neu ist der Pfeil, der hinter dem Rumpf zurück zur Raute führt.</p>
+<Kurz titel="Einkauf zusammenrechnen, vorgerechnet">
 
-<Video name="v04-beispiel" titel="Vorgerechnet: Einkauf zusammenrechnen" fehlt="Video folgt. Bis dahin: Lies den Plan und den Code Zeile für Zeile und probier das Programm mit 12, 8, 5, 0 und mit nur 0 aus.">
-
-Vorgerechnet: Einkauf zusammenrechnen. Untertitel sind eingeschaltet (Deutsch).
-
-</Video>
+Aufgabe: Eingelesen werden Preise in ganzen Euro, so lange, bis die Eingabe 0 kommt. Ausgegeben wird die Summe. Wieder gilt: **erst der Plan, dann der Code.** Neu ist der Pfeil, der hinter dem Rumpf zurück zur Raute führt.
 
 <Plan titel="Einkauf zusammenrechnen">
 
@@ -96,11 +74,15 @@ Ausgabe: summe
 
 </Plan>
 
-<Aufgabe art="run" id="w-vorgemacht" data-count="0" data-mode="programm" data-inputs="12|8|5|0">
-
-<Editor datei="labor/w-vorgemacht.vorlage.py" aria-label="Python-Code: Einkauf zusammenrechnen" />
-
-</Aufgabe>
+```python data-stdin="12\n8\n5\n0"
+# Einkauf zusammenrechnen
+preis = int(input("Preis in Euro (0 = fertig): "))
+summe = 0
+while preis != 0:
+    summe = summe + preis
+    preis = int(input("Preis in Euro (0 = fertig): "))
+print(f"Summe: {summe} Euro")
+```
 
 <Schritte>
 
@@ -114,25 +96,11 @@ Ausgabe: summe
 
 </Schritte>
 
-</Station>
-
-<Station id="a-ablauf" titel="Ablauf verfolgen: eine Schleife" teil="A" min="5">
-
-<p class="l-task__intro">Führ das Programm im Kopf aus, Zeile für Zeile, und trag ein, was sich ändert. Die Zeile mit `while` kommt mehrmals dran, nämlich jedes Mal, wenn Python die Bedingung prüft, auch beim letzten Mal. In dieser Zeile trägst du in die Spalte Bedingung True oder False ein, ohne Anführungszeichen.</p>
-
-<Aufgabe art="trace" id="w-trace">
-
-<Daten datei="labor/w-trace.daten.json" />
-
-</Aufgabe>
-
-</Station>
-
-<Station id="a-plan" titel="Plan zeichnen: Sparziel" teil="A" sterne="2" min="10">
+</Kurz>
 
 <p class="l-task__intro">Eine Schleife ist im Plan eine Raute mit einem Pfeil zurück. Im Editor heißt das Symbol „Schleife, kopfgesteuert“: Die Raute steht vor dem Rumpf. Das rote Plus zeigt, wo das nächste Symbol landet: Nach dem Einfügen der Schleife steht es in ihrem Rumpf. Für ein Symbol hinter der Schleife klickst du das Plus darunter an. Die Eingabe und die Ausgabe stehen schon im Editor, du ergänzt, was dazwischen gehört. „Prüfen“ führt deinen Plan mit Beispielwerten aus.</p>
 
-<Aufgabe art="pap-zeichnen" id="w-plan" titel="Sparziel" data-timeout="8000" data-erlaubt="in,out,op,if,while">
+<Aufgabe art="pap-zeichnen" id="w-plan" data-timeout="8000" data-erlaubt="in,out,op,if,while">
 
 Du sparst jede Woche 5 Euro. Eingelesen wird das Sparziel in Euro (ganze Zahl). Ausgegeben wird die Zahl der Wochen, bis das Ziel erreicht oder überschritten ist.
 
@@ -152,79 +120,33 @@ Du sparst jede Woche 5 Euro. Eingelesen wird das Sparziel in Euro (ganze Zahl). 
 
 </Aufgabe>
 
-</Station>
+<Video name="v04-beispiel" titel="Vorgerechnet: Einkauf zusammenrechnen">
 
-<Station id="a-zeilen" titel="Zeilen ordnen: Countdown" teil="A" min="4">
+Dasselbe Beispiel wie in „Kurz erklärt“, vom Plan zum Programm.
 
-<p class="l-task__intro">Der Plan ist gegeben, die Zeilen des Programms sind durcheinander, und zwei gehören gar nicht dazu. Bring die passenden Zeilen in die Reihenfolge des Plans, mit der richtigen Einrückung.</p>
-
-<Aufgabe art="parsons" id="w-parsons" titel="Countdown">
-
-Der Zähler startet bei 3 und zählt bis 1 herunter. Danach erscheint „Start“.
-
-<Plan titel="Countdown">
-
-```text
-zaehler = 3
-Schleife: zaehler > 0?
-  Ausgabe: zaehler
-  zaehler = zaehler - 1
-Ausgabe: "Start"
-```
-
-</Plan>
-
-<Daten datei="labor/w-parsons.daten.json" />
-
-</Aufgabe>
+</Video>
 
 </Station>
 
-<Station id="a-luecken" titel="Lücken füllen: Monat eintragen" teil="A" min="8">
+<Station id="a-eigene" titel="Türcode" sterne="1">
 
-<p class="l-task__intro">Die Eingabe wird wiederholt, bis ein Monat zwischen 1 und 12 kommt. Der Plan steht vollständig da. Ergänze die vier Lücken.</p>
+<Kurz titel="!= und not">
 
-<Aufgabe art="gap" id="w-luecken" data-mode="programm">
-
-<Plan titel="Monat eintragen">
-
-```text
-Eingabe: monat
-Schleife: not (monat >= 1 and monat <= 12)?
-  Ausgabe: "Das gibt es nicht."
-  Eingabe: monat
-Ausgabe: "Monat … eingetragen"
+```python data-run="no"
+preis = 0
+print(preis != 0)
+print(not (preis >= 1 and preis <= 6))
 ```
 
-</Plan>
+- Ausgabe: `False`, dann `True`.
+- `!=` heißt ungleich.
+- `not` dreht wahr und falsch um. Die Klammer sagt, was umgedreht wird.
 
-```text class="a-gap__src" data-run="no"
-monat = int(input("Monat (1 bis 12): "))
-@@while@@ @@not@@ (monat >= 1 @@and@@ monat <= 12):
-    print("Das gibt es nicht.")
-    monat = @@int@@(input("Monat (1 bis 12): "))
-print(f"Monat {monat} eingetragen")
-```
-
-<Python rolle="tests" datei="labor/w-luecken.tests.py" />
-
-<Tipps>
-
-1. Lücke 1: Welches Wort lässt einen Block so lange laufen, wie eine Bedingung stimmt? Karte 1 zeigt es.
-2. Lücke 2 und 3: Gültig heißt mindestens 1 UND höchstens 12. Wiederholt wird bei „nicht gültig“. Karte 2 zeigt das Wort für „nicht“.
-3. Lücke 4: Im Rumpf wird die Eingabe noch einmal gelesen und in eine Zahl umgewandelt, wie in der ersten Zeile.
-
-</Tipps>
-
-</Aufgabe>
-
-</Station>
-
-<Station id="a-eigene" titel="Erste eigene Aufgabe: Türcode" teil="A" sterne="1" min="8">
+</Kurz>
 
 <p class="l-task__intro">Deine erste eigene Schleife. Der Plan steht schon da, du überträgst ihn Symbol für Symbol in Code.</p>
 
-<Aufgabe art="code" id="w-eigene" titel="Türcode" data-mode="programm" data-inputs="1|2|4711">
+<Aufgabe art="code" id="w-eigene" data-mode="programm" data-inputs="1|2|4711">
 
 <div class="a-task__text">
 
@@ -254,7 +176,7 @@ Ausgabe: "Tür offen"
 
 1. Fünf Symbole, fünf Zeilen.
 2. Die Eingabe steht zweimal: einmal vor der Schleife, einmal im Rumpf.
-3. Wiederholt wird, solange der Code nicht stimmt. Welcher Vergleich heißt „ungleich“? Karte 2 zeigt ihn.
+3. Wiederholt wird, solange der Code nicht stimmt. Welcher Vergleich heißt „ungleich“? „Kurz erklärt“ oben zeigt ihn.
 
 </Tipps>
 
@@ -262,52 +184,125 @@ Ausgabe: "Tür offen"
 
 <p class="k-small k-muted">Für Schnelle: Nach drei falschen Codes erscheint `Gesperrt` statt weiterer Abfrage. Dafür braucht es einen Zähler. Probier, wie weit du ohne Hilfe kommst.</p>
 
+<Video name="v04-python" titel="Python: while, !=, not">
+
+Das Video zeigt `while`, `!=` und `not` der Reihe nach. „Karten“ heißen dort die Erklärungen, die du hier in „Kurz erklärt“ findest.
+
+</Video>
+
 </Station>
 
-<Station id="a-fehler" titel="Fehler finden: Becken füllen" teil="A" min="6" data-seen="manual">
+<Station id="a-luecken" titel="Lücken füllen: Monat eintragen" sterne="1">
 
-<p class="l-task__intro">Lies das Programm Zeile für Zeile und vergleiche es mit der Aufgabe. Ein Fehler meldet Python, den anderen findest nur du, zum Beispiel mit einer Probe.</p>
+<p class="l-task__intro">Die Eingabe wird wiederholt, bis ein Monat zwischen 1 und 12 kommt. Der Plan steht vollständig da. Ergänze die vier Lücken.</p>
 
-<Fehlersuche titel="Becken füllen" fehler="3 4">
+<Aufgabe art="gap" id="w-luecken" data-mode="programm">
 
-Ein Becken fasst 100 Liter. Jede Minute laufen 20 Liter ein. Das Programm soll ausgeben, nach wie vielen Minuten es voll ist. Erwartet wird 5. In zwei Zeilen steckt ein Fehler.
+<Plan titel="Monat eintragen">
 
 ```text
-liter = 0
-minuten = 0
-while liter < 100
-    minuten = minuten + 1
-print(f"Voll nach {minuten} Minuten")
+Eingabe: monat
+Schleife: not (monat >= 1 and monat <= 12)?
+  Ausgabe: "Das gibt es nicht."
+  Eingabe: monat
+Ausgabe: "Monat … eingetragen"
 ```
 
-#### Fehler 1: Doppelpunkt fehlt (Zeile 3)
+</Plan>
 
-Die Zeile mit `while` endet mit einem Doppelpunkt. Python meldet `SyntaxError: expected ':'`.
-
-#### Fehler 2: Die Bedingung ändert sich nie (Zeile 4)
-
-`liter` wächst im Rumpf nie, also bleibt `liter < 100` für immer wahr. Das ist eine Endlosschleife. Python meldet dazu nichts. Die Seite bricht nach 8 Sekunden ab: „Abgebrochen nach 8 s. Läuft da eine Endlosschleife?“ Was in der Bedingung steht, muss sich im Rumpf ändern: Es fehlt `liter = liter + 20`.
-
-So ist es richtig:
-
-```python
-liter = 0
-minuten = 0
-while liter < 100:
-    minuten = minuten + 1
-    liter = liter + 20
-print(f"Voll nach {minuten} Minuten")
+```text class="a-gap__src" data-run="no"
+monat = int(input("Monat (1 bis 12): "))
+@@while@@ @@not@@ (monat >= 1 @@and@@ monat <= 12):
+    print("Das gibt es nicht.")
+    monat = @@int@@(input("Monat (1 bis 12): "))
+print(f"Monat {monat} eingetragen")
 ```
 
-Probe: Es erscheint `Voll nach 5 Minuten`.
+<Python rolle="tests" datei="labor/w-luecken.tests.py" />
 
-</Fehlersuche>
+<Tipps>
+
+1. Lücke 1: Welches Wort lässt einen Block so lange laufen, wie eine Bedingung stimmt? „Kurz erklärt“ in [Ablauf verfolgen](v04-labor.html#a-ablauf) zeigt es.
+2. Lücke 2 und 3: Gültig heißt mindestens 1 UND höchstens 12. Wiederholt wird bei „nicht gültig“. Das Wort für „nicht“ steht in „Kurz erklärt“ bei [Türcode](v04-labor.html#a-eigene).
+3. Lücke 4: Im Rumpf wird die Eingabe noch einmal gelesen und in eine Zahl umgewandelt, wie in der ersten Zeile.
+
+</Tipps>
+
+</Aufgabe>
 
 </Station>
 
-<Station id="a-ende" titel="Endet die Schleife sicher?" teil="A" sterne="3" min="12">
+<Station id="t-2" titel="Plan in Code: Summe bis n" sterne="2">
 
-<p class="l-task__intro">Eine Schleife endet nur, wenn sich in jeder Runde etwas der Grenze nähert. Das siehst du vor dem Ausführen, mit drei Fragen: Was ändert sich im Rumpf? In welche Richtung? Trifft es die Grenze, oder springt es darüber? Bei `and` genügt es, dass eine Bedingung kippt. Das Ende ist dann die Umkehrung: `leben > 0 and punkte < 10` endet, wenn `leben <= 0 or punkte >= 10` gilt (De Morgan).</p>
+<p class="l-task__intro">Klausurform „Plan in Code übertragen“: Schreib das Programm wie auf Papier, ohne Ausführen und ohne Vorschläge des Editors. Dann abgeben und mit der Lösung vergleichen.</p>
+
+<Aufgabe art="klausur" id="tr-2" data-mode="programm">
+
+<div class="a-task__text">
+
+Übertrage den Plan in ein Python-Programm. Eingelesen wird eine ganze Zahl n. Ausgegeben wird die Summe 1 + 2 + … + n. Bei n = 4 ist das 10.
+
+<Plan titel="Summe bis n">
+
+```text
+Eingabe: n (ganze Zahl)
+summe = 0
+zahl = 1
+Schleife: zahl <= n?
+  summe = summe + zahl
+  zahl = zahl + 1
+Ausgabe: summe
+```
+
+</Plan>
+
+</div>
+
+<Editor data-assist="off" aria-label="Python-Code von Hand schreiben, ohne Ausführen" />
+
+<Python rolle="tests" datei="labor/tr-2.tests.py" />
+
+<Python rolle="solution" datei="labor/tr-2.solution.py" />
+
+<Daten datei="labor/tr-2.scheme.json" rolle="scheme" />
+
+</Aufgabe>
+
+</Station>
+
+<Station id="t-3" titel="Fehler finden: Zahlen von 1 bis n" sterne="2">
+
+<p class="l-task__intro">In diesem Programm stecken zwei Fehler: einer, den Python meldet, und einer, den du nur mit einer Probe findest. Probier 3.</p>
+
+<Aufgabe art="code" id="tr-3" data-mode="programm" data-inputs="3">
+
+<div class="a-task__text">
+
+Das Programm liest eine ganze Zahl n ein und gibt die Zahlen von 1 bis n aus, jede in einer eigenen Zeile. Bei n = 3 erscheinen 1, 2 und 3. Behebe beide Fehler.
+
+</div>
+
+<Editor datei="labor/tr-3.vorlage.py" aria-label="Python-Code: Zahlen von 1 bis n" />
+
+<Python rolle="tests" datei="labor/tr-3.tests.py" />
+
+<Python rolle="solution" datei="labor/tr-3.solution.py" />
+
+<Tipps>
+
+1. Führ das Programm aus und lies die Meldung von unten: Nach welcher Zeile fehlt etwas?
+2. Läuft es, probier 3: Welche Zahlen soll es ausgeben, welche gibt es aus?
+3. Die letzte Zahl ist n selbst. Welcher Vergleich lässt zahl == n noch durch?
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="a-ende" titel="Endet die Schleife sicher?" sterne="3">
+
+<Kurz titel="Drei Schleifen, welche endet?">
 
 <Fehlersuche titel="Drei Schleifen, jede für sich" fehler="9 13">
 
@@ -360,7 +355,11 @@ Probe: Es erscheinen `-2` und `3`.
 
 </Fehlersuche>
 
-Jetzt der umgekehrte Weg: Schreib erst auf, wann das Spiel **enden** soll, und formuliere dann daraus die Schleifenbedingung.
+</Kurz>
+
+<p class="l-task__intro">Eine Schleife endet nur, wenn sich in jeder Runde etwas der Grenze nähert. Das siehst du vor dem Ausführen, mit drei Fragen: Was ändert sich im Rumpf? In welche Richtung? Trifft es die Grenze, oder springt es darüber? Bei `and` genügt es, dass eine Bedingung kippt. Das Ende ist dann die Umkehrung: `leben > 0 and punkte < 10` endet, wenn `leben <= 0 or punkte >= 10` gilt (De Morgan).</p>
+
+Geh umgekehrt vor: Schreib erst auf, wann das Spiel **enden** soll, und formuliere dann daraus die Schleifenbedingung.
 
 <Aufgabe art="code" id="w-ende" titel="Dosenwerfen" data-mode="programm" data-inputs="3|10">
 
@@ -390,181 +389,11 @@ Beim Dosenwerfen gibt jeder Wurf 5 Punkte. Das Programm liest die Zahl der Würf
 
 </Station>
 
-<Station id="t-1" titel="Wahrheitstabelle ausfüllen" teil="B" sterne="1" min="9">
-
-<p class="l-task__intro">Die Aufgaben ab hier gehören zum Termin: Mach sie zusammen mit dem Selbstcheck und den Stationen 3, 5 und 7 bis zum nächsten Mal. Termin 05 beginnt mit dieser Tabelle. Füll sie für Y = (A ODER B) UND (C ODER D) zuerst auf Papier aus, dann prüf sie hier. Die Tabelle hat 16 Zeilen, von 0000 bis 1111. Die Hilfsspalten sind A ODER B und C ODER D. Trag in jedes Feld 0 oder 1 ein, ohne Anführungszeichen.</p>
-
-<Aufgabe art="trace" id="tr-1" titel="(A ODER B) UND (C ODER D)">
-
-<Daten datei="labor/tr-1.daten.json" />
-
-</Aufgabe>
-
-</Station>
-
-<Station id="t-2" titel="Plan in Code übertragen: Summe bis n" teil="B" sterne="2" min="8">
-
-<p class="l-task__intro">Klausurform „Plan in Code übertragen“: Schreib das Programm wie auf Papier, ohne Ausführen und ohne Vorschläge des Editors. Dann abgeben und mit der Lösung vergleichen.</p>
-
-<Aufgabe art="klausur" id="tr-2" titel="Summe bis n" data-mode="programm" data-minutes="8">
-
-<div class="a-task__text">
-
-Übertrage den Plan in ein Python-Programm. Eingelesen wird eine ganze Zahl n. Ausgegeben wird die Summe 1 + 2 + … + n. Bei n = 4 ist das 10.
-
-<Plan titel="Summe bis n">
-
-```text
-Eingabe: n (ganze Zahl)
-summe = 0
-zahl = 1
-Schleife: zahl <= n?
-  summe = summe + zahl
-  zahl = zahl + 1
-Ausgabe: summe
-```
-
-</Plan>
-
-</div>
-
-<Editor data-assist="off" aria-label="Python-Code von Hand schreiben, ohne Ausführen" />
-
-<Python rolle="tests" datei="labor/tr-2.tests.py" />
-
-<Python rolle="solution" datei="labor/tr-2.solution.py" />
-
-<Daten datei="labor/tr-2.scheme.json" rolle="scheme" />
-
-</Aufgabe>
-
-</Station>
-
-<Station id="t-3" titel="Fehler finden und beheben: Zahlen von 1 bis n" teil="B" sterne="2" min="6">
-
-<p class="l-task__intro">In diesem Programm stecken zwei Fehler: einer, den Python meldet, und einer, den du nur mit einer Probe findest. Probier 3.</p>
-
-<Aufgabe art="code" id="tr-3" titel="Zahlen von 1 bis n" data-mode="programm" data-inputs="3">
-
-<div class="a-task__text">
-
-Das Programm liest eine ganze Zahl n ein und gibt die Zahlen von 1 bis n aus, jede in einer eigenen Zeile. Bei n = 3 erscheinen 1, 2 und 3. Behebe beide Fehler.
-
-</div>
-
-<Editor datei="labor/tr-3.vorlage.py" aria-label="Python-Code: Zahlen von 1 bis n" />
-
-<Python rolle="tests" datei="labor/tr-3.tests.py" />
-
-<Python rolle="solution" datei="labor/tr-3.solution.py" />
-
-<Tipps>
-
-1. Führ das Programm aus und lies die Meldung von unten: Nach welcher Zeile fehlt etwas?
-2. Läuft es, probier 3: Welche Zahlen soll es ausgeben, welche gibt es aus?
-3. Die letzte Zahl ist n selbst. Welcher Vergleich lässt zahl == n noch durch?
-
-</Tipps>
-
-</Aufgabe>
-
-</Station>
-
-<Station id="t-4" titel="Druck prüfen" teil="B" sterne="3" min="10">
-
-<p class="l-task__intro">Ohne vorgegebenen Plan. Zeichne zuerst auf Papier: Eingabe, Zähler, Schleife, im Rumpf zählen und neu einlesen. Dann schreib das Programm.</p>
-
-<Aufgabe art="code" id="tr-4" titel="Druck prüfen" data-mode="programm" data-inputs="180">
-
-<div class="a-task__text">
-
-Die Presse braucht einen Hydraulikdruck von 150 bis 210 bar, die Grenzen sind erlaubt. Das Programm liest den Druck als ganze Zahl ein und fragt neu, solange er außerhalb liegt. Es zählt die Fehlversuche und gibt am Ende eine Zeile aus mit dem eingegebenen Druck und der Zahl der Fehlversuche, in dieser Reihenfolge, zum Beispiel `Druck ok: 180 bar, Fehlversuche: 0`. Den Satz darfst du anders formulieren. Beispiel: Die Eingaben 100, 250, 150 ergeben `Druck ok: 150 bar, Fehlversuche: 2`.
-
-</div>
-
-<Editor datei="labor/tr-4.vorlage.py" aria-label="Python-Code: Druck prüfen" />
-
-<Python rolle="tests" datei="labor/tr-4.tests.py" />
-
-<Python rolle="solution" datei="labor/tr-4.solution.py" />
-
-<Tipps>
-
-1. Zeichne zuerst den Plan: Eingabe, Zähler auf 0, Schleife, im Rumpf zählen und neu einlesen.
-2. Ungültig heißt zu klein ODER zu groß. 150 und 210 selbst sind gültig.
-3. Die Eingabeschleife kennst du von „Monat eintragen“, den Zähler von „Sparziel“: `fehler = 0` vor der Schleife, `fehler = fehler + 1` im Rumpf.
-
-</Tipps>
-
-</Aufgabe>
-
-</Station>
-
-<Station id="t-5" titel="Kassenzettel: Summe und teuerster Artikel" teil="B" sterne="2" min="8">
-
-<p class="l-task__intro">Ohne vorgegebenen Plan. Die Schleife kennst du vom Einkauf, neu ist ein `if` im Rumpf.</p>
-
-<Aufgabe art="code" id="tr-5" titel="Kassenzettel" data-mode="programm" data-inputs="2.5|7.5|4.5|0">
-
-<div class="a-task__text">
-
-An der Kasse werden die Preise der Artikel eingelesen (Kommazahlen in Euro), so lange, bis 0 kommt. Ausgegeben werden die Summe und der Preis des teuersten Artikels, beide mit zwei Nachkommastellen, in dieser Reihenfolge, zum Beispiel `Summe: 14.50 Euro, teuerster Artikel: 7.50 Euro`. Den Satz darfst du anders formulieren. Beispiel: Die Preise 2.5, 7.5, 4.5 und dann 0 ergeben Summe 14.50 und teuerster Artikel 7.50. Kommt sofort 0, sind beide Werte 0.00.
-
-</div>
-
-<Editor datei="labor/tr-5.vorlage.py" aria-label="Python-Code: Kassenzettel" />
-
-<Python rolle="tests" datei="labor/tr-5.tests.py" />
-
-<Python rolle="solution" datei="labor/tr-5.solution.py" />
-
-<Tipps>
-
-1. Zwei Werte wachsen in der Schleife: die Summe und der teuerste Preis. Beide brauchen einen Startwert vor der Schleife.
-2. Die Summe wird in jeder Runde größer. Der teuerste Preis ändert sich nur, wenn der neue Preis größer ist als der bisher größte. Das ist eine Frage im Rumpf.
-3. Wer `teuerster = preis` in jeder Runde schreibt, merkt sich den letzten Preis. Probier 7.5, 2, 3. Ausgegeben wird mit `:.2f` im f-String.
-
-</Tipps>
-
-</Aufgabe>
-
-</Station>
-
-<Station id="t-6" titel="Münzautomat" teil="B" sterne="2" min="8">
-
-<p class="l-task__intro">Ohne vorgegebenen Plan. Du zählst und summierst in derselben Schleife, am Ende rechnest du das Rückgeld.</p>
-
-<Aufgabe art="code" id="tr-6" titel="Münzautomat" data-mode="programm" data-inputs="1|0.5|0.5">
-
-<div class="a-task__text">
-
-Der Kaffee kostet 2 Euro. Der Automat fragt Münzen ab (0.5, 1 oder 2 Euro, als Kommazahl), so lange, bis mindestens 2 Euro eingeworfen sind. Ausgegeben werden die Zahl der Münzen und das Rückgeld mit zwei Nachkommastellen, in dieser Reihenfolge, zum Beispiel `3 Münzen, Rückgeld: 0.00 Euro`. Den Satz darfst du anders formulieren. Beispiel: Die Münzen 1 und 2 ergeben 2 Münzen und 1.00 Euro Rückgeld.
-
-</div>
-
-<Editor datei="labor/tr-6.vorlage.py" aria-label="Python-Code: Münzautomat" />
-
-<Python rolle="tests" datei="labor/tr-6.tests.py" />
-
-<Python rolle="solution" datei="labor/tr-6.solution.py" />
-
-<Tipps>
-
-1. Zwei Werte laufen mit: das Geld im Automaten und die Zahl der Münzen. Beide beginnen bei 0.
-2. Die Schleife läuft, solange das Geld kleiner ist als 2. Bei genau 2 Euro ist der Kaffee bezahlt: Soll die Schleife dann noch einmal laufen?
-3. Das Rückgeld rechnest du erst nach der Schleife: eingeworfenes Geld minus 2. Ausgegeben wird mit `{rueckgeld:.2f}` im f-String.
-
-</Tipps>
-
-</Aufgabe>
-
-</Station>
-
-<Station id="t-7" titel="PIN mit drei Versuchen" teil="B" sterne="3" min="10">
+<Station id="t-7" titel="PIN mit drei Versuchen" sterne="3">
 
 <p class="l-task__intro">Ohne vorgegebenen Plan. Zeichne zuerst auf Papier: Eingabe, Zähler, Schleife mit zwei Bedingungen, danach die Entscheidung. Dann schreib das Programm.</p>
 
-<Aufgabe art="code" id="tr-7" titel="PIN mit drei Versuchen" data-mode="programm" data-inputs="1234|4711">
+<Aufgabe art="code" id="tr-7" data-mode="programm" data-inputs="1234|4711">
 
 <div class="a-task__text">
 
@@ -590,7 +419,7 @@ Die richtige PIN ist 4711. Das Programm liest die PIN als ganze Zahl ein und fra
 
 </Station>
 
-<Roboterauftrag id="roboter-1" titel="Ende des Tunnels" sterne="3">
+<Station id="roboter-1" titel="Ende des Tunnels" sterne="3">
 
 <p class="l-task__intro">Das Paket soll direkt hinter einen Tunnel, der jedes Mal woanders beginnt und endet.</p>
 
@@ -624,9 +453,9 @@ Der Roboter schaut nach rechts, direkt vor ihm liegt ein Paket. Weiter vorn komm
 
 </Aufgabe>
 
-</Roboterauftrag>
+</Station>
 
-<Roboterauftrag id="roboter-2" titel="Der kurvige Gang" sterne="4">
+<Station id="roboter-2" titel="Der kurvige Gang" sterne="4">
 
 <p class="l-task__intro">Ein Gang mit Kurven, ein Paket unterwegs und ein Programm, das keinen der Wege kennt.</p>
 
@@ -660,69 +489,6 @@ Der Roboter steht am Anfang eines Gangs, der nach links und rechts abknickt, abe
 
 </Aufgabe>
 
-</Roboterauftrag>
-
-<Knobel id="kn-1" titel="Streichholzspiel für zwei">
-
-<Aufgabe art="code" id="k-1" data-mode="programm" data-inputs="3|3|3|2|1">
-
-<div class="a-task__text">
-
-Zwölf Hölzer liegen auf dem Tisch. Spieler 1 und Spieler 2 nehmen abwechselnd 1, 2 oder 3 Hölzer, Spieler 1 beginnt. Wer das letzte Holz nimmt, verliert.
-
-Das Programm fragt den jeweiligen Spieler mit `int(input(…))`. Eine Zahl ist ungültig, wenn sie kleiner als 1 ist, größer als 3 oder größer als die Zahl der Hölzer, die noch da sind. Bei einer ungültigen Zahl wird derselbe Spieler noch einmal gefragt, so lange, bis sie gültig ist. Am Ende erscheint als letzte Zeile zum Beispiel `Spieler 1 nimmt das letzte Holz und verliert`.
-
-Beispiel: Die Eingaben 3, 3, 3, 2, 1 ergeben `Spieler 1 nimmt das letzte Holz und verliert`.
-
-</div>
-
-<Editor datei="labor/k-1.vorlage.py" aria-label="Python-Code: Streichholzspiel für zwei" />
-
-<Python rolle="tests" datei="labor/k-1.tests.py" />
-
-<Python rolle="solution" datei="labor/k-1.solution.py" />
-
-<Tipps>
-
-1. Du brauchst zwei Schleifen: Die äußere läuft, solange noch Hölzer da sind, die innere fragt so lange neu, bis die Zahl gültig ist.
-2. Die Bedingung der inneren Schleife hat drei Teile mit `or`: zu klein, zu groß, mehr als noch da sind.
-3. Wechsle nach jedem Zug den Spieler: `spieler = 3 - spieler` macht aus 1 eine 2 und aus 2 eine 1. Nach der Schleife ist der Verlierer der andere.
-
-</Tipps>
-
-</Aufgabe>
-
-</Knobel>
-
-<Knobel id="kn-2" titel="Genau zwei von drei Tastern">
-
-<Aufgabe art="code" id="k-2" data-mode="programm" data-inputs="1|1|0">
-
-<div class="a-task__text">
-
-An einer Maschine sitzen drei Taster. Jeder wird als 0 (nicht gedrückt) oder 1 (gedrückt) eingelesen, das steht schon in der Vorlage. Das Programm gibt `Ja` aus, wenn genau zwei Taster gedrückt sind, sonst `Nein`.
-
-Beispiele: 1, 1, 0 ergibt `Ja`. 1, 1, 1 ergibt `Nein`, denn drei sind zu viel.
-
-</div>
-
-<Editor datei="labor/k-2.vorlage.py" aria-label="Python-Code: Genau zwei von drei Tastern" />
-
-<Python rolle="tests" datei="labor/k-2.tests.py" />
-
-<Python rolle="solution" datei="labor/k-2.solution.py" />
-
-<Tipps>
-
-1. Zeichne die Tabelle mit 8 Zeilen. In wie vielen Zeilen steht Ja?
-2. Du kannst jede Ja-Zeile als UND-Verbindung schreiben und die drei Verbindungen mit ODER zusammensetzen. Es geht aber auch kürzer: Was ergibt a + b + c, wenn genau zwei Taster gedrückt sind?
-3. Prüf die Grenzfälle 0, 0, 0 und 1, 1, 1.
-
-</Tipps>
-
-</Aufgabe>
-
-</Knobel>
-
+</Station>
 
 </Labor>

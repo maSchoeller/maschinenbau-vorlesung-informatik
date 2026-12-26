@@ -1,6 +1,6 @@
 ---
 titel: "Termin 14 · Wem glaubst du? KI prüfen, Listen zählen, eine Welle bauen · Theorie · Informatik Maschinenbau"
-beschreibung: "Warum die Daten das Ergebnis eines lernenden Verfahrens mitbestimmen, wie du ein Ergebnis prüfst und was nicht in eine Anfrage an einen KI-Dienst gehört. Dazu Listen: mit Index durchgehen, Würfe zählen, Listen an Funktionen geben, sum, min und max und eine gestufte Welle in 3D. Mit Daten und Ergebnis, Zählliste und Dieselbe Liste zum Ausprobieren."
+beschreibung: "Warum die Daten das Ergebnis eines lernenden Verfahrens mitbestimmen, wie du ein Ergebnis prüfst und was nicht in eine Anfrage an einen KI-Dienst gehört. Dazu Listen: mit Index durchgehen, Würfe zählen, Listen an Funktionen geben, sum, min und max und eine gestufte Welle aus zwei Listen. Mit Daten und Ergebnis, Zählliste und Dieselbe Liste zum Ausprobieren."
 body:
   data-lesson: V14
   data-page: lerneinheit
@@ -26,13 +26,13 @@ skripte:
 
 <Kopf marke="Termin 14 · 2. Semester · Theorie" titel="Wem glaubst du? KI prüfen, Listen zählen, eine Welle bauen">
 
-Ein lernendes Verfahren liefert eine Antwort, auch wenn kein Beispiel in der Nähe liegt, und ein Sprachmodell kann flüssig antworten und trotzdem falsch liegen. Du siehst, warum die Daten das Ergebnis mitbestimmen und wie du ein Ergebnis prüfst. Danach lernst du die Liste von innen kennen: Elemente ändern, Würfe zählen, Listen an Funktionen geben. Zum Schluss baust du aus einer Liste von Durchmessern eine gestufte Welle in 3D.
+Ein lernendes Verfahren liefert eine Antwort, auch wenn kein Beispiel in der Nähe liegt, und ein Sprachmodell kann flüssig antworten und trotzdem falsch liegen. Du siehst, warum die Daten das Ergebnis mitbestimmen und wie du ein Ergebnis prüfst. Danach lernst du die Liste von innen kennen: Elemente ändern, Würfe zählen, Listen an Funktionen geben. Zum Schluss siehst du, wie aus zwei Listen eine gestufte Welle wird.
 
 - erklären, warum die Beispiele das Ergebnis eines lernenden Verfahrens mitbestimmen und warum das Verfahren im Baustein auch dort antwortet, wo es kein Beispiel hat
 - ein Ergebnis einer KI prüfen und sagen, was nicht in eine Anfrage an einen KI-Dienst gehört
 - eine Liste mit `for i in range(len(liste))` durchgehen, Elemente ändern und Würfe in einer Zählliste zählen
 - eine Funktion schreiben, die eine Liste bekommt, und vorhersagen, was mit der Liste draußen passiert, wenn die Funktion sie ändert
-- `sum`, `min` und `max` anwenden und eine gestufte Welle aus einer Liste bauen
+- `sum`, `min` und `max` anwenden und eine gestufte Welle aus zwei Listen bauen
 
 Alles aus Termin 02 bis 13 gilt weiter: Schleifen, Funktionen, Listen mit `for p in punkte:` und `append`. Geübt wird unter [Programmieren](v14-labor.html).
 
@@ -197,7 +197,7 @@ for i in range(len(haeufigkeit)):
 
 <p class="k-small k-muted">Führ das Programm aus und geh es mit „Schritt für Schritt“ durch. Es sind zwei Schleifen: erst zählen, dann ausgeben.</p>
 
-Die Falle: Mit `haeufigkeit[w]` ergäbe eine 6 den Platz 6. Den gibt es nicht, Python meldet `IndexError: list index out of range`. Zu Hause suchst du diesen Fehler selbst. Den Plan zeichnest du beim Programmieren in Station 2, den Code schreibst du in Station 3.
+Die Falle: Mit `haeufigkeit[w]` ergäbe eine 6 den Platz 6. Den gibt es nicht, Python meldet `IndexError: list index out of range`. Die Zählliste brauchst du beim Programmieren wieder, in der [Würfelstatistik](v14-labor.html#a-wuerfel).
 
 <Hinweis art="merke">
 
@@ -277,7 +277,7 @@ print(sum(punkte) / len(punkte))
 
 <p class="k-small k-muted">Führ das Programm aus. `sum(punkte) / len(punkte)` ist der Mittelwert.</p>
 
-Wenn du weißt, wie es geht, ist die Abkürzung kein Zauber. Bei einer leeren Liste melden `min` und `max` einen Fehler. Die Summe einer leeren Liste ist 0, und der Mittelwert teilt dann durch 0: ebenfalls ein Fehler. Darum haben die Aufgaben mindestens ein Element. Die Funktion mit der Liste schreibst du beim Programmieren in Station 4, die Abkürzung übst du in Station 6.
+Wenn du weißt, wie es geht, ist die Abkürzung kein Zauber. Bei einer leeren Liste melden `min` und `max` einen Fehler. Die Summe einer leeren Liste ist 0, und der Mittelwert teilt dann durch 0: ebenfalls ein Fehler. Darum haben die Aufgaben mindestens ein Element. Die erste eigene Funktion mit einer Liste und die Abkürzungen übst du in [Schwankung](v14-labor.html#a-schwankung).
 
 <Hinweis art="merke">
 
@@ -287,26 +287,22 @@ Eine Funktion bekommt **dieselbe Liste** wie der Aufrufer, keine Kopie. Ändert 
 
 </Abschnitt>
 
-<Abschnitt id="welle" nr="4" titel="Listen, Teil 6: Eine Welle aus einer Liste">
+<Abschnitt id="welle" nr="4" titel="Listen, Teil 6: Eine Welle aus zwei Listen">
 
-Die Säulenreihe aus Termin 06 war eine Schleife mit `verschiebe`. Jetzt kommen die Maße aus einer Liste. Du brauchst zwei Listen:
+In Termin 06 hast du die [Säulenhalle mit Dach](v06-labor.html#a-halle) mit Schleife in Schleife und `setze` gebaut. Jetzt kommen die Maße aus Listen. Eine gestufte Welle hat für jede Stufe zwei Maße, also brauchst du zwei Listen:
 
-- `durchmesser = [30, 24, 18, 12]` hat den Durchmesser jeder Stufe in Millimetern.
-- `teile = []` sammelt die fertigen Stufen. Du füllst sie mit `append`, wie in Termin 13.
+- `durchmesser = [20, 40, 30]` hat den Durchmesser jeder Stufe in Millimetern.
+- `laengen = [30, 10, 50]` hat die Länge jeder Stufe in Millimetern.
 
-Jede Stufe ist 20 mm lang, dafür steht `laenge = 20`. Für jede Zahl der Liste entsteht eine Stufe:
+Der gleiche Index gehört zur gleichen Stufe: `durchmesser[1]` und `laengen[1]` beschreiben die zweite Stufe. Deshalb läuft die Schleife über die Indizes, nicht über die Werte.
 
-1. Ein Zylinder mit `durchmesser[i]` und der Länge `laenge`.
-2. Er wird um `i * laenge` nach oben geschoben, damit die Stufen übereinander liegen.
-3. Er wird an `teile` angehängt.
+Die Stufen stehen übereinander. Die erste steht auf dem Boden, die zweite beginnt, wo die erste aufhört, also in 30 mm Höhe. Die dritte beginnt in 40 mm Höhe. Die Welle aus diesen Listen ist 90 mm hoch und 40 mm dick.
 
-Am Ende verbindet `vereinige(teile)` alle Stufen zu einem Körper. Das Ergebnis heißt `meine_welle`, nicht `welle`, denn `welle` ist schon eine Funktion aus `bauteil3d`. Die Welle mit den vier Durchmessern misst 30 mal 30 mal 80 mm.
-
-Die Vorlage beim Programmieren, Station 7, ist ein Gerüst aus Kommentaren. Lies zuerst, was jede Zeile tun soll, dann schreibst du sie. Mit „Ausführen“ erscheint die Welle in der 3D-Vorschau, du kannst sie drehen. Danach änderst du die Liste: Mit `[20]` hat die Welle eine Stufe, mit `[40, 10, 40]` ist sie breit, schmal und wieder breit. Die Länge 20 bleibt fest.
+Auch eine Rechnung über die ganze Welle geht so: Eine Funktion bekommt beide Listen, läuft mit dem Index durch und sammelt für jede Stufe ihren Teil in einer Summe. Beim Programmieren baust du genau das in [Welle bauen und wiegen](v14-labor.html#a-welle).
 
 <Hinweis art="merke">
 
-Eine Schleife über die Indizes liest `durchmesser[i]` und verschiebt jede Stufe um `i * laenge`. Die Stufen werden mit `append` in einer zweiten Liste gesammelt und am Ende mit `vereinige(teile)` verbunden. Mit einer anderen Liste entsteht eine andere Welle, ohne dass sich die Schleife ändert.
+Gehören zwei Listen zusammen, beschreibt derselbe Index dasselbe Ding. Eine Schleife über die Indizes liest `durchmesser[i]` und `laengen[i]` gemeinsam. Mit anderen Listen entsteht eine andere Welle, ohne dass sich die Schleife ändert.
 
 </Hinweis>
 
@@ -443,32 +439,23 @@ Die Funktion arbeitet mit derselben Liste, also ist `punkte` danach geändert.
 
 <Weiter ziel="v14-labor.html">
 
-Jetzt bist du dran. Beim Programmieren zeichnest du den Plan für die Würfelstatistik und schreibst ihn als Code. Dazu schreibst du eine Funktion, die eine Liste bekommt, und baust am Ende eine gestufte Welle in 3D. Zwei weitere Videos findest du dort an der passenden Station: der Python-Werkzeugkasten und das Beispiel „Würfelstatistik Schritt für Schritt“. Pflicht zu Hause: Ablauf verfolgen, Abkürzung, Selbstcheck und die Aufgaben unter „Zu Hause weiter“.
+Jetzt bist du dran. Beim Programmieren verfolgst du zuerst eine Zählliste, schreibst Funktionen mit Listen, würfelst, baust eine Welle in 3D und glättest Messwerte. Am Ende malt der Roboter Diagramme.
 
 </Weiter>
 
-<Dozent titel="Für Dozierende: Ablauf des Termins (125 Minuten)">
+<Dozent titel="Ablauf Termin 14">
 
-<p class="k-small k-muted">Vier Blöcke: einer Theorie (T8 Wie funktioniert KI?, Teil 3 von 3) und drei Programmieren (P7 Listen, Teil 4 bis 6 von 6). Die Theorie steht am Anfang, die Listen füllen die drei folgenden Blöcke: So endet der Termin mit einem sichtbaren Ergebnis, der Welle. Jeder Block à 30 Minuten verplant höchstens 28 Minuten, der letzte (25 Minuten) höchstens 24; die Minuten eines Abschnitts enthalten das Zeigen der genannten Karte. Die Theorie ist zum Zeigen und Nachlesen, geübt wird unter <a href="v14-labor.html">Programmieren</a>. Die Videos laufen nicht im Termin. Alle Daten der KI-Bausteine sind ausgedacht.</p>
+**Vorab:** Die Videos laufen nicht im Termin. Alle Daten der KI-Bausteine sind ausgedacht.
 
-<div class="k-tablewrap">
-<table class="k-plan">
-<thead><tr><th scope="col">Minuten</th><th scope="col">Wo</th><th scope="col">Was zu tun ist</th></tr></thead>
-<tbody>
-<tr><td>0–10</td><td>Papier, Beamer</td><td><strong>Warm-up.</strong> Termin 13, „Liste durchgehen von Hand“ auf Papier (5). Auflösung: Der Wert von <code>w</code> im 3. Durchlauf ist 2, die Summe nach dem 2. Durchlauf ist 13, am Ende 21, der Rumpf läuft 4-mal, der Mittelwert ist 5.25, und <code>werte[3]</code> ist 6 (2). Brücke in die Runde: Letztes Mal hat der Mini-Rechner den Satz „Rom ist die Hauptstadt von Deutschland“ gebildet. Woran hättest du gemerkt, dass er falsch ist? Und wenn du die Antwort nicht gewusst hättest? Die Auflösung kommt in der Theorie: Man prüft, und man kennt die Grenzen (3).</td></tr>
-<tr><td>10–40</td><td>Theorie 1</td><td><strong>Theorie: verantwortlich nutzen.</strong> Rückgriff Termin 13 (2). Baustein „Daten und Ergebnis“ mit Vermutung und Beobachtung (10). Das Verfahren antwortet immer, am Beamer (3). Vorhersage „Stimmt die Antwort?“ und Ausführen am Beamer (6). Der Tutor der App und was nicht in eine Anfrage gehört (5). Verplant: 26.</td></tr>
-<tr><td>40–70</td><td>Theorie 2, Programmieren 1 (Karte 1 und 2), 2, 3</td><td><strong>Programmieren 1: Index-Schleife und Zählliste.</strong> Index-Schleife am Beamer, nur lesen (3). Vorhersage „Die Liste nach der Schleife“ mit Auflösung, dort steht das Ändern (3). Baustein „Die Zählliste“ mit Vermutung (6). Plan zeichnen, Station 2 (7). Code zum Plan, Station 3 (8). Verplant: 27.</td></tr>
-<tr><td>70–100</td><td>Theorie 3, Programmieren 1 (Karte 3 und 4), 4</td><td><strong>Programmieren 2: Listen in Funktionen.</strong> Liste als Parameter, <code>mittelwert</code> am Beamer (4). Baustein „Dieselbe Liste“ mit Vermutung (7). Abkürzung <code>sum</code>, <code>min</code>, <code>max</code> (3). Station 4 selbst (9). Läufe und Grenzfälle am Beamer (4). Verplant: 27.</td></tr>
-<tr><td>100–125</td><td>Theorie 4, Programmieren 7</td><td><strong>Programmieren 3: eine Welle aus einer Liste.</strong> Rückgriff und Aufbau am Beamer (4). Gerüst lesen (3). Station 7 selbst (12). Liste ändern, Grenzfall am Beamer (2). Rückblick Listen und Ausblick auf Termin 15 (1). Auftrag für zu Hause, Pflicht, zusammen 47 Minuten: Ablauf verfolgen (5), Abkürzung (5), Selbstcheck (7), Zu Hause weiter (30) (2). Termin 15 beginnt mit „Funktion mit einer Liste von Hand“ auf Papier. Verplant: 24.</td></tr>
-</tbody>
-</table>
-</div>
+1. **Theorie KI:** Warm-up [Liste durchgehen von Hand](v13-labor.html#t-1). Baustein „Daten und Ergebnis“, Vorhersage „Stimmt die Antwort?“. Frage: Was gehört nicht in eine Anfrage?
+2. **Zählliste:** Baustein „Die Zählliste“, dann [Zählliste verfolgen](v14-labor.html#t-3). Frage: An welchem Platz zählt die 6?
+3. **Funktionen:** Baustein „Dieselbe Liste“, dann [Schwankung](v14-labor.html#a-schwankung) und [Liste in der Funktion](v14-labor.html#a-trace).
+4. **Selbst weiter:** [Würfelstatistik](v14-labor.html#a-wuerfel) starten, alle arbeiten im eigenen Tempo. Zum Schluss die [Welle](v14-labor.html#a-welle) am Beamer zeigen.
 
-<p class="k-small k-muted">Wenn die Zeit knapp wird: Im Block 10–40 entfällt zuerst „Das Verfahren antwortet immer“ am Beamer (es steht in der Lerneinheit), dann die Vorhersage am Beamer (sie läuft in der Lerneinheit). Der Baustein und der Tutor-Abschnitt bleiben. Im Block 40–70 hat der Code zum Plan (Station 3) Vorrang vor dem Plan: Der Plan wird dann nur gelesen. Im Block 70–100 entfällt zuerst die Abkürzung (sie kommt in Station 6 zu Hause), Station 4 hat Vorrang. Im letzten Block gilt: Wer Station 7 nicht schafft, baut sie zu Hause nach, die Musterlösung ist ab dem Tag nach der Vorlesung sichtbar. Die Pflicht wächst dann von 47 auf 59 Minuten. Deshalb entfällt in diesem Fall Station 6 als Pflicht, es bleiben rund 54 Minuten. Das wird ausdrücklich gesagt. Der Ausblick bleibt immer im Termin.</p>
+**Wird es knapp**
 
-<p class="k-small k-muted">Die drei Klausurformen im Termin: Plan zeichnen (Station 2), Plan in Code übertragen (Station 3; Station 4 schreibt die Funktion aus dem Text, ohne Plan), Code lesen (Vorhersagen in Block 1 und 2, Vermutung im Baustein „Dieselbe Liste“, Station 5 zu Hause, Selbstcheck Elemente ändern, Zählliste und Liste in einer Funktion). Zu Hause kommen dazu: Plan in Code im Klausurmodus („Werte über der Grenze“), Ablauf verfolgen (Training 3) und Fehler finden (Training 4).</p>
-
-<p class="k-small k-muted">Wie weit die Gruppe mit den Aufgaben ist und an welcher Aufgabe sie hängt, zeigt vor dem nächsten Termin die Seite „Dozent“ (in der App-Leiste links). Gezählt wird dort nur, wer mit Konto lernt. Die Extra-Aufgaben am Ende sind freiwillig und zählen dort nicht mit.</p>
+- Die Vorhersage „Stimmt die Antwort?“ bleibt den Studierenden zum Selbstlesen.
+- [Werte über der Grenze](v14-labor.html#t-2) erst zu Hause.
 
 </Dozent>
 

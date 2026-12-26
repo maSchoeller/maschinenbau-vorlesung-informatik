@@ -1,5 +1,7 @@
 # Zuschnitt Termin 09 (Entscheidungen vom 2026-11-27 eingearbeitet)
 
+**Überholt seit 25.12.2026:** Für die Aufgaben auf „Programmieren“ gilt [aufgaben-konzept.md](aufgaben-konzept.md): eine Liste, 9 oder 10 Aufgaben. Die Theorieteile unten gelten weiter.
+
 Aufbau und Ton wie `briefing/termin-07-zuschnitt.md`. Grundlage ist `briefing/termin-08-10-konzept.md` mit den Entscheidungen des Dozenten vom 2026-11-27 (Entscheidungen 5 bis 8: Rechneraufbau mit Spielzeug-Rechner, Zufall mit `random.randint`, Zahlenraten in Schritten mit abnehmender Führung, Programm in Funktionen zerlegen als Brücke). Termin 09 und Termin 10 sind zusammen entworfen: Das Zahlenraten läuft über beide, die Stufen stehen in `briefing/termin-10-zuschnitt.md`. Alle Zahlen, Programme, Ausgaben, Fehlermeldungen und Testdaten sind mit Python 3.13 nachgerechnet (Pyodide 0.26.4 ist Python 3.12; die genannten Meldungen sind in beiden gleich). Die Fragen am Ende sind vom Dozenten am 2026-11-27 entschieden und eingearbeitet. Was Termin 08 bringt, ist hier nur vorausgesetzt (`str`, `bool`, Umwandlung, `int(3.7)`, lokale Namen, Funktion ruft Funktion, `return` in einer Verzweigung, `bauteil3d` mit Parametern); das Papier zu Termin 08 ist mit diesem abgeglichen (Warm-up, Namensregel, Text `==`).
 
 ## Aufteilung

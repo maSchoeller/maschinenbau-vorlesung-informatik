@@ -12,7 +12,8 @@ import { APP } from '../pfade.mjs';
 /* Pfad über APP, nicht über import.meta.url: Astro bündelt src/ beim Bauen, daneben läge keine ausgaben.json.
    Fehlt die Datei, bricht der Bau ab, statt die Ausgaben still wegzulassen. */
 export const AUSGABEN_DATEI = path.join(APP, 'src', 'lib', 'mdx', 'ausgaben.json');
-export const kennung = (code, eingaben = '') => crypto.createHash('sha256').update(code + '\0' + eingaben, 'utf8').digest('hex').slice(0, 16);
+/* Zeilenenden vereinheitlicht: sonst hätte dasselbe Beispiel unter Windows (CRLF) eine andere Kennung als auf dem Bauserver */
+export const kennung = (code, eingaben = '') => crypto.createHash('sha256').update((code + '\0' + eingaben).replace(/\r\n/g, '\n'), 'utf8').digest('hex').slice(0, 16);
 
 let werte = null;
 /** Beispiele ohne gespeicherte Ausgabe: Kennung -> { code, eingaben } (für skripte/ausgaben-bauen.mjs und den Selbsttest) */

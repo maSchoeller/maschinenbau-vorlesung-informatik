@@ -1,5 +1,7 @@
 # Zuschnitt Termin 05 (Entwurf zur Bestätigung)
 
+**Überholt seit 25.12.2026:** Für die Aufgaben auf „Programmieren“ gilt [aufgaben-konzept.md](aufgaben-konzept.md): eine Liste, 9 oder 10 Aufgaben. Die Theorieteile unten gelten weiter.
+
 Aufbau und Ton wie `briefing/termin-04-zuschnitt.md`. Grundlage ist der abgestimmte Konzeptvorschlag `briefing/termin-05-konzept.md` mit den Antworten vom 2026-11-26: nur binär (hex in Termin 06), dezimal → binär mit der Stellenwerttabelle, Zweierkomplement, binäres Rechnen und Oktal entfallen, Wertebereich und Überlauf kommen mit T5 (Termin 07), Programmieren mit `for` und `range`, Aufsummieren mit Mittelwert, `if` ohne `else` im Rumpf, kein `%` und kein `//`. Alle Umrechnungen, Tabellen, Programme, Ausgaben und Fehlermeldungen sind mit Python 3.13 nachgerechnet (die Seite läuft mit Pyodide 0.26.4, also Python 3.12; die hier genannten Meldungen sind in beiden gleich). Wo dieses Papier „zu bestätigen“ sagt, liegt die Entscheidung beim Dozenten (Liste am Ende).
 
 ## Aufteilung

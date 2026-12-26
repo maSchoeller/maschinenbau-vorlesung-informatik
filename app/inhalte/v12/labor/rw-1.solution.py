@@ -7,9 +7,14 @@ def male_nach_schild():
     if nummer != "":
         male(farben[int(nummer)])
 
-for i in range(4):
-    farben[i] = lies()
-    vor()
+farben[0] = lies()
+vor()
+farben[1] = lies()
+vor()
+farben[2] = lies()
+vor()
+farben[3] = lies()
+vor()
 
 male_nach_schild()
 while frei():

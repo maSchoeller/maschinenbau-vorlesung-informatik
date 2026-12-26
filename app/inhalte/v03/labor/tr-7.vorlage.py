@@ -1,1 +1,0 @@
-# Schraubenbestellung mit Mengenrabatt.

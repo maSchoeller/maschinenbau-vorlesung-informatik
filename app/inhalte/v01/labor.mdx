@@ -1,6 +1,6 @@
 ---
 titel: Termin 01 · Programmieren · Informatik Maschinenbau
-beschreibung: "Programmieren zu Termin 01: Abläufe lesen, den ersten Programmablaufplan zeichnen, mit Variablen rechnen, Werte einlesen und ausgeben. Mit Aufgaben für zu Hause."
+beschreibung: "Programmieren zu Termin 01: Ablauf verfolgen, den ersten Programmablaufplan zeichnen, Werte einlesen, rechnen und ausgeben. Dazu zwei Aufträge für den Lagerroboter."
 body:
   data-lesson: V01
   data-page: labor
@@ -25,89 +25,41 @@ skripte:
   - ../assets/js/pap-breite.js
 ---
 
-<Labor nr="V01" zuhause="45" name="Termin 01" lerneinheit="v01-ablauf-und-erste-programme.html">
+<Labor nr="V01" name="Termin 01" lerneinheit="v01-ablauf-und-erste-programme.html">
 
-<Station id="a-werkzeugkasten" titel="Werkzeugkasten" teil="A" min="5">
+<Station id="a-ablauf" titel="Ablauf verfolgen" sterne="1">
 
-<p class="l-task__intro">Vier Karten, mehr brauchst du heute nicht. Jeder Codeblock läuft: Ändere etwas und führ ihn aus. Den Werkzeugkasten erreichst du später von jeder Aufgabe aus in der Befehls-Bibliothek oben rechts.</p>
+<Kurz titel="Variablen und Rechnen">
 
-<Video name="v01-python" titel="Python-Werkzeugkasten: print, Variablen, rechnen, einlesen" fehlt="Video folgt. Bis dahin: Lies die vier Karten und probier jeden Codeblock aus.">
-
-Python-Werkzeugkasten: print, Variablen, rechnen, einlesen. Untertitel sind eingeschaltet (Deutsch).
-
-</Video>
-
-<Werkzeugkasten>
-
-<Syntaxkarte id="sk-print" nr="1" titel="print: etwas ausgeben">
-
-```python
-print("Hallo")
-print("Kilometer:", 148)
-```
-
-- Text steht in Anführungszeichen, Zahlen stehen ohne.
-- Mehrere Dinge trennst du mit Komma. `print` setzt ein Leerzeichen dazwischen.
-- Jedes `print` beginnt eine neue Zeile.
-
-</Syntaxkarte>
-
-<Syntaxkarte id="sk-var" nr="2" titel="Variable: einen Wert merken">
-
-```python
-strecke = 18.5
-tage = 4
-print(strecke, tage)
-```
-
-- Links der Name, rechts der Wert: `name = wert`.
-- Kommazahlen schreibst du mit Punkt: `18.5`.
-- Namen: Kleinbuchstaben, Ziffern, Unterstrich. Kein Leerzeichen, keine Umlaute.
-
-</Syntaxkarte>
-
-<Syntaxkarte id="sk-rechnen" nr="3" titel="Rechnen und das Ergebnis merken">
-
-```python
+```python data-run="no"
 strecke = 18.5
 tage = 4
 woche = strecke * 2 * tage
 print("Kilometer pro Woche:", woche)
 ```
 
-- Rechenzeichen: `+`, `-`, `*` (mal), `/` (geteilt). Punkt vor Strich gilt, Klammern gehen auch.
-- Erst wird die rechte Seite ausgerechnet, dann kommt das Ergebnis in die Variable links.
+- `name = wert`: Erst wird die rechte Seite ausgerechnet, dann kommt das Ergebnis in die Variable links.
+- Rechenzeichen: `+`, `-`, `*` (mal), `/` (geteilt). Kommazahlen schreibst du mit Punkt.
 - `/` liefert immer eine Kommazahl: `10 / 2` ergibt `5.0`.
+- `print` gibt aus. Text steht in Anführungszeichen, mehrere Dinge trennst du mit Komma.
 
-</Syntaxkarte>
+</Kurz>
 
-<Syntaxkarte id="sk-input" nr="4" titel="Zahl einlesen">
+<p class="l-task__intro">Bevor du Programme schreibst, musst du sie lesen können. Führ das Programm im Kopf aus, **Zeile für Zeile, so wie Python es tut**, und trag nach jeder Zeile ein, was in den Variablen steht. Genau das wird in der Klausur verlangt.</p>
 
-```python data-stdin="18.5\n4"
-strecke = float(input("Einfache Strecke in km: "))
-tage = int(input("Tage pro Woche: "))
-print(strecke, tage)
-```
+<Aufgabe art="trace" id="w-trace">
 
-- `input("Frage: ")` zeigt die Frage und wartet auf eine Eingabe.
-- `float(…)` macht daraus eine Kommazahl, `int(…)` eine ganze Zahl. Ohne das ist die Eingabe Text, und mit Text kannst du nicht rechnen.
-- Hier auf der Seite tippst du die Antwort in der Ausgabe direkt hinter die Frage und drückst Enter.
+<Daten datei="labor/w-trace.daten.json" />
 
-</Syntaxkarte>
-
-</Werkzeugkasten>
+</Aufgabe>
 
 </Station>
 
-<Station id="a-vorgemacht" titel="Vorgerechnetes Beispiel: Pendelstrecke" teil="A" min="8">
+<Station id="a-plan" titel="Dein erster Plan" sterne="1">
 
-<p class="l-task__intro">Aufgabe: Wie viele Kilometer fährst du pro Woche zur Hochschule und zurück? Eingegeben werden die einfache Strecke in Kilometern und die Zahl der Tage pro Woche. So gehst du jede Aufgabe an: **erst der Plan, dann der Code.**</p>
+<Kurz titel="Vom Plan zum Programm, vorgerechnet">
 
-<Video name="v01-beispiel" titel="Vorgerechnet: Pendelstrecke, vom Plan zum Programm" fehlt="Video folgt. Bis dahin: Lies den Plan und den Code Zeile für Zeile und probier das Programm aus.">
-
-Vorgerechnet: Pendelstrecke, vom Plan zum Programm. Untertitel sind eingeschaltet (Deutsch).
-
-</Video>
+Aufgabe: Wie viele Kilometer fährst du pro Woche zur Hochschule und zurück? Eingegeben werden die einfache Strecke in Kilometern und die Zahl der Tage pro Woche. So gehst du jede Aufgabe an: **erst der Plan, dann der Code.**
 
 <Plan titel="Pendelstrecke">
 
@@ -120,11 +72,13 @@ Ausgabe: woche
 
 </Plan>
 
-<Aufgabe art="run" id="w-vorgemacht" data-count="0" data-mode="programm" data-inputs="18.5|4">
-
-<Editor datei="labor/w-vorgemacht.vorlage.py" aria-label="Python-Code: Pendelstrecke" />
-
-</Aufgabe>
+```python data-stdin="18.5\n4"
+# Pendelstrecke: Kilometer pro Woche
+strecke = float(input("Einfache Strecke in km: "))
+tage = int(input("Tage pro Woche: "))
+woche = strecke * 2 * tage
+print("Kilometer pro Woche:", woche)
+```
 
 <Schritte>
 
@@ -137,21 +91,7 @@ Ausgabe: woche
 
 </Schritte>
 
-</Station>
-
-<Station id="a-ablauf" titel="Ablauf verfolgen" teil="A" min="5">
-
-<p class="l-task__intro">Bevor du Programme schreibst, musst du sie lesen können. Führ das Programm im Kopf aus, **Zeile für Zeile, so wie Python es tut**, und trag nach jeder Zeile ein, was in den Variablen steht. Genau das wird in der Klausur verlangt.</p>
-
-<Aufgabe art="trace" id="w-trace">
-
-<Daten datei="labor/w-trace.daten.json" />
-
-</Aufgabe>
-
-</Station>
-
-<Station id="a-plan" titel="Dein erster Plan" teil="A" sterne="1" min="8">
+</Kurz>
 
 <p class="l-task__intro">Jetzt zeichnest du selbst. Füg die Symbole in der richtigen Reihenfolge ein und schreib in jedes, was dort passiert. „Prüfen“ führt deinen Plan mit Beispielwerten aus.</p>
 
@@ -173,33 +113,29 @@ Ihr kauft Getränke für die Lerngruppe. Eingelesen wird zuerst die Anzahl der F
 
 </Aufgabe>
 
+<Video name="v01-beispiel" titel="Vorgerechnet: Pendelstrecke">
+
+Dasselbe Beispiel wie in „Kurz erklärt“, vom Plan zum Programm.
+
+</Video>
+
 </Station>
 
-<Station id="a-zeilen" titel="Zeilen ordnen" teil="A" min="5">
+<Station id="a-luecken" titel="Lücken füllen: Trinkgeld" sterne="1">
 
-<p class="l-task__intro">Der Plan ist gegeben, die Zeilen des Programms sind durcheinander, und zwei gehören gar nicht dazu. Bring die passenden Zeilen in die Reihenfolge des Plans.</p>
+<Kurz titel="Zahl einlesen">
 
-<Aufgabe art="parsons" id="w-parsons" titel="Minuten in Stunden">
-
-Das Programm liest eine Dauer in Minuten ein und gibt sie in Stunden aus.
-
-<Plan titel="Minuten in Stunden">
-
-```text
-Eingabe: minuten
-stunden = minuten / 60
-Ausgabe: stunden
+```python data-run="no"
+preis = float(input("Preis: "))
+menge = int(input("Menge: "))
+print(preis * menge)
 ```
 
-</Plan>
+- `input("Frage: ")` zeigt die Frage und wartet auf eine Eingabe.
+- `float(…)` macht daraus eine Kommazahl, `int(…)` eine ganze Zahl. Ohne das ist die Eingabe Text, und mit Text kannst du nicht rechnen.
+- Hier auf der Seite tippst du die Antwort direkt hinter die Frage und drückst Enter.
 
-<Daten datei="labor/w-parsons.daten.json" />
-
-</Aufgabe>
-
-</Station>
-
-<Station id="a-luecken" titel="Lücken füllen" teil="A" min="5">
+</Kurz>
 
 <p class="l-task__intro">Der Trinkgeld-Rechner aus der Theorie, aber mit fünf Lücken. Ergänze sie so, dass das Programm beide Werte einliest und den Gesamtbetrag ausgibt.</p>
 
@@ -225,9 +161,15 @@ gesamt = betrag @@+@@ trinkgeld
 
 </Aufgabe>
 
+<Video name="v01-python" titel="Python: print, Variablen, rechnen, einlesen">
+
+Das Video zeigt `print`, Variablen, Rechnen und Einlesen der Reihe nach. „Karten“ heißen dort die Erklärungen, die du hier in „Kurz erklärt“ findest.
+
+</Video>
+
 </Station>
 
-<Station id="a-eigene" titel="Erste eigene Aufgabe: vom Plan zum Programm" teil="A" sterne="1" min="10">
+<Station id="a-eigene" titel="Vom Plan zum Programm" sterne="1">
 
 <p class="l-task__intro">Dein erstes ganzes Programm. Der Plan steht schon da, du überträgst ihn Symbol für Symbol in Code.</p>
 
@@ -258,7 +200,7 @@ Ausgabe: ms
 <Tipps>
 
 1. Drei Symbole, drei Zeilen: einlesen, rechnen, ausgeben.
-2. Die Eingabe ist eine Kommazahl: Schau auf Karte 4 im Werkzeugkasten.
+2. Die Eingabe ist eine Kommazahl: „Kurz erklärt“ in [Lücken füllen](v01-labor.html#a-luecken) zeigt, wie du sie einliest.
 3. In der Ausgabe steht die Zahl am Ende, zum Beispiel: print("Meter pro Sekunde:", ms)
 
 </Tipps>
@@ -267,80 +209,29 @@ Ausgabe: ms
 
 </Station>
 
-<Station id="a-fehler" titel="Fehler finden" teil="A" min="7" data-seen="manual">
+<Station id="t-5" titel="Fehler finden: Tankfüllung" sterne="2">
 
-<p class="l-task__intro">Programme, die du nicht selbst geschrieben hast, musst du prüfen können. Lies das Programm Zeile für Zeile und vergleiche es mit der Aufgabe.</p>
+<p class="l-task__intro">In diesem Programm stecken zwei Fehler: einer, den Python meldet, und einer, den nur du findest. Überschlage zuerst im Kopf: 40 Liter zu 1.80 Euro, was muss herauskommen?</p>
 
-<Fehlersuche titel="Pizza teilen" fehler="3 4">
-
-Eine Pizza kostet 24 Euro, drei Personen teilen sie. Das Programm soll ausrechnen, was jede Person zahlt. Erwartet wird 8.0. In zwei Zeilen steckt ein Fehler.
-
-```text
-preis = float(input("Preis der Pizza in Euro: "))
-personen = int(input("Anzahl Personen: "))
-anteil = preis * personen
-print("Jeder zahlt:", Anteil)
-```
-
-#### Fehler 1: falsch gerechnet (Zeile 3)
-
-Geteilt wird mit `/`, hier steht `*`. Das ist die gefährlichere Sorte Fehler: Das Programm läuft und liefert ein falsches Ergebnis, 72.0 statt 8.0. Du findest ihn nur, wenn du vorher im Kopf überschlägst, was herauskommen muss.
-
-#### Fehler 2: Name falsch geschrieben (Zeile 4)
-
-Angelegt wurde `anteil` mit kleinem a, ausgegeben werden soll `Anteil` mit großem A. Diesen Fehler meldet Python selbst: `NameError: name 'Anteil' is not defined`.
-
-So ist es richtig:
-
-```python data-stdin="24\n3"
-preis = float(input("Preis der Pizza in Euro: "))
-personen = int(input("Anzahl Personen: "))
-anteil = preis / personen
-print("Jeder zahlt:", anteil)
-```
-
-</Fehlersuche>
-
-</Station>
-
-<Station id="t-1" titel="Kinoabend" teil="B" sterne="1" min="6">
-
-<p class="l-task__intro">Die Aufgaben ab hier gehören zum Termin: Mach sie bis zum nächsten Mal. Der nächste Termin beginnt mit einer Aufgabe daraus. Zum Aufwärmen ein Programm ohne Eingabe.</p>
-
-<Aufgabe art="code" id="tr-1" titel="Kinoabend" data-mode="code">
+<Aufgabe art="code" id="tr-5" data-mode="programm" data-inputs="40|1.8">
 
 <div class="a-task__text">
 
-Drei Karten zu je 9.5 Euro. Leg die Variablen `karten` und `preis` an, berechne daraus `gesamt` und gib das Ergebnis aus. Die Ausgabe soll genau so aussehen:
-
-```text data-run="no"
-Gesamt: 28.5
-```
-
-<Plan titel="Kinoabend">
-
-```text
-karten = 3
-preis = 9.5
-gesamt = karten * preis
-Ausgabe: gesamt
-```
-
-</Plan>
+Das Programm soll ausrechnen, was eine Tankfüllung kostet: Liter mal Preis pro Liter. Behebe beide Fehler.
 
 </div>
 
-<Editor datei="labor/tr-1.vorlage.py" aria-label="Python-Code: Kinoabend" />
+<Editor datei="labor/tr-5.vorlage.py" aria-label="Python-Code: Tankfüllung" />
 
-<Python rolle="tests" datei="labor/tr-1.tests.py" />
+<Python rolle="tests" datei="labor/tr-5.tests.py" />
 
-<Python rolle="solution" datei="labor/tr-1.solution.py" />
+<Python rolle="solution" datei="labor/tr-5.solution.py" />
 
 <Tipps>
 
-1. Jedes Rechteck im Plan wird eine Zuweisung.
-2. Schreib die Rechnung hin, nicht das Ergebnis: gesamt = karten \* preis
-3. Die Ausgabe hat zwei Teile, durch Komma getrennt: den Text "Gesamt:" und die Variable.
+1. Führ das Programm aus und lies die Fehlermeldung von unten: Welche Zeile nennt sie?
+2. In der letzten Zeile fehlt ein Zeichen zwischen dem Text und der Variable.
+3. Läuft das Programm, prüf das Ergebnis: 40 Liter zu 1.80 Euro kosten 72 Euro, nicht 41.80.
 
 </Tipps>
 
@@ -348,47 +239,11 @@ Ausgabe: gesamt
 
 </Station>
 
-<Station id="t-2" titel="Ausgabe vorhersagen" teil="B" sterne="1" min="5">
-
-<p class="l-task__intro">Ohne Ausführen: Verfolge das Programm Zeile für Zeile und trag die Werte ein. Achte auf die Zeile mit dem Geteilt-Zeichen.</p>
-
-<Aufgabe art="trace" id="tr-2">
-
-<Daten datei="labor/tr-2.daten.json" />
-
-</Aufgabe>
-
-</Station>
-
-<Station id="t-3" titel="Plan zeichnen: Rechteck" teil="B" sterne="2" min="8">
-
-<p class="l-task__intro">Klausurform „Plan zeichnen“. Zeichne zuerst auf Papier, dann im Editor, und vergleiche.</p>
-
-<Aufgabe art="pap-zeichnen" id="tr-3" titel="Fläche und Umfang eines Rechtecks" data-timeout="8000" data-erlaubt="in,out,op">
-
-Eingelesen werden die Länge und die Breite eines Rechtecks (zwei Kommazahlen, in dieser Reihenfolge). Ausgegeben wird zuerst die Fläche, dann der Umfang.
-
-<Python rolle="tests" datei="labor/tr-3.tests.py" />
-
-<Daten datei="labor/tr-3.solution.json" rolle="solution" />
-
-<Tipps>
-
-1. Zwei Eingaben, zwei Rechnungen, zwei Ausgaben.
-2. Fläche: Länge mal Breite. Umfang: zweimal die Länge plus zweimal die Breite.
-3. Jede Rechnung bekommt ein eigenes Rechteck.
-
-</Tipps>
-
-</Aufgabe>
-
-</Station>
-
-<Station id="t-4" titel="Plan in Code übertragen" teil="B" sterne="2" min="8">
+<Station id="t-4" titel="Plan in Code: Verdienst im Nebenjob" sterne="2">
 
 <p class="l-task__intro">Klausurform „Plan in Code übertragen“: Schreib das Programm wie auf Papier, ohne Ausführen und ohne Vorschläge des Editors. Dann abgeben und mit der Lösung vergleichen.</p>
 
-<Aufgabe art="klausur" id="tr-4" titel="Verdienst im Nebenjob" data-mode="programm" data-minutes="8">
+<Aufgabe art="klausur" id="tr-4" data-mode="programm">
 
 <div class="a-task__text">
 
@@ -419,41 +274,11 @@ Ausgabe: verdienst
 
 </Station>
 
-<Station id="t-5" titel="Fehler finden und beheben" teil="B" sterne="2" min="6">
-
-<p class="l-task__intro">In diesem Programm stecken zwei Fehler: einer, den Python meldet, und einer, den nur du findest. Überschlage zuerst im Kopf: 40 Liter zu 1.80 Euro, was muss herauskommen?</p>
-
-<Aufgabe art="code" id="tr-5" titel="Tankfüllung" data-mode="programm" data-inputs="40|1.8">
-
-<div class="a-task__text">
-
-Das Programm soll ausrechnen, was eine Tankfüllung kostet: Liter mal Preis pro Liter. Behebe beide Fehler.
-
-</div>
-
-<Editor datei="labor/tr-5.vorlage.py" aria-label="Python-Code: Tankfüllung" />
-
-<Python rolle="tests" datei="labor/tr-5.tests.py" />
-
-<Python rolle="solution" datei="labor/tr-5.solution.py" />
-
-<Tipps>
-
-1. Führ das Programm aus und lies die Fehlermeldung von unten: Welche Zeile nennt sie?
-2. In der letzten Zeile fehlt ein Zeichen zwischen dem Text und der Variable.
-3. Läuft das Programm, prüf das Ergebnis: 40 Liter zu 1.80 Euro kosten 72 Euro, nicht 41.80.
-
-</Tipps>
-
-</Aufgabe>
-
-</Station>
-
-<Station id="t-6" titel="Sparziel" teil="B" sterne="3" min="10">
+<Station id="t-6" titel="Sparziel" sterne="3">
 
 <p class="l-task__intro">Ohne vorgegebenen Plan. Zeichne ihn zuerst auf Papier: Was ist gegeben, was wird getan, was soll herauskommen? Dann schreib das Programm.</p>
 
-<Aufgabe art="code" id="tr-6" titel="Sparziel" data-mode="programm" data-inputs="600|25">
+<Aufgabe art="code" id="tr-6" data-mode="programm" data-inputs="600|25">
 
 <div class="a-task__text">
 
@@ -479,7 +304,7 @@ Du sparst jede Woche denselben Betrag. Das Programm liest zuerst das Sparziel in
 
 </Station>
 
-<Roboterauftrag id="roboter-1" titel="Lieferung um die Ecke" sterne="3">
+<Station id="roboter-1" titel="Lieferung um die Ecke" sterne="3">
 
 <p class="l-task__intro">Du steuerst zum ersten Mal den Lagerroboter und suchst den Weg, der mit wenigen Befehlen auskommt.</p>
 
@@ -513,9 +338,9 @@ Er kennt diese Befehle des Roboters: `vor()` fährt ein Feld nach vorn, `links()
 
 </Aufgabe>
 
-</Roboterauftrag>
+</Station>
 
-<Roboterauftrag id="roboter-2" titel="Zwei Pakete, ein Greifer" sterne="4">
+<Station id="roboter-2" titel="Zwei Pakete, ein Greifer" sterne="4">
 
 <p class="l-task__intro">Zwei Pakete sollen auf zwei Ziele, und die Reihenfolge entscheidet über die Länge der Fahrt.</p>
 
@@ -547,73 +372,6 @@ Der Roboter steht links unten und schaut nach oben. Im Lager liegen zwei Pakete 
 
 </Aufgabe>
 
-</Roboterauftrag>
-
-<Knobel id="kn-1" titel="Punkteschnitt">
-
-<Aufgabe art="code" id="k-1" data-mode="programm" data-inputs="4|70|75">
-
-<div class="a-task__text">
-
-Bei einem Spiel zählt am Ende dein Punkteschnitt über alle Runden. Du hast schon einige Runden gespielt und kennst deinen bisherigen Schnitt. Wie viele Punkte brauchst du in der nächsten Runde, damit dein Schnitt danach genau auf deinem Ziel liegt?
-
-Das Programm liest die Zahl der bisherigen Runden ein (ganze Zahl), dann den bisherigen Schnitt und den gewünschten Schnitt (Kommazahlen). Die Zeilen dafür stehen schon da. Beispiel: Nach 4 Runden hast du einen Schnitt von 70, du willst auf 75 kommen. Dann brauchst du 95.0 Punkte. Die Zahl steht am Ende der Ausgabe, zum Beispiel so:
-
-```text data-run="no"
-Nötig in der nächsten Runde: 95.0
-```
-
-</div>
-
-<Editor datei="labor/k-1.vorlage.py" aria-label="Python-Code: Punkteschnitt" />
-
-<Python rolle="tests" datei="labor/k-1.tests.py" />
-
-<Python rolle="solution" datei="labor/k-1.solution.py" />
-
-<Tipps>
-
-1. Der Schnitt allein hilft wenig. Was weißt du über alle bisherigen Runden zusammen?
-2. Prüf deine Idee von Hand mit dem Beispiel, bevor du programmierst: Kommt wirklich 75 heraus?
-
-</Tipps>
-
-</Aufgabe>
-
-</Knobel>
-
-<Knobel id="kn-2" titel="Treffpunkt">
-
-<Aufgabe art="code" id="k-2" data-mode="programm" data-inputs="20|15|25">
-
-<div class="a-task__text">
-
-Lea und Mia wohnen ein Stück auseinander. Sie fahren gleichzeitig mit dem Rad los, auf derselben Straße aufeinander zu, und halten ihr Tempo. Das Programm liest den Abstand in Kilometern ein, dann Leas Tempo und Mias Tempo in km/h (drei Kommazahlen, die Zeilen dafür stehen schon da). Es gibt aus, nach wie vielen Minuten sich die beiden treffen und wie viele Kilometer Lea bis dahin gefahren ist.
-
-Beispiel: 20 km Abstand, Lea fährt 15 km/h, Mia 25 km/h. Sie treffen sich nach 30.0 Minuten, Lea ist bis dahin 7.5 km gefahren. Gib zuerst die Minuten aus, dann die Kilometer, zum Beispiel so:
-
-```text data-run="no"
-Treffen nach: 30.0 Minuten
-Lea ist gefahren: 7.5 km
-```
-
-</div>
-
-<Editor datei="labor/k-2.vorlage.py" aria-label="Python-Code: Treffpunkt" />
-
-<Python rolle="tests" datei="labor/k-2.tests.py" />
-
-<Python rolle="solution" datei="labor/k-2.solution.py" />
-
-<Tipps>
-
-1. Schau nicht auf eine der beiden, sondern auf den Abstand zwischen ihnen: Um wie viele Kilometer wird er in einer Stunde kleiner?
-2. Rechne zuerst in Stunden, danach in Minuten um.
-
-</Tipps>
-
-</Aufgabe>
-
-</Knobel>
+</Station>
 
 </Labor>

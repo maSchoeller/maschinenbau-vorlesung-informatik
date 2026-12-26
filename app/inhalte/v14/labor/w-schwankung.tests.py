@@ -1,4 +1,6 @@
 def _pruefe(werte, erwartet):
+    if isinstance(globals().get("schwankung"), (int, float)):
+        fehler("schwankung ist am Ende eine Zahl, keine Funktion mehr", tipp="Speichere das Ergebnis unter einem anderen Namen als die Funktion.")
     if "schwankung" not in globals() or not callable(schwankung):
         fehler("Funktion schwankung(werte) fehlt", tipp="Steht def schwankung(werte): im Programm?")
     liste = list(werte)

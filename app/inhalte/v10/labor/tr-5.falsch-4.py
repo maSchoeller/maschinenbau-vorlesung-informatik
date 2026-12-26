@@ -1,12 +1,12 @@
-# Fehler: Zahlen nur einmal vor der Schleife gezogen
+# Fehler: fehler = 0 steht in der äußeren Schleife, die Fehler der ersten Aufgabe gehen verloren
 import random
 
 aufgaben = 0
-fehler = 0
 weiter = "ja"
-a = random.randint(1, 10)
-b = random.randint(1, 10)
 while weiter == "ja":
+    fehler = 0
+    a = random.randint(1, 10)
+    b = random.randint(1, 10)
     antwort = int(input(f"{a} + {b} = "))
     while antwort != a + b:
         fehler = fehler + 1

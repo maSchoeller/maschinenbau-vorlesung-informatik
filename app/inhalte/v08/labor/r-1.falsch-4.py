@@ -1,4 +1,8 @@
+# Fehler: feste Schritte, passt nur zu Lager 1
 from roboter import *
+
+def ist_gerade(zahl):
+    return zahl % 2 == 0
 
 # Paket eine Reihe höher ablegen:
 def hochlegen():
@@ -11,17 +15,11 @@ def hochlegen():
     vor()
     links()
 
-def ist_gerade(zahl):
-    return zahl % 2 == 0
-
 vor()
 vor()
 hochlegen()
-vor()
-vor()
-vor()
-vor()
-vor()
+for i in range(5):
+    vor()
 hochlegen()
 vor()
 vor()

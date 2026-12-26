@@ -34,3 +34,12 @@ def test_anzahl():
         if gesagt != [soll]:
             lauf.fehler("Der Roboter sagt „%s“. Die Zahl stimmt hier nicht." % lauf.gesagt[-1][:60],
                         tipp="Zählt das Startfeld mit?" if gesagt == [soll - 1] else None)
+
+def test_eigener_befehl():
+    """Du hast seite(laenge) mit def geschrieben und rufst sie auf"""
+    import ast, roboter
+    baum = list(ast.walk(ast.parse(roboter._pruefung.quelle)))
+    if not any(isinstance(k, ast.FunctionDef) and k.name == "seite" for k in baum):
+        fehler("Die Funktion seite(laenge) fehlt.", tipp="Eine Funktion malt eine Seite, die Länge steht in der Klammer.")
+    if not any(isinstance(k, ast.Call) and getattr(k.func, "id", "") == "seite" for k in baum):
+        fehler("seite(laenge) wird nicht aufgerufen.", tipp="Zum Aufrufen gehören die Klammern mit der Länge.")

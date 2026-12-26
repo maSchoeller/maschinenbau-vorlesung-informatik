@@ -1,19 +1,16 @@
 from roboter import *
 
-# Fehler: zwei einzelne if, das zweite färbt das frisch geweißte Feld wieder grau
-for reihe in range(1, 5):
-    for feld in range(1, 7):
-        if bodenfarbe() == "grau":
-            male("weiss")
-        if bodenfarbe() != "grau":
-            male("grau")
-        if feld < 6:
-            vor()
-    if reihe == 1 or reihe == 3:
-        rechts()
+# Fehler: Schritte abgezählt, passt nur in die breite Halle
+for reihe in range(3):
+    male("blau")
+    for schritt in range(7):
         vor()
-        rechts()
-    if reihe == 2:
-        links()
+        male("blau")
+    links()
+    links()
+    for schritt in range(7):
         vor()
-        links()
+    links()
+    if frei():
+        vor()
+    links()

@@ -1,5 +1,7 @@
 # Vertiefungen im 1. Semester (Termin 03 bis 10), Fassung 2
 
+**Überholt seit 25.12.2026:** Für die Aufgaben auf „Programmieren“ gilt [aufgaben-konzept.md](aufgaben-konzept.md): eine Liste, 9 oder 10 Aufgaben. Die Theorieteile unten gelten weiter.
+
 Stand: 2026-12-01, zweite Fassung am selben Tag. Die erste Fassung (Commit 81ac110) hat in jeden Termin ab 03 zwei freiwillige Vertiefungen von je etwa 20 Minuten gebracht. Der Dozent hat sie durchgesehen und neu entschieden:
 
 - Die Vertiefungen sind **Pflicht und Teil des Inhalts**, in der Lerneinheit wie im Labor. Sie **zählen im Fortschritt** und in der Kursübersicht für Dozierende.

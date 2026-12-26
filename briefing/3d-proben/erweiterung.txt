@@ -1,0 +1,15 @@
+# --- Probe: quader, setze, zeige ohne Argument
+_welt = []
+def quader(b, t, h):
+    v=[[0,0,0],[b,0,0],[b,t,0],[0,t,0],[0,0,h],[b,0,h],[b,t,h],[0,t,h]]
+    v=[[x-b/2,y-t/2,z] for x,y,z in v]
+    f=[[0,2,1],[0,3,2],[4,5,6],[4,6,7],[0,1,5],[0,5,4],[1,2,6],[1,6,5],[2,3,7],[2,7,6],[3,0,4],[3,4,7]]
+    return _mit_plan(_mesh("Quader",v,f),"quader")
+def setze(teil,x=0,y=0,z=0): _welt.append(verschiebe(teil,x,y,z))
+_z_alt=zeige
+def zeige(teil=None,name=None):
+    import json as j,sys
+    t=teil if teil is not None else vereinige(_welt)
+    j.dump(dict(t),open(sys.argv[0].replace(".py",".json"),"w"))
+    print("[3D]", [round(a,1) for a in abmessungen(t)], len(_welt),"Teile")
+__all__ += ["quader","setze"]

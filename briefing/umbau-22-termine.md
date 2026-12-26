@@ -1,17 +1,17 @@
 # Bauplan: Umbau auf 22 Termine (Weihnachten 2026)
 
-Verbindlich für alle, die an diesem Umbau arbeiten. Wo dieses Dokument KONZEPT.md, DESIGN.md oder einem Zuschnitt widerspricht, gilt dieses Dokument.
+Verbindlich für alle, die an diesem Umbau arbeiten. Für die Programmieraufgaben (Zahl, Mischung, Reihenfolge, Listen je Termin) gilt `briefing/aufgaben-konzept.md`; dieses Dokument beschreibt den Rest. Wo dieses Dokument KONZEPT.md, DESIGN.md oder einem Zuschnitt widerspricht, gilt dieses Dokument.
 
 ## 1. Was der Dozent will
 
 1. **Spaß am Programmieren zuerst.** Sichtbare Ergebnisse, ein Spielfaden („Roboter im Lager“), ein gemeinsames Kursziel. Keine Ranglisten, keine Abzeichen, keine Serien.
 2. **Erst Theorie, dann Programmieren.** Theorie ist nur theoretische Informatik (Zahlen, Logik, Rechner, Verschlüsselung). Danach kommt nur noch Programmieren, samt Programmiertheorie (Schleife, Funktion, Plan). Kein Springen zurück.
-3. **Eine Liste statt Teil A, Teil B, Vertiefung, Knobel.** Eine Linie: „Bis hier im Termin“, darunter „Zu Hause weiter“. Alles Freiwillige heißt **Extra** und steht am Ende.
-4. **Rund 8 Pflichtaufgaben je Termin** ab Termin 05 (7 bis 9, Theorie und Programmieren zusammen), abwechslungsreich.
+3. **Eine Liste „Aufgaben“ ohne Gruppen** (seit 25.12.2026, `briefing/aufgaben-konzept.md`).
+4. **9 bis 10 Programmieraufgaben je Termin**, Schwerpunkt Roboterwelt, 3D und echte Programme.
 5. **Alter Stoff kommt ständig wieder** und wird weiterverwendet.
 6. **Viel Platz auf dem iPad.** Geräte bunt gemischt: iPad mit und ohne Tastatur, Laptop. Kein Handy.
 7. **Der Dozent sieht anonym je Konto, wer was wie löst und wie lange braucht.** Einfach zu bedienen, nicht überbaut.
-8. **Termin 01 bis 04 sind gehalten:** kein Inhalt, keine Kennung, keine Reihenfolge ändern. Nur neue Oberfläche und neue Namen. Gelöste Aufgaben müssen gelöst bleiben.
+8. **Termin 01 bis 04 sind gehalten:** Aufgaben dürfen gekürzt und umsortiert werden, sonst bleiben Inhalte und Kennungen. Gelöste Aufgaben müssen gelöst bleiben.
 
 Dauerregeln: 3 bis 4 Kerninhalte je Termin. Keine Zeitangaben für Studierende. Pausen nicht erwähnen. Keine Layoutsprünge. Quizfragen in zufälliger Reihenfolge. In jedem Termin etwas zum Ausprobieren. Beispiele ohne Fachwissen. Du-Ansprache, kurze Sätze, keine Werbesprache.
 
@@ -43,29 +43,28 @@ Geheimbotschaften im 1. Semester bringen die Idee (Zeichen sind Zahlen, verschie
 
 Datum: Termin 11 bis 22 tragen **kein** Datum. Der Dozent setzt sie in den Einstellungen.
 
-Klausurformen (Plan zeichnen, Plan in Code, Code lesen): jede mindestens einmal **in drei aufeinanderfolgenden Terminen**, nicht mehr alle in jedem Termin.
+Klausurformen (Plan zeichnen, Plan in Code, Ablauf verfolgen oder Code lesen, Fehler finden): je Termin mindestens eine, jede mindestens einmal **in drei aufeinanderfolgenden Terminen**.
 
 ## 3. Datenmodell (Vertrag zwischen den Teilarbeiten)
 
 - `data-lesson`, alle `data-id`, Stations-, Quiz- und Abschnittskennungen und die Dateinamen von V01 bis V10 bleiben. Schlüssel `inf-mb/<Lektion>/<Eimer>` unverändert.
-- Intern bleiben die Buchstaben: `A` im Termin, `B` zu Hause, `K` Extra. **Sichtbar** sind nur: „Im Termin“, „Zu Hause“, „Extra“. Die Wörter „Teil A“, „Teil B“, „Training“, „Knobelaufgabe“, „Labor“, „Lerneinheit“ und „Vertiefung“ erscheinen in der Oberfläche nicht mehr. Die zwei Seiten eines Termins heißen **„Theorie“** und **„Programmieren“**. Im Fließtext von V01 bis V04 bleiben alte Wörter stehen.
+- Alle Programmieraufgaben tragen intern `P`. Sichtbar ist nur die Überschrift „Aufgaben“. Die Wörter „Im Termin“, „Zu Hause“, „Extra“, „Teil A“, „Teil B“, „Training“, „Knobelaufgabe“, „Labor“, „Lerneinheit“ und „Vertiefung“ erscheinen in der Oberfläche nicht mehr. Die zwei Seiten eines Termins heißen **„Theorie“** und **„Programmieren“**. Im Fließtext von V01 bis V04 bleiben alte Wörter stehen.
 - `kurs.json`, je Lektion:
-  - `aufgaben[]`: Einträge **beider** Seiten in Lesereihenfolge, Theorie zuerst: `{ id, titel, seite: 'theorie'|'programmieren', teil: 'A'|'B'|'K', art: 'lernen'|'ueben'|'anwenden'|null, sterne, pruefbar: [ids], knobel?: [ids] }`.
+  - `aufgaben[]`: Einträge **beider** Seiten in Lesereihenfolge, Theorie zuerst: `{ id, titel, seite: 'theorie'|'programmieren', teil: 'P' (Theorieseite: 'A'|'B'), sterne, pruefbar: [ids] }`.
   - `quizze[]`: `{ id, seite, titel }`; `quiz` bleibt als erste Kennung erhalten.
 - Übungen auf der Theorieseite zählen nur, wenn sie in `<Uebung>` stehen. V01 bis V04 haben keine `<Uebung>`; ihre Zahlen ändern sich nicht.
-- Fortschritt eines Termins: gelöste prüfbare Teile von A und B durch alle prüfbaren Teile von A und B, beide Seiten. `K` zählt nirgends. `done` (Abschnitte) bleibt für die Theorieseite.
+- Fortschritt: Alle Aufgaben zählen gleich („6 von 10 gelöst“). Ein Termin ist geschafft, wenn die Theorie fertig ist und 6 Programmieraufgaben gelöst sind, egal welche. `done` (Abschnitte) bleibt für die Theorieseite.
 
 ### Neue MDX-Bausteine
 
 | Baustein | Zweck |
 |---|---|
 | `<Uebung id="u-…" titel="…" teil="A\|B" sterne="…">` | gezählte Übung auf der Theorieseite, enthält genau eine `<Aufgabe>` |
-| `<Station … art="lernen\|ueben\|anwenden">` | wie bisher, `art` neu und freiwillig |
-| `<Extra id="…" titel="…" sterne="…">` | freiwillige Station am Listenende, beliebige Aufgabenkennung, höchstens 5 je Termin; technisch wie `<Knobel>` |
-| `<Syntaxkarte>` | darf jetzt in jeder Station stehen; `<Werkzeugkasten>` ist nicht mehr Pflicht |
+| `<Station id titel sterne>` | eine Aufgabe der Liste; Sterne sind Pflicht, genau eine zählende `<Aufgabe>` je Station, ohne `teil`, `art`, `min`, `extra` |
+| `<Kurz titel="…">` | Erklärung, die die Aufgabe braucht: aufklappbar in ihrer Station, höchstens eine |
 | `<Roboter welt="labor/….welt.txt" />` | in einer `<Aufgabe art="code">`, siehe Abschnitt 5 |
 
-Alte Formen (`<Knobel>`, `<Werkzeugkasten>`) bauen weiter, solange V01 bis V04 und V12 bis V14 sie nutzen.
+Die alten Formen (`<Knobel>`, `<Extra>`, `<Roboterauftrag>`, `<Werkzeugkasten>`, `teil="A|B"` an Stationen) gibt es auf den Programmierseiten nicht mehr.
 
 `<Dozent>` wird beim Bauen **nicht** mehr in die Seite geschrieben. Der Inhalt landet als HTML in `api/daten/ablauf.json` (`{ "V05": { titel, html } }`) und kommt nur über `GET /api/dozent/ablauf?termin=V05` zum Dozenten.
 
@@ -85,13 +84,12 @@ Auf Terminseiten (Theorie und Programmieren) verschwinden linke App-Leiste und f
 ```
 
 - `☰` öffnet die App-Leiste als Überlagerung, `5/8` die Aufgabenliste, „Befehle“ die Bibliothek von rechts.
-- Die Aufgabenliste: „Im Termin“, Linie, „Zu Hause weiter“, „Extra“.
+- Die Aufgabenliste: eine Liste, grob von leicht nach schwer, ohne Gruppen.
 - Zwei Spalten für **alle** Aufgabenarten mit Arbeitsfeld (Code, Klausur, Plan zeichnen, Zeilen ordnen, Lücken, Verfolgen), ab 700 px nutzbarer Breite. Darunter: Aufgabe oben, Arbeitsfeld unten.
 - Teiler zwischen den Spalten ziehbar, rastet bei 0, 40, 60 %, je Gerät gemerkt. Auch per Tastatur bedienbar.
 - Bildschirmtastatur offen (`visualViewport.height` unter 75 % der Fensterhöhe): Kopf, Titel und Ausgabe klappen weg, über der Tastatur eine Zeile `Einzug : ( ) " = < > ← →`.
 - Berührziele mindestens 44 px, Schrift in Editor und Feldern mindestens 16 px, `viewport-fit=cover` und `safe-area-inset`.
 - Prüfen, Ausführen und Meldungen verschieben nichts.
-- Lernstationen (`art="lernen"`) und reine Texte: eine Spalte in Lesebreite, Kopf bleibt.
 - Heute, Lernpfad, Werkbank behalten die Leiste.
 
 Messlatte auf 1180 × 748 und 1024 × 696 (Touch): Bei einer Code-Aufgabe sind Aufgabe, Editor (mindestens 8 Zeilen), „Prüfen“ und Ausgabe gleichzeitig sichtbar, ohne Scrollen. Auf 820 × 1106 ebenso.
@@ -114,6 +112,8 @@ Eine kleine Figur in einem Lager aus Feldern, von oben gesehen. Ein Python-Progr
 | `male("rot")` | färbt das Feld unter ihm (rot, blau, gelb, gruen, grau, weiss) | 06 |
 | `lies()` | Text auf dem Schild des Feldes, `""` ohne Schild | 08 |
 | `sage(text)` | Sprechblase | 07 |
+| `messen()` (Arbeitsname) | Temperatur des eigenen Feldes als Zahl | 15, noch zu bauen |
+| `zeile()`, `spalte()` | eigene Position als Zahl | 16, noch zu bauen |
 
 Fehler halten die Fahrt an und melden in einem deutschen Satz, was war und wo: „Vor dem Roboter steht ein Regal (Spalte 4, Zeile 2).“ Endlosschleifen werden nach einer festen Zahl von Schritten mit einem verständlichen Satz beendet.
 
@@ -127,7 +127,7 @@ Fehler halten die Fahrt an und melden in einem deutschen Satz, was war und wo: �
 
 ## 6. Kurs-Challenge
 
-„Unser Lager“: Jede gelöste Pflichtaufgabe des laufenden Termins stellt ein Paket ins gemeinsame Regal. Ziel je Termin: Pflichtaufgaben mal beteiligte Konten, Marke bei 70 %. Anzeige auf „Heute“ und groß am Beamer. Nur Summen, nie Namen, nie Einzelne; unter 5 beteiligten Konten nur die Summe ohne Anteil. `GET /api/kurs/lager` (angemeldete Konten).
+„Unser Lager“: Jede gelöste Aufgabe des laufenden Termins stellt ein Paket ins gemeinsame Regal. Ziel je Termin: Aufgaben mal beteiligte Konten, Marke bei 70 %. Anzeige auf „Heute“ und groß am Beamer. Nur Summen, nie Namen, nie Einzelne; unter 5 beteiligten Konten nur die Summe ohne Anteil. `GET /api/kurs/lager` (angemeldete Konten).
 
 ## 7. Name und Mitmachen
 
@@ -139,22 +139,20 @@ Vier Bereiche statt acht Reiter, Eintrag „Kurs“ in der App-Leiste nur für d
 
 1. **Vorbereiten:** nächster Termin, Ablaufplan, drei Aufgaben mit den meisten Schwierigkeiten, Startcheck.
 2. **Unterricht:** wer hängt (neueste zuerst, mit Wartezeit, „Erledigt“), Stand der laufenden Aufgaben heute, Lager-Challenge, Beamer-Knopf.
-3. **Kurs:** eine Zeile je Konto, eine Spalte je Termin; Pflicht x von y, letzte Aktivität, aktive Zeit, Versuche. Sortiert nach Handlungsbedarf. Klick zeigt je Aufgabe: gelöst, Prüfläufe, aktive Zeit, Tipps, häufigster Fehler. Zweite Ansicht nach Aufgaben: Lösungsquote, Median Zeit, Median Prüfläufe. Konten heißen „Konto 07“ (fest je Konto); Namen nur auf Knopfdruck.
+3. **Kurs:** eine Zeile je Konto, eine Spalte je Termin; Programmieraufgaben x von y, Theorieübungen getrennt, letzte Aktivität, aktive Zeit, Versuche. Oben steht, wem am meisten bis 6 Aufgaben fehlt. Klick zeigt je Aufgabe: gelöst, Prüfläufe, aktive Zeit, Tipps, häufigster Fehler. Zweite Ansicht nach Aufgaben: Lösungsquote, Median Zeit, Median Prüfläufe. Konten heißen „Konto 07“ (fest je Konto); Namen nur auf Knopfdruck.
 4. **Einstellungen:** Termine (Verschieben zieht auf Wunsch alle folgenden mit), Lösungsfreigabe, Kursgröße, Export.
 
-Kopfzahlen: aktiv seit dem letzten Termin (x von Kursgröße), Zuhause erledigt, seit zwei Terminen nichts gelöst, noch nicht dabei.
+Kopfzahlen: aktiv seit dem letzten Termin (x von Kursgröße), seit zwei Terminen nichts gelöst, noch nicht dabei.
 
-Lösungen: im Termin bearbeitete Aufgaben (`A`, `K`) ab dem Folgetag, Zuhause-Aufgaben (`B`) ab dem nächsten Termin. Ein Schalter je Termin gibt beides sofort frei.
+Lösungen: ab Termin 05 alle ab dem nächsten Termin, spätestens eine Woche nach dem eigenen; 01 bis 04 bleiben offen. Ein Schalter je Termin gibt sie sofort frei.
 
 Beamer-Modus auf Theorie und Programmieren: Leisten weg, große Schrift, ein Abschnitt je Ansicht, Pfeiltasten, keine Namen.
 
 ## 9. Termine 05 bis 11
 
-Aufbau jeder Seite „Programmieren“: **Auftakt** (Quiz `vNN-auftakt`, 4 Kurzfragen aus älteren Terminen, gemischt, ungezählt) → je Konstrukt *Lernen* (Vorhersage, Baustein, Karte in einem Schritt) → *Üben* oder *Anwenden* → nächstes Konstrukt → Linie → Zuhause (3 Aufgaben: eine Klausurform, eine mit älterem Stoff, eine Theorieübung oder ein eigenes Programm) → Extra (höchstens 5).
+Aufbau jeder Seite „Programmieren“: eine Liste mit 9 oder 10 Aufgaben. Mischung, Regeln und die Aufgaben selbst stehen in `briefing/aufgaben-konzept.md`. Kein Auftakt, kein „Prüf dich“, keine Lernstationen: Was erklärt werden muss, steht als „Kurz erklärt“ in der Aufgabe, die es braucht.
 
-Je Termin mindestens: eine Roboteraufgabe, ein weiteres sichtbares Ergebnis oder ein Spiel, **eine eigene Aufgabe ohne vorgegebenen Plan im Termin**, eine Aufgabe mit Wahl des Themas in zwei von drei Terminen. Höchstens zwei Aufgaben derselben Form. Kein Kontext zweimal hintereinander. „Fehler finden“ nicht immer mit genau zwei Fehlern.
-
-„Prüf dich: Theorie“ (4 bis 5 Fragen) am Ende der Theorieseite; Programmierfragen stehen im Auftakt des **nächsten** Termins oder in „Prüf dich: Programmieren“ (3 bis 4 Fragen) vor der Linie.
+„Prüf dich: Theorie“ steht am Ende der Theorieseite.
 
 | T | Theorie | Programmieren | Roboter | Wiederholt |
 |---|---|---|---|---|
@@ -168,12 +166,21 @@ Je Termin mindestens: eine Roboteraufgabe, ein weiteres sichtbares Ergebnis oder
 
 Python neu in 11: `for zeichen in text`, `ord()`, `chr()`, Text anhängen mit `+`. In der Klausur nur zu lesen. Die Lesekarte `ord`/`chr` und „Zeichen sind Zahlen“ verlassen Termin 10.
 
-Klausurform zu Hause: 05 Plan in Code, 06 Plan zeichnen, 07 Code lesen, 08 Plan in Code, 09 Plan zeichnen, 10 Code lesen, 11 Plan in Code.
-
 **Kennungen:** unveränderte Aufgabe behält ihre `data-id`. Inhaltlich geänderte oder neue Aufgaben bekommen eine neue, in diesem Termin nie benutzte Kennung (`r-1` Roboter, `n-1` … neu, `u-…` Theorie). In V11 beginnen alle Kennungen mit `g-`, weil es V11 mit anderem Inhalt schon gab. Was nicht mehr gebraucht wird, wird gelöscht, nicht versteckt.
 
 **Jede Code-Aufgabe** hat Vorlage, Lösung, Tests und mindestens zwei falsche Fassungen (`.falsch-n`), die die Tests ablehnen. Lösungen nur mit eingeführten Befehlen.
 
-## 10. Was nicht gebaut wird
+## 10. Termine 15 bis 22
+
+Rahmentabellen mit 10 Aufgaben je Termin: `briefing/aufgaben-konzept.md`, Abschnitt „Zuschnitt für Termin 15 bis 22“. Beim Bau zusätzlich:
+
+- **15:** neuer Roboterbefehl zum Messen (Hilfekarte in `kursbefehle.json`, als Kursbefehl gekennzeichnet).
+- **16:** `zeile()` und `spalte()`; die 3D-Höhenkarte liegt als Lösung in `briefing/3d-proben/16.py`.
+- **18 bis 21:** Schiffe versenken ist eine Kette. Jeder Termin bietet einen fertigen Zwischenstand zum Laden an. Roboteraufträge dürfen dasselbe Lager wiederverwenden.
+- **21:** Testen, Erklären und eigener Ausbau werden selbst abgehakt; der Haken zählt.
+- **22:** Klausurformen aus dem Vorrat im Aufgabenkonzept, auf der Theorieseite die Wahrheitstabelle mit 16 Zeilen.
+- Theorieseiten bekommen Fragen, aber keine Programmieraufgaben.
+
+## 11. Was nicht gebaut wird
 
 Seiten für Termin 15 bis 22 (nur Plan), Ranglisten, Abzeichen, Chat, Vorgaben für Handys, ein Verlauf früherer Kurse.

@@ -1,6 +1,6 @@
 ---
 titel: "Termin 03 · Programmieren · Informatik Maschinenbau"
-beschreibung: "Programmieren zu Termin 03: drei Wege mit elif, Plan mit zwei Rauten zeichnen, zwei Vergleiche mit and und or, Schere-Stein-Papier, Wahrheitstabellen. Dazu Grenzen testen: Testwerte mit System und die Reihenfolge der Fragen. Mit Aufgaben für zu Hause."
+beschreibung: "Programmieren zu Termin 03: drei Wege mit elif, Plan mit zwei Rauten zeichnen, zwei Vergleiche mit and und or, Schere-Stein-Papier, Wahrheitstabelle, Grenzen testen. Dazu zwei Aufträge für den Lagerroboter."
 body:
   data-lesson: V03
   data-page: labor
@@ -25,23 +25,13 @@ skripte:
   - ../assets/js/pap-breite.js
 ---
 
-<Labor nr="V03" zuhause="83" name="Termin 03" lerneinheit="v03-und-oder-drei-wege.html">
+<Labor nr="V03" name="Termin 03" lerneinheit="v03-und-oder-drei-wege.html">
 
-<Station id="a-werkzeugkasten" titel="Werkzeugkasten" teil="A" min="3">
+<Station id="a-ablauf" titel="Ablauf verfolgen: drei Wege" sterne="1">
 
-<p class="l-task__intro">Zwei neue Karten. Alles aus Termin 02 gilt weiter: Vergleiche, `if` und `else`, der f-String. Jeder Codeblock läuft: Ändere etwas und führ ihn aus. Den Werkzeugkasten erreichst du von jeder Aufgabe aus in der Befehls-Bibliothek oben rechts.</p>
+<Kurz titel="elif, mehr als zwei Wege">
 
-<Video name="v03-python" titel="Python-Werkzeugkasten: elif, and, or" fehlt="Video folgt. Bis dahin: Lies die beiden Karten und probier jeden Codeblock aus.">
-
-Python-Werkzeugkasten: elif, and, or. Untertitel sind eingeschaltet (Deutsch).
-
-</Video>
-
-<Werkzeugkasten>
-
-<Syntaxkarte id="sk-elif" nr="1" titel="elif: mehr als zwei Wege">
-
-```python
+```python data-run="no"
 sekunde = 32
 if sekunde < 30:
     print("Grün")
@@ -55,36 +45,23 @@ else:
 - `elif` hat eine Bedingung und einen Doppelpunkt, `else` hat keine Bedingung.
 - Gefragt wird von oben nach unten. Das erste Ja gewinnt.
 
-</Syntaxkarte>
+</Kurz>
 
-<Syntaxkarte id="sk-and-or" nr="2" titel="and und or: zwei Vergleiche verbinden">
+<p class="l-task__intro">Ein Spiel vergibt Stufen: ab 100 Punkten Stufe 3, ab 50 Punkten Stufe 2, sonst Stufe 1. Führ das Programm im Kopf aus, Zeile für Zeile, und trag ein, was sich ändert. In den Zeilen mit `if` und `elif` trägst du in die Spalte Bedingung True oder False ein, ohne Anführungszeichen.</p>
 
-```python
-groesse = 150
-alter = 9
-print(groesse >= 140 and alter >= 10)
-print(groesse >= 140 or alter >= 10)
-```
+<Aufgabe art="trace" id="w-trace">
 
-- Ausgabe: `False`, dann `True`.
-- `and`: Beide müssen stimmen. `or`: Einer genügt.
-- Links und rechts steht je ein vollständiger Vergleich.
+<Daten datei="labor/w-trace.daten.json" />
 
-</Syntaxkarte>
-
-</Werkzeugkasten>
+</Aufgabe>
 
 </Station>
 
-<Station id="a-vorgemacht" titel="Vorgerechnetes Beispiel: Getränkeautomat mit drei Wegen" teil="A" min="5">
+<Station id="a-plan" titel="Plan zeichnen: Freibad mit drei Preisen" sterne="2">
 
-<p class="l-task__intro">Aufgabe: Die Cola kostet 1,50 Euro. Bei zu wenig Geld meldet der Automat „Zu wenig Geld“. Bei mehr Geld gibt er das Rückgeld mit zwei Nachkommastellen aus. Sonst passt es genau. Wieder gilt: **erst der Plan, dann der Code.**</p>
+<Kurz titel="Getränkeautomat mit drei Wegen, vorgerechnet">
 
-<Video name="v03-beispiel" titel="Vorgerechnet: Getränkeautomat mit drei Wegen" fehlt="Video folgt. Bis dahin: Lies den Plan und den Code Zeile für Zeile und probier das Programm mit 1, 2 und 1.5 aus.">
-
-Vorgerechnet: Getränkeautomat mit drei Wegen. Untertitel sind eingeschaltet (Deutsch).
-
-</Video>
+Aufgabe: Die Cola kostet 1,50 Euro. Bei zu wenig Geld meldet der Automat „Zu wenig Geld“. Bei mehr Geld gibt er das Rückgeld mit zwei Nachkommastellen aus. Sonst passt es genau. Wieder gilt: **erst der Plan, dann der Code.**
 
 <Plan titel="Getränkeautomat mit drei Wegen">
 
@@ -104,11 +81,17 @@ Entscheidung: geld < 1.5?
 
 </Plan>
 
-<Aufgabe art="run" id="w-vorgemacht" data-count="0" data-mode="programm" data-inputs="2">
-
-<Editor datei="labor/w-vorgemacht.vorlage.py" aria-label="Python-Code: Getränkeautomat mit drei Wegen" />
-
-</Aufgabe>
+```python data-stdin="2"
+# Getränkeautomat mit drei Wegen
+geld = float(input("Eingeworfen in Euro: "))
+if geld < 1.5:
+    print("Zu wenig Geld")
+elif geld > 1.5:
+    rueckgeld = geld - 1.5
+    print(f"Rückgeld: {rueckgeld:.2f} Euro")
+else:
+    print("Passt genau")
+```
 
 <Schritte>
 
@@ -122,25 +105,11 @@ Entscheidung: geld < 1.5?
 
 </Schritte>
 
-</Station>
-
-<Station id="a-ablauf" titel="Ablauf verfolgen: drei Wege" teil="A" min="5">
-
-<p class="l-task__intro">Ein Spiel vergibt Stufen: ab 100 Punkten Stufe 3, ab 50 Punkten Stufe 2, sonst Stufe 1. Führ das Programm im Kopf aus, Zeile für Zeile, und trag ein, was sich ändert. In den Zeilen mit `if` und `elif` trägst du in die Spalte Bedingung True oder False ein, ohne Anführungszeichen.</p>
-
-<Aufgabe art="trace" id="w-trace">
-
-<Daten datei="labor/w-trace.daten.json" />
-
-</Aufgabe>
-
-</Station>
-
-<Station id="a-plan" titel="Plan zeichnen: Freibad mit drei Preisen" teil="A" sterne="2" min="10">
+</Kurz>
 
 <p class="l-task__intro">Drei Preise, also zwei Rauten. Die Eingabe und die Ausgabe stehen schon im Editor, du ergänzt die Entscheidungen. „Prüfen“ führt deinen Plan mit Beispielwerten aus.</p>
 
-<Aufgabe art="pap-zeichnen" id="w-plan" titel="Freibad mit drei Preisen" data-timeout="8000" data-erlaubt="in,out,op,if">
+<Aufgabe art="pap-zeichnen" id="w-plan" data-timeout="8000" data-erlaubt="in,out,op,if">
 
 Eingelesen wird das Alter (ganze Zahl). Kinder unter 6 zahlen 0 Euro, alle anderen unter 18 zahlen 3 Euro, Erwachsene 5 Euro. Ausgegeben wird der Preis.
 
@@ -160,37 +129,82 @@ Eingelesen wird das Alter (ganze Zahl). Kinder unter 6 zahlen 0 Euro, alle ander
 
 </Aufgabe>
 
+<Video name="v03-beispiel" titel="Vorgerechnet: Getränkeautomat mit drei Wegen">
+
+Dasselbe Beispiel wie in „Kurz erklärt“, vom Plan zum Programm.
+
+</Video>
+
 </Station>
 
-<Station id="a-zeilen" titel="Zeilen ordnen: Automat mit Flaschen" teil="A" min="4">
+<Station id="a-eigene" titel="Pizza-Lieferung" sterne="1">
 
-<p class="l-task__intro">Der Plan ist gegeben, die Zeilen des Programms sind durcheinander, und zwei gehören gar nicht dazu. Bring die passenden Zeilen in die Reihenfolge des Plans, mit der richtigen Einrückung.</p>
+<Kurz titel="and und or">
 
-<Aufgabe art="parsons" id="w-parsons" titel="Automat mit Flaschen">
+```python data-run="no"
+groesse = 150
+alter = 9
+print(groesse >= 140 and alter >= 10)
+print(groesse >= 140 or alter >= 10)
+```
 
-Die Cola kommt nur, wenn das Geld reicht und noch eine Flasche im Fach ist. Sonst gibt der Automat das Geld zurück.
+- Ausgabe: `False`, dann `True`.
+- `and`: Beide müssen stimmen. `or`: Einer genügt.
+- Links und rechts steht je ein vollständiger Vergleich.
 
-<Plan titel="Automat mit Flaschen">
+</Kurz>
+
+<p class="l-task__intro">Dein erstes Programm mit zwei Bedingungen in einer Raute. Der Plan steht schon da, du überträgst ihn Symbol für Symbol in Code.</p>
+
+<Aufgabe art="code" id="w-eigene" data-mode="programm" data-inputs="25|3">
+
+<div class="a-task__text">
+
+Die Lieferung ist gratis, wenn der Bestellwert mindestens 20 Euro beträgt und die Entfernung höchstens 5 km. Sonst kostet sie 3 Euro. Eingelesen werden zuerst der Bestellwert, dann die Entfernung (beides Kommazahlen). Ausgegeben wird `Lieferung gratis` oder `Lieferung 3 Euro`.
+
+<Plan titel="Pizza-Lieferung">
 
 ```text
-Eingabe: geld
-Eingabe: flaschen
-Entscheidung: geld >= 1.5 and flaschen > 0?
+Eingabe: wert
+Eingabe: km
+Entscheidung: wert >= 20 and km <= 5?
   ja:
-    Ausgabe: "Cola kommt"
+    Ausgabe: "Lieferung gratis"
   nein:
-    Ausgabe: "Geld zurück"
+    Ausgabe: "Lieferung 3 Euro"
 ```
 
 </Plan>
 
-<Daten datei="labor/w-parsons.daten.json" />
+</div>
+
+<Editor datei="labor/w-eigene.vorlage.py" aria-label="Python-Code: Pizza-Lieferung" />
+
+<Python rolle="tests" datei="labor/w-eigene.tests.py" />
+
+<Python rolle="solution" datei="labor/w-eigene.solution.py" />
+
+<Tipps>
+
+1. Fünf Symbole, sechs Zeilen.
+2. In der Raute stehen zwei vollständige Vergleiche.
+3. Beide müssen stimmen: Welches Wort verbindet sie?
+
+</Tipps>
 
 </Aufgabe>
 
+<p class="k-small k-muted">Für Schnelle: Ab 40 Euro ist die Lieferung immer gratis, egal wie weit. Bau das als erste Frage davor (`if`, dann `elif`).</p>
+
+<Video name="v03-python" titel="Python: elif, and, or">
+
+Das Video zeigt `elif`, `and` und `or` der Reihe nach. „Karten“ heißen dort die Erklärungen, die du hier in „Kurz erklärt“ findest.
+
+</Video>
+
 </Station>
 
-<Station id="a-luecken" titel="Lücken füllen: Schere-Stein-Papier" teil="A" min="8">
+<Station id="a-luecken" titel="Lücken füllen: Schere-Stein-Papier" sterne="1">
 
 <p class="l-task__intro">Gespielt wird mit Zahlen: 1 = Schere, 2 = Stein, 3 = Papier. Schere schneidet Papier, Stein schlägt Schere, Papier wickelt Stein ein. Ergänze die fünf Lücken. Der Plan zeigt die ersten beiden Rauten; die weiteren Fälle folgen nach demselben Muster und stehen nur im Programm.</p>
 
@@ -238,7 +252,7 @@ elif ich == 3 and du == 2:
 <Tipps>
 
 1. Lies zuerst die erste Zeile und die Kommentare: Welche Zahl steht für welche Hand, und wer schlägt wen?
-2. Lücke 1 fragt, ob beide dasselbe gewählt haben. In Lücke 3 müssen beide Vergleiche stimmen. Lücke 2 und 5 sind die Wörter für weitere Fragen und für den Rest, Karte 1 zeigt sie.
+2. Lücke 1 fragt, ob beide dasselbe gewählt haben. In Lücke 3 müssen beide Vergleiche stimmen. Lücke 2 und 5 sind die Wörter für weitere Fragen und für den Rest, „Kurz erklärt“ in [Ablauf verfolgen](v03-labor.html#a-ablauf) zeigt sie.
 3. In Lücke 1 steht das Zeichen für „gleich“, nicht `=`. In Lücke 3 steht das Wort für UND. In Lücke 4 steht die Zahl der Schere, denn Stein (2) schlägt Schere.
 
 </Tipps>
@@ -273,99 +287,58 @@ else:
 
 </Station>
 
-<Station id="a-eigene" titel="Erste eigene Aufgabe: Pizza-Lieferung" teil="A" sterne="1" min="8">
+<Station id="t-1" titel="Wahrheitstabelle ausfüllen" sterne="1">
 
-<p class="l-task__intro">Dein erstes Programm mit zwei Bedingungen in einer Raute. Der Plan steht schon da, du überträgst ihn Symbol für Symbol in Code.</p>
+<p class="l-task__intro">Füll die Tabelle für Y = (A ODER B) UND (NICHT C) zuerst auf Papier aus, dann prüf sie hier. Die Tabelle hat 8 Zeilen, von 000 bis 111. Die Hilfsspalten sind A ODER B und NICHT C. Trag in jedes Feld 0 oder 1 ein, ohne Anführungszeichen.</p>
 
-<Aufgabe art="code" id="w-eigene" titel="Pizza-Lieferung" data-mode="programm" data-inputs="25|3">
+<Aufgabe art="trace" id="tr-1" titel="(A ODER B) UND (NICHT C)">
+
+<Daten datei="labor/tr-1.daten.json" />
+
+</Aufgabe>
+
+</Station>
+
+<Station id="t-3" titel="Plan in Code: Würfelglück" sterne="2">
+
+<p class="l-task__intro">Klausurform „Plan in Code übertragen“: Schreib das Programm wie auf Papier, ohne Ausführen und ohne Vorschläge des Editors. Dann abgeben und mit der Lösung vergleichen.</p>
+
+<Aufgabe art="klausur" id="tr-3" data-mode="programm">
 
 <div class="a-task__text">
 
-Die Lieferung ist gratis, wenn der Bestellwert mindestens 20 Euro beträgt und die Entfernung höchstens 5 km. Sonst kostet sie 3 Euro. Eingelesen werden zuerst der Bestellwert, dann die Entfernung (beides Kommazahlen). Ausgegeben wird `Lieferung gratis` oder `Lieferung 3 Euro`.
+Übertrage den Plan in ein Python-Programm. Der Wurf ist eine ganze Zahl. Bei einer 1 oder einer 6 darfst du nochmal würfeln.
 
-<Plan titel="Pizza-Lieferung">
+<Plan titel="Würfelglück">
 
 ```text
-Eingabe: wert
-Eingabe: km
-Entscheidung: wert >= 20 and km <= 5?
+Eingabe: wurf
+Entscheidung: wurf == 1 or wurf == 6?
   ja:
-    Ausgabe: "Lieferung gratis"
+    Ausgabe: "Nochmal würfeln"
   nein:
-    Ausgabe: "Lieferung 3 Euro"
+    Ausgabe: "Der Nächste ist dran"
 ```
 
 </Plan>
 
 </div>
 
-<Editor datei="labor/w-eigene.vorlage.py" aria-label="Python-Code: Pizza-Lieferung" />
+<Editor data-assist="off" aria-label="Python-Code von Hand schreiben, ohne Ausführen" />
 
-<Python rolle="tests" datei="labor/w-eigene.tests.py" />
+<Python rolle="tests" datei="labor/tr-3.tests.py" />
 
-<Python rolle="solution" datei="labor/w-eigene.solution.py" />
+<Python rolle="solution" datei="labor/tr-3.solution.py" />
 
-<Tipps>
-
-1. Fünf Symbole, sechs Zeilen.
-2. In der Raute stehen zwei vollständige Vergleiche.
-3. Beide müssen stimmen: Welches Wort verbindet sie?
-
-</Tipps>
+<Daten datei="labor/tr-3.scheme.json" rolle="scheme" />
 
 </Aufgabe>
 
-<p class="k-small k-muted">Für Schnelle: Ab 40 Euro ist die Lieferung immer gratis, egal wie weit. Bau das als erste Frage davor (`if`, dann `elif`).</p>
-
 </Station>
 
-<Station id="a-fehler" titel="Fehler finden: Freibad-Kasse" teil="A" min="6" data-seen="manual">
+<Station id="a-grenzen" titel="Grenzen testen" sterne="3">
 
-<p class="l-task__intro">Lies das Programm Zeile für Zeile und vergleiche es mit der Aufgabe. Ein Fehler meldet Python, den anderen findest nur du, zum Beispiel mit der Wahrheitstabelle.</p>
-
-<Fehlersuche titel="Freibad-Kasse" fehler="2 6">
-
-Kinder unter 6 und alle ab 65 zahlen nichts. Wer sonst unter 18 ist, zahlt 3 Euro, alle anderen 5 Euro. Bei 70 wird „Eintritt frei“ erwartet. In zwei Zeilen steckt ein Fehler.
-
-```text
-alter = int(input("Alter: "))
-if alter < 6 and alter >= 65:
-    print("Eintritt frei")
-elif alter < 18:
-    print("3 Euro")
-else alter >= 18:
-    print("5 Euro")
-```
-
-#### Fehler 1: Bedingung hinter else (Zeile 6)
-
-`else` hat nie eine Bedingung. Python meldet `SyntaxError: expected ':'`, obwohl am Ende der Zeile ein Doppelpunkt steht: Python erwartet ihn direkt hinter `else`.
-
-#### Fehler 2: und statt oder (Zeile 2)
-
-Im Satz steht „und“, gemeint ist ODER. Mit A = „unter 6“ und B = „ab 65“ kommt die Zeile 1 1 der Tabelle nie vor, denn niemand ist beides zugleich. Mit UND ist die Bedingung also nie wahr. Bei 70 ist A falsch und B wahr: UND ergibt falsch, das Programm landet bei „5 Euro“. Diesen Fehler meldet Python nicht.
-
-So ist es richtig:
-
-```python data-stdin="70"
-alter = int(input("Alter: "))
-if alter < 6 or alter >= 65:
-    print("Eintritt frei")
-elif alter < 18:
-    print("3 Euro")
-else:
-    print("5 Euro")
-```
-
-Probe: 70, 65 und 4 ergeben `Eintritt frei`, 6 und 12 ergeben `3 Euro`, 18 und 30 ergeben `5 Euro`.
-
-</Fehlersuche>
-
-</Station>
-
-<Station id="a-grenzen" titel="Grenzen testen" teil="A" sterne="3" min="13">
-
-<p class="l-task__intro">Ein Test, der nur Werte aus der Mitte jedes Wegs probiert, übersieht die typischen Fehler. Die sitzen an den Grenzen (`>` statt `>=`) und in der Reihenfolge der Fragen. Du lernst, Testwerte mit System zu wählen: je Weg ein Wert aus der Mitte und die Grenzwerte selbst.</p>
+<Kurz titel="Testwerte mit System wählen">
 
 Eine Bewertung soll `Sehr gut` ab 90 Punkten ausgeben, `Gut` ab 75 Punkten und sonst `Bestanden`. Dieses Programm enthält einen Fehler.
 
@@ -402,6 +375,10 @@ Der Fehler steckt in den Grenzen: Bei 90 gibt das Programm `Gut` statt `Sehr gut
 
 Die zweite typische Fehlerquelle ist die Reihenfolge der Fragen. Python meldet auch hier nichts, das Programm läuft. Nur zwei Wege kommen nie dran.
 
+</Kurz>
+
+<p class="l-task__intro">Ein Test, der nur Werte aus der Mitte jedes Wegs probiert, übersieht die typischen Fehler. Die sitzen an den Grenzen (`>` statt `>=`) und in der Reihenfolge der Fragen. Gute Tests haben je Weg einen Wert aus der Mitte und die Grenzwerte selbst.</p>
+
 <Aufgabe art="code" id="w-grenzen" titel="Tageszeit" data-mode="programm" data-inputs="14">
 
 <div class="a-task__text">
@@ -430,114 +407,11 @@ Das Programm liest die Stunde (ganze Zahl von 0 bis 23) ein und gibt die Tagesze
 
 </Station>
 
-<Station id="t-1" titel="Wahrheitstabelle ausfüllen" teil="B" sterne="1" min="8">
-
-<p class="l-task__intro">Die Aufgaben ab hier gehören zum Termin: Mach sie zusammen mit dem Selbstcheck und der Pizza-Lieferung bis zum nächsten Mal. Termin 04 beginnt mit dieser Tabelle. Füll sie für Y = (A ODER B) UND (NICHT C) zuerst auf Papier aus, dann prüf sie hier. Die Tabelle hat 8 Zeilen, von 000 bis 111. Die Hilfsspalten sind A ODER B und NICHT C. Trag in jedes Feld 0 oder 1 ein, ohne Anführungszeichen.</p>
-
-<Aufgabe art="trace" id="tr-1" titel="(A ODER B) UND (NICHT C)">
-
-<Daten datei="labor/tr-1.daten.json" />
-
-</Aufgabe>
-
-</Station>
-
-<Station id="t-2" titel="Plan zeichnen: Paketporto mit drei Stufen" teil="B" sterne="2" min="8">
-
-<p class="l-task__intro">Klausurform „Plan zeichnen“. Zeichne zuerst auf Papier, dann im Editor, und vergleiche.</p>
-
-<Aufgabe art="pap-zeichnen" id="tr-2" titel="Paketporto mit drei Stufen" data-timeout="8000" data-erlaubt="in,out,op,if">
-
-Eingelesen wird das Gewicht in Kilogramm (Kommazahl). Bis einschließlich 2 kg kostet das Paket 5 Euro, bis einschließlich 10 kg 8 Euro, darüber 15 Euro. Ausgegeben wird das Porto.
-
-<Python rolle="tests" datei="labor/tr-2.tests.py" />
-
-<Daten datei="labor/tr-2.solution.json" rolle="solution" />
-
-<Tipps>
-
-1. Schreib die drei Fälle auf: bis 2 kg, über 2 bis 10 kg, über 10 kg. Zwei Fragen genügen.
-2. Die zweite Raute kommt in den nein-Weg der ersten, als einziges Symbol dort.
-3. Im nein-Weg weißt du schon: Das Paket ist schwerer als 2 kg. Es genügt die Frage gewicht \<= 10.
-
-</Tipps>
-
-</Aufgabe>
-
-</Station>
-
-<Station id="t-3" titel="Plan in Code übertragen: Würfelglück" teil="B" sterne="2" min="8">
-
-<p class="l-task__intro">Klausurform „Plan in Code übertragen“: Schreib das Programm wie auf Papier, ohne Ausführen und ohne Vorschläge des Editors. Dann abgeben und mit der Lösung vergleichen.</p>
-
-<Aufgabe art="klausur" id="tr-3" titel="Würfelglück" data-mode="programm" data-minutes="8">
-
-<div class="a-task__text">
-
-Übertrage den Plan in ein Python-Programm. Der Wurf ist eine ganze Zahl. Bei einer 1 oder einer 6 darfst du nochmal würfeln.
-
-<Plan titel="Würfelglück">
-
-```text
-Eingabe: wurf
-Entscheidung: wurf == 1 or wurf == 6?
-  ja:
-    Ausgabe: "Nochmal würfeln"
-  nein:
-    Ausgabe: "Der Nächste ist dran"
-```
-
-</Plan>
-
-</div>
-
-<Editor data-assist="off" aria-label="Python-Code von Hand schreiben, ohne Ausführen" />
-
-<Python rolle="tests" datei="labor/tr-3.tests.py" />
-
-<Python rolle="solution" datei="labor/tr-3.solution.py" />
-
-<Daten datei="labor/tr-3.scheme.json" rolle="scheme" />
-
-</Aufgabe>
-
-</Station>
-
-<Station id="t-4" titel="Fehler finden und beheben: Blitzer" teil="B" sterne="2" min="6">
-
-<p class="l-task__intro">In diesem Programm stecken zwei Fehler: einer, den Python meldet, und einer, den du nur mit einer Probe findest. Probier 80.</p>
-
-<Aufgabe art="code" id="tr-4" titel="Blitzer" data-mode="programm" data-inputs="80">
-
-<div class="a-task__text">
-
-Erlaubt sind 50 km/h. Bis 70 km/h gibt es eine Verwarnung, darüber ein Bußgeld. Das Programm gibt `Alles in Ordnung`, `Verwarnung` oder `Bußgeld` aus. Behebe beide Fehler.
-
-</div>
-
-<Editor datei="labor/tr-4.vorlage.py" aria-label="Python-Code: Blitzer" />
-
-<Python rolle="tests" datei="labor/tr-4.tests.py" />
-
-<Python rolle="solution" datei="labor/tr-4.solution.py" />
-
-<Tipps>
-
-1. Führ das Programm aus und lies die Fehlermeldung von unten: In welcher Zeile fehlt ein Zeichen?
-2. Läuft das Programm, probier 80: Laut Aufgabe gibt es über 70 ein Bußgeld. Was gibt dein Programm aus?
-3. Gefragt wird von oben nach unten, das erste Ja gewinnt. Welche Frage muss zuerst kommen: tempo > 50 oder tempo > 70?
-
-</Tipps>
-
-</Aufgabe>
-
-</Station>
-
-<Station id="t-5" titel="Zahlenraten mit Hinweis" teil="B" sterne="3" min="10">
+<Station id="t-5" titel="Zahlenraten mit Hinweis" sterne="3">
 
 <p class="l-task__intro">Ohne vorgegebenen Plan. Überleg zuerst, wie viele Wege es gibt und welche Fragen sie trennen. Wenn es dir hilft, skizzier den Plan auf Papier. Dann schreib das Programm.</p>
 
-<Aufgabe art="code" id="tr-5" titel="Zahlenraten mit Hinweis" data-mode="programm" data-inputs="3">
+<Aufgabe art="code" id="tr-5" data-mode="programm" data-inputs="3">
 
 <div class="a-task__text">
 
@@ -555,7 +429,7 @@ Die geheime Zahl ist 7. Das Programm liest einen Tipp ein (ganze Zahl) und gibt 
 
 1. Drei Ausgaben, also zwei Fragen. Im Plan steht die zweite Raute im nein-Weg der ersten.
 2. Erste Frage: tipp == 7? Im nein-Weg weißt du schon, dass der Tipp nicht 7 ist. Eine Frage genügt, um „zu niedrig“ und „zu hoch“ zu trennen.
-3. Die Form steht auf Karte 1: if, elif, else. Für „Zu hoch“ brauchst du keine eigene Bedingung.
+3. Die Form ist if, elif, else, wie in [Ablauf verfolgen](v03-labor.html#a-ablauf). Für „Zu hoch“ brauchst du keine eigene Bedingung.
 
 </Tipps>
 
@@ -563,97 +437,7 @@ Die geheime Zahl ist 7. Das Programm liest einen Tipp ein (ganze Zahl) und gibt 
 
 </Station>
 
-<Station id="t-6" titel="Wellendurchmesser prüfen" teil="B" sterne="2" min="8">
-
-<p class="l-task__intro">Ohne vorgegebenen Plan. Drei Ausgaben, also zwei Fragen. Die erste Frage hat zwei Vergleiche.</p>
-
-<Aufgabe art="code" id="tr-6" titel="Wellendurchmesser prüfen" data-mode="programm" data-inputs="21">
-
-<div class="a-task__text">
-
-Eine Welle soll 20 mm dick sein, erlaubt sind 0,5 mm mehr oder weniger. Das Programm liest den gemessenen Durchmesser in mm ein (Kommazahl) und gibt `Gut` aus, wenn er von 19,5 bis 20,5 mm liegt. Ist die Welle dicker, kommt `Nacharbeit`, ist sie dünner, kommt `Ausschuss`. Beispiel: Bei 21 kommt `Nacharbeit`.
-
-</div>
-
-<Editor datei="labor/tr-6.vorlage.py" aria-label="Python-Code: Wellendurchmesser prüfen" />
-
-<Python rolle="tests" datei="labor/tr-6.tests.py" />
-
-<Python rolle="solution" datei="labor/tr-6.solution.py" />
-
-<Tipps>
-
-1. Drei Fälle: im Bereich, zu dick, zu dünn. Welcher Fall braucht zwei Vergleiche?
-2. Gut ist, wenn der Wert mindestens 19.5 ist und höchstens 20.5. Welches Wort verbindet die beiden Vergleiche?
-3. Im nein-Weg der ersten Frage bleiben zwei Fälle: zu dick oder zu dünn. Eine Frage genügt, der Rest ist `else`.
-
-</Tipps>
-
-</Aufgabe>
-
-</Station>
-
-<Station id="t-7" titel="Schraubenbestellung mit Mengenrabatt" teil="B" sterne="2" min="8">
-
-<p class="l-task__intro">Ohne vorgegebenen Plan. Hier kommt Rechnen aus Termin 01 und der f-String aus Termin 02 wieder vor. Überleg, welche Frage zuerst kommen muss.</p>
-
-<Aufgabe art="code" id="tr-7" titel="Schraubenbestellung mit Mengenrabatt" data-mode="programm" data-inputs="100|0.5">
-
-<div class="a-task__text">
-
-Eine Werkstatt bestellt Schrauben. Eingelesen werden zuerst die Stückzahl (ganze Zahl), dann der Preis je Schraube in Euro (Kommazahl). Ab 100 Stück gibt es 5 % Rabatt auf den ganzen Betrag, ab 500 Stück 10 %. Ausgegeben wird der Gesamtpreis mit zwei Nachkommastellen, zum Beispiel `Gesamt: 47.50 Euro`. Beispiel: 100 Stück zu 0.5 Euro ergeben 50 Euro, minus 5 % sind 47.50 Euro.
-
-</div>
-
-<Editor datei="labor/tr-7.vorlage.py" aria-label="Python-Code: Schraubenbestellung mit Mengenrabatt" />
-
-<Python rolle="tests" datei="labor/tr-7.tests.py" />
-
-<Python rolle="solution" datei="labor/tr-7.solution.py" />
-
-<Tipps>
-
-1. Rechne zuerst den Preis ohne Rabatt aus: Stückzahl mal Preis. Drei Fälle: kein Rabatt, 5 %, 10 %.
-2. Bei 500 Stück stimmen beide Bedingungen, `>= 100` und `>= 500`. Die Frage mit der höheren Grenze muss zuerst kommen.
-3. 5 % Rabatt heißt: Der Betrag wird mit 0.95 multipliziert. Beim Fall ohne Rabatt bleibt der Betrag, wie er ist. Ausgegeben wird mit `{summe:.2f}` im f-String.
-
-</Tipps>
-
-</Aufgabe>
-
-</Station>
-
-<Station id="t-8" titel="Bergbahn: Betrieb bei Wind und Gewitter" teil="B" sterne="3" min="10">
-
-<p class="l-task__intro">Ohne vorgegebenen Plan. Überleg zuerst, welche Fälle es gibt und welche Frage zuerst kommen muss. Wenn es dir hilft, skizzier den Plan auf Papier. Dann schreib das Programm.</p>
-
-<Aufgabe art="code" id="tr-8" titel="Bergbahn: Betrieb bei Wind und Gewitter" data-mode="programm" data-inputs="50|0">
-
-<div class="a-task__text">
-
-Eine Bergbahn entscheidet morgens, ob sie fährt. Eingelesen werden zuerst die Windgeschwindigkeit in km/h (ganze Zahl), dann ob ein Gewitter gemeldet ist (1 = ja, 0 = nein). Bei mehr als 60 km/h oder bei einem Gewitter wird der Betrieb gesperrt: Ausgabe `Gesperrt`. Bei mehr als 40 km/h fährt die Bahn eingeschränkt: Ausgabe `Eingeschränkt`. Sonst läuft sie normal: Ausgabe `Normal`. Beispiel: Bei 50 km/h ohne Gewitter kommt `Eingeschränkt`.
-
-</div>
-
-<Editor datei="labor/tr-8.vorlage.py" aria-label="Python-Code: Bergbahn" />
-
-<Python rolle="tests" datei="labor/tr-8.tests.py" />
-
-<Python rolle="solution" datei="labor/tr-8.solution.py" />
-
-<Tipps>
-
-1. Drei Ausgaben, also zwei Fragen. Welche Ausgabe gilt, auch wenn der Wind schwach ist?
-2. Gesperrt wird bei starkem Wind oder bei Gewitter. Einer von beiden genügt, also braucht die erste Frage `or`. Das Gewitter prüfst du mit `gewitter == 1`.
-3. Wer bei 70 km/h `Eingeschränkt` ausgibt, hat die Fragen vertauscht: Bei 70 stimmen beide Bedingungen, das erste Ja gewinnt.
-
-</Tipps>
-
-</Aufgabe>
-
-</Station>
-
-<Roboterauftrag id="roboter-1" titel="Die richtige Abzweigung" sterne="3">
+<Station id="roboter-1" titel="Die richtige Abzweigung" sterne="3">
 
 <p class="l-task__intro">An der Kreuzung ist nur ein Weg offen, und wie weit er führt, steht nirgends.</p>
 
@@ -687,9 +471,9 @@ Direkt vor dem Roboter liegt ein Paket, ein Feld dahinter ist eine Kreuzung. Von
 
 </Aufgabe>
 
-</Roboterauftrag>
+</Station>
 
-<Roboterauftrag id="roboter-2" titel="Die enge Stelle" sterne="4">
+<Station id="roboter-2" titel="Die enge Stelle" sterne="4">
 
 <p class="l-task__intro">Das Paket gehört dorthin, wo der Gang am engsten ist, falls es so eine Stelle gibt.</p>
 
@@ -723,71 +507,6 @@ Der Roboter schaut nach rechts, direkt vor ihm liegt ein Paket. Dahinter kommt e
 
 </Aufgabe>
 
-</Roboterauftrag>
-
-<Knobel id="kn-1" titel="Drei Stäbe, ein Dreieck?">
-
-<Aufgabe art="code" id="k-1" data-mode="programm" data-inputs="3|4|5">
-
-<div class="a-task__text">
-
-Aus drei Stäben willst du ein Dreieck legen. Das geht nur, wenn je zwei Stäbe zusammen länger sind als der dritte. Das Programm liest die drei Längen in ganzen Zentimetern ein (das steht schon in der Vorlage) und gibt eine Zeile aus, zum Beispiel:
-
-- `Kein Dreieck`, wenn sich aus den Stäben kein Dreieck legen lässt,
-- `Gleichseitig`, wenn alle drei gleich lang sind,
-- `Gleichschenklig`, wenn genau zwei gleich lang sind,
-- `Ungleichseitig`, wenn alle drei verschieden lang sind.
-
-Beispiele: 3, 4 und 5 ergeben `Ungleichseitig`. 5, 8 und 5 ergeben `Gleichschenklig`. 2, 2 und 9 ergeben `Kein Dreieck`, denn die beiden kurzen Stäbe reichen zusammen nicht über den langen.
-
-Geprüft wird, welche der vier Aussagen dein Programm trifft. Der Satz darf anders formuliert sein, nur eine der vier Aussagen darf vorkommen.
-
-</div>
-
-<Editor datei="labor/k-1.vorlage.py" aria-label="Python-Code: Drei Stäbe, ein Dreieck?" />
-
-<Python rolle="tests" datei="labor/k-1.tests.py" />
-
-<Python rolle="solution" datei="labor/k-1.solution.py" />
-
-<Tipps>
-
-1. Frag zuerst, wann es kein Dreieck gibt. Welche Stablänge ist dafür entscheidend, und was ist mit drei Stäben, die genau flach aufeinanderliegen?
-2. Ein gleichseitiges Dreieck hat auch zwei gleich lange Seiten. Welche Frage muss deshalb vor welcher kommen?
-
-</Tipps>
-
-</Aufgabe>
-
-</Knobel>
-
-<Knobel id="kn-2" titel="Die mittlere Wertung">
-
-<Aufgabe art="code" id="k-2" data-mode="programm" data-inputs="7|9|3">
-
-<div class="a-task__text">
-
-Beim Turmspringen geben drei Kampfrichter je eine Wertung als ganze Zahl. Damit eine einzelne Wertung, die stark nach oben oder unten abweicht, nicht zählt, wird nur die mittlere gewertet: die Wertung, die in der Mitte steht, wenn du die drei der Größe nach ordnest. Das Programm liest die drei Wertungen ein (das steht schon in der Vorlage) und gibt die mittlere aus, zum Beispiel so: `Gewertet: 7`.
-
-Beispiele: 7, 9 und 3 ergeben `Gewertet: 7`. Bei 5, 8 und 5 ist die mittlere Wertung 5, also `Gewertet: 5`. Geprüft wird die Zahl, der Satz darum darf anders lauten. Gib nur die mittlere Wertung aus, nicht alle drei.
-
-</div>
-
-<Editor datei="labor/k-2.vorlage.py" aria-label="Python-Code: Die mittlere Wertung" />
-
-<Python rolle="tests" datei="labor/k-2.tests.py" />
-
-<Python rolle="solution" datei="labor/k-2.solution.py" />
-
-<Tipps>
-
-1. Wann ist b die mittlere Wertung? Es gibt zwei Reihenfolgen, in denen das so ist.
-2. Wenn weder a noch b in der Mitte liegt, welche Wertung bleibt dann übrig? Denk auch an gleiche Wertungen.
-
-</Tipps>
-
-</Aufgabe>
-
-</Knobel>
+</Station>
 
 </Labor>

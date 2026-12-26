@@ -1,5 +1,5 @@
 /* =============================================================
-   v09.css – Stile der Bausteine von Termin 09 (bauteile, zerlegen, zufall, tipp, spielzeug in explorables-v09.js, Präfix v09-)
+   v09.css – Stile der Bausteine von Termin 09 (bauteile, zerlegen, zufall, spielzeug in explorables-v09.js, Präfix v09-)
    Baut auf kurs.css auf. Rot nur für den aktiven Zustand.
    Zustand steht immer auch als Wort, Zeichen oder Linienstärke da, nie nur als Farbe. Nur Desktop und Tablet (ab 768 px).
    ============================================================= */
@@ -25,6 +25,10 @@
 .v09-pfeil { fill: var(--red-dark); }
 
 /* zerlegen: zwei Programme nebeneinander, deshalb eng gesetzt */
+/* in „Kurz erklärt“ ist die Spalte schmal: Knöpfe brechen als Ganzes um, nie mitten im Wort */
+[data-explorable="zerlegen"] .b-angabe { flex-wrap: wrap; }
+[data-explorable="zerlegen"] .b-seg { flex-wrap: wrap; }
+[data-explorable="zerlegen"] .b-seg > button { white-space: nowrap; padding-inline: 10px; }
 /* rechts stehen die längeren Zeilen, deshalb etwas breiter */
 .v09-zerl { grid-template-columns: minmax(0, 351fr) minmax(0, 363fr); gap: 12px; }
 @container baustein (max-width: 600px) { .v09-zerl { grid-template-columns: minmax(0, 1fr); } }
@@ -44,7 +48,6 @@
 .v09-legende__punkt { margin: 0; }
 
 /* Pläne neben dem Editor passen in die Spalte */
-.a-task[data-id="w-wuerfel"] .pap { min-width: 0; }
 @media (min-width: 1000px) { .a-task[data-id="w-luecken"] .pap { min-width: 0; } }
 
 /* spielzeug */
@@ -62,11 +65,8 @@
 .v09-zelle { color: var(--text); }
 .v09-zelle__wert { font-size: 1.25rem; font-weight: 600; }
 
-/* zufall und tipp */
+/* zufall */
 .v09-zelle.is-an .v09-zelle__wert, .v09-zelle.is-an > small { color: var(--akzent-text); }
-/* Die Liste der Tipps hat eine feste Höhe und rollt in sich, damit nichts springt */
-.v09-verlauf { flex: 1 1 14rem; min-width: 0; height: 3em; overflow-y: auto; display: grid; align-content: safe center; }
-.k-explorable .k-karte__sag.v09-meldung { font-weight: 600; color: var(--k-bad); }
 
 /* Saugroboter auf dem iPad quer: kleineres Lager, damit die Tasten darunter ohne Rollen sichtbar sind */
 @media (min-width: 1000px) and (max-height: 820px) { .k-roboter .kr-buehne { max-width: 270px; } }

@@ -29,5 +29,5 @@ def test_zwei_falsche():
     _pruefe([3, 4], ["6", "8", "7", "nein"], 1, 2)
 
 def test_zwei_aufgaben():
-    """Zwei Aufgaben, ein Fehler"""
-    _pruefe([2, 5, 9, 9], ["7", "ja", "17", "18", "nein"], 2, 1)
+    """Zwei Aufgaben, erst zwei Fehler, dann einer: 2 Aufgaben, 3 Fehler"""
+    _pruefe([2, 5, 9, 9], ["6", "5", "7", "ja", "17", "18", "nein"], 2, 3)

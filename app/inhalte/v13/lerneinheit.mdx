@@ -166,7 +166,7 @@ print(zahlen)
 
 <p class="k-small k-muted">Führ das Programm aus. Die Eingabe steht vorgegeben, du kannst sie ändern.</p>
 
-Würfe sammelst du genauso: Statt `input` steht dort `random.randint(1, 6)`. Das machst du beim Programmieren in Station 5.
+Würfe sammelst du genauso: Statt `input` steht dort `random.randint(1, 6)`. Das machst du beim Programmieren in [Würfe sammeln](v13-labor.html#a-wuerfe).
 
 Jetzt der kleinste Wert einer Liste. Wer ihn sucht, merkt sich den bisher kleinsten Wert und ersetzt ihn, wenn ein kleinerer kommt. Sieh dir das an.
 
@@ -378,32 +378,23 @@ Nur beim ersten 2, denn 2 ist kleiner als 6. Das zweite 2 ist nicht kleiner als 
 
 <Weiter ziel="v13-labor.html">
 
-Jetzt bist du dran. Beim Programmieren zeichnest du den Plan für den Durchschnitt von Noten, schreibst ihn als Code, sammelst Würfe und suchst die kleinste und größte Temperatur. Zwei weitere Videos findest du dort an der passenden Station: der Python-Werkzeugkasten und das Beispiel „Durchschnitt Schritt für Schritt“. Pflicht zu Hause: Ablauf verfolgen: Summe über eine Liste, Fehler finden: Das größte Element, Selbstcheck und die Aufgaben unter „Zu Hause weiter“.
+Jetzt bist du dran. Unter „Programmieren“ gehst du Listen durch, sammelst Würfe, rechnest den mittleren Durchmesser von Bolzen aus, sortierst Bolzen in 3D, suchst die kleinste und größte Temperatur und schickst den Roboter ins Lager.
 
 </Weiter>
 
-<Dozent titel="Für Dozierende: Ablauf des Termins (125 Minuten)">
+<Dozent titel="Ablauf Termin 13">
 
-<p class="k-small k-muted">Vier Blöcke: zwei Theorie (T8 Wie funktioniert KI?, Teil 1 und 2 von 3) und zwei Programmieren (P7 Listen, Teil 2 und 3 von 6). Die Theorie steht am Anfang und am Ende, die Programmierblöcke in der Mitte. Jeder Block à 30 Minuten verplant höchstens 28 Minuten, der letzte (25 Minuten) höchstens 24; die Minuten eines Abschnitts enthalten das Zeigen der genannten Karte. Die Theorie ist zum Zeigen und Nachlesen, geübt wird unter <a href="v13-labor.html">Programmieren</a>. Die Videos laufen nicht im Termin. Alle Daten der KI-Bausteine sind ausgedacht.</p>
+**Vorab:** Alle Daten der KI-Bausteine sind ausgedacht. Warm-up ist [Liste verfolgen](v12-labor.html#t-3) aus Termin 12 auf Papier. Auflösung: <code>punkte[0]</code> ist 10, <code>punkte[1]</code> ist 9, <code>punkte[2]</code> ist 2, <code>len(punkte)</code> ist 4, die letzte Zeile gibt 8 aus, die Summe ist 29; <code>print(punkte)</code> zeigt <code>[10, 9, 2, 8]</code>. Brücke: Du hast 1000 Lieder mit vielen Merkmalen. Wer schreibt die Regeln, nach denen sie in Playlists kommen?
 
-<div class="k-tablewrap">
-<table class="k-plan">
-<thead><tr><th scope="col">Minuten</th><th scope="col">Wo</th><th scope="col">Was zu tun ist</th></tr></thead>
-<tbody>
-<tr><td>0–10</td><td>Papier, Beamer</td><td><strong>Warm-up.</strong> Termin 12, „Liste verfolgen“ auf Papier (5). Auflösung: <code>punkte[0]</code> ist 10, <code>punkte[1]</code> ist 9, <code>punkte[2]</code> ist 2, <code>len(punkte)</code> ist 4, die letzte Zeile gibt 8 aus, die Summe ist 29; <code>print(punkte)</code> zeigt <code>[10, 9, 2, 8]</code> (2). Brücke in die Runde: Du hast eine Liste mit 1000 Liedern, jedes mit vielen Merkmalen. Der Rechner soll jedes einer Playlist zuordnen. Wer schreibt die Regeln dafür, und was machst du bei Fotos? Die Auflösung kommt in der Theorie: Der Rechner lernt aus Liedern, die schon eingeordnet sind (3).</td></tr>
-<tr><td>10–40</td><td>Theorie 1</td><td><strong>Theorie: aus Beispielen lernen.</strong> Regel von Hand gegen Beispiele (5). Die Wörter Trainingsdaten, Merkmal, Klasse (3). Nächster Nachbar und Abstand am Beamer (4). Baustein „Nächster Nachbar“ mit Vermutung (9). Falsches Beispiel, drei Nachbarn (3). Echte Systeme in einem Satz (1). Verplant: 25.</td></tr>
-<tr><td>40–70</td><td>Theorie 2, Programmieren 1 (Karte 1 und 2), 3, 4</td><td><strong>Programmieren 1: for über die Liste.</strong> Rückgriff Termin 12 und die Frage nach den vier Zeilen (3). Muster und „Schritt für Schritt“ am Beamer (6). Vorhersage „Wert oder Index?“ (2), Karte 1 erst nach der Vorhersage zeigen. Plan zeichnen, Station 3 (7). Code zum Plan mit Gerüst, Station 4 (8). Läufe und Grenzfall am Beamer (1). Verplant: 27.</td></tr>
-<tr><td>70–100</td><td>Theorie 3, Programmieren 1 (Karte 3 und 4), 5, 6</td><td><strong>Programmieren 2: sammeln und Merker.</strong> Leere Liste und <code>append</code> am Beamer (4). Lückencode „Würfe sammeln“, Station 5 (5). Baustein „Der Merker“ mit Vermutung (7). Muster <code>kleinste</code> am Beamer (2). Station 6 selbst (9). Läufe und Grenzfälle am Beamer (1). Verplant: 28.</td></tr>
-<tr><td>100–125</td><td>Theorie 4</td><td><strong>Theorie: das nächste Wort.</strong> Aufgabe des Modells, Handy-Vorschlag (3). Wahrscheinlichkeit durch Zählen am Beamer (4). Baustein „Das nächste Wort“ mit Vermutung (8). Halluzination und was es für dich heißt (4). Auftrag für zu Hause, Pflicht, zusammen 44 Minuten: Ablauf verfolgen: Summe über eine Liste (4), Fehler finden: Das größte Element (5), Selbstcheck (7), Zu Hause weiter (28) (2). Termin 14 beginnt mit „Liste durchgehen von Hand“ auf Papier (1). Verplant: 22.</td></tr>
-</tbody>
-</table>
-</div>
+1. **Theorie:** [Aus Beispielen lernen](v13-ki-und-listen.html#beispiele): Regel von Hand gegen Beispiele, dann der Baustein „Nächster Nachbar“ mit Vermutung.
+2. **Durchgehen:** [Alle Elemente durchgehen](v13-ki-und-listen.html#durchgehen) mit Vorhersage. Danach [Liste durchgehen von Hand](v13-labor.html#t-1) und [Würfe sammeln](v13-labor.html#a-wuerfe).
+3. **Mittelwert und Merker:** [Mittlerer Durchmesser](v13-labor.html#a-plan) als Plan, Baustein „Der Merker“, dann arbeitet jeder ab [Das größte Element](v13-labor.html#a-fehler) in seinem Tempo.
+4. **Theorie:** [Das nächste Wort](v13-ki-und-listen.html#wort): Zählen, Baustein mit Vermutung, Halluzination. Zum Schluss [Bolzen sortieren](v13-labor.html#a-bolzen) am Beamer zeigen. Termin 14 beginnt mit „Liste durchgehen von Hand“ auf Papier.
 
-<p class="k-small k-muted">Wenn die Zeit knapp wird: Im Block 10–40 entfällt zuerst das Beamer-Beispiel für den Abstand (der Baustein zeigt ihn), dann die Regel von Hand. Im Block 40–70 hat der Code zum Plan (Station 4) Vorrang vor dem Plan: Der Plan wird dann nur gelesen. Im Block 70–100 entfällt zuerst „Muster am Beamer“, dann der Lückencode (Station 5, wird zu Hause gemacht, die Pflicht wächst dann auf 49 Minuten, das wird ausdrücklich gesagt). Station 6 hat Vorrang. Im letzten Block bleibt der Baustein mit der Vermutung, die Halluzination wird dann in einem Satz gesagt.</p>
+**Wird es knapp**
 
-<p class="k-small k-muted">Die drei Klausurformen im Termin: Plan zeichnen (Station 3), Plan in Code übertragen (Station 4; Station 5 ist ein Lückencode und zählt nicht zu den drei Formen), Code lesen (Vorhersage in Block 2, Station 2 zu Hause, Selbstcheck „Mittelwert aus einer Liste“ und „Der Merker“). Zu Hause kommen dazu: Plan in Code im Klausurmodus („Sechsen zählen“) und Fehler finden (Station 7, Training 4).</p>
-
-<p class="k-small k-muted">Wie weit die Gruppe mit den Aufgaben ist und an welcher Aufgabe sie hängt, zeigt vor dem nächsten Termin die Seite „Dozent“ (in der App-Leiste links). Gezählt wird dort nur, wer mit Konto lernt. Die Extra-Aufgaben am Ende sind freiwillig und zählen dort nicht mit.</p>
+- Das Beispiel zum Abstand und die Regel von Hand weglassen, der Baustein zeigt beides.
+- Den Plan zum mittleren Durchmesser nur gemeinsam lesen und gleich zum [Programm](v13-labor.html#a-code) gehen.
 
 </Dozent>
 

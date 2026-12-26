@@ -30,8 +30,22 @@ function lauf(code, mehr = {}) {
   return JSON.parse(r.stdout.trim().split('\n').pop());
 }
 
+/* Eine Welle aus Stufen, jedes Bauteil steckt in einer Variablen */
+const WELLE = `from bauteil3d import *
+
+durchmesser = [30, 24, 18, 12]
+laenge = 20
+teile = []
+for i in range(len(durchmesser)):
+    stufe = zylinder(durchmesser[i], laenge)
+    stufe = verschiebe(stufe, 0, 0, i * laenge)
+    teile.append(stufe)
+meine_welle = vereinige(teile)
+zeige(meine_welle)
+`;
+
 test('Bauteile: ein Kasten je Teil, Netzdaten nur einmal, nichts wird während der Aufzeichnung gezeichnet', () => {
-  const d = lauf(readFileSync(wurzel + 'app/inhalte/v14/labor/w-welle.solution.py', 'utf8'));
+  const d = lauf(WELLE);
   assert.equal(d.err ?? null, null);
   assert.ok(Math.max(...d.steps.map((s) => Object.keys(s.h).length)) <= 10, 'der Speicher bleibt klein');
   const kaesten = d.steps.flatMap((s) => Object.values(s.h)).filter((h) => h.t === 'Bauteil');
@@ -46,12 +60,24 @@ test('Bauteile: geschachtelte Aufrufe stehen von innen nach außen im Schritt', 
   assert.deepEqual(namen, [['zylinder', 'zylinder', 'verschiebe', 'vereinige'], ['zeige']]);
 });
 
+test('3D-Welt: jedes setze() hält das hingestellte Teil fest, zeige() ohne Angabe nennt keines', () => {
+  const d = lauf('from bauteil3d import *\nfor i in range(3):\n    setze(quader(20, 20, 10), 0, 0, 10 * i)\nzeige()\n');
+  assert.equal(d.err ?? null, null);
+  const rufe = d.steps.flatMap((s) => s.k || []);
+  assert.deepEqual(rufe.map((k) => k.n), ['quader', 'setze', 'quader', 'setze', 'quader', 'setze', 'zeige']);
+  const gestellt = rufe.filter((k) => k.n === 'setze').map((k) => d.teile[k.w]);
+  assert.deepEqual(gestellt.map((t) => Math.min(...t.v.map((p) => p[2]))), [0, 10, 20]);
+  assert.ok(gestellt.every((t) => t.v.length === 8 && t.g.length === 12));
+  assert.deepEqual(rufe.at(-1).a.filter((a) => a[1]), []);
+  assert.deepEqual(d.gesendet, []);
+});
+
 test('Kursbefehle stehen nicht einzeln im Speicher, eine eigene Funktion gleichen Namens schon', () => {
   const d = lauf('from bauteil3d import *\ndef verschiebe(zeichen, schluessel):\n    return chr(ord(zeichen) + schluessel)\nx = verschiebe("A", 2)\n');
   const letzter = d.steps.at(-1);
   const namen = letzter.f[0][2].map((v) => v[0]);
   assert.deepEqual(namen, ['verschiebe', 'x']);
-  assert.equal(letzter.kn.bauteil3d, 9);
+  assert.equal(letzter.kn.bauteil3d, 11);
 });
 
 test('Roboter: Lager, Fahrt und Antworten passen zu jedem Schritt', () => {

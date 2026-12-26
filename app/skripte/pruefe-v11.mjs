@@ -1,5 +1,5 @@
 /* =============================================================
-   pruefe-v11.mjs – Termin 11 im Browser: Bausteine zeichen, scheibe, durchgehen, ordchr, die zwei Übungen der Theorie
+   pruefe-v11.mjs – Termin 11 im Browser: Bausteine zeichen und scheibe, die zwei Übungen der Theorie
    und jede Code-Aufgabe (Vorlage besteht nicht, Lösung besteht). Optional Fotos beider Seiten.
    Aufruf:  node skripte/pruefe-v11.mjs [Ausgabeordner, Standard: dist] [--port 4511] [--bilder <Ordner>]   (erst bauen)
    Startet einen kleinen statischen Server, kein Emulator nötig. Chromium.
@@ -38,7 +38,7 @@ function pruefe(b, text, info) {
   console.log((b ? '  ok      ' : '  FEHLER  ') + z);
 }
 const lies = (p) => fs.readFileSync(path.join(QUELLE, p), 'utf8').replace(/\r\n/g, '\n');
-const browser = await chromium.launch();
+const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'msedge' }));
 try {
   const ctx = await browser.newContext({ viewport: { width: 1180, height: 748 }, hasTouch: true, locale: 'de-DE', serviceWorkers: 'block' });
   const p = await ctx.newPage();
@@ -88,18 +88,6 @@ try {
   pruefe(await aufgabe('g-scheibe').count() === 1 && /HAUS verschlüsseln/.test(await aufgabe('g-scheibe').innerText()), 'g-scheibe: Tabelle steht da');
   pruefe(await p.locator('#video-theorie video, video').count() >= 1, 'Video in der Theorie');
 
-  console.log('\n== Programmieren: Bausteine');
-  await p.goto(PROG + '#g-text');
-  const d = p.locator('[data-explorable="durchgehen"]');
-  await d.locator('button').first().waitFor({ timeout: 30000 });
-  await d.getByRole('button', { name: 'Nächste Runde' }).click();
-  await d.getByRole('button', { name: 'Nächste Runde' }).click();
-  pruefe(/AABB/.test(await d.locator('tbody').innerText()), 'durchgehen: nach zwei Runden AABB');
-  await p.goto(PROG + '#g-ord');
-  const o = p.locator('[data-explorable="ordchr"]');
-  await o.getByRole('button', { name: 'Buchstabe davor' }).click();
-  pruefe(/ord\("Z"\)\s+→ 90/.test(await o.innerText()) && /→ 25/.test(await o.innerText()), 'ordchr: vor A kommt Z, 90 und 25');
-
   console.log('\n== Code-Aufgaben');
   const setze = (id, code) => p.evaluate(([i, c]) => window.KursEditor.setValue(document.querySelector(`.a-task[data-id="${i}"] textarea`), c), [id, code]);
   await p.goto(PROG + '#g-weiter');
@@ -108,21 +96,28 @@ try {
   for (const [i, w] of ['65', '%', '26', 'chr'].entries()) await g1.nth(i).fill(w);
   await pruefKnopf('g-1').click();
   pruefe(await bestanden('g-1'), 'g-1: richtig ausgefüllt besteht');
-  for (const [id, station, lager] of [['g-r1', 'g-botschaft', 2], ['g-2', 'g-verschluesseln', 0], ['g-3', 'g-geknackt', 0], ['g-4', 'g-deine', 0], ['g-6', 'g-loeffel', 0], ['g-r2', 'g-x-schilder', 2], ['g-7', 'g-x-bits', 0], ['g-8', 'g-x-finden', 0], ['g-9', 'g-x-wort', 0]]) {
+  for (const [id, station, lager, eingaben] of [['g-r1', 'g-botschaft', 2], ['g-11', 'g-verschluesseln', 0], ['g-10', 'g-geknackt', 0], ['rw-1', 'roboter-1', 4], ['g-8', 'g-x-finden', 0], ['rw-2', 'roboter-2', 4], ['d-1', 'g-skyline', 0, ['MAX']]]) {
     await p.goto(PROG + '#' + station);
     await aufgabe(id).locator('.cm-editor').waitFor({ timeout: 30000 });
     if (lager) pruefe(await aufgabe(id).locator('svg.kr-bild .kr-figur').count() === 1, id + ': Lager ist vor dem ersten Lauf gezeichnet');
     await pruefKnopf(id).click(); await fertig(id);
     pruefe(!/(?:Alle \d+ Tests|Test) bestanden/.test(await aufgabe(id).innerText()), id + ': Vorlage besteht nicht');
     await setze(id, lies(`labor/${id}.solution.py`));
+    if (eingaben) {
+      /* 3D-Lauf mit Eingabe über das Terminal */
+      await aufgabe(id).getByRole('button', { name: 'Ausführen', exact: true }).click();
+      for (const e of eingaben) { await aufgabe(id).locator('input:visible').first().waitFor({ timeout: 60000 }); await p.waitForTimeout(300); await p.keyboard.type(e); await p.keyboard.press('Enter'); }
+      await aufgabe(id).locator('.v3d__info').waitFor({ timeout: 60000 });
+      pruefe(/104|96/.test(await aufgabe(id).locator('.v3d__info').innerText()), id + ': die Türme stehen in 3D', await aufgabe(id).locator('.v3d__info').innerText());
+    }
     await pruefKnopf(id).click(); await fertig(id);
     pruefe(await bestanden(id), id + ': Lösung besteht');
   }
   await p.goto(PROG + '#g-zaehlen');
   await aufgabe('g-5').locator('textarea, .cm-content').first().waitFor({ state: 'attached', timeout: 30000 });
   pruefe(/Buchstaben zählen/.test(await p.locator('#g-zaehlen').innerText()), 'g-5: Plan und Klausurfeld');
-  await p.goto(PROG + '#g-deine');
-  pruefe(await p.locator('#g-deine video').count() === 1, 'Video „Zum Nachschauen“ steht bei Deine Botschaft');
+  await p.goto(PROG + '#g-geknackt');
+  pruefe(await p.locator('#g-geknackt video').count() === 1, 'Video „Zum Nachschauen“ steht bei Geknackt');
   pruefe(probleme.length === 0, 'keine Skriptfehler', probleme.slice(0, 3));
 
   if (BILDER) {
@@ -135,12 +130,11 @@ try {
       for (const id of ['g-zeichen', 'g-caesar', 'g-schluessel', 'g-selbstcheck']) {
         await q.locator('#' + id).screenshot({ path: path.join(BILDER, `theorie-${breite}-${id}.png`) });
       }
-      for (const st of ['g-auftakt', 'g-text', 'g-botschaft', 'g-ord', 'g-weiter', 'g-verschluesseln', 'g-geknackt', 'g-deine', 'g-check', 'g-zaehlen', 'g-loeffel', 'g-x-schilder', 'g-x-wort']) {
+      for (const st of ['g-botschaft', 'g-zaehlen', 'g-weiter', 'g-skyline', 'g-verschluesseln', 'g-geknackt', 'roboter-1', 'g-x-finden', 'roboter-2']) {
         await q.goto(PROG + '#' + st); await q.waitForTimeout(900);
         await q.screenshot({ path: path.join(BILDER, `prog-${breite}-${st}.png`) });
-        if (st === 'g-text' || st === 'g-ord') await q.locator('#' + st).screenshot({ path: path.join(BILDER, `prog-${breite}-${st}-ganz.png`) });
       }
-      await q.goto(PROG + '#g-auftakt'); await q.waitForTimeout(500);
+      await q.goto(PROG + '#g-botschaft'); await q.waitForTimeout(500);
       await q.locator('.k-wahl, #lab-list-toggle, button:has-text("/9")').first().click().catch(() => {});
       await q.waitForTimeout(500);
       await q.screenshot({ path: path.join(BILDER, `prog-${breite}-liste.png`) });

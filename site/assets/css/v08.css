@@ -1,5 +1,5 @@
 /* =============================================================
-   v08.css – Stile der Bausteine von Termin 08 (lesarten, umwandler, raeume, kette in explorables-v08.js, Präfix v08-)
+   v08.css – Stile der Bausteine von Termin 08 (lesarten, umwandler, raeume in explorables-v08.js, Präfix v08-)
    Bedienteile kommen aus kurs.css (.b-…). Hier steht nur, was es nur in diesem Termin gibt.
    Rot nur für den aktiven Zustand und für Fehler. Zustand steht immer auch als Wort, Zeichen oder Position da.
    ============================================================= */
@@ -22,8 +22,11 @@
 .v08-umwandler .b-aus.is-fehler { color: var(--code-err); }
 .v08-umwandler .b-wert { min-width: 210px; }
 .v08-als { margin-top: 4px; }
+/* In „Kurz erklärt“ steht der Umwandler in der schmalen linken Spalte: Umschalter brechen als Ganzes um, nie im Wort */
+.k-kurz [data-explorable="umwandler"] .b-seg { flex-wrap: wrap; max-width: 100%; }
+.k-kurz [data-explorable="umwandler"] .b-seg button { white-space: nowrap; padding-inline: 12px; }
 
-/* raeume und kette: Programm mit Ausgabe links, Kästen rechts */
+/* raeume: Programm mit Ausgabe links, Kästen rechts */
 .v08-lauf .b-code { font-size: .8125rem; }
 .v08-lauf .b-aus { height: 62px; }
 .v08-meldung { color: var(--code-err); }
@@ -38,6 +41,5 @@
 .v08-kasten__namen { display: flex; flex-wrap: wrap; column-gap: 20px; }
 .v08-kasten__zeile--leer { font-family: var(--dhbw-font); color: var(--k-muted); }
 .v08-kasten.is-oben .v08-kasten__zeile--leer { color: inherit; }
-.k-explorable .v08-kasten__rechnung { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--k-line); }
 .v08-pfeil { font-size: var(--fs-sm); font-weight: 600; margin: 0; }
 .v08-pfeil::before { content: "\2192  "; }

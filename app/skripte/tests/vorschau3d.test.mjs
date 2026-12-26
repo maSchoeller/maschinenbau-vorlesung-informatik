@@ -3,7 +3,7 @@
    - Jeder WebGL-Kontext wird freigegeben: beim Entsorgen, beim Prüfen auf WebGL, bei entfernten Ansichten.
    - Ein verlorener Renderer der Standbilder wird neu angelegt.
    - Hintergrund, Gitter und Kanten folgen den Farbvariablen, die Kamera bleibt beim Umfärben stehen, Druck ist hell.
-   - bauteil3d.vereinige nennt keine Anzahl mehr. */
+   - bauteil3d.vereinige nennt keine Anzahl mehr. quader, setze, zeige() und die Prüfhilfe _pruefe_szene. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -152,4 +152,59 @@ test('vereinige nennt keine Anzahl, auch nicht geschachtelt', { skip: !py }, () 
   });
   assert.equal(lauf.status, 0, lauf.stderr);
   assert.deepEqual(lauf.stdout.trim().split(/\r?\n/), ['vereinigt', 'vereinigt; verschoben: x um 5']);
+});
+
+function python(code) {
+  const lauf = spawnSync(py, ['-I', '-X', 'utf8', '-'], { encoding: 'utf8', timeout: 60000,
+    input: `import sys, types\nsys.dont_write_bytecode = True\nsys.path.insert(0, ${JSON.stringify(path.join(SITE, 'assets', 'py'))})\nk = types.ModuleType('kursausgabe')\ngesendet = []\nk.zeige = lambda a, d: gesendet.append(d)\nsys.modules['kursausgabe'] = k\nimport json, bauteil3d as b\nfrom bauteil3d import *\n${code}` });
+  assert.equal(lauf.status, 0, lauf.stderr);
+  return lauf.stdout.trim().split(/\r?\n/);
+}
+
+test('quader: geschlossen, Normalen nach außen, mittig auf x und y', { skip: !py }, () => {
+  assert.deepEqual(python(`
+q = quader(30, 20, 10)
+kanten = [(f[i], f[(i + 1) % 3]) for f in q["faces"] for i in range(3)]
+print(volumen(q), len(set(kanten)) == len(kanten) and all((y, x) in kanten for x, y in kanten))
+print(b._koerper(q))
+for m in ((0, 1, 1), (1, -2, 1), (1, 1, 0)):
+    try: quader(*m)
+    except ValueError as e: print(e)
+`), ['6000.0 True', '[(0.0, 0.0, 0, 30.0, 20.0, 10, 6000.0)]', ...Array(3).fill('Breite, Tiefe und Höhe müssen größer als 0 sein')]);
+});
+
+test('setze und zeige(): alles auf einmal, leere Welt gibt einen Hinweis, _neu räumt auf', { skip: !py }, () => {
+  assert.deepEqual(python(`
+zeige()
+setze(quader(10, 10, 10), 0, 0, 0)
+setze(zylinder(10, 30), 25, 0, 10)
+zeige()
+print(len(gesendet), len(b._koerper(json.loads(gesendet[0]))))
+b._neu()
+zeige()
+try: setze(20, 0, 0, 0)
+except ValueError as e: print(e)
+`), ['Die 3D-Welt ist noch leer. Stell zuerst mit setze() ein Teil hinein.', '1 2', 'Die 3D-Welt ist noch leer. Stell zuerst mit setze() ein Teil hinein.', 'setze() braucht zuerst ein Bauteil, zum Beispiel setze(quader(20, 20, 10), 0, 0, 0)']);
+});
+
+test('_pruefe_szene: beide Bauweisen gelten, jede Abweichung wird benannt', { skip: !py }, () => {
+  assert.deepEqual(python(`
+soll = [(quader(20, 20, 10), 0, 0, 0), (zylinder(10, 30), 25, 0, 10)]
+def pruefe(*teile):
+    b._neu()
+    for t in teile: setze(*t)
+    if teile: zeige()
+    def melde(text, tipp=None): raise AssertionError(text)
+    try: b._pruefe_szene(soll, melde); print("ok")
+    except AssertionError as e: print(e)
+pruefe(soll[1], soll[0])
+pruefe()
+pruefe(soll[0])
+pruefe(soll[0], soll[0], soll[1])
+pruefe(soll[0], (zylinder(10, 20), 25, 0, 10))
+pruefe(soll[0], (quader(10, 10, 30), 25, 0, 10))
+pruefe(soll[0], (zylinder(10, 30), 20, 0, 10))
+b._neu(); zeige(vereinige(quader(20, 20, 10), verschiebe(zylinder(10, 30), 25, 0, 10)))
+b._pruefe_szene(soll, None); print("ok")
+`), ['ok', 'Es ist nichts in 3D zu sehen', '1 Teil statt 2', '3 Teile statt 2', 'Das Teil bei x = 25, y = 0, z = 10 misst 10 × 10 × 20 mm statt 10 × 10 × 30 mm', 'Das Teil bei x = 25, y = 0, z = 10 hat die falsche Form', 'Bei x = 25, y = 0, z = 10 fehlt ein Teil (10 × 10 × 30 mm)', 'ok']);
 });

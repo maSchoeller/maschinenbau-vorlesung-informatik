@@ -5,7 +5,7 @@
  },
  {
   "p": 1,
-  "t": "Die Bedingung zahl % 2 == 0 und in beiden Zweigen eine Antwort: return True und return False (oder antwort gesetzt und am Ende zurückgegeben)"
+  "t": "Die Bedingung zahl % 2 == 0 und in beiden Zweigen eine Antwort: antwort = True und antwort = False, am Ende return antwort (oder gleich return True und return False)"
  },
  {
   "p": 1,

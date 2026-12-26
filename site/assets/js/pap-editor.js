@@ -1060,14 +1060,14 @@
       /* Lösungsfreigabe (app/loesungen.js; ohne sie ist alles sichtbar) */
       var L = root.KursLoesung;
       var sperre = function () {
-        var frei = !L || L.frei(box);
+        var frei = !L || L.frei();
         bSol.setAttribute('aria-disabled', frei ? 'false' : 'true');
-        bSol.title = frei ? '' : L.abText(box);
+        bSol.title = frei ? '' : L.abText();
         if (!frei) { solBox.hidden = true; bSol.textContent = 'Musterlösung ansehen'; }
       };
       sperre(); if (L) L.an(sperre);
       bSol.addEventListener('click', function () {
-        if (L && !L.frei(box)) { status.textContent = L.abText(box); return; }
+        if (L && !L.frei()) { status.textContent = L.abText(); return; }
         solBox.hidden = !solBox.hidden; bSol.textContent = solBox.hidden ? 'Musterlösung ansehen' : 'Musterlösung verbergen';
         if (!solBox.hidden) protokoll('loesungGesehen');
       });

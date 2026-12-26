@@ -140,7 +140,8 @@ def _teil(v):
     return n
 def _netze():
     # Bilder zuerst für das, was ausgegeben wurde, dann für das, was zuletzt noch einen Namen hatte, Zwischenergebnisse am Ende
-    folge = [k["a"][0][1][1] for s in _steps for k in s.get("k", []) if k["n"] == "zeige" and k["a"] and k["a"][0][1] and k["a"][0][1][0] == "t"]
+    folge = [k["w"] for s in _steps for k in s.get("k", []) if "w" in k]
+    folge += [k["a"][0][1][1] for s in _steps for k in s.get("k", []) if k["n"] == "zeige" and k["a"] and k["a"][0][1] and k["a"][0][1][0] == "t"]
     for s in reversed(_steps):
         folge += [h["i"] for h in s["h"].values() if h and h.get("k") == "teil"]
     summe = 0
@@ -185,6 +186,8 @@ def _aufruf(frame):
                 e.pop("x", None)
                 if e["r"][0] == "t":
                     _teile[e["r"][1]].setdefault("aus", [e["n"], args])
+            elif e["n"] == "setze" and "x" not in e:
+                e["w"] = _teil(sys.modules["bauteil3d"]._welt[-1])   # das hingestellte Teil: So wächst die 3D-Welt Schritt für Schritt
             _calls.append(e)
         return ende
     frame.f_trace_lines = False
@@ -775,7 +778,7 @@ json.dumps(_res)
     var bps = {};               // Haltepunkte: Zeilennummer -> true
     var arrivedBy = '';         // 'bp' wenn per „Bis Haltepunkt“ angekommen
     var raten = !!loadPref(RATEN_KEY), tipp = null, treffer = 0, versuche = 0;   // Mitraten: letzter Tipp {i, ok}
-    var befehle = {}, notizen = [], teilBei = [], runden = [], hatBedingung = false, lagerJetzt = null, lang = {};   // lang: Zeilen, die breiter sind als der Codekasten
+    var befehle = {}, notizen = [], teilBei = [], gestellt = [], welten = [], runden = [], hatBedingung = false, lagerJetzt = null, lang = {};   // lang: Zeilen, die breiter sind als der Codekasten
     var lager = null, bau = null, bilder = {}, fest = null;   // Bühnen; fest = von Hand gewähltes Bauteil
     var uid = 'kv' + Math.random().toString(36).slice(2, 7);
 
@@ -985,8 +988,8 @@ json.dumps(_res)
       var bild = el('div', { class: 'kv__bild' });
       buehneStat = el('span', { class: 'kv__bstat' });
       buehneText = el('p', { class: 'kv__btext' });
-      buehneBox = el('section', { class: 'kv__buehne', 'aria-label': data.rob ? 'Lager' : 'Bauteil' }, [
-        bild, el('div', { class: 'kv__binfo' }, [el('h3', { class: 'kv__h', text: data.rob ? 'Lager' : 'Bauteil' }), buehneStat, buehneText])]);
+      buehneBox = el('section', { class: 'kv__buehne', 'aria-label': data.rob ? 'Lager' : gestellt.length ? '3D-Welt' : 'Bauteil' }, [
+        bild, el('div', { class: 'kv__binfo' }, [el('h3', { class: 'kv__h', text: data.rob ? 'Lager' : gestellt.length ? '3D-Welt' : 'Bauteil' }), buehneStat, buehneText])]);
       if (data.rob) {
         hole('roboter.js', 'roboter.css', function () { return window.KursRoboter && window.KursRoboter.buehne; }).then(function () {
           if (!back.parentNode) return;
@@ -1033,19 +1036,42 @@ json.dumps(_res)
     function aufrufText(k) { return k.n + '(' + k.a.map(argText).join(', ') + ')'; }
     /* Welches Bauteil steht nach Schritt i auf der Bühne, was daran ist neu, ist es schon ausgegeben? */
     function verfolgeTeile() {
-      var jetzt = { id: null, neu: 0, aus: false }, kette = [];
+      var jetzt = { id: null, neu: 0, aus: false, welt: 0 }, kette = [];
       data.steps.forEach(function (st, i) {
         (st.k || []).forEach(function (k) {
           if (k.m !== 'bauteil3d') return;
-          if (k.r && k.r[0] === 't') {
+          if (k.w) {
+            gestellt.push(k.w);
+            jetzt = { id: k.w, neu: data.teile[k.w].f, aus: false, welt: gestellt.length };
+          } else if (k.n === 'zeige' && !k.x && !(k.a[0] && k.a[0][1])) {
+            if (gestellt.length) jetzt = { id: gestellt[gestellt.length - 1], neu: 0, aus: true, welt: gestellt.length };
+          } else if (k.r && k.r[0] === 't') {
+            if (gestellt.length) return;   // die 3D-Welt bleibt stehen, das neue Teil liegt im Speicher
             var d = data.teile[k.r[1]], arg = k.a.length ? k.a[k.a.length - 1][1] : null;
             var letztes = k.n !== 'vereinige' || !arg ? null : arg[0] === 't' ? arg[1] : arg[0] === 'l' ? arg[1][arg[1].length - 1] : null;
-            jetzt = { id: k.r[1], neu: letztes ? d.f - data.teile[letztes].f : 0, aus: false };
-          } else if (k.n === 'zeige' && k.a[0] && k.a[0][1] && k.a[0][1][0] === 't') jetzt = { id: k.a[0][1][1], neu: 0, aus: true };
+            jetzt = { id: k.r[1], neu: letztes ? d.f - data.teile[letztes].f : 0, aus: false, welt: 0 };
+          } else if (k.n === 'zeige' && k.a[0] && k.a[0][1] && k.a[0][1][0] === 't') jetzt = { id: k.a[0][1][1], neu: 0, aus: true, welt: 0 };
         });
         kette = (st.k || []).filter(function (k) { return k.m === 'bauteil3d'; });
-        teilBei[i] = { id: jetzt.id, neu: jetzt.neu, aus: jetzt.aus, kette: kette };
+        teilBei[i] = { id: jetzt.id, neu: jetzt.neu, aus: jetzt.aus, welt: jetzt.welt, kette: kette };
       });
+    }
+    /* Die 3D-Welt nach dem n-ten setze(): ein Netz aus allen Teilen, die bis dahin stehen */
+    function weltNetz(n) {
+      if (welten[n]) return welten[n];
+      var v = [], f = [], fehlt = 0;
+      gestellt.slice(0, n).forEach(function (id) {
+        var m = netz(id), ab = v.length;
+        if (!m) { fehlt++; return; }
+        m.vertices.forEach(function (p) { v.push(p); });
+        m.faces.forEach(function (t) { f.push([t[0] + ab, t[1] + ab, t[2] + ab]); });
+      });
+      var d = [0, 1, 2].map(function (a) {
+        var lo = Infinity, hi = -Infinity;
+        v.forEach(function (p) { if (p[a] < lo) lo = p[a]; if (p[a] > hi) hi = p[a]; });
+        return hi - lo;
+      });
+      return (welten[n] = { netz: v.length ? { name: '3D-Welt', vertices: v, faces: f } : null, f: f.length, d: d, fehlt: fehlt });
     }
     function zeigeBuehne() {
       if (!buehneBox) return;
@@ -1065,8 +1091,15 @@ json.dumps(_res)
       buehneBox.classList.toggle('is-leer', !d);
       buehneStat.className = 'kv__bstat' + (d ? (!fest && b.aus ? ' is-aus' : ' is-speicher') : '');
       buehneStat.textContent = !d ? '' : fest ? 'ausgewählt: #' + id : b.aus ? 'mit zeige() ausgegeben' : 'nur im Speicher';
+      var w = !fest && b.welt ? weltNetz(b.welt) : null, neu = fest ? 0 : b.neu;
+      if (w) {
+        if (!b.aus) buehneStat.textContent = 'hingestellt, noch nicht ausgegeben';
+        buehneText.textContent = (b.welt === 1 ? '1 Teil steht' : b.welt + ' Teile stehen') + ' in der 3D-Welt' + (b.aus ? '.' : ', zuletzt: ' + d.p.split('; verschoben')[0] + '.') + '\n' + 'Zusammen ' + masse(w) + (w.fehlt ? '\nNicht alle sind zu sehen: Das Programm baut zu viele Teile, um jedes zu zeichnen.' : '');
+        if (bau) bau.zeige(w.netz, neu && netz(id) ? w.f - neu : 0);
+        return;
+      }
       buehneText.textContent = !d ? 'Noch gibt es kein Bauteil.' : 'Bauteil #' + id + ': ' + herkunft(d) + '\n' + masse(d) + (netz(id) ? '' : '\nOhne Bild: Das Programm baut zu viele Teile, um jedes Zwischenergebnis zu zeichnen.');
-      if (bau) bau.zeige(d ? netz(id) : null, fest ? 0 : b.neu);
+      if (bau) bau.zeige(d ? netz(id) : null, neu);
     }
     /* Geschachtelte Aufrufe: was innen entstanden ist, von links nach rechts */
     function kette(i) {

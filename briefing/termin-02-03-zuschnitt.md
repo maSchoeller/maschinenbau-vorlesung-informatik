@@ -1,5 +1,7 @@
 # Zuschnitt Termin 02 und Termin 03 (Endfassung)
 
+**Überholt seit 25.12.2026:** Für die Aufgaben auf „Programmieren“ gilt [aufgaben-konzept.md](aufgaben-konzept.md): eine Liste, 9 oder 10 Aufgaben. Die Theorieteile unten gelten weiter.
+
 Grundlage ist der Entwurf „anfaenger“. Alle Programme, Ausgaben, Fehlermeldungen und Tabellen dieser Fassung sind mit Python 3.13 nachgerechnet.
 
 ## Aufteilung von T2 und P2

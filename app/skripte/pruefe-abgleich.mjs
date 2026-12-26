@@ -675,7 +675,7 @@ async function t13() {
 
 /* ── Lauf ──────────────────────────────────────────────────── */
 const tests = { t1, t2, t3, t4, t5, t6, t7, t8, t14, t9, t10, t12, t13, t11 };
-browser = await chromium.launch();
+browser = await chromium.launch().catch(() => chromium.launch({ channel: 'msedge' }));
 try {
   const st = await fetch(BASIS + '/api/status').then((r) => r.json()).catch(() => null);
   if (!st || !st.ok) { console.error('API nicht erreichbar unter ' + BASIS + '/api/status'); process.exit(2); }
