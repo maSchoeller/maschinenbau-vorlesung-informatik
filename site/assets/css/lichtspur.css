@@ -1,0 +1,106 @@
+/* =============================================================
+   Lichtspur (werkzeuge/lichtspur.html): links die Halle, rechts Programm oder Turnier.
+   Nichts verschiebt sich: Bereiche, die sich abwechseln, liegen in .ls-stapel übereinander, Meldungen haben festen Platz.
+   Die Halle ist wie ein Codeblock in beiden Darstellungen dunkel: So sind die Spuren auch am Beamer gut zu sehen.
+   ============================================================= */
+:root { --ls-a: #FF7080; --ls-b: #5AB0FF; --ls-kiste: #7B8492; --ls-stoss: #FFD166; }   /* hell und dunkel gleich, weil die Halle immer dunkel ist */
+@media screen and (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ls-a: #FF7080; --ls-b: #5AB0FF; --ls-kiste: #7B8492; --ls-stoss: #FFD166; } }
+:root[data-theme="dark"] { --ls-a: #FF7080; --ls-b: #5AB0FF; --ls-kiste: #7B8492; --ls-stoss: #FFD166; }
+
+.ls { max-width: 1500px; margin: 0 auto; padding: var(--sp-4) var(--gutter) var(--sp-6); }
+.ls [hidden] { display: none; }
+.ls-kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-4); margin: 0 0 var(--sp-3); }
+.ls-kopf h1 { margin: 0; font-size: var(--fs-lg); }
+.ls-kopf p { margin: 0; max-width: none; color: var(--k-muted); }
+.ls-schalter { display: inline-flex; padding: 3px; gap: 3px; background: var(--flaeche-grau); border-radius: var(--r-base); }
+.ls-schalter button { min-height: 44px; padding: 4px 18px; font: 600 var(--fs-sm) var(--dhbw-font); color: var(--text); background: none; border: 1px solid transparent; border-radius: var(--r-sm); cursor: pointer; touch-action: manipulation; }
+.ls-schalter button[aria-pressed="true"] { background: var(--surface); border-color: var(--linie-feld); }
+
+.ls-raster { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); align-items: start; }
+.ls-spalte { display: grid; gap: var(--sp-4); min-width: 0; }
+@media (min-width: 1000px) { .ls-raster { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); } }
+.ls-karte { min-width: 0; padding: var(--sp-4); background: var(--karte); border: 1px solid var(--border); border-radius: var(--r-card); }
+.ls-karte h2 { margin: 0 0 var(--sp-2); font-size: var(--fs-md); line-height: 1.3; }
+.ls-karte h3 { margin: var(--sp-4) 0 0; font-size: var(--fs-base); }
+.ls-karte p { margin: 0; max-width: none; }
+.ls-titel { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: 44px; margin-bottom: var(--sp-2); }
+.ls-titel h2 { margin: 0; }
+
+/* Was sich abwechselt, liegt übereinander: Das Höhere bestimmt den Platz */
+.ls-stapel { display: grid; grid-template-columns: minmax(0, 1fr); }
+.ls-stapel > * { grid-area: 1 / 1; min-width: 0; }
+.ls .ls-stapel > [hidden] { display: flex; visibility: hidden; }
+.ls .ls-stapel > .ls-tafel[hidden] { display: block; }
+
+/* ── Halle ── */
+.ls-stand { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--sp-3); min-height: 2.2rem; margin-bottom: var(--sp-2); font-weight: 600; }
+.ls-stand > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ls-stand > :last-child { text-align: right; }
+.ls-stand output { min-width: 3.5em; font-size: var(--fs-lg); line-height: 1; text-align: center; font-variant-numeric: tabular-nums; }
+.ls-a::before, .ls-b::after { content: ""; display: inline-block; width: 13px; height: 13px; background: var(--ls-a); border: 1px solid var(--text); forced-color-adjust: none; }
+.ls-a::before { margin-right: 8px; }
+.ls-b::after { margin-left: 8px; background: var(--ls-b); border-radius: 50%; }
+#ls-halle { display: block; width: 100%; height: auto; aspect-ratio: 20 / 14; background: var(--code-bg); border-radius: var(--r-base); forced-color-adjust: none; }
+.ls-reihe { display: flex; align-items: center; gap: var(--sp-2); margin-top: var(--sp-2); }
+.ls-reihe input { flex: 1 1 0; min-width: 0; height: 44px; margin: 0; accent-color: var(--k-info); cursor: pointer; }
+.ls-eckig { flex: none; width: 44px; padding: 0; font-size: var(--fs-lg); line-height: 1; }
+.ls-pfeile { justify-content: center; }
+.ls-pfeile .k-btn { flex: 0 1 96px; padding: 0; font-size: var(--fs-md); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.ls .ls-meldung { min-height: 1.6em; margin-top: var(--sp-2); font-weight: 600; line-height: 1.6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Schmale Halle auf dem Tablet: zwei Zeilen, sonst fehlt das Ende des Satzes */
+@media (min-width: 1000px) and (max-width: 1250px) { .ls .ls-meldung { height: 3.2em; white-space: normal; } }
+.ls .ls-sicht { min-height: 1.6em; font-size: var(--fs-sm); line-height: 1.6; color: var(--k-muted); font-variant-numeric: tabular-nums; }
+.ls-knoepfe { display: flex; flex-wrap: wrap; align-items: flex-end; align-content: flex-start; gap: var(--sp-2); margin-top: var(--sp-3); }
+.ls-knoepfe .k-btn[aria-pressed="true"] { border: 2px solid var(--text); padding: 7px 17px; background: var(--flaeche-grau); }
+.ls-feld { display: grid; gap: 2px; flex: 1 1 10em; min-width: 0; font-size: var(--fs-sm); font-weight: 600; }
+.ls-feld--breit { flex-basis: 100%; }
+.ls-feld :is(select, input, textarea), .ls-linkfeld { width: 100%; min-height: 44px; padding: 4px 10px; font: 400 1rem var(--dhbw-font); color: var(--text); background: var(--surface); border: 1px solid var(--linie-feld); border-radius: var(--r-sm); box-sizing: border-box; }
+.ls-feld textarea { padding: 8px 10px; font: var(--fs-sm)/1.45 var(--dhbw-font-mono); resize: none; }
+.ls :is(select, input, textarea, .ls-schalter button, .ls-ausgabe, #ls-halle):focus-visible { outline: 3px solid var(--k-focus); outline-offset: 1px; }
+
+/* ── Tabelle „Gegen alle testen“ ── */
+.ls .ls-teststand { min-height: 3em; font-size: var(--fs-sm); line-height: 1.5; }
+.ls-tabelle { width: 100%; margin-top: var(--sp-2); border-collapse: collapse; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.ls-tabelle :is(th, td) { height: 34px; padding: 0 6px; text-align: left; font-weight: 400; border-bottom: 1px solid var(--k-line); white-space: nowrap; }
+.ls-tabelle thead th { font-weight: 600; }
+.ls-tabelle :is(th, td):nth-child(n+3) { width: 5.5em; text-align: right; }
+.ls-tabelle :is(th, td):nth-child(2) { width: 42%; }
+.ls-tabelle td:nth-child(4) { color: var(--k-muted); }
+.ls-tabelle tr:last-child :is(th, td) { font-weight: 700; border-bottom: 0; }
+.ls-strich { display: block; width: 100%; height: 8px; background: var(--flaeche-grau); border-radius: 2px; overflow: hidden; }
+.ls-strich > i { display: block; height: 100%; background: var(--k-info); forced-color-adjust: none; }
+
+/* ── Programm ── */
+.ls .a-editor { margin-top: 0; }
+.ls .ke .cm-editor, .ls .a-editor > textarea:not(.ke-source) { height: 25rem; }
+.ls .a-editor > textarea:not(.ke-source) { width: 100%; font: var(--fs-sm)/1.5 var(--dhbw-font-mono); box-sizing: border-box; }
+.ls-hinweis { height: 5.2em; margin-top: var(--sp-2); overflow-y: auto; font-size: var(--fs-sm); line-height: 1.5; }
+.ls-hinweis .is-fehler { font-weight: 600; color: var(--k-bad); }
+.ls-hinweis .is-python { font-family: var(--dhbw-font-mono); font-size: var(--fs-xs); color: var(--k-muted); }
+.ls-ausgabe { height: 8.5em; margin: 0; padding: var(--sp-2) var(--sp-3); overflow: auto; font: var(--fs-sm)/1.5 var(--dhbw-font-mono); color: var(--code-text); background: var(--code-out-bg); border: 0; border-radius: var(--r-base); white-space: pre-wrap; box-sizing: border-box; }
+.ls-befehle { display: grid; grid-template-columns: minmax(0, 13.5em) minmax(0, 1fr); gap: 6px var(--sp-3); margin: var(--sp-2) 0 0; font-size: var(--fs-sm); line-height: 1.45; }
+.ls-befehle :is(dt, dd) { margin: 0; }
+.ls-befehle h3 + .k-muted { font-size: var(--fs-sm); }
+.ls .ls-teilstand { min-height: 3em; margin-top: var(--sp-2); font-size: var(--fs-sm); line-height: 1.5; }
+.ls .ls-linkfeld[hidden] { display: block; visibility: hidden; }
+
+/* ── Turnier ── */
+#ls-finale { min-width: 9.5em; }
+.ls-feld--hoch { margin: 0; }
+.ls .ls-aufstand { height: 4.5em; margin-top: var(--sp-2); overflow-y: auto; white-space: pre-line; font-size: var(--fs-sm); line-height: 1.5; color: var(--k-muted); }
+.ls-aufstand.is-fehler, .ls-lauf.is-fehler { color: var(--k-bad); font-weight: 600; }
+.ls-liste { height: calc(8 * 45px); margin: var(--sp-2) 0 0; padding: 0; list-style: none; }
+.ls-liste li { display: grid; grid-template-columns: 1.6em minmax(0, 1fr) auto; align-items: center; height: 45px; margin: 0; border-top: 1px solid var(--k-line); box-sizing: border-box; }
+.ls-liste li > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ls-liste li > span:first-child { color: var(--k-muted); font-variant-numeric: tabular-nums; }
+.ls-liste .is-frei { color: var(--k-muted); }
+#ls-balken { flex: 1 1 0; min-width: 0; height: 12px; align-self: center; accent-color: var(--k-info); }
+.ls .ls-lauf { min-height: 3em; margin-top: var(--sp-2); font-size: var(--fs-sm); line-height: 1.5; }
+.ls-podium { margin: 0 0 var(--sp-3); padding: 0; list-style: none; }
+.ls-podium li { display: grid; grid-template-columns: 1.8em minmax(0, 1fr) auto; align-items: baseline; gap: 2px var(--sp-2); margin: 0; padding: var(--sp-3) 0; font-size: var(--fs-xl); line-height: 1.2; font-weight: 700; border-top: 1px solid var(--k-line); font-variant-numeric: tabular-nums; }
+.ls-podium li > span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ls-podium .ls-strich { grid-column: 1 / -1; }
+.ls-podium--rest { margin-top: var(--sp-3); }
+.ls-podium--rest li { padding: 6px 0; font-size: var(--fs-base); font-weight: 400; }
+
+@media (forced-colors: active) { .ls-schalter button[aria-pressed="true"], .ls-knoepfe .k-btn[aria-pressed="true"] { border: 3px solid Highlight; } }

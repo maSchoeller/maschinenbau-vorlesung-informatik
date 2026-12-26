@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lichtspur · Informatik Maschinenbau · DHBW Stuttgart Campus Horb</title>
+  <meta name="description" content="Zwei Fahrzeuge, zwei Programme: Wer zuerst anstößt, verliert.">
+  <link rel="stylesheet" href="../assets/css/dhbw-base.css">
+  <link rel="stylesheet" href="../assets/css/kurs.css">
+  <link rel="stylesheet" href="../assets/css/aufgaben.css">
+  <link rel="stylesheet" href="../assets/css/editor.css">
+  <link rel="stylesheet" href="../assets/css/lichtspur.css">
+</head>
+<body data-lesson="demo" data-page="werkzeug-lichtspur">
+  <a class="k-skip" href="#inhalt">Zum Inhalt springen</a>
+
+  <header class="dhbw-header k-header">
+    <div class="dhbw-header__inner">
+      <a class="k-logo" href="../index.html" aria-label="Startseite Informatik Maschinenbau">
+        <span class="k-logo__mark" aria-hidden="true">DHBW</span>
+        <span class="k-logo__text">Informatik Maschinenbau<small>Campus Horb · 2026/27</small></span>
+      </a>
+    </div>
+  </header>
+
+  <main id="inhalt">
+    <div class="ls" data-modus="ueben">
+      <div class="ls-kopf">
+        <div>
+          <h1>Lichtspur</h1>
+          <p>Zwei Fahrzeuge starten zugleich und ziehen eine Mauer hinter sich her. Wer zuerst anstößt, verliert. Dein Programm lenkt.</p>
+        </div>
+        <div class="ls-schalter" role="group" aria-label="Bereich">
+          <button type="button" data-modus="ueben" aria-pressed="true">Üben</button>
+          <button type="button" data-modus="turnier" aria-pressed="false">Turnier</button>
+        </div>
+      </div>
+
+      <div class="ls-raster">
+        <div class="ls-spalte">
+          <section class="ls-karte" aria-label="Halle">
+            <div class="ls-stand"><span class="ls-a" id="ls-name-a">Dein Programm</span><output id="ls-punkte" aria-label="Spielstand"></output><span class="ls-b" id="ls-name-b"></span></div>
+            <canvas id="ls-halle" width="1000" height="700" role="img" tabindex="-1" aria-label="Halle mit Kisten und zwei Fahrzeugen"></canvas>
+            <div class="ls-stapel">
+              <div class="ls-reihe" id="ls-spulen">
+                <button type="button" class="k-btn k-btn--ghost ls-eckig" id="ls-vorher" aria-label="Einen Schritt zurück">◂</button>
+                <input type="range" id="ls-regler" min="0" max="0" value="0" aria-label="Schritt der Fahrt">
+                <button type="button" class="k-btn k-btn--ghost ls-eckig" id="ls-nachher" aria-label="Einen Schritt weiter">▸</button>
+              </div>
+              <div class="ls-reihe ls-pfeile" id="ls-pfeile" role="group" aria-label="Lenken" hidden>
+                <button type="button" class="k-btn k-btn--ghost" data-d="3" aria-label="nach links">←</button>
+                <button type="button" class="k-btn k-btn--ghost" data-d="0" aria-label="nach oben">↑</button>
+                <button type="button" class="k-btn k-btn--ghost" data-d="2" aria-label="nach unten">↓</button>
+                <button type="button" class="k-btn k-btn--ghost" data-d="1" aria-label="nach rechts">→</button>
+              </div>
+            </div>
+            <p class="ls-meldung" id="ls-meldung" role="status">Drück auf „Fahren“.</p>
+            <p class="ls-sicht" id="ls-sicht"></p>
+            <div class="ls-stapel">
+              <div class="ls-knoepfe" data-nur="ueben">
+                <label class="ls-feld ls-feld--breit"><span>Gegner</span><select id="ls-gegner"></select></label>
+                <button type="button" class="k-btn" id="ls-fahren">Fahren</button>
+                <button type="button" class="k-btn k-btn--ghost" id="ls-neu">Neue Halle</button>
+                <button type="button" class="k-btn k-btn--ghost" id="ls-selbst" aria-pressed="false">Selbst fahren</button>
+                <button type="button" class="k-btn k-btn--ghost" id="ls-langsam" aria-pressed="false">Langsam</button>
+              </div>
+              <div class="ls-knoepfe" data-nur="turnier" hidden>
+                <label class="ls-feld"><span>Finale</span><select id="ls-fa"></select></label>
+                <label class="ls-feld"><span>gegen</span><select id="ls-fb"></select></label>
+                <button type="button" class="k-btn" id="ls-finale" disabled>Erste Fahrt</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="ls-karte" data-nur="ueben" aria-labelledby="ls-h-test">
+            <div class="ls-titel"><h2 id="ls-h-test">Gegen alle testen</h2><button type="button" class="k-btn k-btn--ghost" id="ls-test">Testen</button></div>
+            <p class="k-muted ls-teststand" id="ls-teststand" role="status">100 Fahrten gegen jedes Hausprogramm, immer in denselben Hallen. Unentschieden zählt halb.</p>
+            <table class="ls-tabelle"><thead><tr><th scope="col">Gegner</th><td></td><th scope="col">gewonnen</th><th scope="col">davor</th></tr></thead><tbody id="ls-werte"></tbody></table>
+          </section>
+        </div>
+
+        <div class="ls-spalte" data-nur="ueben">
+          <section class="ls-karte" aria-labelledby="ls-h-prog">
+            <div class="ls-titel"><h2 id="ls-h-prog">Dein Programm</h2><button type="button" class="k-btn k-btn--link" id="ls-start">Startprogramm laden</button></div>
+            <div class="a-editor"><textarea class="py-editor" id="ls-code" aria-label="Python-Code: Lichtspur"></textarea></div>
+            <div class="ls-hinweis" id="ls-hinweis" role="alert"></div>
+            <pre class="ls-ausgabe" id="ls-ausgabe" tabindex="0" aria-label="Ausgabe von print"></pre>
+          </section>
+
+          <section class="ls-karte" aria-labelledby="ls-h-weiss">
+            <h2 id="ls-h-weiss">Was dein Programm weiß</h2>
+            <dl class="ls-befehle">
+              <dt><code>vorn</code>, <code>links</code>, <code>rechts</code></dt><dd>so viele Felder sind in dieser Richtung frei</dd>
+              <dt><code>return "links"</code></dt><dd>erst drehen, dann ein Feld fahren; es gibt <code>"vor"</code>, <code>"links"</code> und <code>"rechts"</code></dd>
+            </dl>
+            <h3>Kursbefehle</h3>
+            <p class="k-muted">Die drei gibt es nur hier, nicht im normalen Python.</p>
+            <dl class="ls-befehle">
+              <dt><code>weit("vor", 2, "links")</code></dt><dd>in Gedanken zwei Felder vor fahren und dann nach links schauen: so viele Felder sind dort frei</dd>
+              <dt><code>gegner_vorn()</code></dt><dd>so viele Felder liegt der Gegner vor dir, negativ heißt hinter dir</dd>
+              <dt><code>gegner_rechts()</code></dt><dd>so viele Felder liegt er rechts von dir, negativ heißt links</dd>
+            </dl>
+          </section>
+
+          <section class="ls-karte" aria-labelledby="ls-h-teilen">
+            <h2 id="ls-h-teilen">Fürs Turnier abschicken</h2>
+            <p class="k-muted">Je Tischgruppe tritt ein Programm an. Schickt es auf dem Weg, den ihr im Kurs ausgemacht habt. Antreten darf, was ihr selbst erklären könnt.</p>
+            <div class="ls-knoepfe">
+              <label class="ls-feld ls-feld--breit"><span>Name eurer Gruppe</span><input type="text" id="ls-gruppe" maxlength="24" autocomplete="off" placeholder="zum Beispiel Turbodiesel"></label>
+              <button type="button" class="k-btn k-btn--ghost" id="ls-kopieren">Programm kopieren</button>
+              <button type="button" class="k-btn k-btn--ghost" id="ls-link">Link erstellen</button>
+            </div>
+            <p class="ls-teilstand" id="ls-teilstand" role="status"></p>
+            <input type="text" class="ls-linkfeld" id="ls-linkfeld" readonly aria-label="Dein Link" hidden>
+          </section>
+        </div>
+
+        <div class="ls-spalte" data-nur="turnier" hidden>
+          <section class="ls-karte ls-stapel" aria-label="Turnier">
+            <div class="ls-tafel" id="ls-teilnehmer">
+              <h2>Teilnehmer</h2>
+              <label class="ls-feld ls-feld--hoch"><span>Links oder kopierte Programme, gern mehrere auf einmal</span><textarea id="ls-einwurf" rows="3" spellcheck="false" data-no-editor></textarea></label>
+              <div class="ls-knoepfe"><button type="button" class="k-btn k-btn--ghost" id="ls-aufnehmen">Aufnehmen</button></div>
+              <p class="ls-aufstand" id="ls-aufstand" role="status">Höchstens acht Programme. Die Liste bleibt auf diesem Gerät.</p>
+              <ol class="ls-liste" id="ls-liste"></ol>
+              <div class="ls-knoepfe"><button type="button" class="k-btn" id="ls-turnier" disabled>Turnier starten</button><button type="button" class="k-btn k-btn--link" id="ls-zur-tafel" hidden>Ergebnis zeigen</button><progress id="ls-balken" max="1" value="0" aria-label="Fortschritt des Turniers" hidden></progress></div>
+              <p class="ls-lauf" id="ls-lauf" role="status"></p>
+            </div>
+            <div class="ls-tafel" id="ls-ergebnis" hidden>
+              <h2 tabindex="-1" id="ls-h-ergebnis">Die besten drei</h2>
+              <ol class="ls-podium" id="ls-podium"></ol>
+              <p class="k-muted" id="ls-wie"></p>
+              <div class="ls-knoepfe"><button type="button" class="k-btn k-btn--ghost" id="ls-alle" aria-expanded="false">Alle Plätze zeigen</button><button type="button" class="k-btn k-btn--link" id="ls-zurueck">Zurück zu den Teilnehmern</button></div>
+              <ol class="ls-podium ls-podium--rest" id="ls-rest" hidden></ol>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="dhbw-footer k-footer">
+    <div class="dhbw-footer__inner">
+      <span><span class="dhbw-footer__brand">DHBW Stuttgart</span> · Campus Horb</span>
+      <span><a href="../index.html">Zurück zum Lernpfad</a> · Lichtspur</span>
+    </div>
+  </footer>
+
+  <script src="../assets/js/speicher.js"></script>
+  <script src="../assets/js/icons.js"></script>
+  <script src="../assets/js/editor.js" defer></script>
+  <script src="../assets/js/kurs.js"></script>
+  <script src="../assets/js/lichtspur.js" defer></script>
+</body>
+</html>

@@ -428,101 +428,6 @@ print("Sieger:", wer)
 
 </Station>
 
-<Station id="a-schraube" titel="Schraube in 3D" teil="A" art="anwenden" sterne="2">
-
-<p class="l-task__intro">Deine Funktion gibt diesmal einen Körper zurück.</p>
-
-<Aufgabe art="code" id="w-3d" data-mode="code" data-files="../assets/py/bauteil3d.py" data-timeout="10000">
-
-<div class="a-task__text">
-
-Eine Schraube hat unten einen Kopf, darauf steht der Schaft. Der Kopf ist doppelt so breit wie der Schaft und so hoch, wie der Schaft breit ist.
-
-**Auftrag:** Schreib `schraube(d, l)` nach dem Plan, `d` ist der Durchmesser des Schafts, `l` seine Länge.
-
-- `zylinder(durchmesser, laenge)` baut einen Zylinder.
-- `verschiebe(körper, dx, dy, dz)` gibt den verschobenen Körper zurück, `dz` geht nach oben.
-- `vereinige(a, b)` fügt zwei Körper zusammen.
-
-<Plan titel="Schraube, Funktion">
-
-```text
-Funktion: schraube(d, l)
-kopf = Zylinder, Durchmesser 2 * d, Länge d
-schaft = Zylinder, Durchmesser d, Länge l, um d nach oben gesetzt
-Rückgabe: Kopf und Schaft vereinigt
-```
-
-</Plan>
-
-</div>
-
-<Editor datei="labor/w-3d.vorlage.py" aria-label="Python-Code: Schraube" />
-
-<Python rolle="tests" datei="labor/w-3d.tests.py" />
-
-<Python rolle="solution" datei="labor/w-3d.solution.py" />
-
-<Tipps>
-
-1. Jede Zeile des Plans wird eine Zeile in der Funktion, eingerückt. Zwei Zylinder: ein dicker flacher für den Kopf, ein dünner langer für den Schaft. Wie breit und wie hoch ist der Kopf, ausgedrückt in `d`?
-2. Der Schaft würde im Kopf stecken. Setz ihn mit `verschiebe(…, 0, 0, d)` um die Kopfhöhe nach oben.
-3. Die Funktion endet mit `return vereinige(kopf, schaft)`. Nicht `zeige` in der Funktion: Das Hauptprogramm zeigt.
-
-</Tipps>
-
-</Aufgabe>
-
-<details class="k-deep">
-<summary>Läuft die 3D-Vorschau nicht? Dieselbe Übung ohne 3D</summary>
-
-<Aufgabe art="code" id="w-bezeichnung" titel="Schraubenbezeichnung" data-count="0" data-mode="programm" data-inputs="10|40">
-
-<div class="a-task__text">
-
-Eingelesen werden Durchmesser und Länge einer Schraube in mm (ganze Zahlen). Eine Funktion `bezeichnung(d, l)` gibt die Bezeichnung zurück, zum Beispiel `M10 x 40`. Ausgegeben wird sie. Leerzeichen und Groß/klein sind egal.
-
-<Plan titel="Bezeichnung, Hauptprogramm">
-
-```text
-Eingabe: durchmesser
-Eingabe: laenge
-Ausgabe: bezeichnung(durchmesser, laenge)
-```
-
-</Plan>
-
-<Plan titel="Bezeichnung, Funktion">
-
-```text
-Funktion: bezeichnung(d, l)
-Rückgabe: "M" + str(d) + " x " + str(l)
-```
-
-</Plan>
-
-</div>
-
-<Editor datei="labor/w-bezeichnung.vorlage.py" aria-label="Python-Code: Schraubenbezeichnung" />
-
-<Python rolle="tests" datei="labor/w-bezeichnung.tests.py" />
-
-<Python rolle="solution" datei="labor/w-bezeichnung.solution.py" />
-
-<Tipps>
-
-1. Was geht in die Funktion hinein, was kommt heraus? Das sind die Parameter und der Rückgabewert.
-2. Die Bezeichnung ist Text mit `+` zusammengesetzt. Die Zahlen müssen zuerst Text werden.
-3. Die Funktion gibt mit `return` zurück, `print` steht im Hauptprogramm. Meldet Python `TypeError`, hängt ein `+` Text und Zahl zusammen.
-
-</Tipps>
-
-</Aufgabe>
-
-</details>
-
-</Station>
-
 <Station id="t-5" titel="Gerecht teilen" teil="A" art="anwenden" sterne="2">
 
 <p class="l-task__intro">Dein eigenes Programm, ohne Plan.</p>
@@ -650,6 +555,103 @@ print(meldung(9))
 Zum Nachschauen: die vier Karten von heute in einem Video. Untertitel sind eingeschaltet (Deutsch).
 
 </Video>
+
+**Und jetzt gegeneinander:** Bei [Lichtspur](../werkzeuge/lichtspur.html) fährt deine Funktion gegen andere Programme. Freiwillig, allein oder zu zweit.
+
+</Station>
+
+<Station id="a-schraube" titel="Schraube in 3D" teil="B" art="anwenden" sterne="2">
+
+<p class="l-task__intro">Deine Funktion gibt diesmal einen Körper zurück.</p>
+
+<Aufgabe art="code" id="w-3d" data-mode="code" data-files="../assets/py/bauteil3d.py" data-timeout="10000">
+
+<div class="a-task__text">
+
+Eine Schraube hat unten einen Kopf, darauf steht der Schaft. Der Kopf ist doppelt so breit wie der Schaft und so hoch, wie der Schaft breit ist.
+
+**Auftrag:** Schreib `schraube(d, l)` nach dem Plan, `d` ist der Durchmesser des Schafts, `l` seine Länge.
+
+- `zylinder(durchmesser, laenge)` baut einen Zylinder.
+- `verschiebe(körper, dx, dy, dz)` gibt den verschobenen Körper zurück, `dz` geht nach oben.
+- `vereinige(a, b)` fügt zwei Körper zusammen.
+
+<Plan titel="Schraube, Funktion">
+
+```text
+Funktion: schraube(d, l)
+kopf = Zylinder, Durchmesser 2 * d, Länge d
+schaft = Zylinder, Durchmesser d, Länge l, um d nach oben gesetzt
+Rückgabe: Kopf und Schaft vereinigt
+```
+
+</Plan>
+
+</div>
+
+<Editor datei="labor/w-3d.vorlage.py" aria-label="Python-Code: Schraube" />
+
+<Python rolle="tests" datei="labor/w-3d.tests.py" />
+
+<Python rolle="solution" datei="labor/w-3d.solution.py" />
+
+<Tipps>
+
+1. Jede Zeile des Plans wird eine Zeile in der Funktion, eingerückt. Zwei Zylinder: ein dicker flacher für den Kopf, ein dünner langer für den Schaft. Wie breit und wie hoch ist der Kopf, ausgedrückt in `d`?
+2. Der Schaft würde im Kopf stecken. Setz ihn mit `verschiebe(…, 0, 0, d)` um die Kopfhöhe nach oben.
+3. Die Funktion endet mit `return vereinige(kopf, schaft)`. Nicht `zeige` in der Funktion: Das Hauptprogramm zeigt.
+
+</Tipps>
+
+</Aufgabe>
+
+<details class="k-deep">
+<summary>Läuft die 3D-Vorschau nicht? Dieselbe Übung ohne 3D</summary>
+
+<Aufgabe art="code" id="w-bezeichnung" titel="Schraubenbezeichnung" data-count="0" data-mode="programm" data-inputs="10|40">
+
+<div class="a-task__text">
+
+Eingelesen werden Durchmesser und Länge einer Schraube in mm (ganze Zahlen). Eine Funktion `bezeichnung(d, l)` gibt die Bezeichnung zurück, zum Beispiel `M10 x 40`. Ausgegeben wird sie. Leerzeichen und Groß/klein sind egal.
+
+<Plan titel="Bezeichnung, Hauptprogramm">
+
+```text
+Eingabe: durchmesser
+Eingabe: laenge
+Ausgabe: bezeichnung(durchmesser, laenge)
+```
+
+</Plan>
+
+<Plan titel="Bezeichnung, Funktion">
+
+```text
+Funktion: bezeichnung(d, l)
+Rückgabe: "M" + str(d) + " x " + str(l)
+```
+
+</Plan>
+
+</div>
+
+<Editor datei="labor/w-bezeichnung.vorlage.py" aria-label="Python-Code: Schraubenbezeichnung" />
+
+<Python rolle="tests" datei="labor/w-bezeichnung.tests.py" />
+
+<Python rolle="solution" datei="labor/w-bezeichnung.solution.py" />
+
+<Tipps>
+
+1. Was geht in die Funktion hinein, was kommt heraus? Das sind die Parameter und der Rückgabewert.
+2. Die Bezeichnung ist Text mit `+` zusammengesetzt. Die Zahlen müssen zuerst Text werden.
+3. Die Funktion gibt mit `return` zurück, `print` steht im Hauptprogramm. Meldet Python `TypeError`, hängt ein `+` Text und Zahl zusammen.
+
+</Tipps>
+
+</Aufgabe>
+
+</details>
 
 </Station>
 

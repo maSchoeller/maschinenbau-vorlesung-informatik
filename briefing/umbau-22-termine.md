@@ -4,7 +4,7 @@ Verbindlich für alle, die an diesem Umbau arbeiten. Wo dieses Dokument KONZEPT.
 
 ## 1. Was der Dozent will
 
-1. **Spaß am Programmieren zuerst.** Sichtbare Ergebnisse, ein Spielfaden („Roboter im Lager“), ein gemeinsames Kursziel. Keine Ranglisten, keine Abzeichen, keine Serien.
+1. **Spaß am Programmieren zuerst.** Sichtbare Ergebnisse, ein Spielfaden („Roboter im Lager“), ein gemeinsames Kursziel. Keine Ranglisten, keine Abzeichen, keine Serien. Ausnahme seit 26.12.2026: Beim Turnier einer Challenge stehen die ersten drei Plätze am Beamer (`briefing/wettbewerb-konzept.md`).
 2. **Erst Theorie, dann Programmieren.** Theorie ist nur theoretische Informatik (Zahlen, Logik, Rechner, Verschlüsselung). Danach kommt nur noch Programmieren, samt Programmiertheorie (Schleife, Funktion, Plan). Kein Springen zurück.
 3. **Eine Liste statt Teil A, Teil B, Vertiefung, Knobel.** Eine Linie: „Bis hier im Termin“, darunter „Zu Hause weiter“. Alles Freiwillige heißt **Extra** und steht am Ende.
 4. **Rund 8 Pflichtaufgaben je Termin** ab Termin 05 (7 bis 9, Theorie und Programmieren zusammen), abwechslungsreich.
