@@ -595,6 +595,9 @@ async function tutor() {
   const dlg = await T.page.waitForSelector('dialog.ka-dialog[open]', { timeout: 8000 }).then(() => true, () => false);
   if (dlg) await T.page.locator('dialog.ka-dialog[open] button', { hasText: 'entfernen' }).first().click();
   await bis(async () => { const r = await T.ctx.request.get(BASIS + '/.auth/me', { maxRetries: 3 }).then((x) => x.json()); return !r.clientPrincipal; }, 15000);
+  /* Erst weiter, wenn die Weiterleitung nach dem Abmelden angekommen ist, sonst bricht sie den Seitenwechsel ab */
+  await bis(async () => /Mit GitHub anmelden/.test(await T.page.locator('main').innerText().catch(() => '')), 15000);
+  await T.page.waitForLoadState('load');
   await T.page.goto(BASIS + '/lektionen/v01-labor.html#a-eigene');
   const reste = await T.page.evaluate(() => Object.keys(sessionStorage).filter((k) => k.startsWith('inf-mb-app:tutor:') && /Anna/.test(sessionStorage.getItem(k))));
   await tutorOeffnen(T.page);
