@@ -8,3 +8,10 @@ def test_feld():
 def test_gesagt():
     """Der Roboter sagt die höchste Temperatur"""
     pruefe_gesagt(lambda lager: lager.temperaturen[waermstes(lager)])
+
+def test_dort():
+    """Er sagt sie am wärmsten Feld"""
+    for lauf in fahrten():
+        gesagt = [s for s in lauf.spur if s["a"] == "sage"]
+        if gesagt and (gesagt[-1]["s"], gesagt[-1]["y"]) != waermstes(lauf.start):
+            lauf.fehler("Der Roboter spricht am falschen Feld.", tipp="Erst hinfahren, dann sagen.")

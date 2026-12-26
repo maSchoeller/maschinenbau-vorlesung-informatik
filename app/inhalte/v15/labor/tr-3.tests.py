@@ -14,5 +14,5 @@ def test_zehn_tage():
     _pruefe([2.5, 0.0, 12.0, 9.5, 0.4, 3.1, 0.0, 8.0, 1.5, 3.0], "Wie viele Tage stehen in der Datei? Zähl die Zeilen.")
 
 def test_vier_tage():
-    """4 Tage, zusammen 21.0 mm: rund 5.3 mm pro Tag"""
-    _pruefe([10.0, 0.0, 11.0, 0.0], "Die Datei hat jetzt 4 Zeilen. Eine feste Zahl passt nur einmal, len(regen) passt immer.")
+    """4 Tage, zusammen 22.0 mm: 5.5 mm pro Tag"""
+    _pruefe([10.0, 0.0, 12.0, 0.0], "Die Datei hat jetzt 4 Zeilen. Eine feste Zahl passt nur einmal, len(regen) passt immer.")

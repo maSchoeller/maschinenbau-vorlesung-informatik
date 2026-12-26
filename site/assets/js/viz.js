@@ -218,6 +218,8 @@ def _enc(v, heap):
         return ["v", "Modul " + v.__name__, "module"]
     if isinstance(v, type):
         return ["v", "Klasse " + v.__name__, "class"]
+    if isinstance(v, io.IOBase):
+        return ["v", ("geschlossene" if v.closed else "offene") + " Datei " + str(getattr(v, "name", "")), "Datei"]
     if isinstance(v, (types.BuiltinFunctionType, types.MethodType, types.BuiltinMethodType)):
         return ["v", _safe_repr(v, 40), t.__name__]
     n = _idof(v)
@@ -1408,6 +1410,7 @@ json.dumps(_res)
               if (enc[2] === 'function') items.push('Die Funktion ' + C(name) + ' ist jetzt definiert. Ihr Rumpf läuft erst, wenn sie aufgerufen wird.');
               else if (enc[2] === 'class') items.push('Die Klasse ' + C(name) + ' ist jetzt definiert, ein Bauplan für Objekte.');
               else if (enc[2] === 'module') items.push('Das Modul ' + C(name) + ' ist jetzt importiert und kann benutzt werden.');
+              else if (enc[2] === 'Datei') items.push('Die Datei ist jetzt offen und heißt im Programm ' + C(name) + '.');
               else items.push('Der Name ' + C(name) + ' ist jetzt bekannt.');
               return;
             }

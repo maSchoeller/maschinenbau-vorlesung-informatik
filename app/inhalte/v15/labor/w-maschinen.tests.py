@@ -1,4 +1,6 @@
 # Geprüft werden Mittelwert und Schwankung je Maschine, die Aussage und die beiden Linien im Diagramm.
+import re
+
 def _datei(name, werte):
     with open(name, "w", encoding="utf-8") as d:
         for w in werte:
@@ -32,9 +34,31 @@ def _zahlen(a, b):
         soll += [sum(w) / len(w), max(w) - min(w)]
     _ohne_bild(lambda: pruefe_ausgabe(zahlen=soll, zusammen=True, toleranz=0.006))
 
-def _urteil(a, b, **kw):
+def _aussage(z):
+    # „A“ oder „B“: diese Maschine ist gleichmäßiger, „beide“: Gleichstand, "": der Satz sagt dazu nichts
+    n = z.casefold().replace("ä", "a").replace("ae", "a")
+    wer = re.findall(r"\b[ab]\b", n)
+    if "gleichmassiger" in n and wer:
+        return wer[0].upper()
+    if re.search(r"\bbeide\b|gleich gut|gleichstand|gleich gleichmassig", n):
+        return "beide"
+    if "gleichmassig" in n:
+        return wer[0].upper() if len(set(wer)) == 1 else "beide"
+    return ""
+
+def _urteil(a, b, soll):
     _dateien(a, b)
-    _ohne_bild(lambda: pruefe_ausgabe(zeile_mit="gleichmäßig", **kw))
+    text = []
+    _ohne_bild(lambda: text.append(run_program()))
+    saetze = [(z, _aussage(z)) for z in zeilen(text[0]) if _aussage(z)]
+    if not saetze:
+        fehler("Keine Zeile sagt, welche Maschine gleichmäßiger arbeitet", ausgabe=(zeilen(text[0]) or [""])[-1])
+    if len({wer for z, wer in saetze}) > 1:
+        fehler("Zwei Aussagen widersprechen sich", ausgabe=saetze[-1][0], tipp="Fehlt ein else? Es darf nur eine Aussage erscheinen.")
+    z, wer = saetze[0]
+    if wer != soll:
+        fehler("Beide Schwankungen sind gleich" if soll == "beide" else "Gleichmäßiger ist hier Maschine %s" % soll, ausgabe=z,
+               tipp="Gleichmäßig heißt: kleine Schwankung.")
 
 def test_zahlen():
     """A: Mittelwert 20.00, Schwankung 0.10. B: Mittelwert 20.04, Schwankung 0.03"""
@@ -46,12 +70,12 @@ def test_andere_zahlen():
 
 def test_urteil():
     """Maschine B arbeitet gleichmäßiger, nach dem Tausch der Dateien Maschine A"""
-    _urteil(_A, _B, zuerst=["Maschine B", "Maschine A"])
-    _urteil(_B, _A, zuerst=["Maschine A", "Maschine B"])
+    _urteil(_A, _B, "B")
+    _urteil(_B, _A, "A")
 
 def test_gleich():
     """Grenzfall gleiche Schwankung: beide gleichmäßig"""
-    _urteil([20.1, 20.3], [19.4, 19.6], woerter=["beide"])
+    _urteil([20.1, 20.3], [19.4, 19.6], "beide")
 
 def test_diagramm():
     """Das Diagramm zeigt beide Messreihen"""

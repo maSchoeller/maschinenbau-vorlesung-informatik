@@ -31,9 +31,10 @@
   function passt(zeile, f) { var x = zeile[f.spalte]; return f.vergleich === '>' ? x > f.wert : f.vergleich === '<' ? x < f.wert : x === f.wert; }
   function frage(f) { return FAHRTEN.filter(function (z) { return passt(z, f); }); }
   function kundeZu(nr) { return KUNDEN.filter(function (k) { return k.kunde === nr; })[0]; }
+  /* jeder Name einmal, in der Reihenfolge der Fahrten */
   function namen(treffer) {
     var l = [];
-    KUNDEN.forEach(function (k) { if (treffer.some(function (t) { return t.kunde === k.kunde; })) l.push(k.name); });
+    treffer.forEach(function (t) { var n = kundeZu(t.kunde).name; if (l.indexOf(n) < 0) l.push(n); });
     return l;
   }
   var FRAGE_START = 'Noch nicht gefragt. Alle sechs Fahrten sind zu sehen.';

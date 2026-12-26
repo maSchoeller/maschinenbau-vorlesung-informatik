@@ -149,7 +149,7 @@ for (const a of AUFGABEN) {
   const stamm = a.tests.replace(/\.tests\.py$/, '');
   const ordner = path.dirname(stamm), basis = path.basename(stamm);
   const extra = fs.readdirSync(ordner).filter((f) => f.startsWith(basis + '.') && /\.(variante|falsch)-\d+\.py$/.test(f)).sort();
-  if (!extra.length || !['code', 'klausur'].includes(a.art)) continue;
+  if (!extra.length || !['code', 'klausur', 'pap-zeichnen'].includes(a.art)) continue;
   test(`Robustheit ${a.name}: Lösung und Varianten bestehen, Fehlerbilder und Vorlage nicht`, mitPython, () => {
     const tests = lies(a.tests);
     const pruefe = (datei, soll) => {

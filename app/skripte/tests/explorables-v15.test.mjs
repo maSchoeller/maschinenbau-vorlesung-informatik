@@ -15,7 +15,7 @@ test('tabelle: Kundennummern sind eindeutig, jede Fahrt gehört zu einem Kunden,
   const nummern = V.KUNDEN.map((k) => k.kunde);
   assert.equal(new Set(nummern).size, nummern.length);
   assert.ok(V.FAHRTEN.every((f) => nummern.includes(f.kunde)));
-  assert.deepEqual(V.namen(V.FAHRTEN), ['Lena', 'Ben', 'Mia']);
+  assert.deepEqual(V.namen(V.FAHRTEN), ['Ben', 'Lena', 'Mia']);
 });
 
 test('tabelle: Bedingungen liefern die richtigen Zeilen, auch keine', () => {
@@ -32,7 +32,7 @@ test('tabelle: Eingaben mit Punkt oder Komma sind Zahlen, anderes nicht', () => 
 
 test('tabelle: Sätze nennen Bedingung, Treffer und Namen, der Ausgangssatz verrät nichts', () => {
   const f = { spalte: 'minuten', vergleich: '>', wert: 20 };
-  assert.equal(V.satzFrage(f, V.frage(f), true), 'minuten > 20: 3 Treffer, Fahrten 102, 104, 106. Namen: Lena, Ben, Mia.');
+  assert.equal(V.satzFrage(f, V.frage(f), true), 'minuten > 20: 3 Treffer, Fahrten 102, 104, 106. Namen: Lena, Mia, Ben.');
   const g = { spalte: 'minuten', vergleich: '<', wert: 10 };
   assert.equal(V.satzFrage(g, V.frage(g), false), 'minuten < 10: 1 Treffer, Fahrt 103.');
   const k = { spalte: 'preis', vergleich: '>', wert: 50 };

@@ -21,11 +21,11 @@ def test_figur():
 
 def test_andere_figur():
     """Eine andere Datei mit 6 Scheiben"""
-    _baue([20, 15.5, 10, 10, 14, 7.5], "Mit einer anderen Datei")
+    _baue([20, 15, 10, 10, 14, 8], "Mit einer anderen Datei")
 
 def test_hoehe():
     """Die Höhe steht in der Ausgabe: 50 mm und 12 mm"""
-    for masse in (_FIGUR, [20, 15.5, 10, 10, 14, 7.5]):
+    for masse in (_FIGUR, [20, 15, 10, 10, 14, 8]):
         aus = [z for z in zeilen(_baue(masse, "")) if not z.startswith("3D-Vorschau")]
         soll = 2 * len(masse)
         if not any(abs(x - soll) < 0.01 for z in aus for x in zahlen(z)):

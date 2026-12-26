@@ -214,7 +214,7 @@ Vergleiche beide Fahrten: Wo bekommst du Airtime?
 <Tipps>
 
 1. Lies erst alle Werte in die Liste. Gerechnet wird danach.
-2. Drei der vier Ergebnisse liefern fertige Befehle für Listen. Für die Airtime brauchst du einen Zähler.
+2. Für den höchsten und den kleinsten Wert gibt es fertige Befehle. Der Mittelwert ist die Summe durch die Anzahl. Für die Airtime brauchst du einen Zähler.
 3. Gerüst für die Airtime: `airtime = 0`, dann `for w in werte:` mit `if w < 0:` und `airtime = airtime + 1`.
 
 </Tipps>
@@ -273,7 +273,7 @@ Vergleiche beide Fahrten: Wo bekommst du Airtime?
 
 <div class="a-task__text">
 
-**Auftrag:** Schreib das Programm zum Plan. Es fragt nach dem kleinsten und dem größten glaubwürdigen Wert. Jeden Ausreißer meldet es mit Zeilennummer und Wert, zum Beispiel `Zeile 3: Ausreißer 85.0`. Am Ende steht der Mittelwert der guten Werte mit zwei Nachkommastellen, oder `Kein brauchbarer Wert`.
+**Auftrag:** Schreib das Programm zum Plan. Es fragt nach dem kleinsten und dem größten glaubwürdigen Wert. Jeden Ausreißer meldet es mit Zeilennummer, dem Wort „Ausreißer“ und dem Wert, zum Beispiel `Zeile 3: Ausreißer 85.0`. Am Ende steht der Mittelwert der guten Werte mit zwei Nachkommastellen, oder `Kein brauchbarer Wert`.
 
 <Plan titel="Ausreißer melden">
 
@@ -287,7 +287,7 @@ Schleife: zeile in datei?
   nummer = nummer + 1
   Entscheidung: wert < unten or wert > oben?
     ja:
-      Ausgabe: nummer, wert
+      Ausgabe: "Zeile", nummer, "Ausreißer", wert
     nein:
       gute.append(wert)
 Entscheidung: len(gute) > 0?
@@ -386,7 +386,7 @@ sage(temperatur)
 
 Der Roboter steht ganz links in einer Reihe und schaut nach rechts. Auf jedem Feld steht klein die Temperatur. Wie lang die Reihe ist und wo es am wärmsten ist, ist in jedem Lager anders. Im Kühlhaus sind alle Werte unter null.
 
-**Auftrag:** Der Roboter misst auf jedem Feld. Danach fährt er zum wärmsten Feld, färbt es rot und sagt dort die Temperatur. Kein anderes Feld bekommt Farbe. Das wärmste Feld gibt es in jedem Lager nur einmal.
+**Auftrag:** Der Roboter misst auf jedem Feld. Danach fährt er zum wärmsten Feld, färbt es rot und sagt dort die Temperatur, nur die Zahl. Kein anderes Feld bekommt Farbe. Das wärmste Feld gibt es in jedem Lager nur einmal.
 
 </div>
 
@@ -439,7 +439,7 @@ Die Halle ist leer und rechteckig. Wie breit und wie lang sie ist, ist in jedem 
 <Tipps>
 
 1. Wann kennst du den Mittelwert? Wie oft muss der Roboter also durch die Halle?
-2. Bau zuerst nur die Fahrt durch alle Reihen: Reihe abfahren, zurück an den linken Rand, eine Reihe tiefer. Schreib Funktionen für „auf diesem Feld messen“ und „dieses Feld färben“.
+2. Bau zuerst nur die Fahrt durch alle Reihen: Reihe abfahren, zurück an den linken Rand, eine Reihe tiefer. Schreib Funktionen für „auf diesem Feld messen“ und „dieses Feld färben“. In einer Funktion kannst du mit `gute.append(…)` die Liste aus dem Hauptprogramm füllen.
 3. Gerüst: ganze Halle abfahren und echte Werte in `gute` sammeln, Mittelwert ausrechnen, zurück nach oben links. Dann dieselbe Fahrt noch einmal und auf jedem Feld mit `if`, `elif` und `else` die Farbe wählen.
 
 </Tipps>

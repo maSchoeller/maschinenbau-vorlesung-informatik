@@ -1,5 +1,6 @@
 anzahl = 0
 with open("gaeste.txt") as datei:
-    # Hier fehlt die Schleife.
+    for zeile in datei:
+        print(zeile)
 
-# Hier fehlt die Ausgabe.
+# Zähle die Gäste, statt die Namen zu zeigen. Gib dann Anzahl und Kosten aus.

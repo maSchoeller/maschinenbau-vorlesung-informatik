@@ -8,6 +8,10 @@ def _pruefe(zeiten):
     _datei("runden.txt", zeiten)
     pruefe_ausgabe(zahlen=[min(zeiten), len(zeiten)], zusammen=True, ungeordnet=True,
                    tipps={max(zeiten): "Das ist nicht die schnellste Runde. Schnell heißt: kleine Zeit. Und stehen Zahlen in der Liste oder Texte?"} if len(zeiten) > 1 else None)
+    # Eine ausgegebene Liste enthält die schnellste Runde immer: Sie zählt nicht als Antwort
+    ohne = [z for z in zeilen(run_program()) if "[" not in z]
+    if not any(abs(x - min(zeiten)) < 0.01 for z in ohne for x in zahlen(z)):
+        fehler("Die schnellste Runde fehlt", ausgabe=ohne[-1] if ohne else "", tipp="Die ganze Liste ist noch keine Antwort. Gesucht ist die kleinste Zeit.")
 
 def test_runden():
     """Die Datei mit 8 Runden: schnellste 51.9"""

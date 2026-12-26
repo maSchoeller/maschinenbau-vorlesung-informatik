@@ -20,6 +20,15 @@ def test_zwei_ausreisser():
     """5 Werte mit zwei Ausreißern 85 und 31: Mittelwert 4.5"""
     _pruefe([85.0, 4.0, 5.0, 31.0, 4.5])
 
+def test_erst_am_ende():
+    """3 Werte 4, 7 und 85: Der Mittelwert kommt erst am Ende"""
+    _pruefe([4.0, 7.0, 85.0])
+    for z in zeilen(run_program(["3", "4.0", "7.0", "85.0"])):
+        if enthaelt(z, "Ausreißer"):
+            break
+        if any(abs(x - 5.5) < 0.01 for x in zahlen(z)):
+            fehler("Der Mittelwert erscheint, bevor alle Werte da sind", ausgabe=z, tipp="Diese Ausgabe gehört hinter die Schleife.")
+
 def test_grenzfall_grenze():
     """Grenzfall 20 Grad: gerade noch gut, Mittelwert 13"""
     _pruefe([20.0, 6.0])

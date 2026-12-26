@@ -1,6 +1,5 @@
 name = input("Messdatei: ")
 werte = []
-with open(name) as datei:
-    # Hier fehlt die Schleife.
+# Lies die Datei in die Liste.
 
 # Werte jetzt die Liste aus.
