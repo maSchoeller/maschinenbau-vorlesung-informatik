@@ -203,7 +203,7 @@ print(n)
 
 <div class="a-task__text">
 
-**Auftrag:** Lies ein, wie viel kg die Palette trägt. Stapel runde Stahlscheiben darauf, solange die nächste Scheibe noch erlaubt ist. Gib danach die Höhe in mm und die Last in kg mit einer Nachkommastelle aus, zum Beispiel `Höhe 100 mm, Last 16.9 kg`. Sonst gibt das Programm keine Zahlen aus.
+**Auftrag:** Lies ein, wie viel kg die Palette trägt. Stapel runde Stahlscheiben darauf, solange die nächste Scheibe noch erlaubt ist. Gib danach die Höhe in mm und die Last in kg mit einer Nachkommastelle aus, bei 19 kg zum Beispiel `Höhe 120 mm, Last 18.6 kg`. Sonst gibt das Programm keine Zahlen aus.
 
 <Zielbild datei="v10-d-1" titel="So sieht der Stapel bei 19 kg aus" alt="Turm aus sechs runden Scheiben, jede etwas kleiner als die darunter" />
 
@@ -296,7 +296,7 @@ while weiter == "ja":
 
 <p class="l-task__intro">Zwei Schleifen ineinander: außen „Noch einmal?“, innen „bis die Antwort stimmt“. Läuft der Trainer, kannst du auch [Dein Spiel](#a-stufe4) um „Noch einmal?“ erweitern.</p>
 
-<Aufgabe art="code" id="tr-5" data-mode="programm" data-inputs="7|nein">
+<Aufgabe art="code" id="tr-5" data-mode="programm">
 
 <div class="a-task__text">
 
@@ -452,9 +452,9 @@ Die Regel: Der Roboter fährt so, als läge seine rechte Hand immer an der Wand.
 
 <div class="a-task__text">
 
-Er steht links oben und schaut nach rechts. Die Gänge liegen untereinander und sind am linken Rand verbunden. Alle Gänge eines Lagers sind gleich lang und enden an der rechten Wand. Der oberste Gang ist immer leer. Länge, Zahl der Gänge und Plätze der Container ändern sich von Lager zu Lager.
+Der Roboter steht links oben und schaut nach rechts. Die Gänge liegen untereinander und sind am linken Rand verbunden. Alle Gänge eines Lagers sind gleich lang und enden an der rechten Wand. Der oberste Gang ist immer leer. Länge, Zahl der Gänge und Plätze der Container ändern sich von Lager zu Lager.
 
-`container_da()` ist `True`, wenn direkt vor ihm ein Container steht. Mit `vor()` schiebt er ihn ein Feld weiter. Für `frei()` ist ein Container ein Hindernis. Hinter den Container sieht der Roboter nicht. Schiebt er einen Container gegen die Wand, hält die Fahrt mit einem Fehler an.
+`container_da()` ist `True`, wenn direkt vor dem Roboter ein Container steht. Mit `vor()` schiebt der Roboter ihn ein Feld weiter. Für `frei()` ist ein Container ein Hindernis. Hinter den Container sieht der Roboter nicht. Schiebt er einen Container gegen die Wand, hält die Fahrt mit einem Fehler an.
 
 **Auftrag:** Schieb jeden Container bis an die rechte Wand. Fahr danach zurück und nimm den nächsten Gang, bis alle Gänge erledigt sind.
 

@@ -120,7 +120,7 @@
     ]);
   }
   function hatLaborBeginn(t) {
-    /* Nur prüfbare Teile der Seite „Programmieren“ zählen als ihr Beginn: nicht Extra, nicht Übungen der Theorie */
+    /* Nur prüfbare Teile der Seite „Programmieren“ zählen als ihr Beginn, nicht die Übungen der Theorie */
     var seite = { aufgaben: (t.aufgaben || []).filter(function (a) { return a.seite !== 'theorie'; }) };
     try { var b = window.KursApp.fortschritt.nurPruefbare(seite, KS.sofort.lesen(KS.pfad(t.nr, 'begonnen')) || {}); return Object.keys(b).length > 0; } catch (e) { return false; }
   }

@@ -339,6 +339,23 @@ Führ das Programm aus und dreh die Ansicht. Die Treppe steigt nach rechts an.
 
 <Station id="t-5" titel="Wärmster Tag" sterne="3">
 
+<Kurz titel="Den größten Wert merken">
+
+```python data-run="no"
+rekord = 0
+for i in range(1, 4):
+    punkte = int(input("Punkte: "))
+    if punkte > rekord:
+        rekord = punkte
+print("Rekord:", rekord)
+```
+
+- `rekord` hält den größten Wert bisher.
+- Er wird nur ersetzt, wenn ein größerer kommt.
+- Der Startwert 0 passt hier nur, weil Punkte nie negativ sind.
+
+</Kurz>
+
 <p class="l-task__intro">Eine Zählschleife, dazu ein <code class="k-i">if</code>, das sich den größten Wert merkt.</p>
 
 <Aufgabe art="code" id="tr-5" data-mode="programm" data-inputs="4|12|18|27|9">

@@ -1,8 +1,9 @@
 def ist_gerade(zahl):
     if zahl % 2 == 0:
-        return True
+        antwort = True
     else:
-        return False
+        antwort = False
+    return antwort
 
 n = int(input("Bis wohin? "))
 anzahl = 0

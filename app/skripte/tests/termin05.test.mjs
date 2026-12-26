@@ -35,7 +35,7 @@ test('Termin 05: der neue Stoff steht als „Kurz erklärt“ in der Aufgabe, di
     assert.ok(kurz.index < s.indexOf('<Aufgabe'), id + ': Erklärung vor der Aufgabe');
     assert.ok(kurz[1].indexOf('```python') < kurz[1].indexOf(`<Explorable name="${baustein}"`), id);
   }
-  assert.equal((labor.match(/<Kurz /g) || []).length, 3);
+  assert.equal((labor.match(/<Kurz /g) || []).length, 4);
   assert.match(labor, /<Explorable name="summe" titel="Mitzählen" data-zaehlen="1">/);
 });
 

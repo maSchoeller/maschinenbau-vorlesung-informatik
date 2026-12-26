@@ -1,6 +1,6 @@
 import random
 
-# Hier stehen deine zwei Funktionen
+# Schreib hier wurf() und anteil_pasch(n).
 
 n = int(input("Wie viele Würfe? "))
 anteil = anteil_pasch(n)

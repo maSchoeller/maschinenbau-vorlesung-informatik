@@ -112,7 +112,7 @@ print(@@wuerfe@@)
 
 <Aufgabe art="pap-zeichnen" id="l-messplan" data-timeout="8000" data-erlaubt="in,out,op,for" data-ohne-code>
 
-Zeichne den Plan. Er liest zuerst die Zahl der Messungen (mindestens 1), dann jeden Durchmesser (auch mit Kommastellen) und gibt am Ende einmal den Mittelwert aller Durchmesser aus. Die ersten zwei Symbole stehen schon da. „Prüfen“ führt deinen Plan mit anderen Messwerten aus. Geprüft wird der Mittelwert.
+Zeichne den Plan. Er liest zuerst die Zahl der Messungen (mindestens 1), dann jeden Durchmesser (auch mit Kommastellen) und sammelt alle in der Liste `messwerte`. Danach geht er die Liste durch und gibt am Ende einmal den Mittelwert aller Durchmesser aus. Die ersten zwei Symbole stehen schon da. „Prüfen“ führt deinen Plan mit anderen Messwerten aus. Geprüft wird der Mittelwert.
 
 <Python rolle="tests" datei="labor/l-messplan.tests.py" />
 
@@ -158,7 +158,7 @@ print(kleinste)
 
 <div class="a-task__text">
 
-Das Programm soll das größte Element der Liste zeigen, zum Beispiel `Größte: 8`. Den Satz darfst du anders formulieren. Geprüft wird das größte Element. Die Zeile mit der Liste nicht ändern. Behebe beide Fehler.
+Das Programm soll das größte Element der Liste zeigen, bei den Werten 3, 8 und 5 zum Beispiel `Größte: 8`. In der Zeile kommt „größte“ oder „Maximum“ vor, sonst darfst du sie frei formulieren. Die Zeile mit der Liste nicht ändern. Behebe beide Fehler.
 
 </div>
 
@@ -171,7 +171,7 @@ Das Programm soll das größte Element der Liste zeigen, zum Beispiel `Größte:
 <Tipps>
 
 1. Führ das Programm aus und lies die Meldung von unten: In welcher Zeile fehlt etwas?
-2. Läuft es, probier die Liste mit den Minuszahlen: Steht die Antwort in der Liste?
+2. Läuft es, vergleich die Ausgabe mit der Liste in Zeile 1: Kommt diese Zahl dort überhaupt vor?
 3. Mit welchem Wert muss der Merker beginnen? „Kurz erklärt“ zeigt es.
 
 </Tipps>

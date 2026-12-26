@@ -49,7 +49,7 @@ def _rufe(d, l):
         if abs(ist - 1000 * soll) <= 5 * soll:
             tipp = "Das sind Gramm. Gefragt sind Kilogramm."
         elif abs(ist - 4 * soll) <= 0.02 * soll:
-            tipp = "In der Liste stehen Durchmesser. Was ist der Radius?"
+            tipp = "Das ist viermal so viel. Vergleich mit der Formel in der Aufgabe: Teilst du durch 4?"
         elif len(d) > 1 and abs(ist - _kg(d[-1:], l[-1:])) <= 0.006:
             tipp = "Das ist nur die letzte Stufe."
         fehler("%s gibt %.4g statt %.4g" % (aufruf, ist, soll), tipp=tipp)

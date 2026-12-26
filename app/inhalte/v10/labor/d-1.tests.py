@@ -14,7 +14,7 @@ def _scheiben(anzahl):
     return [200 * 0.9 ** i for i in range(anzahl)]
 
 def _last(anzahl):
-    return sum(3.14159265 * d * d / 4 * 20 / 1000 * 7.85 / 1000 for d in _scheiben(anzahl))
+    return sum(3.14 * d * d / 4 * 20 / 1000 * 7.85 / 1000 for d in _scheiben(anzahl))
 
 def _bau(grenze, anzahl):
     bei = "Bei %s kg" % grenze
@@ -68,7 +68,7 @@ def test_zahlen_knapp():
     _zahlen(9.1, 2)
 
 def test_zahlen_hoehe():
-    """26 kg und 100 kg: 300 mm, Last 24.9 kg"""
+    """26 kg und 100 kg: 300 mm, Last 24.8 kg"""
     _zahlen(26, 15)
     _zahlen(100, 15)
 
