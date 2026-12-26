@@ -1,5 +1,5 @@
 /* =============================================================
-   pruefe-v06.mjs – Termin 06 im Browser: Bausteine hexfarbe, xorschrift, sprung und doppelschleife, Roboteraufgaben und Säulenreihe in 3D
+   pruefe-v06.mjs – Termin 06 im Browser: Bausteine hexfarbe, xorschrift, sprung und doppelschleife, Roboteraufgaben, Leiter und Säulenhalle in 3D
    Aufruf:  node skripte/pruefe-v06.mjs [Ausgabeordner, Standard: dist] [--port 4506]   (erst bauen)
    Startet einen kleinen statischen Server, kein Emulator nötig. Chromium, 1440×900.
    Geprüft: Hex-Farbmischer (Regler, Zahlfeld, Farbcode eintippen, ungültige Eingabe, Farbe als Text), Sprünge, Schleife in Schleife
@@ -36,7 +36,7 @@ function pruefe(b, text, info) {
   (b ? ok : fehler).push(z);
   console.log((b ? '  ok      ' : '  FEHLER  ') + z);
 }
-const browser = await chromium.launch();
+const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'msedge' }));
 try {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'de-DE', serviceWorkers: 'block' });
   const p = await ctx.newPage();
@@ -96,7 +96,8 @@ try {
 
 
   console.log('\n== sprung');
-  await p.goto(BASIS + '/lektionen/v06-labor.html#a-schritt');
+  await p.goto(BASIS + '/lektionen/v06-labor.html#t-3');
+  await p.locator('#t-3 .k-kurz > summary').click();
   const sp = p.locator('[data-explorable="sprung"]');
   await sp.locator('.v06-sprung__feld').waitFor({ timeout: 30000 });
   pruefe(/range\(0, 11, 3\) ergibt 0, 3, 6, 9/.test(await sp.innerText()), 'Start: 0, 3, 6, 9');
@@ -113,6 +114,7 @@ try {
   pruefe(klein === 0, 'alle Knöpfe mindestens 44 px', klein);
   console.log('\n== doppelschleife');
   await p.goto(BASIS + '/lektionen/v06-labor.html#a-doppel');
+  await p.locator('#a-doppel .k-kurz > summary').click();
   await p.locator('[data-explorable="doppelschleife"] .v06-raster').waitFor({ timeout: 30000 });
   const ds = p.locator('[data-explorable="doppelschleife"]');
   pruefe(/for i in range\(1, 4\):/.test(await ds.innerText()) && /for j in range\(1, 5\):/.test(await ds.innerText()), 'vorbelegt: range(1, 4) und range(1, 5)');
@@ -145,8 +147,8 @@ try {
   const fertig = (id) => p.waitForFunction((i) => { const b = [...document.querySelectorAll(`.a-task[data-id="${i}"] button`)].find((x) => x.textContent === 'Prüfen'); return b && !b.disabled; }, id, { timeout: 120000 });
   const ergebnis = (id) => aufgabe(id).locator('.a-results, .a-banner').first().innerText();
   const loesung = (name) => fs.readFileSync(path.join(QUELLE, name), 'utf8');
-  pruefe(await aufgabe('w-sitze').locator('input').count() > 0, 'w-sitze: Ablauf in der Lernstation ist bedienbar');
-  for (const [id, station, lager] of [['tr-3', 't-3', 0], ['r-1', 'a-fegen', 2], ['w-3d', 'a-saeulen', 0], ['r-2', 'a-flagge', 2], ['r-3', 'x-schach', 2]]) {
+  pruefe(await aufgabe('w-sitze').locator('input').count() > 0, 'w-sitze: der Ablauf ist bedienbar');
+  for (const [id, station, lager] of [['tr-3', 't-3', 0], ['d-1', 'a-leiter', 0], ['d-2', 'a-halle', 0], ['rw-1', 'roboter-1', 2], ['rw-2', 'roboter-2', 4]]) {
     await p.goto(BASIS + '/lektionen/v06-labor.html#' + station);
     await aufgabe(id).locator('.cm-editor').waitFor({ timeout: 30000 });
     if (lager) pruefe(await aufgabe(id).locator('svg.kr-bild .kr-figur').count() === 1, id + ': Lager ist vor dem ersten Lauf gezeichnet');

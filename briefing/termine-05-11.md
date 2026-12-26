@@ -1,5 +1,7 @@
 # Feinentwurf: Termin 05 bis 11
 
+**Überholt seit 25.12.2026:** Für die Aufgaben auf „Programmieren“ gilt [aufgaben-konzept.md](aufgaben-konzept.md). Die Theorieteile unten gelten weiter.
+
 Gehört zu [umbau-22-termine.md](umbau-22-termine.md), dort stehen die Regeln. Hier steht, was in jedem Termin vorkommt, in dieser Reihenfolge. (H) heißt „zu Hause“, unter der Linie. Alles andere vor der Linie. Kennungen ohne Hinweis gibt es schon und bleiben unverändert. **neu** heißt: neue Aufgabe mit dieser Kennung.
 
 ## Für alle Termine

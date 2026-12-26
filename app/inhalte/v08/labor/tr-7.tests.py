@@ -26,3 +26,20 @@ def test_grenzfall_mitternacht_genau():
 def test_mehr_als_ein_tag():
     """12:00 plus 1500 Minuten: 13:00"""
     _pruefe(12, 0, 1500, "13:00")
+
+def test_funktion():
+    """zweistellig(zahl) gibt die Zahl als Text mit zwei Stellen zurück"""
+    import sys
+    werte = []
+    def merke(rahmen, ereignis, wert):
+        if ereignis == "return" and rahmen.f_code.co_name == "zweistellig":
+            werte.append(wert)
+    sys.setprofile(merke)
+    try:
+        run_program(["6", "30", "35"])
+    finally:
+        sys.setprofile(None)
+    if not werte:
+        fehler("Die Funktion zweistellig(zahl) wird nicht aufgerufen.", tipp="Leg die Funktion mit def an und ruf sie für Stunde und Minute auf.")
+    if "07" not in werte or "05" not in werte:
+        fehler("Erwartet waren die Texte 07 und 05, zweistellig gibt %s zurück." % " und ".join(str(w) for w in werte), tipp="print zeigt nur an. Die Funktion braucht return." if None in werte else None)

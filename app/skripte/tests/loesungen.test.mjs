@@ -101,49 +101,49 @@ test('Freigabe: Die Werkbank (data-lesson PAP) ist keine Lektion und bleibt frei
   assert.equal(seite({ lektion: 'PAP', ab: null }).L.frei(), true);
 });
 
-/* ── Zuhause (Teil B) ab Termin 05 erst ab dem nächsten Termin ── */
+/* ── Ab Termin 05: ab dem nächsten Termin, spätestens eine Woche nach dem eigenen ── */
 const PLAN = { termine: [
   { kennung: '04', lektion: 'V04', freigabe: '2026-12-15' }, { kennung: '05', lektion: 'V05', freigabe: '2027-01-12' },
   { kennung: '06', lektion: 'V06', freigabe: '2027-01-19' }, { kennung: '11', lektion: 'V11', freigabe: null }, { kennung: '12', lektion: 'V12', freigabe: null },
 ] };
-const zuHause = { closest: (s) => (s === '[data-part="B"]' ? {} : null) };
-const imTermin = { closest: () => null };
-const v05 = async (o) => {
+const von = async (o) => {
   const s = seite({ lektion: 'V05', ab: '2027-01-13', kurs: PLAN, ...o });
   await warten();
   return s.L;
 };
 
-test('Zuhause: gesperrt bis zum nächsten Termin, im Termin ab dem Folgetag', async () => {
-  const L = await v05({ jetzt: '2027-01-18T12:00:00' });
-  assert.equal(L.frei(imTermin), true);
-  assert.equal(L.frei(), true);
-  assert.equal(L.frei(zuHause), false);
-  assert.equal(L.abText(zuHause), 'Ab Dienstag, 19.01. sichtbar.');
-  assert.equal((await v05({ jetzt: '2027-01-19T00:05:00' })).frei(zuHause), true);
+test('Lösungen: gesperrt bis zum nächsten Termin', async () => {
+  const L = await von({ jetzt: '2027-01-18T12:00:00' });
+  assert.equal(L.frei(), false);
+  assert.equal(L.abText(), 'Ab Dienstag, 19.01. sichtbar.');
+  assert.equal((await von({ jetzt: '2027-01-19T00:05:00' })).frei(), true);
 });
 
-test('Zuhause: Termin 01 bis 04 wie bisher ab dem Folgetag', async () => {
-  const s = seite({ lektion: 'V04', ab: '2026-12-16', jetzt: '2026-12-24T12:00:00', kurs: PLAN });
-  await warten();
-  assert.equal(s.L.frei(zuHause), true);
+test('Lösungen: Termin 01 bis 04 ab dem Folgetag', async () => {
+  assert.equal((await von({ lektion: 'V04', ab: '2026-12-16', jetzt: '2026-12-16T12:00:00' })).frei(), true);
 });
 
-test('Zuhause: verschobener Folgetermin und Sofort-Schalter; ohne Folgedatum oder Plan gesperrt', async () => {
-  const antwort = (loesungen, termine) => ({ loesungen, termine, heute: '2027-01-19' });
-  const spaet = await v05({ jetzt: '2027-01-19T12:00:00', antwort: antwort({}, { V06: { ab: '2027-01-26' } }) });
-  assert.equal(spaet.frei(zuHause), false);
-  assert.equal(spaet.abText(zuHause), 'Ab Dienstag, 26.01. sichtbar.');
-  assert.equal((await v05({ jetzt: '2027-01-13T12:00:00', antwort: { loesungen: { V05: 'frei' }, heute: '2027-01-13' } })).frei(zuHause), true);
-  const offen = seite({ lektion: 'V11', ab: '2027-03-03', jetzt: '2027-06-01T12:00:00', kurs: PLAN });
-  await warten();
-  assert.deepEqual([offen.L.frei(imTermin), offen.L.frei(zuHause), offen.L.abText(zuHause)], [true, false, 'Noch nicht freigegeben.']);
-  assert.equal((await v05({ jetzt: '2027-06-01T12:00:00', kurs: null })).frei(zuHause), false);
+test('Lösungen: verschobene Termine, eigenes Datum, Sofort-Schalter', async () => {
+  const mit = (jetzt, antwort) => von({ jetzt: jetzt + 'T12:00:00', antwort: { loesungen: {}, heute: jetzt, ...antwort } });
+  assert.equal((await mit('2027-01-15', { termine: { V06: { ab: '2027-01-15' } } })).frei(), true, 'nächster Termin vorgezogen');
+  assert.equal((await mit('2027-01-19', { termine: { V06: { ab: '2027-01-26' } } })).frei(), true, 'nächster Termin später: nach einer Woche');
+  assert.equal((await mit('2027-01-19', { termine: { V05: { ab: '2027-01-14' } } })).frei(), true);
+  assert.equal((await mit('2027-01-19', { termine: { V05: { ab: '2027-01-19' }, V06: { ab: '2027-01-26' } } })).abText(), 'Ab Dienstag, 26.01. sichtbar.');
+  assert.equal((await mit('2027-01-14', { termine: { V05: { loesungenAb: '2027-01-14' } } })).frei(), true);
+  assert.equal((await mit('2027-01-13', { loesungen: { V05: 'frei' } })).frei(), true);
 });
 
-test('Zuhause: der gemerkte Folgetermin gilt ohne Netz', async () => {
-  const s = seite({ lektion: 'V05', ab: '2027-01-13', jetzt: '2027-01-19T12:00:00', kurs: PLAN });
+test('Lösungen: ohne Folgetermin oder ohne Plan gilt die Woche', async () => {
+  const V11 = { lektion: 'V11', ab: '2027-03-03' };
+  assert.equal((await von({ ...V11, jetzt: '2027-03-08T12:00:00' })).abText(), 'Ab Dienstag, 09.03. sichtbar.');
+  assert.equal((await von({ ...V11, jetzt: '2027-03-09T12:00:00' })).frei(), true);
+  assert.equal((await von({ jetzt: '2027-01-19T12:00:00', kurs: null })).frei(), true);
+});
+
+test('Lösungen: der gemerkte Folgetermin gilt ohne Netz', async () => {
+  const frueh = { termine: PLAN.termine.map((t) => (t.kennung === '06' ? { ...t, freigabe: '2027-01-15' } : t)) };
+  const s = seite({ lektion: 'V05', ab: '2027-01-13', jetzt: '2027-01-15T12:00:00', kurs: frueh });
   await warten();
-  const offline = seite({ lektion: 'V05', ab: '2027-01-13', jetzt: '2027-01-19T12:00:00', speicher: Object.fromEntries(s.daten) });
-  assert.equal(offline.L.frei(zuHause), true);
+  const offline = seite({ lektion: 'V05', ab: '2027-01-13', jetzt: '2027-01-15T12:00:00', speicher: Object.fromEntries(s.daten) });
+  assert.equal(offline.L.frei(), true);
 });

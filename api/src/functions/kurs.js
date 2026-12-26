@@ -23,7 +23,7 @@ function datum(x) {
 // aktuell: der Termin, den die Dozentin oder der Dozent als „jetzt dran“ angehakt hat.
 // loesungen: Übersteuerungen der Lösungsfreigabe (ohne Eintrag gilt das Datum). heute: Servertag, Europe/Berlin.
 // termine: zur Laufzeit verschobene Daten; ab = Vorlesung/veröffentlicht, loesungenAb = Lösungen sichtbar.
-//          Ohne ab gilt kurs.yaml, ohne loesungenAb der Tag nach der Vorlesung.
+//          Ohne ab gilt kurs.yaml, ohne loesungenAb die Regel aus app/public/app/loesungen.js.
 async function lesen() {
   return ok({ ...(await ablage().kursEinstellungLesen()), heute: tag() });
 }

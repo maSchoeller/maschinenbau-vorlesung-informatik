@@ -68,6 +68,18 @@ html.teiler-zu .l-lese { visibility: hidden; }
 .l-lese > * + * { margin-top: var(--k-block-gap); }
 .l-lese > .l-task__head { margin-bottom: var(--sp-3); }
 .l-lese .l-task__title { font-size: var(--fs-md); }
+/* Zielbild einer 3D-Aufgabe: klein genug, dass Auftrag und Bild zusammen sichtbar bleiben */
+.l-ziel { margin-inline: 0; margin-bottom: 0; }
+.l-ziel figcaption { font-size: var(--fs-sm); color: var(--k-muted); }
+.l-ziel img { display: block; width: 260px; margin-top: var(--sp-2); }
+/* „Kurz erklärt“ ist eine Karte zum Nachschlagen; der Baustein darin ist ihr unterer Teil, keine Karte in der Karte */
+.l-task details.k-kurz { margin: 0; padding: 0 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--karte); }
+.l-task details.k-kurz > summary { border-bottom: 0; }
+.k-kurz > .k-deep__body > ul code { white-space: nowrap; }
+.l-task .k-kurz > .k-deep__body { padding: 0 0 16px; }
+.k-kurz .k-karte { --kr: 16px; margin: 16px -16px -16px; border-width: 1px 0 0; border-radius: 0 0 11px 11px; box-shadow: none; max-width: none; }
+/* In der schmalen Textspalte passt „Stopp“ nicht unter die Zahl; der gestrichelte Rahmen bleibt */
+.l-lese .b-kasten.is-stopp small { visibility: hidden; }
 .l-lese pre:not(:has(code)) { white-space: pre-wrap; }   /* Beispielausgaben und Plan in Worten brechen um, Code nicht */
 /* „gelöst“ steht schon im Kopf der Station; ein zweites Mal bricht der Titel um und schiebt den Text nach unten */
 .l-lese:has(> .l-task__head) .a-task__head > .a-badge { display: none; }
@@ -110,11 +122,12 @@ html.teiler-zu .l-lese { visibility: hidden; }
 .l-werk--editor > .l-unten { flex: 0 0 clamp(150px, 30%, 280px); }
 .l-werk--plan > .l-unten { flex: 0 0 clamp(120px, 26%, 260px); }
 /* 3D-Vorschau: Das Bauteil soll ohne Rollen zu sehen sein */
-.a-task[data-files*="bauteil3d"] .l-werk--editor > .l-unten { flex-basis: clamp(300px, 56%, 440px); }
+.a-task[data-files*="bauteil3d"] .l-werk--editor > .l-unten { flex-basis: clamp(270px, 48%, 440px); }
 /* Die Bühne richtet sich nach dem Fenster statt nach der Spaltenbreite, das Ausgabefeld wächst mit: Das Bauteil steht ganz da */
 .a-task[data-files*="bauteil3d"] .l-rollt .k-lauf__ausinnen { height: auto; max-height: none; overflow: visible; }
 .a-task[data-files*="bauteil3d"] .l-rollt .v3d__stage { aspect-ratio: auto; min-height: 0; height: clamp(165px, min(24vh, 40vh - 133px), 360px); }
 .a-task[data-files*="bauteil3d"] .l-rollt .k-runner__out--rich:empty { display: none; }
+.a-task[data-files*="bauteil3d"] .l-rollt .k-runner__out--rich { flex-grow: 0; padding-bottom: 0; }
 .a-task[data-files*="bauteil3d"] .l-rollt .k-rich__3d { margin-top: var(--sp-2); }
 .k-lauf__ausinnen .v3d__hint, .k-lauf__ausinnen .v3d__info { color: var(--code-dim); }
 .k-lauf__ausinnen .v3d__btn { color: var(--code-text); border-color: var(--code-rand-knopf); }
@@ -223,7 +236,6 @@ html.teiler-zu .l-lese { visibility: hidden; }
 .lab__zu:active { background: var(--canvas); }
 .lab__zu:focus-visible { outline: 3px solid var(--k-focus); outline-offset: -3px; }
 .lab__legend { margin-top: var(--sp-2); }
-.lab__group { font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--k-muted); margin: var(--sp-5) 0 var(--sp-2); }
 .lab__items { list-style: none; padding: 0; display: grid; gap: 2px; }
 .lab__items li { margin: 0; }
 .lab__item { display: grid; grid-template-columns: 1.5em minmax(0, 1fr); gap: 0 var(--sp-2); align-items: start; min-height: 44px; padding: 8px 10px; color: var(--text); text-decoration: none; border-left: 3px solid transparent; border-radius: 0 var(--r-base) var(--r-base) 0; }
@@ -240,16 +252,6 @@ html.teiler-zu .l-lese { visibility: hidden; }
 .lab__item[data-status="done"] .lab__mark { color: var(--k-ok); font-weight: 700; }
 .lab__nm { display: block; font-size: var(--fs-sm); line-height: 1.35; }
 .lab__meta { display: block; font-size: var(--fs-xs); color: var(--k-muted); }
-
-.lab__group--zuhause { margin-top: var(--sp-5); padding-top: var(--sp-4); border-top: 2px solid var(--k-line); }
-
-/* ── Knobelaufgaben (freiwillig): eigene, ruhig abgesetzte Gruppe am Ende; keine Warnfarbe, nichts nach Pflicht ── */
-.lab__group--knobel { margin-top: var(--sp-6); padding-top: var(--sp-4); border-top: 1px dashed var(--border); text-transform: none; letter-spacing: 0; font-size: var(--fs-sm); }
-.l-task__knobel { max-width: var(--k-measure); font-size: var(--fs-sm); color: var(--text); background: var(--canvas); border-left: 3px solid var(--border); border-radius: 0 var(--r-base) var(--r-base) 0; padding: var(--sp-3) var(--sp-4); }
-.l-task--knobel .l-task__kicker { font-weight: 600; }
-.lab__knobelhint { flex: 1 1 100%; margin: 0; order: -1; max-width: var(--k-measure); font-size: var(--fs-sm); color: var(--text); }
-.lab__knobelhint a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
-
 
 /* ── Bildschirmtastatur offen: nur Auftrag, Knöpfe, Feld und Zeichenzeile ── */
 .l-zeichen { position: fixed; left: 0; right: 0; top: calc(var(--vv-oben, 0px) + var(--vv-hoehe, 100vh) - 48px); z-index: 140; height: 48px; display: flex; gap: 4px; justify-content: center; align-items: center; padding: 0 4px; background: var(--flaeche-leise); border-top: 1px solid var(--k-line); box-sizing: border-box; }

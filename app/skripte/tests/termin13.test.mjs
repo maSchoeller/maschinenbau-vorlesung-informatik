@@ -1,11 +1,13 @@
 /* Selbsttest Termin 13 (npm run selbsttest): Lerneinheit V13 (Aus Beispielen lernen, Listen durchgehen, das nächste Wort).
    Prüft Zahlen und Programme der Lerneinheit gegen die Rechnung (mit Python 3.13 nachgerechnet), den Selbstcheck
-   (20 Punkte), die Zeitangaben im Ablaufplan und die Schreibregeln (keine Pausen, kein Gedankenstrich, keine
+   (20 Punkte), den Ablaufplan, die Aufgabenliste und die Schreibregeln (keine Pausen, kein Gedankenstrich, keine
    Antwort vor einer Vermutung). Die Bausteine prüft explorables-v13.test.mjs, das Labor prüft sich selbst. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { WURZEL } from '../../src/lib/pfade.mjs';
 
 const ordner = path.join(WURZEL, 'app', 'inhalte', 'v13');
@@ -179,33 +181,19 @@ test('Termin 13, Selbstcheck: sechs Fragen mit zusammen 20 Punkten, jede mit Erk
   assert.match(quiz[1], /^- \[x\] /m);
 });
 
-test('Termin 13, Ablaufplan: vier Blöcke mit höchstens 28 verplanten Minuten, 44 Minuten Pflicht zu Hause, keine Pause in der App', () => {
+test('Termin 13, Ablaufplan: vier Schritte mit Links auf die Aufgaben, „Wird es knapp“, keine Zeitangaben', () => {
   const dozent = /<Dozent[\s\S]*<\/Dozent>/.exec(lerneinheit)[0];
-  assert.match(dozent, /Ablauf des Termins \(125 Minuten\)/);
-  for (const z of ['0–10', '10–40', '40–70', '70–100', '100–125']) assert.ok(dozent.includes(`<td>${z}</td>`), z);
-  assert.ok(!dozent.includes('<td>80–110</td>') && !dozent.includes('<td>110–135</td>'), 'in der App laufen die Minuten ohne Pause durch');
-  const verplant = [...dozent.matchAll(/Verplant: (\d+)/g)].map((m) => Number(m[1]));
-  assert.deepEqual(verplant, [25, 27, 28, 22]);
-  assert.ok(verplant.slice(0, 3).every((v) => v <= 28) && verplant[3] <= 24, 'verplant: ' + verplant);
-  const zeilen = [...dozent.matchAll(/<tr><td>(\d+–\d+)<\/td>[\s\S]*?<\/tr>/g)];
-  assert.equal(zeilen.length, 5);
-  const text = (z) => z[0].replace(/<[^>]+>/g, '');
-  const summe = (s) => [...s.replace(/Verplant: \d+/, '').matchAll(/\((\d+)\)/g)].map((m) => Number(m[1])).reduce((x, y) => x + y, 0);
-  assert.equal(summe(text(zeilen[0])), 10, 'Warm-up: 5 + 2 + 3');
-  assert.equal(summe(text(zeilen[1])), 25);
-  assert.equal(summe(text(zeilen[2])), 27);
-  assert.equal(summe(text(zeilen[3])), 28);
-  // letzter Block: Einzelminuten (3 + 4 + 8 + 4), Auftrag (2), Termin 14 (1); die Pflichtteile stehen in einer Klammerreihe des Auftrags
-  const letzter = text(zeilen[4]);
-  const [vorAuftrag, auftrag] = letzter.split('Auftrag für zu Hause');
-  assert.equal(summe(vorAuftrag), 19);
-  assert.match(auftrag, /Pflicht, zusammen 44 Minuten: Ablauf verfolgen: Summe über eine Liste \(4\), Fehler finden: Das größte Element \(5\), Selbstcheck \(7\), Zu Hause weiter \(28\) \(2\)\. Termin 14 beginnt mit „Liste durchgehen von Hand“ auf Papier \(1\)/);
-  assert.equal(4 + 5 + 7 + 28, 44);
-  assert.equal(19 + 2 + 1, 22);
-  assert.equal(6 + 8 + 6 + 8, 28, 'Training');
-  assert.equal(44 + 5, 49, 'Pflicht wächst auf 49 Minuten, wenn Station 5 nach Hause geht');
-  assert.match(dozent, /die Pflicht wächst dann auf 49 Minuten/);
-  assert.ok(!/Pause|Pausen/.test(lerneinheit), 'Pausen stehen nicht in der App');
+  assert.equal([...dozent.matchAll(/^\d\. \*\*/gm)].length, 4);
+  assert.match(dozent, /\*\*Wird es knapp\*\*/);
+  assert.doesNotMatch(dozent, /Minuten|Station \d|Karte \d|Zu Hause/);
+  const labor = fs.readFileSync(path.join(ordner, 'labor.mdx'), 'utf8');
+  const links = [...lerneinheit.matchAll(/v13-labor\.html#([\w-]+)/g)].map((m) => m[1]);
+  assert.ok(links.length >= 5);
+  for (const id of links) assert.ok(labor.includes(`<Station id="${id}"`), 'Sprungziel ' + id);
+  const v12 = fs.readFileSync(path.join(ordner, '..', 'v12', 'labor.mdx'), 'utf8');
+  const warmup = /v12-labor\.html#([\w-]+)/.exec(dozent)[1];
+  const station = new RegExp(`<Station id="${warmup}"[\\s\\S]*?</Station>`).exec(v12);
+  assert.ok(station && station[0].includes('id="l-tr-3"'), 'Warm-up zeigt auf „Liste verfolgen“ in Termin 12');
 });
 
 test('Termin 13, Warm-up: Auflösung „Liste verfolgen“ ist nachgerechnet', () => {
@@ -220,10 +208,10 @@ test('Termin 13, Warm-up: Auflösung „Liste verfolgen“ ist nachgerechnet', (
 });
 
 test('Termin 13, Schreibregeln: kein Gedankenstrich, keine Emojis, LF-Zeilenenden, keine Pause', () => {
-  assert.ok(!/ — | – /.test(lerneinheit.replace(/<td>\d+–\d+<\/td>/g, '').replace(/Block 10–40|Block 40–70|Block 70–100/g, '')), 'Gedankenstrich als Satzzeichen');
+  assert.ok(!/ — | – /.test(lerneinheit), 'Gedankenstrich als Satzzeichen');
   assert.ok(!/—/.test(lerneinheit), 'kein langer Gedankenstrich');
   assert.ok(!/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(lerneinheit), 'keine Emojis');
-  assert.ok(!/\r/.test(lerneinheit), 'LF-Zeilenenden');
+  assert.ok(!/\r/.test(lerneinheit.replace(/\r\n/g, '\n')), 'saubere Zeilenenden');
   assert.ok(!/Pause|Pausen/.test(lerneinheit), 'keine Pause in App-Texten');
   assert.ok(!/maschinelles Lernen|maschinelle Lernen/i.test(lerneinheit), 'das Wort maschinelles Lernen steht nicht im Text');
   assert.ok(!/\bdenkt\b|\bversteht\b/.test(lerneinheit.replace(/<Dozent[\s\S]*<\/Dozent>/, '')), 'KI denkt oder versteht nicht');
@@ -246,7 +234,7 @@ test('Termin 13, Einbindung: drei Bausteine mit Text ohne JavaScript, Video, Adr
   assert.match(lerneinheit, /<Weiter ziel="v13-labor\.html">/);
   assert.match(lerneinheit, /<Lerneinheit nr="V13" name="Termin 13" labor="v13-labor\.html">/);
   assert.match(lerneinheit, /data-lesson: V13/);
-  assert.match(lerneinheit, /Pflicht zu Hause: Ablauf verfolgen: Summe über eine Liste, Fehler finden: Das größte Element, Selbstcheck und die Aufgaben unter „Zu Hause weiter“\./);
+  assert.doesNotMatch(lerneinheit, /Pflicht zu Hause|Zu Hause weiter|in Station \d/);
   // Wörter der Theorie stehen als Begriffe da
   for (const w of ['Trainingsdaten', 'Merkmale', 'Klasse', 'Abstand', 'Sprachmodell', 'Wahrscheinlichkeit', 'Halluzination']) assert.match(lerneinheit, new RegExp(`<Begriff e="[^"]+">[^<]*${w}[^<]*</Begriff>`), w);
 });
@@ -261,9 +249,52 @@ test('Termin 13, kurs.yaml: Eintrag V13, sobald der Integrations-Schritt ihn ges
   assert.match(v13, /kurz: "KI, Listen durchgehen"/);
 });
 
-test('Termin 13, Labor: die Pflichtminuten von Teil B (44) stehen in labor.mdx, sobald es da ist', (t) => {
-  const f = path.join(ordner, 'labor.mdx');
-  if (!fs.existsSync(f)) return t.skip('labor.mdx fehlt noch');
-  const mdx = fs.readFileSync(f, 'utf8');
-  assert.match(mdx, /<Labor [^>]*zuhause="44"/);
+const labor = fs.readFileSync(path.join(ordner, 'labor.mdx'), 'utf8').replace(/\r\n/g, '\n');
+
+test('Termin 13, Labor: zehn Aufgaben in einer Liste, von leicht nach schwer', () => {
+  const stationen = [...labor.matchAll(/<Station id="([^"]+)" titel="[^"]+" sterne="(\d)">([\s\S]*?)<\/Station>/g)];
+  const ids = (text) => [...text.matchAll(/<Aufgabe [^>]*id="([^"]+)"/g)].map((m) => m[1]).join();
+  assert.deepEqual(stationen.map((m) => [m[1], ids(m[3]), Number(m[2])]), [
+    ['t-1', 'l-tr-1', 1], ['a-wuerfe', 'w-wuerfe', 1], ['a-plan', 'l-messplan', 2], ['a-fehler', 'w-fehler', 2], ['a-code', 'l-messcode', 2],
+    ['a-bolzen', 'd-1', 3], ['a-temperatur', 'w-temperatur', 3], ['kn-1', 'l-serie', 3], ['roboter-1', 'rw-1', 3], ['roboter-2', 'rw-2', 4]]);
+  assert.equal((labor.match(/<Station /g) || []).length, 10);
+  assert.doesNotMatch(labor, /<(Extra|Knobel|Roboterauftrag|Quiz|Werkzeugkasten)\b|zuhause=|teil=|min="/);
+});
+
+test('Termin 13, Labor: Kurz-Karten, Zielbild und kurze Codezeilen', () => {
+  const mit = [...labor.matchAll(/<Station id="([^"]+)"[^>]*>\s*<Kurz titel=/g)].map((m) => m[1]);
+  assert.deepEqual(mit, ['t-1', 'a-wuerfe', 'a-fehler', 'roboter-2']);
+  for (const m of labor.matchAll(/<Kurz[\s\S]*?```python[^\n]*\n([\s\S]*?)```/g))
+    for (const z of m[1].split('\n')) assert.ok(z.length <= 38, z);
+  assert.match(labor, /<Zielbild datei="v13-d-1"/);
+  assert.ok(fs.existsSync(path.join(WURZEL, 'site', 'assets', 'img', '3d', 'v13-d-1.webp')));
+});
+
+test('Termin 13, Plan zum mittleren Durchmesser: die Musterlösung besteht, Startplan und Ausgabe im Rumpf nicht', (t) => {
+  const py = ['python', 'python3'].find((c) => spawnSync(c, ['--version']).status === 0);
+  if (!py) return t.skip('kein Python');
+  const P = createRequire(import.meta.url)(path.join(WURZEL, 'site', 'assets', 'js', 'pap-engine.js'));
+  const lies = (n) => fs.readFileSync(path.join(ordner, 'labor', n), 'utf8').replace(/\r\n/g, '\n');
+  const aufgaben = fs.readFileSync(path.join(WURZEL, 'site', 'assets', 'js', 'aufgaben.js'), 'utf8').replace(/\r\n/g, '\n');
+  const prelude = aufgaben.slice(aufgaben.indexOf('String.raw`') + 11, aufgaben.indexOf('`;\n  /*PY-END*/'));
+  const laeuft = (baum) => {
+    const code = P.toText(P.fromJson(baum));
+    const args = ['test', code, [], lies('l-messplan.tests.py'), 'programm'].map((v) => JSON.stringify(v)).join(', ');
+    const r = spawnSync(py, ['-I', '-X', 'utf8', '-'], { input: prelude + '\n_main(' + args + ')\n', encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    const e = r.stdout.split('\n').filter((l) => l.startsWith('\x1e')).map((l) => JSON.parse(l.slice(1))).filter((z) => z.t !== undefined);
+    return e.length > 0 && e.every((z) => z.ok);
+  };
+  const loesung = JSON.parse(lies('l-messplan.solution.json')).baum;
+  assert.equal(laeuft(loesung), true);
+  assert.equal(laeuft(JSON.parse(lies('l-messplan.start.json')).baum), false);
+  const imRumpf = structuredClone(loesung);
+  imRumpf[4].body.push(...imRumpf.splice(5)); // Teilen und Ausgeben in der zweiten Schleife
+  assert.equal(laeuft(imRumpf), false);
+  const ohneListe = [loesung[0], { k: 'op', v: 'summe = 0' },
+    { k: 'for', v: 'i in range(anzahl)', body: [{ k: 'in', v: 'd' }, { k: 'op', v: 'summe = summe + d' }] }, { k: 'out', v: 'summe / anzahl' }];
+  assert.equal(laeuft(ohneListe), true);
+  const teilLesen = structuredClone(ohneListe);
+  teilLesen[2].body.push(teilLesen.pop());
+  assert.equal(laeuft(teilLesen), false);
 });

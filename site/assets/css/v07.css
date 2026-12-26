@@ -41,6 +41,10 @@
 .v07-kiste__wert.is-leer { border-style: dashed; border-color: var(--k-line); }
 .v07-kiste__name { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; height: 56px; font-size: .8125rem; font-weight: 600; background: var(--flaeche-leise); border: 1px solid var(--text); border-radius: var(--r-base); box-sizing: border-box; }
 .v07-kiste__pfeil { flex: none; line-height: 56px; color: var(--k-muted); }
+/* in „Kurz erklärt“ ist die Spalte schmal: Seiten und Abstände kleiner, damit der Name in die Kiste passt */
+@container baustein (max-width: 340px) { .v07-kiste { gap: 1px; } .v07-kiste__seite { flex-basis: 54px; font-size: .8125rem; } .v07-kiste__name { text-align: center; overflow-wrap: anywhere; } }
+/* passt der Titel nicht neben „Ausprobieren“, rutscht er als Ganzes in die nächste Zeile */
+.k-karte__kopf:has(~ [data-explorable="maschine"]) { flex-wrap: wrap; row-gap: 0; }
 .v07-werte th { text-align: left; }
 .v07-werte tr:first-child > * { border-top: 0; }
 .v07-werte td.is-leer { font-family: var(--dhbw-font); color: var(--k-muted); }

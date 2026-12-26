@@ -1,6 +1,6 @@
 /* =============================================================
    pruefe-stand.mjs – Bearbeitungen der Aufgaben speichern und wiederherstellen
-   Aufruf:  node skripte/pruefe-stand.mjs [http://localhost:4340] [--nur code,klausur,luecken,zeilen,ablauf,schalter,fehler,tipp,quiz,knobel,konto]
+   Aufruf:  node skripte/pruefe-stand.mjs [http://localhost:4340] [--nur code,klausur,luecken,zeilen,ablauf,schalter,fehler,tipp,quiz,konto]
    Voraussetzung: Emulator mit API (wie bei pruefe-zusammenspiel.mjs). Chromium, 1440×900.
    Je Aufgabenart: bearbeiten, neu laden, Stand ist wieder da; Zurücksetzen, neu laden, Vorlage ist da;
    unpassende Stände werden verworfen; „gelöst“ bleibt vom Zurücksetzen unberührt.
@@ -11,7 +11,7 @@ import { chromium } from 'playwright';
 
 const args = process.argv.slice(2);
 const BASIS = (args.find((a) => /^https?:\/\//.test(a)) || 'http://localhost:4340').replace(/\/+$/, '');
-const NUR = (() => { const i = args.indexOf('--nur'); return i >= 0 ? args[i + 1].split(',') : null; })();
+const NUR = (() => { const i = args.indexOf('--nur'), n = i >= 0 ? args[i + 1] : process.env.STAND_NUR; return n ? n.split(',') : null; })();   /* STAND_NUR: wie --nur, für den Aufruf über pruefe-alles.mjs */
 const LAUF = Date.now().toString(36);
 const NUTZER = 'st-' + LAUF;
 const LABOR = BASIS + (process.env.STAND_LABOR || '/lektionen/v01-labor.html');   /* STAND_LABOR: eine Probe-Seite statt des echten Labors */
@@ -78,6 +78,22 @@ async function anhaengen(p, aufgabe, text) {
   await p.keyboard.insertText(text);
 }
 
+/* „Zeilen ordnen“ und „Fehlersuche“ kommen im Labor von Termin 01 nicht vor. Die Laufzeit kennt beide weiter (Fehlersuche steht in
+   Termin 04, gespeicherte Stände von Zeilen ordnen liegen in Konten), darum hängt die Prüfung hier eigene Probestationen in die Seite. */
+const PROBE_ZEILEN = '<section id="a-zeilen"><div class="a-task" data-a="parsons" data-id="w-parsons"><script type="application/json">' + JSON.stringify({
+  solution: ['minuten = float(input("Minuten: "))', 'stunden = minuten / 60', 'print("Stunden:", stunden)'],
+  distractors: ['stunden = minuten * 60', 'print("Stunden:", minuten)'], alts: [], ok: 'Genau die drei Symbole des Plans.'
+}) + '</script></div></section>';
+const PROBE_FEHLER = '<section id="a-fehler"><div class="k-mirror k-karte"><ol class="k-codelines" aria-label="Programm, Zeilen anklickbar">' +
+  ['preis = 24', 'personen = 3', 'anteil = preis * personen', 'print("Jeder zahlt:", Anteil)'].map((z, i) => `<li><button type="button" class="k-line"${i > 1 ? ` data-bug="z${i + 1}"` : ''}>${z}</button></li>`).join('') +
+  '</ol><div class="k-mirror__task"><button type="button" class="k-btn" data-mirror-check>Prüfen</button><p class="k-verdict" role="status" hidden></p><div data-mirror-after hidden><p>Aufgelöst.</p></div></div></div></section>';
+const probeAn = (p) => p.route('**/lektionen/v01-labor.html*', async (route) => {
+  const r = await route.fetch();
+  const text = await r.text();
+  await route.fulfill({ response: r, body: text.replace(/(<body\b[^>]*>)/, '$1' + PROBE_ZEILEN + PROBE_FEHLER) });
+});
+const probeAus = (p) => p.unroute('**/lektionen/v01-labor.html*');
+
 /* ─────────────────────────────────────────────────────────── code */
 async function code(k) {
   console.log('\n== Code-Aufgabe (code:<aufgabe>), Eingaben vorab');
@@ -121,45 +137,6 @@ async function code(k) {
   const alle = await p.evaluate(async () => (await window.KursSpeicher.liste('inf-mb/v01/')).map((e) => e.pfad.replace('inf-mb/v01/', '')));
   pruefe(alle.every((s) => /^(aufg|begonnen|done|gesehen|quiz-[\w-]+|pap:[\w-]+|code:[\w-]+|luecken:[\w-]+|zeilen:[\w-]+|ablauf:[\w-]+|fehler:[\w-]+|tipp:[\w-]+|frage:[\w.-]+)$/.test(s)), 'Alle Schlüssel dieser Lektion folgen dem dokumentierten Muster', alle.join(' '));
   sauber(k, 'Code');
-}
-
-/* ─────────────────────────────────────────────────────────── knobel */
-/* Knobelaufgaben (freiwillig): Bearbeitung und Status werden gespeichert wie bei jeder Aufgabe, ändern aber keinen Stand
-   des Termins (Fortschritt, begonnen, Zähler). Ohne Knobelaufgaben im Labor von Termin 01 nichts zu prüfen. */
-async function knobel(k) {
-  const p = k.page;
-  await p.goto(LABOR);
-  await p.waitForSelector('.l-task', { state: 'attached', timeout: 30000 });
-  const kn = await p.evaluate(() => [...document.querySelectorAll('.l-task[data-knobel]')].map((s) => ({ station: s.id, aufgabe: s.querySelector('[data-a][data-id]').getAttribute('data-id'), art: s.querySelector('[data-a][data-id]').getAttribute('data-a') })));
-  if (!kn.length) { console.log('\n== Knobelaufgaben: im Labor von Termin 01 gibt es noch keine (nichts zu prüfen)'); return; }
-  console.log('\n== Knobelaufgaben (' + kn.map((x) => x.aufgabe).join(', ') + '): speichern wie andere Aufgaben, zählen nirgends');
-  const stand = () => p.evaluate(() => window.KursApp.fortschritt.lektion('V01').then((x) => JSON.stringify(x)));
-  const zaehler = () => p.evaluate(() => [(document.querySelector('[data-lab-count]') || {}).textContent, (document.querySelector('.a-progress__text') || {}).textContent]);
-  const vorher = await stand(), zVorher = await zaehler();
-  const ersteCode = kn.find((x) => x.art === 'code' || x.art === 'run' || x.art === 'klausur');
-  if (ersteCode) {
-    await laborOeffnen(p, ersteCode.station, ersteCode.aufgabe);
-    await anhaengen(p, ersteCode.aufgabe, '\n# mein Knobel-Zusatz 7\n');
-    const v = await warteStand(p, 'code:' + ersteCode.aufgabe, (x) => x.code.includes('mein Knobel-Zusatz 7'));
-    pruefe(!!v, 'Tippen speichert code:' + ersteCode.aufgabe + ' wie bei anderen Aufgaben');
-    await p.reload();
-    await p.locator('.a-task[data-id="' + ersteCode.aufgabe + '"] .cm-content').waitFor({ timeout: 30000 });
-    pruefe((await editorText(p, ersteCode.aufgabe)).includes('mein Knobel-Zusatz 7'), 'Nach dem Neuladen steht der Code der Knobelaufgabe wieder im Editor');
-  }
-  const k0 = kn[0];
-  pruefe(await bis(async () => (await lies(p, 'begonnen')) && (await lies(p, 'begonnen'))[k0.aufgabe] === 1, 4000, 100) || !ersteCode, 'Beginn der Knobelaufgabe steht in begonnen');
-  await p.evaluate((i) => window.KursAufgaben.store.setSolved('V01', i), k0.aufgabe);
-  await p.goto(LABOR + '#' + k0.station);
-  await p.reload();
-  await p.waitForSelector('.lab__item', { state: 'attached', timeout: 30000 });
-  const status = await p.locator('.lab__item[href="#' + k0.station + '"]').getAttribute('data-status');
-  pruefe(status === 'done', 'Die Liste zeigt die gelöste Knobelaufgabe als gelöst', status);
-  pruefe((await lies(p, 'aufg'))[k0.aufgabe] === 1, 'aufg enthält die Knobel-Kennung (kein neues Speicherformat)');
-  pruefe(JSON.stringify(await zaehler()) === JSON.stringify(zVorher), 'Zähler im Labor („x/y“, „x von y gelöst“) unverändert', JSON.stringify([zVorher, await zaehler()]));
-  pruefe(await stand() === vorher, 'Fortschritt des Termins (KursApp.fortschritt) unverändert durch gelöste und begonnene Knobelaufgabe');
-  const alle = await schluessel(p, 'code:');
-  pruefe(alle.every((x) => /^code:[\w-]+$/.test(x)), 'Schlüssel folgen dem dokumentierten Muster', alle.join(' '));
-  sauber(k, 'Knobelaufgaben');
 }
 
 /* ─────────────────────────────────────────────────────────── klausur */
@@ -248,6 +225,7 @@ const zeilenZustand = (p) => p.evaluate(() => {
 async function zeilen(k) {
   console.log('\n== Zeilen ordnen (zeilen:<aufgabe>)');
   const p = k.page;
+  await probeAn(p);
   await laborOeffnen(p, 'a-zeilen', 'w-parsons');
   const b = p.locator('.a-task[data-id="w-parsons"]');
   await b.locator('.a-p-pool .a-p-item').nth(1).click();
@@ -286,6 +264,7 @@ async function zeilen(k) {
   await p.reload();
   await b.locator('.a-p-item').first().waitFor({ timeout: 30000 });
   pruefe((await zeilenZustand(p)).ans.length === 0, 'Nach Neuladen ist das Programm leer');
+  await probeAus(p);
   sauber(k, 'Zeilen ordnen');
 }
 
@@ -557,7 +536,8 @@ async function ablaufSchalter(k) {
 async function fehlersuche(k) {
   console.log('\n== Fehlersuche (fehler:<Kennung des Inhalts>)');
   const p = k.page;
-  await laborOeffnen(p, 'a-fehler', 'w-xyz');
+  await probeAn(p);
+  await laborOeffnen(p, 'a-fehler', 'w-parsons');
   const m = p.locator('.k-mirror').first();
   await m.locator('.k-line').nth(2).click();
   await m.locator('.k-line').nth(3).click();
@@ -583,6 +563,7 @@ async function fehlersuche(k) {
   await m.locator('.k-line').first().waitFor({ timeout: 30000 });
   pruefe(await m.locator('.k-line[aria-pressed="true"]').count() === 0 && await m.locator('.k-line[data-locked]').count() === 0, 'Stand mit nicht vorhandener Zeile wird verworfen');
   await setze(p, schl, undefined);
+  await probeAus(p);
   sauber(k, 'Fehlersuche');
 }
 
@@ -627,9 +608,10 @@ async function vorhersage(k) {
   await setze(p, schl, undefined);
 
   /* Programmieren: Hier steht die Vorhersage neben dem Programm. „Zurücksetzen“ darf die Ausgabe nicht vorab zeigen. */
-  await p.goto(BASIS + '/lektionen/v05-labor.html#a-for');
+  await p.goto(BASIS + '/lektionen/v11-labor.html#g-zaehlen');
   await p.reload();
-  const karte = p.locator('#a-for .k-karte--lauf', { has: p.locator('.k-predict') }).first();
+  await p.locator('#g-zaehlen .k-kurz > summary').click();
+  const karte = p.locator('#g-zaehlen .k-karte--lauf', { has: p.locator('.k-predict') }).first();
   await karte.locator('.cm-content').waitFor({ timeout: 30000 });
   const verdeckt = () => karte.locator('.k-runner__out').evaluate((o) => !o.textContent.trim() && o.getAttribute('data-leer') === 'Ausgabe nach deiner Antwort');
   const hoehe = () => karte.evaluate((e) => Math.round(e.getBoundingClientRect().height));
@@ -799,6 +781,7 @@ async function konto() {
   console.log('\n== Angemeldet: Gerätewechsel (neuer Browser-Kontext, gleiche Testidentität)');
   const A = await kontext('Gerät A');
   const p = A.page;
+  await probeAn(p);
   await anmelden(p, NUTZER);
   await abgleichFertig(p);
   await laborOeffnen(p, 'a-eigene', 'w-eigene');
@@ -828,6 +811,7 @@ async function konto() {
 
   const B = await kontext('Gerät B');
   const q = B.page;
+  await probeAn(q);
   await anmelden(q, NUTZER);
   await abgleichFertig(q);
   await q.goto(LABOR + '#a-eigene');
@@ -865,11 +849,11 @@ async function konto() {
 }
 
 /* ───────────────────────────────────────────────────────────── */
-const PLAN = [['code', code], ['klausur', klausur], ['luecken', luecken], ['zeilen', zeilen], ['ablauf', ablauf], ['schalter', ablaufSchalter], ['fehler', fehlersuche], ['tipp', vorhersage], ['quiz', quiz], ['knobel', knobel]];
+const PLAN = [['code', code], ['klausur', klausur], ['luecken', luecken], ['zeilen', zeilen], ['ablauf', ablauf], ['schalter', ablaufSchalter], ['fehler', fehlersuche], ['tipp', vorhersage], ['quiz', quiz]];
 async function main() {
   const st = await fetch(BASIS + '/api/status').then((r) => r.json()).catch(() => null);
   if (!st || !st.ok) { console.error('API nicht erreichbar unter ' + BASIS + '/api/status'); process.exit(2); }
-  browser = await chromium.launch();
+  browser = await chromium.launch().catch(() => chromium.launch({ channel: 'msedge' }));
   try {
     const k = await kontext('Gast');
     for (const [id, fn] of PLAN) {

@@ -1,5 +1,5 @@
 /* =============================================================
-   v11.css – Bausteine von Termin 11 (zeichen, scheibe, durchgehen, ordchr in explorables-v11.js, Präfix v11-)
+   v11.css – Bausteine von Termin 11 (zeichen, scheibe in explorables-v11.js, Präfix v11-)
    Bedienteile kommen aus kurs.css (.b-…). Hier steht nur, was es nur in diesem Termin gibt. Nur Desktop und Tablet.
    ============================================================= */
 .v11-feld--kurz { width: 120px; }
@@ -27,17 +27,6 @@
 .v11-rad__marke { fill: none; stroke: var(--red); stroke-width: 2; }
 .v11-rad__paar { font-size: 26px; font-weight: 700; fill: var(--akzent-text); }
 .v11-ergebnis { font-family: var(--dhbw-font-mono); font-variant-ligatures: none; font-size: 1.5rem; font-weight: 600; white-space: pre-wrap; }
-
-/* durchgehen */
-.v11-tafel :is(th, td) { height: 2em; padding-block: 2px; }
-.v11-tabelle { table-layout: fixed; }
-.v11-tabelle thead th:nth-child(-n + 2) { width: 27%; }
-.v11-tabelle tbody th { font-family: var(--dhbw-font-mono); }
-
-/* ordchr: das Alphabet in zwei Zeilen zu je dreizehn */
-.v11-streifen { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 6px; }
-.v11-streifen > button { min-width: 0; padding: 0; }
-@container baustein (max-width: 660px) { .v11-streifen { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); } }
 
 /* die Nachricht vom Anfang darf umbrechen */
 [data-lesson="V11"] code.k-i { overflow-wrap: break-word; }

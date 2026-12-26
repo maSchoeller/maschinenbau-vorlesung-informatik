@@ -97,21 +97,11 @@ export function sammleGlossar() {
   return g.liste();
 }
 
-/* Eine Station (section.l-task) oder Übung der Theorieseite (section.k-uebung) -> Eintrag für kurs.json. Freiwilliges
-   (data-knobel, <Knobel> und <Extra>): pruefbar bleibt leer, die Kennungen stehen in knobel, Minuten entfallen (Sterne
-   nur bei <Extra>). Dadurch zählt keine Stelle sie mit (Fortschritt, Heute, Lernpfad, Kursübersicht der Dozierenden),
-   denn alle lesen nur pruefbar. ids = alle Kennungen (für den Tutor). */
+/* Eine Station (section.l-task) oder Übung der Theorieseite (section.k-uebung) -> Eintrag für kurs.json.
+   pruefbar = Kennungen, die im Fortschritt zählen (ohne data-count="0"). */
 export function stationDaten(s, seite = 'programmieren') {
-  const knobel = s.hasAttribute('data-knobel');
   const ids = s.querySelectorAll('[data-a][data-id]').filter((n) => n.getAttribute('data-count') !== '0').map((n) => n.getAttribute('data-id'));
-  const a = {
-    id: s.getAttribute('id'), titel: leer(s.getAttribute('data-title')), seite, teil: s.getAttribute('data-part') || null,
-    art: s.getAttribute('data-art') || null,
-    sterne: zahl(s.getAttribute('data-stars')), minuten: knobel ? null : zahl(s.getAttribute('data-min')),
-    extra: leer(s.getAttribute('data-extra')) || null, pruefbar: knobel ? [] : ids, ...(knobel ? { knobel: ids } : {}),
-    ...(s.getAttribute('data-gruppe') ? { gruppe: s.getAttribute('data-gruppe') } : {}),
-  };
-  return { a, ids, knobel };
+  return { id: s.getAttribute('id'), titel: leer(s.getAttribute('data-title')), seite, teil: s.getAttribute('data-part') || null, sterne: zahl(s.getAttribute('data-stars')), pruefbar: ids };
 }
 
 /* Kennung einer „Fehler finden“-Aufgabe, wie sie assets/js/kurs.js (initMirror) aus dem Inhalt bildet; der Hash ist
@@ -126,7 +116,7 @@ export function fehlersuchen(dom, ort) {
     const kopf = m.querySelector('h3'), zeilen = m.querySelectorAll('.k-line');
     const text = (kopf ? kopf.textContent : '') + '\n' + zeilen.map((l) => l.textContent).join('\n') + '\n' + zeilen.map((l) => l.getAttribute('data-bug') || '').join(',');
     const s = ort === 'labor' ? m.closest('section.l-task') : null;
-    const teil = ort === 'lerneinheit' ? 'L' : (s && s.getAttribute('data-part')) || 'A';
+    const teil = ort === 'lerneinheit' ? 'L' : (s && s.getAttribute('data-part')) || 'P';
     return { id: 'fehler.' + kurzHash(text), titel: 'Fehler finden: ' + leer(kopf?.textContent), teil, ...(s ? { anker: s.getAttribute('id') } : {}) };
   });
 }
@@ -165,7 +155,7 @@ export function quizFragen(...seiten) {
   return fragen;
 }
 
-/* Prüfbare Aufgaben außerhalb der gezählten Stationen (Lerneinheit, Knobelaufgaben, data-count="0"): Auch an ihnen kann
+/* Prüfbare Aufgaben außerhalb der gezählten Stationen (Lerneinheit, data-count="0"): Auch an ihnen kann
    „Ich hänge“ gedrückt werden (app/protokoll.js, dieselbe Liste der Arten), darum braucht die Dozentenansicht Titel und Ort. */
 const PRUEFARTEN = ['code', 'klausur', 'gap', 'trace', 'parsons', 'pap-zeichnen'];
 export function weitereAufgaben(le, lab, stationen) {
@@ -176,7 +166,7 @@ export function weitereAufgaben(le, lab, stationen) {
     if (!PRUEFARTEN.includes(n.getAttribute('data-a')) || gezaehlt.has(id)) return;
     const s = ort === 'labor' ? n.closest('section.l-task') : null;
     const titel = leer(n.querySelector('.a-task__title')?.textContent) || leer(n.getAttribute('data-title')) || (s && leer(s.getAttribute('data-title'))) || id;
-    const teil = ort === 'lerneinheit' ? 'L' : s && s.hasAttribute('data-knobel') ? 'K' : (s && s.getAttribute('data-part')) || 'A';
+    const teil = ort === 'lerneinheit' ? 'L' : (s && s.getAttribute('data-part')) || 'P';
     gezaehlt.add(id);
     liste.push({ id, titel, teil, ...(s ? { anker: s.getAttribute('id') } : {}) });
   });
@@ -220,10 +210,10 @@ export default function indexBauen() {
     });
 
     /* Aufgaben beider Seiten in Lesereihenfolge, Theorie zuerst */
-    const suchOrt = (a) => `${t.terminLang} ${SEITENNAME[a.seite]}${a.gruppe === 'roboter' ? ' · Roboterwelt' : a.knobel ? ' · Extra' : a.teil === 'B' ? ' · Zu Hause' : ''}`;
+    const suchOrt = (a) => `${t.terminLang} ${SEITENNAME[a.seite]}`;
     const sucheAufgabe = (a, url) => { if (t.aktiv) suche.push({ typ: 'aufgabe', titel: a.titel, text: suchOrt(a), url: `${url}#${a.id}`, lektion: t.nr }); };
     const aufgaben = le.querySelectorAll('section.k-uebung').map((s) => {
-      const { a } = stationDaten(s, 'theorie');
+      const a = stationDaten(s, 'theorie');
       sucheAufgabe(a, leUrl);
       return a;
     });
@@ -233,12 +223,12 @@ export default function indexBauen() {
       const labUrl = `lektionen/${t.labor}`;
       if (t.aktiv) begriffe(lab, labUrl, t.nr);
       aufgaben.push(...lab.querySelectorAll('section.l-task').map((s) => {
-        const { a, ids } = stationDaten(s);
+        const a = stationDaten(s);
         sucheAufgabe(a, labUrl);
         const sol = s.querySelectorAll('script[data-role="solution"]').map((x) => x.textContent.replace(/^\n+|\s+$/g, ''));
         if (sol.length) {
           const text = [klartext(s.querySelector('.l-task__intro')), ...s.querySelectorAll('.a-task__text').map(klartext)].filter(Boolean).join('\n\n');
-          aufgabenApi.push({ lektion: t.nr, seite: 'labor', id: a.id, ids, titel: a.titel, text, loesung: sol.join('\n\n'), erlaubt });
+          aufgabenApi.push({ lektion: t.nr, seite: 'labor', id: a.id, ids: a.pruefbar, titel: a.titel, text, loesung: sol.join('\n\n'), erlaubt });
         }
         return a;
       }));
@@ -248,7 +238,7 @@ export default function indexBauen() {
     /* Kursstruktur für das Gruppenbild der Dozierenden (api/src/lib/kursstruktur.js) */
     const quizze = quizListe(le, lab);
     const quiz = quizze.length ? quizze[0].id : null;
-    if (t.aktiv) kursApi.push({ nr: t.nr, freigabe: t.freigabe || null, quiz, quizze, abschnitte: abschnitte.map((a) => a.id), stationen: aufgaben.map((a) => ({ id: a.id, seite: a.seite, teil: a.teil, art: a.art, pruefbar: a.pruefbar, ...(a.knobel ? { knobel: true } : {}) })) });
+    if (t.aktiv) kursApi.push({ nr: t.nr, freigabe: t.freigabe || null, quiz, quizze, abschnitte: abschnitte.map((a) => a.id), stationen: aufgaben.map((a) => ({ id: a.id, seite: a.seite, teil: a.teil, pruefbar: a.pruefbar })) });
     return {
       nr: t.nr, terminNr: t.terminNr, terminLang: t.terminLang, terminKurz: t.terminKurz, aktiv: t.aktiv, titel: t.titel, kurz: t.kurz, hook: t.hook, python: t.python, semester: t.semester, freigabe: t.freigabe,
       lerneinheit: leUrl, labor: t.labor ? `lektionen/${t.labor}` : null, notebook: t.notebook ? `notebooks/${t.notebook}` : null,

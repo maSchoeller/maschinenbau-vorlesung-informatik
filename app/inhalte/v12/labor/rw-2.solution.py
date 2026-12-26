@@ -1,32 +1,41 @@
 from roboter import *
 
-bestand = [0, 0, 0, 0, 0]
-for gang in range(5):
-    for i in range(5):
-        vor()
-        if paket_da():
-            bestand[gang] = bestand[gang] + 1
-    if gang == 0 or gang == 2:
+bestellung = [0, 0, 0]
+
+def liefere(gang, anzahl):
+    for i in range(anzahl):
+        while not paket_da():
+            vor()
+        nimm()
         links()
-        vor()
-        vor()
         links()
-    if gang == 1 or gang == 3:
+        gesehen = 0
+        while gesehen < gang:
+            vor()
+            if frei_rechts():
+                gesehen = gesehen + 1
         rechts()
         vor()
-        vor()
-        rechts()
-print(bestand)
+        while paket_da():
+            vor()
+        ablegen()
+        links()
+        links()
+        while frei():
+            vor()
+        links()
 
-meiste = 0
-for gang in range(5):
-    if bestand[gang] > meiste:
-        meiste = bestand[gang]
-
-rechts()
-for schritt in range(5):
-    if bestand[4 - schritt] == meiste:
-        male("rot")
-    if schritt < 4:
-        vor()
-        vor()
+vor()
+bestellung[0] = int(lies())
+vor()
+vor()
+bestellung[1] = int(lies())
+vor()
+vor()
+bestellung[2] = int(lies())
+links()
+links()
+liefere(1, bestellung[0])
+liefere(2, bestellung[1])
+liefere(3, bestellung[2])
+print(bestellung)

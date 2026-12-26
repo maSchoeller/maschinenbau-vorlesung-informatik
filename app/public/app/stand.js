@@ -62,7 +62,7 @@
   /* Aktuelle Lektion: dort, wo du zuletzt gearbeitet hast (höchste Lektion mit Abschnitten, Aufgaben oder Versuchen).
      Ist sie fertig, die nächste (wartet: true, solange deren Freigabedatum noch nicht erreicht ist).
      Noch nichts getan: die erste Lektion. Alles fertig: null.
-     Offene Aufgaben für zu Hause nennt „Heute“ (heute.js). */
+     Offene Aufgaben nennt „Heute“ (heute.js). */
   function aktuell(termine, st, heute) {
     if (dozentWahl) {
       for (var w = 0; w < termine.length; w++) {

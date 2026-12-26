@@ -129,16 +129,14 @@ test('Termin 02, Training 3: Tests prüfen Grenze und beide Seiten (ein `>=` sta
   assert.ok(tipps.includes(7) && tipps.some((x) => x < 7) && tipps.some((x) => x > 7), 'Tipps unter, auf und über 7: ' + tipps);
 });
 
-test('Labor: Teil B zeigt keine Minuten an, zuhause="…" bleibt Datenattribut und der Einleitungssatz nennt keine Minuten', () => {
+test('Labor 01 bis 04: eine Liste ohne Minuten und ohne Trennung nach Termin und zu Hause', () => {
   const js = fs.readFileSync(path.join(SITE, 'assets', 'js', 'labor.js'), 'utf8');
   assert.ok(!/\(45 Min, Pflicht\)/.test(js), 'labor.js enthält „(45 Min, Pflicht)“ fest');
   assert.ok(!/' Min[ ,)'`]|\d+ Min\b| Minuten/.test(js), 'labor.js zeigt Minuten an');
-  for (const [v, min] of [['v01', '45'], ['v02', '48'], ['v03', '83'], ['v04', '85']]) {
+  for (const [v, zahl] of [['v01', 9], ['v02', 9], ['v03', 10], ['v04', 10]]) {
     const mdx = fs.readFileSync(path.join(WURZEL, 'app', 'inhalte', v, 'labor.mdx'), 'utf8');
-    assert.match(mdx, new RegExp(`<Labor [^>]*zuhause="${min}"`), `${v}: zuhause="${min}" fehlt`);
-    const intro = /Die Aufgaben ab hier gehören zum Termin:[^<]*/.exec(mdx);
-    assert.ok(intro, `${v}: Einleitungssatz zu Hause fehlt`);
-    assert.ok(!/\d+ Minuten/.test(intro[0]), `${v}: Einleitungssatz zu Hause nennt Minuten`);
+    assert.equal((mdx.match(/<Station /g) || []).length, zahl, v);
+    assert.doesNotMatch(mdx, /zuhause=|teil="|Hausaufgabe|gehören zum Termin|Karte \d|im Werkzeugkasten/, v);
   }
 });
 
@@ -161,5 +159,5 @@ test('Ablauf-Aufgabe als Wahrheitstabelle: jede Aufgabe mit Zeilen „A = 0, B =
     gesehen++;
     assert.equal(d.sprache, 'tabelle', path.relative(ordner, f) + ': Zeilen sehen wie eine Wahrheitstabelle aus, es fehlt "sprache": "tabelle"');
   }
-  assert.ok(gesehen >= 2, 'mindestens die Übung in Termin 03 (Lerneinheit) und Station t-1 (Labor) gefunden');
+  assert.ok(gesehen >= 2, 'mindestens die Übung in Termin 03 (Lerneinheit) und „Wahrheitstabelle ausfüllen“ gefunden');
 });

@@ -18,7 +18,7 @@ function pruefe(name, ok, detail) {
   console.log(`  ${ok ? 'OK    ' : 'FEHLER'} ${name}${detail ? ' – ' + detail : ''}`);
 }
 
-const browser = await chromium.launch();
+const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'msedge' }));
 try {
   for (const [width, height] of GROESSEN) {
     const ctx = await browser.newContext({ viewport: { width, height }, serviceWorkers: 'block' });

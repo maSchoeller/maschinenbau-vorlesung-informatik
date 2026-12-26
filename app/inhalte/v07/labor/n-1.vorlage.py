@@ -1,2 +1,0 @@
-# Was kostet dein Ausflug?
-

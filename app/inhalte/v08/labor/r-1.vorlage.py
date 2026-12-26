@@ -1,7 +1,8 @@
 from roboter import *
 
-# 1. Schreib hier ist_gerade(zahl).
-
+# ist_gerade ist fertig:
+def ist_gerade(zahl):
+    return zahl % 2 == 0
 
 # Paket eine Reihe höher (fertig):
 def hochlegen():
@@ -16,4 +17,4 @@ def hochlegen():
 
 while frei():
     vor()
-    # 2. Gerade Zahl? Dann hochlegen.
+    # Gerade Zahl? Dann hochlegen.

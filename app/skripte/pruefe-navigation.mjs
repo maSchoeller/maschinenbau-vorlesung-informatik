@@ -62,7 +62,7 @@ async function main() {
     await new Promise((r) => server.listen(port, r));
     basis = 'http://localhost:' + port + '/';
   }
-  const browser = await chromium.launch();
+  const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'msedge' }));
   try {
     for (const g of [{ n: 'desktop', width: 1440, height: 900 }, { n: 'tablet', width: 1024, height: 768 }]) {
       console.log('== ' + g.n + ' ' + g.width + '×' + g.height);
@@ -123,14 +123,14 @@ async function main() {
       for (const x of t.slice(1, 3)) await seed(x.nr, { done: [x.abschnitte[0].id] });
       await page.evaluate(() => window.KursSpeicher.sofort.schreiben('inf-mb/app/zuletzt', { url: 'glossar.html', titel: 'Glossar', art: 'glossar', lektion: null, zeit: new Date().toISOString() }));
       await page.reload(); await ruhig(page);
-      await bis(async () => await page.locator('.np-zuhause li').count() > 0);
+      await bis(async () => await page.locator('.np-offen li').count() > 0);
       let haupt = await page.locator('main').innerText();
       pruefe(!/Zuletzt geöffnet/.test(haupt), 'Zuletzt = Glossar: keine „Zuletzt geöffnet“-Zeile auf Heute');
       pruefe(await page.locator('main a.k-btn:not(.k-btn--ghost)').count() === 1, 'Heute: genau ein primärer Knopf (Stand begonnen)');
-      /* „Zu Hause offen“: ungelöste Aufgaben aus Teil B der bisherigen Termine, höchstens 5 */
-      const offen = await page.locator('.np-zuhause li').count();
-      pruefe(offen > 0 && offen <= 5, '„Zu Hause offen“ zeigt 1 bis 5 Aufgaben (' + offen + ')');
-      pruefe(/Zu Hause offen/.test(haupt) && !/Warm-up|Labor|Training/.test(haupt), 'Heute: neue Namen, keine alten');
+      /* „Offene Aufgaben“: drei aus dem zuletzt gehaltenen Termin, dann ältere Termine, höchstens 5 Zeilen */
+      const offen = await page.locator('.np-offen li').count();
+      pruefe(offen > 0 && offen <= 5, '„Offene Aufgaben“ zeigt 1 bis 5 Zeilen (' + offen + ')');
+      pruefe(/Offene Aufgaben/.test(haupt) && !/Zu Hause|Warm-up|Labor|Training/.test(haupt), 'Heute: neue Namen, keine alten');
       pruefe(await page.locator('[data-app-slot="lager"]').count() === 1, 'Heute: Platz für die Kurs-Challenge');
       pruefe(await page.locator('[data-app-konto]').count() === 1 && !(await page.locator('[data-app-dozent]').isVisible()), 'Leiste: ein Konto-Eintrag, „Dozent“ für Gäste verborgen');
 

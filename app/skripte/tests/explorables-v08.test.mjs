@@ -1,4 +1,4 @@
-/* Selbsttest Termin 08: Rechenkern der Bausteine umwandler, raeume und kette (site/assets/js/explorables-v08.js).
+/* Selbsttest Termin 08: Rechenkern der Bausteine umwandler und raeume (site/assets/js/explorables-v08.js).
    Die Erwartungswerte sind mit Python 3.13 erzeugt, nicht im Kopf: print(f(w)), type(f(w)).__name__ und repr(f(w)) für die neun Umwandlungen,
    die vier Summen mit ihren Meldungen, die Zeilenfolgen der Programme mit sys.settrace (nur die Zeilen des Programms, ohne die wiederholte Rückkehrzeile),
    die Ausgaben der Programme. Das Verhalten im Browser (Tastatur, Ansagen, keine Lösung im Ausgangszustand) prüft pruefe-v08.mjs an der gebauten Seite. */
@@ -31,13 +31,7 @@ const PYTHON_LAUF = {
   A: { zeilen: [1, 5, 2, 3, 6, 7], ausgabe: ['16'], meldung: "NameError: name 'ergebnis' is not defined" },
   B: { zeilen: [1, 5, 6, 2, 3, 7, 8], ausgabe: ['5', '10'], meldung: '' }
 };
-const PYTHON_KETTE = {
-  5: { zeilen: [1, 7, 13, 8, 2, 5, 11], ausgabe: ['Ben'] },
-  7: { zeilen: [1, 7, 13, 8, 2, 5, 11], ausgabe: ['Ben'] },
-  8: { zeilen: [1, 7, 13, 8, 2, 3, 9], ausgabe: ['Anna'] },
-  10: { zeilen: [1, 7, 13, 8, 2, 3, 9], ausgabe: ['Anna'] }
-};
-/* Die Zeile des Aufrufs (5 bei A, 6 bei B, 13 bei der Kette) kommt nach der Rückkehr der Funktion noch einmal vor; alle anderen Zeilen nicht doppelt hintereinander */
+/* Die Zeile des Aufrufs (5 bei A, 6 bei B) kommt nach der Rückkehr der Funktion noch einmal vor; alle anderen Zeilen nicht doppelt hintereinander */
 const ohneRueckkehr = (zeilen) => zeilen.filter((z, i) => !(i > 0 && z === zeilen[i - 1]));
 
 /* ── umwandler ────────────────────────────────────────────── */
@@ -166,75 +160,5 @@ test('raeume: alle Sätze ohne Gedankenstrich und Emoji, jede Zeilennummer gibt 
       assert.ok(!/Pause/.test(st.satz));
     }
     prog.forEach((z) => keinStrich(z.text));
-  }
-});
-
-/* ── kette ────────────────────────────────────────────────── */
-test('kette: Summe 7, acht Schritte, höchstens drei Kästen übereinander, die Rechnung 7 % 2', () => {
-  assert.deepEqual(V8.KETTE_SUMMEN, [5, 7, 8, 10]);
-  const s = V8.ketteSchritte(7);
-  assert.equal(s.length, 8);
-  assert.deepEqual(s.map((x) => x.zeile), [1, 7, 13, 8, 2, 5, 11, 13]);
-  assert.deepEqual(ohneRueckkehr(s.map((x) => x.zeile)), [1, 7, 13, 8, 2, 5, 11, 13]);
-  assert.deepEqual(V8.ketteProgramm(7).map((z) => z.text), [
-    'def ist_gerade(n):', 'if n % 2 == 0:', 'return True', 'else:', 'return False', '', 'def sieger(summe):', 'if ist_gerade(summe):', 'return "Anna"', 'else:', 'return "Ben"', '', 'print(sieger(7))'
-  ]);
-  const k0 = V8.ketteStand(7, 0);
-  assert.deepEqual(k0.stapel, [], 'am Anfang ist der Stapel leer');
-  assert.deepEqual(k0.ausgabe, []);
-  assert.equal(k0.pfeil, null);
-  assert.deepEqual(k0.grau, [], 'am Anfang ist keine Zeile grau');
-  assert.deepEqual(V8.ketteStand(7, 3).stapel.map((k) => k.titel), ['Hauptprogramm', 'sieger']);
-  assert.deepEqual(V8.ketteStand(7, 3).stapel[1].vars, [['summe', '7']]);
-  const k4 = V8.ketteStand(7, 4);
-  assert.deepEqual(k4.stapel.map((k) => k.titel), ['Hauptprogramm', 'sieger', 'ist_gerade']);
-  assert.deepEqual(k4.stapel[2].vars, [['n', '7']]);
-  assert.equal(V8.maxKaesten(s), 3, 'auf dem Höhepunkt stehen drei Kästen');
-  const k5 = V8.ketteStand(7, 5);
-  assert.equal(k5.stapel[2].rechnung, '7 % 2 ist 1. Der Rest ist nicht 0.');
-  assert.equal(k5.satz, 'Zeile 2: 7 % 2 ist 1. Der Rest ist nicht 0. Die Bedingung ergibt False.');
-  const k6 = V8.ketteStand(7, 6);
-  assert.deepEqual(k6.stapel.map((k) => k.titel), ['Hauptprogramm', 'sieger'], 'ist_gerade ist fertig, bevor sieger weitermacht');
-  assert.equal(k6.pfeil, 'False');
-  assert.equal(k6.aktiv, 5);
-  const k7 = V8.ketteStand(7, 7);
-  assert.deepEqual(k7.stapel.map((k) => k.titel), ['Hauptprogramm']);
-  assert.equal(k7.pfeil, '"Ben"');
-  assert.equal(k7.aktiv, 11);
-  assert.deepEqual(k7.ausgabe, []);
-  const k8 = V8.ketteStand(7, 8);
-  assert.deepEqual(k8.ausgabe, ['Ben']);
-  assert.equal(k8.fertig, true);
-  assert.deepEqual(k8.grau, [3, 9], 'am Ende sind die zwei Zeilen grau, die nicht gelaufen sind');
-});
-
-test('kette: alle vier Summen stimmen mit Python überein (Zeilen, Ausgabe, Rest)', () => {
-  const rest = { 5: 1, 7: 1, 8: 0, 10: 0 };
-  for (const n of V8.KETTE_SUMMEN) {
-    const s = V8.ketteSchritte(n), erw = PYTHON_KETTE[n];
-    assert.deepEqual(ohneRueckkehr(s.map((x) => x.zeile)).slice(0, 7), erw.zeilen, `Zeilen für ${n}`);
-    assert.equal(s.length, 8);
-    assert.equal(s[7].zeile, 13, 'die letzte Zeile ist wieder der Aufruf mit print');
-    assert.deepEqual(V8.ketteStand(n, 8).ausgabe, erw.ausgabe, `Ausgabe für ${n}`);
-    assert.equal(V8.maxKaesten(s), 3, `drei Kästen bei ${n}`);
-    assert.equal(s[4].rechnung, `${n} % 2 ist ${rest[n]}. ${rest[n] === 0 ? 'Der Rest ist 0, der Vergleich mit 0 stimmt.' : 'Der Rest ist nicht 0.'}`);
-    assert.equal(n % 2, rest[n]);
-    assert.equal(V8.ketteProgramm(n)[12].text, `print(sieger(${n}))`);
-  }
-  assert.equal(V8.ketteSchritte(10)[4].satz, 'Zeile 2: 10 % 2 ist 0. Der Rest ist 0, der Vergleich mit 0 stimmt. Die Bedingung ergibt True.');
-  assert.equal(V8.ketteStand(10, 6).pfeil, 'True');
-  assert.equal(V8.ketteStand(10, 7).pfeil, '"Anna"');
-  assert.deepEqual(V8.ketteStand(10, 8).grau, [5, 11]);
-  assert.deepEqual(V8.ketteStand(8, 8).grau, [5, 11]);
-  assert.deepEqual(V8.ketteStand(5, 8).grau, [3, 9]);
-});
-
-test('kette: Sätze ohne Gedankenstrich und Emoji, vor dem Ende steht das Wort „Anna“ oder „Ben“ nicht als Ausgabe', () => {
-  for (const n of V8.KETTE_SUMMEN) {
-    const s = V8.ketteSchritte(n), prog = V8.ketteProgramm(n);
-    s.forEach((st) => { keinStrich(st.satz); keineEmojis(st.satz); assert.ok(prog[st.zeile - 1].ausf); });
-    for (let p = 0; p < 7; p++) assert.deepEqual(V8.ketteStand(n, p).ausgabe, [], `bis Schritt ${p} keine Ausgabe`);
-    /* Die Anzahl der Kästen (die Antwort der Vermutung) steht in keinem Satz */
-    s.forEach((st) => assert.ok(!/drei|3 Kästen|übereinander/.test(st.satz)));
   }
 });

@@ -1,5 +1,5 @@
 /* =============================================================
-   pruefe-v12.mjs – Bedienung der Bausteine bytewerk, bestwert und fach im Browser (Termin 12)
+   pruefe-v12.mjs – Bausteine bytewerk, bestwert und fach, die Aufgabenliste und die 3D-Aufgabe im Browser (Termin 12)
    Aufruf:  node skripte/pruefe-v12.mjs [Ausgabeordner, Standard: dist]   (erst bauen)
    Startet einen kleinen statischen Server, kein Emulator nötig. Chromium, 1440×900.
    Die Lerneinheit wird im Ordner lektionen/ gesucht (Datei beginnt mit v12-, ist nicht das Labor).
@@ -7,7 +7,8 @@
    XOR gleich 0000 0000, Ergebnis folgt den Schaltern), Bestwert merken (Ausgangszustand mit Startwert 1000, leere Tabelle, ohne Verlauf;
    Startwert 1000 gibt 6, 4, 4; Startwert 0 gibt 0, 0, 0; Versuche einstellbar, gespielte Runden gesperrt, nach drei Runden gesperrt;
    Von vorn), Liste mit Fächern (Ausgangszustand ohne Nummern und ohne Länge, Lesen von Fach 1 gibt 3, danach die Nummern 0 bis 3,
-   Ändern, len, IndexError wörtlich, negative Nummern und Text abgelehnt, Von vorn), kein Gedankenstrich, keine Skriptfehler.
+   Ändern, len, IndexError wörtlich, negative Nummern und Text abgelehnt, Von vorn), die Buchse in 3D, die Kette „Meinen Code laden“
+   von Termin 10 bis „Noch einmal und Bestwert“, kein Gedankenstrich, keine Skriptfehler.
    ============================================================= */
 import http from 'node:http';
 import fs from 'node:fs';
@@ -21,7 +22,7 @@ if (!fs.existsSync(WURZEL)) { console.error('Ausgabeordner fehlt: ' + WURZEL); p
 const SEITEN = path.join(WURZEL, 'lektionen');
 const seite = fs.existsSync(SEITEN) ? fs.readdirSync(SEITEN).find((n) => /^v12-.*\.html$/.test(n) && !/labor/.test(n)) : null;
 if (!seite) { console.error('Lerneinheit von Termin 12 nicht gefunden in ' + SEITEN); process.exit(2); }
-const TYPEN = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' };
+const TYPEN = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.py': 'text/plain; charset=utf-8' };
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]);
   if (p.endsWith('/')) p += 'index.html';
@@ -39,7 +40,7 @@ function pruefe(b, text, info) {
   (b ? ok : fehler).push(z);
   console.log((b ? '  ok      ' : '  FEHLER  ') + z);
 }
-const browser = await chromium.launch();
+const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'msedge' }));
 try {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'de-DE', serviceWorkers: 'block', reducedMotion: 'no-preference' });
   const p = await ctx.newPage();
@@ -184,6 +185,53 @@ try {
   await f.getByRole('button', { name: 'Von vorn' }).click();
   pruefe(await nummern() === '' && (await liste(f.locator('.v12-fach__wert'))).join(',') === '7,3,9,4' && !/len\(punkte\)/.test(await text(f)) && await aus.evaluate((e) => e.classList.contains('is-leer')), '„Von vorn“ stellt den Ausgangszustand wieder her');
   pruefe(!/[–—]/.test(await text(f)), 'kein Gedankenstrich im Baustein');
+
+  console.log('\n== Aufgabenliste');
+  const LABOR = BASIS + '/lektionen/v12-labor.html#';
+  const INHALT = path.resolve(HIER, '..', 'inhalte', 'v12', 'labor');
+  for (const id of ['a-grenze', 't-3', 'a-liste', 't-4', 'a-buchse', 'a-plan', 'a-haupt', 'roboter-1', 'roboter-2']) {
+    await p.goto(LABOR + id);
+    await p.locator('#' + id).waitFor({ state: 'visible', timeout: 30000 });
+    pruefe(await p.locator('#' + id + ' .a-task').count() === 1, id + ': Station mit genau einer Aufgabe');
+  }
+
+  console.log('\n== 3D: Buchse');
+  /* eigene Seite, damit nichts vom Durchblättern stehen bleibt */
+  const q = await ctx.newPage();
+  q.on('pageerror', (e) => probleme.push(String(e.message || e)));
+  await q.goto(LABOR + 'a-buchse');
+  const d1 = q.locator('.a-task[data-id="d-1"]');
+  await d1.locator('.cm-editor').waitFor({ timeout: 30000 });
+  await q.evaluate((c) => window.KursEditor.setValue(document.querySelector('.a-task[data-id="d-1"] textarea'), c), fs.readFileSync(path.join(INHALT, 'd-1.solution.py'), 'utf8'));
+  await d1.getByRole('button', { name: 'Ausführen', exact: true }).click();
+  await d1.locator('input:visible').first().waitFor({ timeout: 120000 });
+  await q.waitForTimeout(300);
+  await q.keyboard.type('45'); await q.keyboard.press('Enter');
+  await d1.locator('.v3d__info').waitFor({ timeout: 120000 });
+  pruefe(/60/.test(await text(d1.locator('.v3d__info'))), 'd-1: die Buchse mit 45 mm Bohrung wird gezeigt', await text(d1.locator('.v3d__info')));
+  const pruefen = d1.getByRole('button', { name: 'Prüfen', exact: true });
+  await pruefen.click();
+  await q.waitForFunction(() => /bestanden|gelöst|geschafft/i.test(document.querySelector('.a-task[data-id="d-1"] .a-results, .a-task[data-id="d-1"] .a-banner')?.innerText || ''), null, { timeout: 120000 }).catch(() => {});
+  const erg = await d1.locator('.a-results, .a-banner').first().innerText();
+  pruefe(/bestanden|gelöst|geschafft/i.test(erg) && !/Fehler/.test(erg), 'd-1: die Musterlösung besteht im Browser', erg.slice(0, 200));
+
+  console.log('\n== Kette „Meinen Code laden“');
+  /* Code aus Termin 10 landet in „Begrenzte Versuche“, der von dort in „Noch einmal und Bestwert“ */
+  const setze = (id, c) => q.evaluate(([i, x]) => window.KursEditor.setValue(document.querySelector(`.a-task[data-id="${i}"] textarea`), x), [id, c]);
+  const lies = (id) => q.evaluate((i) => window.KursEditor.getValue(document.querySelector(`.a-task[data-id="${i}"] textarea`)), id);
+  await q.goto(BASIS + '/lektionen/v10-labor.html#a-stufe4');
+  await q.locator('.a-task[data-id="w-stufe4"] .cm-editor').first().waitFor({ state: 'attached', timeout: 30000 });
+  await setze('w-stufe4', '# Spiel aus Termin 10\n');
+  await q.waitForTimeout(1500);
+  for (const [station, id, davor] of [['a-grenze', 'w-grenze', '# Spiel aus Termin 10'], ['a-haupt', 'w-haupt', '# Spiel mit Grenze']]) {
+    await q.goto(BASIS + '/lektionen/v12-labor.html?s=' + station + '#' + station);
+    const a = q.locator(`.a-task[data-id="${id}"]`);
+    await a.locator('.cm-editor').waitFor({ timeout: 30000 });
+    await a.getByRole('button', { name: 'Meinen Code laden', exact: true }).click();
+    pruefe((await lies(id)).trim() === davor, id + ': der Code der Vorstufe wird geladen', (await lies(id)).slice(0, 60));
+    await setze(id, '# Spiel mit Grenze\n');
+    await q.waitForTimeout(1500);
+  }
 
   pruefe(probleme.length === 0, 'keine Skriptfehler', probleme.slice(0, 3));
 } finally { await browser.close(); server.close(); }

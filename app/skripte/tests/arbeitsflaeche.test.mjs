@@ -18,17 +18,15 @@ const LABOR_JS = lies(SITE, 'assets', 'js', 'labor.js');
 const LABOR_CSS = lies(SITE, 'assets', 'css', 'labor.css');
 const SHELL_CSS = lies(PUBLIC_APP, 'shell.css');
 
-const TASCHE = '<Station id="a-w" titel="Werkzeug" teil="A">\n\n<Werkzeugkasten>\n\n</Werkzeugkasten>\n\n</Station>\n\n';
-const STATION = '<Station id="a-1" titel="Plan" teil="A" sterne="1">\n\n<Aufgabe art="code" id="w-1" titel="Plan">\n\n</Aufgabe>\n\n</Station>\n\n'
-  + '<Station id="t-1" titel="Training" teil="B" sterne="2">\n\n<Aufgabe art="code" id="tr-1" titel="Training">\n\n</Aufgabe>\n\n</Station>\n\n';
+const STATIONEN = [1, 2].map((n) => `<Station id="p-${n}" titel="Plan ${n}" sterne="1">\n\n<Aufgabe art="code" id="w-${n}">\n\n</Aufgabe>\n\n</Station>\n\n`).join('');
 
 test('Labor: Aufgabenliste als Überlagerung und Mitte, keine festen Seitenspalten', () => {
-  const dom = parse(mdxZuHtml('<Labor nr="V99" name="Termin 99" lerneinheit="x.html">\n\n' + TASCHE + STATION + '</Labor>\n'));
+  const dom = parse(mdxZuHtml('<Labor nr="V99" name="Termin 99" lerneinheit="x.html">\n\n' + STATIONEN + '</Labor>\n'));
   assert.ok(dom.querySelector('.lab > nav.lab__list#lab-liste .lab__zu[data-lab-zu]'), 'Liste mit Schließen-Knopf');
   assert.ok(dom.querySelector('.lab > nav.lab__list [data-lab-items]'));
   assert.ok(dom.querySelector('.lab > main#inhalt.lab__main'));
   for (const s of ['[data-library-dock]', '.lab__dock', '.lab__select', '.lab__fold']) assert.equal(dom.querySelector(s), null, s);
-  assert.equal(dom.querySelectorAll('section.l-task').length, 3);
+  assert.equal(dom.querySelectorAll('section.l-task').length, 2);
 });
 
 test('Kopfzeile: alles, was labor.js und shell.js bedienen, ist vorhanden', () => {
@@ -50,11 +48,10 @@ test('Layout: Terminseiten als Arbeitsfläche, sichere Ränder', () => {
   assert.match(LABOR_CSS, /env\(safe-area-inset-bottom/);
 });
 
-test('Arbeitsfläche: Feld mindestens 16 px, Teiler rastet bei 0, 40 und 60 Prozent, Gruppen ohne Teil A und B', () => {
+test('Arbeitsfläche: Feld mindestens 16 px, Teiler rastet bei 0, 40 und 60 Prozent, die Liste hat keine Gruppen', () => {
   assert.match(LABOR_CSS, /\.lab textarea[^{]*\{ font-size: max\(16px, 1em\); \}/);
   assert.match(LABOR_JS, /RASTEN = \[0, 40, 60\]/);
-  for (const wort of ["'Im Termin'", "'Zu Hause weiter'", "'Extra'"]) assert.ok(LABOR_JS.includes(wort), wort);
-  assert.doesNotMatch(LABOR_JS, /['"](Teil [AB]|Training|Knobelaufgaben ansehen)/);
+  assert.doesNotMatch(LABOR_JS + LABOR_CSS, /lab__group|knobel|Im Termin|Zu Hause|freiwillig/i);
 });
 
 test('Theorie und Beamer: Abschnittsliste im Kopf, Beamer-Modus auf Terminseiten eingebunden', () => {

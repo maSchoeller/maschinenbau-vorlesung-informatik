@@ -18,28 +18,6 @@ def test_ohne_abbruch():
             lauf.fehler("Das Programm rechnet mit Text statt mit einer Zahl.", tipp="lies() liefert Text. Mach mit int(...) eine Zahl daraus.")
     pruefe_ohne_abbruch()
 
-def _funktion():
-    # Nur die Funktion aus dem Programm nehmen, ohne die Fahrt.
-    import ast
-    import roboter
-    teile = [k for k in ast.parse(roboter._pruefung.quelle).body
-             if isinstance(k, ast.FunctionDef) and k.name == "ist_gerade"]
-    if not teile:
-        fehler("Funktion ist_gerade fehlt", tipp="Steht def ist_gerade(zahl): im Programm?")
-    raum = {}
-    exec(compile(ast.Module(body=teile, type_ignores=[]), "<funktion>", "exec"), raum)
-    return raum["ist_gerade"]
-
-def test_ist_gerade():
-    """ist_gerade(zahl) antwortet mit True oder False"""
-    ist_gerade = _funktion()
-    for zahl, soll in ((8, True), (7, False), (0, True), (44, True), (13, False)):
-        antwort = ist_gerade(zahl)
-        if antwort is None:
-            fehler("ist_gerade(%d) gibt nichts zurück" % zahl, tipp="print zeigt nur an. Die Funktion braucht return.")
-        if antwort is not soll:
-            fehler("ist_gerade(%d) gibt %r statt %s" % (zahl, antwort, soll))
-
 def test_sortiert():
     """Pakete mit gerader Zahl liegen oben, die anderen noch im Gang"""
     pruefe_ohne_abbruch()

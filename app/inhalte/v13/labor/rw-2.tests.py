@@ -1,9 +1,9 @@
 def test_paket():
-    """Der Roboter hat am Ende das Paket"""
+    """Das Paket ist am Ende beim Startfeld: im Greifer oder dort abgelegt"""
     pruefe_ohne_abbruch()
     for lauf in fahrten():
-        if not lauf.traegt:
-            lauf.fehler("Der Roboter trägt am Ende kein Paket.", tipp="Fahr den Schildern nach, bis paket_da() True ist, und nimm das Paket.")
+        if not lauf.traegt and lauf.start.start[:2] not in lauf.pakete:
+            lauf.fehler("Der Roboter hat das Paket nicht zum Startfeld gebracht.", tipp="Fahr den Schildern nach, bis paket_da() True ist, und nimm das Paket.")
 
 def test_start():
     """Am Ende steht er wieder auf seinem Startfeld"""

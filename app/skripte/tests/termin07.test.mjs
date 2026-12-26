@@ -18,28 +18,44 @@ const daten = (name) => JSON.parse(lies(path.join(ordner, 'lerneinheit', name)))
 const py = ['python', 'python3'].find((c) => spawnSync(c, ['--version']).status === 0);
 const python = (code) => spawnSync(py, ['-I', '-X', 'utf8', '-'], { input: code, encoding: 'utf8' }).stdout.trim().replace(/\r/g, '');
 
-test('Termin 07: Stationen in der Reihenfolge des Feinentwurfs, neun gezählte Aufgaben, fünf Extra', () => {
-  const stationen = [...labor.matchAll(/<(Station|Extra) id="([^"]+)"[^>]*?>/g)];
-  assert.deepEqual(stationen.map((m) => m[2]), ['a-auftakt', 'a-def', 'a-dreh', 'a-param', 'a-gehe', 'a-return', 'a-luecken', 'a-eigene', 'a-check', 'a-ablauf', 'h-zeit', 't-3', 'a-hin-zurueck', 't-6', 't-7', 'kn-1', 'kn-2']);
-  assert.deepEqual(stationen.filter((m) => m[1] === 'Extra').map((m) => m[2]), ['a-hin-zurueck', 't-6', 't-7', 'kn-1', 'kn-2']);
+test('Termin 07: zehn Aufgaben in einer Liste, von leicht nach schwer', () => {
+  const stationen = [...labor.matchAll(/<Station id="([^"]+)" titel="[^"]+" sterne="(\d)">([\s\S]*?)<\/Station>/g)];
   const ids = (text) => [...text.matchAll(/<Aufgabe [^>]*id="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(stationen.map((m) => [m[1], ids(m[3]).join(), Number(m[2])]), [
+    ['a-dreh', 'r-1', 1], ['a-gehe', 'r-2', 2], ['a-luecken', 'w-luecken', 1], ['a-ablauf', 'w-trace', 2], ['a-tisch', 'd-1', 2],
+    ['a-angebot', 'p-1', 2], ['a-hantel', 'd-2', 3], ['t-7', 'tr-8', 3], ['roboter-1', 'rw-1', 3], ['roboter-2', 'rw-2', 4]]);
+  assert.equal((labor.match(/<Station /g) || []).length, 10);
+  assert.doesNotMatch(labor, /<(Extra|Knobel|Roboterauftrag|Quiz|Vorhersage|Syntaxkarte)\b/);
   assert.deepEqual(ids(lerneinheit), ['tr-1', 'u-komma']);
-  assert.deepEqual(ids(labor).filter((x) => !/^rw-/.test(x)), ['r-1', 'r-2', 'w-luecken', 'n-1', 'w-trace', 'zeit', 'tr-3', 'w-hin-zurueck', 'tr-6', 'tr-7', 'k-1', 'k-2']);
-  const teil = (id) => /teil="([AB])"/.exec(new RegExp(`<Station id="${id}"[^>]*>`).exec(labor)[0])[1];
-  assert.deepEqual(['a-check', 'a-ablauf', 'h-zeit', 't-3'].map(teil), ['A', 'B', 'B', 'B']);
 });
 
-test('Termin 07, Lernstationen: Vorhersage mit Programm, Syntaxkarte; der Baustein steht dazwischen', () => {
-  assert.doesNotMatch((lerneinheit + labor).split('<Quiz')[0], /nach-antwort/);
-  for (const [id, baustein] of [['a-def', null], ['a-param', 'maschine'], ['a-return', 'maschine']]) {
-    const s = new RegExp(`<Station id="${id}"[^>]*art="lernen"[\\s\\S]*?</Station>`).exec(labor)[0];
-    const stellen = ['<Vorhersage>', baustein ? `<Explorable name="${baustein}"` : '```python\n', '<Syntaxkarte'].map((t) => s.indexOf(t));
-    assert.ok(stellen.every((x) => x > 0) && stellen[0] < stellen[1] && stellen[1] < stellen[2], id + ': ' + stellen);
+test('Termin 07: der neue Stoff steht als „Kurz erklärt“ in der Aufgabe, die ihn braucht', () => {
+  for (const [id, titel, baustein] of [['a-dreh', 'def', null], ['a-gehe', 'Parameter', 'begruessen'], ['a-luecken', 'return', 'quadrat,doppelt'], ['t-7', 'Funktionen im Plan', null]]) {
+    const s = new RegExp(`<Station id="${id}"[\\s\\S]*?</Station>`).exec(labor)[0];
+    const kurz = new RegExp(`<Kurz titel="${titel}">([\\s\\S]*?)</Kurz>`).exec(s);
+    assert.ok(kurz, id);
+    assert.ok(kurz.index < s.indexOf('<Aufgabe'), id + ': Erklärung vor der Aufgabe');
+    assert.ok((kurz[1].match(/^- /gm) || []).length <= 4, id);
+    if (baustein) assert.ok(kurz[1].includes(`data-funktionen="${baustein}"`), id);
   }
-  assert.match(labor, /data-funktionen="begruessen"/);
-  assert.match(labor, /data-funktionen="quadrat,doppelt"/);
+  assert.equal((labor.match(/<Kurz /g) || []).length, 4);
   assert.match(labor, /Unterprogramm: fahr = fahrenheit\(celsius\)/);
   assert.match(labor, /Funktion: fahrenheit\(c\)\ngrad = c \* 9 \/ 5 \+ 32\nRückgabe: grad/);
+});
+
+test('Termin 07: beide 3D-Aufgaben zeigen vorab das Ergebnis', () => {
+  for (const id of ['d-1', 'd-2']) {
+    assert.match(labor, new RegExp(`id="${id}"[^>]*data-files="\\.\\./assets/py/bauteil3d\\.py"[^>]*>[\\s\\S]*?<Zielbild datei="v07-${id}"`));
+    assert.ok(fs.existsSync(path.join(SITE, 'assets', 'img', '3d', `v07-${id}.webp`)), id);
+  }
+});
+
+test('Termin 07: die Zahlen in den Aufträgen stimmen mit der Rechnung', () => {
+  const masse = (d, l) => 3.1416 * d * d / 4 * l / 1000 * 7.85 / 1000;
+  const stahl = 100 * masse(20, 100);
+  assert.ok(labor.includes(`Stahl: ${stahl.toFixed(2)} kg, Material: ${(stahl * 2.4).toFixed(2)} Euro`));
+  assert.ok(labor.includes(`Die Hantel wiegt ${(2 * masse(60, 20) + masse(28, 120)).toFixed(2)} kg`));
+  assert.doesNotMatch(labor, /Rabatt/);
 });
 
 test('Termin 07, Übungen der Theorie: stimmen mit Python überein', { skip: py ? false : 'kein Python' }, () => {
@@ -57,30 +73,20 @@ test('Termin 07, Übungen der Theorie: stimmen mit Python überein', { skip: py 
 });
 
 test('Termin 07, Code der Seiten: Vorhersagen und Quizantworten sind nachgerechnet', { skip: py ? false : 'kein Python' }, () => {
-  assert.equal(python('n=0\nfor i in range(3):\n    for j in range(4):\n        n+=1\nprint(n)'), '12');
-  assert.equal(python('print(list(range(5,1,-1)))'), '[5, 4, 3, 2]');
-  assert.equal(python('z=20\nm=0\nwhile z>5:\n    z-=6\n    m+=1\nprint(m)'), '3');
-  assert.equal(python('print(format(0b1100 ^ 0b1010, "04b"))'), '0110');
-  assert.equal(python('def a(x):\n    return x*2\ndef b(x):\n    print(x*2)\np=a(4)\nq=b(5)\nprint(p,q)'), '10\n8 None');
-  assert.equal(python('def halbe(x):\n    return x / 2\nprint(halbe(6))'), '3.0');
   assert.equal(python('print(2**12-1)'), '4095');
   assert.equal(python('z=0.0\nfor i in range(36000):\n    z+=0.1\nprint(z)\nprint(z==3600)'), '3599.9999999978213\nFalse');
-  for (const [quiz, id, soll] of [['v07-auftakt', 'schleife-in-schleife', '12'], ['v07-auftakt', 'while-zaehler', '3'], ['v07-p', 'datentyp-bestimmen', '3.0'], ['v07-p', 'hin-und-zurueck', 'True']]) {
-    assert.match(new RegExp(`<Quiz id="${quiz}">[\\s\\S]*?</Quiz>`).exec(labor)[0], new RegExp(`<Frage id="${id}"[^>]*antwort="${soll.replace('.', '\\.')}"`), id);
-  }
   assert.match(lerneinheit, /<Frage id="groesste-zahl"[^>]*antwort="4095"/);
 });
 
-test('Termin 07, Quiz: vier, drei und vier Fragen, je genau eine richtige Antwort', () => {
-  const fragen = (text, id) => [...new RegExp(`<Quiz id="${id}">([\\s\\S]*?)</Quiz>`).exec(text)[1].matchAll(/<Frage ([^>]*)>([\s\S]*?)<\/Frage>/g)];
-  const alle = [fragen(labor, 'v07-auftakt'), fragen(labor, 'v07-p'), fragen(lerneinheit, 'v07')];
-  assert.deepEqual(alle.map((f) => f.length), [4, 3, 4]);
-  for (const f of alle.flat()) {
+test('Termin 07, Quiz der Theorie: vier Fragen, je genau eine richtige Antwort', () => {
+  const fragen = [...new RegExp('<Quiz id="v07">([\\s\\S]*?)</Quiz>').exec(lerneinheit)[1].matchAll(/<Frage ([^>]*)>([\s\S]*?)<\/Frage>/g)];
+  assert.equal(fragen.length, 4);
+  for (const f of fragen) {
     assert.match(f[2], /<Erklaerung>/, f[1]);
     if (/typ="mc"/.test(f[1])) assert.equal((f[2].match(/^- \[x\]/gm) || []).length, 1, f[1]);
     assert.ok(!/\d/.test(/titel="([^"]+)"/.exec(f[1])[1]), 'keine Zahl im Titel: ' + f[1]);
   }
-  for (const v of (lerneinheit + labor).matchAll(/<Vorhersage>([\s\S]*?)<\/Vorhersage>/g)) assert.equal((v[1].match(/^- \[x\]/gm) || []).length, 1);
+  for (const v of lerneinheit.matchAll(/<Vorhersage>([\s\S]*?)<\/Vorhersage>/g)) assert.equal((v[1].match(/^- \[x\]/gm) || []).length, 1);
 });
 
 test('Termin 07, Ablaufplan: vier Zeilen je höchstens 30 Wörter, höchstens zwei Streichungen', () => {
@@ -109,11 +115,11 @@ test('Termin 07, Schreibregeln: keine Pausen, alten Wörter, Gedankenstriche; Co
   for (const f of dateien) for (const z of lies(path.join(ordner, 'labor', f)).split('\n')) assert.ok(z.length <= 60 || f.startsWith('w-'), f + ': ' + z);
 });
 
-test('Termin 07: jede Code-Aufgabe hat zwei falsche und eine richtige Zweitfassung', () => {
+test('Termin 07: neue Aufgaben haben drei falsche und zwei richtige Zweitfassungen', () => {
   const dateien = fs.readdirSync(path.join(ordner, 'labor'));
-  for (const id of ['r-1', 'r-2', 'n-1', 'zeit', 'tr-3', 'w-hin-zurueck', 'tr-6', 'tr-7', 'k-1', 'k-2']) {
-    assert.ok(dateien.filter((f) => f.startsWith(id + '.falsch-')).length >= 2, id);
-    assert.ok(dateien.includes(id + '.variante-1.py'), id);
+  for (const id of ['d-1', 'd-2', 'p-1', 'tr-8']) {
+    assert.ok(dateien.filter((f) => f.startsWith(id + '.falsch-')).length >= 3, id);
+    assert.ok(dateien.filter((f) => f.startsWith(id + '.variante-')).length >= 2, id);
   }
 });
 

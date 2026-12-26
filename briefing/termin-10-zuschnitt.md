@@ -1,5 +1,7 @@
 # Zuschnitt Termin 10 (Entscheidungen vom 2026-11-27 eingearbeitet)
 
+**Überholt seit 25.12.2026:** Für die Aufgaben auf „Programmieren“ gilt [aufgaben-konzept.md](aufgaben-konzept.md): eine Liste, 9 oder 10 Aufgaben. Die Theorieteile unten gelten weiter.
+
 Aufbau und Ton wie `briefing/termin-07-zuschnitt.md`. Grundlage ist `briefing/termin-08-10-konzept.md` mit den Entscheidungen des Dozenten vom 2026-11-27. Termin 10 ist der **letzte Termin des 1. Semesters**; danach folgt die Praxisphase, Termin 11 beginnt mit den Auffrischern (T7, P6). Das Zahlenraten läuft über Termin 09 und 10: Stufe 1 steht in `briefing/termin-09-zuschnitt.md`, die Stufen 2 bis 4 hier. Alle Zahlen, Programme, Ausgaben, Fehlermeldungen und Testdaten sind mit Python 3.13 nachgerechnet (Pyodide 0.26.4 ist Python 3.12; die genannten Meldungen sind in beiden gleich). Die 6 offenen Fragen sind beantwortet und eingearbeitet (Liste „Entscheidungen des Dozenten“ am Ende).
 
 ## Aufteilung

@@ -1,4 +1,4 @@
-# Geprüft werden je Zeile Erwachsene und Kinder, die Anzahl und die Kombination mit den meisten Personen, nicht der genaue Satz.
+# Geprüft werden je Zeile Erwachsene, Kinder und Preis, wenn er dasteht, die Anzahl und die Kombination mit den meisten Personen, nicht der genaue Satz.
 
 def _soll(budget):
     liste = []
@@ -10,29 +10,40 @@ def _soll(budget):
 
 def _pruefe(budget):
     soll = _soll(budget)
-    zeilen_ = zeilen(run_program([str(budget)]))
-    ist = []
-    for z in zeilen_:
-        zs = zahlen(z)
-        if len(zs) >= 2 and not enthaelt(z, "Möglichkeiten") and not enthaelt(z, "Personen"):
-            ist.append([int(zs[0]), int(zs[1])])
+    text = run_program([str(budget)])
+    alle = [z for z in zeilen(text[run_program.__globals__.get("_NACH_EINGABE", [0])[0]:]) if zahlen(z)]
+    letzte = alle[-1] if alle else ""
+    # Die Zeile mit der Anzahl trennt die Kombinationen davor von der größten danach.
+    stellen = [i for i, z in enumerate(alle) if enthaelt(z, ("Möglichkeit", "Anzahl"))]
+    if not stellen:
+        fehler("Die Zeile mit der Anzahl fehlt", ausgabe=letzte, tipp="Zum Beispiel Möglichkeiten: %s" % len(soll))
+    if len(stellen) > 1:
+        fehler("Die Anzahl erscheint %s-mal statt einmal" % len(stellen), ausgabe=alle[stellen[0]], tipp="Gib sie erst nach beiden Schleifen aus.")
+    vorher, anzahl, danach = alle[:stellen[0]], alle[stellen[0]], alle[stellen[0] + 1:]
+    paare = [z for z in vorher if len(zahlen(z)) >= 2]
+    ist = [[int(x) for x in zahlen(z)[:2]] for z in paare]
     if ist != soll:
-        fehler("%s passende Kombinationen erwartet, %s ausgegeben oder falsche Reihenfolge" % (len(soll), len(ist)),
-               ausgabe=zeilen_[-1] if zeilen_ else "",
-               tipp="Je Zeile erst Erwachsene, dann Kinder. Außen Erwachsene von 1 bis 5, innen Kinder von 0 bis 5.")
-    anzahl = [zahlen(z) for z in zeilen_ if enthaelt(z, "Möglichkeiten")]
-    if not anzahl or not anzahl[-1] or int(anzahl[-1][-1]) != len(soll):
-        fehler("Zeile mit Möglichkeiten: %s erwartet" % len(soll), ausgabe=zeilen_[-1] if zeilen_ else "")
+        if sorted(ist) == sorted(soll):
+            fehler("Die Reihenfolge der Kombinationen stimmt nicht", ausgabe=paare[1] if len(paare) > 1 else letzte,
+                   tipp="Erst alle mit 1 Erwachsenen, dann alle mit 2. In jeder Zeile stehen zuerst die Erwachsenen.")
+        fehler("%s passende Kombinationen erwartet, %s ausgegeben" % (len(soll), len(ist)) if len(ist) != len(soll) else "Nicht alle Kombinationen stimmen",
+               ausgabe=paare[-1] if paare else letzte,
+               tipp="1 bis 5 Erwachsene, 0 bis 5 Kinder. In jeder Zeile stehen zuerst die Erwachsenen.")
+    for z, (e, k) in zip(paare, soll):
+        if len(zahlen(z)) > 2 and e * 9 + k * 4 not in zahlen(z)[2:]:
+            fehler("Der Preis stimmt nicht, es sind %s Euro" % (e * 9 + k * 4), ausgabe=z)
+    if len(soll) not in zahlen(anzahl):
+        fehler("%s Möglichkeiten erwartet" % len(soll), ausgabe=anzahl)
     if not soll:
+        if danach:
+            fehler("Nach der Anzahl kommt hier nichts mehr", ausgabe=danach[-1], tipp="Passt keine Kombination, gibt es auch keine mit den meisten Personen.")
         return
     bestes = soll[0]
     for p in soll:
         if p[0] + p[1] > bestes[0] + bestes[1]:
             bestes = p
-    meiste = [zahlen(z) for z in zeilen_ if enthaelt(z, "Personen")]
-    if not meiste or [int(x) for x in meiste[-1][:2]] != bestes:
-        fehler("Meiste Personen: %s Erwachsene, %s Kinder erwartet" % (bestes[0], bestes[1]),
-               ausgabe=zeilen_[-1] if zeilen_ else "",
+    if not danach or [int(x) for x in zahlen(danach[-1])[:2]] != bestes:
+        fehler("Meiste Personen: %s Erwachsene, %s Kinder erwartet" % (bestes[0], bestes[1]), ausgabe=letzte,
                tipp="Bei gleich vielen Personen zählt die zuerst gefundene Kombination.")
 
 def test_grenzfall_passt_genau():
@@ -54,3 +65,7 @@ def test_nur_eine():
 def test_nichts():
     """Grenzfall 8 Euro: 0 Möglichkeiten"""
     _pruefe(8)
+
+def test_grenzfall_alle():
+    """65 Euro: alle 30 Kombinationen passen, auch 5 Erwachsene mit 5 Kindern"""
+    _pruefe(65)

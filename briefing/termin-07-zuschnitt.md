@@ -1,5 +1,7 @@
 # Zuschnitt Termin 07 (Entwurf zur Bestätigung)
 
+**Überholt seit 25.12.2026:** Für die Aufgaben auf „Programmieren“ gilt [aufgaben-konzept.md](aufgaben-konzept.md): eine Liste, 9 oder 10 Aufgaben. Die Theorieteile unten gelten weiter.
+
 Aufbau und Ton wie `briefing/termin-05-zuschnitt.md`. Grundlage ist `briefing/termin-06-07-konzept.md` mit den Entscheidungen des Dozenten vom 2026-11-27: Zweierkomplement nur als Idee ohne Umrechnen, Kommazahlen mit `round(x, 2)` vergleichen und Testdaten ohne 5 an der Rundungsstelle, `def` ohne und mit Parameter, dann `return` und `print` gegen `return`, `str`, `bool`, Umwandlung und `TypeError` erst in Termin 08. Alle Zahlen, Programme, Ausgaben, Fehlermeldungen und Testdaten sind mit Python 3.13 nachgerechnet (Pyodide 0.26.4 ist Python 3.12; die genannten Meldungen sind in beiden gleich). Wo dieses Papier „zu bestätigen“ sagt, liegt die Entscheidung beim Dozenten (Liste am Ende, höchstens 6 Fragen).
 
 ## Aufteilung

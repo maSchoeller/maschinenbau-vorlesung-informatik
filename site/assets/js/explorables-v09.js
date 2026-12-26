@@ -7,7 +7,6 @@
                                  langes Programm mit drei Gruppen, „Zerlegen“ bildet die Funktionen preis_von und antwort,
                                  „Beide laufen lassen“ zeigt unter beiden Fassungen die Ausgabe, beim zerlegten Programm die nächste Zeile
      data-explorable="zufall"    „Würfelbecher“: random.randint(1, 6) einmal oder 60-mal, je Augenzahl ein Zähler
-     data-explorable="tipp"      „Zahl erraten“: ein Tipp von 1 bis 100, Antwort „Zu klein“, „Zu groß“ oder „Richtig!“
      data-explorable="spielzeug" „Spielzeug-Rechner“: vier Zellen A bis D, Rechenplatz, vier Befehle (LADE, ADDIERE, SPEICHERE, STOPP),
                                  zwei feste Programme, Knöpfe „Ein Takt“, „Ein Befehl“, „Von vorn“, drei Lämpchen für holen, entschlüsseln, ausführen
    Eigenständig wie alle explorables-vNN.js: keine Bibliothek, Texte per textContent.
@@ -251,7 +250,7 @@
     return z.id === 'beispiel' ? 'Das Programm hat C aus A und B berechnet, so wie die Python-Zeile c = a + b.' : 'Das Programm ist zu Ende.';
   }
 
-  /* ── Rechenkern: zufall und tipp ──────────────────────────── */
+  /* ── Rechenkern: zufall ──────────────────────────── */
   /* rand() liefert eine Zahl von 0 bis unter 1, wie Math.random */
   function ganz(a, b, rand) { return a + Math.floor(rand() * (b - a + 1)); }
   function startWuerfel() { return { letzter: null, anzahl: 0, zaehler: [0, 0, 0, 0, 0, 0] }; }
@@ -260,8 +259,6 @@
     for (var i = 0; i < mal; i++) { n.letzter = ganz(1, 6, rand); n.zaehler[n.letzter - 1]++; n.anzahl++; }
     return n;
   }
-  function tippText(geraten, geheim) { return geraten < geheim ? 'Zu klein' : geraten > geheim ? 'Zu groß' : 'Richtig!'; }
-  function tippGueltig(text) { return /^\s*\d{1,3}\s*$/.test(text) && Number(text) >= 1 && Number(text) <= 100; }
 
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
@@ -270,7 +267,7 @@
       GRUPPEN: GRUPPEN, GRUPPEN_KURZ: GRUPPEN_KURZ, LANG: LANG, ZERLEGT: ZERLEGT, TEIL_NAMEN: TEIL_NAMEN, GETRAENKE: GETRAENKE, GELD_WERTE: GELD_WERTE,
       pyFloat: pyFloat, anzahlCode: anzahlCode, hauptZeilen: hauptZeilen, einr: einr, codeText: codeText,
       ausgabeLang: ausgabeLang, ausgabeZerlegt: ausgabeZerlegt, ablauf: ablauf, satzAblauf: satzAblauf, geldText: geldText, eingabeText: eingabeText,
-      ganz: ganz, startWuerfel: startWuerfel, wuerfle: wuerfle, tippText: tippText, tippGueltig: tippGueltig,
+      ganz: ganz, startWuerfel: startWuerfel, wuerfle: wuerfle,
       ZELLEN: ZELLEN, LAMPEN: LAMPEN, PROGRAMME: PROGRAMME, PROGRAMM_IDS: PROGRAMM_IDS, TAKTE_PRO_BEFEHL: TAKTE_PRO_BEFEHL,
       neuSpielzeug: neuSpielzeug, bedeutung: bedeutung, takt: takt, befehl: befehl, laufen: laufen, schlussSatz: schlussSatz
     };
@@ -585,42 +582,8 @@
     ].forEach(function (x) { host.appendChild(x); });
   }
 
-  /* ── tipp ─────────────────────────────────────────────────── */
-  function initTipp(host) {
-    var id = 'v09-tipp-' + (++nr);
-    var geheim = ganz(1, 100, Math.random), tipps = [];
-    host.textContent = '';
-    var feld = el('input', { id: id, class: 'b-feld b-feld--zahl', type: 'text', inputmode: 'numeric', autocomplete: 'off', maxlength: '3' });
-    var los = aktion('Tippen', true), neu = aktion('Neue Zahl');
-    var sag = sagEl('v09-satz');
-    var liste = el('p', { class: 'b-klein v09-verlauf', tabindex: '0' });
-    function zeige(text, falsch) {
-      sag.textContent = text;
-      sag.classList.toggle('v09-meldung', !!falsch);
-      liste.textContent = tipps.length ? 'Tipps (' + tipps.length + '): ' + tipps.join(', ') : 'Noch kein Tipp.';
-      liste.scrollTop = liste.scrollHeight;
-    }
-    function tippe() {
-      if (!tippGueltig(feld.value)) { feld.setAttribute('aria-invalid', 'true'); zeige('Tipp eine ganze Zahl von 1 bis 100.', true); return; }
-      feld.removeAttribute('aria-invalid');
-      var t = Number(feld.value);
-      tipps.push(t);
-      zeige(t + ': ' + tippText(t, geheim));
-      feld.select();
-    }
-    klick(los, tippe);
-    feld.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); tippe(); } });
-    feld.addEventListener('input', function () { feld.removeAttribute('aria-invalid'); sag.classList.remove('v09-meldung'); });
-    klick(neu, function () { geheim = ganz(1, 100, Math.random); tipps = []; feld.value = ''; feld.removeAttribute('aria-invalid'); zeige('Eine neue Zahl steht fest.'); });
-    zeige('Die Zahl steht fest. Was tippst du?');
-    [
-      el('div', { class: 'b-reihe' }, [el('div', { class: 'b-angabe' }, [el('label', { for: id, text: 'Dein Tipp' }), feld]), liste]),
-      fuss(sag, [los, neu])
-    ].forEach(function (x) { host.appendChild(x); });
-  }
-
   function init() {
-    var map = { bauteile: initBauteile, zerlegen: initZerlegen, zufall: initZufall, tipp: initTipp, spielzeug: initSpielzeug };
+    var map = { bauteile: initBauteile, zerlegen: initZerlegen, zufall: initZufall, spielzeug: initSpielzeug };
     Object.keys(map).forEach(function (k) {
       Array.prototype.forEach.call(document.querySelectorAll('[data-explorable="' + k + '"]'), function (hostEl) {
         if (hostEl._v09) return;
