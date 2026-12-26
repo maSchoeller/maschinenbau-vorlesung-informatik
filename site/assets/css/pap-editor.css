@@ -20,57 +20,119 @@
 .pap-n.is-gap .pap-t { fill: var(--k-muted); font-style: italic; }
 
 /* ── Editor-Baustein ─────────────────────────────────────────── */
-.ped { display: grid; gap: var(--sp-3); min-width: 0; }
-.ped-bar { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
-.ped-bar__sp { flex: 1 1 0; }
-.ped-zoom { min-width: 44px; min-height: 44px; padding: 4px 10px; font-size: var(--fs-md); }
-.ped-zoomlab { min-width: 3.6em; text-align: center; font-size: var(--fs-sm); color: var(--k-muted); font-variant-numeric: tabular-nums; }
+.ped { container: ped / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); min-width: 0; }
+.ped-bar { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); align-items: center; }
+.ped-bar__gr { display: flex; gap: var(--sp-1); align-items: center; }
+.ped-bar--zoom { flex: none; flex-wrap: nowrap; gap: var(--sp-1); }
+.ped-bar .k-btn { padding-inline: 10px; }
+.ped-bk, .ped-bar .ped-zoom { min-width: 40px; padding-inline: 6px; justify-content: center; }
+.ped-zoom { font-size: var(--fs-md); }
+.ped-bild { width: 22px; height: 22px; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ped-zoomlab { min-width: 3.2em; text-align: center; font-size: var(--fs-sm); color: var(--k-muted); font-variant-numeric: tabular-nums; }
+@media (max-width: 1099px), (pointer: coarse) { .ped-bk, .ped-bar .ped-zoom { min-width: 44px; } }
 
-/* Zeichenfläche: eigener Scrollbereich, Plan in Originalgröße (Zoom über --ped-zoom) */
-.ped-pap { overflow: auto; background: var(--surface); border: 1px solid var(--k-line); border-radius: var(--r-base); padding: var(--sp-2) var(--sp-3) var(--sp-4); max-height: min(78vh, 900px); min-height: 11rem; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
-.ped-pap .pap { width: calc(var(--pap-max, 300px) * var(--ped-zoom, 1)); max-width: none; min-width: 0; margin: 0 auto; }
+/* Symbolleiste: anklicken fügt an der roten Stelle ein, ziehen legt das Symbol dorthin, wo man es loslässt */
+.ped-palette { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
+.ped-kachel { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; max-width: 11rem; min-height: 44px; padding: 2px 10px; font: inherit; font-size: var(--fs-sm); font-weight: 600; line-height: 1.2; text-align: left; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-base); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.ped-kachel > span { max-width: 7.4rem; }
+.ped-kachel:hover { background: var(--flaeche-leise); border-color: var(--linie-feld); }
+.ped-kachel:active { background: var(--red-tint); }
+.ped-kachel:focus-visible { outline: 3px solid var(--k-focus); outline-offset: 1px; }
+/* schmal: Zeichen über dem Namen, damit die Leiste in eine Zeile passt */
+@container ped (max-width: 719px) {
+  .ped-kachel { flex-direction: column; gap: 0; padding: 4px 6px; min-height: 58px; text-align: center; font-size: 13px; }
+  .ped-kachel > .ped-mini { height: 22px; }
+}
+.ped-mini { flex: none; width: 28px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+
+/* Zeichenfläche: feste Höhe, eigener Scrollbereich, Plan in Originalgröße (Zoom über --ped-zoom) */
+.ped-pap { box-sizing: border-box; overflow: auto; background: var(--surface); border: 1px solid var(--k-line); border-radius: var(--r-base); height: clamp(420px, 62vh, 680px); -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.ped-flaeche { position: relative; box-sizing: border-box; width: max-content; min-width: 100%; min-height: 100%; padding: var(--sp-2) var(--sp-3) var(--sp-4); }
+.ped-pap:focus { outline: none; }
+.ped-pap .pap { width: calc(var(--pap-max, 300px) * var(--ped-zoom, 1)); max-width: none; min-width: 0; margin: 0 auto; overflow: visible; user-select: none; -webkit-user-select: none; }
 .ped-plan { margin-top: var(--sp-4); padding-top: var(--sp-2); border-top: 1px dashed var(--k-line); }
 .ped-plan:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 .ped-plan__title, .pap-plan__title { margin: 0 0 var(--sp-1); font-size: var(--fs-sm); font-weight: 600; color: var(--k-muted); text-align: center; }
+/* Unter dem Plan: links die Meldung (fester Platz, nichts springt), rechts der Zoom */
+.ped-fuss { display: flex; gap: var(--sp-3); align-items: center; }
+.ped-melde { flex: 1 1 0; min-width: 0; margin: 0; height: 2.8em; line-height: 1.4; font-size: var(--fs-sm); color: var(--k-muted); overflow: hidden; }
+@container ped (max-width: 719px) { .ped-melde { height: 4.2em; } .ped-zoomlab { display: none; } }   /* schmal: drei Zeilen für die Meldung */
+@container ped (max-width: 479px) { .ped-melde { height: 5.6em; } }
+
+/* Symbole im Plan */
 .pap--edit .pap-n { cursor: pointer; }
 .pap--edit .pap-n:hover .pap-shape { fill: var(--flaeche-grau); }
 .pap--edit .pap-n:focus { outline: none; }
 .pap--edit .pap-n:focus-visible .pap-shape { stroke: var(--k-focus); stroke-width: 4; }
+.pap--edit .pap-n.is-mit .pap-shape { fill: var(--red-tint); }
 .pap--edit .pap-n.is-sel .pap-shape { fill: var(--red-tint); stroke: var(--red); stroke-width: 3.4; }
+.pap--edit .pap-n.is-sel { cursor: grab; touch-action: none; }
 .pap--edit .pap-n.is-sel:focus-visible .pap-shape { stroke: var(--red); stroke-width: 4.6; }
-.pap--edit .pap-n.is-sel.is-gap .pap-shape { stroke-dasharray: 6 4; }
+.pap--edit .pap-n.is-ziel .pap-shape { stroke: var(--red); stroke-width: 4.6; stroke-dasharray: 8 5; }
+.pap--edit .ped-rumpf { fill: var(--flaeche-leise); stroke: var(--k-line); stroke-width: 1; stroke-dasharray: 4 4; }
+.ped-achtung { pointer-events: none; }
+.ped-achtung circle { fill: var(--k-warn-bg); stroke: var(--k-warn-line); stroke-width: 1.6; }
+.ped-achtung path { fill: none; stroke: var(--k-warn); stroke-width: 2.2; stroke-linecap: round; }
 
-/* Einfügemarken: kleines +, Trefferfläche 40 px */
+/* Einfügestellen: kleines +, die Stelle für das nächste Symbol ist rot gefüllt */
 .ped-mark { cursor: pointer; }
 .ped-mark-hit { fill: transparent; stroke: none; }
 .ped-mark-dot { fill: var(--surface); stroke: var(--text-sec); stroke-width: 1.6; }
+.ped-mark--leer .ped-mark-dot { stroke-dasharray: 5 4; }
 .ped-mark-plus { fill: none; stroke: var(--k-muted); stroke-width: 1.9; stroke-linecap: round; }
+.pap .ped-mark-t { font-size: 13px; font-weight: 600; fill: var(--k-muted); }
 .ped-mark:hover .ped-mark-dot { fill: var(--red-tint); stroke: var(--red-dark); }
 .ped-mark:hover .ped-mark-plus { stroke: var(--red-dark); }
+.ped-mark.is-aktiv .ped-mark-dot { fill: var(--red-dark); stroke: var(--red-dark); stroke-dasharray: none; }
+.ped-mark.is-aktiv .ped-mark-plus { stroke: var(--auf-farbe); }
+.pap .ped-mark.is-aktiv .ped-mark-t { fill: var(--auf-farbe); }
 .ped-mark:focus { outline: none; }
 .ped-mark:focus-visible .ped-mark-dot { stroke: var(--k-focus); stroke-width: 3.4; }
 
-/* Bedienfeld */
-.ped-panel { padding: var(--sp-2) 0; }
+/* Text im Symbol bearbeiten */
+.ped-eingabe { position: absolute; z-index: 2; transform: translateY(-50%); box-sizing: border-box; height: 38px; padding: 0 10px; font: inherit; font-size: 16px; text-align: center; color: var(--text); background: var(--surface); border: 2px solid var(--red); border-radius: var(--r-base); box-shadow: 0 4px 16px rgba(0, 0, 0, .18); }
+.ped-eingabe:focus { outline: none; }
+
+/* Ziehen */
+.ped.is-zieht, .ped.is-zieht * { cursor: grabbing !important; }
+.ped.is-zieht .ped-mark.is-tabu { opacity: .25; }
+.ped.is-zieht .ped-mark.is-aktiv:not(.is-ziel) .ped-mark-dot { fill: var(--surface); stroke: var(--text-sec); }
+.ped.is-zieht .ped-mark.is-aktiv:not(.is-ziel) .ped-mark-plus { stroke: var(--k-muted); }
+.pap .ped-mark.is-aktiv:not(.is-ziel) .ped-mark-t { fill: var(--auf-farbe); }
+.ped.is-zieht .ped-mark.is-aktiv:not(.is-ziel) .ped-mark-t { fill: var(--k-muted); }
+.ped-mark.is-ziel .ped-mark-dot { fill: var(--red-dark); stroke: var(--red-tint); stroke-width: 9; paint-order: stroke; stroke-dasharray: none; }
+.ped-mark.is-ziel .ped-mark-plus { stroke: var(--auf-farbe); }
+.pap .ped-mark.is-ziel .ped-mark-t { fill: var(--auf-farbe); }
+.ped-geist { position: fixed; left: 0; top: 0; z-index: 410; padding: 6px 12px; font-size: var(--fs-sm); font-weight: 600; color: var(--text); background: var(--flaeche-hoch); border: 2px solid var(--red); border-radius: var(--r-base); box-shadow: 0 6px 18px rgba(0, 0, 0, .2); pointer-events: none; }
+.ped-rahmen { position: absolute; z-index: 1; border: 1.5px dashed var(--red); background: color-mix(in srgb, var(--red) 8%, transparent); pointer-events: none; }
+
+/* Bedienfeld: Platz für das größte Symbol ist von Anfang an da, nichts springt */
+.ped-panel { box-sizing: border-box; padding: var(--sp-2) 0; min-height: 19.5rem; }
 .ped-ptitle { font-size: var(--fs-md); margin: 0 0 var(--sp-3); }
 .ped-hint { color: var(--k-muted); margin: 0 0 var(--sp-3); }
-.ped-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: var(--sp-3); margin-bottom: var(--sp-3); }
+.ped-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: var(--sp-3); }
 .ped-field input, .ped-field select { width: 100%; box-sizing: border-box; }
-.ped-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: end; }
-.ped-field--kind { min-width: 12rem; }
-.ped-actions .k-btn--small { min-height: 44px; }
-
-/* Einfügemenü (Popover; auf dem Handy als Blatt am unteren Rand) */
-.ped-menu { position: fixed; z-index: 400; width: 280px; max-height: calc(100vh - 16px); overflow: auto; background: var(--flaeche-hoch); border: 2px solid var(--k-muted); border-radius: var(--r-base); box-shadow: 0 8px 28px rgba(0, 0, 0, .2); padding: var(--sp-2); display: grid; gap: 2px; }
-.ped-menu__title { margin: 0; padding: var(--sp-1) var(--sp-2); font-size: var(--fs-xs); font-weight: 700; color: var(--k-muted); }
-.ped-menu__seg { margin: var(--sp-1) var(--sp-2) var(--sp-2); display: flex; }
-.ped-menu__seg button { flex: 1; }
-.ped-menu__item { display: grid; text-align: left; min-height: 48px; padding: 6px var(--sp-3); border: 0; border-radius: var(--r-base); background: transparent; font: inherit; color: var(--text); cursor: pointer; }
-.ped-menu__item span { font-size: var(--fs-sm); color: var(--k-muted); }
-.ped-menu__item:hover, .ped-menu__item:focus-visible { background: var(--red-tint); }
-@media (max-width: 640px) {
-  .ped-menu { left: 0; right: 0; bottom: 0; top: auto; width: auto; max-height: 75vh; border-radius: 14px 14px 0 0; border-width: 2px 0 0; }
+.ped-code-zeile { margin: var(--sp-2) 0 var(--sp-3); min-height: 1.6em; font-size: var(--fs-sm); color: var(--k-muted); overflow-wrap: anywhere; }
+.ped-code-zeile.is-warn { color: var(--k-warn); font-weight: 600; }
+.ped-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.ped-actions + .ped-actions { margin-top: var(--sp-2); }
+/* schmale rechte Spalte der Editor-Seite: Beschriftung neben dem Feld, damit das Bedienfeld in den reservierten Platz passt */
+[data-ped="panel"] { container: pedpanel / inline-size; }
+@container pedpanel (max-width: 479px) {
+  .ped-panel { min-height: 21.5rem; }
+  .ped-fields { grid-template-columns: minmax(0, 1fr); gap: var(--sp-1); }
+  .ped-field { display: grid; grid-template-columns: minmax(6.5rem, 1fr) minmax(0, 2fr); gap: var(--sp-2); align-items: center; margin: 0; }
+  .ped-field > span { margin: 0; font-size: var(--fs-sm); line-height: 1.25; }
+  .ped-actions { gap: 6px; }
+  .ped-actions .k-btn { padding-inline: 10px; }
 }
+
+/* Menü an der Einfügestelle */
+.ped-menu { position: fixed; z-index: 400; width: 264px; max-height: calc(100vh - 16px); box-sizing: border-box; overflow: auto; background: var(--flaeche-hoch); border: 2px solid var(--k-muted); border-radius: var(--r-base); box-shadow: 0 8px 28px rgba(0, 0, 0, .2); padding: var(--sp-2); display: grid; gap: 2px; }
+.ped-menu__title { margin: 0; padding: var(--sp-1) var(--sp-2); font-size: var(--fs-xs); font-weight: 700; color: var(--k-muted); }
+.ped-menu__item { display: flex; align-items: center; gap: var(--sp-3); text-align: left; min-height: 44px; padding: 4px var(--sp-3); border: 0; border-radius: var(--r-base); background: transparent; font: inherit; font-weight: 600; color: var(--text); cursor: pointer; }
+.ped-menu__item:hover, .ped-menu__item:focus-visible { background: var(--red-tint); }
+@media (forced-colors: active) { .ped-mark.is-aktiv .ped-mark-dot { stroke-width: 5; } .pap--edit .pap-n.is-sel .pap-shape { stroke: Highlight; } }
 
 /* ── Seite ───────────────────────────────────────────────────── */
 .ped-hero { padding: var(--sp-6) 0 var(--sp-2); }
@@ -111,13 +173,13 @@
 .ped-syms .pap { max-width: 190px; min-width: 0; }
 .ped-syms strong { display: block; }
 .ped-syms p { margin: 2px 0 0; font-size: var(--fs-sm); color: var(--k-muted); }
-.ped-keys { margin-top: var(--sp-4); font-size: var(--fs-sm); }
-.ped-keys kbd { font-family: var(--dhbw-font-mono); font-size: .85em; padding: 1px 6px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; background: var(--canvas); }
+.ped-tipps { max-width: var(--k-measure); margin: var(--sp-3) 0 0; padding-left: 1.2em; display: grid; gap: var(--sp-1); }
+.ped-keys { max-width: var(--k-measure); margin-top: var(--sp-4); font-size: var(--fs-sm); }
+:is(.ped-keys, .ped-tipps) kbd { font-family: var(--dhbw-font-mono); font-size: .85em; padding: 1px 6px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; background: var(--canvas); }
 @media (max-width: 560px) { .ped-syms { grid-template-columns: minmax(0, 1fr); } .ped-syms li { grid-template-columns: 9rem minmax(0, 1fr); } }
 
 /* Aufgabe „PAP zeichnen“ */
 .k-pap-aufgabe .ped-task { margin-top: var(--sp-3); }
-.k-pap-aufgabe .ped-pap { max-height: min(70vh, 760px); }
 .k-pap-aufgabe .a-bar .k-btn--small { min-height: 44px; }
 .ped-details { margin-top: var(--sp-3); }
 .ped-aufgabe { margin-top: var(--k-section-gap); }

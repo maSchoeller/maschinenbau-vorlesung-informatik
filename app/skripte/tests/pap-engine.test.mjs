@@ -272,3 +272,145 @@ test('Zählschleife: „i von 1 bis n“ im Feld wird zu range, die Raute zeigt 
     assert.equal(P.forText(eingabe), eingabe.replace('?', '').replace(' - ', ' − '));
   }
 });
+
+/* ── Bearbeitungsansicht und Umbau (Editor) ── */
+const kopie = (b) => JSON.parse(JSON.stringify(b));
+const stelle = (parent, slot, idx) => ({ parent, slot, idx });
+
+test('Alltagsschreibweise im Symbol ergibt lesbaren Python-Code', () => {
+  assert.equal(P.toText([P.nWhile('x > 0 und nicht y = 5', [P.nOp('x = x - 1')])]), 'while x > 0 and not y == 5:\n    x = x - 1');
+  assert.equal(P.toText([P.nIf('a = 1 oder b >= 2', [P.nOut('„ja“')], [])]), 'if a == 1 or b >= 2:\n    print("ja")');
+  assert.equal(P.toText([P.nIf('wort == "rot und grün"', [], [])]).split('\n')[0], 'if wort == "rot und grün":', 'Text in Anführungszeichen bleibt');
+});
+
+test('Hinweis nur bei sicher unlesbaren Einträgen', () => {
+  for (const n of [P.nOut('Hallo Welt'), P.nOut('"Hallo'), P.nOp('x = (1 + 2'), P.nWhile('x =< 3', []), P.nFor('i', []), P.nIn('meine zahl')]) assert.ok(P.hinweis(n), n.v);
+  for (const n of [P.nOut('"Hallo Welt", x'), P.nOp('x = (1 + 2)'), P.nWhile('x <= 3 und nicht fertig', []), P.nFor('i von 1 bis 5', []), P.nIn('zahl'), P.nOp('liste.append(x)'), P.nOp('import random'), P.nOp('')]) assert.equal(P.hinweis(n), '', n.v);
+});
+
+test('Leere Rümpfe und Zweige: pass im Code, und der Rückweg liest sie wieder als leer', () => {
+  const code = P.toText([P.nWhile('a < 1', []), P.nIf('a > 0', [], [P.nOp('b = 1')])]);
+  const zurueck = P.parseCode(code, { erweitert: true });
+  assert.equal(P.toText(zurueck.nodes), code);
+  assert.equal(zurueck.nodes[0].body.length, 0);
+});
+
+test('Einfügestellen: jede führt an genau ein Ziel, keine zwei liegen aufeinander', () => {
+  for (const art of [P.nWhile, P.nRepeat, P.nFor]) for (const rumpf of [[], [P.nOp('a = 1')]]) {
+    const m = P.marks([P.nOp('x = 0'), art('i von 1 bis 5', rumpf), P.nOut('x')]).marks;
+    assert.equal(m.length, 4 + rumpf.length + 1);
+    assert.ok(m.every((s) => s.targets.length === 1));
+    m.forEach((s, i) => m.slice(i + 1).forEach((t) => assert.ok(Math.hypot(s.x - t.x, s.y - t.y) >= 30, `${s.x}/${s.y} und ${t.x}/${t.y}`)));
+  }
+});
+
+test('Umschließen, Art wechseln und auflösen: der Inhalt bleibt', () => {
+  const baum = [P.nOp('a = 1'), P.nOp('b = 2'), P.nOut('b')];
+  const h = P.nWhile('a < 3', []);
+  P.umbau.umschliessen(P.umbau.bereich(baum, baum[0].id, baum[1].id), h);
+  assert.equal(P.toText(baum), 'while a < 3:\n    a = 1\n    b = 2\nprint(b)');
+  const s = P.find(baum, h.id).node;
+  P.umbau.umwandeln(s, 'repeat');
+  assert.equal(P.toText(baum), 'while True:\n    a = 1\n    b = 2\n    if not a < 3:\n        break\nprint(b)');
+  P.umbau.umwandeln(s, 'for');
+  P.umbau.umwandeln(s, 'while');
+  assert.match(P.toText(baum), /^while a < 3:/, 'die Bedingung kommt beim Zurückwechseln wieder');
+  P.umbau.aufloesen(baum, s.id);
+  assert.equal(P.toText(baum), 'a = 1\nb = 2\nprint(b)');
+});
+
+test('Nachbarn in die Schleife nehmen und wieder herausgeben', () => {
+  const s = P.nWhile('a < 3', []), baum = [s, P.nOp('a = 1'), P.nOut('a')];
+  assert.ok(P.umbau.hinein(baum, s.id));
+  assert.equal(P.toText(baum), 'while a < 3:\n    a = 1\nprint(a)');
+  assert.ok(P.umbau.heraus(baum, s.id));
+  assert.equal(P.toText(baum), 'while a < 3:\n    pass\na = 1\nprint(a)');
+});
+
+test('Eine Schleife lässt sich nicht in sich selbst schieben', () => {
+  const s = P.nWhile('a < 3', [P.nOp('a = 1')]), baum = [s, P.nOut('a')], vorher = P.toText(baum);
+  P.umbau.verschieben(baum, P.umbau.bereich(baum, s.id, s.id), stelle(s.id, 'body', 1));
+  assert.equal(P.toText(baum), vorher);
+});
+
+test('Beliebige Umbauten: kein Symbol geht verloren, und der Code lässt sich wieder als derselbe Plan lesen', () => {
+  let z = 7;
+  const w = (n) => { z = (z * 48271) % 2147483647; return z % n; };
+  for (let lauf = 0; lauf < 60; lauf++) {
+    const baum = [P.nOp('a = 1'), P.nIf('a > 0', [P.nOp('b = 2')], [P.nOp('c = 3')]), P.nWhile('a < 5', [P.nOp('a = a + 1'), P.nRepeat('b < 9', [P.nOp('b = b + 1')])]), P.nFor('i in range(3)', []), P.nOut('a')];
+    const ids = P.flat(baum).map((n) => n.id).sort().join();
+    for (let k = 0; k < 25; k++) {
+      const alle = P.flat(baum), n = alle[w(alle.length)], r = P.umbau.bereich(baum, n.id, n.id);
+      const ziele = P.marks(baum).marks.map((m) => m.targets[0]);
+      if (w(3)) P.umbau.verschieben(baum, r, ziele[w(ziele.length)]);
+      else { const t = P.umbau.schritt(baum, r, w(2) ? 1 : -1); if (t) P.umbau.verschieben(baum, r, t); }
+      if (P.isLoop(n)) P.umbau[w(2) ? 'hinein' : 'heraus'](baum, n.id);
+      if (n.k === 'while' || n.k === 'repeat') P.umbau.umwandeln(n, w(2) ? 'while' : 'repeat');
+    }
+    assert.equal(P.flat(baum).map((n) => n.id).sort().join(), ids);
+    const code = P.toText(baum), zurueck = P.parseCode(code, { erweitert: true });
+    assert.ok(zurueck.nodes, code);
+    assert.equal(P.toText(zurueck.nodes), code);
+  }
+});
+
+test('Die Zeichnung in den Lektionen kennt keine Bearbeitungsabstände', () => {
+  const baum = [P.nWhile('a < 3', [P.nOp('a = a + 1')]), P.nOut('a')];
+  const vorher = P.svg(P.toPap(kopie(baum)));
+  P.marks(baum);
+  assert.equal(P.svg(P.toPap(baum)), vorher);
+});
+
+test('Namen mit Umlauten in Funktion, Zählschleife und Code -> Plan', () => {
+  const code = 'def fläche(länge, höhe):\n    return länge * höhe\n\ngröße = float(input("Größe: "))\nfor zähler in range(1, 4):\n    print(fläche(zähler, größe))';
+  assert.equal(P.toText(P.parseCode(code, { erweitert: true }).nodes), code);
+  assert.equal(P.toText([P.nFor('zähler von 1 bis 3', [])]).split('\n')[0], 'for zähler in range(1, 4):');
+  assert.equal(P.forText('größe in range(1, 5)'), 'größe von 1 bis 4');
+});
+
+test('Code -> Plan ändert keine Zeile, in der mit input() gerechnet wird', () => {
+  for (const zeile of ['x = float(input("A: ")) + float(input("B: "))', 'n = input("Name: ").lower()', 'x = float(input(f"Wert {i}: "))', 'x = input("a\\nb")', 'x = input(text)', 'x = input("sag \\"ja\\"")', 'x = int(input())']) {
+    assert.equal(P.toText(P.parseCode(zeile, { erweitert: true }).nodes), zeile);
+  }
+  assert.equal(P.toText(P.parseCode('print("a # b")  # Kommentar', { erweitert: true }).nodes), 'print("a # b")');
+});
+
+test('Hinweise zu typischen Anfängereinträgen, keine Fehlalarme bei gültigem Python', () => {
+  const z = (k, v) => P.fromJson([{ k, v }])[0];
+  const falsch = { op: ['Zähler erhöhen', 'i++', 'x := 3', 'x + 1 = y', 'x =', 'x = 3,5', 'x = 5 *'], while: ['x < 3,5', 'x <> 3', 'a && b', 'x <', 'a und', '= 5'], out: ['Ausgabe: x', 'x y', 'x +'], call: ['umrechnen x', 'f(2 3)'], for: ['5 mal', 'i von 5 bis 1', 'i von 1 bis 5, Schritt -1'], def: ['f', 'f(a b)'] };
+  const richtig = { op: ['a[i+1] = 3', 'a, b = b, a', 'x: int = 5', 'from math import sqrt', 'x = 1e-3 + 0xFF + 10_000', 'x = y == 3', 's = "a = b"', 'x = 1  # erhöhe den Wert', 'd = dict(a=1)', 'x **= 2', 'x = 3 if y else 4', 'x = f"a {b}"'], while: ['x in (1,2)', '0 < x <= 5', 'f(a=1) > 3', '-x < 3', 'nicht fertig'], out: ['f"{x:.2f}"', 'x, end=""', '3, 5', 'liste[1:3]', '‚Hallo‘'], call: ['x = f(a, b=3)', 'größe(ü)'], for: ['i von 5 bis 1, Schritt -1', 'p in punkte', 'i in range(5)'], def: ['fläche(a, b)', 'f()'] };
+  for (const k in falsch) for (const v of falsch[k]) assert.ok(P.hinweis(z(k, v)), k + ': ' + v);
+  for (const k in richtig) for (const v of richtig[k]) assert.equal(P.hinweis(z(k, v)), '', k + ': ' + v);
+});
+
+test('Schrittweite in Alltagssprache, und/oder/nicht in Anweisung und Rückgabe', () => {
+  for (const v of ['i von 1 bis 9, Schrittweite 2', 'i von 1 bis 9 mit Schritt 2', 'i von 1 bis 9 schritt 2', 'i von 1 bis 9 in 2er-Schritten', 'i in 1 bis 9, Schritt 2']) assert.equal(P.toText([P.nFor(v, [])]).split('\n')[0], 'for i in range(1, 10, 2):', v);
+  assert.equal(P.toText([P.nDef('f(a, b)', [P.nOp('x = a und nicht b')], 'x oder b')]), 'def f(a, b):\n    x = a and not b\n    return x or b');
+  assert.equal(P.toText([P.nOp('x = "und"  # und so')]), 'x = "und"  # und so');
+  assert.equal(P.nice('x = "a and b" and y == 3', true), 'x = "a and b" und y == 3');
+});
+
+test('Zählschleife ohne Text ist eine Lücke, Symbolart hin und zurück behält Typ und Aufforderung', () => {
+  assert.equal(P.toText([P.nFor('', [])]), 'for i in range(0):  # Lücke: Zählschleife eintragen\n    pass');
+  const n = P.nIn('n', 'int', 'Zahl? ');
+  P.umbau.umwandeln(n, 'op'); P.umbau.umwandeln(n, 'in');
+  assert.equal(P.toText([n]), 'n = int(input("Zahl? "))');
+});
+
+test('Leere Verzweigung: die Zweige laufen erst unter der Raute zusammen', () => {
+  const lay = P.layout(P.toPap([P.nIf('x > 0', [], [])]));
+  const raute = lay.nodes.find((n) => n.t === 'if');
+  const quer = lay.edges.filter((e) => e.from === raute.id).flatMap((e) => e.pts.slice(2).map((p) => p[1]));
+  assert.ok(quer.length && quer.every((y) => y >= raute._y + raute._s.h), String(quer));
+});
+
+test('Alltagswörter als Teil von Namen oder als Name bleiben gültiges Python', () => {
+  const kopf = (v) => P.toText([P.nFor(v, [])]).split('\n')[0];
+  assert.equal(kopf('i von 1 bis max_schritte'), 'for i in range(1, max_schritte + 1):');
+  assert.equal(kopf('i von 1 bis anzahlSchritte'), 'for i in range(1, anzahlSchritte + 1):');
+  assert.equal(kopf('i von 1 bis 2 * schritte'), 'for i in range(1, 2 * schritte + 1):');
+  assert.equal(kopf('i von 1 bis max_schritte, Schritt k'), 'for i in range(1, max_schritte + 1, k):');
+  for (const v of ['i in range(von, bis + 1)', 'i in range(0, bis + 1, 2)', 't in ["1 bis 3", "4 bis 6"]', 'wort in "a bis z".split()']) assert.equal(kopf(v), `for ${v}:`);
+  for (const code of ['solange = True\nwhile solange == True:\n    solange = False', 'if falls > 1:\n    x = 1', 'kw = dict(nicht=1)', 'oder = 3\nprint(oder)']) assert.equal(P.toText(P.parseCode(code, { erweitert: true }).nodes), code);
+  assert.equal(P.toText([P.nOp('preis = 5  # „netto“')]), 'preis = 5  # „netto“');
+});

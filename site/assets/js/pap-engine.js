@@ -8,13 +8,13 @@
        if     hat yes (links, "ja") und no (rechts, "nein"); enden beide nicht in einem Ende, laufen sie zusammen.
        while  kopfgesteuerte Schleife: Raute oben, ja -> body nach unten zurück vor die Raute, nein -> rechts hinaus.
        repeat fußgesteuerte Schleife: erst body, dann Raute; ja -> Rückführung links vor den body, nein -> weiter.
-       API: P.*, layout(spec), svg(spec, opts), figure(spec, opts), exportSvg(spec, opts), describe(spec)
+       API: P.*, layout(spec, opts), svg(spec, opts), figure(spec, opts), exportSvg(spec, opts), describe(spec)
    (2) BAUM  – Bearbeitungsmodell (Editor, Baukasten). Knoten {id, k, v, ...}
        k: in | out | op | call | if | while | for | repeat | def   (if: yes/no, Schleifen und def: body)
        def: eigene Funktion, nur auf oberster Ebene. v = Kopf „name(parameter)“, body = Rumpf, ret = Rückgabewert (leer: kein return).
             Im Code stehen alle def vor dem Hauptprogramm; gezeichnet wird je Funktion ein eigener kleiner Plan (toPapAll, svgAll, marksAll).
        API: nIn/nOut/nOp/nCall/nIf/nWhile/nFor/nRepeat/nDef, toPap(baum) -> SPEC, toText(baum) -> Python,
-            parseCode(python, {erweitert:true}) -> {nodes}, marks(baum) -> Einfügestellen für den Editor,
+            parseCode(python, {erweitert:true}) -> {nodes}, marks(baum) -> Einfügestellen für den Editor, hinweis(knoten) -> Schreibhinweis,
             toJson/fromJson, clone, kids, find, numberTree, countBlocks
    Ohne Option {erweitert:true} verhält sich parseCode wie im V05-Baukasten (nur if/elif/else).
    ============================================================= */
@@ -69,24 +69,25 @@
     return { w: Math.max(136, Math.ceil(L / 0.54 + 10)), h: Math.max(78, Math.ceil(H / 0.44 + 10)) };
   }
 
-  function measureSeq(seq) {
+  function measureSeq(seq, ed) {
     var l = 0, r = 0;
-    (seq || []).forEach(function (n) { var m = measureNode(n); l = Math.max(l, m.l); r = Math.max(r, m.r); });
+    (seq || []).forEach(function (n) { var m = measureNode(n, ed); l = Math.max(l, m.l); r = Math.max(r, m.r); });
     return { l: l, r: r };
   }
-  function measureNode(n) {
+  function measureNode(n, ed) {
     n._s = sizeOf(n);
     var hw = n._s.w / 2;
     if (n.t === 'if') {
-      var y = measureSeq(n.yes), no = measureSeq(n.no);
-      var a = Math.max(hw, y.r + COLG / 2), b = Math.max(hw, no.l + COLG / 2);
+      var y = measureSeq(n.yes, ed), no = measureSeq(n.no, ed), aussen = hw + (ed ? 18 : 0);
+      if (ed) [y, no].forEach(function (z) { z.l = Math.max(z.l, 30); z.r = Math.max(z.r, 30); });   /* Platz für die Einfügestelle im leeren Zweig */
+      var a = Math.max(aussen, y.r + COLG / 2), b = Math.max(aussen, no.l + COLG / 2);
       return (n._m = { l: Math.max(a + y.l, hw), r: Math.max(b + no.r, hw), a: a, b: b });
     }
     if (n.t === 'while' || n.t === 'repeat') {
-      var bm = measureSeq(n.body), L = Math.max(bm.l, hw) + RET;
+      var bm = measureSeq(n.body, ed), L = Math.max(bm.l, hw) + RET;
       /* while: rechts läuft die Linie "nein" hinaus, repeat: rechts nichts */
       var R = n.t === 'while' ? Math.max(hw + 46, bm.r + COLG) : Math.max(bm.r, hw);
-      return (n._m = { l: L, r: R });
+      return (n._m = { l: L, r: R, innen: Math.max(bm.r, hw) });
     }
     return (n._m = { l: hw, r: hw });
   }
@@ -118,9 +119,11 @@
       /* erster Knoten eines Zweigs darf die Raute nicht berühren */
       exits.forEach(function (e) {
         if (!e.dia) return;
-        var d = e.dia, rel = e.side < 0 ? (x + n._s.w / 2) - d.cx : d.cx - (x - n._s.w / 2);
-        if (rel + 10 > -d.hw) top = Math.max(top, d.yc + d.hh * (1 + (rel + 10) / d.hw));
+        /* beginnt der Zweig mit einer Schleife, darf auch deren Rückführung (links) die Raute nicht schneiden */
+        var d = e.dia, links = Math.max(n._s.w / 2, ctx.kante), rel = e.side < 0 ? (x + n._s.w / 2) - d.cx : d.cx - (x - links);
+        if (rel + 10 > -d.hw) top = Math.max(top, d.yc + d.hh * (1 + (rel + 10) / d.hw) + (ctx.kante && e.side > 0 && !ctx.edit ? 12 : 0));
       });
+      top += ctx.vor;
       exits.forEach(function (e) {
         var pts = e.pts.slice(), p = lastPt(e);
         if (need) { pts.push([p[0], mergeY]); pts.push([x, mergeY]); }
@@ -130,6 +133,7 @@
         ctx.edges.push(ed);
       });
     }
+    ctx.vor = 0; ctx.kante = 0;
     n._x = x; n._y = top; ctx.nodes.push(n);
     if (!ctx.ft) ctx.ft = { y: top, id: n.id };
     return top;
@@ -139,23 +143,50 @@
     (seq || []).forEach(function (n) { exits = placeOne(n, x, exits, y0, ctx); });
     return exits;
   }
+  /* Bearbeitungsansicht (layout(spec, {edit:true})): Jede Einfügestelle bekommt ihren eigenen Platz auf der Linie.
+     vorH: zusätzliche Höhe über dem ersten gezeichneten Symbol von n. So liegen „vor der Schleife“ (über dem Einlauf der
+     Rückführung) und „erste Stelle im Rumpf“ (darunter) getrennt. */
+  var STUFE = VG / 2, LEER = 64;
+  function vorH(n) {
+    if (n.t === 'while') return 18;
+    if (n.t === 'repeat') return n.body.length ? 32 + vorH(n.body[0]) : 62;
+    return 0;
+  }
+  /* Lose Enden auf (x, y) zusammenführen: danach gibt es genau einen Ausgang in der Mitte */
+  function sammle(exits, x, y, ctx) {
+    exits.forEach(function (e) {
+      var pts = e.pts.slice(), p = lastPt(e);
+      pts.push([p[0], y]); pts.push([x, y]);
+      var ed = { from: e.id, to: '', label: e.label || '', show: e.show, side: e.side, pts: simplify(pts), noArrow: true };
+      if (e.lab) ed.lab = e.lab;
+      ctx.edges.push(ed);
+    });
+    return exits.length ? [{ id: exits[0].id, label: '', pts: [[x, y]] }] : [];
+  }
   function placeOne(n, x, exits, y0, ctx) {
     var s, top, hw, hh, yc, m;
     if (n.t === 'repeat') {
       /* fußgesteuert: erst der Rumpf, dann die Raute; "ja" führt links zurück vor den Rumpf */
       var saved = ctx.ft; ctx.ft = null;
+      ctx.kante = Math.max(ctx.kante, n._m.l);
+      if (ctx.edit) ctx.vor += n.body.length ? 32 : 62;
       if (n.body.length) exits = placeSeq(n.body, x, exits, y0, ctx);
       top = attach(n, x, exits, y0, ctx);
       var ft = ctx.ft; ctx.ft = saved || ft;
       s = n._s; m = n._m; hw = s.w / 2; hh = s.h / 2; yc = top + hh;
-      var ey = ft.y - 12;
+      var ey = ctx.edit ? ft.y - (n.body.length ? vorH(n.body[0]) + 28 : 58) : ft.y - 12;
+      n._vorY = ft.y - vorH(n) - STUFE;
       n._yc = yc; n._ey = ey; n._retX = x - m.l;
       ctx.edges.push({ from: n.id, to: ft.id, label: 'ja', show: n.yesLabel !== '', side: -1, pts: simplify([[x - hw, yc], [x - m.l, yc], [x - m.l, ey], [x, ey]]) });
       n._exitY = yc + hh;
+      n._leerY = top - 30;
+      n._kasten = { x0: x - m.l - 8, x1: x + m.innen + 10, y0: ey - 7, y1: yc + hh + 5 };
       return [{ id: n.id, label: 'nein', show: n.noLabel !== '', side: 1, lab: [x + 12, yc + hh + 13, 'start'], pts: [[x, yc + hh]] }];
     }
+    if (n.t === 'while') { ctx.kante = Math.max(ctx.kante, n._m.l); if (ctx.edit) ctx.vor += 18; }
     top = attach(n, x, exits, y0, ctx);
     s = n._s; hw = s.w / 2; hh = s.h / 2; yc = top + hh; m = n._m;
+    n._vorY = top - vorH(n) - STUFE;
     if (n.t === 'if') {
       var dia = { cx: x, yc: yc, hw: hw, hh: hh };
       var yes0 = [{ id: n.id, label: 'ja', show: n.yesLabel !== '', side: -1, dia: dia, pts: [[x - hw, yc], [x - m.a, yc]] }];
@@ -163,6 +194,13 @@
       n._yc = yc; n._yesX = x - m.a; n._noX = x + m.b;
       var ye = placeSeq(n.yes, x - m.a, yes0, yc, ctx), ne = placeSeq(n.no, x + m.b, no0, yc, ctx);
       exits = ye.concat(ne);
+      if (ctx.edit && exits.length) {
+        n._leerY = yc + 34;
+        n._exitY = Math.max(maxExitY(exits) + VG, yc + hh + 22);
+        return sammle(exits, x, n._exitY, ctx);
+      }
+      /* beide Zweige leer: erst unterhalb der Raute zusammenführen, nicht mitten durch sie */
+      if (!n.yes.length && !n.no.length) exits.forEach(function (e) { e.pts.push([lastPt(e)[0], yc + hh]); });
       n._exitY = maxExitY(exits);
       return exits;
     }
@@ -173,8 +211,8 @@
       var bex;
       n._yc = yc; n._ey = ey2; n._retX = x - m.l;
       if (n.body.length) bex = placeSeq(n.body, x, [ja], yc, ctx);
-      else { ja.pts.push([x, yc + hh + EMPTY]); bex = [ja]; n._emptyY = yc + hh + 32; }
-      var retY = maxExitY(bex) + VG * 0.55;
+      else { ja.pts.push([x, yc + hh + (ctx.edit ? LEER : EMPTY)]); bex = [ja]; n._leerY = yc + hh + 40; }
+      var retY = maxExitY(bex) + (ctx.edit ? (n.body.length ? VG : 8) : VG * 0.55);
       bex.forEach(function (e) {
         var pts = e.pts.slice(), p = lastPt(e);
         pts.push([p[0], retY]); pts.push([x - m.l, retY]); pts.push([x - m.l, ey2]); pts.push([x, ey2]);
@@ -183,19 +221,26 @@
         ctx.edges.push(ed);
       });
       n._exitY = retY;
-      var rx = x + m.r;
-      return [{ id: n.id, label: 'nein', show: n.noLabel !== '', side: 1, pts: [[x + hw, yc], [rx, yc], [rx, retY]] }];
+      n._kasten = { x0: x - m.l - 8, x1: x + m.innen + 10, y0: ey2 - 7, y1: retY + 7 };
+      var rx = x + m.r, nein = [{ id: n.id, label: 'nein', show: n.noLabel !== '', side: 1, pts: [[x + hw, yc], [rx, yc], [rx, retY]] }];
+      if (!ctx.edit) return nein;
+      n._exitY = retY + 16;
+      return sammle(nein, x, n._exitY, ctx);
     }
     n._exitY = top + s.h;
     if (n.t === 'end' || n.open) return [];
     return [{ id: n.id, label: '', pts: [[x, top + s.h]] }];
   }
 
-  function layout(spec) {
-    var seq = Array.isArray(spec) ? spec : spec.nodes;
-    measureSeq(seq);
-    var ctx = { nodes: [], edges: [], ft: null };
-    placeSeq(seq, 0, [], 0, ctx);
+  /* o.edit: Bearbeitungsansicht mit Platz für die Einfügestellen (nur im Editor); ohne o wie in den Lektionen und im Export */
+  function layout(spec, o) {
+    var seq = Array.isArray(spec) ? spec : spec.nodes, edit = !!(o && o.edit);
+    measureSeq(seq, edit);
+    var ctx = { nodes: [], edges: [], ft: null, edit: edit, vor: 0, kante: 0 };
+    if (edit && seq.length === 2) {
+      var anfang = placeOne(seq[0], 0, [], 0, ctx);
+      ctx.vor = 36; placeOne(seq[1], 0, anfang, 0, ctx);   /* leerer Plan: Platz für die erste Stelle */
+    } else placeSeq(seq, 0, [], 0, ctx);
     var x0 = 1e9, x1 = -1e9, y1 = -1e9;
     ctx.nodes.forEach(function (n) { x0 = Math.min(x0, n._x - n._s.w / 2); x1 = Math.max(x1, n._x + n._s.w / 2); y1 = Math.max(y1, n._y + n._s.h); });
     ctx.edges.forEach(function (e) { e.pts.forEach(function (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }); });
@@ -270,7 +315,7 @@
   /* spec -> SVG-Text. opts: label, cls, minw (Anteil der Breite, ab dem gescrollt wird), badges */
   function svg(spec, o) {
     o = o || {};
-    var lay = layout(spec), out = '';
+    var lay = layout(spec, o), out = '';
     var W = Math.round(lay.w), H = Math.round(lay.h);
     var label = o.label || describe(spec);
     lay.edges.forEach(function (e) { out += edgeSvg(e); });
@@ -317,13 +362,55 @@
     return [];
   }
 
-  /* ≤ ≥ ≠ − · × -> Python-Schreibweise (außerhalb von Zeichenketten) */
+  /* Namen wie in Python: auch mit Umlauten. Als Baustein für reguläre Ausdrücke mit der Kennung u */
+  var NAME = '[\\p{L}_][\\p{L}\\p{N}_]*';
+  var ZEICHENKETTE = /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/;
+  /* ≤ ≥ ≠ − · × -> Python-Schreibweise (außerhalb von Zeichenketten); „Text“ und ‚Text‘ -> "Text" */
   function toPy(s) {
     var map = { '≤': '<=', '≥': '>=', '≠': '!=', '−': '-', '·': '*', '×': '*' };
-    return String(s).replace(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|([≤≥≠−·×])/g, function (m, str, ch) { return str ? str : map[ch]; });
+    return String(s).replace(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|#.*$)|[„“”]([^„“”"\\]*)[“”]|[‚‘]([^‚‘’"\\]*)[‘’]|([≤≥≠−·×])/g, function (m, str, typo, halb, ch) { return str ? str : ch ? map[ch] : '"' + (typo !== undefined ? typo : halb) + '"'; });
+  }
+  /* Anweisung, Ausgabe, Aufruf und Rückgabe: wie toPy, dazu und/oder/nicht wie im Plan. Zeichenketten, Kommentare und Namen hinter einem Punkt bleiben. */
+  var WORT = { und: 'and', oder: 'or', nicht: 'not' };
+  function satzPy(s) {
+    return toPy(s).replace(new RegExp('(' + ZEICHENKETTE.source + '|#.*$|\\.\\s*' + NAME + ')|' + NAME, 'gu'), function (m, fest, ab, ganz) {
+      if (fest || !Object.prototype.hasOwnProperty.call(WORT, m)) return m;
+      /* nur als Verknüpfung: hinter dem Wort steht ein Wert, vor und/oder auch. Sonst ist es ein Name, z. B. dict(nicht=1) */
+      var vor = ganz.slice(0, ab), nach = ganz.slice(ab + m.length);
+      return /^\s*[^\s=)\]},.:;+*\/%<>!#]/.test(nach) && (m === 'nicht' || /[^\s=(\[{,:;+\-*\/%<>!]\s*$/.test(vor)) ? WORT[m] : m;
+    });
+  }
+  /* Was nur zur Raute oder nur zum Code gehört, fällt weg: „while x < 3:“, „solange x < 3?“ -> „x < 3“ */
+  function kopf(v) {
+    return String(v).trim().replace(/[\s?:]+$/, '').replace(/^(?:if|elif|while|for|wenn|falls|solange|für)\s+(?=\S)(?![=<>!+*\/%.,)\]]|-\s|(?:and|or|und|oder|in|is)\s)/, '');
+  }
+  /* Bedingung, wie sie im Plan steht -> Python: ein einzelnes = ist ein Vergleich, und/oder/nicht sind and/or/not.
+     Zeichenketten und Klammern von Aufrufen (benannte Argumente) bleiben, wie sie sind. */
+  function condPy(s) {
+    var tiefe = 0, aufruf = [];
+    return toPy(s).replace(new RegExp('(' + ZEICHENKETTE.source + ')|([\\p{L}_][\\p{L}\\p{N}_.]*)(\\s*\\()?|[(\\[{]|[)\\]}]|[=<>!:]=|=[<>]|=', 'gu'), function (m, str, w, kl) {
+      if (str) return m;
+      if (w) {
+        var neu = Object.prototype.hasOwnProperty.call(WORT, w) ? WORT[w] : w;
+        if (kl) { tiefe += 1; aufruf[tiefe] = neu === w && !/^(?:and|or|not|in|is|if|else)$/.test(w); }
+        return neu + (kl || '');
+      }
+      if (/^[(\[{]$/.test(m)) { tiefe += 1; aufruf[tiefe] = false; return m; }
+      if (/^[)\]}]$/.test(m)) { tiefe = Math.max(0, tiefe - 1); return m; }
+      return m === '=' && !(tiefe && aufruf[tiefe]) ? '==' : m;
+    });
+  }
+  /* „print(x)“ im Symbol Ausgabe: gemeint ist x */
+  function outPy(v) {
+    var s = satzPy(String(v).trim()), m = /^print\s*\((.*)\)$/.exec(s), t = 0, i, ohne;
+    if (!m) return s;
+    ohne = m[1].replace(new RegExp(ZEICHENKETTE.source, 'g'), '');
+    for (i = 0; i < ohne.length; i++) { if (ohne[i] === '(') t++; else if (ohne[i] === ')' && --t < 0) return s; }
+    return m[1].trim();
   }
   function pyStr(s) { return '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"'; }
-  function condOf(n, dflt) { return toPy(String(n.v).trim().replace(/\s*\?+$/, '')) || dflt; }   /* ein Fragezeichen am Ende der Raute gehört nicht in den Code */
+  function condOf(n, dflt) { return condPy(kopf(n.v)) || dflt; }   /* ein Fragezeichen am Ende der Raute gehört nicht in den Code */
+  function forOf(n) { return forPy(toPy(kopf(n.v))); }
   function lineOf(n) {
     var v = String(n.v).trim();
     if (n.k === 'in') {
@@ -333,9 +420,9 @@
       else call = 'input(' + (n.prompt === '' ? '' : pyStr(n.prompt)) + ')';
       return v + ' = ' + (typ === 'str' ? call : typ + '(' + call + ')');
     }
-    if (n.k === 'out') return 'print(' + toPy(v) + ')';
-    if (n.k === 'call') return toPy(v) || 'pass  # Lücke: Aufruf eintragen';
-    return toPy(v) || 'pass  # Lücke: Anweisung eintragen';
+    if (n.k === 'out') return 'print(' + outPy(v) + ')';
+    if (n.k === 'call') return satzPy(v) || 'pass  # Lücke: Aufruf eintragen';
+    return satzPy(v) || 'pass  # Lücke: Anweisung eintragen';
   }
   function ifLines(n, level, out, kw) {
     out.push({ ind: level, text: kw + ' ' + condOf(n, 'True') + ':', id: n.id, role: kw });
@@ -343,13 +430,14 @@
     if (n.no.length === 1 && n.no[0].k === 'if') ifLines(n.no[0], level, out, 'elif');
     else if (n.no.length) { out.push({ ind: level, text: 'else:', id: n.id, role: 'else' }); toLines(n.no, level + 1, out); }
   }
+  function retPy(n) { return satzPy(String(n.ret === undefined ? '' : n.ret).trim()).replace(/^return(?![\p{L}\p{N}_])\s*/u, ''); }
   function defLines(n, level, out) {
     /* Anfängereingaben abfangen: „def f(x):“ statt „f(x)“; ein Kopf ohne name(...) ist eine Lücke */
     var head = toPy(String(n.v).trim()).replace(/^def\s+/, '').replace(/\s*:$/, '').trim();
-    if (!/^[A-Za-z_]\w*\s*\(.*\)$/.test(head)) head = '';
+    if (!new RegExp('^' + NAME + '\\s*\\(.*\\)$', 'u').test(head)) head = '';
     if (!head) { out.push({ ind: level, text: 'pass  # Lücke: Funktionskopf eintragen', id: n.id, role: 'def' }); return; }
     out.push({ ind: level, text: 'def ' + head + ':', id: n.id, role: 'def' });
-    var ret = toPy(String(n.ret === undefined ? '' : n.ret).trim()).replace(/^return(?![A-Za-z0-9_])\s*/, '');
+    var ret = retPy(n);
     if (n.body.length) toLines(n.body, level + 1, out); else if (!ret) out.push({ ind: level + 1, text: 'pass', id: n.id, role: 'pass' });
     if (ret) out.push({ ind: level + 1, text: 'return ' + ret, id: n.id, role: 'return' });
   }
@@ -363,7 +451,7 @@
         out.push({ ind: level, text: 'while ' + condOf(n, 'False') + ':', id: n.id, role: 'while' });
         if (n.body.length) toLines(n.body, level + 1, out); else out.push({ ind: level + 1, text: 'pass', id: n.id, role: 'pass' });
       } else if (n.k === 'for') {
-        out.push({ ind: level, text: 'for ' + forPy(condOf(n, 'i in range(1, 6)')) + ':', id: n.id, role: 'for' });
+        out.push({ ind: level, text: 'for ' + (forOf(n) || 'i in range(0)') + ':' + (forOf(n) ? '' : '  # Lücke: Zählschleife eintragen'), id: n.id, role: 'for' });
         if (n.body.length) toLines(n.body, level + 1, out); else out.push({ ind: level + 1, text: 'pass', id: n.id, role: 'pass' });
       } else if (n.k === 'repeat') {
         out.push({ ind: level, text: 'while True:', id: n.id, role: 'while' });
@@ -398,23 +486,26 @@
     return c.n;
   }
   function countBlocks(nodes) { var c = 0; nodes.forEach(function (n) { c += 1; kids(n).forEach(function (kd) { c += countBlocks(kd.arr); }); }); return c; }
-  /* Python-Schreibweise -> PAP-Schreibweise */
-  function nice(s) {
-    return String(s).replace(/<=/g, '≤').replace(/>=/g, '≥').replace(/!=/g, '≠').replace(/==/g, '=')
-      .replace(/\band\b/g, 'und').replace(/\bor\b/g, 'oder').replace(/\bnot\b/g, 'nicht');
+  /* Python-Schreibweise -> PAP-Schreibweise, Zeichenketten bleiben. anweisung: dort ist = die Zuweisung, der Vergleich bleibt == */
+  function nice(s, anweisung) {
+    var map = { '<=': '≤', '>=': '≥', '!=': '≠', '==': anweisung ? '==' : '=', and: 'und', or: 'oder', not: 'nicht' };
+    return String(s).replace(new RegExp('(' + ZEICHENKETTE.source + ')|[<>!=]=|' + NAME, 'gu'), function (m, str) { return !str && Object.prototype.hasOwnProperty.call(map, m) ? map[m] : m; });
   }
-  /* Wer in die Zählschleife schreibt, was die Raute zeigt („i von 1 bis n“, auch mit „, Schritt s“), bekommt „i in range(1, n + 1)“. */
+  /* Wer in die Zählschleife schreibt, was die Raute zeigt („i von 1 bis n“, auch mit „, Schritt s“), bekommt „i in range(1, n + 1)“.
+     Vor und hinter „Schritt“ steht ein Trenner (max_schritte ist ein Name), und hinter „in“ zählt nur ein einfacher Anfangswert (range(von, bis + 1) ist Python).
+     Auch „i in 1 bis 5“, „i = 1 bis 5“, „mit Schrittweite 2“ und „in 2er-Schritten“. */
+  var ZAEHL = new RegExp('^(?:für\\s+)?(' + NAME + ')(?:\\s+von\\s+|(?:\\s+in\\s+|\\s*=\\s*)(?=-?\\s*[\\p{L}\\p{N}_]+\\s+bis\\s))(.+?)\\s+bis\\s+(.*?[\\p{L}\\p{N}_)\\]])(?:(?:\\s*,\\s*|\\s+)(?:mit\\s+)?(?:der\\s+)?Schritt(?:weite)?(?:\\s*[=:]\\s*|\\s+)(-?\\s*[\\p{L}\\p{N}_]+)|\\s*,?\\s*in\\s+(\\d+)er[\\s-]*Schritten)?$', 'iu');
   function forPy(s) {
-    var m = /^(?:für\s+)?(\w+)\s+von\s+(.+?)\s+bis\s+(.+?)(?:\s*,?\s*Schritt\s+(-?\s*\w+))?$/.exec(s);
+    var m = ZAEHL.exec(s);
     if (!m) return s;
-    var st = m[4] ? m[4].replace(/\s+/g, '') : '', neg = st.charAt(0) === '-', bis = m[3];
+    var st = m[5] || (m[4] ? m[4].replace(/\s+/g, '') : ''), neg = st.charAt(0) === '-', bis = m[3];
     var minus = !neg && /^(.+?)\s*-\s*1$/.exec(bis);
     var ende = /^-?\d+$/.test(bis) ? String(parseInt(bis, 10) + (neg ? -1 : 1)) : minus ? minus[1] : bis + (neg ? ' - 1' : ' + 1');
     return m[1] + ' in range(' + m[2] + ', ' + ende + (st ? ', ' + st : '') + ')';
   }
   /* Raute einer Zählschleife: „i in range(1, 11)“ -> „i von 1 bis 10“. Alles, was nicht so aussieht, bleibt wie es ist (nice). */
   function forText(v) {
-    var s = forPy(toPy(String(v).trim().replace(/\s*\?+$/, ''))), m = /^(\w+)\s+in\s+range\((.*)\)$/.exec(s);
+    var s = forPy(toPy(kopf(v))), m = new RegExp('^(' + NAME + ')\\s+in\\s+range\\((.*)\\)$', 'u').exec(s);
     if (!m) return nice(s || '…');
     var args = [], depth = 0, cur = '', i, ch;
     for (i = 0; i < m[2].length; i++) {
@@ -443,7 +534,7 @@
     return m[1] + ' von ' + nice(a) + ' bis ' + nice(bis);
   }
   function outText(v) {
-    var s = String(v).trim();
+    var s = outPy(v);
     if (!s) return 'Ausgabe: …';
     var m = /^"([^"]*)"$|^'([^']*)'$/.exec(s);
     return 'Ausgabe: ' + (m ? (m[1] !== undefined ? m[1] : m[2]) : s);
@@ -451,13 +542,13 @@
   function convSeq(arr) {
     var conv = convSeq;
     return arr.map(function (n) {
-        var c = { num: n.num, cls: n.cls }, t = nice(String(n.v).trim() || '…');
+        var c = { num: n.num, cls: n.cls }, t = nice(String(n.v).trim() || '…', true);
         if (n.k === 'in') return P.io((String(n.v).trim() || '…') + ' einlesen', n.id, c);
         if (n.k === 'out') return P.io(outText(n.v), n.id, c);
         if (n.k === 'op') return P.op(t, n.id, c);
         if (n.k === 'call') return P.sub(String(n.v).trim() || '…', n.id, c);
         /* Die Anzeige hängt das Fragezeichen selbst an; wer es schon getippt hat, sieht keines doppelt (wie condOf im Code) */
-        var f = t.replace(/\s*\?+$/, '') + '?';
+        var f = nice(kopf(n.v) || '…') + '?';
         if (n.k === 'for') return P.whil(forText(n.v) + '?', conv(n.body), n.id, c);
         if (n.k === 'while') return P.whil(f, conv(n.body), n.id, c);
         if (n.k === 'repeat') return P.repeat(f, conv(n.body), n.id, c);
@@ -470,7 +561,7 @@
   /* Plan einer Funktion: Start mit „name(parameter)“, Rumpf, am Ende „Rückgabe wert“ (ohne return: normales Ende) */
   function toPapDef(d) {
     var ret = String(d.ret === undefined ? '' : d.ret).trim(), c = { num: d.num, cls: d.cls };
-    return [P.start(d.id, String(d.v).trim() || '…', c)].concat(convSeq(d.body), [P.end('end-' + d.id, ret ? 'Rückgabe ' + nice(ret) : 'Ende')]);
+    return [P.start(d.id, String(d.v).trim() || '…', c)].concat(convSeq(d.body), [P.end('end-' + d.id, ret ? 'Rückgabe ' + nice(ret, true) : 'Ende')]);
   }
   /* Alle Pläne: Hauptplan zuerst, dann je Funktion einer. [{def: Knoten|null, spec}] */
   function toPapAll(tree) {
@@ -487,7 +578,7 @@
     raw.forEach(function (l, k) {
       if (!l.trim() || /^\s*#/.test(l)) return;
       var tx = l.trim();
-      if (!/["']/.test(tx)) tx = tx.replace(/\s+#.*$/, '');
+      tx = tx.replace(new RegExp('(' + ZEICHENKETTE.source + ')|\\s*#.*$', 'g'), function (m, str) { return str || ''; });
       lines.push({ no: k + 1, ind: l.match(/^ */)[0].length, text: tx });
     });
     var pos = 0, defInd = null, defNames = {}, hauptGesehen = false;
@@ -497,26 +588,29 @@
       if (!a) return '';
       var m = /^"((?:[^"\\]|\\.)*)"$|^'((?:[^'\\]|\\.)*)'$/.exec(a);
       if (!m) return undefined;
-      return (m[1] !== undefined ? m[1] : m[2]).replace(/\\(["'\\])/g, '$1');
+      a = m[1] !== undefined ? m[1] : m[2];
+      if (/\\/.test(a.replace(/\\["'\\]/g, ''))) return undefined;   /* \n und Ähnliches kann das Symbol Eingabe nicht darstellen */
+      return a.replace(/\\(["'\\])/g, '$1');
     }
+    function re(muster) { return new RegExp(muster.replace(/NAME/g, NAME), 'u'); }
     function simple(text) {
       var m;
       if (ext) {
-        m = /^([A-Za-z_]\w*)\s*=\s*(?:(float|int)\(\s*input\((.*)\)\s*\)|input\((.*)\))$/.exec(text);
+        m = re('^(NAME)\\s*=\\s*(?:(float|int)\\(\\s*input\\((.*)\\)\\s*\\)|input\\((.*)\\))$').exec(text);
         if (m) {
-          var typ = m[2] || 'str', arg = m[2] ? m[3] : m[4];
-          var pr = litStr(arg);
-          return nIn(m[1], typ === 'float' ? '' : typ, pr);
+          /* Nur eine schlichte Aufforderung passt ins Symbol Eingabe. Alles andere (f-Text, zwei Eingaben, .lower()) bleibt als Operation stehen, wie es ist. */
+          var typ = m[2] || 'str', pr = litStr(m[2] ? m[3] : m[4]);
+          return pr === undefined ? nOp(text) : nIn(m[1], typ === 'float' ? '' : typ, pr);
         }
       } else {
-        m = /^([A-Za-z_]\w*)\s*=\s*float\(\s*input\(.*\)\s*\)$/.exec(text);
-        if (m) return nIn(m[1]);
+        m = re('^(NAME)\\s*=\\s*float\\(\\s*input\\(.*\\)\\s*\\)$').exec(text);
+        if (m && text.split('input(').length === 2) return nIn(m[1]);
       }
       m = /^print\((.*)\)$/.exec(text);
       if (m) return nOut(m[1]);
-      m = /^(?:[A-Za-z_]\w*\s*=\s*)?([A-Za-z_]\w*)\(.*\)$/.exec(text);
+      m = re('^(?:NAME\\s*=\\s*)?(NAME)\\(.*\\)$').exec(text);
       if (ext && m && defNames[m[1]]) return nCall(text);
-      if (ext && /^[A-Za-z_][\w.]*\(.*\)$/.test(text) && !/^input\(/.test(text)) return nCall(text);
+      if (ext && /^[\p{L}_][\p{L}\p{N}_.]*\(.*\)$/u.test(text) && !/^input\(/.test(text)) return nCall(text);
       return nOp(text);
     }
     var HEAD_ERR = ext
@@ -545,7 +639,9 @@
     function parseBody(ind, head) {
       var next = lines[pos];
       if (!next || next.ind <= ind) fail(head, 'Nach dem Doppelpunkt muss eine eingerückte Zeile folgen.');
-      return parseBlock(next.ind);
+      var rumpf = parseBlock(next.ind);
+      /* pass ist nur der Platzhalter für einen leeren Rumpf, im Plan steht dafür kein Symbol */
+      return ext && rumpf.length === 1 && rumpf[0].k === 'op' && rumpf[0].v === 'pass' ? [] : rumpf;
     }
     function parseIf(l, ind, kw) {
       var m = new RegExp('^' + kw + '\\s+(.*?)\\s*:$').exec(l.text);
@@ -571,6 +667,11 @@
       }
       return c;
     }
+    /* „not a and b“ verneint nur a: Das ist keine fußgesteuerte Schleife mit der Bedingung „a and b“ */
+    function eineVerneinung(v) {
+      var c = v.replace(/^not\s+/, '').trim();
+      return unparen(c) !== c || !/\b(and|or|if|else)\b/.test(c.replace(new RegExp(ZEICHENKETTE.source, 'g'), '""'));
+    }
     function parseWhile(l, ind) {
       var m = /^while\s+(.*?)\s*:$/.exec(l.text);
       if (!m) { if (!/:$/.test(l.text)) fail(l, 'Nach der Bedingung fehlt der Doppelpunkt.'); fail(l, 'Hinter while fehlt die Bedingung.'); }
@@ -579,7 +680,7 @@
       if (m[1] === 'True') {
         /* while True: ... if not bedingung: break  ->  fußgesteuerte Schleife */
         var last = body[body.length - 1];
-        if (last && last.k === 'if' && !last.no.length && last.yes.length === 1 && last.yes[0].k === 'op' && last.yes[0].v === 'break' && /^not\s+\S/.test(last.v)) {
+        if (last && last.k === 'if' && !last.no.length && last.yes.length === 1 && last.yes[0].k === 'op' && last.yes[0].v === 'break' && /^not\s+\S/.test(last.v) && eineVerneinung(last.v)) {
           return nRepeat(unparen(last.v.replace(/^not\s+/, '')), body.slice(0, -1));
         }
       }
@@ -588,7 +689,7 @@
     function parseDef(l, ind) {
       if (ind !== 0 || defInd !== null) fail(l, 'Eine Funktion mit def steht ganz links, nicht in einer Schleife, Verzweigung oder anderen Funktion.');
       if (hauptGesehen) fail(l, 'Funktionen stehen mit def vor dem Hauptprogramm.');
-      var m = /^def\s+([A-Za-z_]\w*)\s*\((.*)\)\s*:$/.exec(l.text);
+      var m = re('^def\\s+(NAME)\\s*\\((.*)\\)\\s*:$').exec(l.text);
       if (!m) {
         if (!/:$/.test(l.text)) fail(l, 'Nach dem Funktionskopf fehlt der Doppelpunkt.');
         fail(l, 'Der Funktionskopf sieht so aus: def name(parameter):');
@@ -596,7 +697,7 @@
       var params = m[2].trim() ? m[2].split(',').map(function (p) { return p.trim(); }) : [];
       params.forEach(function (p) {
         if (/[=:*]/.test(p)) fail(l, 'Parameter stehen ohne Standardwert und ohne Typ in der Klammer, z. B. def name(x, y):');
-        if (!/^[A-Za-z_]\w*$/.test(p)) fail(l, 'Ein Parameter ist ein Name, z. B. def name(x, y):');
+        if (!re('^NAME$').test(p)) fail(l, 'Ein Parameter ist ein Name, z. B. def name(x, y):');
       });
       if (params.length > 2) fail(l, 'Eine Funktion hat hier höchstens zwei Parameter.');
       pos += 1;
@@ -619,7 +720,7 @@
     function parseFor(l, ind) {
       var m = /^for\s+(.*?)\s*:$/.exec(l.text);
       if (!m) { if (!/:$/.test(l.text)) fail(l, 'Nach der Schleifenvorgabe fehlt der Doppelpunkt.'); fail(l, 'Hinter for fehlt die Vorgabe, z. B. for i in range(1, 6):'); }
-      if (!/^\w+(\s*,\s*\w+)*\s+in\s+\S/.test(m[1])) fail(l, 'Nach for erwartet Python „variable in …“, z. B. for i in range(1, 6):');
+      if (!re('^NAME(\\s*,\\s*NAME)*\\s+in\\s+\\S').test(m[1])) fail(l, 'Nach for erwartet Python „variable in …“, z. B. for i in range(1, 6):');
       pos += 1;
       return nFor(m[1], parseBody(ind, l));
     }
@@ -686,43 +787,98 @@
     return out;
   }
 
+  /* Schreibhinweis zu einem Symbol, sonst ''. Prüft nur, was sicher nicht als Python lesbar wäre oder sicher nie läuft; leere Symbole melden sich anderswo. */
+  var WOERTER = /^(?:and|or|not|in|is|if|else|for|lambda|await)$/;
+  var ZAHL = '0[xXbBoO][\\da-fA-F_]+|(?:\\d[\\d_]*\\.?[\\d_]*|\\.\\d+)(?:[eE][+-]?\\d+)?[jJ]?';
+  /* Rest des Codes ohne Zeichenketten und Kommentar: Jede Zeichenkette wird zu "" */
+  function kahl(code) { return code.replace(new RegExp('(?:[rbfRBF]{1,2})?(?:' + ZEICHENKETTE.source + ')|#.*$|' + NAME, 'gu'), function (m) { return m[0] === '#' ? '' : /["']$/.test(m) ? ' "" ' : m; }); }
+  function aussen(rest) {   /* nur, was in keiner Klammer steht */
+    var t = 0; return rest.replace(/[\s\S]/g, function (c) { if (/[(\[{]/.test(c)) { t += 1; return t === 1 ? '(' : ''; } if (/[)\]}]/.test(c)) { t -= 1; return t ? '' : ')'; } return t ? '' : c; });
+  }
+  function klammern(rest) {
+    var offen = [], paar = { ')': '(', ']': '[', '}': '{' }, i, c;
+    if (/["'„“”‚‘’]/.test(rest.replace(/""/g, ''))) return 'Ein Anführungszeichen fehlt: Text beginnt und endet mit ".';
+    for (i = 0; i < rest.length; i++) {
+      c = rest[i];
+      if ('([{'.indexOf(c) >= 0) offen.push(c);
+      else if (paar[c] && offen.pop() !== paar[c]) return 'Eine schließende Klammer hat keine öffnende.';
+    }
+    return offen.length ? 'Eine Klammer ist noch offen.' : '';
+  }
+  /* zwei Wörter oder Werte ohne Rechenzeichen oder Komma dazwischen */
+  function wortpaar(rest) {
+    var w = rest.match(new RegExp(ZAHL + '|[\\p{L}_][\\p{L}\\p{N}_.]*|""|\\S', 'gu')) || [], istWort = function (t) { return /^(?:[\p{L}\p{N}_]|\.\d|"")/u.test(t) && !WOERTER.test(t); };
+    return w.some(function (t, i) { return i > 0 && istWort(w[i - 1]) && istWort(t) && !(t === '""' && w[i - 1] === '""'); });
+  }
+  function hinweis(n) {
+    var v = String(n.v).trim(), bed = n.k === 'if' || n.k === 'while' || n.k === 'repeat', code, rest, frei, h, m;
+    if (n.k === 'def' && String(n.ret || '').trim()) {
+      rest = kahl(retPy(n)); h = klammern(rest) || (wortpaar(rest) ? 'dort steht ein Wert oder ein Name, z. B. ergebnis.' : '');
+      if (h) return 'Rückgabe: ' + h;
+    }
+    if (!v) return '';
+    if (n.k === 'in') return new RegExp('^' + NAME + '$', 'u').test(v) ? '' : 'Hier steht nur der Name der Variablen, ohne Leerzeichen, z. B. spannung.';
+    code = n.k === 'out' ? outPy(v) : n.k === 'for' ? forOf(n) : bed ? condOf(n, '') : satzPy(v);
+    rest = kahl(code); h = klammern(rest); if (h) return h;
+    frei = aussen(rest).trim();
+    if (n.k === 'def') return new RegExp('^' + NAME + '\\s*\\(.*\\)$', 'u').test(code.replace(/^def\s+/, '').replace(/\s*:$/, '')) && !wortpaar(rest.replace(/^def\s+/, '')) ? '' : 'Der Kopf besteht aus Name und Klammern, z. B. umrechnen(x).';
+    if (n.k === 'for') {
+      if (!new RegExp('^' + NAME + '(\\s*,\\s*' + NAME + ')*\\s+in\\s+\\S', 'u').test(code) || wortpaar(rest)) return 'Schreib zum Beispiel „i von 1 bis 5“ oder „i in range(1, 6)“.';
+      m = /\sin\s+range\(\s*(-?\d+)\s*,\s*(-?\d+)\s*(?:,\s*(-?\d+)\s*)?\)$/.exec(code);
+      if (m && +(m[3] || 1) > 0 && +m[1] >= +m[2]) return 'So läuft die Schleife nie. Rückwärts zählt sie mit negativem Schritt: i von 5 bis 1, Schritt -1.';
+      if (m && +m[3] < 0 && +m[1] <= +m[2]) return 'So läuft die Schleife nie: Mit negativem Schritt zählt sie rückwärts.';
+      return '';
+    }
+    if (n.k === 'op' && /^(?:import|from|del|global|nonlocal|assert|raise|if|for|while|with|return|try|def|class)(?![\p{L}\p{N}_])/u.test(code)) return '';
+    if (n.k === 'op') {
+      if (/:=/.test(frei) || new RegExp('^' + NAME + '\\s*==', 'u').test(frei)) return 'Eine Zuweisung hat nur ein =, z. B. x = 5.';
+      if (/(?:\+\+|--)$/.test(frei)) return 'Um 1 erhöhen heißt in Python i = i + 1.';
+      m = /^((?:[^=<>!+\-*\/%&|^@:]|[<>!+\-*\/%&|^@:](?!=)|[=<>!+\-*\/%&|^@:]=)*?)=(?!=)(.*)$/.exec(frei);
+      if (m && !m[2].trim()) return 'Rechts vom = fehlt der Wert.';
+      if (m && (!m[1].trim() || (/[+\-*\/%<>]|^\d/.test(m[1]) && !/^\*|,\s*\*/.test(m[1])))) return 'Links vom = steht nur der Name der Variablen, z. B. y = x + 1.';
+      if (m && /^\s*-?\d+,\d+\s*$/.test(m[2])) return 'Kommazahlen haben in Python einen Punkt, z. B. 3.5.';
+    }
+    if (bed) {
+      if (/=[<>]/.test(rest)) return 'Das Gleichheitszeichen steht hinten: >= oder <=.';
+      if (/<>/.test(rest)) return 'Ungleich schreibst du != oder ≠.';
+      if (/&&|\|\|/.test(rest)) return 'Schreib „und“ statt && und „oder“ statt ||.';
+      if (/\d,\d/.test(frei)) return 'Kommazahlen haben in Python einen Punkt, z. B. 3.5.';
+      if (/^[<>=!%\/*]/.test(frei)) return 'Vor dem Vergleich fehlt der Wert, z. B. x < 10.';
+    }
+    if (n.k === 'out' && /:/.test(frei) && !/lambda/.test(frei)) return 'Hier steht nur, was ausgegeben wird, z. B. "Ergebnis:", x.';
+    if (/(?:[+\-*\/%<>=]|(?:^|[^\p{L}\p{N}_])(?:and|or|not|in|is))$/u.test(frei)) return 'Hinter dem letzten Zeichen fehlt noch ein Wert.';
+    if (!wortpaar(rest)) return '';
+    return n.k === 'out' ? 'Text steht in Anführungszeichen, mehrere Teile trennt ein Komma: "Wert:", x' : n.k === 'call' ? 'Ein Aufruf besteht aus Name und Klammern, z. B. umrechnen(x).' : bed ? 'Zwischen zwei Werten fehlt ein Vergleich, z. B. x < 10.' : 'Das ist kein Python. Schreib eine Anweisung, z. B. x = x + 1.';
+  }
+
   /* ══════════════════════════════════════════════════════════
      Einfügestellen für den Editor
-     Gibt das SPEC samt Layout und die Stellen zurück, an denen ein neues Symbol eingefügt werden kann.
-     marks[k] = { x, y, targets: [{ parent: id|null, slot: 'root'|'yes'|'no'|'body', idx, label }] }
+     Gibt das SPEC samt Layout (Bearbeitungsansicht) und die Stellen zurück, an denen ein neues Symbol eingefügt werden kann.
+     marks[k] = { x, y, leer, targets: [{ parent: id|null, slot: 'root'|'yes'|'no'|'body', idx, label }] }
+     Jede Stelle liegt für sich auf der Linie, targets hat deshalb immer genau einen Eintrag. leer: einzige Stelle in einem
+     leeren Rumpf, Zweig oder Plan. Reihenfolge: wie im Plan von oben nach unten, Rümpfe und Zweige an ihrem Platz.
      ══════════════════════════════════════════════════════════ */
   function marksOf(spec, seq, parent, slot, startId, mapIdx) {
-    var lay = layout(spec), byId = {}, out = [], seen = {};
+    var lay = layout(spec, { edit: true }), byId = {}, out = [];
     lay.nodes.forEach(function (n) { byId[n.id] = n; });
-    function firstTop(n) { var b = byId[n.id]; return n.k === 'repeat' && n.body.length ? firstTop(n.body[0]) : b._y; }
-    function add(x, y, target) {
-      if (mapIdx && target.parent === null && target.slot === 'root') target.idx = mapIdx(target.idx);
-      var key = Math.round(x) + ',' + Math.round(y), m = seen[key];
-      if (m) { m.targets.push(target); return; }
-      m = { x: x, y: y, targets: [target] }; seen[key] = m; out.push(m);
+    function add(x, y, parent, slot, idx, label) {
+      if (mapIdx && parent === null) idx = mapIdx(idx);
+      out.push({ x: x, y: y, leer: label === 'hinein', targets: [{ parent: parent, slot: slot, idx: idx, label: label }] });
     }
     function seqMarks(arr, parent, slot, ex, ey) {
-      var i, n, last, b, y;
-      for (i = 0; i <= arr.length; i++) {
-        if (i < arr.length) {
-          n = arr[i]; b = byId[n.id];
-          add(b._x, firstTop(n) - 14, { parent: parent, slot: slot, idx: i, label: slot === 'root' || !parent ? 'davor' : 'davor' });
-        } else if (arr.length) {
-          last = arr[arr.length - 1]; b = byId[last.id];
-          y = (last.k === 'if' || last.k === 'while' || last.k === 'for') ? b._exitY + VG * 0.55 : b._exitY + 14;
-          add(b._x, y, { parent: parent, slot: slot, idx: i, label: 'danach' });
-        } else add(ex, ey, { parent: parent, slot: slot, idx: 0, label: 'hinein' });
-      }
-      arr.forEach(function (n) {
-        var b2 = byId[n.id];
+      if (!arr.length) { add(ex, ey, parent, slot, 0, 'hinein'); return; }
+      arr.forEach(function (n, i) {
+        var b = byId[n.id];
+        add(b._x, b._vorY, parent, slot, i, 'davor');
         if (n.k === 'if') {
-          seqMarks(n.yes, n.id, 'yes', b2._yesX, b2._yc + 14);
-          seqMarks(n.no, n.id, 'no', b2._noX, b2._yc + 14);
-        } else if (n.k === 'while' || n.k === 'for') seqMarks(n.body, n.id, 'body', b2._x, b2._emptyY || b2._yc + b2._s.h / 2 + 32);
-        else if (n.k === 'repeat') seqMarks(n.body, n.id, 'body', b2._retX, (b2._ey + b2._yc) / 2);
+          seqMarks(n.yes, n.id, 'yes', b._yesX, b._leerY);
+          seqMarks(n.no, n.id, 'no', b._noX, b._leerY);
+        } else if (isLoop(n)) seqMarks(n.body, n.id, 'body', b._x, b._leerY);
       });
+      var last = byId[arr[arr.length - 1].id];
+      add(last._x, last._exitY + STUFE, parent, slot, arr.length, 'danach');
     }
-    seqMarks(seq, parent, slot, 0, byId[startId]._y + byId[startId]._s.h + 14);
+    seqMarks(seq, parent, slot, 0, byId[startId]._y + byId[startId]._s.h + 32);
     return { spec: spec, lay: lay, marks: out };
   }
   /* Einfügestellen des Hauptplans (Funktionen stehen nicht darin). Die idx der obersten Ebene zählen im ganzen Baum. */
@@ -777,13 +933,127 @@
       '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#fff"/>' + out + '</svg>';
   }
 
+  /* ══════════════════════════════════════════════════════════
+     Umbau des Baums für den Editor. Alle Funktionen ändern den Baum an Ort und Stelle und lassen ihn gültig.
+     Stelle: { parent: id|null, slot: 'root'|'yes'|'no'|'body', idx }. Bereich: { arr, parent, slot, von, bis } mit den Symbolen
+     arr[von..bis] (bis einschließlich), die alle in derselben Folge stehen.
+     ══════════════════════════════════════════════════════════ */
+  var U = {};
+  U.reihe = function (tree, t) {
+    if (!t.parent) return tree;
+    var f = find(tree, t.parent), n = f && f.node;
+    return !n ? null : (n[t.slot] || null);
+  };
+  function kette(tree, id) {   /* Weg von der obersten Ebene bis zum Symbol */
+    var out = [], f = find(tree, id);
+    while (f) { out.unshift({ arr: f.arr, idx: f.idx, parent: f.parent, slot: f.slot }); f = f.parent ? find(tree, f.parent.id) : null; }
+    return out;
+  }
+  /* Kleinster Bereich, der beide Symbole enthält. Liegen sie in verschiedenen Zweigen, ist es die Verzweigung selbst. */
+  U.bereich = function (tree, a, b) {
+    var ka = kette(tree, a), kb = kette(tree, b === undefined || b === null ? a : b), i = 0;
+    if (!ka.length || !kb.length) return null;
+    while (i + 1 < ka.length && i + 1 < kb.length && ka[i].idx === kb[i].idx && ka[i + 1].arr === kb[i + 1].arr) i++;
+    var x = ka[i], y = kb[i], r = { arr: x.arr, parent: x.parent ? x.parent.id : null, slot: x.slot, von: Math.min(x.idx, y.idx), bis: Math.max(x.idx, y.idx) };
+    if (r.von !== r.bis && !x.parent) for (var k = r.von; k <= r.bis; k++) if (isDef(r.arr[k])) return null;   /* Funktionen stehen für sich */
+    return r;
+  };
+  U.symbole = function (r) { return r.arr.slice(r.von, r.bis + 1); };
+  /* Funktionen gehören nach vorn: So liegen die Symbole des Hauptplans immer nebeneinander */
+  U.ordne = function (tree) {
+    var d = tree.filter(isDef), m = tree.filter(function (n) { return !isDef(n); });
+    d.concat(m).forEach(function (n, i) { tree[i] = n; });
+    return tree;
+  };
+  U.einfuegen = function (tree, t, nodes) {
+    var arr = U.reihe(tree, t); if (!arr) return false;
+    var i = Math.max(0, Math.min(t.idx, arr.length));
+    if (arr === tree) { var nd = tree.filter(isDef).length; i = nodes.length && isDef(nodes[0]) ? Math.min(i, nd) : Math.max(i, nd); }
+    else if (nodes.some(isDef)) return false;
+    Array.prototype.splice.apply(arr, [i, 0].concat(nodes));
+    return true;
+  };
+  U.enthaelt = function (nodes, id) { return nodes.some(function (n) { return n.id === id || kids(n).some(function (kd) { return U.enthaelt(kd.arr, id); }); }); };
+  /* Bereich an eine andere Stelle setzen. false: Ziel liegt im Bereich selbst, oder es ändert sich nichts. */
+  U.verschieben = function (tree, r, t) {
+    var ns = U.symbole(r), ziel = U.reihe(tree, t);
+    if (!ziel || (t.parent && ns.some(isDef)) || (t.parent && U.enthaelt(ns, t.parent))) return false;
+    if (ziel === r.arr && t.idx >= r.von && t.idx <= r.bis + 1) return false;
+    var idx = t.idx - (ziel === r.arr && t.idx > r.bis ? ns.length : 0);
+    r.arr.splice(r.von, ns.length);
+    return U.einfuegen(tree, { parent: t.parent, slot: t.slot, idx: idx }, ns);
+  };
+  /* Ein Schritt nach oben (-1) oder unten (1) in Leserichtung: in Schleifen und Zweige hinein und wieder hinaus.
+     Liefert die neue Stelle oder null, wenn es nicht weitergeht. */
+  U.schritt = function (tree, r, d) {
+    var ns = U.symbole(r), nb = r.arr[d > 0 ? r.bis + 1 : r.von - 1], kd;
+    if (isDef(ns[0])) {
+      if (!nb || !isDef(nb)) return null;
+      return { parent: null, slot: 'root', idx: d > 0 ? r.bis + 2 : r.von - 1 };
+    }
+    if (nb && !isDef(nb)) {
+      kd = kids(nb);
+      if (!kd.length) return { parent: r.parent, slot: r.slot, idx: d > 0 ? r.bis + 2 : r.von - 1 };
+      kd = d > 0 ? kd[0] : kd[kd.length - 1];
+      return { parent: nb.id, slot: kd.slot, idx: d > 0 ? 0 : kd.arr.length };
+    }
+    var p = r.parent ? find(tree, r.parent) : null;
+    if (!p || isDef(p.node)) return null;
+    if (d > 0 && r.slot === 'yes') return { parent: p.node.id, slot: 'no', idx: 0 };
+    if (d < 0 && r.slot === 'no') return { parent: p.node.id, slot: 'yes', idx: p.node.yes.length };
+    return { parent: p.parent ? p.parent.id : null, slot: p.slot, idx: d > 0 ? p.idx + 1 : p.idx };
+  };
+  /* Schleife oder Verzweigung um den Bereich legen: Die Symbole wandern in den Rumpf oder in den Zweig „ja“ */
+  U.umschliessen = function (r, huelle) {
+    var ns = U.symbole(r), ziel = huelle.k === 'if' ? huelle.yes : huelle.body;
+    if (!ziel || isDef(huelle) || ns.some(isDef)) return false;
+    Array.prototype.push.apply(ziel, ns);
+    r.arr.splice(r.von, ns.length, huelle);
+    return true;
+  };
+  /* Nur die Schleife oder Verzweigung entfernen, der Inhalt bleibt an ihrer Stelle (erst „ja“, dann „nein“) */
+  U.aufloesen = function (tree, id) {
+    var f = find(tree, id); if (!f || !kids(f.node).length || isDef(f.node)) return null;
+    var inhalt = kids(f.node).reduce(function (a, kd) { return a.concat(kd.arr); }, []);
+    Array.prototype.splice.apply(f.arr, [f.idx, 1].concat(inhalt));
+    return inhalt;
+  };
+  /* Symbolart ändern, der Text der alten Art bleibt gemerkt (n.merk), damit der Weg zurück nichts kostet */
+  U.kannWerden = function (n, k) {
+    if (n.k === k) return true;
+    if (isDef(n) || k === 'def') return false;
+    var gross = kids(n).length > 0, neuGross = k === 'if' || k === 'while' || k === 'repeat' || k === 'for';
+    if (gross !== neuGross) return false;
+    return !(n.k === 'if' && n.no.length);
+  };
+  U.umwandeln = function (n, k) {
+    if (n.k === k || !U.kannWerden(n, k)) return n.k === k;
+    var alt = n.k, art = function (x) { return x === 'for' ? 'for' : kids({ k: x, yes: [], no: [], body: [] }).length ? 'bed' : 'text'; };
+    if (art(alt) !== art(k)) { n.merk = n.merk || {}; n.merk[art(alt)] = n.v; n.v = n.merk[art(k)] || ''; }
+    if (alt === 'if') { n.body = n.yes; delete n.yes; delete n.no; }
+    else if (k === 'if') { n.yes = n.body; n.no = []; delete n.body; }
+    if (alt === 'in') { n.merk = n.merk || {}; n.merk.ein = { typ: n.typ, prompt: n.prompt }; delete n.typ; delete n.prompt; }
+    if (k === 'in' && n.merk && n.merk.ein) { n.typ = n.merk.ein.typ; n.prompt = n.merk.ein.prompt; }
+    n.k = k;
+    return true;
+  };
+  /* Nächstes Symbol hinter der Schleife hineinnehmen / letztes Symbol des Rumpfs hinausgeben */
+  U.hinein = function (tree, id) {
+    var f = find(tree, id), nx = f && f.arr[f.idx + 1]; if (!f || !isLoop(f.node) || !nx) return null;
+    f.arr.splice(f.idx + 1, 1); f.node.body.push(nx); return nx;
+  };
+  U.heraus = function (tree, id) {
+    var f = find(tree, id); if (!f || !isLoop(f.node) || !f.node.body.length) return null;
+    var l = f.node.body.pop(); f.arr.splice(f.idx + 1, 0, l); return l;
+  };
+
   var api = {
     P: P, layout: layout, svg: svg, figure: figure, describe: describe, exportSvg: exportSvg,
     toLines: toLines, toText: toText, toPap: toPap, parseCode: parseCode, numberTree: numberTree, countBlocks: countBlocks,
     nIn: nIn, nOut: nOut, nOp: nOp, nCall: nCall, nIf: nIf, nWhile: nWhile, nFor: nFor, nRepeat: nRepeat, nDef: nDef, isDef: isDef,
     forText: forText, nice: nice, toPy: toPy, kids: kids, isLoop: isLoop, find: find, flat: flat, clone: clone, toJson: toJson, fromJson: fromJson, marks: marks,
     toPapAll: toPapAll, marksAll: marksAll, describeAll: describeAll, svgAll: svgAll, exportSvgAll: exportSvgAll,
-    esc: esc, version: 3
+    esc: esc, hinweis: hinweis, umbau: U, version: 4
   };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; }
   if (typeof document === 'undefined') return;
