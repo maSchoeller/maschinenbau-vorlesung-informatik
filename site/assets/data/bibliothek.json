@@ -2862,12 +2862,12 @@
    "id": "with-open",
    "name": "with open()",
    "kategorie": "Dateien & Fehler",
-   "eingefuehrt": "einem späteren Termin",
+   "eingefuehrt": "V15",
    "ampel": "kopf",
    "kurz": "Öffnet eine Datei und schließt sie sicher wieder.",
    "syntax": "with open(name, modus, encoding='utf-8') as datei:",
    "erklaerung": "open() öffnet eine Datei zum Lesen (\"r\"), Schreiben (\"w\") oder Anhängen (\"a\"). Mit with schließt Python die Datei am Ende des Blocks automatisch, auch bei Fehlern. Mit for zeile in datei läufst du Zeile für Zeile durch die Datei. Gib encoding='utf-8' an, damit Umlaute auf jedem Rechner stimmen.",
-   "beispiel": "with open(\"messung.txt\", \"w\", encoding=\"utf-8\") as datei:\n    datei.write(\"20.5\\n21.0\\n19.8\\n\")\n\nwith open(\"messung.txt\", encoding=\"utf-8\") as datei:\n    for zeile in datei:\n        print(float(zeile.strip()))",
+   "beispiel": "with open(\"messung.txt\", \"w\", encoding=\"utf-8\") as datei:\n    datei.write(\"20.5\\n21.0\\n19.8\\n\")\n\nwith open(\"messung.txt\", encoding=\"utf-8\") as datei:\n    for zeile in datei:\n        print(float(zeile))",
    "wann_nutzen": "Für jedes Lesen und Schreiben von Textdateien: Messdaten, Protokolle, Konfiguration.",
    "transfer": [
     {

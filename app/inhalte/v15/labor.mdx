@@ -1,0 +1,451 @@
+---
+titel: "Termin 15 · Programmieren · Informatik Maschinenbau"
+beschreibung: "Messwerte aus Dateien: Gästeliste, Rundenzeiten und eine Achterbahnfahrt auswerten, eine Spielfigur aus einer Maßdatei bauen, Ausreißer finden, zwei Maschinen im Diagramm vergleichen und den Roboter die Temperatur im Lager messen lassen."
+body:
+  data-lesson: V15
+  data-page: labor
+stile:
+  - ../assets/css/dhbw-base.css
+  - ../assets/css/kurs.css
+  - ../assets/css/aufgaben.css
+  - ../assets/css/editor.css
+  - ../assets/css/labor.css
+  - ../assets/css/v05.css
+  - ../assets/css/pap-editor.css
+skripte:
+  - ../assets/js/speicher.js
+  - ../assets/js/icons.js
+  - src: ../assets/js/editor.js
+    defer: true
+  - ../assets/js/pap-engine.js
+  - ../assets/js/kurs.js
+  - ../assets/js/aufgaben.js
+  - ../assets/js/pap-editor.js
+  - ../assets/js/labor.js
+  - ../assets/js/pap-breite.js
+---
+
+<Labor nr="V15" name="Termin 15" lerneinheit="v15-tabellen-und-dateien.html">
+
+<Station id="a-gaeste" titel="Gästeliste" sterne="1">
+
+<Kurz titel="Eine Datei lesen">
+
+```python data-run="no"
+with open("namen.txt") as datei:
+    for zeile in datei:
+        print(zeile)
+```
+
+- `with open("namen.txt") as datei:` öffnet die Datei.
+- Die Schleife bekommt eine Zeile nach der anderen.
+- Jede Zeile ist Text, auch wenn eine Zahl darin steht.
+- Nach dem eingerückten Block ist die Datei wieder zu.
+
+</Kurz>
+
+<p class="l-task__intro">Für deine Party haben sich Leute in eine Liste eingetragen. Jeder Name steht in einer eigenen Zeile.</p>
+
+<Aufgabe art="code" id="w-gaeste" data-mode="programm" data-files="../assets/data/v15/gaeste.txt" data-loesung-nach-tipps="ja">
+
+<div class="a-task__text">
+
+**Auftrag:** Zähle, wie viele Gäste in `gaeste.txt` stehen. Für jeden Gast rechnest du 4 Euro für Getränke. Gib beides aus, zum Beispiel `11 Gäste` und `Getränke: 44 Euro`.
+
+Dein Programm soll auch stimmen, wenn sich noch jemand einträgt.
+
+<Datei pfad="../assets/data/v15/gaeste.txt" />
+
+</div>
+
+<Editor datei="labor/w-gaeste.vorlage.py" aria-label="Python-Code: Gästeliste" />
+
+<Python rolle="tests" datei="labor/w-gaeste.tests.py" />
+
+<Python rolle="solution" datei="labor/w-gaeste.solution.py" />
+
+<Tipps>
+
+1. Wie oft läuft eine Schleife über die Datei?
+2. In der Schleife brauchst du die Zeile selbst nicht. Es reicht, mitzuzählen.
+3. Gerüst: `for zeile in datei:` mit `anzahl = anzahl + 1`, danach ohne Einrückung zweimal `print`.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="a-runden" titel="Schnellste Runde" sterne="1">
+
+<Kurz titel="Zahlen aus einer Datei">
+
+```python data-run="no"
+werte = []
+with open("messung.txt") as datei:
+    for zeile in datei:
+        werte.append(float(zeile))
+print(max(werte))
+```
+
+- `float(zeile)` macht aus dem Text eine Zahl.
+- Ohne `float` stehen Texte in der Liste. Dann gilt „9.5“ als größer als „21.0“.
+- Nach der Schleife sind alle Werte in der Liste.
+
+</Kurz>
+
+<p class="l-task__intro">Die Zeitnahme auf der Kartbahn hat jede deiner Runden in Sekunden gespeichert.</p>
+
+<Aufgabe art="code" id="w-runden" data-mode="programm" data-files="../assets/data/v15/runden.txt" data-loesung-nach-tipps="ja">
+
+<div class="a-task__text">
+
+**Auftrag:** Lies die Zeiten aus `runden.txt` in eine Liste. Gib die schnellste Runde aus und wie viele Runden du gefahren bist.
+
+<Datei pfad="../assets/data/v15/runden.txt" />
+
+</div>
+
+<Editor datei="labor/w-runden.vorlage.py" aria-label="Python-Code: Schnellste Runde" />
+
+<Python rolle="tests" datei="labor/w-runden.tests.py" />
+
+<Python rolle="solution" datei="labor/w-runden.solution.py" />
+
+<Tipps>
+
+1. Die schnellste Runde ist die mit der kleinsten Zeit.
+2. Fülle erst die Liste, wie in „Kurz erklärt“. Danach reichen zwei fertige Befehle für Listen.
+3. Nach der Schleife: `min(runden)` für die schnellste Runde, `len(runden)` für die Anzahl.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="t-3" titel="Fehler finden: Regenmesser" sterne="2">
+
+<p class="l-task__intro">In diesem Programm stecken zwei Fehler: einer, den Python meldet, und einer, den du nur an der Ausgabe findest.</p>
+
+<Aufgabe art="code" id="tr-3" data-mode="programm" data-files="../assets/data/v15/regen.txt">
+
+<div class="a-task__text">
+
+Ein Regenmesser schreibt jeden Tag eine Zahl in `regen.txt`. Das Programm soll zeigen, wie viel Regen insgesamt gefallen ist und wie viel im Mittel pro Tag. Behebe beide Fehler. Es soll auch mit einer längeren oder kürzeren Datei stimmen.
+
+<Datei pfad="../assets/data/v15/regen.txt" />
+
+</div>
+
+<Editor datei="labor/tr-3.vorlage.py" aria-label="Python-Code: Regenmesser" />
+
+<Python rolle="tests" datei="labor/tr-3.tests.py" />
+
+<Python rolle="solution" datei="labor/tr-3.solution.py" />
+
+<Tipps>
+
+1. Führ das Programm aus. Die Meldung sagt, dass `sum` mit den Einträgen der Liste nicht rechnen kann. Was steht dort wirklich?
+2. Läuft es, rechne nach: Wie viele Tage stehen in der Datei, und durch welche Zahl teilt das Programm?
+3. Beim Anhängen fehlt `float(…)`. Statt der festen Zahl nimmst du die Länge der Liste.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="a-plan" titel="Plan zeichnen: Ausreißer aussortieren" sterne="2">
+
+<p class="l-task__intro">Klausurform „Plan zeichnen“: Hier geht es nur um den Ablauf. Die Messwerte werden deshalb eingetippt und nicht aus einer Datei gelesen.</p>
+
+<Aufgabe art="pap-zeichnen" id="w-plan" data-timeout="8000" data-erlaubt="in,out,op,for,if" data-ohne-code>
+
+Zeichne den Plan für das Thermometer im Kühlschrank. Er liest zuerst die Anzahl der Messwerte, dann jeden Wert (auch mit Kommastellen). Ein Wert über 20 ist ein Ausreißer: Er wird mit dem Wort „Ausreißer“ ausgegeben. Alle anderen kommen in die Liste `gute`. Am Ende gibt der Plan den Mittelwert der guten Werte aus. Mindestens ein Wert ist gut. Die ersten zwei Symbole stehen schon da. „Prüfen“ führt deinen Plan mit anderen Messwerten aus.
+
+<Python rolle="tests" datei="labor/w-plan.tests.py" />
+
+<Daten datei="labor/w-plan.start.json" rolle="start" />
+
+<Daten datei="labor/w-plan.solution.json" rolle="solution" />
+
+<Tipps>
+
+1. Was passiert für jeden Messwert, und was erst, wenn alle da sind?
+2. In der Schleife stehen eine Eingabe und eine Entscheidung. Ja und nein führen zu verschiedenen Symbolen.
+3. Gerüst: Schleife `i in range(anzahl)` mit Eingabe `wert` und Entscheidung `wert > 20`. Nach der Schleife `sum(gute) / len(gute)` ausgeben.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="a-achterbahn" titel="Achterbahn" sterne="2">
+
+<p class="l-task__intro">Ein Handy in der Hosentasche hat bei einer Fahrt mitgemessen. 1 g ist das normale Gewicht. Bei 4 g wirst du in den Sitz gedrückt, unter 0 g hebst du ab. Das heißt Airtime.</p>
+
+<Aufgabe art="code" id="w-achterbahn" data-mode="programm" data-inputs="achterbahn.txt" data-files="../assets/data/v15/achterbahn.txt ../assets/data/v15/wildwasser.txt" data-loesung-nach-tipps="ja">
+
+<div class="a-task__text">
+
+**Auftrag:** Das Programm fragt nach dem Namen der Messdatei und gibt ein Messprotokoll aus, in dieser Reihenfolge:
+
+1. den Mittelwert mit zwei Nachkommastellen
+2. den höchsten Wert
+3. den kleinsten Wert
+4. wie viele Messwerte unter 0 liegen
+
+Vergleiche beide Fahrten: Wo bekommst du Airtime?
+
+`open(name)` öffnet die Datei, deren Name in der Variable `name` steht.
+
+<Datei pfad="../assets/data/v15/achterbahn.txt ../assets/data/v15/wildwasser.txt" />
+
+</div>
+
+<Editor datei="labor/w-achterbahn.vorlage.py" aria-label="Python-Code: Achterbahn" />
+
+<Python rolle="tests" datei="labor/w-achterbahn.tests.py" />
+
+<Python rolle="solution" datei="labor/w-achterbahn.solution.py" />
+
+<Tipps>
+
+1. Lies erst alle Werte in die Liste. Gerechnet wird danach.
+2. Für den höchsten und den kleinsten Wert gibt es fertige Befehle. Der Mittelwert ist die Summe durch die Anzahl. Für die Airtime brauchst du einen Zähler.
+3. Gerüst für die Airtime: `airtime = 0`, dann `for w in werte:` mit `if w < 0:` und `airtime = airtime + 1`.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="a-figur" titel="Spielfigur aus der Maßdatei" sterne="2">
+
+<p class="l-task__intro">Ein 3D-Drucker baut jedes Teil Schicht für Schicht. Genauso entsteht hier eine Spielfigur: aus runden Scheiben, deren Maße in einer Datei stehen.</p>
+
+<Aufgabe art="code" id="d-1" data-mode="programm" data-files="../assets/py/bauteil3d.py ../assets/data/v15/figur.txt" data-timeout="10000">
+
+<div class="a-task__text">
+
+**Auftrag:**
+
+1. Lies die Durchmesser aus `figur.txt` in eine Liste. Die erste Zahl ist die unterste Scheibe.
+2. Stell die Scheiben mit einer Schleife lückenlos übereinander. Jede ist 2 mm hoch. Die unterste steht auf dem Boden: x, y und z sind 0.
+3. Gib aus, wie hoch die Figur wird, und zeig sie.
+
+<Zielbild datei="v15-d-1" titel="So soll es aussehen" alt="Bauer aus einem Schachspiel, aus vielen dünnen runden Scheiben: breiter Fuß, schmaler Hals, runder Kopf" />
+
+- `zylinder(d, l)` ist eine Scheibe mit Durchmesser d und Höhe l, alles in mm.
+- `setze(teil, x, y, z)` stellt sie hin, z ist ihre Unterseite. `zeige()` zeigt alles.
+- Die Datei kann auch mehr oder weniger Zeilen haben.
+
+<Datei pfad="../assets/data/v15/figur.txt" />
+
+</div>
+
+<Editor datei="labor/d-1.vorlage.py" aria-label="Python-Code: Spielfigur aus der Maßdatei" />
+
+<Python rolle="tests" datei="labor/d-1.tests.py" />
+
+<Python rolle="solution" datei="labor/d-1.solution.py" />
+
+<Tipps>
+
+1. Lesen und Bauen sind zwei getrennte Schritte. Fang mit dem Lesen an und gib die Liste einmal aus.
+2. Merk dir in einer Variable, wie hoch der Stapel schon ist. Um wie viel wächst sie je Scheibe?
+3. Gerüst: `z = 0`, dann `for d in durchmesser:` mit `setze(zylinder(d, 2), 0, 0, z)` und `z = z + 2`. Danach steht in `z` die ganze Höhe.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="a-aquarium" titel="Der Sensor im Aquarium" sterne="3">
+
+<p class="l-task__intro">Der Fühler im Aquarium meldet manchmal Unsinn: 85.0 Grad, wenn er zu früh gefragt wird, und -127.0 Grad, wenn das Kabel wackelt. Echte Fühler machen das wirklich so. Dein Programm findet solche Werte.</p>
+
+<Aufgabe art="code" id="w-aquarium" data-mode="programm" data-inputs="20|30" data-files="../assets/data/v15/aquarium.txt" data-loesung-nach-tipps="ja">
+
+<div class="a-task__text">
+
+**Auftrag:** Schreib das Programm zum Plan. Es fragt nach dem kleinsten und dem größten glaubwürdigen Wert. Jeden Ausreißer meldet es mit Zeilennummer, dem Wort „Ausreißer“ und dem Wert, zum Beispiel `Zeile 3: Ausreißer 85.0`. Am Ende steht der Mittelwert der guten Werte mit zwei Nachkommastellen, oder `Kein brauchbarer Wert`.
+
+<Plan titel="Ausreißer melden">
+
+```text
+Eingabe: unten
+Eingabe: oben
+gute = []
+nummer = 0
+Schleife: zeile in datei?
+  wert = float(zeile)
+  nummer = nummer + 1
+  Entscheidung: wert < unten or wert > oben?
+    ja:
+      Ausgabe: "Zeile", nummer, "Ausreißer", wert
+    nein:
+      gute.append(wert)
+Entscheidung: len(gute) > 0?
+  ja:
+    Ausgabe: sum(gute) / len(gute)
+  nein:
+    Ausgabe: "Kein brauchbarer Wert"
+```
+
+</Plan>
+
+<Datei pfad="../assets/data/v15/aquarium.txt" />
+
+</div>
+
+<Editor datei="labor/w-aquarium.vorlage.py" aria-label="Python-Code: Der Sensor im Aquarium" />
+
+<Python rolle="tests" datei="labor/w-aquarium.tests.py" />
+
+<Python rolle="solution" datei="labor/w-aquarium.solution.py" />
+
+<Tipps>
+
+1. Der Plan sagt dir die Reihenfolge. Welche Schritte sind in der Schleife, welche danach?
+2. Die Zeilennummer wächst bei jeder Zeile, auch bei den guten. Warum fragt der Plan am Ende nach der Länge von `gute`?
+3. Gerüst: In `for zeile in datei:` erst umwandeln und zählen, dann `if … or …:` mit `print`, im `else:` anhängen. Das zweite `if` steht ganz ohne Einrückung.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="a-maschinen" titel="Zwei Maschinen" sterne="3">
+
+<p class="l-task__intro">Zwei Maschinen drehen Bolzen mit 20 mm Durchmesser. Von beiden wurden acht Bolzen gemessen. Welche arbeitet gleichmäßiger? Die Antwort überrascht, wenn man nur auf den Mittelwert schaut.</p>
+
+<Aufgabe art="code" id="w-maschinen" data-mode="programm" data-files="../assets/data/v15/maschine_a.txt ../assets/data/v15/maschine_b.txt" data-timeout="20000" data-loesung-nach-tipps="ja">
+
+<div class="a-task__text">
+
+**Auftrag:**
+
+1. Lies beide Dateien mit der Funktion `lies_werte(name)` in Listen.
+2. Gib erst für Maschine A, dann für Maschine B den Mittelwert und die Schwankung aus, mit zwei Nachkommastellen. Die Schwankung ist der größte minus der kleinste Wert.
+3. Gib aus, welche Maschine gleichmäßiger arbeitet, zum Beispiel `Maschine A arbeitet gleichmäßiger.` Bei gleicher Schwankung: `Beide arbeiten gleichmäßig.`
+4. Ergänze im Diagramm die Linie für Maschine B.
+
+- Runde die Schwankung vor dem Vergleich mit `round(…, 2)`, sonst stören winzige Rechenfehler der Kommazahlen.
+- Die Zeilen mit `plt` zeichnen das Diagramm, du musst sie nicht auswendig können. Beim ersten Mal lädt der Browser etwas länger.
+
+<Datei pfad="../assets/data/v15/maschine_a.txt ../assets/data/v15/maschine_b.txt" />
+
+</div>
+
+<Editor datei="labor/w-maschinen.vorlage.py" aria-label="Python-Code: Zwei Maschinen" />
+
+<Python rolle="tests" datei="labor/w-maschinen.tests.py" />
+
+<Python rolle="solution" datei="labor/w-maschinen.solution.py" />
+
+<Tipps>
+
+1. Schreib zuerst die Funktion fertig und gib `a` und `b` einmal aus. Alles andere baut darauf auf.
+2. Die Schwankung brauchst du für beide Maschinen. Welche Befehle liefern den größten und den kleinsten Wert?
+3. Gerüst: `sa` und `sb` berechnen, dann `if sa < sb:`, `elif sb < sa:` und `else:`. Im Diagramm kopierst du die Zeile mit `plt.plot` und änderst Liste und Beschriftung.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="roboter-1" titel="Messfahrt" sterne="3">
+
+<Kurz titel="Der Kursbefehl messen()">
+
+```python data-run="no"
+from roboter import *
+
+temperatur = messen()
+sage(temperatur)
+```
+
+- `messen()` ist ein Kursbefehl. Es gibt ihn nur beim Roboter, nicht in Python selbst.
+- Er liefert die Temperatur auf dem Feld, auf dem der Roboter steht.
+- Das Ergebnis ist schon eine Zahl, `float` brauchst du nicht.
+
+</Kurz>
+
+<p class="l-task__intro">Irgendwo in der Reihe ist es zu warm. Der Roboter hat jetzt ein Thermometer und sucht die Stelle.</p>
+
+<Aufgabe art="code" id="rw-1" data-mode="programm">
+
+<div class="a-task__text">
+
+Der Roboter steht ganz links in einer Reihe und schaut nach rechts. Auf jedem Feld steht klein die Temperatur. Wie lang die Reihe ist und wo es am wärmsten ist, ist in jedem Lager anders. Im Kühlhaus sind alle Werte unter null.
+
+**Auftrag:** Der Roboter misst auf jedem Feld. Danach fährt er zum wärmsten Feld, färbt es rot und sagt dort die Temperatur, nur die Zahl. Kein anderes Feld bekommt Farbe. Das wärmste Feld gibt es in jedem Lager nur einmal.
+
+</div>
+
+<Roboter welt="labor/rw-1.a.welt.txt labor/rw-1.b.welt.txt labor/rw-1.c.welt.txt" />
+
+<Editor datei="labor/rw-1.vorlage.py" aria-label="Python-Code: Messfahrt" />
+
+<Python rolle="tests" datei="labor/rw-1.tests.py" />
+
+<Python rolle="solution" datei="labor/rw-1.solution.py" />
+
+<Tipps>
+
+1. Weißt du auf der Hinfahrt schon, ob ein Feld das wärmste ist?
+2. Sammle auf der Hinfahrt alle Temperaturen in der Liste, auch die vom ersten Feld. Auf der Rückfahrt kannst du noch einmal messen.
+3. Gerüst: messen und anhängen, dann `while frei():` mit `vor()` und wieder anhängen. Umdrehen. Zurückfahren, solange `messen()` kleiner ist als der größte Wert der Liste.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+<Station id="roboter-2" titel="Wärmekarte" sterne="4">
+
+<p class="l-task__intro">Aus einer ganzen Halle voller Messwerte wird ein Bild: Der Roboter malt eine Wärmekarte auf den Boden.</p>
+
+<Aufgabe art="code" id="rw-2" data-mode="programm">
+
+<div class="a-task__text">
+
+Die Halle ist leer und rechteckig. Wie breit und wie lang sie ist, ist in jedem Lager anders. Der Roboter steht oben links und schaut nach rechts. Manchmal meldet das Thermometer 85.0. Das ist kein echter Wert, sondern ein Messfehler.
+
+**Auftrag:** Am Ende hat jedes Feld eine Farbe:
+
+- **grau**, wenn das Thermometer dort 85.0 meldet
+- **rot**, wenn das Feld wärmer ist als der Mittelwert aller echten Werte
+- **blau** in allen anderen Fällen
+
+</div>
+
+<Roboter welt="labor/rw-2.a.welt.txt labor/rw-2.b.welt.txt labor/rw-2.c.welt.txt" />
+
+<Editor datei="labor/rw-2.vorlage.py" aria-label="Python-Code: Wärmekarte" />
+
+<Python rolle="tests" datei="labor/rw-2.tests.py" />
+
+<Python rolle="solution" datei="labor/rw-2.solution.py" />
+
+<Tipps>
+
+1. Wann kennst du den Mittelwert? Wie oft muss der Roboter also durch die Halle?
+2. Bau zuerst nur die Fahrt durch alle Reihen: Reihe abfahren, zurück an den linken Rand, eine Reihe tiefer. Schreib Funktionen für „auf diesem Feld messen“ und „dieses Feld färben“. In einer Funktion kannst du mit `gute.append(…)` die Liste aus dem Hauptprogramm füllen.
+3. Gerüst: ganze Halle abfahren und echte Werte in `gute` sammeln, Mittelwert ausrechnen, zurück nach oben links. Dann dieselbe Fahrt noch einmal und auf jedem Feld mit `if`, `elif` und `else` die Farbe wählen.
+
+</Tipps>
+
+</Aufgabe>
+
+</Station>
+
+</Labor>

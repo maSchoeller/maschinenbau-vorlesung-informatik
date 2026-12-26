@@ -55,9 +55,12 @@
 .k-lauf .k-runner__out { flex: 1 0 auto; min-height: 0; max-height: none; margin: 0; overflow: visible; border-radius: 0; }
 .k-lauf .k-runner__out:not(.k-runner__out--rich):empty::before { content: attr(data-leer); color: var(--code-dim); white-space: normal; }
 .k-lauf .k-rich { padding: 0 var(--sp-4) var(--sp-3); }
+/* Programme mit Diagramm: Platz für das ganze Bild ist von Anfang an da */
+.k-runner--bild { --k-aus-hoehe: 21rem; --k-aus-hoehe-breit: 21rem; }
+.k-runner--bild .k-rich img { width: auto; max-width: 100%; max-height: 17rem; }
 
 @container k-lauf (min-width: 720px) {
-  .k-lauf__raster { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 10rem; }
+  .k-lauf__raster { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: var(--k-aus-hoehe-breit, 10rem); }
   .k-lauf__code .ke { border-radius: 0 0 0 var(--r-base); }
   .k-lauf__aus { position: relative; border-left: 1px solid var(--code-linie); border-radius: 0 0 var(--r-base) 0; }
   .k-lauf__ausinnen { position: absolute; inset: 0; height: auto; }

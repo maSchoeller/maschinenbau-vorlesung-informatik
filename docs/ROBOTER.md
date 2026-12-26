@@ -22,6 +22,7 @@ Erste Zeile jeder Aufgabe: `from roboter import *`.
 | `sage(text)` | Sprechblase | 07 |
 | `lies()` | Text auf dem Schild des Feldes, `""` ohne Schild | 08 |
 | `container_da()` | `True`, wenn direkt vor ihm ein Rollcontainer steht | 10 |
+| `messen()` | Temperatur seines Felds als Kommazahl, ohne Angabe im Lager 20.0 | 15 |
 | `halle(spalten, zeilen)` | leere Halle zum freien Spielen (Werkbank); in Aufgaben gesperrt | |
 
 Regeln, die man beim Stellen von Aufgaben kennen muss:
@@ -57,6 +58,16 @@ Schilder stehen unter einer Leerzeile, eines je Zeile. In der Zeichnung passen e
 ..P.
 
 1,2 = Tor 3
+```
+
+Temperaturen für `messen()` stehen im selben unteren Teil, eine Zeile je Reihe: `~Reihe = Werte`, ein Wert je Spalte, `-` für keine Angabe. Die Zahl steht in der Zeichnung rechts oben im Feld. Reihen ohne Temperaturen lässt man weg.
+
+```text
+>...
+#...
+
+~1 = 21.5 22.0 34.8 21.0
+~2 = - 23.5 22.0 21.5
 ```
 
 ## Eine Aufgabe schreiben
@@ -213,7 +224,7 @@ Sie stehen nur bei Roboteraufgaben bereit. Jeder lässt das Programm in **allen*
 | `pruefe_gesagt(soll)` | das zuletzt mit `sage` Gesagte (Zahlen zählen als Zahlen) |
 | `pruefe_zeilen(hoechstens, tipp="…")` | höchstens so viele Befehlszeilen; der Tipp ersetzt den Hinweis auf Schleifen; jede Anweisung zählt, `import`, Kommentare und Leerzeilen nicht |
 
-Wo die Lösung vom Lager abhängt, steht statt eines Werts eine Funktion des Lagers **vor** dem Lauf. Das Lager hat `spalten`, `zeilen`, `regale`, `pakete`, `ziele`, `container` (Mengen von `(spalte, zeile)`) und `schilder` (Wörterbuch):
+Wo die Lösung vom Lager abhängt, steht statt eines Werts eine Funktion des Lagers **vor** dem Lauf. Das Lager hat `spalten`, `zeilen`, `regale`, `pakete`, `ziele`, `container` (Mengen von `(spalte, zeile)`) sowie `schilder` und `temperaturen` (Wörterbücher mit `(spalte, zeile)` als Schlüssel):
 
 ```python
 def test_anzahl():

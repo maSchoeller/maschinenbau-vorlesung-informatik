@@ -631,6 +631,13 @@ pre[data-run="no"] { overflow-x: auto; max-width: 100%; }
 pre[data-run="no"]:not(.a-spec *, .a-banner *) { padding: var(--sp-3) var(--sp-4); background: var(--code-bg); color: var(--code-text); border-radius: var(--r-base); font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); line-height: var(--lh-code); }
 pre[data-run="no"]:not(.a-spec *, .a-banner *) code { padding: 0; background: none; color: inherit; font: inherit; }
 
+/* <Datei>: Inhalt einer Messdatei, hell wie ein Blatt Papier (Programme sind dunkel). Lange Dateien rollen. */
+.k-dateien { display: flex; flex-wrap: wrap; gap: 12px; margin: var(--sp-3) 0; }
+.k-datei { flex: 0 1 230px; min-width: 0; margin: 0; border: 1px solid var(--border); border-radius: var(--r-base); overflow: hidden; background: var(--karte); }
+.k-datei figcaption { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 6px 12px; font-size: var(--fs-sm); color: var(--k-muted); background: var(--flaeche-leise); border-bottom: 1px solid var(--k-line); }
+.k-datei figcaption code { padding: 0; background: none; font-weight: 600; color: var(--text); }
+.k-datei pre { max-height: 14.4em; margin: 0; padding: 8px 12px; overflow: auto; font-family: var(--dhbw-font-mono); font-size: var(--fs-sm); line-height: 1.6; color: var(--text); background: none; border: 0; border-radius: 0; }
+
 /* ── Schaubilder (statisch): Ablaufketten, technische Skizzen, kleine Bildtafeln ──
    Regel: Grafik statt Absatz, wo ein Ablauf oder eine Größe sichtbar werden soll (DESIGN.md Regel 14).
    Keine Rahmen um Rahmen: Schritte haben nur eine obere Akzentlinie und hellen Grund. */

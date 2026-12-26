@@ -88,6 +88,9 @@ Text des Hinweises.
 …
 </Station>
 
+<Datei pfad="../assets/data/v15/regen.txt" />              Inhalt einer Messdatei zum Ansehen (Name, Zeilenzahl, Text; lange Dateien rollen), mehrere mit Leerzeichen getrennt.
+                                                          Dieselben Pfade stehen in data-files der Aufgabe oder des Codeblocks, dann liegt die Datei beim Ausführen bereit
+
 <Vorhersage>
 
 Welchen Wert hat `y` in der letzten Zeile?

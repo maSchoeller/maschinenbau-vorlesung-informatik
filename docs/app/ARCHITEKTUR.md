@@ -412,7 +412,7 @@ Zweck: Die Lektionen sind 3,5 MB handgeschriebenes HTML aus wiederkehrenden Baus
 - **Fehler brechen den Build ab:** unbekannter Baustein, fehlende Code-Datei, `<Vorhersage>` ohne richtige Antwort, Kopf ohne Pflichtfeld. Die Meldung nennt Datei und Zeile.
 - **Tests:** `skripte/tests/mdx.test.mjs` (Bausteine, Vergleich), `quelle.test.mjs` (jede MDX-Lektion übersetzbar; gebaut: Inhalt genau einmal, Skripte in Reihenfolge). Die Browser-Prüfungen laufen unverändert über alle Seiten.
 
-Stand: Termin 01 bis 14 (V01 bis V14) sind MDX-Lektionen. Offen: Prüfung im Build, dass kein Konstrukt vor seiner Einführung vorkommt.
+Stand: Termin 01 bis 15 (V01 bis V15) sind MDX-Lektionen. Offen: Prüfung im Build, dass kein Konstrukt vor seiner Einführung vorkommt.
 
 ## 16. Kursplan: 22 Termine
 
@@ -425,7 +425,7 @@ Es gilt der Plan aus `KONZEPT.md` und `briefing/umbau-22-termine.md` (Herleitung
 | `semester` | die zwei Semester (Name, Bereich, Leitsatz) |
 | `einheiten` | P1–P13 und T1–T13 mit Name, Kurzname, Zahl der Blöcke und `stoff`: ursprünglich den Lektionen des alten Kurses, aus denen die Einheit entstehen sollte (diese Lektionen sind entfernt, die Einheit wird neu gebaut) |
 | `termine` | die 22 Termine in Reihenfolge: Blöcke je Einheit unter `theorie` und `programmieren`, `puffer`, optional `freigabe` und `lektion` (Kennung der eigenen Seiten, sobald es sie gibt) |
-| `lektionen` | Seiten, die es gibt (Kennung, Titel, Dateien, Notebook). Derzeit V01 bis V14, Seiten unter `app/inhalte/vNN/`; zurzeit kein Entwurf |
+| `lektionen` | Seiten, die es gibt (Kennung, Titel, Dateien, Notebook). Derzeit V01 bis V15, Seiten unter `app/inhalte/vNN/`; zurzeit kein Entwurf |
 
 Der Build (`src/lib/kurs.mjs`) prüft den Plan: genau 22 Termine, je Termin 4 Blöcke, die Blöcke jeder Einheit in den Terminen ergeben ihre Gesamtzahl, jede genannte Einheit und Lektion gibt es. Er berechnet „Teil x von y“ und je Termin das bisherige Material (Vereinigung des `stoff` seiner Einheiten).
 

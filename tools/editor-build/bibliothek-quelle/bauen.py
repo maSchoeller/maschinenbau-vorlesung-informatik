@@ -78,6 +78,7 @@ NEUE_TERMINE = {
     "V12": ["liste", "index", "len"],
     "V13": ["for-liste", "append"],
     "V14": ["sum-min-max", "range-len"],
+    "V15": ["with-open"],
 }
 for _v, _ids in NEUE_TERMINE.items():
     for _e in helfer.EINTRAEGE:

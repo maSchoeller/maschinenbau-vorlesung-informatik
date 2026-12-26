@@ -110,7 +110,7 @@
   var task = document.querySelector('.rw-task'), status = node.querySelector('.kr-status');
   var KS = window.KursSpeicher, ablage = KS && KS.stand ? KS.stand(document.body.getAttribute('data-lesson'), 'code:roboterwelt') : null;
 
-  var FRAGEN = ['frei', 'frei_links', 'frei_rechts', 'container_da', 'paket_da', 'am_ziel', 'bodenfarbe', 'lies'], felder = {};
+  var FRAGEN = ['frei', 'frei_links', 'frei_rechts', 'container_da', 'paket_da', 'am_ziel', 'bodenfarbe', 'lies', 'messen'], felder = {};
   FRAGEN.forEach(function (n) {
     felder[n] = el('dd');
     document.querySelector('.rw-antworten').appendChild(el('div', {}, [el('dt', { text: n + '()' }), felder[n]]));
@@ -234,7 +234,7 @@
     var da = { w: R.lies(text), s: z.s, y: z.y, r: z.r, pakete: z.pakete, farben: z.farben, container: {} };
     z.container.forEach(function (k) { da.container[k] = 1; });
     FRAGEN.forEach(function (n) {
-      var a = R.fahre(da, n), t = a === true ? 'True' : a === false ? 'False' : '"' + a + '"';
+      var a = R.fahre(da, n), t = a === true ? 'True' : a === false ? 'False' : typeof a === 'number' ? a.toFixed(1) : '"' + a + '"';
       felder[n].textContent = t;
       felder[n].title = t;
       felder[n].className = a === true ? 'is-ja' : a === false ? 'is-nein' : '';
@@ -403,6 +403,7 @@
     if (w.start[i ? 'y' : 's'] > n) { w.start[i ? 'y' : 's'] = n; raeume(w, w.start.s + ',' + w.start.y); }
     w[mass] = n;
     Object.keys(w.schilder).forEach(function (k) { if (+k.split(',')[i] > n) delete w.schilder[k]; });
+    Object.keys(w.temperaturen).forEach(function (k) { if (+k.split(',')[i] > n) delete w.temperaturen[k]; });
     return true;
   }
   Array.prototype.forEach.call(document.querySelectorAll('[data-mass]'), function (b) {

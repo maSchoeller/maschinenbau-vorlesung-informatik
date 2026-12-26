@@ -36,7 +36,7 @@
 .rw-pfeil { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .rw-farbwahl { flex: none; min-width: 6.2em; padding: 4px 6px; font-weight: 400; }
 .rw-farbwahl[hidden], .rw-schild[hidden] { display: none; }
-.rw-antworten { display: grid; grid-template-columns: repeat(4, auto); gap: 4px 6px; margin: 0; }
+.rw-antworten { display: grid; grid-template-columns: repeat(3, auto); gap: 4px 6px; margin: 0; }
 .rw-antworten > div { min-width: 0; padding: 3px 8px; background: var(--flaeche-grau); border-radius: var(--r-sm); }
 .rw-antworten :is(dt, dd) { margin: 0; overflow: hidden; font: var(--fs-xs)/1.4 var(--dhbw-font-mono); text-overflow: ellipsis; white-space: nowrap; }
 .rw-antworten dt { color: var(--k-muted); }

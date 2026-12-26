@@ -54,7 +54,7 @@ const gruen = (r) => r.tests.length > 0 && r.tests.every((t) => t.ok);
 
 test('__all__: Sternimport bringt nur die Befehle mit', mitPython, () => {
   const namen = JSON.parse(python('import json\nns = {}\nexec("from roboter import *", ns)\nprint(json.dumps(sorted(n for n in ns if n != "__builtins__")))'));
-  assert.deepEqual(namen, ['ablegen', 'am_ziel', 'bodenfarbe', 'container_da', 'frei', 'frei_links', 'frei_rechts', 'halle', 'lies', 'links', 'male', 'nimm', 'paket_da', 'rechts', 'sage', 'vor']);
+  assert.deepEqual(namen, ['ablegen', 'am_ziel', 'bodenfarbe', 'container_da', 'frei', 'frei_links', 'frei_rechts', 'halle', 'lies', 'links', 'male', 'messen', 'nimm', 'paket_da', 'rechts', 'sage', 'vor']);
 });
 
 test('Fahren, drehen, nehmen, ablegen, malen, lesen, sagen; jede Aktion trägt ihre Zeile', mitPython, () => {
@@ -81,8 +81,8 @@ test('Rollcontainer, Blick zur Seite, gefärbte Felder', mitPython, () => {
 test('Fernsteuerung und Python fahren gleich', mitPython, () => {
   globalThis.KursRoboter || createRequire(import.meta.url)(path.join(SITE, 'assets', 'js', 'roboter.js'));
   const K = globalThis.KursRoboter;
-  const welt = '>.C..\n.#P.Z\nrb.C.\n\n2,1 = Tor 3';
-  const fragen = ['frei', 'frei_links', 'frei_rechts', 'container_da', 'paket_da', 'am_ziel', 'bodenfarbe', 'lies'];
+  const welt = '>.C..\n.#P.Z\nrb.C.\n\n~1 = 21.5 30.0 - 19.8 20.0\n~3 = - -4.5 100.0 - -\n2,1 = Tor 3';
+  const fragen = ['frei', 'frei_links', 'frei_rechts', 'container_da', 'paket_da', 'am_ziel', 'bodenfarbe', 'lies', 'messen'];
   const faelle = [
     ['vor', 'vor', 'rechts', 'vor', 'nimm', 'links', 'vor', 'vor', 'ablegen', 'nimm'],
     ['rechts', 'vor', 'vor', 'links', 'vor', 'vor', 'vor', 'vor'],
@@ -103,6 +103,12 @@ test('Fernsteuerung und Python fahren gleich', mitPython, () => {
     assert.deepEqual(l.schritte.map(wo), py[2].map(wo), befehle.join(' '));
   }
   assert.equal(K.schreibe(K.lies(welt)), welt, 'Karte lesen und wieder schreiben ergibt dieselbe Karte');
+});
+
+test('messen: Kommazahl des eigenen Felds, 20.0 ohne Angabe; Temperaturen werden gelesen und geschrieben', mitPython, () => {
+  const welt = '>..\n...\n\n~1 = 21.5 - 48.0';
+  assert.deepEqual(fahre(welt, 'sage(messen())\nvor()\nsage(messen())\nvor()\nsage(messen() + 1)').gesagt, ['21.5', '20.0', '49.0']);
+  assert.equal(python(`import roboter\nprint(roboter._welt_text(roboter._lies_welt(${JSON.stringify(welt)})))`).trim(), welt);
 });
 
 test('Fehler nennen Stelle und Ursache', mitPython, () => {
@@ -132,7 +138,7 @@ test('Befehle ohne Klammern werden gefunden', mitPython, () => {
 test('Welt: Text und zurück, und Python und Browser lesen gleich', mitPython, () => {
   const welt = '#.Z*\n^P..\n\n3,2 = Halle A';
   assert.equal(python(`import roboter\nprint(roboter._welt_text(roboter._lies_welt(${JSON.stringify(welt)})))`).trim(), welt);
-  for (const falsch of ['>..\n..', '...', '><', '>x', '>.............', '>.\n\n5,5 = x']) {
+  for (const falsch of ['>..\n..', '...', '><', '>x', '>.............', '>.\n\n5,5 = x', '>.\n\n~1 = 20.0', '>.\n\n~2 = 20.0 21.0', '>.\n\n~1 = 20.0 warm']) {
     assert.equal(python(`import roboter\ntry:\n    roboter._lies_welt(${JSON.stringify(falsch)})\n    print("ok")\nexcept ValueError:\n    print("abgelehnt")`).trim(), 'abgelehnt', JSON.stringify(falsch));
     assert.throws(() => mdxZuHtmlMitWelt(falsch), /Welt:/, JSON.stringify(falsch));
   }

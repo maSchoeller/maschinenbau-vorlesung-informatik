@@ -144,7 +144,7 @@ def _hint(e):
     if isinstance(e, TypeError) and "can only concatenate str" in m:
         return 'Text plus Zahl geht nicht. In einer Ausgabe hilft ein Komma: print("Summe:", summe). Soll gerechnet werden, wandle den Text vorher mit int() oder float() um.'
     if isinstance(e, TypeError):
-        return "Die Typen passen nicht zusammen. input() liefert immer Text: mit int() oder float() in eine Zahl umwandeln, bevor du rechnest. Beim Roboter gilt das auch für lies()."
+        return "Die Typen passen nicht zusammen. input() liefert immer Text: mit int() oder float() in eine Zahl umwandeln, bevor du rechnest. Das gilt auch für Zeilen aus einer Datei und beim Roboter für lies()."
     if isinstance(e, ValueError) and m.endswith(": ''"):
         return "Der Text ist leer, daraus wird keine Zahl. Fehlt eine Eingabe? Beim Roboter: Liegt hier überhaupt ein Paket? Frag vorher mit if paket_da():"
     if isinstance(e, ValueError) and "invalid literal for int() with base 10" in m:

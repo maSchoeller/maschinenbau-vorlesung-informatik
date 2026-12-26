@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { SITE } from '../../src/lib/pfade.mjs';
+import { APP, SITE } from '../../src/lib/pfade.mjs';
 
 const quelle = fs.readFileSync(path.join(SITE, 'assets', 'js', 'aufgaben.js'), 'utf8');
 const PRELUDE = quelle.slice(quelle.indexOf('String.raw`') + 11, quelle.indexOf('`;\n  /*PY-END*/'));
@@ -65,4 +65,18 @@ test('mit_liste: mit data-mode code (Funktion im Namensraum) und Endlosschleife'
   assert.ok(teste(src, tests, 'code')[0].ok);
   const r = teste('liste = [1]\nwhile True:\n    pass\n', 'def test_a():\n    "endlos"\n    mit_liste("liste", [2])');
   assert.equal(r[0].ok, false);
+});
+
+test('Plan zeichnen: jede Seite mit einer solchen Aufgabe bindet den Plan-Editor ein', () => {
+  /* ohne pap-editor.js fehlt der Zeichenbereich und die Tipps stehen offen da; Fehler gibt es dabei keinen */
+  const INHALTE = path.join(APP, 'inhalte');
+  let seiten = 0;
+  for (const v of fs.readdirSync(INHALTE).filter((n) => /^v\d+$/.test(n))) for (const n of ['lerneinheit.mdx', 'labor.mdx']) {
+    const f = path.join(INHALTE, v, n);
+    const text = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '';
+    if (!/<Aufgabe [^>]*art="pap-zeichnen"/.test(text)) continue;
+    seiten++;
+    for (const datei of ['js/pap-engine.js', 'js/pap-editor.js', 'css/pap-editor.css']) assert.ok(text.includes('../assets/' + datei), `${v}/${n} ohne ${datei}`);
+  }
+  assert.ok(seiten > 5);
 });

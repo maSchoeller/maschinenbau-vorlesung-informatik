@@ -1607,6 +1607,7 @@ _result
     function zeigeVorab() { if (vorab != null && curCode() === original) { out.textContent = ''; append(vorab); out.scrollTop = 0; } }
     var zeilen = parseInt(box.getAttribute('data-zeilen') || '0', 10);
     if (/^\s*(from|import) roboter\b/m.test(original)) box.style.setProperty('--k-aus-hoehe', '25rem');   // Halle samt Bedienleiste
+    else if (/^\s*(from|import) matplotlib\b/m.test(original)) box.classList.add('k-runner--bild');   // Platz für ein ganzes Diagramm
     else if (zeilen) box.style.setProperty('--k-aus-hoehe', 'calc(' + Math.min(14, Math.max(2, zeilen)) + ' * 1lh + 2 * var(--sp-3))');
     syncStdinBox();
     if (warte) status.textContent = warteText;

@@ -10,14 +10,15 @@ Im Kurs wird die Fahrt danach gezeichnet (assets/js/roboter.js). Anleitung für 
 
 Welt als Text: '#' Regal, '.' frei, '>' '<' '^' 'v' Start mit Blickrichtung, 'P' Paket, 'Z' Ziel,
 '*' Paket auf Ziel, 'C' Rollcontainer; gefärbte Felder: r rot, b blau, y gelb, g gruen, a grau, w weiss.
-Unter einer Leerzeile stehen Schilder als 'Spalte,Zeile = Text'.
+Unter einer Leerzeile stehen Schilder als 'Spalte,Zeile = Text' und Temperaturen als '~Zeile = 21.5 22.0 - 23.1'
+(ein Wert je Spalte, '-' ohne Angabe).
 """
 import ast
 import json
 import sys
 
 __all__ = ["vor", "links", "rechts", "nimm", "ablegen", "frei", "frei_links", "frei_rechts", "paket_da", "am_ziel",
-           "container_da", "male", "bodenfarbe", "lies", "sage", "halle"]
+           "container_da", "male", "bodenfarbe", "lies", "messen", "sage", "halle"]
 
 MAX_SPALTEN, MAX_ZEILEN = 12, 10
 _MAX_SCHRITTE = 1000
@@ -28,6 +29,7 @@ _PFEILE = "^>v<"
 _HIMMEL = ("Norden", "Osten", "Süden", "Westen")
 _NACH = ((0, -1), (1, 0), (0, 1), (-1, 0))
 _HIER = (lambda: 0).__code__.co_filename
+_RAUMTEMPERATUR = 20.0   # Feld ohne Angabe in der Welt
 _OHNE_WERT = tuple(n for n in __all__ if n != "halle")
 
 
@@ -39,7 +41,7 @@ class _Welt:
     def __init__(self, spalten, zeilen):
         self.spalten, self.zeilen = spalten, zeilen
         self.regale, self.pakete, self.ziele, self.container = set(), set(), set(), set()
-        self.schilder, self.farben = {}, {}
+        self.schilder, self.farben, self.temperaturen = {}, {}, {}
         self.start = (1, 1, 1)   # Spalte, Zeile, Blick (Index in _PFEILE)
 
 
@@ -80,6 +82,9 @@ def _lies_welt(text):
         if not zeile.strip():
             continue
         ort, gleich, schild = zeile.partition("=")
+        if ort.strip().startswith("~"):
+            _lies_temperaturen(w, zeile, ort, schild)
+            continue
         try:
             s, z = (int(x) for x in ort.split(","))
         except ValueError:
@@ -88,6 +93,20 @@ def _lies_welt(text):
             raise ValueError("Welt: Schild als „Spalte,Zeile = Text“, nicht „%s“." % zeile.strip())
         w.schilder[(s, z)] = schild.strip()
     return w
+
+
+def _lies_temperaturen(w, zeile, ort, werte):
+    werte = werte.split()
+    try:
+        z = int(ort.strip()[1:])
+        zahlen = [None if x == "-" else float(x) for x in werte]
+    except ValueError:
+        z, zahlen = 0, []
+    if not 1 <= z <= w.zeilen or len(zahlen) != w.spalten:
+        raise ValueError("Welt: Temperaturen als „~Zeile = 21.5 - 23.1“ mit einem Wert je Spalte, nicht „%s“." % zeile.strip())
+    for s, x in enumerate(zahlen, 1):
+        if x is not None:
+            w.temperaturen[(s, z)] = x
 
 
 def _welt_text(w):
@@ -104,8 +123,12 @@ def _welt_text(w):
             return next(k for k, f in _BODEN.items() if f == w.farben[p])
         return "P" if p in w.pakete else "."
     teile = ["".join(zeichen((s, z)) for s in range(1, w.spalten + 1)) for z in range(1, w.zeilen + 1)]
-    if w.schilder:
+    if w.schilder or w.temperaturen:
         teile.append("")
+    for z in sorted({z for _, z in w.temperaturen}):
+        teile.append("~%d = %s" % (z, " ".join("%.1f" % w.temperaturen[(s, z)] if (s, z) in w.temperaturen else "-"
+                                             for s in range(1, w.spalten + 1))))
+    if w.schilder:
         teile += ["%d,%d = %s" % (s, z, t) for (s, z), t in sorted(w.schilder.items())]
     return "\n".join(teile)
 
@@ -316,6 +339,12 @@ def lies():
     """Text auf dem Schild des eigenen Feldes, "" ohne Schild."""
     _frage()
     return _lage.welt.schilder.get((_lage.spalte, _lage.zeile), "")
+
+
+def messen():
+    """Temperatur auf dem eigenen Feld in Grad Celsius, eine Kommazahl; ohne Angabe im Lager 20.0."""
+    _frage()
+    return _lage.welt.temperaturen.get((_lage.spalte, _lage.zeile), _RAUMTEMPERATUR)
 
 
 def sage(text):

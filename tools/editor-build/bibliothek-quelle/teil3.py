@@ -305,7 +305,7 @@ E("with-open", "with open()", DF, "V09", "kopf",
 
   with open("messung.txt", encoding="utf-8") as datei:
       for zeile in datei:
-          print(float(zeile.strip()))
+          print(float(zeile))
   ''',
   "Für jedes Lesen und Schreiben von Textdateien: Messdaten, Protokolle, Konfiguration.",
   [("Ganze Datei als Text lesen", 'with open("t.txt", "w", encoding="utf-8") as f:\n    f.write("Hallo\\nWelt\\n")\nwith open("t.txt", encoding="utf-8") as f:\n    print(f.read())'),
