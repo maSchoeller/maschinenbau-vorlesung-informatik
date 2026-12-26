@@ -35,7 +35,7 @@
     while (alle.length && !alle[0].trim()) alle.shift();
     while (alle.length && alle[0].trim()) raster.push(alle.shift().trim());
     if (!raster.length || raster.some(function (z) { return z.length !== raster[0].length; })) throw new Error('Welt: Alle Zeilen des Lagers müssen gleich lang sein.');
-    var w = { spalten: raster[0].length, zeilen: raster.length, regale: {}, pakete: {}, ziele: {}, container: {}, farben: {}, schilder: {}, start: null };
+    var w = { spalten: raster[0].length, zeilen: raster.length, regale: {}, pakete: {}, ziele: {}, container: {}, farben: {}, schilder: {}, temperaturen: {}, start: null };
     if (w.spalten > MAX_SPALTEN || w.zeilen > MAX_ZEILEN) throw new Error('Welt: höchstens ' + MAX_SPALTEN + ' Spalten und ' + MAX_ZEILEN + ' Zeilen.');
     var starts = 0;
     raster.forEach(function (reihe, y) {
@@ -52,6 +52,14 @@
     if (starts !== 1) throw new Error('Welt: genau ein Start (> < ^ v), gefunden ' + starts + '.');
     alle.forEach(function (zeile) {
       if (!zeile.trim()) return;
+      if (/^\s*~/.test(zeile)) {
+        /* Temperaturen einer Reihe: „~2 = 21.5 22.0 - 23.1“, ein Wert je Spalte, - ohne Angabe */
+        var t = /^\s*~(\d+)\s*=\s*(.*?)\s*$/.exec(zeile), werte = t ? t[2].split(/\s+/) : [];
+        if (!t || +t[1] < 1 || +t[1] > w.zeilen || werte.length !== w.spalten || !werte.every(function (x) { return /^(-|-?\d+(\.\d+)?)$/.test(x); }))
+          throw new Error('Welt: Temperaturen als „~Zeile = 21.5 - 23.1“ mit einem Wert je Spalte, nicht „' + zeile.trim() + '“.');
+        werte.forEach(function (x, i) { if (x !== '-') w.temperaturen[(i + 1) + ',' + +t[1]] = Number(x); });
+        return;
+      }
       var m = /^\s*(\d+)\s*,\s*(\d+)\s*=(.*)$/.exec(zeile);
       if (!m || +m[1] < 1 || +m[1] > w.spalten || +m[2] < 1 || +m[2] > w.zeilen) throw new Error('Welt: Schild als „Spalte,Zeile = Text“, nicht „' + zeile.trim() + '“.');
       w.schilder[+m[1] + ',' + +m[2]] = m[3].trim();
@@ -72,7 +80,14 @@
       zeilen.push(z);
     }
     var schilder = Object.keys(w.schilder).map(function (k) { return k + ' = ' + w.schilder[k]; });
-    return zeilen.join('\n') + (schilder.length ? '\n\n' + schilder.join('\n') : '');
+    var grade = [];
+    for (y = 1; y <= w.zeilen; y++) {
+      var werte = [], da = false;
+      for (x = 1; x <= w.spalten; x++) { var g = w.temperaturen[x + ',' + y]; if (g !== undefined) da = true; werte.push(g === undefined ? '-' : g.toFixed(1)); }
+      if (da) grade.push('~' + y + ' = ' + werte.join(' '));
+    }
+    var unten = grade.concat(schilder);
+    return zeilen.join('\n') + (unten.length ? '\n\n' + unten.join('\n') : '');
   }
   function lage(w) {
     return { w: w, s: w.start.s, y: w.start.y, r: w.start.r, traegt: false, pakete: Object.assign({}, w.pakete), farben: Object.assign({}, w.farben),
@@ -89,7 +104,8 @@
     paket_da: function (l) { return !!l.pakete[l.s + ',' + l.y]; },
     am_ziel: function (l) { return !!l.w.ziele[l.s + ',' + l.y]; },
     bodenfarbe: function (l) { return l.farben[l.s + ',' + l.y] || ''; },
-    lies: function (l) { return l.w.schilder[l.s + ',' + l.y] || ''; }
+    lies: function (l) { return l.w.schilder[l.s + ',' + l.y] || ''; },
+    messen: function (l) { var g = l.w.temperaturen[l.s + ',' + l.y]; return g === undefined ? 20 : g; }
   };
   /* Antwort einer Frage oder undefined; Befehle hängen ihren Schritt an l.schritte, ein Fehler steht in l.fehler */
   function fahre(l, name, wert) {
@@ -188,6 +204,11 @@
       if (k.length) teile.push(a[0] + (k.length > 24 ? ': ' + k.length + ' Felder.' : ': ' + k.map(ort).join('; ') + '.'));
     });
     Object.keys(w.schilder).forEach(function (k) { teile.push('Schild in ' + ort(k) + ': ' + w.schilder[k] + '.'); });
+    for (var y = 1; y <= w.zeilen; y++) {
+      var grade = [];
+      for (var x = 1; x <= w.spalten; x++) if (w.temperaturen[x + ',' + y] !== undefined) grade.push('Spalte ' + x + ': ' + w.temperaturen[x + ',' + y].toFixed(1));
+      if (grade.length) teile.push('Temperaturen in Reihe ' + y + ', ' + grade.join('; ') + '.');
+    }
     return teile.join(' ');
   }
 
@@ -328,6 +349,8 @@
     var pakete = svg('g', {}, bild);
     var stoss = svg('path', { class: 'kr-stoss', d: '' }, bild);
     var figur = zeichneFigur(bild);
+    /* Temperaturen: rechts oben im Feld, links oben steht das Kürzel der Farbe; über dem Roboter, damit die Zahl lesbar bleibt */
+    Object.keys(w.temperaturen).forEach(function (k) { var p = zelle(k); svg('text', { x: p.x + 95, y: p.y + 25, class: 'kr-grad' }, bild, w.temperaturen[k].toFixed(1)); });
     bild.appendChild(schilder);   /* über dem Roboter, sonst verdeckt er die Schrift auf dem Feld, auf dem er steht */
     var fuehler = svg('g', { class: 'kr-fuehler' }, bild);
     var blase = svg('g', { class: 'kr-blase' }, bild);

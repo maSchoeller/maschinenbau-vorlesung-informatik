@@ -114,7 +114,7 @@ def _safe_repr(v, n=70):
         return "<" + type(v).__name__ + ">"
 # ── Kursbefehle (roboter, bauteil3d): Ihr Inneres bleibt verborgen, festgehalten wird Aufruf und Antwort ──
 _KURS = ("roboter", "bauteil3d")
-_SENS = {"frei", "frei_links", "frei_rechts", "paket_da", "am_ziel", "container_da", "bodenfarbe", "lies"}
+_SENS = {"frei", "frei_links", "frei_rechts", "paket_da", "am_ziel", "container_da", "bodenfarbe", "lies", "messen"}
 _MAXECKEN = 60000
 _teile = {}
 _teilobj = {}

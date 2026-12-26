@@ -93,6 +93,8 @@
 .kr-farbe--gruen { fill: var(--kr-gruen); }
 .kr-farbe--grau { fill: var(--kr-grau); }
 .kr-farbe--weiss { fill: var(--kr-weiss); }
+/* Temperatur: Rand in Bodenfarbe hält die Zahl auf gefärbten Feldern und über dem Fahrzeug lesbar */
+.kr-grad { fill: var(--text); font: 700 26px var(--dhbw-font); font-variant-numeric: tabular-nums; text-anchor: end; stroke: var(--flaeche-hoch); stroke-width: 5px; stroke-linejoin: round; paint-order: stroke; }
 .kr-farbe__kuerzel { fill: var(--text); font: 700 20px var(--dhbw-font); }
 .kr-container__rolle { fill: var(--text); }
 .kr-container__boden { fill: var(--kr-kiste); stroke: var(--kr-rumpf); stroke-width: 5; }

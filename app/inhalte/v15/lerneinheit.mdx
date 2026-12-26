@@ -1,0 +1,402 @@
+---
+titel: "Termin 15 · Wo Daten wohnen: Tabellen befragen, Messwerte aus Dateien lesen · Theorie · Informatik Maschinenbau"
+beschreibung: "Warum eine Datenbank mehrere Tabellen hat, was ein Schlüssel ist und wie man eine Tabelle befragt. Dazu Dateien: Zeile für Zeile in eine Liste lesen, Text in Zahlen umwandeln, Ausreißer erkennen und Mittelwert, Minimum und Maximum berechnen. Mit Frag die Tabelle und Zeile für Zeile zum Ausprobieren."
+body:
+  data-lesson: V15
+  data-page: lerneinheit
+stile:
+  - ../assets/css/dhbw-base.css
+  - ../assets/css/kurs.css
+  - ../assets/css/aufgaben.css
+  - ../assets/css/editor.css
+  - ../assets/css/v05.css
+  - ../assets/css/v15.css
+skripte:
+  - ../assets/js/speicher.js
+  - ../assets/js/icons.js
+  - src: ../assets/js/editor.js
+    defer: true
+  - ../assets/js/pap-engine.js
+  - ../assets/js/explorables-v15.js
+  - ../assets/js/kurs.js
+  - ../assets/js/aufgaben.js
+---
+
+<Lerneinheit nr="V15" name="Termin 15" labor="v15-labor.html">
+
+<Kopf marke="Termin 15 · 2. Semester · Theorie" titel="Wo Daten wohnen: Tabellen befragen, Messwerte aus Dateien lesen">
+
+Bisher waren deine Daten weg, sobald das Programm fertig war. Heute kommen sie von außen: aus Tabellen und aus Dateien. Du siehst, warum ein Rollerverleih seine Daten auf zwei Tabellen verteilt und wie man eine Tabelle befragt. Danach liest du Messwerte aus einer Datei und findest den einen kaputten Wert, der das ganze Ergebnis verdirbt.
+
+- erklären, warum man Daten auf mehrere Tabellen verteilt und wozu ein Schlüssel da ist
+- eine Frage an eine Tabelle als Bedingung stellen und die Treffer vorhersagen
+- eine Datei Zeile für Zeile in eine Liste lesen und jede Zeile in eine Zahl umwandeln
+- Ausreißer erkennen, melden und erst danach Mittelwert, Minimum und Maximum berechnen
+
+Listen, `for`, `if` und `sum`, `min`, `max` aus Termin 12 bis 14 brauchst du heute wieder. Geübt wird unter [Programmieren](v15-labor.html).
+
+</Kopf>
+
+<Abschnitt id="tabellen" nr="1" titel="Datenbanken, Teil 1: Zwei Tabellen statt einer langen">
+
+Ein Rollerverleih schreibt jede Fahrt auf. Der erste Versuch ist eine einzige Tabelle:
+
+<table class="k-types">
+<thead><tr><th scope="col">fahrt</th><th scope="col">name</th><th scope="col">ort</th><th scope="col">minuten</th><th scope="col">preis</th></tr></thead>
+<tbody>
+<tr><td>101</td><td>Ben</td><td>Nagold</td><td>12</td><td>3.40</td></tr>
+<tr><td>102</td><td>Lena</td><td>Horb</td><td>25</td><td>6.00</td></tr>
+<tr><td>103</td><td>Ben</td><td>Nagold</td><td>8</td><td>2.60</td></tr>
+<tr><td>104</td><td>Mia</td><td>Horb</td><td>41</td><td>9.20</td></tr>
+<tr><td>105</td><td>Lena</td><td>Horb</td><td>15</td><td>4.00</td></tr>
+<tr><td>106</td><td>Ben</td><td>Nagold</td><td>30</td><td>7.00</td></tr>
+</tbody>
+</table>
+
+Eine **Zeile** ist ein Ding, hier eine Fahrt. Eine **Spalte** ist eine Eigenschaft und hat immer denselben Datentyp: `minuten` ist eine ganze Zahl, `preis` eine Kommazahl, `name` ein Text.
+
+<div class="k-try">
+
+### Vorhersage: Ben zieht um
+
+<Vorhersage>
+
+Ben zieht von Nagold nach Calw. Wie viele Zeilen musst du in dieser Tabelle ändern?
+
+- 1
+- 2
+- [x] 3
+- alle 6
+
+Bens Wohnort steht bei jeder seiner drei Fahrten. Vergisst du eine Zeile, hat Ben zwei Wohnorte. Die Tabelle widerspricht sich, und niemand sieht ihr an, welcher Ort stimmt.
+
+</Vorhersage>
+
+</div>
+
+**Die Lösung: zwei Tabellen.** Was zu einer Person gehört, steht genau einmal in der Tabelle `kunden`:
+
+<table class="k-types">
+<thead><tr><th scope="col">kunde</th><th scope="col">name</th><th scope="col">ort</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Lena</td><td>Horb</td></tr>
+<tr><td>2</td><td>Ben</td><td>Nagold</td></tr>
+<tr><td>3</td><td>Mia</td><td>Horb</td></tr>
+<tr><td>4</td><td>Tom</td><td>Stuttgart</td></tr>
+</tbody>
+</table>
+
+In der Tabelle `fahrten` steht statt Name und Ort nur noch die Kundennummer. Zieht Ben um, änderst du eine einzige Zeile.
+
+Die Kundennummer ist ein <Begriff e="Eine Spalte, die jede Zeile einer Tabelle eindeutig macht. Jeder Wert kommt darin nur einmal vor.">Schlüssel</Begriff>: Jede Nummer gibt es in `kunden` nur einmal. Der Name taugt nicht als Schlüssel, denn morgen meldet sich vielleicht ein zweiter Ben an. Mehrere Tabellen, die über Schlüssel zusammenhängen, und das Programm, das sie verwaltet, heißen <Begriff e="Tabellen, die über Schlüssel zusammenhängen, und das Programm, das sie speichert, ändert und durchsucht.">Datenbank</Begriff>.
+
+<Hinweis art="merke">
+
+Jede Angabe steht nur an einer Stelle, dann kann sie sich nicht widersprechen. Eine Zeile ist ein Ding, eine Spalte eine Eigenschaft. Der Schlüssel macht jede Zeile eindeutig und verbindet die Tabellen.
+
+</Hinweis>
+
+</Abschnitt>
+
+<Abschnitt id="fragen" nr="2" titel="Datenbanken, Teil 2: Eine Tabelle befragen">
+
+Wer ist länger als 20 Minuten gefahren? Bei sechs Fahrten siehst du das. Bei sechs Millionen fragst du die Datenbank. Eine solche Frage heißt <Begriff e="Eine Frage an eine Datenbank: welche Tabelle, welche Bedingung, welche Spalten.">Abfrage</Begriff> und hat drei Teile:
+
+1. Welche **Tabelle**? `fahrten`
+2. Welche **Bedingung**? `minuten > 20`
+3. Welche **Spalten** willst du sehen? `fahrt` und `preis`
+
+Die Bedingung kennst du vom `if`. Die Datenbank prüft sie für jede Zeile und behält die Zeilen, bei denen sie `True` ist.
+
+<Explorable name="tabelle" titel="Frag die Tabelle">
+
+Vermute zuerst: Wie viele Fahrten bleiben bei `minuten > 20` übrig? Stell dann die Frage und probier eigene. Mit „Namen dazuholen“ kommt die zweite Tabelle ins Spiel.
+
+<Ohne>
+
+Für den Baustein wird JavaScript benötigt. Er zeigt die Tabellen `fahrten` und `kunden`. Du wählst Spalte, Vergleich und Wert, die passenden Fahrten bekommen einen Haken. Auf Wunsch holt der Baustein über die Kundennummer die Namen dazu.
+
+</Ohne>
+
+</Explorable>
+
+**Was der Baustein zeigt.** Bei `minuten > 20` bleiben drei Fahrten: 102, 104 und 106. In `fahrten` stehen nur die Kundennummern 1, 3 und 2. Die Namen Lena, Mia und Ben kommen aus `kunden`: Zu jeder Nummer gibt es dort genau eine Zeile. Tom ist nie dabei, er ist noch nicht gefahren. In einer einzigen langen Tabelle gäbe es ihn gar nicht.
+
+In echten Datenbanken schreibt man Abfragen in einer eigenen Sprache. Gedacht wird genauso: Tabelle, Bedingung, Spalten.
+
+<Hinweis art="merke">
+
+Eine Abfrage nennt Tabelle, Bedingung und Spalten. Die Bedingung wird für jede Zeile geprüft. Über den Schlüssel holt man passende Angaben aus einer zweiten Tabelle dazu.
+
+</Hinweis>
+
+</Abschnitt>
+
+<Abschnitt id="datei" nr="3" titel="Messwerte, Teil 1: Eine Datei lesen">
+
+Viele Messgeräte schreiben ihre Werte in eine einfache Textdatei, einen Wert je Zeile. Diese hier stammt von einem Thermometer im Kühlschrank, alle Werte in Grad Celsius:
+
+<Datei pfad="../assets/data/v15/kuehlschrank.txt" />
+
+Vier Zeilen holen die Werte in eine Liste. Neu sind die zweite und die dritte. Es erscheint `[5.1, 4.8, 5.3, 4.9, 48.0, 5.0, 4.7, 5.2]`:
+
+```python data-files="../assets/data/v15/kuehlschrank.txt"
+werte = []
+with open("kuehlschrank.txt") as datei:
+    for zeile in datei:
+        werte.append(float(zeile))
+print(werte)
+```
+
+- `with open("kuehlschrank.txt") as datei:` öffnet die Datei und gibt ihr den Namen `datei`. Nach dem eingerückten Block schließt Python sie wieder.
+- `for zeile in datei:` geht die Datei Zeile für Zeile durch, wie sonst eine Liste.
+- `float(zeile)` macht aus dem Text eine Zahl. Denn aus einer Datei kommt immer **Text**, genau wie bei `input()`.
+
+Hier liegt die Datei schon bereit. Auf deinem eigenen Rechner legst du sie in denselben Ordner wie dein Programm.
+
+<Explorable name="datei" titel="Zeile für Zeile">
+
+Lies die ersten fünf Zeilen einzeln ein. Schalte dann `float` aus und lies noch einmal: Was steht jetzt in der Liste?
+
+<Ohne>
+
+Für den Baustein wird JavaScript benötigt. Er zeigt links die Datei und rechts die Liste. Mit jedem Klick wandert eine Zeile in die Liste, mit `float` als Zahl, ohne `float` als Text.
+
+</Ohne>
+
+</Explorable>
+
+**Was der Baustein zeigt.** Ohne `float` steht `'5.1\n'` in der Liste: ein Text in Anführungszeichen. Das `\n` am Ende ist der <Begriff e="Ein unsichtbares Zeichen am Ende jeder Zeile einer Textdatei. Python schreibt es als \n.">Zeilenumbruch</Begriff> aus der Datei. `float` und `int` stören sich nicht daran.
+
+<div class="k-try">
+
+### Vorhersage: float vergessen
+
+```python data-run="no"
+# regen.txt: 9.5, 21.0, 18.5
+regen = []
+with open("regen.txt") as datei:
+    for zeile in datei:
+        regen.append(zeile)
+print(max(regen))
+```
+
+<Vorhersage>
+
+In `regen.txt` stehen untereinander 9.5, 21.0 und 18.5. Was gibt das Programm aus?
+
+- 21.0
+- [x] 9.5
+- 18.5
+- eine Fehlermeldung
+
+In der Liste stehen Texte, und Texte vergleicht Python Zeichen für Zeichen. „9“ kommt nach „2“ und „1“, also ist `9.5` für Python der größte Text. Es gibt keine Fehlermeldung, das Ergebnis ist einfach falsch. Erst `sum(regen)` würde sich beschweren.
+
+</Vorhersage>
+
+</div>
+
+<Hinweis art="merke">
+
+`with open("name.txt") as datei:` öffnet, `for zeile in datei:` liest Zeile für Zeile. Jede Zeile ist Text. Vor dem Rechnen und Vergleichen wandelst du sie mit `float(zeile)` oder `int(zeile)` um.
+
+</Hinweis>
+
+</Abschnitt>
+
+<Abschnitt id="auswerten" nr="4" titel="Messwerte, Teil 2: Erst prüfen, dann rechnen">
+
+Wie kalt ist es im Kühlschrank? Der Mittelwert der acht Werte ist 10.375 Grad. Das wäre viel zu warm, dabei liegen fast alle Werte bei 5 Grad. Schuld ist ein einziger: 48.0 statt 4.8. Ein solcher Wert heißt <Begriff e="Ein Messwert, der weit neben allen anderen liegt, oft ein Messfehler.">Ausreißer</Begriff>.
+
+Deshalb kommt vor dem Rechnen das Prüfen. In einem Kühlschrank sind mehr als 20 Grad nicht glaubwürdig:
+
+<Plan titel="Ausreißer melden und Mittelwert berechnen">
+
+```text
+gute = []
+Schleife: w in werte?
+  Entscheidung: w > 20?
+    ja:
+      Ausgabe: "Ausreißer:", w
+    nein:
+      gute.append(w)
+Ausgabe: sum(gute) / len(gute)
+```
+
+</Plan>
+
+Ohne den Ausreißer ist der Mittelwert 5.0, der größte Wert 5.3 und der kleinste 4.7. Das passt zu einem Kühlschrank.
+
+**Melden, nicht verschweigen.** Das Programm lässt den Wert nicht heimlich weg, es zeigt ihn an. Vielleicht ist der Sensor kaputt. Vielleicht stand aber auch die Tür offen, und der Wert stimmt. Das entscheidet ein Mensch, nicht das Programm. Darum bleibt auch die Datei, wie sie ist.
+
+**Die Grenze kommt aus der Sache.** 20 Grad passt zum Kühlschrank, nicht zum Backofen. Sie steht nicht in den Daten, du musst sie begründen können.
+
+**Ein Bild zeigt es sofort.** Mit diesen Zeilen zeichnest du eine Liste als Diagramm. Du musst sie nicht auswendig können: Du kopierst sie und änderst nur den Namen der Liste und die Beschriftung. Beim ersten Mal lädt der Browser etwas länger.
+
+```python data-timeout="60000"
+import matplotlib.pyplot as plt
+
+werte = [5.1, 4.8, 5.3, 4.9, 48.0, 5.0, 4.7, 5.2]
+plt.plot(werte, "o-")
+plt.xlabel("Messung")
+plt.ylabel("Temperatur in Grad Celsius")
+plt.show()
+```
+
+<Hinweis art="merke">
+
+Lesen, prüfen, rechnen: in dieser Reihenfolge. Ein einziger Ausreißer kann den Mittelwert unbrauchbar machen. Das Programm meldet ihn und rechnet ohne ihn weiter. Die Grenze begründest du aus der Sache.
+
+</Hinweis>
+
+In Termin 16 schreibt dein Programm selbst in Dateien. Dann merkt sich ein Spiel seinen Bestwert, auch wenn der Rechner aus war.
+
+</Abschnitt>
+
+<Abschnitt id="selbstcheck" nr="5" titel="Selbstcheck">
+
+Sieben Fragen, bei einer davon liest du ein Programm wie in der Klausur. Die Reihenfolge ist bei jedem Aufruf anders. Rechne im Kopf oder auf Papier, nicht im Editor.
+
+<Quiz id="v15">
+
+<Frage id="warum-zwei-tabellen" typ="mc" punkte="3" titel="Warum zwei Tabellen?">
+
+Warum steht der Wohnort nur in der Tabelle `kunden` und nicht bei jeder Fahrt?
+
+- [x] Damit er nur einmal da steht und sich nicht widersprechen kann
+- Weil eine Tabelle höchstens vier Spalten haben darf
+- Weil Text und Zahlen nicht in dieselbe Tabelle dürfen
+- Damit man die Namen der Kunden nicht mehr braucht
+
+<Erklaerung>
+
+Steht eine Angabe mehrfach da, muss man sie überall ändern. Wer eine Stelle vergisst, hat einen Widerspruch.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="der-schluessel" typ="mc" punkte="2" titel="Der Schlüssel">
+
+Eine Firma führt eine Tabelle ihrer Maschinen. Welche Spalte taugt als Schlüssel?
+
+- [x] die Inventarnummer
+- der Hersteller
+- das Baujahr
+- die Halle, in der die Maschine steht
+
+<Erklaerung>
+
+Nur die Inventarnummer gibt es für jede Maschine genau einmal. Hersteller, Baujahr und Halle können sich wiederholen.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="treffer-zaehlen" typ="num" punkte="3" antwort="2" tol="0" titel="Treffer zählen">
+
+Die Tabelle `akkus` hat die Spalte `ladung` mit den Werten 80, 15, 40, 100, 20 und 5. Wie viele Zeilen liefert die Bedingung `ladung < 20`?
+
+<Erklaerung>
+
+Nur 15 und 5 sind kleiner als 20. Die 20 selbst gehört nicht dazu.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="was-kommt-aus-der-datei" typ="mc" punkte="3" titel="Was kommt aus der Datei?">
+
+In einer Datei steht in der ersten Zeile `7.5`. Was ist `zeile` im ersten Durchlauf von `for zeile in datei:`?
+
+- [x] ein Text, der mit einem Zeilenumbruch endet
+- die Kommazahl 7.5
+- eine Liste mit allen Zeilen
+- die Nummer der Zeile, also 0
+
+<Erklaerung>
+
+Aus einer Datei kommt immer Text. Zur Zahl wird er erst durch `float(zeile)`.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="ein-ausreisser" typ="num" punkte="3" antwort="6" tol="0" titel="Ohne Ausreißer">
+
+Ein Sensor misst 5, 7, 6 und 90. Die 90 ist ein Messfehler. Wie groß ist der Mittelwert ohne sie?
+
+<Erklaerung>
+
+5 plus 7 plus 6 ist 18, geteilt durch 3 ergibt 6. Geteilt wird durch die Anzahl der guten Werte, nicht durch 4.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="umgang-mit-ausreissern" typ="mc" punkte="3" titel="Umgang mit Ausreißern">
+
+Dein Programm findet in einer Messreihe einen unglaubwürdigen Wert. Was soll es tun?
+
+- [x] ihn anzeigen und ohne ihn weiterrechnen
+- ihn still weglassen, damit niemand verwirrt ist
+- ihn in der Datei durch den Mittelwert ersetzen
+- ihn mitrechnen, denn gemessen ist gemessen
+
+<Erklaerung>
+
+Wer das Ergebnis liest, muss wissen, dass etwas fehlt. Vielleicht ist der Sensor kaputt, vielleicht war der Wert echt.
+
+</Erklaerung>
+
+</Frage>
+
+<Frage id="programm-lesen" typ="num" punkte="3" antwort="9" tol="0" titel="Programm lesen">
+
+In `punkte.txt` stehen untereinander 4, 12, 5 und 30. Was gibt das Programm aus?
+
+```python data-run="no"
+summe = 0
+with open("punkte.txt") as datei:
+    for zeile in datei:
+        zahl = int(zeile)
+        if zahl < 10:
+            summe = summe + zahl
+print(summe)
+```
+
+<Erklaerung>
+
+Nur 4 und 5 sind kleiner als 10. Ihre Summe ist 9.
+
+</Erklaerung>
+
+</Frage>
+
+</Quiz>
+
+</Abschnitt>
+
+<Weiter ziel="v15-labor.html">
+
+Jetzt bist du dran. Du wertest Rundenzeiten und eine Achterbahnfahrt aus, baust eine Spielfigur aus einer Maßdatei und jagst Ausreißer. Am Ende misst der Roboter, wo es im Lager zu warm ist.
+
+</Weiter>
+
+<Dozent titel="Ablauf Termin 15">
+
+**Vorab:** Neu ist der Roboterbefehl `messen()`. Das erste Diagramm lädt länger, am besten vorher einmal am Beamer ausführen.
+
+1. **Tabellen:** Vorhersage „Ben zieht um“, dann Baustein „Frag die Tabelle“. Frage: Warum taugt der Name nicht als Schlüssel?
+2. **Datei lesen:** Baustein „Zeile für Zeile“ mit und ohne `float`, dann [Gästeliste](v15-labor.html#a-gaeste) und [Rundenzeiten](v15-labor.html#a-runden).
+3. **Ausreißer:** Mittelwert im Kühlschrank schätzen lassen, Plan besprechen, dann [Plan zeichnen](v15-labor.html#a-plan).
+4. **Selbst weiter:** [Achterbahn](v15-labor.html#a-achterbahn) starten, alle arbeiten im eigenen Tempo. Zum Schluss die [Spielfigur](v15-labor.html#a-figur) am Beamer zeigen.
+
+**Wird es knapp**
+
+- Die Vorhersage „float vergessen“ bleibt den Studierenden zum Selbstlesen.
+- [Zwei Maschinen](v15-labor.html#a-maschinen) nur für die Schnellen.
+
+</Dozent>
+
+</Lerneinheit>

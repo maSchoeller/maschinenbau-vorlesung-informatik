@@ -24,6 +24,7 @@
      <Python rolle="tests|solution|…" datei="x.py" />   Python aus einer Datei neben der MDX-Datei
      <Editor datei="x.py" … />                    Editor mit Startcode aus einer Datei
      <Daten datei="x.json" [rolle] />             JSON-Angaben einer Aufgabe
+     <Datei pfad="../assets/data/v15/x.txt [y.txt]" />  Inhalt einer Messdatei zum Ansehen, in Aufgabe oder Lerneinheit
      <Roboter welt="labor/a.welt.txt [b.welt.txt]" />  Lager einer Roboteraufgabe, vor dem <Editor> (docs/ROBOTER.md)
      <Html>{`…`}</Html>                           unverändertes HTML (Notbehelf; neu schreibt man so nichts)
    ============================================================= */
@@ -493,6 +494,21 @@ export function bausteine({ ordner = null, datei = 'MDX', dozent = null } = {}) 
       if (!alt) throw new Error(`<Zielbild datei="${name}">: alt fehlt`);
       if (!/^v\d\d-[a-z0-9-]+$/.test(String(name)) || !fs.existsSync(path.join(SITE, 'assets', 'img', '3d', `${name}.webp`))) throw new Error(`<Zielbild datei="${name}">: Bild fehlt (node skripte/zielbilder.mjs ${name})`);
       return h('figure', { class: 'l-ziel' }, h('figcaption', null, titel), h('img', { src: `../assets/img/3d/${name}.webp`, width: '520', height: '320', alt }));
+    },
+
+    /* Inhalt einer Datei, die das Programm liest (dieselbe Datei wie in data-files): Name, Zeilenzahl, Text. Lange Dateien rollen. */
+    Datei({ pfad }) {
+      const pfade = String(pfad || '').split(/\s+/).filter(Boolean);
+      if (!pfade.length) throw new Error('<Datei pfad="…">: mindestens eine Datei');
+      return h('div', { class: 'k-dateien' }, pfade.map((p) => {
+        const quelle = /^\.\.\/assets\/data\/v\d\d\/[a-z0-9_-]+\.txt$/.test(p) && path.join(SITE, p.slice(3));
+        if (!quelle || !fs.existsSync(quelle)) throw new Error(`<Datei pfad="${p}">: Datei fehlt (site/assets/data/vNN/name.txt, Pfad wie in data-files)`);
+        const text = ohneEndzeile(fs.readFileSync(quelle, 'utf8').replace(/\r\n/g, '\n'));
+        const name = path.basename(p), n = text.split('\n').length;
+        return h('figure', { class: 'k-datei' },
+          h('figcaption', null, h('code', null, name), ' ', h('span', null, n === 1 ? '1 Zeile' : `${n} Zeilen`)),
+          h('pre', { tabindex: '0', 'aria-label': `Inhalt von ${name}` }, text));
+      }));
     },
 
     /* Übung auf der Theorieseite: zählt zum Fortschritt, enthält genau eine <Aufgabe> */
